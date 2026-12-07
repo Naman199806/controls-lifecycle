@@ -121,7 +121,7 @@ def test_prompt_rules_and_hint():
 def test_golden_set_shape():
     rows = [json.loads(l) for l in (FIXTURES.parent.parent / "evals" / "nameplate_golden.jsonl")
             .read_text().splitlines() if l.strip()]
-    assert len(rows) == 10
+    assert len(rows) == 30
     for r in rows:
         assert {"image", "expected"} <= r.keys()
         assert "catalog_number" in r["expected"]
