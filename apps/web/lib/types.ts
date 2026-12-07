@@ -25,3 +25,34 @@ export type CandidateIn = S["CandidateIn"];
 export type Citation = S["Citation"];
 export type Verdict = S["Verdict"];
 export type VerdictResult = Verdict["result"];
+
+// Plants, lines, machines, storerooms (wave 8, API persistence v3)
+export type Page<T> = { items: T[]; next_cursor?: string | null };
+export type Plant = S["PlantOut"];
+export type PlantIn = S["PlantCreate"];
+export type Line = S["LineOut"];
+export type LineIn = S["LineCreate"];
+export type Machine = S["MachineOut"];
+export type MachineIn = S["MachineCreate"];
+export type StoredDevice = S["StoredDeviceOut"];
+export type Storeroom = S["StoreroomOut"];
+export type StoreroomIn = S["StoreroomCreate"];
+export type DeviceIn = S["DeviceIn"];
+
+// Risk scoring (POST /risk/devices)
+export type RiskItemIn = S["RiskItemIn"];
+export type RiskDevicesRequest = S["RiskDevicesRequest"];
+export type RiskDevicesResponse = S["RiskDevicesResponse"];
+export type RiskScore = S["RiskScore"];
+export type RiskBand = RiskScore["band"];
+export type MachineRisk = S["MachineRisk"];
+export type RiskDriver = S["Driver"];
+export type RiskFactor = S["Factor"];
+
+// Migration copilot (POST /migration/plan)
+export type MigrationPlanRequest = S["MigrationPlanRequest"];
+export type MigrationPlanResponse = S["MigrationPlanResponse"];
+export type RankedOption = S["RankedOptionOut"];
+
+/** UI-only: the machine-ingest job result (the job contract types it as a free-form object). */
+export type MachineIngestResult = { document_id?: string | null; devices_upserted: number; warnings?: string[] };

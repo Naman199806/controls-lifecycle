@@ -4,9 +4,8 @@
  */
 import { api, ApiError, API_CONFIGURED, type JobCallbacks } from "@/lib/api";
 import { runJob } from "@/lib/api/jobs";
-import type { Match } from "@/lib/types";
 import { mockOps, seedDb, type MockDb } from "./mock-db";
-import type { Line, Machine, MachineIn, MachineIngestResult, Page, Plant, StoredDevice, Storeroom } from "./types";
+import type { Line, Machine, MachineIn, MachineIngestResult, Match, Page, Plant, StoredDevice, Storeroom } from "@/lib/types";
 
 const KEY = "cl.mock-plants.v1";
 let memDb: MockDb | null = null;

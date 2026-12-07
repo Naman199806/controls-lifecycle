@@ -7,7 +7,7 @@ import { JobProgress } from "@/components/ui/job-progress";
 import { Empty, Loading } from "@/components/ui/states";
 import { getLine, getMachine, getPlant, ingestIntoMachine, listMachineDevices, machineCoverage } from "@/features/plants/api";
 import { summarizeCoverage } from "@/features/plants/coverage";
-import { CATEGORY_LABELS, type MachineIngestResult } from "@/features/plants/types";
+import type { MachineIngestResult } from "@/lib/types";
 import { useLoad } from "@/features/plants/use-load";
 import { SparesCell } from "@/features/storeroom/spares-cell";
 import { ReplacementCheck } from "@/features/verdict/replacement-check";
@@ -53,7 +53,7 @@ function MachinePageInner() {
       ]} />
       <div>
         <h1 className="text-lg font-semibold">{machine.name}</h1>
-        <p className="text-slate-600">{CATEGORY_LABELS[machine.category] ?? machine.category}{machine.oem ? ` · ${machine.oem}` : ""}{machine.model ? ` ${machine.model}` : ""}{machine.criticality ? ` · criticality ${machine.criticality}` : ""}</p>
+        <p className="text-slate-600">{machine.criticality != null ? `Criticality ${machine.criticality}` : "Criticality not set"}{machine.downtime_cost_per_hour != null ? ` · downtime $${machine.downtime_cost_per_hour.toLocaleString("en-US")}/h` : ""}</p>
       </div>
 
       <section className="space-y-2 border border-slate-300 bg-white p-3">
@@ -62,7 +62,7 @@ function MachinePageInner() {
         <input type="file" accept=".l5x,.aml,.xml,.csv" disabled={job === "queued" || job === "running"}
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onFile(f); }} />
         <JobProgress state={job} />
-        {upload.result && <p className="text-emerald-800">{upload.result.devices_upserted} devices updated.{upload.result.warnings.length ? ` ${upload.result.warnings.length} warning(s): ${upload.result.warnings.join("; ")}` : ""}</p>}
+        {upload.result && <p className="text-emerald-800">{upload.result.devices_upserted} devices updated.{upload.result.warnings?.length ? ` ${upload.result.warnings.length} warning(s): ${upload.result.warnings.join("; ")}` : ""}</p>}
         {upload.error != null && <ErrorNotice error={upload.error} />}
       </section>
 

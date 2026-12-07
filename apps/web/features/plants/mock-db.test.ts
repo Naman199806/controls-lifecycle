@@ -24,19 +24,21 @@ test("creates are scoped to their parent and get unique ids", () => {
   const db = seedDb();
   const p = mockOps.createPlant(db, { name: "Dayton", site_code: "DAY" });
   const l = mockOps.createLine(db, p.id, { name: "Line 1" });
-  const m = mockOps.createMachine(db, l.id, { name: "Press 4", category: "servo_press", criticality: 4 });
+  const m = mockOps.createMachine(db, l.id, { name: "Press 4", criticality: 4, downtime_cost_per_hour: 1200 });
   const s = mockOps.createStoreroom(db, p.id, { name: "Main crib" });
   assert.notEqual(p.id, db.plants[0].id);
   assert.deepEqual(mockOps.listLines(db, p.id).map((x) => x.name), ["Line 1"]);
-  assert.equal(mockOps.listMachines(db, l.id)[0].category, "servo_press");
-  assert.equal(m.oem, null);
+  assert.equal(mockOps.listMachines(db, l.id)[0].criticality, 4);
+  assert.equal(m.downtime_cost_per_hour, 1200);
   assert.equal(mockOps.listStorerooms(db, p.id)[0].id, s.id);
 });
 
-test("machine category defaults to other", () => {
+test("machine criticality and downtime default to null", () => {
   const db = seedDb();
   const m = mockOps.createMachine(db, db.lines[0].id, { name: "Mystery" });
-  assert.equal(m.category, "other");
+  assert.equal(m.criticality, null);
+  assert.equal(m.downtime_cost_per_hour, null);
+  assert.deepEqual(Object.keys(m).sort(), ["criticality", "downtime_cost_per_hour", "id", "line_id", "name"]);
 });
 
 test("ingest upserts devices by name into the machine", () => {
