@@ -102,3 +102,13 @@ Shared contract: `tasks/api-contract-v3.md` (lead-owned).
 | 51 | Onboarding, upload, mobile capture | `/onboarding`, `/upload`, `/capture`, `/auth` + features/capture, ingest |
 
 Wave 12 (after UI review): 52 risk report export, 53 work-order import, 54 catalog bootstrap, 55 mobile walkdown, 56 alerts + weekly digest.
+
+## Wave 12: features (started 2026-12-07)
+| # | Brief | Migration |
+|---|---|---|
+| 52 | Risk report export (PDF + Excel) | none |
+| 53 | Work-order import + failure-aware risk | 0011 |
+| 54 | Catalog bootstrap pipeline | none |
+| 55 | Mobile walkdown | 0012 |
+| 56 | Alerts + weekly digest (queued) | 0013 |
+42 restarted against the redesigned UI.
