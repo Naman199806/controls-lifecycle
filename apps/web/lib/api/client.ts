@@ -23,6 +23,15 @@ export interface ClientOptions {
   apiKey?: string;
   timeoutMs?: number;
   fetch?: typeof fetch;
+  /** Supabase access token for `Authorization: Bearer`; null when signed out. */
+  getAccessToken?: () => Promise<string | null>;
+}
+
+let defaultTokenProvider: (() => Promise<string | null>) | undefined;
+
+/** Registers the session token source for the shared `api` client (set by the auth provider). */
+export function setAccessTokenProvider(fn: (() => Promise<string | null>) | undefined) {
+  defaultTokenProvider = fn;
 }
 
 export interface RequestOptions {
@@ -53,6 +62,9 @@ export function createClient(opts: ClientOptions = {}) {
     const requestId = newRequestId();
     const headers: Record<string, string> = { "X-Request-ID": requestId };
     if (apiKey) headers["X-API-Key"] = apiKey;
+    const tokenSource = opts.getAccessToken ?? defaultTokenProvider;
+    const token = tokenSource ? await tokenSource() : null;
+    if (token) headers["Authorization"] = `Bearer ${token}`;
     let body: BodyInit | undefined;
     if (o.form) body = o.form;
     else if (o.body !== undefined) {

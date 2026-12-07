@@ -62,3 +62,10 @@ test("gives up after 2 minutes", async () => {
   assert.ok(slept.reduce((a, b) => a + b, 0) <= 120_000);
   assert.ok(slept.length > 20);
 });
+
+test("runJob accepts a full path for scoped uploads (POST /machines/{id}/ingest)", async () => {
+  const { client, calls } = fake([{ ...base, state: "succeeded", result: { devices_upserted: 3 } }]);
+  const r = await runJob<{ devices_upserted: number }>(client, "/machines/m1/ingest", new FormData(), { sleep: noSleep });
+  assert.equal(r?.devices_upserted, 3);
+  assert.deepEqual(calls, ["POST /machines/m1/ingest", "GET /jobs/j1"]);
+});
