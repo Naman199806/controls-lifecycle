@@ -1,40 +1,47 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Empty, Loading } from "@/components/ui/states";
+import { Card, CardHeader, EmptyState, Field, Input, PageHeader } from "@/components/ui/primitives";
 import { createPlant, listPlants } from "@/features/plants/api";
+import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { NameForm } from "@/features/plants/name-form";
+import { PlantCard } from "@/features/plants/plant-card";
+import { loadPlantSummary } from "@/features/plants/rollup-load";
+import { SkeletonCards } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 
 export default function PlantsPage() {
-  const { data, error, reload } = useLoad(listPlants, []);
+  const { data, error, reload } = useLoad(async () => Promise.all((await listPlants()).map(loadPlantSummary)), []);
   const [siteCode, setSiteCode] = useState("");
   return (
-    <div className="space-y-3">
+    <div className="mx-auto max-w-[1400px]">
       <Breadcrumbs items={[{ label: "Plants" }]} />
-      <h1 className="text-lg font-semibold">Plants</h1>
-      <NameForm label="Add plant" placeholder="Akron Assembly" onSubmit={async (name) => {
-        await createPlant({ name, site_code: siteCode.trim() || undefined }); setSiteCode(""); reload();
-      }}>
-        <label className="flex flex-col gap-1">
-          <span className="text-xs text-slate-600">Site code (optional)</span>
-          <input className="w-28 border border-slate-400 px-2 py-1" value={siteCode} onChange={(e) => setSiteCode(e.target.value)} placeholder="AKR" />
-        </label>
-      </NameForm>
-      {error != null ? <ErrorNotice error={error} /> : !data ? <Loading /> : data.length === 0 ? (
-        <Empty>No plants yet. Add your first plant above, then add its lines and machines.</Empty>
-      ) : (
-        <ul className="divide-y divide-slate-200 border border-slate-300 bg-white">
-          {data.map((p) => (
-            <li key={p.id} className="flex items-center justify-between px-3 py-2">
-              <Link className="font-medium text-sky-800 underline" href={`/plants/${encodeURIComponent(p.id)}`}>{p.name}</Link>
-              <span className="font-mono text-slate-500">{p.site_code ?? ""}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <PageHeader title="Plants" description="Each plant with its lines, machines and devices. The bar shows the share of devices that are End of Life or Discontinued."
+        actions={<LifecycleSourceNote />} />
+      <div className="space-y-4">
+        {error != null ? <ErrorNotice error={error} /> : !data ? <SkeletonCards /> : data.length === 0 ? (
+          <EmptyState title="No plants yet" body="A plant holds your production lines and machines. Add your first plant below, then add its lines and machines." />
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {data.map((s) => <li key={s.plant.id}><PlantCard s={s} /></li>)}
+          </ul>
+        )}
+        <Card>
+          <CardHeader title="Add plant" subtitle="Name the site. Add lines and machines on the plant page." />
+          <div className="px-4 py-3">
+            <NameForm label="Add plant" placeholder="Akron Assembly" onSubmit={async (name) => {
+              await createPlant({ name, site_code: siteCode.trim() || undefined }); setSiteCode(""); reload();
+            }}>
+              <div className="w-32">
+                <Field label="Site code (optional)">
+                  <Input className="h-10 font-mono" value={siteCode} onChange={(e) => setSiteCode(e.target.value)} placeholder="AKR" />
+                </Field>
+              </div>
+            </NameForm>
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }

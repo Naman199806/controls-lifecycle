@@ -7,23 +7,40 @@ import { Copilot } from "@/features/copilot/copilot";
 import { useStoreroom } from "@/features/storeroom/use-storeroom";
 import { SparesCell } from "@/features/storeroom/spares-cell";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Loading } from "@/components/ui/states";
+import { Badge, Button, ButtonLink, Card, CatalogNo, EmptyState, Input, PageHeader, Skeleton, StatusPill, Td, Th, cx } from "@/components/ui/primitives";
+import { lifecycleOf, STATUS_RANK } from "@/features/risk/lifecycle";
+import { DEMO_LIFECYCLE, LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { devicesToCsv } from "@/lib/csv";
 import type { Device } from "@/lib/types";
 import { groupByMachine, type MachineGroup } from "./group-by-machine";
 
-type Key = "name" | "catalog_number" | "series" | "firmware" | "slot" | "address" | "inhibited";
+type Key = "status" | "name" | "catalog_number" | "series" | "firmware" | "slot" | "address" | "inhibited";
 const HEADERS: [Key, string][] = [
-  ["name", "Name"], ["catalog_number", "Catalog #"], ["series", "Series"], ["firmware", "Firmware"],
+  ["status", "Status"], ["catalog_number", "Catalog no."], ["name", "Name"], ["series", "Series"], ["firmware", "Firmware"],
   ["slot", "Slot"], ["address", "Address"], ["inhibited", "Inhibited"],
 ];
 
+const statusOf = (d: Device) => lifecycleOf(d.catalog_number, DEMO_LIFECYCLE).status;
+
 function cmp(a: Device, b: Device, k: Key): number {
+  // "status" ascending means worst first (risk order), then slot.
+  if (k === "status") return STATUS_RANK[statusOf(b)] - STATUS_RANK[statusOf(a)] || cmp(a, b, "slot");
   const x = a[k], y = b[k];
   if (x == null && y == null) return 0;
   if (x == null) return 1; // blanks last
   if (y == null) return -1;
   return typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
+}
+
+function LoadingView() {
+  return (
+    <div role="status" aria-live="polite" className="space-y-4">
+      <span className="sr-only">Loading installed base…</span>
+      <Skeleton className="h-8 w-64" />
+      <Skeleton className="h-10 w-full" />
+      {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-6 w-full" />)}
+    </div>
+  );
 }
 
 export function InstalledBaseView() {
@@ -32,7 +49,7 @@ export function InstalledBaseView() {
   const [onlyInhibited, setOnlyInhibited] = useState(false);
   const [onlyNoSpare, setOnlyNoSpare] = useState(false);
   const { items, matches, rejected, busy, error, csvInput, upload: uploadStoreroom } = useStoreroom(result.devices);
-  const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: "slot", dir: 1 });
+  const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: "status", dir: 1 });
 
   const byName = useMemo(() => new Map((matches ?? []).map((m) => [m.device_name, m])), [matches]);
   const counts = useMemo(() => {
@@ -62,87 +79,125 @@ export function InstalledBaseView() {
     URL.revokeObjectURL(url);
   }
 
-  if (!ready) return <Loading label="Loading installed base…" />;
+  if (!ready) return <LoadingView />;
   const c = result.controller;
+  if (result.devices.length === 0) {
+    return (
+      <>
+        <PageHeader title="Installed base" />
+        <EmptyState title="No devices yet" body="The installed base lists every device from your PLC project exports, grouped by machine. Upload a project file to fill it."
+          action={<ButtonLink href="/" variant="primary">Upload file</ButtonLink>} />
+      </>
+    );
+  }
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
-    <div className="min-w-0">
-      <section className="mb-4 border border-slate-300 bg-white p-3">
-        <h1 className="text-lg font-semibold">{c.name}</h1>
-        <dl className="mt-1 flex flex-wrap gap-x-8 gap-y-1 text-slate-700">
-          <div><dt className="inline text-slate-500">Processor: </dt><dd className="inline">{c.processor_type ?? "—"}</dd></div>
-          <div><dt className="inline text-slate-500">Firmware: </dt><dd className="inline">{c.firmware ?? "—"}</dd></div>
-          <div><dt className="inline text-slate-500">Source: </dt><dd className="inline uppercase">{result.source_type}{isMock && " (mock)"}</dd></div>
-          <div><dt className="inline text-slate-500">Devices: </dt><dd className="inline">{result.devices.length}</dd></div>
-        </dl>
-        {result.warnings.length > 0 && (
-          <ul className="mt-2 list-disc border border-amber-300 bg-amber-50 py-1 pl-6 pr-2 text-amber-900">
-            {result.warnings.map((w, i) => <li key={i}>{w}</li>)}
-          </ul>
-        )}
-      </section>
-
-      <div className="mb-2 flex flex-wrap items-center gap-3">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name, catalog #, address…" aria-label="Filter devices"
-          className="w-72 border border-slate-400 bg-white px-2 py-1" />
-        <label className="flex items-center gap-1"><input type="checkbox" checked={onlyInhibited} onChange={(e) => setOnlyInhibited(e.target.checked)} /> Inhibited only</label>
-        <label className="flex items-center gap-1"><input type="checkbox" checked={onlyNoSpare} disabled={!matches} onChange={(e) => setOnlyNoSpare(e.target.checked)} /> Only devices without spares</label>
-        <input ref={csvInput} type="file" accept=".csv" className="hidden" aria-label="Storeroom CSV" onChange={(e) => uploadStoreroom(e.target.files?.[0])} />
-        <button onClick={() => csvInput.current?.click()} disabled={busy} className="border border-slate-400 bg-white px-3 py-1 hover:bg-slate-200 disabled:opacity-50">{busy ? "Matching…" : "Upload storeroom CSV"}</button>
-        <span className="text-slate-500">{rows.length} of {result.devices.length}</span>
-        <button onClick={exportCsv} className="ml-auto border border-slate-400 bg-white px-3 py-1 hover:bg-slate-200">Export CSV</button>
-      </div>
-
-      {error != null && <ErrorNotice error={error} className="mb-2" />}
-      {matches && (
-        <p className="mb-2 border border-slate-300 bg-white p-2">
-          Spares ({items.length} storeroom items{!API_CONFIGURED && ", mock matcher"}):{" "}
-          <span className="font-semibold text-green-800">{counts.exact} covered</span> ·{" "}
-          <span className="font-semibold text-amber-800">{counts.series_mismatch} series mismatch</span> ·{" "}
-          <span className="font-semibold text-red-800">{counts.no_spare} no spare</span>
-          {rejected.length > 0 && <span className="ml-2 text-slate-600">{rejected.length} CSV rows rejected ({rejected.slice(0, 3).map((r) => `row ${r.row}: ${r.reason}`).join("; ")}{rejected.length > 3 ? "…" : ""})</span>}
-        </p>
+    <div className="mx-auto grid max-w-[1400px] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="min-w-0 space-y-4">
+      <PageHeader
+        title="Installed base"
+        eyebrow={<>Project <span className="font-mono">{c.name}</span></>}
+        description={
+          <span className="flex flex-wrap gap-x-4 gap-y-1">
+            <span>Processor <span className="font-mono text-ink">{c.processor_type ?? "—"}</span></span>
+            <span>Firmware <span className="font-mono text-ink">{c.firmware ?? "—"}</span></span>
+            <span>Source <span className="uppercase text-ink">{result.source_type}</span>{isMock && " (mock)"}</span>
+            <span className="tabular-nums">Devices <span className="text-ink">{result.devices.length}</span></span>
+          </span>
+        }
+        actions={<LifecycleSourceNote />}
+      />
+      {result.warnings.length > 0 && (
+        <ul className="list-disc rounded-lg border border-status-eol/40 bg-status-eol-soft py-2 pl-7 pr-3 text-sm text-ink">
+          {result.warnings.map((w, i) => <li key={i}>{w}</li>)}
+        </ul>
       )}
 
-      {rows.length === 0 && <p className="border border-slate-300 bg-white px-2 py-4 text-center text-slate-500">No devices match.</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name, catalog #, address…" aria-label="Filter devices"
+          className="h-10 w-full sm:w-72" />
+        <label className="flex h-10 items-center gap-2 text-ink"><input type="checkbox" className="size-4 accent-accent" checked={onlyInhibited} onChange={(e) => setOnlyInhibited(e.target.checked)} /> Inhibited only</label>
+        <label className="flex h-10 items-center gap-2 text-ink"><input type="checkbox" className="size-4 accent-accent" checked={onlyNoSpare} disabled={!matches} onChange={(e) => setOnlyNoSpare(e.target.checked)} /> Only devices without spares</label>
+        <input ref={csvInput} type="file" accept=".csv" className="hidden" aria-label="Storeroom CSV" onChange={(e) => uploadStoreroom(e.target.files?.[0])} />
+        <Button className="h-10" onClick={() => csvInput.current?.click()} disabled={busy}>{busy ? "Matching…" : "Upload storeroom CSV"}</Button>
+        <span className="text-xs tabular-nums text-ink-muted">{rows.length} of {result.devices.length}</span>
+        <Button className="ml-auto h-10" onClick={exportCsv}>Export CSV</Button>
+      </div>
+
+      {error != null && <ErrorNotice error={error} />}
+      {matches && (
+        <Card className="px-4 py-3 text-sm">
+          <span className="text-ink-muted">Spares ({items.length} storeroom items{!API_CONFIGURED && ", mock matcher"}):</span>{" "}
+          <CoverageChips c={{ ...counts, unknown: 0 }} />
+          {rejected.length > 0 && <span className="ml-2 text-ink-muted">{rejected.length} CSV rows rejected ({rejected.slice(0, 3).map((r) => `row ${r.row}: ${r.reason}`).join("; ")}{rejected.length > 3 ? "…" : ""})</span>}
+        </Card>
+      )}
+
+      {rows.length === 0 && <EmptyState title="No devices match" body="Clear the filter or the checkboxes to see every device." />}
       {groups.map((g) => {
         const groupRows = rows.filter((d) => machineOf.get(d.name) === g.machine);
         if (groupRows.length === 0) return null;
         return (
-          <section key={g.machine} aria-label={`Machine ${g.machine}`} className="mb-4">
-            <div className="flex flex-wrap items-baseline gap-x-4 border border-b-0 border-slate-300 bg-slate-100 px-2 py-1.5">
-              <h2 className="font-semibold">{g.machine}</h2>
-              <span className="text-slate-600">{g.devices.length} devices</span>
+          <section key={g.machine} aria-label={`Machine ${g.machine}`} className="rounded-lg border border-line bg-surface shadow-card">
+            <div className="sticky top-0 z-10 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-t-lg border-b border-line bg-surface-sunken px-4 py-2">
+              <h2 className="text-sm font-semibold text-ink">{g.machine}</h2>
+              <span className="text-xs tabular-nums text-ink-muted">{g.devices.length} devices</span>
               {matches && <CoverageSummary g={g} />}
             </div>
-            <table className="w-full border-collapse border border-slate-300 bg-white text-left">
-              <thead className="bg-slate-200">
-                <tr>
-                  {HEADERS.map(([k, label]) => (
-                    <th key={k} scope="col" aria-sort={sort.k === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"} className="border-b border-slate-300 px-2 py-1.5">
-                      <button onClick={() => setSort((s) => ({ k, dir: s.k === k && s.dir === 1 ? -1 : 1 }))} className="font-semibold hover:underline">
-                        {label}{sort.k === k ? (sort.dir === 1 ? " ▲" : " ▼") : ""}
-                      </button>
-                    </th>
-                  ))}
-                  <th scope="col" className="border-b border-slate-300 px-2 py-1.5 font-semibold">Spares</th>
-                </tr>
-              </thead>
-              <tbody>
-                {groupRows.map((d) => (
-                  <tr key={d.name} className="border-b border-slate-200 odd:bg-white even:bg-slate-50 hover:bg-sky-50">
-                    <td className="px-2 py-1"><Link className="text-sky-800 underline" href={`/devices/${encodeURIComponent(d.name)}`}>{d.name}</Link>{d.is_controller && <span className="ml-1 text-xs text-slate-500">(controller)</span>}</td>
-                    <td className="px-2 py-1 font-mono">{d.catalog_number}</td>
-                    <td className="px-2 py-1">{d.series ?? "—"}</td>
-                    <td className="px-2 py-1 font-mono">{d.firmware ?? "—"}</td>
-                    <td className="px-2 py-1">{d.slot ?? "—"}</td>
-                    <td className="px-2 py-1 font-mono">{d.address ?? "—"}</td>
-                    <td className="px-2 py-1">{d.inhibited ? <span className="bg-amber-200 px-1.5 font-semibold text-amber-900">INHIBITED</span> : "No"}</td>
-                    <td className="px-2 py-1"><SparesCell m={byName.get(d.name)} /></td>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    {HEADERS.map(([k, label]) => (
+                      <Th key={k} scope="col" aria-sort={sort.k === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
+                        <button onClick={() => setSort((s) => ({ k, dir: s.k === k && s.dir === 1 ? -1 : 1 }))} className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-ink">
+                          {label}{sort.k === k ? <span aria-hidden>{sort.dir === 1 ? "▲" : "▼"}</span> : ""}
+                        </button>
+                      </Th>
+                    ))}
+                    <Th scope="col">Spares</Th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {groupRows.map((d) => (
+                    <tr key={d.name} className="hover:bg-surface-sunken">
+                      <Td><StatusPill status={statusOf(d)} /></Td>
+                      <Td><CatalogNo>{d.catalog_number}</CatalogNo></Td>
+                      <Td><DeviceLink d={d} /></Td>
+                      <Td className="text-ink-muted">{d.series ?? "—"}</Td>
+                      <Td className="font-mono text-xs">{d.firmware ?? "—"}</Td>
+                      <Td className="tabular-nums">{d.slot ?? "—"}</Td>
+                      <Td className="font-mono text-xs">{d.address ?? "—"}</Td>
+                      <Td>{d.inhibited ? <Badge tone="accent">Inhibited</Badge> : <span className="text-ink-muted">No</span>}</Td>
+                      <Td><SparesCell m={byName.get(d.name)} /></Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ul className="divide-y divide-line md:hidden">
+              {groupRows.map((d) => (
+                <li key={d.name} className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <CatalogNo>{d.catalog_number}</CatalogNo>
+                      <div><DeviceLink d={d} /></div>
+                    </div>
+                    <StatusPill status={statusOf(d)} />
+                  </div>
+                  <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                    <dt className="text-ink-muted">Slot / address</dt><dd className="font-mono text-ink">{[d.slot != null ? `Slot ${d.slot}` : null, d.address].filter(Boolean).join(" · ") || "—"}</dd>
+                    <dt className="text-ink-muted">Firmware</dt><dd className="font-mono text-ink">{d.firmware ?? "—"}</dd>
+                    <dt className="text-ink-muted">Series</dt><dd className="text-ink">{d.series ?? "—"}</dd>
+                  </dl>
+                  {(d.inhibited || byName.has(d.name)) && (
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {d.inhibited && <Badge tone="accent">Inhibited</Badge>}
+                      {byName.has(d.name) && <SparesCell m={byName.get(d.name)} />}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
           </section>
         );
       })}
@@ -152,15 +207,28 @@ export function InstalledBaseView() {
   );
 }
 
-/** Per-machine spare coverage, counted over all of the machine's devices (not just filtered rows). */
-function CoverageSummary({ g }: { g: MachineGroup }) {
-  const c = g.coverage;
+function DeviceLink({ d }: { d: Device }) {
   return (
-    <span>
-      Spares: <span className="font-semibold text-green-800">{c.exact} covered</span> ·{" "}
-      <span className="font-semibold text-amber-800">{c.series_mismatch} series mismatch</span> ·{" "}
-      <span className="font-semibold text-red-800">{c.no_spare} no spare</span>
-      {c.unknown > 0 && <> · <span className="text-slate-600">{c.unknown} not matched</span></>}
+    <>
+      <Link className="font-medium text-ink hover:text-accent-strong hover:underline" href={`/devices/${encodeURIComponent(d.name)}`}>{d.name}</Link>
+      {d.is_controller && <span className="ml-1.5 text-xs text-ink-muted">controller</span>}
+    </>
+  );
+}
+
+function CoverageChips({ c }: { c: MachineGroup["coverage"] }) {
+  const chip = "font-semibold tabular-nums";
+  return (
+    <span className="text-sm">
+      <span className={cx(chip, "text-success")}>{c.exact} covered</span> ·{" "}
+      <span className={cx(chip, "text-status-eol")}>{c.series_mismatch} series mismatch</span> ·{" "}
+      <span className={cx(chip, "text-danger")}>{c.no_spare} no spare</span>
+      {c.unknown > 0 && <> · <span className="text-ink-muted">{c.unknown} not matched</span></>}
     </span>
   );
+}
+
+/** Per-machine spare coverage, counted over all of the machine's devices (not just filtered rows). */
+function CoverageSummary({ g }: { g: MachineGroup }) {
+  return <span className="text-xs"><span className="text-ink-muted">Spares: </span><CoverageChips c={g.coverage} /></span>;
 }

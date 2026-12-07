@@ -1,0 +1,38 @@
+/**
+ * Roll-ups for the plant and line screens: per-machine device counts, worst lifecycle status and
+ * spare coverage, summed up to lines and plants. The summary is pure; the loaders use the same
+ * services the machine page uses (list devices, coverage), one machine at a time.
+ */
+import type { LifecycleStatus } from "../../components/ui/primitives";
+import type { Machine, Match, Plant, StoredDevice } from "../../lib/types";
+import { countStatuses, lifecycleOf, worstStatus, type StatusCounts } from "../risk/lifecycle";
+import { summarizeCoverage, type CoverageSummary } from "./coverage";
+
+export interface MachineSummary {
+  machine: Machine;
+  devices: number;
+  statuses: StatusCounts;
+  worst: LifecycleStatus | null;
+  coverage: CoverageSummary;
+}
+
+export function summarizeMachine(machine: Machine, devices: StoredDevice[], matches: Match[], demoLifecycle: boolean): MachineSummary {
+  const statuses = devices.map((d) => lifecycleOf(d.device.catalog_number, demoLifecycle).status);
+  return { machine, devices: devices.length, statuses: countStatuses(statuses), worst: worstStatus(statuses), coverage: summarizeCoverage(matches) };
+}
+
+export function addCounts(all: StatusCounts[]): StatusCounts {
+  const out = countStatuses([]);
+  for (const c of all) for (const k of Object.keys(out) as LifecycleStatus[]) out[k] += c[k];
+  return out;
+}
+
+export interface PlantSummary { plant: Plant; lines: number; machines: number; devices: number; statuses: StatusCounts }
+
+export function summarizePlant(plant: Plant, lines: number, machines: MachineSummary[]): PlantSummary {
+  return {
+    plant, lines, machines: machines.length,
+    devices: machines.reduce((n, m) => n + m.devices, 0),
+    statuses: addCounts(machines.map((m) => m.statuses)),
+  };
+}
