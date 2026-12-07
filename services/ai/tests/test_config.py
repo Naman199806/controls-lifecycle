@@ -22,8 +22,9 @@ def test_unknown_provider(monkeypatch, tmp_path):
         get_llm("nope")
 
 
-def test_anthropic_not_built_yet(monkeypatch, tmp_path):
+def test_anthropic_provider_resolves(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".git").mkdir()
-    with pytest.raises(ProviderConfigError):
-        get_llm("anthropic")
+    from ai.anthropic_client import AnthropicClient
+
+    assert isinstance(get_llm("anthropic"), AnthropicClient)
