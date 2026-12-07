@@ -1,0 +1,8 @@
+GX Works2 I/O割付 (synthetic test fixture)
+プロジェクト,TEST_LINE_2,,,
+スロット,種別,形名,点数,先頭XY
+CPU,CPU,Q03UDECPU,,
+0,入力,QX40,16,0000
+1,出力,QY40P,16,0010
+2,空き,,,
+3,インテリ,QJ71E71-100,32,0020
