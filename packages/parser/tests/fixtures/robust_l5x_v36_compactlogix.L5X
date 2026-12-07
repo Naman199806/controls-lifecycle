@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Synthetic CompactLogix 5380 export modeled on a Studio 5000 v36 L5X. Not from a real plant. -->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="36.00" TargetName="Wrap_CLX" TargetType="Controller" TargetRevision="" TargetLastEdited="2026-11-01T10:00:00.000Z" ContainsContext="false" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans">
+  <Controller Use="Target" Name="Wrap_CLX" ProcessorType="5069-L320ER" MajorRev="36" MinorRev="11" TimeSlice="20" ShareUnusedTimeSlice="1" ProjectCreationDate="Mon Nov 02 2026" LastModifiedDate="Mon Nov 02 2026" SFCExecutionControl="CurrentActive" EtherNetIPMode="A1/A2: Dual-IP">
+    <RedundancyInfo Enabled="false"/>
+    <Security Code="0" ChangesToDetect="16#ffff_ffff_ffff_ffff"/>
+    <SafetyInfo/>
+    <DataTypes/>
+    <Modules>
+      <Module Name="Local" CatalogNumber="5069-L320ER" Vendor="1" ProductType="14" ProductCode="221" Major="36" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="true">
+        <Description><![CDATA[Wrapper controller]]></Description>
+        <EKey State="ExactMatch"/>
+        <Ports>
+          <Port Id="1" Address="0" Type="Compact" Upstream="false"><Bus Size="17"/></Port>
+          <Port Id="2" Address="192.168.10.1" Type="Ethernet" Upstream="false"><Bus/></Port>
+          <Port Id="3" Address="192.168.20.1" Type="Ethernet" Upstream="false"><Bus/></Port>
+        </Ports>
+      </Module>
+      <Module Name="DI_1" CatalogNumber="5069-IB16" Vendor="1" ProductType="7" ProductCode="1" Major="2" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="Disabled"/>
+        <Ports><Port Id="1" Address="1" Type="Compact" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="DO_2" CatalogNumber="5069-OB16" Vendor="1" ProductType="7" ProductCode="2" Major="2" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="true" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports><Port Id="1" Address="2" Type="Compact" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="Barcode" CatalogNumber="ETHERNET-MODULE" Vendor="1" ProductType="0" ProductCode="0" Major="1" Minor="1" ParentModule="Local" ParentModPortId="2" Inhibited="false" MajorFault="false">
+        <EKey State="Disabled"/>
+        <Ports><Port Id="2" Address="192.168.10.40" Type="Ethernet" Upstream="true"/></Ports>
+        <Communications CommMethod="536870914"/>
+      </Module>
+      <Module Name="Scale_ThirdParty" Vendor="283" ProductType="0" ProductCode="0" Major="1" Minor="1" ParentModule="Local" ParentModPortId="2" Inhibited="false" MajorFault="false">
+        <EKey State="Disabled"/>
+        <Ports><Port Id="2" Address="192.168.10.41" Type="Ethernet" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="Blank_Catalog" CatalogNumber="   " Vendor="1" Major="1" Minor="1" ParentModule="Local" ParentModPortId="2" Inhibited="false" MajorFault="false">
+        <Ports><Port Id="2" Address="192.168.10.42" Type="Ethernet" Upstream="true"/></Ports>
+      </Module>
+    </Modules>
+  </Controller>
+</RSLogix5000Content>

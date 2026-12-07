@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Optional
 
+from defusedxml import DefusedXmlException
 from defusedxml import ElementTree as ET
 
 from parser.core.catalog import normalize_catalog_number
@@ -21,6 +22,7 @@ from parser.core.device import Device  # re-exported for compatibility
 from parser.core.errors import AppError
 
 ROCKWELL_VENDOR_ID = "1"
+_LEADING = "﻿ \t\r\n"  # BOM and blank space a pasted XML string may start with
 
 
 class L5XParseError(AppError, ValueError):
@@ -50,7 +52,8 @@ def _firmware(major: Optional[str], minor: Optional[str]) -> Optional[str]:
     if minor is None or minor == "":
         return major
     # Rockwell writes minor revisions as numbers; show them zero-padded like the UI (20.011)
-    return f"{int(major)}.{int(minor):03d}" if minor.isdigit() and major.isdigit() else f"{major}.{minor}"
+    # isdecimal, not isdigit: "²".isdigit() is True but int("²") raises
+    return f"{int(major)}.{int(minor):03d}" if minor.isdecimal() and major.isdecimal() else f"{major}.{minor}"
 
 
 def _vendor_name(vendor_id: Optional[str]) -> str:
@@ -62,12 +65,19 @@ def _vendor_name(vendor_id: Optional[str]) -> str:
 def parse_l5x(source: str | Path | bytes) -> L5XResult:
     """Parse an L5X export from a path, XML string or bytes."""
     try:
-        if isinstance(source, Path) or (isinstance(source, str) and not source.lstrip().startswith("<")):
+        if isinstance(source, str) and source.lstrip(_LEADING).startswith("<"):
+            # Text may carry a BOM or leading blank lines (copy/paste); expat refuses both
+            root = ET.fromstring(source.lstrip(_LEADING))
+        elif isinstance(source, (str, Path)):
             root = ET.parse(str(source)).getroot()
         else:
             root = ET.fromstring(source)
+    except DefusedXmlException as exc:
+        raise L5XParseError(f"Refused unsafe XML: {exc}") from exc
     except ET.ParseError as exc:  # type: ignore[attr-defined]
         raise L5XParseError(f"Not valid XML: {exc}") from exc
+    except (OSError, ValueError) as exc:  # missing file, bad path (NUL byte, too long)
+        raise L5XParseError(f"Cannot read L5X file: {exc}") from exc
 
     if root.tag != "RSLogix5000Content":
         raise L5XParseError(f"Unexpected root element <{root.tag}>; expected <RSLogix5000Content>")
@@ -98,7 +108,7 @@ def parse_l5x(source: str | Path | bytes) -> L5XResult:
 
     for module in modules.findall("Module"):
         raw_catalog = module.get("CatalogNumber", "")
-        if not raw_catalog:
+        if not raw_catalog.strip():
             result.warnings.append(f"Module '{module.get('Name')}' has no catalog number; skipped")
             continue
         base, series = normalize_catalog_number(raw_catalog)
@@ -113,7 +123,7 @@ def parse_l5x(source: str | Path | bytes) -> L5XResult:
                     continue
                 if port.get("Upstream") == "true":
                     # The upstream port says where this module sits on its parent
-                    if port_address.isdigit():
+                    if port_address.isdecimal():
                         slot = int(port_address)
                     else:
                         address = port_address
