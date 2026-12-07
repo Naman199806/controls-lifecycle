@@ -1,0 +1,12 @@
+Part Number,Description,Mfr,On Hand,Bin,Min,Unit Cost
+1756-IB16/A,16pt DC input,Allen-Bradley,2,A-01-02,1,$450.00
+1756-ENBT/B,EtherNet/IP bridge,Rockwell,1,A-01-03,1,"1,250.50"
+1756-L61/B,ControlLogix L61,Rockwell Automation,0,A-02-01,1,
+1756-OB16E/A,16pt DC output,Rockwell Automation,1,A-01-04,,
+1756-IB16/A,16pt DC input (returned),Rockwell Automation,1,B-05-01,,
+FX3U-32MR/ES,Mitsubishi PLC,Mitsubishi,3,C-01-01,1,300
+,no part number,,4,X,,
+1756-PA72,power supply,Rockwell,abc,A-03-01,,
+1756-PB72,power supply,Rockwell,-2,A-03-02,,
+1756-CP3,cable,Rockwell,1.5,A-03-03,,
+1756-M16SE,motion,Rockwell,2,A-03-04,,free
