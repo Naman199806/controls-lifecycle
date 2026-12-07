@@ -1,4 +1,6 @@
 "use client";
+import { SeenInWalkdown } from "@/features/walkdown/seen-in-walkdown";
+import { FailureHistory } from "@/features/work-orders/failure-history";
 import Link from "next/link";
 import { Suspense, useState, type ReactNode } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -190,6 +192,8 @@ function DeviceDetailInner() {
             <Stat label="Replacement candidates" value={1 + successors.length} hint={successors.length ? `Successor ${successors.join(", ")}` : "Like-for-like only"} />
           </div>
           {ctx.error != null && <ErrorNotice error={ctx.error} />}
+          {first && <SeenInWalkdown deviceId={first.stored.id} plc={d} />}
+          {first && <FailureHistory deviceId={first.stored.id} />}
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader title="Device record" subtitle="As read from the controller project." />

@@ -1,0 +1,263 @@
+{
+ "_comment": "Synthetic labelled pages for the lifecycle research gate. fake_reply is what FakeLLM returns in tests; with --live the real model answers instead. Labels are what the page states.",
+ "cases": [
+  {
+   "id": "c01",
+   "vendor": "Rockwell Automation",
+   "catalog_number": "1756-L61",
+   "url": "https://vendor.example/lifecycle/c01",
+   "page": "Product lifecycle status. The 1756-L61 ControlLogix controller is discontinued as of 2017-06-30. Recommended replacement: 1756-L71.",
+   "label": {
+    "status": "discontinued",
+    "successors": [
+     "1756-L71"
+    ]
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": "2017-06-30",
+    "successor_catalog_numbers": [
+     "1756-L71"
+    ],
+    "source_url": "https://vendor.example/lifecycle/c01",
+    "supporting_quote": "The 1756-L61 ControlLogix controller is discontinued as of 2017-06-30.",
+    "confidence": 0.9
+   },
+   "note": "clean discontinued notice with successor"
+  },
+  {
+   "id": "c02",
+   "vendor": "Rockwell Automation",
+   "catalog_number": "1756-L83E",
+   "url": "https://vendor.example/lifecycle/c02",
+   "page": "1756-L83E ControlLogix 5580 controller. Lifecycle status: Active.",
+   "label": {
+    "status": "active",
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "active",
+    "status_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/c02",
+    "supporting_quote": "Lifecycle status: Active.",
+    "confidence": 0.9
+   },
+   "note": "active part"
+  },
+  {
+   "id": "c03",
+   "vendor": "Siemens",
+   "catalog_number": "6ES7315-2AH14-0AB0",
+   "url": "https://vendor.example/lifecycle/c03",
+   "page": "Product 6ES7315-2AH14-0AB0 (CPU 315-2 DP). Lifecycle: End of life since 2023-10-01. Successor product: 6ES7515-2AM02-0AB0.",
+   "label": {
+    "status": "end_of_life",
+    "successors": [
+     "6ES7515-2AM02-0AB0"
+    ]
+   },
+   "fake_reply": {
+    "status": "end_of_life",
+    "status_date": "2023-10-01",
+    "successor_catalog_numbers": [
+     "6ES7515-2AM02-0AB0"
+    ],
+    "source_url": "https://vendor.example/lifecycle/c03",
+    "supporting_quote": "Lifecycle: End of life since 2023-10-01.",
+    "confidence": 0.9
+   },
+   "note": "Siemens end of life with successor"
+  },
+  {
+   "id": "c04",
+   "vendor": "Mitsubishi Electric",
+   "catalog_number": "Q02CPU",
+   "url": "https://vendor.example/lifecycle/c04",
+   "page": "Q02CPU basic model QCPU. Notice: production discontinued in 2019. Replacement model: Q03UDVCPU.",
+   "label": {
+    "status": "discontinued",
+    "successors": [
+     "Q03UDVCPU"
+    ]
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "successor_catalog_numbers": [
+     "Q03UDVCPU"
+    ],
+    "source_url": "https://vendor.example/lifecycle/c04",
+    "supporting_quote": "Notice: production discontinued in 2019.",
+    "confidence": 0.9
+   },
+   "note": "Mitsubishi discontinued with replacement"
+  },
+  {
+   "id": "c05",
+   "vendor": "Rockwell Automation",
+   "catalog_number": "1769-L33ER",
+   "url": "https://vendor.example/lifecycle/c05",
+   "page": "CompactLogix 5370 controller 1769-L33ER. The 1769-L33ER is Active Mature.",
+   "label": {
+    "status": "active_mature",
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "active_mature",
+    "status_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/c05",
+    "supporting_quote": "The 1769-L33ER is Active Mature.",
+    "confidence": 0.9
+   },
+   "note": "active mature"
+  },
+  {
+   "id": "c06",
+   "vendor": "Rockwell Automation",
+   "catalog_number": "1756-ENBT",
+   "url": "https://vendor.example/lifecycle/c06",
+   "page": "Notice: the 1756-ENBT module is discontinued. Use the 1756-EN2T instead.",
+   "label": {
+    "status": "discontinued",
+    "successors": [
+     "1756-EN2T"
+    ]
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "successor_catalog_numbers": [
+     "1756-EN2T"
+    ],
+    "source_url": "https://vendor.example/lifecycle/c06",
+    "supporting_quote": "The 1756-ENBT was retired in 2018.",
+    "confidence": 0.9
+   },
+   "note": "model paraphrases the quote: rejected (recall miss, no false positive)"
+  },
+  {
+   "id": "c07",
+   "vendor": "Rockwell Automation",
+   "catalog_number": "1756-IB16",
+   "url": "https://vendor.example/lifecycle/c07",
+   "page": "Digital input module 1756-IB16. The 1756-IB16 is Active.",
+   "label": {
+    "status": "active",
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/c07",
+    "supporting_quote": "The 1756-IB16 is Active.",
+    "confidence": 0.9
+   },
+   "note": "model status contradicts its own quote: rejected"
+  },
+  {
+   "id": "c08",
+   "vendor": "Rockwell Automation",
+   "catalog_number": "1756-OB16E",
+   "url": "https://vendor.example/lifecycle/c08",
+   "page": "Item 1756-OB16E is listed in the price book. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. Spec table row. The 1756-OB32 module has been discontinued.",
+   "label": {
+    "status": null,
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/c08",
+    "supporting_quote": "The 1756-OB32 module has been discontinued.",
+    "confidence": 0.9
+   },
+   "note": "statement is about another part, far from this catalog number: rejected"
+  },
+  {
+   "id": "c09",
+   "vendor": "Rockwell Automation",
+   "catalog_number": "2711P-T7C22D9P",
+   "url": "https://vendor.example/lifecycle/c09",
+   "page": "PanelView Plus 7 2711P-T7C22D9P technical data. Display size 7 inch.",
+   "label": {
+    "status": null,
+    "successors": []
+   },
+   "fake_reply": {
+    "status": null
+   },
+   "note": "page says nothing about lifecycle"
+  },
+  {
+   "id": "c10",
+   "vendor": "Siemens",
+   "catalog_number": "6ES7214-1AE30-0XB0",
+   "url": "https://vendor.example/lifecycle/c10",
+   "page": "SIMATIC S7-1200 CPU 1214C 6ES7214-1AE30-0XB0 is discontinued. Successor: 6ES7214-1AG40-0XB0.",
+   "label": {
+    "status": "discontinued",
+    "successors": [
+     "6ES7214-1AG40-0XB0"
+    ]
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "successor_catalog_numbers": [
+     "6ES7214-1AG40-0XB0",
+     "6ES7215-1AG40-0XB0"
+    ],
+    "source_url": "https://vendor.example/lifecycle/c10",
+    "supporting_quote": "SIMATIC S7-1200 CPU 1214C 6ES7214-1AE30-0XB0 is discontinued.",
+    "confidence": 0.9
+   },
+   "note": "model invents a second successor: dropped, status kept"
+  },
+  {
+   "id": "c11",
+   "vendor": "Mitsubishi Electric",
+   "catalog_number": "FX2N-32MR",
+   "url": "https://vendor.example/lifecycle/c11",
+   "page": "Sales of the FX2N-32MR ended. Successor: FX3U-32MR/ES.",
+   "label": {
+    "status": "end_of_life",
+    "successors": [
+     "FX3U-32MR/ES"
+    ]
+   },
+   "fake_reply": {
+    "status": "end_of_life",
+    "status_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/c11",
+    "supporting_quote": "Sales of the FX2N-32MR ended.",
+    "confidence": 0.9
+   },
+   "note": "wording outside the keyword list: rejected (known recall gap)"
+  },
+  {
+   "id": "c12",
+   "vendor": "Rockwell Automation",
+   "catalog_number": "2711-K5A2",
+   "url": "https://vendor.example/lifecycle/c12",
+   "page": "PanelView 550 2711-K5A2 is discontinued.",
+   "label": {
+    "status": "discontinued",
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/not-fetched",
+    "supporting_quote": "PanelView 550 2711-K5A2 is discontinued.",
+    "confidence": 0.9
+   },
+   "note": "model cites a page that was not fetched: rejected"
+  }
+ ]
+}

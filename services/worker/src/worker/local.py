@@ -13,7 +13,7 @@ from worker import jobs, jobs_lifecycle
 TASKS = {"refresh_lifecycle_into_review": jobs_lifecycle.refresh_lifecycle_into_review,
          "ingest_file": jobs.ingest_file, "ingest_into_machine": jobs.ingest_into_machine,
          "extract_nameplate": jobs.extract_nameplate,
-         "refresh_lifecycle": jobs.refresh_lifecycle}
+         "refresh_lifecycle": jobs.refresh_lifecycle, "import_work_orders": jobs.import_work_orders}
 
 
 def dispatch(kind: str, kwargs: dict[str, Any]) -> None:

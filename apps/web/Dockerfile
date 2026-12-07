@@ -14,8 +14,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Forces `output: "standalone"` without touching next.config.ts (see runbook).
 ENV NEXT_PRIVATE_STANDALONE=true
 # NEXT_PUBLIC_* values are inlined at build time.
-ARG NEXT_PUBLIC_API_URL=http://localhost:8000
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_INGEST_URL=http://localhost:8000
+ENV NEXT_PUBLIC_INGEST_URL=$NEXT_PUBLIC_INGEST_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

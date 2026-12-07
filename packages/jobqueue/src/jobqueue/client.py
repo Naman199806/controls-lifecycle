@@ -11,7 +11,7 @@ from typing import Any, Callable, Optional
 from jobqueue.status import JobStatus, _now, get_store, uuid7
 
 KINDS = ("ingest_file", "ingest_into_machine", "extract_nameplate", "refresh_lifecycle",
-         "refresh_lifecycle_into_review")
+         "refresh_lifecycle_into_review", "import_work_orders")
 
 Dispatcher = Callable[[str, dict[str, Any]], None]
 _dispatcher: Optional[Dispatcher] = None

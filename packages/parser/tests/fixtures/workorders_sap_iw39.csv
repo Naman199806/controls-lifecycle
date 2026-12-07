@@ -1,0 +1,4 @@
+Order;Order Type;Description;Equipment;Functional Location;Created on;Actual finish;Material;Damage code;Breakdown duration
+4000123;PM01;Antriebsfehler Umrichter;FILLER-2;DE01-L2-FIL;14.02.2025;14.02.2025;6SL3210-1KE21-3UF1;D017;2,5
+4000124;PM02;Inspektion Schaltschrank;FILLER-2;DE01-L2-FIL;01.03.2025;01.03.2025;;;0
+4000125;PM01;Kartentausch;FILLER-2;DE01-L2-FIL;31.13.2025;;6ES7 521-1BL00-0AB0;D002;1

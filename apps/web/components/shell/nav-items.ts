@@ -1,5 +1,5 @@
 /** App shell navigation. Pure data + matching so it can be unit-tested. */
-export type NavIcon = "home" | "plants" | "devices" | "review" | "capture" | "upload" | "settings";
+export type NavIcon = "home" | "plants" | "devices" | "review" | "capture" | "upload" | "walkdown" | "workorders" | "settings";
 
 export interface NavItem {
   href: string;
@@ -18,6 +18,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/review", label: "Review", icon: "review", badge: "review" },
   { href: "/capture", label: "Capture", icon: "capture" },
   { href: "/upload", label: "Upload", icon: "upload" },
+  { href: "/walkdown", label: "Walkdown", icon: "walkdown" },
+  { href: "/work-orders", label: "Work orders", icon: "workorders" },
   { href: "/settings/team", label: "Settings", icon: "settings", also: ["/settings"] },
 ];
 

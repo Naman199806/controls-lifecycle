@@ -1,0 +1,279 @@
+{
+  "cover": {
+    "company": "Synthetic Foods Co",
+    "generated_by": "Racklore",
+    "plant_name": "Plant 1",
+    "report_date": "2026-12-07",
+    "scope": "machine",
+    "scope_name": "Filler 3",
+    "title": "Lifecycle risk report"
+  },
+  "devices": [
+    {
+      "candidates": [],
+      "catalog_number": "1756-L61/B",
+      "description": "ControlLogix controller",
+      "device_name": "Local",
+      "factors": [
+        {
+          "name": "lifecycle",
+          "points": 45,
+          "reason": "lifecycle status is discontinued"
+        },
+        {
+          "name": "spares",
+          "points": 30,
+          "reason": "no spare in stock"
+        },
+        {
+          "name": "criticality",
+          "points": 15,
+          "reason": "machine criticality 4/5 multiplies 75 by 1.2"
+        }
+      ],
+      "lifecycle": {
+        "checked_on": "2026-11-02",
+        "description": "ControlLogix controller",
+        "label": "Discontinued",
+        "source_label": "https://example.test/lifecycle/discontinued",
+        "source_url": "https://example.test/lifecycle/discontinued",
+        "status": "discontinued"
+      },
+      "line": "Line 3",
+      "machine": "Filler 3",
+      "risk_band": "critical",
+      "risk_score": 90,
+      "slot": 0,
+      "spare_note": "No spare in stock",
+      "spares_on_shelf": 0,
+      "vendor": "Rockwell Automation"
+    },
+    {
+      "candidates": [
+        {
+          "catalog_number": "1756-EN2T",
+          "citations": [
+            {
+              "rule_id": "ra-1756-en2t-fw-req",
+              "source_note": "SYNTHETIC. Stand-in for a PCDC controller-firmware requirement.",
+              "source_url": "https://compatibility.rockwellautomation.com/Pages/MultiProductSelector.aspx",
+              "synthetic": true
+            },
+            {
+              "rule_id": "ra-keying-compatible-module",
+              "source_note": "SYNTHETIC. Compatible Module keying accepts the same module at a same-or-newer revision.",
+              "source_url": "https://literature.rockwellautomation.com/idc/groups/literature/documents/at/lgx-at001_-en-p.pdf",
+              "synthetic": true
+            },
+            {
+              "rule_id": "ra-1756-enbt-successor",
+              "source_note": "SYNTHETIC. Lifecycle-style successor entry.",
+              "source_url": "https://www.rockwellautomation.com/en-us/support/product/product-compatibility-migration/lifecycle-status.html",
+              "synthetic": true
+            }
+          ],
+          "reasons": [
+            "[ra-1756-en2t-fw-req] 1756-EN2T requires controller firmware >= 18.0; controller has 20.011",
+            "[ra-keying-compatible-module] installed keying is 'Compatible Module' and catalog 1756-ENBT -> 1756-EN2T, series A -> ?, firmware 6.001 -> ?: cannot confirm the candidate is the same module, same or newer",
+            "[ra-1756-enbt-successor] 1756-EN2T is the documented successor of 1756-ENBT; a successor is not proof of drop-in replacement"
+          ],
+          "verdict": "needs_review",
+          "verdict_label": "Rule verdict: Needs review"
+        }
+      ],
+      "catalog_number": "1756-ENBT/A",
+      "description": null,
+      "device_name": "ENET_1",
+      "factors": [
+        {
+          "name": "lifecycle",
+          "points": 30,
+          "reason": "lifecycle status is end of life"
+        },
+        {
+          "name": "spares",
+          "points": 15,
+          "reason": "stock only in a different series; compatibility must be checked"
+        },
+        {
+          "name": "criticality",
+          "points": 9,
+          "reason": "machine criticality 4/5 multiplies 45 by 1.2"
+        }
+      ],
+      "lifecycle": {
+        "checked_on": "2026-11-02",
+        "description": null,
+        "label": "End of Life",
+        "source_label": "https://example.test/lifecycle/end_of_life",
+        "source_url": "https://example.test/lifecycle/end_of_life",
+        "status": "end_of_life"
+      },
+      "line": "Line 3",
+      "machine": "Filler 3",
+      "risk_band": "high",
+      "risk_score": 54,
+      "slot": 1,
+      "spare_note": "2 in other series (B); check compatibility",
+      "spares_on_shelf": 0,
+      "vendor": "Rockwell Automation"
+    },
+    {
+      "candidates": [],
+      "catalog_number": "1756-OB16E/A",
+      "description": null,
+      "device_name": "DO_Slot3",
+      "factors": [
+        {
+          "name": "lifecycle",
+          "points": 15,
+          "reason": "lifecycle status not known"
+        },
+        {
+          "name": "spares",
+          "points": 30,
+          "reason": "exact match listed but no usable quantity"
+        },
+        {
+          "name": "criticality",
+          "points": 9,
+          "reason": "machine criticality 4/5 multiplies 45 by 1.2"
+        }
+      ],
+      "lifecycle": {
+        "checked_on": null,
+        "description": null,
+        "label": "Unknown",
+        "source_label": "Not checked yet",
+        "source_url": null,
+        "status": "unknown"
+      },
+      "line": "Line 3",
+      "machine": "Filler 3",
+      "risk_band": "high",
+      "risk_score": 54,
+      "slot": 3,
+      "spare_note": "Listed, none usable",
+      "spares_on_shelf": 0,
+      "vendor": "Rockwell Automation"
+    },
+    {
+      "candidates": [],
+      "catalog_number": "1756-IB16/A",
+      "description": null,
+      "device_name": "DI_Slot2",
+      "factors": [
+        {
+          "name": "lifecycle",
+          "points": 0,
+          "reason": "lifecycle status is active"
+        },
+        {
+          "name": "spares",
+          "points": 0,
+          "reason": "3 exact spare(s) in stock"
+        },
+        {
+          "name": "criticality",
+          "points": 0,
+          "reason": "machine criticality 4/5 multiplies 0 by 1.2"
+        }
+      ],
+      "lifecycle": {
+        "checked_on": "2026-11-02",
+        "description": null,
+        "label": "Active",
+        "source_label": "https://example.test/lifecycle/active",
+        "source_url": "https://example.test/lifecycle/active",
+        "status": "active"
+      },
+      "line": "Line 3",
+      "machine": "Filler 3",
+      "risk_band": "low",
+      "risk_score": 0,
+      "slot": 2,
+      "spare_note": "3 exact spare(s)",
+      "spares_on_shelf": 3,
+      "vendor": "Rockwell Automation"
+    }
+  ],
+  "method": {
+    "bands": {
+      "critical": 75,
+      "high": 50,
+      "low": 0,
+      "medium": 25
+    },
+    "paragraphs": [
+      "Each device gets a risk score from 0 to 100. The score is a planning signal for spares and lifecycle exposure. It does not say whether a part is compatible or safe to install.",
+      "Lifecycle status adds points (Discontinued 45, End of Life 30, Active Mature 10, Unknown 15, Active 0). Spare coverage adds points (no spare 30, spare only in another series 15, exact spare on the shelf 0).",
+      "Known downtime cost per hour adds up to 10 points. The subtotal is then multiplied by the machine's criticality (1: x0.6, 2: x0.8, 3: x1, 4: x1.2, 5: x1.4; 3 when not set) and capped at 100.",
+      "Bands: low from 0, medium from 25, high from 50, critical from 75.",
+      "Lifecycle status shows its source and the date it was checked. A device with no checked record reads Unknown and still adds points: unknown is not treated as safe.",
+      "Replacement candidates are documented successors. Each one shows only the rules engine verdict and the rule it cites; anything a rule does not cover reads Needs review. Verify the cited source before ordering or installing a part.",
+      "Weights version risk-1.0.0. The same inputs always give the same scores."
+    ],
+    "weights_version": "risk-1.0.0"
+  },
+  "sources": [
+    {
+      "checked_on": "2026-11-02",
+      "kind": "lifecycle",
+      "note": "Lifecycle status End of Life",
+      "reference": "1756-ENBT/A",
+      "url": "https://example.test/lifecycle/end_of_life"
+    },
+    {
+      "checked_on": "2026-11-02",
+      "kind": "lifecycle",
+      "note": "Lifecycle status Active",
+      "reference": "1756-IB16/A",
+      "url": "https://example.test/lifecycle/active"
+    },
+    {
+      "checked_on": "2026-11-02",
+      "kind": "lifecycle",
+      "note": "Lifecycle status Discontinued",
+      "reference": "1756-L61/B",
+      "url": "https://example.test/lifecycle/discontinued"
+    },
+    {
+      "checked_on": null,
+      "kind": "rule",
+      "note": "SYNTHETIC. Stand-in for a PCDC controller-firmware requirement.",
+      "reference": "ra-1756-en2t-fw-req",
+      "url": "https://compatibility.rockwellautomation.com/Pages/MultiProductSelector.aspx"
+    },
+    {
+      "checked_on": null,
+      "kind": "rule",
+      "note": "SYNTHETIC. Lifecycle-style successor entry.",
+      "reference": "ra-1756-enbt-successor",
+      "url": "https://www.rockwellautomation.com/en-us/support/product/product-compatibility-migration/lifecycle-status.html"
+    },
+    {
+      "checked_on": null,
+      "kind": "rule",
+      "note": "SYNTHETIC. Compatible Module keying accepts the same module at a same-or-newer revision.",
+      "reference": "ra-keying-compatible-module",
+      "url": "https://literature.rockwellautomation.com/idc/groups/literature/documents/at/lgx-at001_-en-p.pdf"
+    },
+    {
+      "checked_on": null,
+      "kind": "weights",
+      "note": "Risk weights file (rules/data/risk_weights.yml)",
+      "reference": "risk-1.0.0",
+      "url": null
+    }
+  ],
+  "summary": {
+    "devices": 4,
+    "discontinued": 1,
+    "end_of_life": 1,
+    "machines": 1,
+    "no_spare": 3,
+    "spares_checked": true,
+    "top_risk_band": "critical",
+    "top_risk_score": 90
+  }
+}
