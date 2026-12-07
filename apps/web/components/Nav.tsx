@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AuthMenu from "./AuthMenu";
+import { TenantSwitcher } from "@/features/tenants/tenant-switcher";
 
 export default function Nav() {
   return (
@@ -10,7 +11,12 @@ export default function Nav() {
         <Link href="/" className="hover:underline">Upload</Link>
         <Link href="/installed-base" className="hover:underline">Installed base</Link>
         <Link href="/capture" className="hover:underline">Capture</Link>
-        <AuthMenu />
+        <Link href="/review" className="hover:underline">Review</Link>
+        <Link href="/settings/team" className="hover:underline">Settings</Link>
+        <span className="ml-auto flex items-center gap-4">
+          <TenantSwitcher />
+          <AuthMenu />
+        </span>
       </div>
     </header>
   );

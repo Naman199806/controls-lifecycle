@@ -25,9 +25,21 @@ export interface ClientOptions {
   fetch?: typeof fetch;
   /** Supabase access token for `Authorization: Bearer`; null when signed out. */
   getAccessToken?: () => Promise<string | null>;
+  /** Tenant for `X-Tenant-ID`; defaults to the one set with setActiveTenantId. */
+  getTenantId?: () => string | null;
 }
 
 let defaultTokenProvider: (() => Promise<string | null>) | undefined;
+let activeTenantId: string | null = null;
+
+/** The tenant every request acts in (`X-Tenant-ID`); null lets the API use the JWT's tenant. */
+export function setActiveTenantId(id: string | null) {
+  activeTenantId = id;
+}
+
+export function getActiveTenantId(): string | null {
+  return activeTenantId;
+}
 
 /** Registers the session token source for the shared `api` client (set by the auth provider). */
 export function setAccessTokenProvider(fn: (() => Promise<string | null>) | undefined) {
@@ -65,6 +77,8 @@ export function createClient(opts: ClientOptions = {}) {
     const tokenSource = opts.getAccessToken ?? defaultTokenProvider;
     const token = tokenSource ? await tokenSource() : null;
     if (token) headers["Authorization"] = `Bearer ${token}`;
+    const tenantId = opts.getTenantId ? opts.getTenantId() : activeTenantId;
+    if (tenantId) headers["X-Tenant-ID"] = tenantId;
     let body: BodyInit | undefined;
     if (o.form) body = o.form;
     else if (o.body !== undefined) {
