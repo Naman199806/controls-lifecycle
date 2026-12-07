@@ -2,6 +2,7 @@
 import { Suspense, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { Button, Card } from "@/components/ui/primitives";
 import { acceptInvite } from "@/features/tenants/api";
 import { useTenant } from "@/features/tenants/tenant-provider";
 
@@ -27,11 +28,23 @@ function InviteInner() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-3 border border-slate-300 bg-white p-6">
-      <h1 className="text-lg font-semibold">Join a company</h1>
-      <p className="text-slate-600">You were invited to a company workspace in Controls Lifecycle.</p>
-      <button type="button" onClick={accept} disabled={busy} className="bg-sky-800 px-3 py-1 text-white disabled:opacity-50">{busy ? "Joining…" : "Accept invite"}</button>
-      {error != null && <ErrorNotice error={error} />}
+    <div className="flex min-h-[70vh] items-center justify-center py-8">
+      <Card className="w-full max-w-md px-6 py-6">
+        <div className="mb-5 flex items-center gap-2">
+          <span aria-hidden className="grid size-8 place-items-center rounded-md bg-accent font-semibold text-accent-ink">R</span>
+          <span className="text-sm font-semibold tracking-tight text-ink">Racklore</span>
+        </div>
+        <h1 className="text-xl font-semibold tracking-tight text-ink">Join a company</h1>
+        <p className="mt-2 text-sm text-ink-muted">
+          You were invited to a company workspace in Racklore. Accepting gives you access to its plants,
+          installed base and review queue, with the role the inviter chose.
+        </p>
+        <div className="mt-5 space-y-3">
+          <Button variant="primary" onClick={accept} disabled={busy} className="h-10 w-full">{busy ? "Joining…" : "Accept invite"}</Button>
+          {error != null && <ErrorNotice error={error} />}
+          <p className="text-center text-xs text-ink-faint">Not expecting this? Close the page; nothing changes until you accept.</p>
+        </div>
+      </Card>
     </div>
   );
 }

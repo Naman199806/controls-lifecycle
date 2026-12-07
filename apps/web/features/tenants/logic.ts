@@ -42,3 +42,33 @@ export function needsOnboarding(tenants: Tenant[] | null, pathname: string): boo
   if (!tenants || tenants.length > 0) return false;
   return !NO_GATE.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
+
+/**
+ * The members API returns only user_id and role today. Email and name are read when present
+ * (the mock carries them; the API needs a change for it, see the PR notes). Never show a raw user id.
+ */
+export type MemberProfile = Member & { email?: string | null; name?: string | null };
+
+export function memberLabel(m: MemberProfile): { primary: string; secondary: string | null } {
+  const name = m.name?.trim() || null;
+  const email = m.email?.trim() || null;
+  if (name) return { primary: name, secondary: email };
+  if (email) return { primary: email, secondary: null };
+  return { primary: "Invited user", secondary: null };
+}
+
+/** An invite created in this browser session. The token is only returned once, so the link lives here. */
+export type PendingInvite = { email: string; role: NonNullable<Member["role"]>; expires_at: string; link: string };
+
+/** Adds an invite at the top, replaces an older one for the same email, and drops expired ones. */
+export function addPendingInvite(list: PendingInvite[], inv: PendingInvite, now = Date.now()): PendingInvite[] {
+  const email = inv.email.toLowerCase();
+  return [inv, ...list.filter((x) => x.email.toLowerCase() !== email)].filter((x) => Date.parse(x.expires_at) > now);
+}
+
+export function expiresLabel(iso: string, now = Date.now()): string {
+  const hours = Math.floor((Date.parse(iso) - now) / 3_600_000);
+  if (Number.isNaN(hours) || hours < 0) return "Expired";
+  if (hours < 24) return `Expires in ${hours} h`;
+  return `Expires in ${Math.floor(hours / 24)} d`;
+}
