@@ -36,3 +36,12 @@ Shared contract: `tasks/api-contract-v2.md` (lead-owned).
 | 17 | Contract pipeline OpenAPI -> TS | `contracts/**`, `scripts/`, `apps/web/lib/api/**` | Sonnet 5.5 medium |
 | 18 | Worker + job queue (Celery/Redis) | `services/worker/**`, `infra/` | Sonnet 5.5 medium |
 | 19 | Error taxonomy across packages | `parser/core/errors.py`, exception classes, `docs/error-codes.md` | Sonnet 5.5 medium |
+
+## Wave 5
+| # | Brief | Owns | Model |
+|---|-------|------|-------|
+| 20 | Jobs API (worker wired into HTTP) | `api/routes/jobs.py`, e2e jobs flow | Sonnet 5.5 medium |
+| 21 | packages/store: repositories over Postgres + RLS | `packages/store/**` | Opus 5.5 medium |
+| 22 | Auth + tenancy (Supabase JWT, collector API keys) | `api/core/auth.py` | Sonnet 5.5 medium |
+| 23 | Web: generated client everywhere, feature folders, ErrorNotice w/ request_id | `apps/web/**` | Sonnet 5.5 medium |
+| 24 | API routes split per resource + POST /verdict | `api/routes/*`, `api/schemas/` | Sonnet 5.5 medium |
