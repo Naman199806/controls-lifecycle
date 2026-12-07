@@ -139,6 +139,41 @@ def _clamp(value: Any) -> float:
         return 0.0
 
 
+def _excerpt(url: str, window: str) -> str:
+    return f"### SOURCE {url}\n{window}"
+
+
+def _prompt(manufacturer: str, base: str, excerpts: str) -> str:
+    return (f"Manufacturer: {manufacturer}\nCatalog number: {base}\n\n{excerpts}\n\n"
+            "Return the JSON object.")
+
+
+def max_prompt_chars(candidate_urls: list[str], catalog_number: str, manufacturer: str) -> int:
+    """Upper bound on system + user prompt characters for one research call (0 without URLs).
+
+    Lets a caller cap spend before the call: every page is trimmed to MAX_WINDOW_CHARS.
+    """
+    if not candidate_urls:
+        return 0
+    base, _series = normalize_catalog_number(catalog_number)
+    excerpts = "\n\n".join(_excerpt(url, "x" * MAX_WINDOW_CHARS) for url in candidate_urls)
+    return len(SYSTEM_PROMPT) + len(_prompt(manufacturer, base, excerpts))
+
+
+def _check_successors(successors: list[str], text: Optional[str]) -> tuple[list[str], list[str]]:
+    """Keep only successors whose catalog number appears on the cited source page."""
+    if text is None:
+        return [], (["successors dropped: source page not verified"] if successors else [])
+    upper = text.upper()
+    kept, notes = [], []
+    for s in successors:
+        if s.upper() in upper:
+            kept.append(s)
+        else:
+            notes.append(f"successor {s} not found on the source page; dropped")
+    return kept, notes
+
+
 def research_lifecycle(llm: LLMClient, fetcher: Fetcher, catalog_number: str,
                        manufacturer: str, candidate_urls: list[str]) -> LifecycleProposal:
     base, _series = normalize_catalog_number(catalog_number)
@@ -163,10 +198,8 @@ def research_lifecycle(llm: LLMClient, fetcher: Fetcher, catalog_number: str,
         proposal.reasons.append("no pages could be fetched")
         return proposal
 
-    excerpts = "\n\n".join(
-        f"### SOURCE {url}\n{trim_window(text, base)}" for url, text in pages.items())
-    prompt = (f"Manufacturer: {manufacturer}\nCatalog number: {base}\n\n{excerpts}\n\n"
-              "Return the JSON object.")
+    excerpts = "\n\n".join(_excerpt(url, trim_window(text, base)) for url, text in pages.items())
+    prompt = _prompt(manufacturer, base, excerpts)
     response = llm.complete([Message(role="user", text=prompt)], system=SYSTEM_PROMPT,
                             max_tokens=1024, temperature=0.0)
 
@@ -210,7 +243,9 @@ def research_lifecycle(llm: LLMClient, fetcher: Fetcher, catalog_number: str,
         if status in STATUSES and not _status_consistent(status, quote):
             reasons.append(f"quote does not support status {status!r}")
 
-    proposal.reasons.extend(reasons)
+    proposal.successor_catalog_numbers, successor_notes = _check_successors(
+        proposal.successor_catalog_numbers, text)
+    proposal.reasons.extend(reasons + successor_notes)
     if reasons:
         proposal.confidence = min(model_conf, UNVERIFIED_MAX_CONFIDENCE)
         return proposal

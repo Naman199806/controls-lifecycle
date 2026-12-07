@@ -12,7 +12,7 @@ from uuid import UUID
 
 from parser import normalize_catalog_number
 
-from ._sql import one_or_none
+from ._sql import Session, one_or_none, rows
 from .errors import StoreInvalidInput, StoreNotFound
 from .session import ServiceSession
 
@@ -132,3 +132,16 @@ def get_lifecycle(s: ServiceSession, record_id: UUID) -> LifecycleRecord:
         raise StoreNotFound(f"lifecycle_record {record_id} not found",
                             details={"table": "lifecycle_record", "id": str(record_id)})
     return _lc(r)
+
+
+def catalog_numbers_with_lifecycle(s: Session, manufacturer: str) -> set[str]:
+    """Normalized base catalog numbers of ``manufacturer`` that already have a lifecycle record.
+
+    Only confirmed facts reach the catalog, so this is the set a bootstrap run can skip.
+    Readable from a tenant session (catalog_read policy) or the service role.
+    """
+    name = _require_text(manufacturer, "manufacturer")
+    return {r.catalog_number for r in rows(
+        s, "select distinct p.catalog_number from catalog_part p "
+           "join manufacturer m on m.id = p.manufacturer_id "
+           "join lifecycle_record l on l.catalog_part_id = p.id where m.name = :n", n=name)}

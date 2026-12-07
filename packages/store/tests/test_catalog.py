@@ -111,3 +111,25 @@ def test_web_page_proposal_reject_keeps_reason(a, tenants):
         assert extractions.get(s, x.id).review_reason == "wrong part family"
         with pytest.raises(StoreInvalidTransition):
             extractions.confirm(s, x.id, reviewer, target_id=uuid.uuid4())
+
+
+def test_catalog_numbers_with_lifecycle_requires_manufacturer():
+    with pytest.raises(StoreInvalidInput):
+        catalog.catalog_numbers_with_lifecycle(NoDb(), " ")
+
+
+def test_catalog_numbers_with_lifecycle(svc, a):
+    with svc() as s:
+        catalog.record_lifecycle(s, manufacturer="Rockwell Automation", catalog_number="1756-ENBT/A",
+                                 status="discontinued", source_url=URL)
+        catalog.ensure_part(s, "Rockwell Automation", "1756-EN2T")  # a part with no lifecycle fact yet
+        catalog.record_lifecycle(s, manufacturer="Siemens", catalog_number="6ES7 315-2AH14-0AB0",
+                                 status="active_mature", source_url=URL)
+        ra = catalog.catalog_numbers_with_lifecycle(s, "Rockwell Automation")
+        si = catalog.catalog_numbers_with_lifecycle(s, "Siemens")
+        none = catalog.catalog_numbers_with_lifecycle(s, "Mitsubishi Electric")
+    assert "1756-ENBT" in ra and "1756-EN2T" not in ra
+    assert "6ES7315-2AH14-0AB0" in si and "1756-ENBT" not in si
+    assert none == set()
+    with a() as s:  # tenants can read the shared catalog, so a tenant session works too
+        assert "1756-ENBT" in catalog.catalog_numbers_with_lifecycle(s, "Rockwell Automation")
