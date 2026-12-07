@@ -2,6 +2,16 @@
 
 Working codename for a vendor-neutral controls lifecycle platform: it builds a plant's installed base from PLC exports, matches it to the storeroom, and ranks obsolescence risk per machine.
 
+## Quickstart
+
+```bash
+make up
+.venv/Scripts/python scripts/seed_demo.py --database-url postgresql://controls:controls@localhost:5432/controls
+```
+
+Then open <http://localhost:3000>. The full walkthrough, including what to click, is in
+[docs/quickstart.md](docs/quickstart.md). A five-minute investor demo is in [docs/demo-script.md](docs/demo-script.md).
+
 ## Layout
 
 | Path | What it is |
