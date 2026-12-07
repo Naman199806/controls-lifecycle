@@ -18,14 +18,15 @@ from .models import Evidence, EvidenceIn, Extraction
 from .pagination import Page
 from .session import TenantSession
 
-# Must match the CHECK constraint on extraction.source_kind (db/migrations/0002).
+# Must match the latest CHECK constraint on extraction.source_kind (db/migrations/0005).
 SOURCE_KINDS = frozenset({"l5x", "aml", "gxworks_csv", "nameplate_photo", "manual_pdf",
-                          "storeroom_csv", "chat"})
+                          "storeroom_csv", "chat", "web_page"})
+MAX_REASON_CHARS = 1000
 # Must match the CHECK constraint on evidence.kind (db/migrations/0002).
 EVIDENCE_KINDS = frozenset({"image_region", "file_line", "url", "text_span"})
 
 _COLS = ("id, source_kind, source_document_id, target_table, target_id, payload, confidence, "
-         "model, status, reviewed_by, reviewed_at, created_at")
+         "model, status, reviewed_by, reviewed_at, created_at, review_reason")
 _SELECT = f"select {_COLS} from extraction"
 
 
@@ -35,7 +36,7 @@ def _map(r, evidence: list[Evidence] | None = None) -> Extraction:
         target_table=r.target_table, target_id=r.target_id, payload=r.payload,
         confidence=Decimal(r.confidence), model=r.model, status=r.status,
         reviewed_by=r.reviewed_by, reviewed_at=r.reviewed_at, created_at=r.created_at,
-        evidence=list(evidence or []),
+        evidence=list(evidence or []), review_reason=r.review_reason,
     )
 
 
@@ -101,7 +102,7 @@ def get(s: TenantSession, extraction_id: UUID) -> Extraction:
 
 
 def _review(s: TenantSession, extraction_id: UUID, reviewer: UUID, status: str,
-            target_id: UUID | None) -> Extraction:
+            target_id: UUID | None, reason: str | None = None) -> Extraction:
     cur = one_or_none(s, "select status from extraction where id = :id for update", id=extraction_id)
     if cur is None:
         raise _not_found(extraction_id)
@@ -113,8 +114,9 @@ def _review(s: TenantSession, extraction_id: UUID, reviewer: UUID, status: str,
     r = one_or_none(
         s,
         "update extraction set status = :st, reviewed_by = :rv, reviewed_at = now(), "
-        f"target_id = coalesce(cast(:tg as uuid), target_id) where id = :id returning {_COLS}",
-        st=status, rv=reviewer, tg=target_id, id=extraction_id,
+        "target_id = coalesce(cast(:tg as uuid), target_id), review_reason = :rs "
+        f"where id = :id returning {_COLS}",
+        st=status, rv=reviewer, tg=target_id, rs=reason, id=extraction_id,
     )
     return _map(r, _evidence_for(s, [r.id])[r.id])
 
@@ -134,8 +136,13 @@ def confirm(s: TenantSession, extraction_id: UUID, reviewer: UUID,
     return _review(s, extraction_id, reviewer, "confirmed", target_id)
 
 
-def reject(s: TenantSession, extraction_id: UUID, reviewer: UUID) -> Extraction:
-    return _review(s, extraction_id, reviewer, "rejected", None)
+def reject(s: TenantSession, extraction_id: UUID, reviewer: UUID,
+           reason: str | None = None) -> Extraction:
+    """Mark a proposal rejected, keeping the reviewer's reason (at most 1000 chars)."""
+    if reason is not None and len(reason) > MAX_REASON_CHARS:
+        raise StoreInvalidInput(f"reason longer than {MAX_REASON_CHARS} characters",
+                                details={"max": MAX_REASON_CHARS})
+    return _review(s, extraction_id, reviewer, "rejected", None, reason)
 
 
 def list_pending(s: TenantSession, cursor: str | None = None, limit: int | None = None) -> Page[Extraction]:
