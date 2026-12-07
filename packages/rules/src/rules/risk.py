@@ -7,10 +7,11 @@ and lifecycle exposure; it never says a part is compatible or safe to install.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from functools import lru_cache
 from parser import Device, Match
 from pathlib import Path
-from typing import Iterable, Literal, Optional
+from typing import Any, Iterable, Literal, Optional
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -69,6 +70,66 @@ class RiskWeights(BaseModel):
     downtime_cost: list[dict[str, float]]
     criticality_multiplier: dict[int, float]
     bands: dict[str, int]
+    # Failure history from imported CMMS work orders (brief 53). Defaults apply while the YAML
+    # file does not list them; both only add points when a device has history in the window.
+    failure_frequency: list[dict[str, float]] = Field(default_factory=lambda: [
+        {"min_count": 6, "points": 15}, {"min_count": 3, "points": 10},
+        {"min_count": 1, "points": 5}, {"min_count": 0, "points": 0}])
+    failure_downtime: list[dict[str, float]] = Field(default_factory=lambda: [
+        {"min_minutes": 1440, "points": 10}, {"min_minutes": 480, "points": 5},
+        {"min_minutes": 0, "points": 0}])
+
+
+FAILURE_WINDOW_MONTHS = 24
+MAX_CITED = 5
+
+
+class FailureHistory(BaseModel):
+    """Failure work orders for one device in the scoring window, with where each one came from."""
+    model_config = ConfigDict(frozen=True)
+
+    failures: int = Field(ge=0)
+    downtime_minutes: int = Field(ge=0)
+    window_months: int = FAILURE_WINDOW_MONTHS
+    citations: list[str] = Field(default_factory=list)  # "<file> row <n> (<work order id>)"
+
+
+def _months_before(t: datetime, months: int) -> datetime:
+    y, m = divmod(t.year * 12 + (t.month - 1) - months, 12)
+    m += 1
+    day = t.day
+    while True:
+        try:
+            return t.replace(year=y, month=m, day=day)
+        except ValueError:  # 31 Mar - 1 month -> 28/29 Feb
+            day -= 1
+
+
+def failure_history(orders: Iterable[Any], *, as_of: datetime,
+                    window_months: int = FAILURE_WINDOW_MONTHS) -> FailureHistory:
+    """Count failure work orders opened in [as_of - window_months, as_of] and sum their downtime.
+
+    `orders` are `parser.workorders.WorkOrder`-like: opened_at (aware), is_failure, downtime_minutes,
+    source_row, external_id and optionally source_file. `as_of` is explicit: no clock here.
+    Preventive work is not a failure and its planned downtime is not counted.
+    """
+    if as_of.tzinfo is None:
+        raise ValueError("as_of must be timezone-aware (UTC)")
+    start = _months_before(as_of, window_months)
+    hits = sorted((o for o in orders if o.is_failure and start <= o.opened_at <= as_of),
+                  key=lambda o: (getattr(o, "source_file", None) or "", o.source_row, o.external_id))
+    cites = [f"{getattr(o, 'source_file', None) or 'work-order import'} row {o.source_row} ({o.external_id})"
+             for o in hits]
+    return FailureHistory(failures=len(hits), downtime_minutes=sum(o.downtime_minutes or 0 for o in hits),
+                          window_months=window_months, citations=cites)
+
+
+def _cited(h: FailureHistory) -> str:
+    if not h.citations:
+        return "source: imported CMMS work orders"
+    shown = "; ".join(h.citations[:MAX_CITED])
+    more = len(h.citations) - MAX_CITED
+    return f"source: {shown}" + (f"; and {more} more" if more > 0 else "")
 
 
 def load_risk_weights(path: Path = WEIGHTS_FILE) -> RiskWeights:
@@ -114,6 +175,7 @@ def score_device(
     downtime_cost_per_hour: Optional[float] = None,
     *,
     firmware_age_years: Optional[float] = None,
+    failure_history: Optional[FailureHistory] = None,
     weights: Optional[RiskWeights] = None,
 ) -> RiskScore:
     """Score one device 0-100. Same input, same output: no clock, no randomness, no I/O
@@ -155,6 +217,17 @@ def score_device(
         pts = _tier(downtime_cost_per_hour, w.downtime_cost, "min_per_hour")
         factors.append(Factor(name="downtime_cost", points=pts,
                               reason=f"downtime costs {downtime_cost_per_hour:g} per hour"))
+
+    if failure_history is not None:
+        h, months = failure_history, failure_history.window_months
+        pts = _tier(h.failures, w.failure_frequency, "min_count")
+        factors.append(Factor(name="failure_frequency", points=pts,
+                              reason=f"{h.failures} failure work order(s) in the last {months} months "
+                                     f"({_cited(h)})"))
+        pts = _tier(h.downtime_minutes, w.failure_downtime, "min_minutes")
+        factors.append(Factor(name="failure_downtime", points=pts,
+                              reason=f"{h.downtime_minutes / 60:g} h of failure downtime in the last {months} "
+                                     f"months ({_cited(h)})"))
 
     subtotal = sum(f.points for f in factors)
     mult = w.criticality_multiplier[machine_criticality]
@@ -204,6 +277,7 @@ def score_machine(device_scores: Iterable[RiskScore]) -> MachineRisk:
 
 
 __all__ = [
+    "FAILURE_WINDOW_MONTHS", "FailureHistory", "failure_history",
     "Band", "Driver", "Factor", "MachineRisk", "RiskScore", "RiskWeights", "WEIGHTS_FILE",
     "band_for", "default_risk_weights", "load_risk_weights", "score_device", "score_machine",
 ]
