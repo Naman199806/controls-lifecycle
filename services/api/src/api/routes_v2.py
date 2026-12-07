@@ -10,10 +10,10 @@ from decimal import Decimal, InvalidOperation
 from pathlib import PurePath
 from typing import Literal, Optional
 
-from ai.copilot import answer as copilot_answer
-from ai.llm import LLMClient, Message
-from ai.nameplate import NameplateExtractionError, NameplateInputError, extract_nameplate
-from ai.tools import PlantContext
+from ai.features.copilot import answer as copilot_answer
+from ai.core.llm import LLMClient, Message
+from ai.features.nameplate import NameplateExtractionError, NameplateInputError, extract_nameplate
+from ai.features.copilot import PlantContext
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from parser import (

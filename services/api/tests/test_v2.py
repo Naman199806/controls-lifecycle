@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from ai.fake import FakeLLM
-from ai.llm import LLMResponse, ToolCall
+from ai.core.fake import FakeLLM
+from ai.core.llm import LLMResponse, ToolCall
 from api.ai_deps import get_llm_dep
 from api.main import app
 
@@ -250,5 +250,9 @@ def test_copilot_llm_failure_is_500_without_trace(client, headers, fake_llm):
 
 
 def test_validation_errors_are_detail_strings(client, headers):
-    r = client.post("/copilot/ask", headers=headers, json={"devices": []})
+    app.dependency_overrides[get_llm_dep] = lambda: FakeLLM([])
+    try:
+        r = client.post("/copilot/ask", headers=headers, json={"devices": []})
+    finally:
+        app.dependency_overrides.clear()
     assert r.status_code == 422 and isinstance(r.json()["detail"], str)

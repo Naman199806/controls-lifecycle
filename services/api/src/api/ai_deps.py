@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from ai.config import get_llm
-from ai.llm import LLMClient
+from ai.core.config import get_llm
+from ai.core.llm import LLMClient
 from fastapi import HTTPException
 
 
