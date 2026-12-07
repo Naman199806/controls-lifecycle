@@ -4,8 +4,9 @@ import { Button, CatalogNo, cx, EmptyState, StatusPill, Table, Td, Th } from "@/
 import { BandBadge } from "@/features/risk/risk-summary";
 import { SparesCell } from "@/features/storeroom/spares-cell";
 import type { DeviceRow } from "./device-rows";
+import { deviceHref as hrefFor } from "./device-ref";
 
-const deviceHref = (r: DeviceRow) => `/devices/${encodeURIComponent(r.name)}`;
+const deviceHref = (r: DeviceRow) => hrefFor(r.id);
 const slotAddr = (r: DeviceRow) => [r.slot != null ? `Slot ${r.slot}` : null, r.address].filter(Boolean).join(" · ") || "—";
 
 /**
