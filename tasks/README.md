@@ -82,3 +82,12 @@ Shared contract: `tasks/api-contract-v3.md` (lead-owned).
 | 39 | Documents + S3-compatible object storage | `store/documents.py`, `jobqueue/storage_s3.py`, ingest_into_machine | Sonnet 5.5 medium |
 | 40 | Tenant onboarding + members + invites | `store/tenants.py`, `routes/tenants.py` | Sonnet 5.5 medium |
 | 41 | Independent security review (prove with tests, then fix) | `tests/security/**`, review doc | Opus 5.5 medium |
+
+## Wave 10 (hardening + pilot readiness)
+| # | Brief | Owns | Model |
+|---|-------|------|-------|
+| 42 | Browser test of the investor demo (Playwright) | `tests/browser/**`, data-testids | Sonnet 5.5 medium |
+| 43 | Parser robustness against real-world variants | `packages/parser/tests/robustness/**`, proven fixes | Sonnet 5.5 medium |
+| 44 | Web: review queue, team, API keys, onboarding | `apps/web/**` | Sonnet 5.5 medium |
+| 45 | Load and scale test (100k devices, 10 tenants) | `tests/load/**`, capacity runbook | Sonnet 5.5 medium |
+| 46 | Pilot onboarding kit (security overview, questionnaire, collector install, pilot plan) | `docs/pilot/**` | Sonnet 5.5 medium |
