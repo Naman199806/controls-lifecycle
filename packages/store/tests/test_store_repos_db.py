@@ -123,8 +123,8 @@ def test_storeroom_replace_items(a):
         assert [i.item.raw_catalog_number for i in storeroom.list(s, room.id).items] == ["C"]
 
 
-def test_confirm_and_reject(a):
-    reviewer = uuid.uuid4()
+def test_confirm_and_reject(a, tenants):
+    reviewer = tenants[0].user_id  # reviewers are real users (FK to auth.users)
     with a() as s:
         x = extractions.propose(s, source_kind="nameplate_photo", target_table="device", payload={"k": "v"},
                                 confidence=0.8, model="fake",
