@@ -123,10 +123,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/verdict": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verdict */
+        post: operations["verdict_verdict_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** CandidateIn */
+        CandidateIn: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Firmware */
+            firmware?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Series */
+            series?: string | null;
+        };
+        /** Citation */
+        Citation: {
+            /** Rule Id */
+            rule_id: string;
+            /** Source Note */
+            source_note: string;
+            /** Source Url */
+            source_url: string;
+            /**
+             * Synthetic
+             * @default false
+             */
+            synthetic: boolean;
+        };
         /** ControllerOut */
         ControllerOut: {
             /** Firmware */
@@ -378,6 +420,31 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** Verdict */
+        Verdict: {
+            /** Citations */
+            citations?: components["schemas"]["Citation"][];
+            /** Reasons */
+            reasons?: string[];
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "compatible" | "not_compatible" | "needs_review";
+            /** Rule Ids */
+            rule_ids?: string[];
+        };
+        /** VerdictContextIn */
+        VerdictContextIn: {
+            /** Controller Firmware */
+            controller_firmware?: string | null;
+        };
+        /** VerdictRequest */
+        VerdictRequest: {
+            candidate: components["schemas"]["CandidateIn"];
+            context?: components["schemas"]["VerdictContextIn"] | null;
+            installed: components["schemas"]["DeviceIn"];
+        };
     };
     responses: never;
     parameters: never;
@@ -551,6 +618,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoreroomImportResponse"];
+                };
+            };
+        };
+    };
+    verdict_verdict_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerdictRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Verdict"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
