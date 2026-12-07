@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useParams } from "next/navigation";
-import { useResult } from "@/lib/store";
+import { useResult, loadItems } from "@/lib/store";
+import Copilot from "@/components/Copilot";
 
 function Soon({ title }: { title: string }) {
   return (
@@ -17,6 +18,7 @@ function DeviceDetailInner() {
   const { id } = useParams<{ id: string }>();
   const name = decodeURIComponent(id);
   const { result, ready } = useResult();
+  const [items] = useState(() => (typeof window === "undefined" ? [] : loadItems()));
   if (!ready) return <p>Loading…</p>;
   const d = result.devices.find((x) => x.name === name);
   if (!d) {
@@ -29,7 +31,8 @@ function DeviceDetailInner() {
     ["Inhibited", d.inhibited ? "Yes" : "No"],
   ];
   return (
-    <div>
+    <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
+    <div className="min-w-0">
       <p className="mb-2"><Link className="text-sky-800 underline" href="/installed-base">← Installed base</Link></p>
       <h1 className="mb-3 text-lg font-semibold">{d.name} <span className="font-mono text-base font-normal text-slate-600">{d.catalog_number}</span></h1>
       <dl className="mb-4 grid max-w-3xl grid-cols-[10rem_1fr] border border-slate-300 bg-white">
@@ -44,6 +47,8 @@ function DeviceDetailInner() {
         <Soon title="Lifecycle status" />
         <Soon title="Risk assessment" />
       </div>
+    </div>
+    <Copilot devices={[d, ...result.devices.filter((x) => x !== d)]} items={items} />
     </div>
   );
 }

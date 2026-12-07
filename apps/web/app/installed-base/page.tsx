@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useResult } from "@/lib/store";
+import { useMemo, useRef, useState } from "react";
+import { useResult, saveItems, loadItems } from "@/lib/store";
+import { importStoreroom, matchSpares, API_CONFIGURED } from "@/lib/api";
+import Copilot from "@/components/Copilot";
 import { devicesToCsv } from "@/lib/csv";
-import type { Device } from "@/lib/types";
+import type { Device, Match, StoreroomItem } from "@/lib/types";
 
 type Key = "name" | "catalog_number" | "series" | "firmware" | "slot" | "address" | "inhibited";
 const HEADERS: [Key, string][] = [
@@ -19,19 +21,60 @@ function cmp(a: Device, b: Device, k: Key): number {
   return typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
 }
 
+function Spares({ m }: { m?: Match }) {
+  if (!m) return <span className="text-slate-400">—</span>;
+  if (m.match_type === "exact") return <span className="bg-green-100 px-1.5 text-green-900">{m.qty_available} in stock{m.bins.length ? `, ${m.bins.join(", ")}` : ""}</span>;
+  if (m.match_type === "series_mismatch") return <span className="bg-amber-100 px-1.5 text-amber-900">Series mismatch: has /{m.mismatch_series.join(", /")}, not a valid spare</span>;
+  return <span className="bg-red-100 px-1.5 font-semibold text-red-900">No spare</span>;
+}
+
 export default function InstalledBase() {
   const { result, ready, isMock } = useResult();
   const [q, setQ] = useState("");
   const [onlyInhibited, setOnlyInhibited] = useState(false);
+  const [onlyNoSpare, setOnlyNoSpare] = useState(false);
+  const [items, setItems] = useState<StoreroomItem[]>(() => (typeof window === "undefined" ? [] : loadItems()));
+  const [matches, setMatches] = useState<Match[] | null>(null);
+  const [rejected, setRejected] = useState<{ row: number; reason: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const csvInput = useRef<HTMLInputElement>(null);
   const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: "slot", dir: 1 });
+
+  const byName = useMemo(() => new Map((matches ?? []).map((m) => [m.device_name, m])), [matches]);
+  const counts = useMemo(() => {
+    const c = { exact: 0, series_mismatch: 0, no_spare: 0 };
+    for (const m of matches ?? []) c[m.match_type]++;
+    return c;
+  }, [matches]);
+
+  async function uploadStoreroom(file: File | undefined) {
+    if (!file) return;
+    setErr(null);
+    if (!file.name.toLowerCase().endsWith(".csv")) return setErr("Storeroom file must be a .csv");
+    setBusy(true);
+    try {
+      const imp = await importStoreroom(file);
+      const m = await matchSpares(result.devices, imp.items);
+      saveItems(imp.items);
+      setItems(imp.items);
+      setRejected(imp.rejected);
+      setMatches(m);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Storeroom import failed");
+    } finally {
+      setBusy(false);
+      if (csvInput.current) csvInput.current.value = "";
+    }
+  }
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return result.devices
-      .filter((d) => (!onlyInhibited || d.inhibited) &&
+      .filter((d) => (!onlyInhibited || d.inhibited) && (!onlyNoSpare || byName.get(d.name)?.match_type === "no_spare") &&
         (!needle || [d.name, d.catalog_number, d.raw_catalog_number, d.address, d.firmware, d.parent].some((v) => v?.toLowerCase().includes(needle))))
       .sort((a, b) => cmp(a, b, sort.k) * sort.dir);
-  }, [result, q, onlyInhibited, sort]);
+  }, [result, q, onlyInhibited, onlyNoSpare, byName, sort]);
 
   function exportCsv() {
     const url = URL.createObjectURL(new Blob([devicesToCsv(rows)], { type: "text/csv" }));
@@ -45,7 +88,8 @@ export default function InstalledBase() {
   if (!ready) return <p>Loading…</p>;
   const c = result.controller;
   return (
-    <div>
+    <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
+    <div className="min-w-0">
       <section className="mb-4 border border-slate-300 bg-white p-3">
         <h1 className="text-lg font-semibold">{c.name}</h1>
         <dl className="mt-1 flex flex-wrap gap-x-8 gap-y-1 text-slate-700">
@@ -65,9 +109,23 @@ export default function InstalledBase() {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name, catalog #, address…" aria-label="Filter devices"
           className="w-72 border border-slate-400 bg-white px-2 py-1" />
         <label className="flex items-center gap-1"><input type="checkbox" checked={onlyInhibited} onChange={(e) => setOnlyInhibited(e.target.checked)} /> Inhibited only</label>
+        <label className="flex items-center gap-1"><input type="checkbox" checked={onlyNoSpare} disabled={!matches} onChange={(e) => setOnlyNoSpare(e.target.checked)} /> Only devices without spares</label>
+        <input ref={csvInput} type="file" accept=".csv" className="hidden" aria-label="Storeroom CSV" onChange={(e) => uploadStoreroom(e.target.files?.[0])} />
+        <button onClick={() => csvInput.current?.click()} disabled={busy} className="border border-slate-400 bg-white px-3 py-1 hover:bg-slate-200 disabled:opacity-50">{busy ? "Matching…" : "Upload storeroom CSV"}</button>
         <span className="text-slate-500">{rows.length} of {result.devices.length}</span>
         <button onClick={exportCsv} className="ml-auto border border-slate-400 bg-white px-3 py-1 hover:bg-slate-200">Export CSV</button>
       </div>
+
+      {err && <p role="alert" className="mb-2 border border-red-300 bg-red-50 p-2 text-red-800">{err}</p>}
+      {matches && (
+        <p className="mb-2 border border-slate-300 bg-white p-2">
+          Spares ({items.length} storeroom items{!API_CONFIGURED && ", mock matcher"}):{" "}
+          <span className="font-semibold text-green-800">{counts.exact} covered</span> ·{" "}
+          <span className="font-semibold text-amber-800">{counts.series_mismatch} series mismatch</span> ·{" "}
+          <span className="font-semibold text-red-800">{counts.no_spare} no spare</span>
+          {rejected.length > 0 && <span className="ml-2 text-slate-600">{rejected.length} CSV rows rejected ({rejected.slice(0, 3).map((r) => `row ${r.row}: ${r.reason}`).join("; ")}{rejected.length > 3 ? "…" : ""})</span>}
+        </p>
+      )}
 
       <table className="w-full border-collapse border border-slate-300 bg-white text-left">
         <thead className="bg-slate-200">
@@ -79,6 +137,7 @@ export default function InstalledBase() {
                 </button>
               </th>
             ))}
+            <th scope="col" className="border-b border-slate-300 px-2 py-1.5 font-semibold">Spares</th>
           </tr>
         </thead>
         <tbody>
@@ -91,11 +150,14 @@ export default function InstalledBase() {
               <td className="px-2 py-1">{d.slot ?? "—"}</td>
               <td className="px-2 py-1 font-mono">{d.address ?? "—"}</td>
               <td className="px-2 py-1">{d.inhibited ? <span className="bg-amber-200 px-1.5 font-semibold text-amber-900">INHIBITED</span> : "No"}</td>
+              <td className="px-2 py-1"><Spares m={byName.get(d.name)} /></td>
             </tr>
           ))}
-          {rows.length === 0 && <tr><td colSpan={HEADERS.length} className="px-2 py-4 text-center text-slate-500">No devices match.</td></tr>}
+          {rows.length === 0 && <tr><td colSpan={HEADERS.length + 1} className="px-2 py-4 text-center text-slate-500">No devices match.</td></tr>}
         </tbody>
       </table>
+    </div>
+    <Copilot devices={result.devices} items={items} />
     </div>
   );
 }

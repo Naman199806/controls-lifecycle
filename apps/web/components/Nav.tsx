@@ -7,6 +7,7 @@ export default function Nav() {
         <span className="font-semibold tracking-wide">Controls Lifecycle</span>
         <Link href="/" className="hover:underline">Upload</Link>
         <Link href="/installed-base" className="hover:underline">Installed base</Link>
+        <Link href="/capture" className="hover:underline">Capture</Link>
       </div>
     </header>
   );
