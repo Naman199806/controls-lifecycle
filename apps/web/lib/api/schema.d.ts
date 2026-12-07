@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/copilot/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copilot Ask */
+        post: operations["copilot_ask_copilot_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -38,6 +55,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Match */
+        post: operations["match_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/nameplate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nameplate */
+        post: operations["nameplate_nameplate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ready */
+        get: operations["ready_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storeroom/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Storeroom Import */
+        post: operations["storeroom_import_storeroom_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -50,6 +135,59 @@ export interface components {
             name: string;
             /** Processor Type */
             processor_type?: string | null;
+        };
+        /** CopilotRequest */
+        CopilotRequest: {
+            /** Devices */
+            devices: components["schemas"]["DeviceIn"][];
+            /** History */
+            history?: components["schemas"]["HistoryTurn"][];
+            /** Items */
+            items?: components["schemas"]["StoreroomItemModel"][];
+            /** Question */
+            question: string;
+        };
+        /** CopilotResponse */
+        CopilotResponse: {
+            /** Citations */
+            citations: string[];
+            /** Text */
+            text: string;
+            /** Tool Calls Made */
+            tool_calls_made: string[];
+        };
+        /** DeviceIn */
+        DeviceIn: {
+            /** Address */
+            address?: string | null;
+            /** Catalog Number */
+            catalog_number: string;
+            /** Firmware */
+            firmware?: string | null;
+            /**
+             * Inhibited
+             * @default false
+             */
+            inhibited: boolean;
+            /**
+             * Is Controller
+             * @default false
+             */
+            is_controller: boolean;
+            /** Keying */
+            keying?: string | null;
+            /** Name */
+            name: string;
+            /** Parent */
+            parent?: string | null;
+            /** Raw Catalog Number */
+            raw_catalog_number: string;
+            /** Series */
+            series?: string | null;
+            /** Slot */
+            slot?: number | null;
+            /** Vendor */
+            vendor?: string | null;
         };
         /** DeviceOut */
         DeviceOut: {
@@ -84,6 +222,21 @@ export interface components {
             /** Vendor */
             vendor: string;
         };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HistoryTurn */
+        HistoryTurn: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Text */
+            text: string;
+        };
         /** IngestResponse */
         IngestResponse: {
             controller: components["schemas"]["ControllerOut"];
@@ -94,6 +247,137 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** MatchOut */
+        MatchOut: {
+            /** Bins */
+            bins: string[];
+            /** Catalog Number */
+            catalog_number: string;
+            /** Device Name */
+            device_name: string;
+            /**
+             * Match Type
+             * @enum {string}
+             */
+            match_type: "exact" | "series_mismatch" | "no_spare";
+            /** Mismatch Bins */
+            mismatch_bins: string[];
+            /** Mismatch Qty */
+            mismatch_qty: number;
+            /** Mismatch Series */
+            mismatch_series: (string | null)[];
+            /** Qty Available */
+            qty_available: number;
+            /** Series */
+            series?: string | null;
+        };
+        /** MatchRequest */
+        MatchRequest: {
+            /** Devices */
+            devices: components["schemas"]["DeviceIn"][];
+            /** Items */
+            items: components["schemas"]["StoreroomItemModel"][];
+        };
+        /** MatchResponse */
+        MatchResponse: {
+            /** Matches */
+            matches: components["schemas"]["MatchOut"][];
+        };
+        /** NameplateOut */
+        NameplateOut: {
+            /** Catalog Number */
+            catalog_number?: string | null;
+            /** Catalog Number Normalized */
+            catalog_number_normalized?: string | null;
+            /**
+             * Confidence
+             * @default {}
+             */
+            confidence: {
+                [key: string]: number;
+            };
+            /** Current */
+            current?: string | null;
+            /** Date Code */
+            date_code?: string | null;
+            /** Firmware */
+            firmware?: string | null;
+            /** Frequency */
+            frequency?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+            /** Overall Confidence */
+            overall_confidence?: number | null;
+            /** Product Type */
+            product_type?: string | null;
+            /** Serial Number */
+            serial_number?: string | null;
+            /** Series */
+            series?: string | null;
+            /**
+             * Unreadable Fields
+             * @default []
+             */
+            unreadable_fields: string[];
+            /** Voltage */
+            voltage?: string | null;
+        };
+        /** RejectedRowOut */
+        RejectedRowOut: {
+            /** Reason */
+            reason: string;
+            /** Row */
+            row: number;
+        };
+        /** StoreroomImportResponse */
+        StoreroomImportResponse: {
+            /** Items */
+            items: components["schemas"]["StoreroomItemModel"][];
+            /** Rejected */
+            rejected: components["schemas"]["RejectedRowOut"][];
+        };
+        /** StoreroomItemModel */
+        StoreroomItemModel: {
+            /** Bin Location */
+            bin_location?: string | null;
+            /** Catalog Number */
+            catalog_number: string;
+            /** Description */
+            description?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Min Qty */
+            min_qty?: number | null;
+            /**
+             * Qty On Hand
+             * @default 0
+             */
+            qty_on_hand: number;
+            /** Raw Catalog Number */
+            raw_catalog_number: string;
+            /** Series */
+            series?: string | null;
+            /** Unit Cost */
+            unit_cost?: string | null;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -103,6 +387,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    copilot_ask_copilot_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopilotRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopilotResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -141,6 +458,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IngestResponse"];
+                };
+            };
+        };
+    };
+    match_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nameplate_nameplate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NameplateOut"];
+                };
+            };
+        };
+    };
+    ready_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    storeroom_import_storeroom_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreroomImportResponse"];
                 };
             };
         };

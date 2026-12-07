@@ -4,13 +4,14 @@ root_packages =
     rules
     ai
     api
+    worker
 include_external_packages = True
 
 [importlinter:contract:layers]
 name = Package layers: api -> ai -> rules -> parser (never upward)
 type = layers
 layers =
-    api
+    api | worker
     ai
     rules
     parser

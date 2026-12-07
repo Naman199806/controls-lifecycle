@@ -4,7 +4,7 @@ import pytest
 
 from ai.core.fake import FakeLLM
 from ai.core.llm import LLMResponse, ToolCall
-from api.ai_deps import get_llm_dep
+from api.deps import get_llm_dep
 from api.main import app
 
 CSV = (
@@ -187,9 +187,9 @@ def test_nameplate_model_garbage_502(client, headers, fake_llm):
 def test_nameplate_503_when_unconfigured(client, headers, monkeypatch):
     def boom(*a, **k):
         raise RuntimeError("OPENAI_API_KEY missing")
-    monkeypatch.setattr("api.ai_deps.get_llm", boom)
+    monkeypatch.setattr("api.deps.get_llm", boom)
     r = _np(client, headers)
-    assert r.status_code == 503 and r.json() == {"detail": "AI provider not configured"}
+    assert r.status_code == 503 and r.json()["detail"] == "AI provider not configured"
 
 
 # ---------- /copilot/ask ----------
@@ -238,15 +238,15 @@ def test_copilot_auth(client, fake_llm):
 def test_copilot_503_when_unconfigured(client, headers, monkeypatch):
     def boom(*a, **k):
         raise RuntimeError("no provider")
-    monkeypatch.setattr("api.ai_deps.get_llm", boom)
+    monkeypatch.setattr("api.deps.get_llm", boom)
     r = client.post("/copilot/ask", headers=headers, json={"question": "q", "devices": []})
-    assert r.status_code == 503 and r.json() == {"detail": "AI provider not configured"}
+    assert r.status_code == 503 and r.json()["detail"] == "AI provider not configured"
 
 
 def test_copilot_llm_failure_is_500_without_trace(client, headers, fake_llm):
     fake_llm([])  # FakeLLM raises AssertionError when it runs dry
     r = client.post("/copilot/ask", headers=headers, json={"question": "q", "devices": []})
-    assert r.status_code == 500 and r.json() == {"detail": "Internal error"}
+    assert r.status_code == 500 and r.json()["detail"] == "Internal error"
 
 
 def test_validation_errors_are_detail_strings(client, headers):

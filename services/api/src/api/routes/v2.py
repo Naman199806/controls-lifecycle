@@ -25,8 +25,7 @@ from parser import (
 )
 from pydantic import BaseModel, Field, field_validator
 
-from .ai_deps import get_llm_dep
-from .common import MAX_BYTES, check_auth, read_upload
+from ..deps import MAX_BYTES, check_auth, get_llm_dep, read_upload
 
 NAMEPLATE_MAX_BYTES = 10 * 1024 * 1024
 MAX_DEVICES = 5000

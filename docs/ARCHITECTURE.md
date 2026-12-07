@@ -54,7 +54,8 @@ parser  <-  rules  <-  ai  <-  services/api, services/worker
 `parser.core.errors.AppError(code, message, details)`. Codes are stable strings like
 `PARSER_L5X_INVALID`, `AI_PROVIDER_NOT_CONFIGURED`, `RULES_SOURCE_MISSING`. The API maps codes to
 HTTP status in ONE place (`api/core/errors.py`) and returns
-`{ "error": { "code", "message", "request_id" } }`. Never a stack trace to a client.
+`{ "detail", "error": { "code", "message", "request_id" } }` (`detail` kept for v1 clients).
+Never a stack trace to a client. Code reference: `docs/error-codes.md`.
 
 **Request IDs and logs.** Every request gets `X-Request-ID` (accepted from the client or generated).
 It is attached to every log line, every job enqueued, and every LLM call log. Logs are JSON lines:

@@ -1,6 +1,8 @@
 # API contract v2 (lead-owned; briefs 14 and 15 both follow this exactly)
 
-All endpoints: JSON responses, `X-API-Key` auth as in v1, errors `{ "detail": str }`.
+All endpoints: JSON responses, `X-API-Key` auth as in v1. Every error body:
+`{ "detail": str, "error": { "code": str, "message": str, "request_id": str } }` (detail kept for v1 clients).
+Every response carries `X-Request-ID`. Source of truth for shapes: `contracts/openapi.json`.
 
 POST /ingest/file            (v1, unchanged) -> IngestResult
 POST /storeroom/import       multipart `file` (.csv) -> { items: StoreroomItem[], rejected: {row:int, reason:str}[] }

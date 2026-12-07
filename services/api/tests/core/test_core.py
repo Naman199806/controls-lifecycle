@@ -77,7 +77,9 @@ def test_unknown_code_is_500_known_prefix(client):
 def test_http_exception_keeps_detail_adds_request_id(client):
     r = client.get("/http")
     assert r.status_code == 404
-    assert r.json()["detail"] == "nope" and r.json()["request_id"] == r.headers["x-request-id"]
+    body = r.json()
+    assert body["detail"] == "nope" and body["error"]["code"] == "NOT_FOUND"
+    assert body["error"]["request_id"] == r.headers["x-request-id"]
 
 
 def test_validation_error(client):

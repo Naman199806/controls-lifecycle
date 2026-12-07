@@ -8,7 +8,9 @@ dependencies = [
     "python-multipart>=0.0.9",
     "pydantic>=2",
     "uvicorn>=0.29",
-    "parser",  # local package: install first with `pip install -e ../../packages/parser`
+    "pydantic-settings>=2.2",
+    "parser",  # local packages: pip install -e ../../packages/parser ../../packages/rules ../../packages/ai
+    "ai",
 ]
 
 [project.optional-dependencies]

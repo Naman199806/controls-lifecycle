@@ -18,7 +18,7 @@ from parser import (
     parse_l5x,
 )
 
-from .schemas import ControllerOut, DeviceOut, IngestResponse
+from ..schemas import ControllerOut, DeviceOut, IngestResponse
 
 
 class ParserError(Exception):

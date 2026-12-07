@@ -39,8 +39,20 @@ def status_for(code: str) -> int:
     return 500
 
 
+HTTP_STATUS_CODES = {
+    400: "REQUEST_MALFORMED", 401: "AUTH_INVALID", 403: "FORBIDDEN", 404: "NOT_FOUND",
+    405: "METHOD_NOT_ALLOWED", 413: "PAYLOAD_TOO_LARGE", 415: "UNSUPPORTED_MEDIA_TYPE",
+    422: "REQUEST_INVALID", 429: "RATE_LIMITED", 501: "NOT_IMPLEMENTED", 503: "SERVICE_UNAVAILABLE",
+}
+
+
 def error_body(code: str, message: str) -> dict:
-    return {"error": {"code": code, "message": message, "request_id": get_request_id()}}
+    """Single error shape for every response.
+
+    `detail` keeps v1 clients working; `error` is the standard (code, message, request_id).
+    """
+    rid = get_request_id()
+    return {"detail": message, "error": {"code": code, "message": message, "request_id": rid}}
 
 
 def _json(status: int, content: dict, headers: dict | None = None, code: str | None = None) -> JSONResponse:
@@ -53,16 +65,15 @@ def _json(status: int, content: dict, headers: dict | None = None, code: str | N
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _http(request: Request, exc: StarletteHTTPException):
-        # v1 contract: keep {"detail"}; add request_id.
-        return _json(
-            exc.status_code,
-            {"detail": exc.detail, "request_id": get_request_id()},
-            headers=getattr(exc, "headers", None),
-        )
+        code = HTTP_STATUS_CODES.get(exc.status_code, f"HTTP_{exc.status_code}")
+        message = exc.detail if isinstance(exc.detail, str) else "Request failed"
+        return _json(exc.status_code, error_body(code, message),
+                     headers=getattr(exc, "headers", None), code=code)
 
     @app.exception_handler(RequestValidationError)
     async def _validation(request: Request, exc: RequestValidationError):
         fields = [".".join(str(p) for p in e["loc"]) for e in exc.errors()]
+        fields = [f.removeprefix("body.") for f in fields]
         msg = "Invalid request: " + ", ".join(dict.fromkeys(fields)) if fields else "Invalid request"
         return _json(422, error_body("REQUEST_INVALID", msg), code="REQUEST_INVALID")
 

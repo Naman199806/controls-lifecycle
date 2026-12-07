@@ -1,10 +1,12 @@
-"""Shared auth and in-memory multipart upload helpers. Uploaded bytes never touch disk."""
+"""Shared request dependencies: auth, streaming upload reader, LLM client.Shared auth and in-memory multipart upload helpers. Uploaded bytes never touch disk."""
 
 from __future__ import annotations
 
 import hmac
 import os
 
+from ai.core.config import get_llm
+from ai.core.llm import LLMClient
 from fastapi import HTTPException, Request
 from python_multipart.multipart import MultipartParser, parse_options_header
 
@@ -112,3 +114,11 @@ async def read_upload(
         raise HTTPException(400, "Missing 'file' upload field")
     texts = {k.decode(): bytes(v).decode("utf-8", "replace") for k, v in field_chunks.items()}
     return state["filename"], b"".join(chunks), texts
+
+
+def get_llm_dep() -> LLMClient:
+    """LLM client for AI routes (overridden with FakeLLM in tests). 503 when not configured."""
+    try:
+        return get_llm()
+    except Exception:
+        raise HTTPException(503, "AI provider not configured")
