@@ -1,4 +1,4 @@
-/** Async job runner: POST /jobs/{kind}, then poll GET /jobs/{id} with backoff
+/** Async job runner: POST /jobs/{kind} (or a full path such as /machines/{id}/ingest), then poll GET /jobs/{id} with backoff
  *  (1s doubling to 5s, giving up after 2 min). Returns null when the API has no
  *  /jobs route (404, older API) so callers fall back to the synchronous endpoint. */
 import { ApiError } from "./client";
@@ -30,14 +30,14 @@ export interface RunJobOptions {
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export async function runJob<T>(
-  client: JobClient, kind: "ingest" | "nameplate", form: FormData, o: RunJobOptions = {},
+  client: JobClient, kind: "ingest" | "nameplate" | `/${string}`, form: FormData, o: RunJobOptions = {},
 ): Promise<T | null> {
   const sleep = o.sleep ?? defaultSleep;
   const now = o.now ?? Date.now;
   const timeout = o.timeoutMs ?? JOB_TIMEOUT_MS;
   let accepted: JobAccepted;
   try {
-    accepted = await client.post<JobAccepted>(`/jobs/${kind}`, { form, signal: o.signal });
+    accepted = await client.post<JobAccepted>(kind.startsWith("/") ? kind : `/jobs/${kind}`, { form, signal: o.signal });
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;
     throw e;

@@ -1,0 +1,22 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { isPublicPath, safeNext } from "./paths";
+
+test("safeNext keeps same-site paths", () => {
+  assert.equal(safeNext("/plants/p1?x=1"), "/plants/p1?x=1");
+});
+
+test("safeNext rejects open redirects and junk", () => {
+  for (const bad of [null, undefined, "", "https://evil.example", "//evil.example", "/\\evil.example", "plants"]) {
+    assert.equal(safeNext(bad), "/plants");
+  }
+});
+
+test("login, auth callback and assets are public", () => {
+  assert.ok(isPublicPath("/login"));
+  assert.ok(isPublicPath("/auth/callback"));
+  assert.ok(isPublicPath("/favicon.ico"));
+  assert.ok(!isPublicPath("/plants"));
+  assert.ok(!isPublicPath("/"));
+  assert.ok(!isPublicPath("/loginx"));
+});
