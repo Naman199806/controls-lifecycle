@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  confidenceLabel, confirmBlock, highlightSegments, quoteTerms, removeOptimistic, safeHttpUrl, sourceUrl, supportingQuote,
+  ageLabel, confidenceLabel, confirmBlock, highlightSegments, isTypingTarget, moveSelection, nextAfterRemoval, sourceDomain, quoteTerms, removeOptimistic, safeHttpUrl, sourceUrl, supportingQuote,
 } from "./logic";
 import { mockReview, seedReview } from "./mock-review";
 
@@ -59,4 +59,44 @@ test("mock queue enforces the same gates as the API", () => {
   assert.throws(() => mockReview.confirm(db, verified.id), /already|not proposed/);
   mockReview.reject(db, unverified.id, "quote not on page");
   assert.deepEqual(mockReview.pending(db).map((x) => x.id), ["rv-0002", "rv-0003"]);
+});
+
+test("ageLabel is short and relative", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  assert.equal(ageLabel("2026-12-07T11:59:40Z", now), "just now");
+  assert.equal(ageLabel("2026-12-07T11:15:00Z", now), "45m");
+  assert.equal(ageLabel("2026-12-07T07:00:00Z", now), "5h");
+  assert.equal(ageLabel("2026-12-01T09:12:00Z", now), "6d");
+  assert.equal(ageLabel("not a date", now), "");
+});
+
+test("sourceDomain shows the host of safe links only", () => {
+  assert.equal(sourceDomain(verified), "example.com");
+  assert.equal(sourceDomain({ ...verified, payload: { source_url: "javascript:alert(1)" }, evidence: [] }), null);
+  assert.equal(sourceDomain({ ...verified, payload: {}, evidence: [] }), null);
+});
+
+test("moveSelection steps with j/k and clamps at the ends", () => {
+  const ids = ["a", "b", "c"];
+  assert.equal(moveSelection(ids, "a", 1), "b");
+  assert.equal(moveSelection(ids, "c", 1), "c");
+  assert.equal(moveSelection(ids, "a", -1), "a");
+  assert.equal(moveSelection(ids, null, 1), "a");
+  assert.equal(moveSelection(ids, "gone", -1), "a");
+  assert.equal(moveSelection([], "a", 1), null);
+});
+
+test("nextAfterRemoval keeps the reviewer's place in the queue", () => {
+  assert.equal(nextAfterRemoval(["a", "b", "c"], "b"), "c");
+  assert.equal(nextAfterRemoval(["a", "b", "c"], "c"), "b");
+  assert.equal(nextAfterRemoval(["a"], "a"), null);
+  assert.equal(nextAfterRemoval(["a", "b"], "x"), "a");
+});
+
+test("isTypingTarget ignores shortcuts inside form fields", () => {
+  assert.equal(isTypingTarget({ tagName: "TEXTAREA" }), true);
+  assert.equal(isTypingTarget({ tagName: "input" }), true);
+  assert.equal(isTypingTarget({ tagName: "DIV", isContentEditable: true }), true);
+  assert.equal(isTypingTarget({ tagName: "BUTTON" }), false);
+  assert.equal(isTypingTarget(null), false);
 });

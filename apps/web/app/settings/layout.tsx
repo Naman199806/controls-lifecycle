@@ -1,13 +1,18 @@
-import Link from "next/link";
+import { SettingsNav } from "@/features/tenants/settings-nav";
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="space-y-3">
-      <nav aria-label="Settings" className="flex gap-4 border-b border-slate-300 pb-2">
-        <Link href="/settings/team" className="text-sky-800 hover:underline">Team</Link>
-        <Link href="/settings/api-keys" className="text-sky-800 hover:underline">API keys</Link>
-      </nav>
-      {children}
+    <div className="mx-auto max-w-[1400px]">
+      <div className="mb-4 md:mb-5">
+        <h1 className="text-xl font-semibold tracking-tight text-ink">Settings</h1>
+        <p className="mt-1 text-sm text-ink-muted">People, machine access and company details for the active company.</p>
+      </div>
+      <div className="flex flex-col gap-4 md:flex-row md:gap-6">
+        <aside className="md:w-52 md:shrink-0">
+          <SettingsNav />
+        </aside>
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
     </div>
   );
 }

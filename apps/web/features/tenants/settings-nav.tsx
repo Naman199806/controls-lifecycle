@@ -1,0 +1,37 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cx } from "@/components/ui/primitives";
+
+const ITEMS = [
+  { href: "/settings/team", label: "Team", hint: "Members and invites" },
+  { href: "/settings/api-keys", label: "API keys", hint: "Collector and scripts" },
+  { href: "/settings/company", label: "Company", hint: "Name and ID" },
+] as const;
+
+/** Settings sub-nav: a vertical list on desktop, a scrollable tab row on phones. */
+export function SettingsNav() {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Settings" className="-mx-4 overflow-x-auto border-b border-line px-4 md:mx-0 md:overflow-visible md:border-0 md:px-0">
+      <ul className="flex gap-1 md:flex-col">
+        {ITEMS.map((it) => {
+          const active = pathname === it.href || pathname.startsWith(`${it.href}/`);
+          return (
+            <li key={it.href}>
+              <Link href={it.href} aria-current={active ? "page" : undefined}
+                className={cx(
+                  "flex min-h-10 items-center whitespace-nowrap px-3 text-sm md:flex-col md:items-start md:justify-center md:rounded-md md:py-1.5",
+                  "border-b-2 md:border-b-0 md:border-l-2",
+                  active ? "border-accent font-semibold text-ink md:bg-surface" : "border-transparent text-ink-muted hover:text-ink md:hover:bg-surface-sunken",
+                )}>
+                <span>{it.label}</span>
+                <span className="hidden text-xs font-normal text-ink-faint md:block">{it.hint}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

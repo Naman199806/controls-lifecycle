@@ -1,10 +1,11 @@
 /** Offline tenants and members. The signed-in user is MOCK_USER_ID. */
 import { ApiError } from "../../lib/api/client";
-import type { InviteCreated, InviteIn, Member, Tenant } from "../../lib/types";
+import type { InviteCreated, InviteIn, Tenant } from "../../lib/types";
+import type { MemberProfile } from "./logic";
 
 export const MOCK_USER_ID = "00000000-0000-7000-8000-00000000me01";
 
-export type MockTenantDb = { tenants: Tenant[]; members: Record<string, Member[]>; invites: Record<string, string>; seq: number };
+export type MockTenantDb = { tenants: Tenant[]; members: Record<string, MemberProfile[]>; invites: Record<string, string>; seq: number };
 
 export function seedTenants(): MockTenantDb {
   return {
@@ -14,14 +15,14 @@ export function seedTenants(): MockTenantDb {
     ],
     members: {
       "0193a000-0000-7000-8000-00000000acme": [
-        { user_id: MOCK_USER_ID, role: "owner" },
-        { user_id: "0193b000-0000-7000-8000-0000000000a2", role: "admin" },
-        { user_id: "0193b000-0000-7000-8000-0000000000a3", role: "member" },
+        { user_id: MOCK_USER_ID, role: "owner", email: "dana.whitfield@acme-plastics.example", name: "Dana Whitfield" },
+        { user_id: "0193b000-0000-7000-8000-0000000000a2", role: "admin", email: "r.okafor@acme-plastics.example", name: "Ravi Okafor" },
+        { user_id: "0193b000-0000-7000-8000-0000000000a3", role: "member", email: "maint.line3@acme-plastics.example", name: null },
       ],
       "0193a000-0000-7000-8000-0000000north": [
-        { user_id: "0193b000-0000-7000-8000-0000000000n1", role: "owner" },
-        { user_id: MOCK_USER_ID, role: "admin" },
-        { user_id: "0193b000-0000-7000-8000-0000000000n3", role: "member" },
+        { user_id: "0193b000-0000-7000-8000-0000000000n1", role: "owner", email: "j.lindqvist@northwind.example", name: "Jonas Lindqvist" },
+        { user_id: MOCK_USER_ID, role: "admin", email: "dana.whitfield@acme-plastics.example", name: "Dana Whitfield" },
+        { user_id: "0193b000-0000-7000-8000-0000000000n3", role: "member", email: "planner@northwind.example", name: "Mei Tanaka" },
       ],
     },
     invites: {},
@@ -42,7 +43,7 @@ export const mockTenants = {
     db.members[id] = [{ user_id: userId, role: "owner" }];
     return { id, name: name.trim(), role: "owner" };
   },
-  members(db: MockTenantDb, tenantId: string): Member[] {
+  members(db: MockTenantDb, tenantId: string): MemberProfile[] {
     const m = db.members[tenantId];
     if (!m) throw new ApiError("NOT_FOUND", "Tenant not found", 404, null);
     return m;

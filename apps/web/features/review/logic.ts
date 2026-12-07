@@ -101,3 +101,42 @@ export function removeOptimistic(items: ReviewItem[], id: string): { next: Revie
     },
   };
 }
+
+/** Compact age for the queue list ("45m", "5h", "6d"). Empty for a bad timestamp. */
+export function ageLabel(iso: string, now = Date.now()): string {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return "";
+  const mins = Math.floor((now - t) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m`;
+  if (mins < 1440) return `${Math.floor(mins / 60)}h`;
+  return `${Math.floor(mins / 1440)}d`;
+}
+
+/** Host of the source page, only when it is a safe http(s) link. */
+export function sourceDomain(item: ReviewItem): string | null {
+  const href = safeHttpUrl(sourceUrl(item));
+  return href ? new URL(href).hostname : null;
+}
+
+/** j/k movement through the list: clamps at the ends, starts at the top when nothing is selected. */
+export function moveSelection(ids: string[], current: string | null, step: 1 | -1): string | null {
+  if (!ids.length) return null;
+  const i = current ? ids.indexOf(current) : -1;
+  if (i < 0) return ids[0];
+  return ids[Math.max(0, Math.min(ids.length - 1, i + step))];
+}
+
+/** After deciding `id`, select the next item (or the previous one at the end) so the reviewer keeps their place. */
+export function nextAfterRemoval(ids: string[], id: string): string | null {
+  const i = ids.indexOf(id);
+  if (i < 0) return ids[0] ?? null;
+  return ids[i + 1] ?? ids[i - 1] ?? null;
+}
+
+/** Keyboard shortcuts must not fire while the user types a reject reason. */
+export function isTypingTarget(el: { tagName?: string; isContentEditable?: boolean } | null): boolean {
+  if (!el) return false;
+  if (el.isContentEditable) return true;
+  return ["INPUT", "TEXTAREA", "SELECT"].includes((el.tagName ?? "").toUpperCase());
+}

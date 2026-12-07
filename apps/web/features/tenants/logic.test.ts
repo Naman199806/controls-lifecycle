@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ApiError } from "../../lib/api/client";
-import { canManageMembers, inviteLink, memberErrorMessage, needsOnboarding, pickActiveTenant, removeBlock } from "./logic";
+import { addPendingInvite, canManageMembers, expiresLabel, inviteLink, memberLabel, memberErrorMessage, needsOnboarding, pickActiveTenant, removeBlock } from "./logic";
 import { MOCK_USER_ID, mockTenants, seedTenants } from "./mock-tenants";
 
 const [acme, north] = seedTenants().tenants;
@@ -51,4 +51,28 @@ test("mock: create, invite, accept, remove with the last-owner guard", () => {
   assert.throws(() => mockTenants.accept(db, inv.token, "x"), /invalid or has expired/);
   mockTenants.remove(db, acme.id, "new-user");
   assert.ok(!db.members[acme.id].some((m) => m.user_id === "new-user"));
+});
+
+test("memberLabel prefers name and email, never a raw user id", () => {
+  assert.deepEqual(memberLabel({ user_id: "u1", role: "member", email: "a@x.com", name: "Ana Ruiz" }), { primary: "Ana Ruiz", secondary: "a@x.com" });
+  assert.deepEqual(memberLabel({ user_id: "u1", role: "member", email: "a@x.com" }), { primary: "a@x.com", secondary: null });
+  assert.deepEqual(memberLabel({ user_id: "u1", role: "member", name: "  " }), { primary: "Invited user", secondary: null });
+  assert.deepEqual(memberLabel({ user_id: "u1", role: "member" }), { primary: "Invited user", secondary: null });
+});
+
+test("mock members carry email and name for the Team screen", () => {
+  const db = seedTenants();
+  const list = mockTenants.members(db, acme.id) as Array<{ email?: string | null }>;
+  assert.ok(list.every((m) => m.email && m.email.includes("@")));
+});
+
+test("pending invites: newest first, expired dropped", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  const a = { email: "a@x.com", role: "member" as const, expires_at: "2026-12-10T00:00:00Z", link: "l1" };
+  const b = { email: "b@x.com", role: "admin" as const, expires_at: "2026-12-12T00:00:00Z", link: "l2" };
+  const old = { email: "c@x.com", role: "member" as const, expires_at: "2026-12-01T00:00:00Z", link: "l3" };
+  assert.deepEqual(addPendingInvite([a, old], b, now).map((x) => x.email), ["b@x.com", "a@x.com"]);
+  assert.deepEqual(addPendingInvite([a], { ...a, link: "l9" }, now).map((x) => x.link), ["l9"], "re-invite replaces");
+  assert.equal(expiresLabel("2026-12-10T00:00:00Z", now), "Expires in 2 d");
+  assert.equal(expiresLabel("2026-12-07T18:00:00Z", now), "Expires in 6 h");
 });
