@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Synthetic test file modeled on a Studio 5000 L5X export. Not from a real plant. -->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="20.01" TargetName="Filler_Line3" TargetType="Controller" ContainsContext="false" ExportDate="Mon Dec 01 10:00:00 2026" ExportOptions="NoRawData L5KData DecoratedData ForceProtectedEncoding AllProjDocTrans">
+  <Controller Use="Target" Name="Filler_Line3" ProcessorType="1756-L61" MajorRev="20" MinorRev="11" CommPath="AB_ETHIP-1\192.168.1.10\Backplane\0">
+    <Modules>
+      <Module Name="Local" CatalogNumber="1756-L61" Vendor="1" ProductType="14" ProductCode="54" Major="20" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="true">
+        <EKey State="ExactMatch"/>
+        <Ports>
+          <Port Id="1" Address="0" Type="ICP" Upstream="false"><Bus Size="10"/></Port>
+        </Ports>
+      </Module>
+      <Module Name="ENET_1" CatalogNumber="1756-ENBT/A" Vendor="1" ProductType="12" ProductCode="58" Major="6" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports>
+          <Port Id="1" Address="1" Type="ICP" Upstream="true"/>
+          <Port Id="2" Address="192.168.1.11" Type="Ethernet" Upstream="false"><Bus/></Port>
+        </Ports>
+      </Module>
+      <Module Name="DI_Slot2" CatalogNumber="1756-IB16/A" Vendor="1" ProductType="7" ProductCode="9" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports><Port Id="1" Address="2" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="DO_Slot3" CatalogNumber="1756-OB16E/A" Vendor="1" ProductType="7" ProductCode="21" Major="3" Minor="2" ParentModule="Local" ParentModPortId="1" Inhibited="true" MajorFault="false">
+        <EKey State="Disabled"/>
+        <Ports><Port Id="1" Address="3" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="Filler_VFD" CatalogNumber="20G1ANC022JN0NNNNN" Vendor="1" ProductType="143" ProductCode="2192" Major="11" Minor="1" ParentModule="ENET_1" ParentModPortId="2" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports><Port Id="2" Address="192.168.1.50" Type="Ethernet" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="AI_Slot4" CatalogNumber="1756-IF8/A" Vendor="1" ProductType="10" ProductCode="33" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports><Port Id="1" Address="4" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="Spare_Slot5" CatalogNumber="1756-IB16/A" Vendor="1" ProductType="7" ProductCode="9" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports><Port Id="1" Address="5" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+    </Modules>
+    <AddOnInstructionDefinitions>
+      <AddOnInstructionDefinition Name="Motor_Ctl" Class="Standard" Revision="1.0"/>
+      <AddOnInstructionDefinition Name="Unused_AOI" Class="Standard" Revision="1.0"/>
+    </AddOnInstructionDefinitions>
+    <Tags>
+      <Tag Name="Start_PB" TagType="Base" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Line_Status" TagType="Produced" DataType="DINT" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Upstream_Run" TagType="Consumed" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+        <ConsumeInfo Producer="Upstream_PLC" RemoteTag="Line_Run" RemoteInstance="0" RPI="20" Unicast="false"/>
+      </Tag>
+      <Tag Name="Plant_Msg" TagType="Base" DataType="MESSAGE" ExternalAccess="Read/Write">
+        <Data Format="Message"><MessageParameters MessageType="CIP Data Table Read" RemoteElement="Line_Run" RequestedLength="1" ConnectedFlag="0" ConnectionPath="1,192.168.1.50" CommTypeCode="1"/></Data>
+      </Tag>
+      <Tag Name="VFD_Ready" TagType="Alias" AliasFor="Filler_VFD:I.Ready" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="VFD_Alias2" TagType="Alias" AliasFor="VFD_Ready" Radix="Decimal" ExternalAccess="Read/Write"/>
+      <Tag Name="Pkg_Done" TagType="Alias" AliasFor="Local:2:I.Data.1" Radix="Decimal" ExternalAccess="Read/Write"/>
+    </Tags>
+    <Programs>
+      <Program Name="MainProgram" MainRoutineName="MainRoutine">
+        <Tags>
+          <Tag Name="Run_Cmd" TagType="Alias" AliasFor="Filler_VFD:O.RunCmd" Radix="Decimal"/>
+          <Tag Name="Counter1" TagType="Base" DataType="DINT" Radix="Decimal"/>
+        </Tags>
+        <Routines>
+          <Routine Name="MainRoutine" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N"><Text><![CDATA[XIC(Local:2:I.Data.0)OTE(Local:3:O.Data.5);]]></Text></Rung>
+              <Rung Number="1" Type="N"><Text><![CDATA[XIC(VFD_Alias2)OTE(Run_Cmd)Motor_Ctl(Counter1,Start_PB);]]></Text></Rung>
+              <Rung Number="2" Type="N"><Text><![CDATA[XIC(Start_PB)MSG(Plant_Msg)GSV(Module,AI_Slot4,EntryStatus,Counter1)SSV(Module,DO_Slot3,Mode,Counter1);]]></Text></Rung>
+              <Rung Number="3" Type="N"><Text><![CDATA[XIC(Start_PB)JSR(Pack_ST,0);]]></Text></Rung>
+            </RLLContent>
+          </Routine>
+          <Routine Name="Pack_ST" Type="ST">
+            <STContent>
+              <Line Number="0"><![CDATA[// Local:5:I.Data.0 in a comment is ignored]]></Line>
+              <Line Number="1"><![CDATA[IF Pkg_Done AND Filler_VFD:I.Ready THEN]]></Line>
+              <Line Number="2"><![CDATA[  Local:3:O.Data.6 := 1;]]></Line>
+              <Line Number="3"><![CDATA[END_IF;]]></Line>
+            </STContent>
+          </Routine>
+        </Routines>
+      </Program>
+      <Program Name="SpareProgram"><Routines><Routine Name="Idle" Type="FBD"/></Routines></Program>
+    </Programs>
+    <Tasks>
+      <Task Name="MainTask" Type="CONTINUOUS" Priority="10" Watchdog="500">
+        <ScheduledPrograms><ScheduledProgram Name="MainProgram"/></ScheduledPrograms>
+      </Task>
+    </Tasks>
+  </Controller>
+</RSLogix5000Content>

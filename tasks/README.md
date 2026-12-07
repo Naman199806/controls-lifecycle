@@ -14,3 +14,4 @@ Lead-owned (only edited at merge): `parser/__init__.py`, `ai/llm.py`, `ai/fake.p
 | 08 | Nameplate photo extractor | `ai/nameplate.py` + tests/fixtures | Sonnet 5.5 medium |
 | 09 | L5X logic dependency map | `parser/l5x_logic.py` + tests/fixtures | Sonnet 5.5 medium |
 | 10 | Copilot with tools | `ai/copilot.py`, `ai/tools.py` + tests | Sonnet 5.5 medium |
+| 11 | OpenAI client (second provider) | `ai/openai_client.py` + tests | Sonnet 5.5 medium |

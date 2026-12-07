@@ -1,0 +1,64 @@
+"""Provider selection and .env loading. Lead-owned.
+
+`.env` values OVERRIDE existing environment variables on purpose: a machine may already have a
+global OPENAI_API_KEY used by other tools, and this project must use its own key from `.env`.
+Only this process is affected; nothing is written to the system environment.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Optional
+
+from .llm import LLMClient
+
+
+class ProviderConfigError(RuntimeError):
+    pass
+
+
+def _find_env_file(start: Optional[Path] = None) -> Optional[Path]:
+    here = (start or Path.cwd()).resolve()
+    for folder in [here, *here.parents]:
+        candidate = folder / ".env"
+        if candidate.is_file():
+            return candidate
+        if (folder / ".git").exists():
+            break
+    return None
+
+
+def load_env(path: Optional[Path] = None) -> list[str]:
+    """Load KEY=VALUE lines from .env into os.environ (overriding). Returns the keys set, never values."""
+    env_file = path or _find_env_file()
+    if env_file is None:
+        return []
+    loaded: list[str] = []
+    for raw in env_file.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip().removeprefix("export ").strip()
+        value = value.strip().strip('"').strip("'")
+        if key and value:
+            os.environ[key] = value
+            loaded.append(key)
+    return loaded
+
+
+def get_llm(provider: Optional[str] = None) -> LLMClient:
+    """Return the configured LLM client. Provider from argument or AI_PROVIDER (default openai)."""
+    load_env()
+    name = (provider or os.environ.get("AI_PROVIDER") or "openai").strip().lower()
+    if name == "openai":
+        from .openai_client import OpenAIClient
+
+        return OpenAIClient()
+    if name == "anthropic":
+        try:
+            from .anthropic_client import AnthropicClient  # type: ignore[import-not-found]
+        except ImportError as exc:
+            raise ProviderConfigError("Anthropic client is not built yet (brief 07).") from exc
+        return AnthropicClient()
+    raise ProviderConfigError(f"Unknown AI_PROVIDER {name!r}; use 'openai' or 'anthropic'.")
