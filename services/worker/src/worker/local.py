@@ -10,7 +10,8 @@ from typing import Any
 
 from worker import jobs
 
-TASKS = {"ingest_file": jobs.ingest_file, "extract_nameplate": jobs.extract_nameplate,
+TASKS = {"ingest_file": jobs.ingest_file, "ingest_into_machine": jobs.ingest_into_machine,
+         "extract_nameplate": jobs.extract_nameplate,
          "refresh_lifecycle": jobs.refresh_lifecycle}
 
 
