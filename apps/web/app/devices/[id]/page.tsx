@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useParams } from "next/navigation";
 import { useResult, loadItems } from "@/lib/store";
-import Copilot from "@/components/Copilot";
+import { Copilot } from "@/features/copilot/copilot";
+import { ErrorBoundary } from "@/components/ui/error-boundary";
+import { Loading } from "@/components/ui/states";
 
 function Soon({ title }: { title: string }) {
   return (
@@ -19,7 +21,7 @@ function DeviceDetailInner() {
   const name = decodeURIComponent(id);
   const { result, ready } = useResult();
   const [items] = useState(() => (typeof window === "undefined" ? [] : loadItems()));
-  if (!ready) return <p>Loading…</p>;
+  if (!ready) return <Loading />;
   const d = result.devices.find((x) => x.name === name);
   if (!d) {
     return <p>Device “{name}” not found. <Link className="underline" href="/installed-base">Back to installed base</Link></p>;
@@ -55,8 +57,10 @@ function DeviceDetailInner() {
 
 export default function DeviceDetail() {
   return (
-    <Suspense fallback={<p>Loading…</p>}>
-      <DeviceDetailInner />
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense fallback={<Loading />}>
+        <DeviceDetailInner />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
