@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "gen:api": "openapi-typescript ../../contracts/openapi.json -o lib/api/schema.d.ts",
-    "check:api": "node scripts/check-api.mjs"
+    "check:api": "node scripts/check-api.mjs",
+    "test": "node --import ./scripts/ts-resolve.mjs --test \"lib/**/*.test.ts\" \"features/**/*.test.ts\""
   },
   "dependencies": {
     "next": "16.5.0",
