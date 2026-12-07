@@ -1,13 +1,13 @@
 "use client";
-import { use, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { acceptInvite } from "@/features/tenants/api";
 import { useTenant } from "@/features/tenants/tenant-provider";
 
 /** Landing page for an invite link: the signed-in user joins the company. */
-export default function InvitePage({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = use(params);
+function InviteInner() {
+  const { token } = useParams<{ token: string }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const { refresh, select } = useTenant();
@@ -34,4 +34,8 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
       {error != null && <ErrorNotice error={error} />}
     </div>
   );
+}
+
+export default function InvitePage() {
+  return <Suspense fallback={null}><InviteInner /></Suspense>;
 }

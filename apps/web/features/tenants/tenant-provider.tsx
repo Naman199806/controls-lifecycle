@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, Suspense, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { setActiveTenantId } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/auth-provider";
@@ -31,7 +31,6 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   const [tenants, setTenants] = useState<Tenant[] | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const router = useRouter();
-  const pathname = usePathname();
   const signedIn = !enabled || (ready && !!user);
   const userId = enabled ? user?.id ?? null : MOCK_USER_ID;
 
@@ -64,19 +63,26 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     return () => { live = false; };
   }, [signedIn, userId, apply]);
 
-  useEffect(() => {
-    if (signedIn && needsOnboarding(tenants, pathname)) router.replace("/onboarding");
-  }, [signedIn, tenants, pathname, router]);
-
   const select = useCallback((id: string) => { if (id !== activeId) { apply(id); router.refresh(); } }, [activeId, apply, router]);
   const active = tenants?.find((t) => t.id === activeId) ?? null;
 
   return (
     <TenantContext.Provider value={{ tenants, active, userId, select, refresh }}>
+      <Suspense fallback={null}>{signedIn && <OnboardingGate tenants={tenants} />}</Suspense>
       {/* Remount the page on a tenant switch so every screen reloads its data for the new tenant. */}
       <div key={activeId ?? "none"} className="contents">{children}</div>
     </TenantContext.Provider>
   );
+}
+
+/** Sends a signed-in user with no company to /onboarding. Separate so usePathname sits inside Suspense. */
+function OnboardingGate({ tenants }: { tenants: Tenant[] | null }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  useEffect(() => {
+    if (needsOnboarding(tenants, pathname)) router.replace("/onboarding");
+  }, [tenants, pathname, router]);
+  return null;
 }
 
 export const useTenant = () => useContext(TenantContext);
