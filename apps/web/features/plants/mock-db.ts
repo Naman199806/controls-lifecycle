@@ -4,10 +4,9 @@
  * in sessionStorage when the API is not configured.
  */
 import { MOCK_ITEMS, MOCK_RESULT, mockMatch } from "../../lib/mock";
-import type { Match } from "../../lib/types";
 import type {
-  Line, Machine, MachineIn, MachineIngestResult, Plant, StoredDevice, Storeroom,
-} from "./types";
+  Line, Machine, MachineIn, MachineIngestResult, Match, Plant, StoredDevice, Storeroom,
+} from "../../lib/types";
 
 export interface MockDb {
   plants: Plant[];
@@ -62,12 +61,12 @@ export function seedDb(): MockDb {
     { id: "line-a2", plant_id: "plant-akron", name: "Packaging line 2" },
   );
   const m = (id: string, line_id: string, name: string, extra: Partial<Machine>): Machine => ({
-    id, line_id, name, oem: null, model: null, serial_number: null, category: "other", criticality: null, ...extra,
+    id, line_id, name, criticality: null, downtime_cost_per_hour: null, ...extra,
   });
   db.machines.push(
-    m("mach-filler", "line-a1", "Filler PLC cell", { oem: "Krones", model: "Modulfill", category: "plc_cell", criticality: 5 }),
-    m("mach-press", "line-a1", "Cap press", { category: "servo_press", criticality: 3 }),
-    m("mach-wrap", "line-a2", "Case wrapper", { category: "conveyor", criticality: 2 }),
+    m("mach-filler", "line-a1", "Filler PLC cell", { criticality: 5, downtime_cost_per_hour: 4800 }),
+    m("mach-press", "line-a1", "Cap press", { criticality: 3, downtime_cost_per_hour: 900 }),
+    m("mach-wrap", "line-a2", "Case wrapper", { criticality: 2 }),
   );
   db.storerooms.push({ id: "store-akron", plant_id: "plant-akron", name: "Akron main crib" });
   upsertDevices(db, "mach-filler", "doc-seed");
@@ -97,8 +96,7 @@ export const mockOps = {
   createMachine(db: MockDb, lineId: string, body: MachineIn): Machine {
     const m: Machine = {
       id: nextId(db, "mach"), line_id: lineId, name: cleanName(body.name),
-      oem: body.oem?.trim() || null, model: body.model?.trim() || null, serial_number: body.serial_number?.trim() || null,
-      category: body.category ?? "other", criticality: body.criticality ?? null,
+      criticality: body.criticality ?? null, downtime_cost_per_hour: body.downtime_cost_per_hour ?? null,
     };
     db.machines.push(m);
     return m;
