@@ -1,0 +1,48 @@
+"use client";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
+import { setAccessTokenProvider } from "@/lib/api/client";
+import { AUTH_ENABLED } from "./config";
+import { supabaseBrowser } from "./browser-client";
+
+interface AuthState {
+  enabled: boolean;
+  user: User | null;
+  ready: boolean;
+  signOut: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthState>({ enabled: false, user: null, ready: true, signOut: async () => {} });
+
+/** Tracks the Supabase session and feeds its access token to the API client as `Authorization: Bearer`. */
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [ready, setReady] = useState(!AUTH_ENABLED);
+
+  useEffect(() => {
+    const sb = supabaseBrowser();
+    if (!sb) return;
+    setAccessTokenProvider(async () => (await sb.auth.getSession()).data.session?.access_token ?? null);
+    sb.auth.getUser().then(({ data }) => {
+      setUser(data.user);
+      setReady(true);
+    });
+    const { data } = sb.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    return () => {
+      data.subscription.unsubscribe();
+      setAccessTokenProvider(undefined);
+    };
+  }, []);
+
+  const router = useRouter();
+  const signOut = async () => {
+    await supabaseBrowser()?.auth.signOut();
+    router.replace("/login");
+    router.refresh();
+  };
+
+  return <AuthContext.Provider value={{ enabled: AUTH_ENABLED, user, ready, signOut }}>{children}</AuthContext.Provider>;
+}
+
+export const useAuth = () => useContext(AuthContext);
