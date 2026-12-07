@@ -7,6 +7,7 @@ import os
 from pathlib import PurePath
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from python_multipart.multipart import MultipartParser, parse_options_header
 
@@ -17,6 +18,15 @@ MAX_BYTES = 25 * 1024 * 1024
 MULTIPART_OVERHEAD = 64 * 1024  # boundaries and headers on top of the file itself
 
 app = FastAPI(title="Controls Lifecycle Ingest API", version="0.1.0")
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_as_string(request: Request, exc: RequestValidationError) -> JSONResponse:
+    parts = []
+    for e in exc.errors()[:5]:
+        loc = ".".join(str(x) for x in e.get("loc", ()) if x != "body")
+        parts.append(f"{loc}: {e.get('msg', 'invalid')}" if loc else str(e.get("msg", "invalid")))
+    return JSONResponse(status_code=422, content={"detail": "; ".join(parts) or "Invalid request"})
 
 
 @app.exception_handler(Exception)
@@ -124,3 +134,8 @@ async def ingest_file(request: Request) -> IngestResponse:
         raise HTTPException(422, str(exc))
     except NotImplementedYet as exc:
         raise HTTPException(501, str(exc))
+
+
+from .routes_v2 import router as _v2_router  # noqa: E402
+
+app.include_router(_v2_router)
