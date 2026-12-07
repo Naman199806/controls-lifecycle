@@ -8,7 +8,7 @@ A finding counts only if a test failed before the fix.
 | # | Check | Result | Severity | Test | Fix / reason |
 |---|-------|--------|----------|------|--------------|
 | 1 | SSRF in `UrllibFetcher` | **Finding, fixed** | Medium | `test_ssrf_fetcher.py` (11) | https only; every resolved address must be public (`is_global`, IPv4-mapped unwrapped); redirects re-checked; 15 s timeout; 2 MB cap. Commit 1ca5f42 |
-| 2 | Dev-mode principal when `APP_ENV` is unset or misspelled | Pass | – | existing `services/api/tests` | Dev principal only for exact `APP_ENV=development`; anything else needs credentials |
+| 2 | Dev-mode principal when `APP_ENV` is unset or misspelled | Pass | – | existing `services/api/tests` | Dev principal only for exactly `APP_ENV=dev` with no JWT secret or JWKS configured (default `prod`); anything else needs credentials |
 | 3 | JWT `alg` confusion / `alg: none` | Pass | – | existing auth tests | Verifier pins the algorithm list; `none` and HS/RS swaps are rejected |
 | 4 | API key timing | Pass | – | review | Keys are stored as SHA-256 hashes and compared with `hmac.compare_digest` |
 | 5 | Tenant id from client input | Pass | – | review | `tenant_id` comes only from the verified principal; body/query values are ignored |
