@@ -60,6 +60,9 @@ class ApiKeyRecord:
     tenant_id: str
     scopes: frozenset[str]
     name: str = ""
+    # The user who created the key. Database routes act as this user (RLS needs a member);
+    # None for env/legacy keys, which cannot use database routes.
+    created_by: str | None = None
 
 
 def hash_api_key(key: str) -> str:
@@ -238,7 +241,7 @@ class Authenticator:
                 if cfg.dev_mode and self.key_store is None:
                     return self._dev()
                 raise _unauthorized("unknown api key")
-            return Principal("service", None, rec.tenant_id, frozenset(rec.scopes))
+            return Principal("service", rec.created_by, rec.tenant_id, frozenset(rec.scopes))
 
         if cfg.dev_mode:
             return self._dev()

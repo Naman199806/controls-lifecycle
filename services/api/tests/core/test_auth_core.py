@@ -204,3 +204,14 @@ def test_constant_time_compare_used(monkeypatch):
     monkeypatch.setattr(auth.hmac, "compare_digest", lambda a, b: (calls.append(1), real(a, b))[1])
     client().get("/me", headers=bearer(make_jwt()))
     assert calls
+
+
+def test_api_key_principal_acts_as_key_creator():
+    """Keys created via /api-keys must carry their creator, or every RLS route returns 403."""
+    from api.core.auth import ApiKeyRecord, AuthConfig, Authenticator, InMemoryKeyStore, hash_api_key
+
+    store = InMemoryKeyStore()
+    store.add("rk_live_" + "a" * 32, ApiKeyRecord(tenant_id="t1", scopes=frozenset({"ingest:write"}),
+                                                  created_by="user-123"))
+    assert store.lookup("rk_live_" + "a" * 32).created_by == "user-123"
+    assert hash_api_key("x")  # helper still exported

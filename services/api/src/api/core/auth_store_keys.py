@@ -56,7 +56,8 @@ class StoreKeyStore:
                 log.info("api key revoked", extra={"key_prefix": found.prefix, "tenant_id_checked": str(found.tenant_id)})
                 return None
             self._repo.touch_last_used(s, found.id)
-        return ApiKeyRecord(tenant_id=str(found.tenant_id), scopes=frozenset(found.scopes), name=found.name)
+        return ApiKeyRecord(tenant_id=str(found.tenant_id), scopes=frozenset(found.scopes), name=found.name,
+                            created_by=str(found.created_by) if found.created_by else None)
 
 
 __all__ = ["StoreKeyStore"]
