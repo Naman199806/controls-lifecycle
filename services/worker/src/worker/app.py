@@ -1,0 +1,35 @@
+"""Celery app. JSON only, acks_late, prefetch 1, time limits. Broker/backend from REDIS_URL."""
+from __future__ import annotations
+
+import os
+import random
+
+from celery import Celery
+
+MAX_RETRIES = 5
+
+
+def backoff_seconds(retries: int) -> float:
+    """Exponential backoff with full jitter: random(0, base * 2**retries), capped at 5 min."""
+    base = float(os.environ.get("WORKER_BACKOFF_BASE", "2"))
+    return random.uniform(0, min(300.0, base * (2 ** retries)))
+
+
+def make_app() -> Celery:
+    url = os.environ.get("REDIS_URL", "memory://")
+    app = Celery("worker", broker=url, backend=url if url.startswith("redis") else "cache+memory://",
+                 include=["worker.jobs"])
+    app.conf.update(
+        task_serializer="json", result_serializer="json", accept_content=["json"],
+        task_acks_late=True, worker_prefetch_multiplier=1,
+        task_soft_time_limit=int(os.environ.get("TASK_SOFT_TIME_LIMIT", "120")),
+        task_time_limit=int(os.environ.get("TASK_TIME_LIMIT", "150")),
+        task_reject_on_worker_lost=True, broker_connection_retry_on_startup=True,
+        result_expires=24 * 3600,
+        task_always_eager=os.environ.get("CELERY_EAGER") == "1",
+        task_eager_propagates=False,
+    )
+    return app
+
+
+app = make_app()
