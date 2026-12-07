@@ -1,5 +1,5 @@
 /** App shell navigation. Pure data + matching so it can be unit-tested. */
-export type NavIcon = "home" | "plants" | "devices" | "review" | "capture" | "upload" | "walkdown" | "workorders" | "settings";
+export type NavIcon = "home" | "plants" | "devices" | "review" | "capture" | "upload" | "walkdown" | "workorders" | "alerts" | "settings";
 
 export interface NavItem {
   href: string;
@@ -8,7 +8,7 @@ export interface NavItem {
   /** Other route prefixes that belong to this section (e.g. machine pages live under Plants). */
   also?: string[];
   /** Shows the pending review count. */
-  badge?: "review";
+  badge?: "review" | "alerts";
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -16,6 +16,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/plants", label: "Plants", icon: "plants", also: ["/lines", "/machines"] },
   { href: "/installed-base", label: "Installed base", icon: "devices", also: ["/devices"] },
   { href: "/review", label: "Review", icon: "review", badge: "review" },
+  { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts" },
   { href: "/capture", label: "Capture", icon: "capture" },
   { href: "/upload", label: "Upload", icon: "upload" },
   { href: "/walkdown", label: "Walkdown", icon: "walkdown" },

@@ -8,6 +8,7 @@ import { Icon } from "./icons";
 import { isActive, NAV_ITEMS, pendingLabel } from "./nav-items";
 import { TenantMenu } from "./tenant-menu";
 import { usePendingCount } from "./use-pending-count";
+import { UnreadAlertsBadge } from "@/features/alerts/unread-badge";
 import { Wordmark } from "./wordmark";
 
 /**
@@ -85,6 +86,7 @@ function NavList({ pathname, pending, onNavigate }: { pathname: string | null; p
               {active && <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" />}
               <Icon name={item.icon} className={cx("size-4 shrink-0", active ? "text-accent" : "text-sidebar-ink/80")} />
               <span className="flex-1 truncate">{item.label}</span>
+              {item.badge === "alerts" && <UnreadAlertsBadge />}
               {item.badge === "review" && pending && (
                 <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-5 text-accent-ink tabular-nums">
                   {pending}<span className="sr-only"> pending</span>

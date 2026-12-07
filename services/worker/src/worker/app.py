@@ -5,6 +5,7 @@ import os
 import random
 
 from celery import Celery
+from celery.schedules import crontab
 
 MAX_RETRIES = 5
 
@@ -18,7 +19,7 @@ def backoff_seconds(retries: int) -> float:
 def make_app() -> Celery:
     url = os.environ.get("REDIS_URL", "memory://")
     app = Celery("worker", broker=url, backend=url if url.startswith("redis") else "cache+memory://",
-                 include=["worker.jobs", "worker.jobs_lifecycle"])
+                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts"])
     app.conf.update(
         task_serializer="json", result_serializer="json", accept_content=["json"],
         task_acks_late=True, worker_prefetch_multiplier=1,
@@ -28,6 +29,9 @@ def make_app() -> Celery:
         result_expires=24 * 3600,
         task_always_eager=os.environ.get("CELERY_EAGER") == "1",
         task_eager_propagates=False,
+        # Weekly alerts scan + digest (needs a `celery beat` process; Monday 06:00 UTC).
+        beat_schedule={"weekly-alerts": {"task": "worker.weekly_alerts",
+                                          "schedule": crontab(minute=0, hour=6, day_of_week=1)}},
     )
     return app
 

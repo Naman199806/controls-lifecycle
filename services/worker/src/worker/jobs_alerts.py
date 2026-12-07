@@ -389,3 +389,9 @@ def weekly_run(engine, *, provider: Optional[EmailProvider] = None, at: Optional
             logs.log_event("alert_weekly_failed", logging.ERROR, error_class=type(exc).__name__,
                            tenant_id=str(t.tenant_id))
     return {"tenants": done, "failed": failed}
+
+
+@app.task(name="worker.weekly_alerts", acks_late=True)
+def weekly_alerts() -> dict:
+    """Beat entry point: scan every tenant and send its weekly digest."""
+    return weekly_run(_store_engine())
