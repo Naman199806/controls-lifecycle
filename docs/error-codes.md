@@ -1,0 +1,20 @@
+# Error codes
+
+Every typed error subclasses `parser.core.errors.AppError` and carries a stable `code`.
+The API maps codes to HTTP status in one place (`api/core/errors.py`). Adding an error class
+requires a row here (enforced by `tests/test_errors.py` in each package).
+
+| code | meaning | raised by | HTTP status suggestion | retryable | what to check |
+|---|---|---|---|---|---|
+| `APP_ERROR` | Generic base; should not be raised directly | `AppError` | 500 | no | Find the more specific subclass that should be raised |
+| `PARSER_L5X_INVALID` | Rockwell L5X file is not valid or not a supported export | `L5XParseError` (`parser.formats.rockwell_l5x`) | 422 | no | File is an unmodified L5X export (not ACD); XML well-formed |
+| `PARSER_AML_INVALID` | Siemens AutomationML file is invalid | `AMLParseError` (`parser.formats.siemens_aml`) | 422 | no | File is a TIA Portal AML export; XML well-formed |
+| `PARSER_GX_INVALID` | Mitsubishi GX Works CSV is invalid | `GXParseError` (`parser.formats.mitsubishi_gx`) | 422 | no | Header row and encoding of the exported CSV |
+| `PARSER_STOREROOM_INVALID` | Storeroom/spares spreadsheet is invalid | `StoreroomParseError` (`parser.inventory.storeroom`) | 422 | no | Required columns present; file is CSV/XLSX as expected |
+| `RULES_DATA_INVALID` | Rule data file failed validation; nothing from it is loaded | `RuleDataError` (`rules.loader`) | 500 | no | Rule YAML schema, cited source present, rules CI job |
+| `RULES_FIRMWARE_INVALID` | Firmware string is not a dotted numeric revision | `FirmwareParseError` (`rules.firmware`) | 422 | no | Raw firmware string from the device record |
+| `AI_PROVIDER_NOT_CONFIGURED` | LLM provider key, model or package missing | `ProviderConfigError` (`ai.core.config`), `ConfigError` (`ai.providers.openai_client`) | 503 | no | `AI_PROVIDER`, `AI_MODEL`, API key env vars; optional extras installed |
+| `AI_PROVIDER_UNAVAILABLE` | Provider call failed (transport, rate limit, 5xx, retries exhausted) | `LLMProviderError` (`ai.providers.anthropic_client`) | 502 | yes (unless raised with `retryable=False`, e.g. missing key or 4xx) | Provider status, rate limits, `llm_call_log` by request_id |
+| `AI_OUTPUT_INVALID` | Model did not return JSON matching the schema after one repair | `StructuredOutputError` (`ai.core.structured`) | 502 | no | Prompt/schema for the feature; eval set |
+| `AI_INPUT_INVALID` | Nameplate image missing, too large, or unsupported type | `NameplateInputError` (`ai.features.nameplate`) | 400 | no | Upload size and content type |
+| `AI_EXTRACTION_FAILED` | Nameplate extraction never produced valid output | `NameplateExtractionError` (`ai.features.nameplate`) | 502 | no | Image legibility; nameplate eval set |

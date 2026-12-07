@@ -11,12 +11,14 @@ import yaml
 from pydantic import ValidationError
 
 from .models import Rule, RuleFile
+from parser import AppError
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
-class RuleDataError(ValueError):
+class RuleDataError(AppError, ValueError):
     """Rule data failed validation. Nothing from the offending file is loaded."""
+    code = "RULES_DATA_INVALID"
 
 
 @dataclass(frozen=True)

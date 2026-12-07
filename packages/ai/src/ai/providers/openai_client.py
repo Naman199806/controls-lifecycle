@@ -16,6 +16,7 @@ import time
 from typing import Any, Callable, Optional
 
 from ai.core.llm import LLMResponse, Message, ToolCall, ToolSpec, Usage
+from ai.core.config import ProviderConfigError
 
 log = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ _STOP_MAP = {"stop": "end_turn", "tool_calls": "tool_use", "function_call": "too
              "length": "max_tokens"}
 
 
-class ConfigError(RuntimeError):
+class ConfigError(ProviderConfigError):
     """Missing or invalid provider configuration."""
 
 

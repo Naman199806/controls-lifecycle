@@ -12,14 +12,17 @@ import time
 from typing import Any, Callable
 
 from ai.core.llm import LLMResponse, Message, ToolCall, ToolSpec, Usage
+from parser import AppError
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
 DEFAULT_TIMEOUT = 60.0
 DEFAULT_MAX_RETRIES = 3
 
 
-class LLMProviderError(RuntimeError):
+class LLMProviderError(AppError, RuntimeError):
     """The provider could not produce a response (config problem, bad request, retries exhausted)."""
+    code = "AI_PROVIDER_UNAVAILABLE"
+    retryable = True
 
 
 class AnthropicClient:
@@ -90,11 +93,12 @@ class AnthropicClient:
             import anthropic
         except ImportError as e:
             raise LLMProviderError(
-                "The anthropic SDK is not installed. Run: pip install -e \"packages/ai[anthropic]\""
+                "The anthropic SDK is not installed. Run: pip install -e \"packages/ai[anthropic]\"",
+                retryable=False,
             ) from e
         key = self._api_key or os.environ.get("ANTHROPIC_API_KEY")
         if not key:
-            raise LLMProviderError("ANTHROPIC_API_KEY is not set.")
+            raise LLMProviderError("ANTHROPIC_API_KEY is not set.", retryable=False)
         self._client = anthropic.Anthropic(api_key=key, timeout=self.timeout, max_retries=0)
         return self._client
 
@@ -106,7 +110,7 @@ class AnthropicClient:
             except Exception as e:  # classified below; the SDK may be a stub in tests
                 retryable, desc = _classify(e)
                 if not retryable:
-                    raise LLMProviderError(f"Anthropic request failed: {desc}") from e
+                    raise LLMProviderError(f"Anthropic request failed: {desc}", retryable=False) from e
                 if attempt >= self.max_retries:
                     raise LLMProviderError(
                         f"Anthropic request failed after {attempt + 1} attempts: {desc}"

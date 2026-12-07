@@ -9,6 +9,7 @@ import json
 import re
 from typing import Literal, Optional
 
+from parser import AppError
 from parser.core.catalog import normalize_catalog_number
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
@@ -58,12 +59,14 @@ field_confidence (object mapping field name to 0..1), overall_confidence (0..1),
 unreadable_fields (list of field names), notes (short string or null).
 """
 
-class NameplateInputError(ValueError):
+class NameplateInputError(AppError, ValueError):
     """Image missing, too large, or unsupported type."""
+    code = "AI_INPUT_INVALID"
 
 
-class NameplateExtractionError(RuntimeError):
+class NameplateExtractionError(AppError, RuntimeError):
     """Model never returned valid JSON for the schema."""
+    code = "AI_EXTRACTION_FAILED"
 
 
 class _ModelReply(BaseModel):
