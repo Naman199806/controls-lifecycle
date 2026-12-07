@@ -27,6 +27,9 @@ from .routes.match import router as match_router
 from .routes.nameplate import router as nameplate_router
 from .routes.storeroom import router as storeroom_router
 from .routes.verdict import router as verdict_router
+from .routes.reports import router as reports_router
+from .routes.walkdowns import router as walkdowns_router
+from .routes.work_orders import router as work_orders_router
 
 
 def create_app() -> FastAPI:
@@ -40,6 +43,7 @@ def create_app() -> FastAPI:
         storeroom_router, match_router, nameplate_router, copilot_router, verdict_router, jobs_router,
         api_keys_router, plants_router, machines_router, storerooms_v3_router, machine_ingest_router,
         migration_router, risk_router, review_router, tenants_router,
+        reports_router, walkdowns_router, work_orders_router,
     ):
         app.include_router(r)
     register_readiness(app)

@@ -73,6 +73,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/devices/{device_id}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Device Observations
+         * @description Newest walkdown observations of one device ("Seen in walkdown" on the device page).
+         */
+        get: operations["device_observations_devices__device_id__observations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{device_id}/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Device Work Orders */
+        get: operations["list_device_work_orders_devices__device_id__work_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -266,6 +303,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Report */
+        get: operations["machine_report_machines__machine_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/walkdowns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Walkdown */
+        post: operations["start_walkdown_machines__machine_id__walkdowns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/work-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Machine Work Orders */
+        get: operations["list_machine_work_orders_machines__machine_id__work_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/match": {
         parameters: {
             query?: never;
@@ -364,6 +452,23 @@ export interface paths {
         put?: never;
         /** Create Line */
         post: operations["create_line_plants__plant_id__lines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Report */
+        get: operations["plant_report_plants__plant_id__report_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -642,6 +747,163 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/walkdowns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Walkdowns */
+        get: operations["list_walkdowns_walkdowns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/walkdowns/{walkdown_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Walkdown */
+        get: operations["get_walkdown_walkdowns__walkdown_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/walkdowns/{walkdown_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish Walkdown */
+        post: operations["finish_walkdown_walkdowns__walkdown_id__finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/walkdowns/{walkdown_id}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Observations */
+        get: operations["list_observations_walkdowns__walkdown_id__observations_get"];
+        put?: never;
+        /**
+         * Record Observations
+         * @description Record a batch. Safe to retry: ids already stored are returned in `duplicates`.
+         */
+        post: operations["record_observations_walkdowns__walkdown_id__observations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/work-orders/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Work Orders */
+        post: operations["import_work_orders_work_orders_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/work-orders/imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Work Order Import */
+        get: operations["get_work_order_import_work_orders_imports__import_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/work-orders/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Work Orders */
+        post: operations["preview_work_orders_work_orders_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/work-orders/unmatched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Unmatched Work Orders */
+        get: operations["list_unmatched_work_orders_work_orders_unmatched_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/work-orders/{work_order_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Match Work Order */
+        put: operations["match_work_order_work_orders__work_order_id__match_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -889,6 +1151,16 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** FormatOut */
+        FormatOut: {
+            /** Label */
+            label: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "maximo" | "sap_pm" | "fiix" | "generic";
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -903,6 +1175,35 @@ export interface components {
             role: "user" | "assistant";
             /** Text */
             text: string;
+        };
+        /** ImportOut */
+        ImportOut: {
+            /** Created At */
+            created_at?: string | null;
+            /** Filename */
+            filename: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "maximo" | "sap_pm" | "fiix" | "generic";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Imported Rows */
+            imported_rows: number;
+            /** Matched Rows */
+            matched_rows: number;
+            /** Rejected */
+            rejected: components["schemas"]["RejectedRowOut"][];
+            /** Rejected Rows */
+            rejected_rows: number;
+            /** Total Rows */
+            total_rows: number;
+            /** Unmatched Rows */
+            unmatched_rows: number;
         };
         /** IngestResponse */
         IngestResponse: {
@@ -1074,22 +1375,6 @@ export interface components {
             /** Weights Version */
             weights_version: string;
         };
-        /**
-         * MatchIn
-         * @description Storeroom match for one device (as returned by POST /storeroom/match).
-         */
-        MatchIn: {
-            /**
-             * Match Type
-             * @enum {string}
-             */
-            match_type: "exact" | "series_mismatch" | "no_spare";
-            /**
-             * Qty Available
-             * @default 0
-             */
-            qty_available: number;
-        };
         /** MatchOut */
         MatchOut: {
             /** Bins */
@@ -1211,6 +1496,104 @@ export interface components {
             /** Voltage */
             voltage?: string | null;
         };
+        /** ObservationBatch */
+        ObservationBatch: {
+            /** Observations */
+            observations: components["schemas"]["ObservationIn"][];
+        };
+        /** ObservationIn */
+        ObservationIn: {
+            /** Cabinet */
+            cabinet?: string | null;
+            /** Confidence */
+            confidence?: number | null;
+            /** Device Id */
+            device_id?: string | null;
+            /** Device Name */
+            device_name?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description Client-generated id (idempotency key).
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "confirm" | "wrong_part" | "missing" | "add_device" | "spares" | "note" | "nameplate";
+            /** Note */
+            note?: string | null;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /**
+             * Origin
+             * @default person
+             * @enum {string}
+             */
+            origin: "person" | "nameplate_ai";
+            /** Seen Catalog Number */
+            seen_catalog_number?: string | null;
+            /** Spares On Shelf */
+            spares_on_shelf?: number | null;
+        };
+        /** ObservationOut */
+        ObservationOut: {
+            /** Cabinet */
+            cabinet?: string | null;
+            /** Confidence */
+            confidence?: number | null;
+            /** Device Id */
+            device_id?: string | null;
+            /** Device Name */
+            device_name?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "confirm" | "wrong_part" | "missing" | "add_device" | "spares" | "note" | "nameplate";
+            /** Note */
+            note?: string | null;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Observed By */
+            observed_by?: string | null;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "person" | "nameplate_ai";
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Seen Catalog Base */
+            seen_catalog_base?: string | null;
+            /** Seen Catalog Number */
+            seen_catalog_number?: string | null;
+            /** Seen Series */
+            seen_series?: string | null;
+            /** Spares On Shelf */
+            spares_on_shelf?: number | null;
+            /** Walkdown Id */
+            walkdown_id: string;
+        };
+        /** ObservationPage */
+        ObservationPage: {
+            /** Items */
+            items: components["schemas"]["ObservationOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** PlantCreate */
         PlantCreate: {
             /** Name */
@@ -1236,6 +1619,55 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** PreviewOut */
+        PreviewOut: {
+            /**
+             * Column Map
+             * @description field -> header used (or suggested)
+             */
+            column_map: {
+                [key: string]: string;
+            };
+            /**
+             * Detected Format
+             * @description Format detected from headers; null means generic
+             */
+            detected_format: ("maximo" | "sap_pm" | "fiix" | "generic") | null;
+            /**
+             * Fields
+             * @description Fields a column mapping may set
+             */
+            fields: string[];
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "maximo" | "sap_pm" | "fiix" | "generic";
+            /** Formats */
+            formats: components["schemas"]["FormatOut"][];
+            /** Headers */
+            headers: string[];
+            /**
+             * Needs Mapping
+             * @description True when a column mapping must be supplied before importing
+             */
+            needs_mapping: boolean;
+            /** Rejected */
+            rejected: components["schemas"]["RejectedRowOut"][];
+            /** Required Fields */
+            required_fields: string[];
+            /**
+             * Rows
+             * @description First 20 data rows as read, with row_number
+             */
+            rows: {
+                [key: string]: string | number;
+            }[];
+            /** Total Rows */
+            total_rows: number;
+            /** Valid Rows */
+            valid_rows: number;
+        };
         /** RankedOptionOut */
         RankedOptionOut: {
             /** Candidate */
@@ -1250,6 +1682,13 @@ export interface components {
              */
             spares: number;
             verdict: components["schemas"]["Verdict"];
+        };
+        /** RecordOut */
+        RecordOut: {
+            /** Accepted */
+            accepted: string[];
+            /** Duplicates */
+            duplicates: string[];
         };
         /** RejectBody */
         RejectBody: {
@@ -1331,7 +1770,7 @@ export interface components {
             firmware_age_years?: number | null;
             /** Lifecycle Status */
             lifecycle_status?: string | null;
-            match?: components["schemas"]["MatchIn"] | null;
+            match?: components["schemas"]["api__schemas__risk__MatchIn"] | null;
         };
         /** RiskScore */
         RiskScore: {
@@ -1489,6 +1928,138 @@ export interface components {
             context?: components["schemas"]["VerdictContextIn"] | null;
             installed: components["schemas"]["DeviceIn"];
         };
+        /** WalkdownOut */
+        WalkdownOut: {
+            /** Finished At */
+            finished_at?: string | null;
+            /** Id */
+            id: string;
+            /** Machine Id */
+            machine_id: string;
+            /**
+             * Observation Count
+             * @default 0
+             */
+            observation_count: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Started By */
+            started_by?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "finished";
+        };
+        /** WalkdownPage */
+        WalkdownPage: {
+            /** Items */
+            items: components["schemas"]["WalkdownOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** WalkdownStart */
+        WalkdownStart: {
+            /**
+             * Id
+             * @description Client-generated id; retrying with it returns the same walkdown.
+             */
+            id?: string | null;
+        };
+        /** WorkOrderOut */
+        WorkOrderOut: {
+            /** Asset Ref */
+            asset_ref: string | null;
+            /** Closed At */
+            closed_at: string | null;
+            /** Description */
+            description: string | null;
+            /** Device Id */
+            device_id: string | null;
+            /** Downtime Minutes */
+            downtime_minutes: number | null;
+            /** External Id */
+            external_id: string;
+            /** Failure Code */
+            failure_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Failure */
+            is_failure: boolean;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Match Method */
+            match_method: string | null;
+            /** Match Reason */
+            match_reason: string | null;
+            /**
+             * Match Status
+             * @enum {string}
+             */
+            match_status: "matched" | "unmatched" | "manual";
+            /**
+             * Opened At
+             * Format: date-time
+             */
+            opened_at: string;
+            /** Part Ref */
+            part_ref: string | null;
+            /** Raw Part Ref */
+            raw_part_ref: string | null;
+            /**
+             * Source File
+             * @description Provenance: the imported file this row came from
+             */
+            source_file: string | null;
+            /** Source Format */
+            source_format: string | null;
+            /**
+             * Source Row
+             * @description Provenance: 1-based line in that file (header is 1)
+             */
+            source_row: number | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "corrective" | "preventive" | "inspection" | "other";
+        };
+        /** WorkOrderPage */
+        WorkOrderPage: {
+            /** Items */
+            items: components["schemas"]["WorkOrderOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** MatchIn */
+        api__routes__work_orders__MatchIn: {
+            /** Device Id */
+            device_id?: string | null;
+            /** Machine Id */
+            machine_id?: string | null;
+        };
+        /**
+         * MatchIn
+         * @description Storeroom match for one device (as returned by POST /storeroom/match).
+         */
+        api__schemas__risk__MatchIn: {
+            /**
+             * Match Type
+             * @enum {string}
+             */
+            match_type: "exact" | "series_mismatch" | "no_spare";
+            /**
+             * Qty Available
+             * @default 0
+             */
+            qty_available: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1643,6 +2214,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoredDeviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    device_observations_devices__device_id__observations_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_device_work_orders_devices__device_id__work_orders_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderPage"];
                 };
             };
             /** @description Validation Error */
@@ -2022,6 +2660,112 @@ export interface operations {
             };
         };
     };
+    machine_report_machines__machine_id__report_get: {
+        parameters: {
+            query?: {
+                format?: "xlsx" | "pdf" | "json";
+                paper?: "a4" | "letter";
+                storeroom_id?: string[];
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The risk report */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_walkdown_machines__machine_id__walkdowns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WalkdownStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalkdownOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_machine_work_orders_machines__machine_id__work_orders_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     match_match_post: {
         parameters: {
             query?: never;
@@ -2269,6 +3013,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_report_plants__plant_id__report_get: {
+        parameters: {
+            query?: {
+                format?: "xlsx" | "pdf" | "json";
+                paper?: "a4" | "letter";
+                storeroom_id?: string[];
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The risk report */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
                 };
             };
             /** @description Validation Error */
@@ -2757,6 +3538,328 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Verdict"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_walkdowns_walkdowns_get: {
+        parameters: {
+            query?: {
+                machine_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalkdownPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_walkdown_walkdowns__walkdown_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walkdown_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalkdownOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_walkdown_walkdowns__walkdown_id__finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walkdown_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalkdownOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_observations_walkdowns__walkdown_id__observations_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                walkdown_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_observations_walkdowns__walkdown_id__observations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                walkdown_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservationBatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_work_orders_work_orders_import_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOut"];
+                };
+            };
+            /** @description Large file: imported by a background job */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_work_order_import_work_orders_imports__import_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_work_orders_work_orders_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+        };
+    };
+    list_unmatched_work_orders_work_orders_unmatched_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_work_order_work_orders__work_order_id__match_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                work_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["api__routes__work_orders__MatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOrderOut"];
                 };
             };
             /** @description Validation Error */

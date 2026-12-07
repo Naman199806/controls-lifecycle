@@ -8,6 +8,7 @@ import { Button, Card, CardHeader, EmptyState, PageHeader, Stat } from "@/compon
 import { getLine, getMachine, getPlant, ingestIntoMachine, listMachineDevices, machineCoverage } from "@/features/plants/api";
 import { summarizeCoverage } from "@/features/plants/coverage";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
+import { ExportReportButton } from "@/features/reports/export-report-button";
 import { DeviceFilters } from "@/features/plants/device-filters";
 import { buildRows, filterRows, importInfo, NO_FILTER, rowStats, sortRows, vendorsOf, type RowFilter } from "@/features/plants/device-rows";
 import { DeviceTable } from "@/features/plants/device-table";
@@ -127,6 +128,7 @@ function MachinePageInner() {
           <Button variant="primary" className="h-10" disabled={busy} onClick={() => fileInput.current?.click()}>
             {busy ? "Importing…" : "Upload PLC project"}
           </Button>
+          <ExportReportButton scope="machine" id={machine.id} plantId={plant.id} />
         </>}
       />
 

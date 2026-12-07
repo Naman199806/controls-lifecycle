@@ -8,6 +8,8 @@ const PATHS: Record<NavIcon | "menu" | "close" | "chevron", string> = {
   review: "M3 2.5h10v8H8.5L5.5 13v-2.5H3zM5.5 6.5l1.5 1.5 3-3",
   capture: "M2.5 5h2l1-1.5h5l1 1.5h2v7.5h-11zM8 11a2.25 2.25 0 1 0 0-4.5A2.25 2.25 0 0 0 8 11z",
   upload: "M8 10.5V3M5 6l3-3 3 3M3 10.5v2.5h10v-2.5",
+  walkdown: "M3 13.5h10M5 13.5V5.5l3-2.5 3 2.5v8M7 8.5h2M7 11h2",
+  workorders: "M4 2.5h6l2.5 2.5v8.5h-8.5zM9.5 2.5V5H12M6 8h4M6 10.5h4",
   settings: "M3 4.5h6M12 4.5h1M3 8h1M7 8h6M3 11.5h5M11 11.5h2M10.5 3v3M5.5 6.5v3M9.5 10v3",
   menu: "M2.5 4.5h11M2.5 8h11M2.5 11.5h11",
   close: "M4 4l8 8M12 4l-8 8",

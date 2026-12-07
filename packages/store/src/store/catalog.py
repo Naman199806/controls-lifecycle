@@ -145,3 +145,15 @@ def catalog_numbers_with_lifecycle(s: Session, manufacturer: str) -> set[str]:
         s, "select distinct p.catalog_number from catalog_part p "
            "join manufacturer m on m.id = p.manufacturer_id "
            "join lifecycle_record l on l.catalog_part_id = p.id where m.name = :n", n=name)}
+
+
+def latest_lifecycle(s: Session, part_ids: "list[UUID] | tuple[UUID, ...]") -> dict[UUID, LifecycleRecord]:
+    """Newest lifecycle record per catalog part (read-only; works in tenant or service sessions)."""
+    ids = list(dict.fromkeys(part_ids))
+    if not ids:
+        return {}
+    found = rows(
+        s, f"select distinct on (catalog_part_id) {_LC_COLS} from lifecycle_record "
+           "where catalog_part_id = any(:ids) order by catalog_part_id, checked_on desc, id desc",
+        ids=ids)
+    return {r.catalog_part_id: _lc(r) for r in found}

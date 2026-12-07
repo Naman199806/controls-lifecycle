@@ -7,6 +7,16 @@ Never edit a migration that has shipped; add a new one.
 |---|---|
 | `0001_core_schema.sql` | tenancy, shared catalog, installed base, RLS |
 | `0002_machine_first_and_provenance.sql` | machine fields, `machine_profile`, `extraction` + `evidence` (AI proposals), `llm_call_log` |
+| `0003_store_support.sql` | store helpers and indexes |
+| `0004_api_keys.sql` | hashed API keys |
+| `0005_web_page_source.sql` | web page sources for lifecycle research |
+| `0006_document_storage.sql` | stored documents |
+| `0007_tenant_invites.sql` | tenant invites |
+| `0008_advisor_fixes.sql` | Supabase advisor fixes, FK indexes |
+| `0009_gxworks_sources.sql` | GX Works CSV as a device/document source |
+| `0010_keyset_pagination_indexes.sql` | keyset pagination indexes |
+| `0011_work_orders.sql` | CMMS work-order imports and matches (read-only import) |
+| `0012_walkdowns.sql` | walkdowns and observations (never overwrite PLC data) |
 
 ## Apply with the Supabase CLI
 

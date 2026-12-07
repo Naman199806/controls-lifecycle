@@ -14,10 +14,15 @@ from parser.inventory.storeroom import (
     import_storeroom_csv,
     match_installed_base,
 )
+from parser.workorders import (
+    WorkOrder, WorkOrderParseError, WorkOrderResult, detect_format, import_work_orders_csv, match_work_orders,
+)
 
 __all__ = [
     "AMLParseError", "AppError", "AMLResult", "Device", "GXParseError", "GXResult", "L5XParseError",
     "L5XResult", "Match", "StoreroomItem", "StoreroomParseError", "StoreroomResult",
     "analyze_logic", "import_storeroom_csv", "match_installed_base", "normalize_catalog_number",
     "parse_aml", "parse_gxworks_csv", "parse_l5x",
+    "WorkOrder", "WorkOrderParseError", "WorkOrderResult", "detect_format", "import_work_orders_csv",
+    "match_work_orders",
 ]

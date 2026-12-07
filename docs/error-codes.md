@@ -11,6 +11,7 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `PARSER_AML_INVALID` | Siemens AutomationML file is invalid | `AMLParseError` (`parser.formats.siemens_aml`) | 422 | no | File is a TIA Portal AML export; XML well-formed |
 | `PARSER_GX_INVALID` | Mitsubishi GX Works CSV is invalid | `GXParseError` (`parser.formats.mitsubishi_gx`) | 422 | no | Header row and encoding of the exported CSV |
 | `PARSER_STOREROOM_INVALID` | Storeroom/spares spreadsheet is invalid | `StoreroomParseError` (`parser.inventory.storeroom`) | 422 | no | Required columns present; file is CSV/XLSX as expected |
+| `PARSER_WORKORDERS_INVALID` | CMMS work-order export (Maximo, SAP PM, Fiix, generic CSV) is invalid or over the row limit (`details.max_rows`) | `WorkOrderParseError`, `WorkOrderLimitError` (`parser.workorders`) | 422 | no | Header row matches a known export or the column mapping; split files over the row limit |
 | `RULES_DATA_INVALID` | Rule data file failed validation; nothing from it is loaded | `RuleDataError` (`rules.loader`) | 500 | no | Rule YAML schema, cited source present, rules CI job |
 | `RULES_FIRMWARE_INVALID` | Firmware string is not a dotted numeric revision | `FirmwareParseError` (`rules.firmware`) | 422 | no | Raw firmware string from the device record |
 | `AI_PROVIDER_NOT_CONFIGURED` | LLM provider key, model or package missing | `ProviderConfigError` (`ai.core.config`), `ConfigError` (`ai.providers.openai_client`) | 503 | no | `AI_PROVIDER`, `AI_MODEL`, API key env vars; optional extras installed |

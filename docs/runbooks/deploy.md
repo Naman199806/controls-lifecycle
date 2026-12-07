@@ -63,7 +63,7 @@ to `main`, the deploy jobs also run, but only when the repo variable `STAGING_EN
    with `fly secrets set` if you need them. There is no Fly volume yet, so `DOCUMENT_ROOT` storage
    is ephemeral on staging. `API_KEYS_JSON` holds SHA-256 *hashes* of collector keys, never
    the keys.
-4. **Vercel.** Import the repo and set Root Directory to `apps/web`. Set `NEXT_PUBLIC_API_URL`
+4. **Vercel.** Import the repo and set Root Directory to `apps/web`. Set `NEXT_PUBLIC_INGEST_URL`
    to the Fly api URL for the Preview environment. Then run `vercel link` locally and read
    `.vercel/project.json` for the org and project IDs. Create a token under Account, then
    Tokens.
