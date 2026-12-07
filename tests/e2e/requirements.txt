@@ -1,0 +1,5 @@
+-e services/parser
+-e services/ai
+-e services/api
+pytest>=8
+httpx>=0.27

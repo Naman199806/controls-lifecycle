@@ -1,7 +1,8 @@
 # Rules for coding agents in this repo
 
 Planning happens outside this repo (the lead architect writes the briefs in `tasks/`).
-Each Orca workspace runs ONE brief. Read your brief first, then this file.
+Each Orca workspace runs ONE brief. Read your brief, this file, and `docs/ARCHITECTURE.md`
+(folder layout, dependency rules, error codes, logging, scale rules). It wins over habits.
 
 ## Hard rules
 - Read-only toward plant systems, always. No code that writes to a PLC, MES or CMMS.
@@ -25,7 +26,8 @@ Each Orca workspace runs ONE brief. Read your brief first, then this file.
 ## How to work
 1. Write tests first (pytest, synthetic fixtures under your own `tests/fixtures/` names).
 2. Python 3.12. On Windows, `python` may be the Store stub: use `py -3.12 -m venv .venv`.
-3. Run your tests and `pytest services/parser` before you finish. All must pass.
+3. Run your tests, `pytest services/parser`, and `pytest tests/e2e` before you finish. All must pass.
+   If your change adds a user-facing capability, add an e2e scenario for it in `tests/e2e/`.
 4. Commit on your workspace branch with a clear message, push, and open a PR to `main`
    with `gh pr create`. PR body: what you built, test count, integration notes, open questions.
 5. Keep your final chat report under 200 words.
