@@ -1,0 +1,24 @@
+import type { NavIcon } from "./nav-items";
+
+/* 16px stroke icons, drawn for this app (no icon font, no external set). */
+const PATHS: Record<NavIcon | "menu" | "close" | "chevron", string> = {
+  home: "M3 7.5 8 3l5 4.5V13H9.5V9.5h-3V13H3z",
+  plants: "M2 13.5h12M3 13.5V6l3 2V6l3 2V6l3 2v5.5M11 3.5h2v3",
+  devices: "M3 2.5h10v11H3zM3 6h10M3 9.5h10M5.5 4.25h1M5.5 7.75h1M5.5 11.25h1",
+  review: "M3 2.5h10v8H8.5L5.5 13v-2.5H3zM5.5 6.5l1.5 1.5 3-3",
+  capture: "M2.5 5h2l1-1.5h5l1 1.5h2v7.5h-11zM8 11a2.25 2.25 0 1 0 0-4.5A2.25 2.25 0 0 0 8 11z",
+  upload: "M8 10.5V3M5 6l3-3 3 3M3 10.5v2.5h10v-2.5",
+  settings: "M3 4.5h6M12 4.5h1M3 8h1M7 8h6M3 11.5h5M11 11.5h2M10.5 3v3M5.5 6.5v3M9.5 10v3",
+  menu: "M2.5 4.5h11M2.5 8h11M2.5 11.5h11",
+  close: "M4 4l8 8M12 4l-8 8",
+  chevron: "M5 10l3-3 3 3",
+};
+
+export function Icon({ name, className = "size-4" }: { name: keyof typeof PATHS; className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden className={className}>
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

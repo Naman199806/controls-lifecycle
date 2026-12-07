@@ -6,24 +6,26 @@ const STEPS: { state: JobState; label: string }[] = [
   { state: "succeeded", label: "Done" },
 ];
 
+const STEP = "rounded-full border px-2 py-0.5";
+
 /** Background job progress: queued → running → succeeded, or failed. */
 export function JobProgress({ state, className = "" }: { state: JobState | null; className?: string }) {
   if (!state) return null;
   const failed = state === "failed";
   const at = failed ? -1 : STEPS.findIndex((s) => s.state === state);
   return (
-    <ol aria-label="Job status" className={`flex gap-2 text-xs ${className}`}>
+    <ol aria-label="Job status" className={`flex flex-wrap gap-2 text-xs ${className}`}>
       {STEPS.map((s, i) => {
-        const cls = i < at || state === "succeeded" ? "border-green-700 text-green-800"
-          : i === at ? "border-slate-700 font-semibold text-slate-900"
-          : "border-slate-300 text-slate-400";
+        const cls = i < at || state === "succeeded" ? "border-success/40 bg-success-soft text-success"
+          : i === at ? "border-accent bg-accent-soft font-semibold text-accent-strong"
+          : "border-line text-ink-faint";
         return (
-          <li key={s.state} aria-current={i === at ? "step" : undefined} className={`border px-2 py-0.5 ${cls}`}>
+          <li key={s.state} aria-current={i === at ? "step" : undefined} className={`${STEP} ${cls}`}>
             {s.label}{i === at && state !== "succeeded" ? "…" : ""}
           </li>
         );
       })}
-      {failed && <li className="border border-red-700 px-2 py-0.5 font-semibold text-red-800">Failed</li>}
+      {failed && <li className={`${STEP} border-danger/40 bg-danger-soft font-semibold text-danger`}>Failed</li>}
     </ol>
   );
 }

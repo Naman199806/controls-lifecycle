@@ -53,3 +53,16 @@ If a screen needs something missing, build it inside your feature folder and lis
 ## Screenshots in PRs
 Each UI PR adds PNGs under `docs/screenshots/<brief-number>/` at 1440×900 and 390×844, taken from
 `npm run build && npm start` in mock mode (no API or Supabase env). Embed them in the PR body.
+
+## App shell (brief 47)
+- `components/shell/app-shell.tsx` wraps every page (from `app/layout.tsx`): dark left sidebar
+  (`bg-sidebar`) with the wordmark, nav, company picker and account menu. Below `md` it is a top bar
+  with a slide-out drawer (Escape or a link closes it). Nav items and active-route matching live in
+  `components/shell/nav-items.ts`; the active item gets an accent bar and accent icon.
+- The Review item shows the pending review count (`features/review/api` `listPending`).
+- A page that should have no chrome (sign-in) renders an element with `data-bare-page`.
+- `/` is the overview dashboard (`components/dashboard/`). `/design` is the living gallery of every
+  primitive and state: when you add or change a primitive, show it there.
+- `toLifecycleStatus` and the status labels live in `components/ui/lifecycle.ts` (unit-tested) and
+  are still exported from `primitives.tsx`.
+- Sizes: `Button` md and `Input`/`Select` are 40px tall below `md` (tap targets), 36px from `md` up.

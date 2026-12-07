@@ -2,23 +2,22 @@ import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
-import Nav from "@/components/Nav";
+import { AppShell } from "@/components/shell/app-shell";
 import { AuthProvider } from "@/lib/auth/auth-provider";
 import { TenantProvider } from "@/features/tenants/tenant-provider";
 
 export const metadata: Metadata = {
   title: "Racklore AI",
-  description: "Installed-base inventory for plant controls",
+  description: "Installed-base inventory and lifecycle risk for plant controls",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-canvas text-ink text-sm">
+      <body className="min-h-screen bg-canvas text-sm text-ink antialiased">
         <AuthProvider>
         <TenantProvider>
-        <Nav />
-        <main className="mx-auto max-w-[1300px] px-4 py-4">{children}</main>
+        <AppShell>{children}</AppShell>
         </TenantProvider>
         </AuthProvider>
       </body>
