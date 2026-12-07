@@ -1,0 +1,135 @@
+# Container builds on PRs and pushes; staging deploys on push to main once the accounts exist.
+# Deploy jobs stay skipped until the repo variable STAGING_ENABLED is set to 'true'.
+# All credentials come from GitHub secrets; see docs/runbooks/deploy.md.
+name: deploy-staging
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "**/Dockerfile"
+      - "**/Dockerfile.dockerignore"
+      - "infra/**"
+      - "packages/**"
+      - "services/api/**"
+      - "services/worker/**"
+      - "apps/web/**"
+      - "db/migrations/**"
+      - ".github/workflows/deploy-staging.yml"
+
+concurrency:
+  group: deploy-staging-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Ungated: needs no secrets, proves every image builds and reports its size.
+  docker-build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: api, context: ".", dockerfile: services/api/Dockerfile, limit_mb: 350 }
+          - { name: worker, context: ".", dockerfile: services/worker/Dockerfile, limit_mb: 350 }
+          - { name: web, context: apps/web, dockerfile: apps/web/Dockerfile, limit_mb: 200 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          load: true
+          tags: controls-lifecycle-${{ matrix.name }}:ci
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+      - name: Report image size
+        run: |
+          bytes=$(docker image inspect controls-lifecycle-${{ matrix.name }}:ci --format '{{.Size}}')
+          mb=$((bytes / 1024 / 1024))
+          echo "### ${{ matrix.name }} image: ${mb} MB (target < ${{ matrix.limit_mb }} MB)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$mb" -gt "${{ matrix.limit_mb }}" ]; then
+            echo "::warning::${{ matrix.name }} image is ${mb} MB, over the ${{ matrix.limit_mb }} MB target"
+          fi
+      - name: Image runs as non-root
+        run: |
+          user=$(docker image inspect controls-lifecycle-${{ matrix.name }}:ci --format '{{.Config.User}}')
+          test -n "$user" && test "$user" != "root" && test "$user" != "0"
+
+  migrate:
+    if: github.event_name == 'push' && vars.STAGING_ENABLED == 'true'
+    needs: docker-build
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply db/migrations to Supabase (tracked in public.schema_migrations)
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          MIGRATIONS_DIR: db/migrations
+        run: |
+          sh infra/migrate/migrate.sh
+
+  deploy-api:
+    if: github.event_name == 'push' && vars.STAGING_ENABLED == 'true'
+    needs: migrate
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: >
+          flyctl deploy . --config infra/fly/fly.api.toml
+          --dockerfile services/api/Dockerfile
+          --ignorefile services/api/Dockerfile.dockerignore
+          --remote-only --wait-timeout 300
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  deploy-worker:
+    if: github.event_name == 'push' && vars.STAGING_ENABLED == 'true'
+    needs: migrate
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: >
+          flyctl deploy . --config infra/fly/fly.worker.toml
+          --dockerfile services/worker/Dockerfile
+          --ignorefile services/worker/Dockerfile.dockerignore
+          --remote-only --wait-timeout 300
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  deploy-web:
+    if: github.event_name == 'push' && vars.STAGING_ENABLED == 'true'
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --global vercel@latest
+      # Vercel builds from apps/web (set as the project's Root Directory). It is a "preview"
+      # deployment aliased to the staging domain, so production stays untouched.
+      - run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+      - run: vercel build --token="$VERCEL_TOKEN"
+      - name: Deploy and alias
+        run: |
+          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          echo "Deployed $url"
+          if [ -n "${{ vars.STAGING_WEB_DOMAIN }}" ]; then
+            vercel alias set "$url" "${{ vars.STAGING_WEB_DOMAIN }}" --token="$VERCEL_TOKEN"
+          fi

@@ -1,0 +1,14 @@
+# BuildKit uses this file (next to the Dockerfile) instead of a root .dockerignore.
+**
+!packages/parser
+!packages/rules
+!packages/ai
+!packages/jobqueue
+!packages/store
+!services/api
+**/tests
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+**/.pytest_cache
+**/.venv

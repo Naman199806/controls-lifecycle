@@ -1,0 +1,42 @@
+# Staging API on Fly.io. Deploy from the repo root:
+#   flyctl deploy . --config infra/fly/fly.api.toml --dockerfile services/api/Dockerfile \
+#     --ignorefile services/api/Dockerfile.dockerignore --remote-only
+# Secrets (DATABASE_URL, REDIS_URL, SUPABASE_JWT_SECRET, AI keys) are set with
+# `flyctl secrets set`, never here. See docs/runbooks/deploy.md.
+app = "controls-lifecycle-api-staging"
+primary_region = "iad"
+
+[build]
+  dockerfile = "../../services/api/Dockerfile"  # relative to this file; CI also passes --dockerfile
+
+[env]
+  APP_ENV = "staging"
+  LOG_LEVEL = "INFO"
+  PORT = "8000"
+  DOCUMENT_ROOT = "/data/documents"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 50
+    hard_limit = 100
+
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "15s"
+    method = "GET"
+    path = "/health"
+    timeout = "4s"
+
+[deploy]
+  strategy = "rolling"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

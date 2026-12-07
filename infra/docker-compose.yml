@@ -1,9 +1,16 @@
-# Local/dev stack. Build context is the repo root. Secrets come from the environment (.env), never committed.
+# Local/dev stack: `make up` from the repo root. Build context is the repo root.
+# Secrets come from the environment (.env), never committed.
 x-python-env: &python-env
   REDIS_URL: redis://redis:6379/0
   DATABASE_URL: postgresql://controls:${POSTGRES_PASSWORD:-controls}@postgres:5432/controls
   DOCUMENT_ROOT: /data/documents
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  APP_ENV: ${APP_ENV:-dev}
+  SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-}
+  AI_PROVIDER: ${AI_PROVIDER:-}
+  AI_MODEL: ${AI_MODEL:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
 
 services:
   redis:
@@ -22,6 +29,7 @@ services:
       POSTGRES_USER: controls
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-controls}
       POSTGRES_DB: controls
+    ports: ["5432:5432"]
     volumes: [pg-data:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U controls -d controls"]
@@ -29,18 +37,32 @@ services:
       timeout: 3s
       retries: 10
 
+  # One-shot: applies db/migrations/*.sql once each, then exits 0. api/worker wait for it.
+  migrate:
+    image: postgres:16-alpine
+    entrypoint: ["sh", "/migrate/migrate.sh"]
+    environment:
+      DATABASE_URL: postgresql://controls:${POSTGRES_PASSWORD:-controls}@postgres:5432/controls
+      MIGRATIONS_DIR: /migrations
+      SUPABASE_SHIM: "1"
+    volumes:
+      - ../db/migrations:/migrations:ro
+      - ./migrate:/migrate:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
   api:
     build:
       context: ..
-      dockerfile: infra/Dockerfile.python
-      args: { SERVICE: api }
-    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+      dockerfile: services/api/Dockerfile
     environment: *python-env
     ports: ["8000:8000"]
     volumes: [documents:/data/documents]
     depends_on:
       redis: { condition: service_healthy }
       postgres: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
       interval: 10s
@@ -50,15 +72,12 @@ services:
   worker:
     build:
       context: ..
-      dockerfile: infra/Dockerfile.python
-      args: { SERVICE: worker }
-    command: ["celery", "-A", "worker.app:app", "worker", "--loglevel=INFO", "--concurrency=2", "--prefetch-multiplier=1"]
-    environment:
-      <<: *python-env
-      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      dockerfile: services/worker/Dockerfile
+    environment: *python-env
     volumes: [documents:/data/documents]
     depends_on:
       redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD-SHELL", "celery -A worker.app:app inspect ping -d celery@$$HOSTNAME --timeout 5"]
       interval: 30s
@@ -68,8 +87,11 @@ services:
   web:
     build:
       context: ../apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
     ports: ["3000:3000"]
     depends_on:
       api: { condition: service_healthy }

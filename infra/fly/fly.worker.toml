@@ -1,0 +1,26 @@
+# Staging worker on Fly.io (no public port). Deploy from the repo root:
+#   flyctl deploy . --config infra/fly/fly.worker.toml --dockerfile services/worker/Dockerfile \
+#     --ignorefile services/worker/Dockerfile.dockerignore --remote-only
+# Secrets are set with `flyctl secrets set`, never here.
+app = "controls-lifecycle-worker-staging"
+primary_region = "iad"
+
+[build]
+  dockerfile = "../../services/worker/Dockerfile"  # relative to this file; CI also passes --dockerfile
+
+[env]
+  APP_ENV = "staging"
+  LOG_LEVEL = "INFO"
+  WORKER_CONCURRENCY = "2"
+  DOCUMENT_ROOT = "/data/documents"
+
+[processes]
+  worker = "sh -c 'exec celery -A worker.app:app worker --loglevel=INFO --hostname=celery@$(hostname) --concurrency=${WORKER_CONCURRENCY} --prefetch-multiplier=1'"
+
+[deploy]
+  strategy = "rolling"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
+  processes = ["worker"]
