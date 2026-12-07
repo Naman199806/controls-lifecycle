@@ -2,6 +2,7 @@
 -e packages/rules
 -e packages/ai
 -e packages/jobqueue
+-e packages/store
 -e services/worker
 -e services/api
 pytest>=8

@@ -33,3 +33,7 @@ def make_app() -> Celery:
 
 
 app = make_app()
+
+from worker import telemetry  # noqa: E402  (no-op unless OTEL/SENTRY env is set)
+
+telemetry.install(app)

@@ -83,7 +83,7 @@ def engine(db_url):
     with eng.begin() as conn:
         raw = conn.connection.driver_connection
         raw.execute(SUPABASE_SHIM)
-        for f in sorted(MIGRATIONS.glob("000[123]_*.sql")):
+        for f in sorted(MIGRATIONS.glob("0*_*.sql")):
             raw.execute(f.read_text(encoding="utf-8"))
         raw.execute(GRANTS)
     yield eng

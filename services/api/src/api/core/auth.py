@@ -288,10 +288,42 @@ def key_store_from_env(env=None) -> InMemoryKeyStore:
     return store
 
 
+class ChainKeyStore:
+    """Try each store in order; first hit wins (persistent keys first, then env/legacy)."""
+
+    def __init__(self, *stores: KeyStore):
+        self.stores = stores
+
+    def lookup(self, api_key: str) -> ApiKeyRecord | None:
+        for store in self.stores:
+            rec = store.lookup(api_key)
+            if rec is not None:
+                return rec
+        return None
+
+
+_persistent_keys: dict[str, KeyStore] = {}
+
+
+def _persistent_key_store() -> KeyStore | None:
+    """One StoreKeyStore per DATABASE_URL for the process (engine created once, not per request)."""
+    url = os.environ.get("DATABASE_URL", "").strip()
+    if not url:
+        return None
+    if url not in _persistent_keys:
+        from .auth_store_keys import StoreKeyStore
+
+        _persistent_keys[url] = StoreKeyStore.from_url(url)
+    return _persistent_keys[url]
+
+
 def get_authenticator() -> Authenticator:
-    """Per-request authenticator built from env (cheap: no network). Tests override this with
+    """Per-request authenticator (cheap: env read + cached key store). Tests override this with
     `app.dependency_overrides[get_authenticator]`."""
-    return Authenticator(AuthConfig.from_env(), key_store_from_env())
+    env_keys = key_store_from_env()
+    db_keys = _persistent_key_store()
+    keys = ChainKeyStore(db_keys, env_keys) if db_keys is not None else env_keys
+    return Authenticator(AuthConfig.from_env(), keys)
 
 
 def require(scope: str | None = None, authenticator: Authenticator | None = None):

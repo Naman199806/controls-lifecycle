@@ -1,5 +1,5 @@
 """Tenant-scoped persistence over Supabase Postgres with row-level security."""
-from . import devices, extractions, lines, llm_call_log, machines, plants, storeroom
+from . import api_keys, devices, extractions, lines, llm_call_log, machines, plants, storeroom
 from .errors import StoreError, StoreInvalidCursor, StoreInvalidTransition, StoreNotFound
 from .models import (
     Evidence, EvidenceIn, Extraction, Line, Machine, Plant, StoredDevice, Storeroom,
@@ -11,7 +11,7 @@ from .session import (
 )
 
 __all__ = [
-    "devices", "extractions", "lines", "llm_call_log", "machines", "plants", "storeroom",
+    "api_keys", "devices", "extractions", "lines", "llm_call_log", "machines", "plants", "storeroom",
     "StoreError", "StoreInvalidCursor", "StoreInvalidTransition", "StoreNotFound",
     "Evidence", "EvidenceIn", "Extraction", "Line", "Machine", "Plant", "StoredDevice",
     "Storeroom", "StoredStoreroomItem", "Page",
