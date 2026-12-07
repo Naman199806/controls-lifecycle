@@ -78,3 +78,14 @@ DEV_TENANT_ID=<demo tenant id>
 DEV_USER_ID=<demo user id>
 ```
 Restart the API. The web app (mock mode off, `NEXT_PUBLIC_INGEST_URL` set) now shows the demo plant.
+
+## Seed the hosted staging database (Supabase)
+1. Supabase dashboard > Authentication > Users > **Add user** (your email + a password). This is the login you will use.
+2. Supabase dashboard > **Connect** > copy the **Session pooler** connection string (IPv4), replace `[YOUR-PASSWORD]`
+   with the database password. Keep it in `.env` as `DATABASE_URL=...` (never commit it).
+3. From the repo root:
+   ```
+   pip install -e packages/parser -e packages/store
+   python scripts/seed_demo.py --owner-email you@example.com
+   ```
+   The demo tenant is owned by that user, so signing in to the web app as them shows the demo plant.

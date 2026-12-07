@@ -83,13 +83,31 @@ def load_demo_data(demo_dir: Path = DEMO_DIR) -> DemoData:
     return data
 
 
-def _bootstrap_tenant(engine) -> None:
-    """Local dev only: the demo auth user (raw SQL, Supabase Auth owns that table), then the
-    tenant and its owner membership through store.tenants (idempotent with a fixed tenant id)."""
+def _resolve_owner(engine, owner_email: str | None) -> uuid.UUID:
+    """The demo tenant's owner.
+
+    With --owner-email (real Supabase): an existing Supabase Auth user, so you can sign in as them.
+    Without it (local dev / tests): a placeholder auth row; Supabase Auth owns that table, so this
+    raw insert is only for databases where nobody signs in.
+    """
     with service_session(engine) as s:
+        if owner_email:
+            row = s.conn.execute(text("select id from auth.users where lower(email) = lower(:e)"),
+                                 {"e": owner_email.strip()}).first()
+            if row is None:
+                raise SystemExit(
+                    f"No Supabase Auth user with email {owner_email!r}. Create one first: "
+                    "Supabase dashboard > Authentication > Users > Add user.")
+            return row.id
         s.conn.execute(text("insert into auth.users (id) values (:u) on conflict do nothing"),
                        {"u": DEMO_USER_ID})
-        tenants.create(s, DEMO_TENANT_NAME, DEMO_USER_ID, tenant_id=DEMO_TENANT_ID)
+        return DEMO_USER_ID
+
+
+def _bootstrap_tenant(engine, user_id: uuid.UUID) -> None:
+    """The tenant and its owner membership through store.tenants (idempotent: fixed tenant id)."""
+    with service_session(engine) as s:
+        tenants.create(s, DEMO_TENANT_NAME, user_id, tenant_id=DEMO_TENANT_ID)
 
 
 def reset(engine) -> None:
@@ -110,17 +128,19 @@ def _find_plant(s):
         cursor = page.next_cursor
 
 
-def seed(engine, demo_dir: Path = DEMO_DIR, *, do_reset: bool = False) -> dict:
+def seed(engine, demo_dir: Path = DEMO_DIR, *, do_reset: bool = False,
+         owner_email: str | None = None) -> dict:
     """Create the demo tenant's plant data. Returns a summary. Idempotent."""
     data = load_demo_data(demo_dir)  # parse first: a bad file must not leave half a seed
     if do_reset:
         reset(engine)
-    _bootstrap_tenant(engine)
-    summary = {"tenant_id": str(DEMO_TENANT_ID), "user_id": str(DEMO_USER_ID),
+    user_id = _resolve_owner(engine, owner_email)
+    _bootstrap_tenant(engine, user_id)
+    summary = {"tenant_id": str(DEMO_TENANT_ID), "user_id": str(user_id),
                "created": False, "lines": 0, "machines": 0, "devices": 0,
                "storeroom_items": 0, "proposals": 0}
     # One transaction: the seed lands whole or not at all.
-    with tenant_session(engine, DEMO_TENANT_ID, DEMO_USER_ID) as s:
+    with tenant_session(engine, DEMO_TENANT_ID, user_id) as s:
         plant = _find_plant(s)
         if plant is not None:
             summary["plant_id"] = str(plant.id)
@@ -159,12 +179,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--database-url", default=os.environ.get("DATABASE_URL"),
                     help="Postgres URL (default: $DATABASE_URL)")
     ap.add_argument("--reset", action="store_true", help="delete the demo tenant first")
+    ap.add_argument("--owner-email", help="existing Supabase Auth user who will own the demo tenant "
+                    "(required on real Supabase so you can sign in as them)")
     args = ap.parse_args(argv)
     if not args.database_url:
         ap.error("--database-url or DATABASE_URL is required")
     engine = make_engine(_sqlalchemy_url(args.database_url))
     try:
-        summary = seed(engine, do_reset=args.reset)
+        summary = seed(engine, do_reset=args.reset, owner_email=args.owner_email)
     finally:
         engine.dispose()
     if summary["created"]:
