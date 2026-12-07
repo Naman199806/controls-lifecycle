@@ -255,12 +255,19 @@ def match_installed_base(devices: Iterable[Device], items: Iterable[StoreroomIte
                     (or the series is missing on one side); flagged, not a spare
     no_spare        no stock of the part (zero-quantity rows count as none)
     """
-    items = list(items)
+    # Group in-stock items by base number once (input order kept), instead of scanning every item
+    # for every device: 300 devices x 5,000 items was 1.5M comparisons per call (brief 45).
+    in_stock: dict[str, list[StoreroomItem]] = {}
+    for i in items:
+        if i.qty_on_hand > 0:
+            in_stock.setdefault(i.catalog_number, []).append(i)
+    known = set(_MANUFACTURERS.values())
     matches: list[Match] = []
     for dev in devices:
         base, series = dev.catalog_number, dev.series
-        same_base = [i for i in items if i.catalog_number == base
-                     and i.qty_on_hand > 0 and not _vendor_conflict(dev, i)]
+        dv = canonical_manufacturer(dev.vendor)  # _vendor_conflict, with the device side hoisted
+        same_base = [i for i in in_stock.get(base, ())
+                     if not (dv in known and i.manufacturer in known and dv != i.manufacturer)]
         exact = [i for i in same_base if i.series == series]
         other = [i for i in same_base if i.series != series]
         if exact:
