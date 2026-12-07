@@ -5,3 +5,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Run the Next.js adapter explicitly (server routes, proxy, dynamic pages). Without it Netlify serves raw files -> 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
