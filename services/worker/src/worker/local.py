@@ -8,9 +8,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from worker import jobs
+from worker import jobs, jobs_lifecycle
 
-TASKS = {"ingest_file": jobs.ingest_file, "ingest_into_machine": jobs.ingest_into_machine,
+TASKS = {"refresh_lifecycle_into_review": jobs_lifecycle.refresh_lifecycle_into_review,
+         "ingest_file": jobs.ingest_file, "ingest_into_machine": jobs.ingest_into_machine,
          "extract_nameplate": jobs.extract_nameplate,
          "refresh_lifecycle": jobs.refresh_lifecycle}
 

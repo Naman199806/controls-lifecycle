@@ -15,7 +15,7 @@ COPY packages/jobqueue ./packages/jobqueue
 COPY packages/store ./packages/store
 COPY services/worker ./services/worker
 RUN pip install ./packages/parser ./packages/rules "./packages/ai[anthropic,openai]" \
-        ./packages/jobqueue ./packages/store ./services/worker
+        ./packages/jobqueue[s3] ./packages/store ./services/worker
 
 FROM python:3.12-slim
 ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \

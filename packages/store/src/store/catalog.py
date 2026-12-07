@@ -72,13 +72,13 @@ def ensure_part(s: ServiceSession, manufacturer: str, catalog_number: str) -> UU
     mid = ensure_manufacturer(s, manufacturer)
     r = one_or_none(
         s, "select id from catalog_part where manufacturer_id = :m and catalog_number = :c "
-           "and series is not distinct from :s order by created_at limit 1",
-        m=mid, c=base, s=series)
+           "and series is not distinct from :ser order by created_at limit 1",
+        m=mid, c=base, ser=series)
     if r is not None:
         return r.id
     return one_or_none(
-        s, "insert into catalog_part (manufacturer_id, catalog_number, series) values (:m, :c, :s) returning id",
-        m=mid, c=base, s=series).id
+        s, "insert into catalog_part (manufacturer_id, catalog_number, series) values (:m, :c, :ser) returning id",
+        m=mid, c=base, ser=series).id
 
 
 _LC_COLS = "id, catalog_part_id, status, last_time_buy, end_of_service, source_url, checked_on"

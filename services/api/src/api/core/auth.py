@@ -32,7 +32,10 @@ log = logging.getLogger("api.auth")
 DEV_TENANT_ID = "dev-tenant"
 DEV_USER_ID = "dev-user"
 #: Every scope a route can require. Routes name exactly one (see docs/auth.md).
-ROUTE_SCOPES = frozenset({"ingest:write", "jobs:read", "inventory:write", "ai:use", "rules:read"})
+ROUTE_SCOPES = frozenset({
+    "ingest:write", "jobs:read", "inventory:write", "ai:use", "rules:read",
+    "plant:read", "plant:write", "review:read", "review:write", "metrics:read",
+})
 DEV_SCOPES = frozenset({"read", *ROUTE_SCOPES, "admin"})
 LEEWAY_SECONDS = 5
 

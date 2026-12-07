@@ -13,16 +13,18 @@ from .session import ServiceSession, TenantSession
 Session = TenantSession | ServiceSession
 
 
-def rows(s: Session, sql: str, **params: Any) -> list[Any]:
+def rows(s: Session, sql: str, /, **params: Any) -> list[Any]:
     return list(s.conn.execute(text(sql), params))
 
 
-def one_or_none(s: Session, sql: str, **params: Any) -> Any:
-    """First row of a statement that returns rows (SELECT or ... RETURNING)."""
+def one_or_none(s: Session, sql: str, /, **params: Any) -> Any:
+    """First row of a statement that returns rows (SELECT or ... RETURNING).
+
+    `s` and `sql` are positional-only, so a SQL parameter may be named `s` or `sql`."""
     return s.conn.execute(text(sql), params).first()
 
 
-def execute(s: Session, sql: str, **params: Any) -> int:
+def execute(s: Session, sql: str, /, **params: Any) -> int:
     """Run a statement that returns no rows (DELETE/INSERT/UPDATE without RETURNING).
 
     Returns the affected row count. Never call one_or_none() on such statements: the result
