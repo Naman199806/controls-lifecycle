@@ -79,3 +79,34 @@ def test_source_kinds_match_migration_check_constraint():
            / "0002_machine_first_and_provenance.sql").read_text()
     block = re.search(r"source_kind\s+text not null\s+check \(source_kind in \(([^)]*)\)\)", sql).group(1)
     assert set(re.findall(r"'([a-z0-9_]+)'", block)) == set(SOURCE_KINDS)
+
+
+def test_evidence_kinds_match_migration_check_constraint():
+    import re
+    from pathlib import Path
+
+    from store.extractions import EVIDENCE_KINDS
+
+    sql = (Path(__file__).resolve().parents[3] / "db" / "migrations"
+           / "0002_machine_first_and_provenance.sql").read_text()
+    block = re.search(r"kind\s+text not null check \(kind in \(([^)]*)\)\)", sql).group(1)
+    assert set(re.findall(r"'([a-z0-9_]+)'", block)) == set(EVIDENCE_KINDS)
+
+
+def test_unknown_evidence_kind_rejected_before_sql():
+    import pytest
+
+    from store import extractions
+    from store.errors import StoreInvalidInput
+    from store.models import EvidenceIn
+
+    class NoDb:
+        tenant_id = "t"
+
+        @property
+        def conn(self):
+            raise AssertionError("database touched")
+
+    with pytest.raises(StoreInvalidInput):
+        extractions.propose(NoDb(), source_kind="l5x", target_table="device", payload={},
+                            confidence=0.5, evidence=[EvidenceIn("photo", {})])

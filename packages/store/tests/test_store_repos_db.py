@@ -55,7 +55,7 @@ def test_tenant_b_cannot_see_tenant_a_through_any_repository(a, b):
         room = storeroom.create(s, "Main", p.id)
         storeroom.replace_items(s, room.id, [item()])
         x = extractions.propose(s, source_kind="nameplate_photo", target_table="device", payload={"n": 1},
-                                confidence=0.9, evidence=[EvidenceIn("photo", {"page": 1})])
+                                confidence=0.9, evidence=[EvidenceIn("image_region", {"page": 1})])
     with b() as s:
         for repo, rid in ((plants, p.id), (lines, ln.id), (machines, m.id), (devices, d.id),
                           (storeroom, room.id), (extractions, x.id)):
@@ -128,7 +128,7 @@ def test_confirm_and_reject(a):
     with a() as s:
         x = extractions.propose(s, source_kind="nameplate_photo", target_table="device", payload={"k": "v"},
                                 confidence=0.8, model="fake",
-                                evidence=[EvidenceIn("photo", {"x": 1}, "label text")])
+                                evidence=[EvidenceIn("image_region", {"x": 1}, "label text")])
         y = extractions.propose(s, source_kind="nameplate_photo", target_table="device", payload={},
                                 confidence=0.5)
         pending = {e.id: e for e in extractions.list_pending(s, limit=500).items}

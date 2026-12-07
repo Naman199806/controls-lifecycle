@@ -21,6 +21,8 @@ from .session import TenantSession
 # Must match the CHECK constraint on extraction.source_kind (db/migrations/0002).
 SOURCE_KINDS = frozenset({"l5x", "aml", "gxworks_csv", "nameplate_photo", "manual_pdf",
                           "storeroom_csv", "chat"})
+# Must match the CHECK constraint on evidence.kind (db/migrations/0002).
+EVIDENCE_KINDS = frozenset({"image_region", "file_line", "url", "text_span"})
 
 _COLS = ("id, source_kind, source_document_id, target_table, target_id, payload, confidence, "
          "model, status, reviewed_by, reviewed_at, created_at")
@@ -61,6 +63,13 @@ def propose(
         raise StoreInvalidInput(
             f"unknown source_kind {source_kind!r}",
             details={"source_kind": source_kind, "allowed": sorted(SOURCE_KINDS)},
+        )
+    evidence = list(evidence)
+    bad = sorted({e.kind for e in evidence} - EVIDENCE_KINDS)
+    if bad:
+        raise StoreInvalidInput(
+            f"unknown evidence kind {bad[0]!r}",
+            details={"evidence_kind": bad[0], "allowed": sorted(EVIDENCE_KINDS)},
         )
     if source_document_id is not None:
         require_visible(s, "document", source_document_id)
