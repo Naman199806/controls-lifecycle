@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { useTenant } from "@/features/tenants/tenant-provider";
+import { TakeTourButton } from "@/features/tour";
 import { loadDashboard, type DashboardData } from "./load-dashboard";
 import type { DeviceRow } from "./summarize";
 
@@ -19,7 +20,7 @@ export function DashboardView() {
         eyebrow={active?.name}
         title="Overview"
         description="Lifecycle and spare-parts risk across your installed base."
-        actions={data?.sample ? <Badge tone="info">Sample data</Badge> : undefined}
+        actions={data?.sample ? <><Badge tone="info">Sample data</Badge><TakeTourButton /></> : undefined}
       />
       {error ? <DashboardError error={error} onRetry={reload} />
         : !data ? <DashboardSkeleton />
@@ -35,7 +36,7 @@ function DashboardBody({ data }: { data: DashboardData }) {
   const lcHint = data.lifecycleKnown ? undefined : "Lifecycle data not available yet";
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div data-tour="risk-tiles" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Devices tracked" value={s.devices}
           hint={`${s.machines} machine${s.machines === 1 ? "" : "s"} in ${data.plants} plant${data.plants === 1 ? "" : "s"}${data.truncated ? " (first 40 machines)" : ""}`} />
         <Stat label="End of Life" value={lc(s.endOfLife)} tone={s.endOfLife && data.lifecycleKnown ? "accent" : undefined} hint={lcHint ?? "Plan a migration"} />
@@ -77,7 +78,7 @@ function DashboardBody({ data }: { data: DashboardData }) {
 function RiskRow({ rank, row }: { rank: number; row: DeviceRow }) {
   const href = `/devices/${encodeURIComponent(row.name)}`;
   return (
-    <li className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-sunken/60 md:flex-nowrap">
+    <li data-tour={rank === 1 ? "top-risk" : undefined} className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-sunken/60 md:flex-nowrap">
       <span aria-hidden className="w-4 shrink-0 text-xs font-medium text-ink-faint tabular-nums">{rank}</span>
       <div className="min-w-0 flex-1 basis-40">
         <Link href={href} className="font-medium text-ink after:absolute after:inset-0 hover:underline">{row.name}</Link>
