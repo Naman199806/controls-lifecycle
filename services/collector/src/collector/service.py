@@ -728,7 +728,14 @@ def _service(args, paths: InstallPaths) -> int:  # pragma: no cover - Windows on
 def _service_host() -> int:  # pragma: no cover - only the Service Control Manager calls this
     servicemanager.Initialize()
     servicemanager.PrepareToHostSingle(CollectorService)
-    servicemanager.StartServiceCtrlDispatcher()
+    try:
+        servicemanager.StartServiceCtrlDispatcher()
+    except Exception as e:
+        if getattr(e, "winerror", None) == 1063:  # ERROR_FAILED_SERVICE_CONTROLLER_CONNECT
+            print("service-host is started by Windows. Use `collector service start`, "
+                  "or `collector run` to run in this console.", file=sys.stderr)
+            return 2
+        raise
     return 0
 
 
