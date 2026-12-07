@@ -30,6 +30,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai -e ../../packages/jobqueue
+      - run: pip install -e ../worker  # test-only: in-process job dispatcher
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
