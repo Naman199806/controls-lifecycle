@@ -33,6 +33,20 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
+  ai:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ../parser
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
   web:
     runs-on: ubuntu-latest
     defaults:

@@ -1,12 +1,16 @@
-# Parallel task board (wave 1)
+# Parallel task board
 
-| # | Brief | Owns | Model in Orca |
-|---|-------|------|---------------|
-| 01 | Siemens AML parser | `services/parser/src/parser/aml.py`, `tests/test_aml.py`, `tests/fixtures/*.aml` | Opus 5.5, medium |
-| 02 | Mitsubishi GX Works CSV parser | `gxworks.py`, `tests/test_gxworks.py`, `tests/fixtures/gx_*` | Sonnet 5.5, medium |
-| 03 | Storeroom CSV importer + matcher | `storeroom.py`, `tests/test_storeroom.py`, `tests/fixtures/storeroom_*` | Sonnet 5.5, medium |
-| 04 | Ingest API (FastAPI) | `services/api/**` | Sonnet 5.5, medium |
-| 05 | Web app shell (Next.js, mock data) | `apps/web/**` | Sonnet 5.5, medium |
+Prompt to paste in each Orca workspace: `Run: git pull origin main. Then read CLAUDE.md and tasks/NN-*.md and do the task.`
+Lead-owned (only edited at merge): `parser/__init__.py`, `ai/llm.py`, `ai/fake.py`, `services/*/pyproject.toml`, CI.
 
-No two briefs touch the same file. `parser/__init__.py` and CI are edited only by the lead at merge time.
-Prompt to paste in each Orca workspace: `Read CLAUDE.md and tasks/0N-*.md, then do the task.`
+## Wave 1 (merged)
+01 Siemens AML parser · 02 GX Works parser · 03 Storeroom importer · 04 Ingest API · 05 Web app shell
+
+## Wave 2 (AI-native, machine-first)
+| # | Brief | Owns | Model |
+|---|-------|------|-------|
+| 06 | Schema v2 machine-first + AI provenance | `db/migrations/0002_*`, `db/tests/**` | Sonnet 5.5 medium |
+| 07 | AI core: Anthropic client, structured output, evals | `ai/anthropic_client.py`, `ai/structured.py`, `ai/evals/**` | Opus 5.5 medium |
+| 08 | Nameplate photo extractor | `ai/nameplate.py` + tests/fixtures | Sonnet 5.5 medium |
+| 09 | L5X logic dependency map | `parser/l5x_logic.py` + tests/fixtures | Sonnet 5.5 medium |
+| 10 | Copilot with tools | `ai/copilot.py`, `ai/tools.py` + tests | Sonnet 5.5 medium |

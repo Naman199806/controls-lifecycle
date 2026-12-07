@@ -13,6 +13,10 @@ Each Orca workspace runs ONE brief. Read your brief first, then this file.
   (for example `services/parser/src/parser/__init__.py`), write it under
   "Integration notes" in your PR description instead of editing it.
 
+## AI code
+- AI lives in `services/ai`. Every feature takes an `ai.llm.LLMClient`; tests use `ai.fake.FakeLLM`, never the network.
+- AI proposes and explains. It never says a part is compatible or safe to install.
+
 ## Shared types
 - Parsers return `parser.l5x.Device` objects (import it, don't copy it).
   Use `normalize_catalog_number` from `parser.catalog` for every catalog number.
