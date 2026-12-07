@@ -1,0 +1,50 @@
+# Spares policy: how many of each installed part to keep on the shelf, and how urgent a shortfall is.
+# Deterministic; every unit of a target and every priority point comes from a line below.
+# Bump `version` on ANY change: each recommendation records the version that produced it.
+# A planning heuristic for what to buy; it never names a substitute part and never says a part is
+# compatible or safe to install (replacements stay with the rules engine verdicts).
+version: "spares-1.0.0"
+
+base_target:          # units to keep on the shelf by how many are installed across the plant
+  - {min_installed: 50, target: 4}
+  - {min_installed: 25, target: 3}
+  - {min_installed: 10, target: 2}
+  - {min_installed: 1, target: 1}
+
+criticality_add:      # extra units by the highest criticality (1-5) of the machines using the part
+  1: 0
+  2: 0
+  3: 0
+  4: 1
+  5: 1
+
+lifecycle_add:        # extra units by lifecycle status: hard-to-buy parts need more on the shelf
+  active: 0
+  active_mature: 0
+  end_of_life: 1
+  discontinued: 2
+  unknown: 0
+
+failure_add:          # extra units by failure work orders for the part in the window
+  - {min_failures: 3, add: 2}
+  - {min_failures: 1, add: 1}
+
+max_per_installed: 2  # the target never exceeds this many units per installed unit
+
+priority_points:      # how urgent a shortfall is; only parts with a shortfall get points
+  criticality: {1: 0, 2: 5, 3: 10, 4: 20, 5: 30}
+  lifecycle: {active: 0, active_mature: 5, end_of_life: 20, discontinued: 30, unknown: 5}
+  nothing_on_shelf: 20      # no usable (exact) spare at all
+  partial_shelf: 10         # some on the shelf, fewer than the target
+  last_time_buy_soon: 25    # a last-time-buy date within `last_time_buy_window_days`, or passed
+  failures:
+    - {min_failures: 3, points: 15}
+    - {min_failures: 1, points: 8}
+
+last_time_buy_window_days: 365
+
+bands:                # lowest points for each band; a shortfall falls in the highest band it reaches
+  low: 0
+  medium: 25
+  high: 45
+  critical: 70
