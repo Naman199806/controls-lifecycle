@@ -22,3 +22,5 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `STORE_INVALID_TRANSITION` | Extraction is not `proposed`, or confirm has no `target_id` | `StoreInvalidTransition` (`store.errors`) | 409 | no | Current extraction status; pass `target_id` on confirm |
 | `STORE_INVALID_CURSOR` | Pagination cursor is malformed or belongs to another list | `StoreInvalidCursor` (`store.errors`) | 400 | no | Pass back `next_cursor` unchanged, to the same list |
 | `STORE_INVALID_INPUT` | A value the database would reject, caught before SQL (e.g. unknown extraction `source_kind`) | `StoreInvalidInput` (`store.errors`) | 422 | no | Use one of the allowed values listed in `details.allowed` |
+| `STORE_FORBIDDEN` | Caller is not a member of the tenant, or their role cannot manage members | `TenantForbidden` (`store.tenants`) | 403 | no | Caller's membership and role (owner/admin manage members) |
+| `STORE_LAST_OWNER` | Removing this member would leave the tenant without an owner | `LastOwnerError` (`store.tenants`) | 409 | no | Promote or invite another owner first |
