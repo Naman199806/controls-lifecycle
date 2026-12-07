@@ -14,7 +14,7 @@ dev = ["pytest>=8", "respx>=0.21"]
 windows = ["pywin32>=306; sys_platform == 'win32'", "keyring>=24", "pyinstaller>=6"]
 
 [project.scripts]
-collector = "collector.cli:main"
+collector = "collector.service:main"
 
 [build-system]
 requires = ["setuptools>=68"]
