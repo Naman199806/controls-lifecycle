@@ -1,0 +1,67 @@
+# SYNTHETIC seed data for tests and demos. NOT verified against vendor literature.
+# load_rules() skips this file unless include_synthetic=True, so it can never drive a real verdict.
+# Real rules go in their own file with synthetic: false, after a person checks the cited source.
+schema_version: 1
+data_version: "0.1.0-synthetic"
+synthetic: true
+rules:
+  - id: ra-1756-enbt-a-to-b
+    kind: series_substitution
+    vendor: Rockwell Automation
+    catalog: 1756-ENBT
+    from_series: A
+    to_series: [B]
+    min_controller_firmware: "13.0"
+    source_url: https://literature.rockwellautomation.com/idc/groups/literature/documents/rn/1756-rn591_-en-e.pdf
+    source_note: "SYNTHETIC. Shaped like a 1756-ENBT release note; the 13.0 minimum is invented for tests."
+
+  - id: ra-1756-en2t-c-to-d
+    kind: series_substitution
+    vendor: Rockwell Automation
+    catalog: 1756-EN2T
+    from_series: C
+    to_series: [D]
+    min_controller_firmware: "20.011"
+    min_candidate_firmware: "10.006"
+    source_url: https://literature.rockwellautomation.com/idc/groups/literature/documents/pc/1756-pc003_-en-p.pdf
+    source_note: "SYNTHETIC. Series D product-change style notice; firmware numbers invented for tests."
+
+  - id: ra-1756-en2t-fw-req
+    kind: firmware_requirement
+    vendor: Rockwell Automation
+    catalog: 1756-EN2T
+    min_controller_firmware: "18.0"
+    source_url: https://compatibility.rockwellautomation.com/Pages/MultiProductSelector.aspx
+    source_note: "SYNTHETIC. Stand-in for a PCDC controller-firmware requirement."
+
+  - id: ra-keying-exact-match
+    kind: keying
+    vendor: Rockwell Automation
+    keying: Exact Match
+    on_change: needs_review
+    source_url: https://literature.rockwellautomation.com/idc/groups/literature/documents/at/lgx-at001_-en-p.pdf
+    source_note: "SYNTHETIC. Exact Match keying rejects a module whose series or revision differs."
+
+  - id: ra-keying-compatible-module
+    kind: keying
+    vendor: Rockwell Automation
+    keying: Compatible Module
+    on_change: allow_newer
+    source_url: https://literature.rockwellautomation.com/idc/groups/literature/documents/at/lgx-at001_-en-p.pdf
+    source_note: "SYNTHETIC. Compatible Module keying accepts the same module at a same-or-newer revision."
+
+  - id: ra-keying-disabled
+    kind: keying
+    vendor: Rockwell Automation
+    keying: Disabled
+    on_change: allow
+    source_url: https://literature.rockwellautomation.com/idc/groups/literature/documents/at/lgx-at001_-en-p.pdf
+    source_note: "SYNTHETIC. Disabled keying does not check module identity."
+
+  - id: ra-1756-enbt-successor
+    kind: successor_link
+    vendor: Rockwell Automation
+    catalog: 1756-ENBT
+    successor_catalog: 1756-EN2T
+    source_url: https://www.rockwellautomation.com/en-us/support/product/product-compatibility-migration/lifecycle-status.html
+    source_note: "SYNTHETIC. Lifecycle-style successor entry."
