@@ -1,0 +1,19 @@
+[project]
+name = "jobqueue"
+version = "0.1.0"
+description = "Job contract shared by API and worker: status, documents, submit"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2", "celery>=5.3", "redis>=5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

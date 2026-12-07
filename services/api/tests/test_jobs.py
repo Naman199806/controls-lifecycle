@@ -11,8 +11,8 @@ from api.main import app
 from api.routes import jobs as jobs_routes
 from worker import deps
 from worker.app import app as celery_app
-from worker.documents import LocalDocumentStore
-from worker.status import MemoryJobStore, set_store
+from jobqueue.documents import LocalDocumentStore
+from jobqueue.status import MemoryJobStore, set_store
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
 
@@ -23,6 +23,9 @@ def wiring(tmp_path, monkeypatch):
     celery_app.conf.task_always_eager = True
     celery_app.conf.task_eager_propagates = False
     set_store(MemoryJobStore())
+    from jobqueue import set_dispatcher
+    from worker.local import dispatch
+    set_dispatcher(dispatch)
     deps.configure(documents=LocalDocumentStore(tmp_path))
     if not any(getattr(r, "path", "") == "/jobs/ingest" for r in app.routes):
         app.include_router(jobs_routes.router)

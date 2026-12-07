@@ -5,9 +5,9 @@ from ai.core.llm import LLMResponse
 
 from conftest import PARSER_FIXTURES, TENANT
 from worker import deps, jobs
-from worker.errors import RetryableJobError
-from worker.status import get_store
-from worker.submit import get_status, submit
+from jobqueue.errors import RetryableJobError
+from jobqueue.status import get_store
+from jobqueue.client import get_status, submit
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
 
@@ -143,7 +143,7 @@ def test_idempotency(put_doc):
 
 
 def test_idempotency_expires():
-    from worker.status import IDEMPOTENCY_TTL_S, MemoryJobStore
+    from jobqueue.status import IDEMPOTENCY_TTL_S, MemoryJobStore
     now = [0.0]
     st = MemoryJobStore(clock=lambda: now[0])
     assert st.claim_idempotency("t", "k", "j1") == "j1"
@@ -171,7 +171,7 @@ def test_status_isolated_by_tenant(put_doc):
 
 def test_celery_config_and_uuid7():
     from worker.app import app
-    from worker.status import uuid7
+    from jobqueue.status import uuid7
     assert app.conf.task_serializer == "json" and app.conf.accept_content == ["json"]
     assert app.conf.task_acks_late and app.conf.worker_prefetch_multiplier == 1
     a, b = uuid7(), uuid7()

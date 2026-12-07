@@ -11,9 +11,9 @@ from celery.exceptions import Retry, SoftTimeLimitExceeded
 
 from worker import deps, logs
 from worker.app import MAX_RETRIES, app, backoff_seconds
-from worker.errors import JobError, PermanentJobError, RetryableJobError
-from worker.status import JobError as StatusError
-from worker.status import get_store, transition
+from jobqueue.errors import JobError, PermanentJobError, RetryableJobError
+from jobqueue.status import JobError as StatusError
+from jobqueue.status import get_store, transition
 
 _TRANSIENT = (OSError, TimeoutError, ConnectionError, SoftTimeLimitExceeded)
 

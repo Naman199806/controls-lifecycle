@@ -11,9 +11,9 @@ import pytest
 
 from worker import deps
 from worker.app import app
-from worker.documents import LocalDocumentStore
+from jobqueue.documents import LocalDocumentStore
 from worker.logs import JsonFormatter, logger
-from worker.status import MemoryJobStore, set_store
+from jobqueue.status import MemoryJobStore, set_store
 
 app.conf.task_always_eager = True
 app.conf.task_eager_propagates = False
@@ -32,6 +32,9 @@ def docroot(tmp_path):
 def wiring(docroot):
     store = MemoryJobStore()
     set_store(store)
+    from jobqueue import set_dispatcher
+    from worker.local import dispatch
+    set_dispatcher(dispatch)
     deps.configure(documents=LocalDocumentStore(docroot))
     yield store
     deps.configure()

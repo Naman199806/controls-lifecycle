@@ -9,6 +9,7 @@ dependencies = [
     "pydantic>=2",
     "parser",  # local packages: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai
     "ai",
+    "jobqueue",
 ]
 
 [project.optional-dependencies]

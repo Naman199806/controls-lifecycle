@@ -5,6 +5,7 @@ root_packages =
     ai
     api
     worker
+    jobqueue
 include_external_packages = True
 
 [importlinter:contract:layers]
@@ -13,7 +14,7 @@ type = layers
 layers =
     api | worker
     ai
-    rules
+    rules | jobqueue
     parser
 
 [importlinter:contract:libraries-stay-pure]
@@ -23,8 +24,10 @@ source_modules =
     parser
     rules
     ai
+    jobqueue
 forbidden_modules =
     api
+    worker
     fastapi
     starlette
 

@@ -9,9 +9,8 @@ from typing import Callable, Optional
 from ai.core.llm import LLMClient
 from ai.features.lifecycle_research import FetchedPage, Fetcher
 
-from worker.documents import DocumentStore, LocalDocumentStore
+from jobqueue.documents import DocumentStore, configure_documents, get_documents
 
-_documents: Optional[DocumentStore] = None
 _llm_factory: Optional[Callable[[], LLMClient]] = None
 _fetcher: Optional[Fetcher] = None
 
@@ -29,12 +28,14 @@ class UrllibFetcher:
 
 
 def configure(*, documents=None, llm_factory=None, fetcher=None) -> None:
-    global _documents, _llm_factory, _fetcher
-    _documents, _llm_factory, _fetcher = documents, llm_factory, fetcher
+    """Wire dependencies (tests/dev). Documents are shared with the API via jobqueue."""
+    global _llm_factory, _fetcher
+    configure_documents(documents)
+    _llm_factory, _fetcher = llm_factory, fetcher
 
 
 def documents() -> DocumentStore:
-    return _documents or LocalDocumentStore(os.environ.get("DOCUMENT_ROOT", "./var/documents"))
+    return get_documents()
 
 
 def llm() -> LLMClient:

@@ -14,6 +14,7 @@ controls-lifecycle/
 │  │     ├─ formats/               rockwell_l5x, rockwell_logic, siemens_aml, mitsubishi_gx
 │  │     └─ inventory/             storeroom import + spare matching
 │  ├─ rules/    (import: rules)    Deterministic verdicts. The only code that may say "compatible".
+│  ├─ jobqueue/ (import: jobqueue) Job contract: status, documents, submit. API submits, worker runs.
 │  └─ ai/       (import: ai)       LLM features. Proposes and explains; never decides compatibility.
 │     └─ src/ai/
 │        ├─ core/                  llm (interface), fake, config (provider + .env), structured
@@ -39,6 +40,7 @@ Public API rule: outside a package, import from its top level (`from parser impo
 
 ```
 parser  <-  rules  <-  ai  <-  services/api, services/worker
+            jobqueue  <-  services/api, services/worker   (services never import each other)
                                 web -> HTTP API only (generated client)
 ```
 - Arrows point at what you may import. Never the reverse, never sideways between features.

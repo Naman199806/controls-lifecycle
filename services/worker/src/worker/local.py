@@ -1,0 +1,18 @@
+"""Run jobs in-process instead of through Redis: for tests and single-process dev only.
+
+    from jobqueue import set_dispatcher
+    from worker.local import dispatch
+    set_dispatcher(dispatch)
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from worker import jobs
+
+TASKS = {"ingest_file": jobs.ingest_file, "extract_nameplate": jobs.extract_nameplate,
+         "refresh_lifecycle": jobs.refresh_lifecycle}
+
+
+def dispatch(kind: str, kwargs: dict[str, Any]) -> None:
+    TASKS[kind].apply_async(kwargs=kwargs)

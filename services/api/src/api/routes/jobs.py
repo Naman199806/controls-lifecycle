@@ -8,15 +8,13 @@ from __future__ import annotations
 import os
 import re
 import uuid
-from pathlib import Path, PurePath
+from pathlib import PurePath
 from typing import Optional
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
-from worker import deps as worker_deps
-from worker.status import JobStatus
-from worker.submit import get_status, submit
+from jobqueue import JobStatus, get_documents, get_status, submit
 
 from ..core import get_request_id, tenant_id_var
 from ..deps import MAX_BYTES, check_auth, read_upload
@@ -44,18 +42,10 @@ def _idem(key: Optional[str]) -> Optional[str]:
 
 
 def _store_document(data: bytes, filename: str, tenant: str) -> str:
-    """Save bytes via the worker's DocumentStore and return the document ref."""
+    """Save bytes to the shared DocumentStore and return the document ref."""
     ext = re.sub(r"[^a-z0-9.]", "", PurePath(filename).suffix.lower())[:10]
     ref = f"{uuid.uuid4().hex}{ext}"
-    store = worker_deps.documents()
-    if hasattr(store, "put"):
-        store.put(ref, tenant, data)
-    elif hasattr(store, "root"):  # LocalDocumentStore (dev); layout <root>/<tenant>/<ref>
-        folder = Path(store.root) / tenant
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / ref).write_bytes(data)
-    else:
-        raise HTTPException(503, "Document storage does not support uploads")
+    get_documents().put(ref, tenant, data)
     return ref
 
 
