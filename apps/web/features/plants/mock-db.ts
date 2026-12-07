@@ -4,6 +4,7 @@
  * in sessionStorage when the API is not configured.
  */
 import { MOCK_ITEMS, MOCK_RESULT, mockMatch } from "../../lib/mock";
+import { mockDeviceId } from "../../lib/mock-ids";
 import type {
   Line, Machine, MachineIn, MachineIngestResult, Match, Plant, StoredDevice, Storeroom,
 } from "../../lib/types";
@@ -41,7 +42,7 @@ function upsertDevices(db: MockDb, machineId: string, documentId: string | null)
       existing.source_document_id = documentId;
     } else {
       db.devices.push({
-        id: nextId(db, "dev"), machine_id: machineId, device,
+        id: mockDeviceId(machineId, device.name), machine_id: machineId, device,
         first_seen_at: now, last_seen_at: now, source_document_id: documentId,
       });
     }
@@ -81,6 +82,7 @@ export const mockOps = {
   listMachines: (db: MockDb, lineId: string): Machine[] => db.machines.filter((m) => m.line_id === lineId),
   getMachine: (db: MockDb, id: string): Machine | undefined => db.machines.find((m) => m.id === id),
   listDevices: (db: MockDb, machineId: string): StoredDevice[] => db.devices.filter((d) => d.machine_id === machineId),
+  getDevice: (db: MockDb, id: string): StoredDevice | undefined => db.devices.find((d) => d.id === id),
   listStorerooms: (db: MockDb, plantId: string): Storeroom[] => db.storerooms.filter((s) => s.plant_id === plantId),
 
   createPlant(db: MockDb, body: { name: string; site_code?: string | null }): Plant {

@@ -9,6 +9,7 @@ import { isActive, NAV_ITEMS, pendingLabel } from "./nav-items";
 import { TenantMenu } from "./tenant-menu";
 import { usePendingCount } from "./use-pending-count";
 import { UnreadAlertsBadge } from "@/features/alerts/unread-badge";
+import { SidebarTourButton } from "@/features/tour";
 import { Wordmark } from "./wordmark";
 
 /**
@@ -58,6 +59,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         </Suspense>
       </nav>
       <div className="shrink-0 space-y-3 border-t border-white/5 py-3">
+        <SidebarTourButton onClick={onNavigate} />
         <TenantMenu />
         <AuthMenu />
       </div>

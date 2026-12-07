@@ -804,6 +804,92 @@
         "title": "DevicePage",
         "type": "object"
       },
+      "DeviceRiskOut": {
+        "properties": {
+          "band": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "device_name": {
+            "title": "Device Name",
+            "type": "string"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/Factor"
+            },
+            "title": "Factors",
+            "type": "array"
+          },
+          "failure_downtime_minutes": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Failure Downtime Minutes",
+            "type": "integer"
+          },
+          "failures": {
+            "default": 0,
+            "description": "Failure work orders in the window",
+            "minimum": 0.0,
+            "title": "Failures",
+            "type": "integer"
+          },
+          "lifecycle_source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Source of that lifecycle record",
+            "title": "Lifecycle Source Url"
+          },
+          "lifecycle_status": {
+            "description": "Confirmed lifecycle status used; unknown when none is recorded",
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "integer"
+          },
+          "weights_version": {
+            "title": "Weights Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_name",
+          "catalog_number",
+          "score",
+          "band",
+          "factors",
+          "weights_version",
+          "device_id",
+          "lifecycle_status"
+        ],
+        "title": "DeviceRiskOut",
+        "type": "object"
+      },
       "Driver": {
         "properties": {
           "device_name": {
@@ -1480,6 +1566,102 @@
           "weights_version"
         ],
         "title": "MachineRisk",
+        "type": "object"
+      },
+      "MachineRiskOut": {
+        "description": "Latest saved risk scores of one machine. A planning signal; never says a part is safe to install.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End of the failure-history window",
+            "title": "As Of"
+          },
+          "computed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When these scores were saved; null if never refreshed",
+            "title": "Computed At"
+          },
+          "failure_window_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Window Months"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MachineRisk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "scores": {
+            "description": "Highest score first",
+            "items": {
+              "$ref": "#/components/schemas/DeviceRiskOut"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "spares_checked": {
+            "default": false,
+            "description": "False when no storeroom was available to check",
+            "title": "Spares Checked",
+            "type": "boolean"
+          },
+          "storeroom_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Storeroom Ids",
+            "type": "array"
+          },
+          "weights_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights Version"
+          }
+        },
+        "required": [
+          "machine_id",
+          "computed_at"
+        ],
+        "title": "MachineRiskOut",
         "type": "object"
       },
       "MarkOut": {
@@ -2862,6 +3044,30 @@
         "title": "RiskItemIn",
         "type": "object"
       },
+      "RiskRefreshIn": {
+        "description": "Optional body of POST /machines/{id}/risk/refresh.",
+        "properties": {
+          "storeroom_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Storerooms whose stock counts as spares (same plant). Default: every storeroom of the machine's plant.",
+            "title": "Storeroom Ids"
+          }
+        },
+        "title": "RiskRefreshIn",
+        "type": "object"
+      },
       "RiskScore": {
         "properties": {
           "band": {
@@ -2929,6 +3135,271 @@
           }
         },
         "title": "ScanIn",
+        "type": "object"
+      },
+      "SpareRecommendation": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "base_catalog_number": {
+            "title": "Base Catalog Number",
+            "type": "string"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "failures": {
+            "title": "Failures",
+            "type": "integer"
+          },
+          "installed_qty": {
+            "title": "Installed Qty",
+            "type": "integer"
+          },
+          "last_time_buy": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Time Buy"
+          },
+          "lifecycle_source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle Source Url"
+          },
+          "lifecycle_status": {
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "machines": {
+            "title": "Machines",
+            "type": "integer"
+          },
+          "max_criticality": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Criticality"
+          },
+          "migration_device_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A device using this part, whose migration plan judges replacements.",
+            "title": "Migration Device Id"
+          },
+          "mismatch_on_shelf": {
+            "title": "Mismatch On Shelf",
+            "type": "integer"
+          },
+          "on_shelf": {
+            "title": "On Shelf",
+            "type": "integer"
+          },
+          "priority": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "covered"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "priority_points": {
+            "title": "Priority Points",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "shortfall": {
+            "title": "Shortfall",
+            "type": "integer"
+          },
+          "target_qty": {
+            "title": "Target Qty",
+            "type": "integer"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "base_catalog_number",
+          "series",
+          "vendor",
+          "description",
+          "installed_qty",
+          "machines",
+          "max_criticality",
+          "lifecycle_status",
+          "lifecycle_source_url",
+          "last_time_buy",
+          "failures",
+          "on_shelf",
+          "mismatch_on_shelf",
+          "target_qty",
+          "shortfall",
+          "priority",
+          "priority_points",
+          "action",
+          "reasons"
+        ],
+        "title": "SpareRecommendation",
+        "type": "object"
+      },
+      "SparesRecommendationsOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SpareRecommendation"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "note": {
+            "default": "Quantities only. A rule verdict on the migration plan decides any replacement; a different series on the shelf is not counted as a spare.",
+            "title": "Note",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/SparesTotals",
+            "description": "For the whole plant, whatever the page or filter."
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "items",
+          "totals",
+          "policy_version",
+          "as_of"
+        ],
+        "title": "SparesRecommendationsOut",
+        "type": "object"
+      },
+      "SparesTotals": {
+        "properties": {
+          "by_priority": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Priority",
+            "type": "object"
+          },
+          "installed": {
+            "title": "Installed",
+            "type": "integer"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "on_shelf": {
+            "title": "On Shelf",
+            "type": "integer"
+          },
+          "shortfall": {
+            "title": "Shortfall",
+            "type": "integer"
+          },
+          "target": {
+            "title": "Target",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "installed",
+          "on_shelf",
+          "target",
+          "shortfall",
+          "by_priority"
+        ],
+        "title": "SparesTotals",
         "type": "object"
       },
       "StoredDeviceOut": {
@@ -5158,6 +5629,109 @@
         ]
       }
     },
+    "/machines/{machine_id}/risk": {
+      "get": {
+        "operationId": "get_machine_risk_machines__machine_id__risk_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineRiskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Machine Risk",
+        "tags": [
+          "risk"
+        ]
+      }
+    },
+    "/machines/{machine_id}/risk/refresh": {
+      "post": {
+        "operationId": "refresh_machine_risk_machines__machine_id__risk_refresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RiskRefreshIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineRiskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Machine Risk",
+        "tags": [
+          "risk"
+        ]
+      }
+    },
     "/machines/{machine_id}/walkdowns": {
       "post": {
         "operationId": "start_walkdown_machines__machine_id__walkdowns_post",
@@ -5735,6 +6309,144 @@
         ]
       }
     },
+    "/plants/{plant_id}/spares/recommendations": {
+      "get": {
+        "operationId": "spares_recommendations_plants__plant_id__spares_recommendations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only these priority bands.",
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "critical",
+                      "high",
+                      "medium",
+                      "low",
+                      "covered"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only these priority bands.",
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SparesRecommendationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Spares Recommendations",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/plants/{plant_id}/spares/recommendations.csv": {
+      "get": {
+        "operationId": "spares_recommendations_csv_plants__plant_id__spares_recommendations_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "The recommendations as CSV."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Spares Recommendations Csv",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
     "/plants/{plant_id}/storerooms": {
       "post": {
         "operationId": "create_storeroom_plants__plant_id__storerooms_post",
@@ -6042,7 +6754,10 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Risk Devices"
+        "summary": "Risk Devices",
+        "tags": [
+          "risk"
+        ]
       }
     },
     "/storeroom/import": {

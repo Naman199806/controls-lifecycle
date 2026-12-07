@@ -5,6 +5,7 @@ import "./globals.css";
 import { AppShell } from "@/components/shell/app-shell";
 import { AuthProvider } from "@/lib/auth/auth-provider";
 import { TenantProvider } from "@/features/tenants/tenant-provider";
+import { TourProvider } from "@/features/tour";
 
 export const metadata: Metadata = {
   title: "Racklore AI",
@@ -17,7 +18,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-screen bg-canvas text-sm text-ink antialiased">
         <AuthProvider>
         <TenantProvider>
+        <TourProvider>
         <AppShell>{children}</AppShell>
+        </TourProvider>
         </TenantProvider>
         </AuthProvider>
       </body>

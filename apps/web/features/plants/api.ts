@@ -7,7 +7,8 @@ import { runJob } from "@/lib/api/jobs";
 import { mockOps, seedDb, type MockDb } from "./mock-db";
 import type { Line, Machine, MachineIn, MachineIngestResult, Match, Page, Plant, StoredDevice, Storeroom } from "@/lib/types";
 
-const KEY = "cl.mock-plants.v1";
+// v2: mock devices got stable UUID-style ids (brief 57); older sessions reseed.
+const KEY = "cl.mock-plants.v2";
 let memDb: MockDb | null = null;
 
 function loadDb(): MockDb {
@@ -134,6 +135,12 @@ export async function createMachine(lineId: string, body: MachineIn): Promise<Ma
 export async function listMachineDevices(machineId: string): Promise<StoredDevice[]> {
   if (!API_CONFIGURED) return withDb((db) => [...mockOps.listDevices(db, machineId)]);
   return all<StoredDevice>(`/machines/${enc(machineId)}/devices`);
+}
+
+/** One stored device by id (GET /devices/{id}). */
+export async function getDevice(id: string): Promise<StoredDevice> {
+  if (!API_CONFIGURED) return withDb((db) => mockOps.getDevice(db, id) ?? notFound("Device"));
+  return api.get<StoredDevice>(`/devices/${enc(id)}`);
 }
 
 /** POST /machines/{id}/ingest (202 + job), polled to completion. */

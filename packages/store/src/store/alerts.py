@@ -56,6 +56,7 @@ class DeviceFact:
     lifecycle_status: str | None
     lifecycle_source_url: str | None
     lifecycle_checked_on: date | None
+    lifecycle_last_time_buy: date | None = None
 
 
 @dataclass(frozen=True)
@@ -192,7 +193,7 @@ limit :lim
 # Newest confirmed lifecycle record per catalog part for the given base numbers.
 _LIFECYCLE_SQL = """
 select distinct on (p.id) p.id as part_id, p.catalog_number, p.series, mf.name as manufacturer,
-       lr.status, lr.source_url, lr.checked_on
+       lr.status, lr.source_url, lr.checked_on, lr.last_time_buy
 from catalog_part p
 join manufacturer mf on mf.id = p.manufacturer_id
 join lifecycle_record lr on lr.catalog_part_id = p.id
@@ -244,7 +245,8 @@ def scan_facts(s: TenantSession) -> ScanFacts:
             raw_catalog_number=r.raw_catalog_number, catalog_number=base, series=series, vendor=r.vendor,
             is_controller=bool(r.is_controller),
             lifecycle_status=getattr(lc, "status", None), lifecycle_source_url=getattr(lc, "source_url", None),
-            lifecycle_checked_on=getattr(lc, "checked_on", None)))
+            lifecycle_checked_on=getattr(lc, "checked_on", None),
+            lifecycle_last_time_buy=getattr(lc, "last_time_buy", None)))
     items = rows(s, _SPARES_SQL, lim=MAX_SCAN_SPARES + 1)
     if len(items) > MAX_SCAN_SPARES:
         raise _too_many("spares", MAX_SCAN_SPARES)

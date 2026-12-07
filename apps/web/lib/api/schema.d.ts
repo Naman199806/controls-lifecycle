@@ -429,6 +429,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Machine Risk */
+        get: operations["get_machine_risk_machines__machine_id__risk_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/risk/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh Machine Risk */
+        post: operations["refresh_machine_risk_machines__machine_id__risk_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/walkdowns": {
         parameters: {
             query?: never;
@@ -576,6 +610,40 @@ export interface paths {
         };
         /** Plant Report */
         get: operations["plant_report_plants__plant_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/spares/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Spares Recommendations */
+        get: operations["spares_recommendations_plants__plant_id__spares_recommendations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/spares/recommendations.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Spares Recommendations Csv */
+        get: operations["spares_recommendations_csv_plants__plant_id__spares_recommendations_csv_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1279,6 +1347,50 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** DeviceRiskOut */
+        DeviceRiskOut: {
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "low" | "medium" | "high" | "critical";
+            /** Catalog Number */
+            catalog_number: string;
+            /**
+             * Device Id
+             * Format: uuid
+             */
+            device_id: string;
+            /** Device Name */
+            device_name: string;
+            /** Factors */
+            factors: components["schemas"]["Factor"][];
+            /**
+             * Failure Downtime Minutes
+             * @default 0
+             */
+            failure_downtime_minutes: number;
+            /**
+             * Failures
+             * @description Failure work orders in the window
+             * @default 0
+             */
+            failures: number;
+            /**
+             * Lifecycle Source Url
+             * @description Source of that lifecycle record
+             */
+            lifecycle_source_url?: string | null;
+            /**
+             * Lifecycle Status
+             * @description Confirmed lifecycle status used; unknown when none is recorded
+             */
+            lifecycle_status: string;
+            /** Score */
+            score: number;
+            /** Weights Version */
+            weights_version: string;
+        };
         /** Driver */
         Driver: {
             /** Device Name */
@@ -1535,6 +1647,45 @@ export interface components {
             top_drivers: components["schemas"]["Driver"][];
             /** Weights Version */
             weights_version: string;
+        };
+        /**
+         * MachineRiskOut
+         * @description Latest saved risk scores of one machine. A planning signal; never says a part is safe to install.
+         */
+        MachineRiskOut: {
+            /**
+             * As Of
+             * @description End of the failure-history window
+             */
+            as_of?: string | null;
+            /**
+             * Computed At
+             * @description When these scores were saved; null if never refreshed
+             */
+            computed_at: string | null;
+            /** Failure Window Months */
+            failure_window_months?: number | null;
+            machine?: components["schemas"]["MachineRisk"] | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Scores
+             * @description Highest score first
+             */
+            scores?: components["schemas"]["DeviceRiskOut"][];
+            /**
+             * Spares Checked
+             * @description False when no storeroom was available to check
+             * @default false
+             */
+            spares_checked: boolean;
+            /** Storeroom Ids */
+            storeroom_ids?: string[];
+            /** Weights Version */
+            weights_version?: string | null;
         };
         /** MarkOut */
         MarkOut: {
@@ -1957,6 +2108,17 @@ export interface components {
             lifecycle_status?: string | null;
             match?: components["schemas"]["api__schemas__risk__MatchIn"] | null;
         };
+        /**
+         * RiskRefreshIn
+         * @description Optional body of POST /machines/{id}/risk/refresh.
+         */
+        RiskRefreshIn: {
+            /**
+             * Storeroom Ids
+             * @description Storerooms whose stock counts as spares (same plant). Default: every storeroom of the machine's plant.
+             */
+            storeroom_ids?: string[] | null;
+        };
         /** RiskScore */
         RiskScore: {
             /**
@@ -1982,6 +2144,99 @@ export interface components {
              * @description Risk score that triggers an alert; default is the 'high' band.
              */
             risk_threshold?: number | null;
+        };
+        /** SpareRecommendation */
+        SpareRecommendation: {
+            /** Action */
+            action: string;
+            /** Base Catalog Number */
+            base_catalog_number: string;
+            /** Catalog Number */
+            catalog_number: string;
+            /** Description */
+            description: string | null;
+            /** Failures */
+            failures: number;
+            /** Installed Qty */
+            installed_qty: number;
+            /** Last Time Buy */
+            last_time_buy: string | null;
+            /** Lifecycle Source Url */
+            lifecycle_source_url: string | null;
+            /** Lifecycle Status */
+            lifecycle_status: string;
+            /** Machines */
+            machines: number;
+            /** Max Criticality */
+            max_criticality: number | null;
+            /**
+             * Migration Device Id
+             * @description A device using this part, whose migration plan judges replacements.
+             */
+            migration_device_id?: string | null;
+            /** Mismatch On Shelf */
+            mismatch_on_shelf: number;
+            /** On Shelf */
+            on_shelf: number;
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "critical" | "high" | "medium" | "low" | "covered";
+            /** Priority Points */
+            priority_points: number;
+            /** Reasons */
+            reasons: string[];
+            /** Series */
+            series: string | null;
+            /** Shortfall */
+            shortfall: number;
+            /** Target Qty */
+            target_qty: number;
+            /** Vendor */
+            vendor: string;
+        };
+        /** SparesRecommendationsOut */
+        SparesRecommendationsOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Items */
+            items: components["schemas"]["SpareRecommendation"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /**
+             * Note
+             * @default Quantities only. A rule verdict on the migration plan decides any replacement; a different series on the shelf is not counted as a spare.
+             */
+            note: string;
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Policy Version */
+            policy_version: string;
+            /** @description For the whole plant, whatever the page or filter. */
+            totals: components["schemas"]["SparesTotals"];
+        };
+        /** SparesTotals */
+        SparesTotals: {
+            /** By Priority */
+            by_priority: {
+                [key: string]: number;
+            };
+            /** Installed */
+            installed: number;
+            /** Lines */
+            lines: number;
+            /** On Shelf */
+            on_shelf: number;
+            /** Shortfall */
+            shortfall: number;
+            /** Target */
+            target: number;
         };
         /** StoredDeviceOut */
         StoredDeviceOut: {
@@ -3090,6 +3345,72 @@ export interface operations {
             };
         };
     };
+    get_machine_risk_machines__machine_id__risk_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineRiskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_machine_risk_machines__machine_id__risk_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RiskRefreshIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineRiskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_walkdown_machines__machine_id__walkdowns_post: {
         parameters: {
             query?: never;
@@ -3443,6 +3764,73 @@ export interface operations {
                     "application/json": unknown;
                     "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    spares_recommendations_plants__plant_id__spares_recommendations_get: {
+        parameters: {
+            query?: {
+                /** @description Only these priority bands. */
+                priority?: ("critical" | "high" | "medium" | "low" | "covered")[] | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SparesRecommendationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    spares_recommendations_csv_plants__plant_id__spares_recommendations_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recommendations as CSV. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
                 };
             };
             /** @description Validation Error */

@@ -1,0 +1,84 @@
+name: Collector installer
+
+# Manual only: Actions tab -> "Collector installer" -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Installer version (default: services/collector/pyproject.toml)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: services/collector
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ../../packages/parser
+          pip install -e ".[dev,windows]"
+
+      - name: Unit tests (incl. real DPAPI round trip on Windows)
+        run: pytest -q
+
+      - name: Version
+        id: ver
+        run: |
+          $v = "${{ inputs.version }}"
+          if (-not $v) { $v = (Select-String -Path pyproject.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build collector.exe (PyInstaller, one file)
+        run: |
+          pyinstaller --noconfirm --distpath dist --workpath build packaging/collector.spec
+          ./dist/collector.exe --version
+          ./dist/collector.exe doctor --config does-not-exist.toml --no-network
+          if ($LASTEXITCODE -ne 1) { throw "doctor should fail on a missing config" }
+          $global:LASTEXITCODE = 0
+
+      - name: Build installer (Inno Setup)
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+            $env:PATH += ";${env:ProgramFiles(x86)}\Inno Setup 6"
+          }
+          iscc /DAppVersion=${{ steps.ver.outputs.version }} packaging/installer.iss
+
+      - name: Smoke test (silent install, service registered, silent uninstall keeps config)
+        run: |
+          $setup = Get-ChildItem dist/ControlsLifecycleCollector-Setup-*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $exe = "$env:ProgramFiles\ControlsLifecycle\Collector\collector.exe"
+          if (-not (Test-Path $exe)) { throw "collector.exe not installed" }
+          $svc = Get-CimInstance Win32_Service -Filter "Name='ControlsLifecycleCollector'"
+          if (-not $svc) { throw "service not registered" }
+          if ($svc.StartMode -ne 'Auto') { throw "service start mode is $($svc.StartMode)" }
+          "service: $($svc.State) as $($svc.StartName)"
+          New-Item -ItemType File -Force "$env:ProgramData\ControlsLifecycle\Collector\collector.toml" | Out-Null
+          Start-Process "$env:ProgramFiles\ControlsLifecycle\Collector\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep -Seconds 3
+          if (Get-Service ControlsLifecycleCollector -ErrorAction SilentlyContinue) { throw "service still registered" }
+          if (Test-Path $exe) { throw "binary not removed" }
+          if (-not (Test-Path "$env:ProgramData\ControlsLifecycle\Collector\collector.toml")) { throw "config was deleted" }
+          "uninstall ok, config kept"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: collector-installer-${{ steps.ver.outputs.version }}
+          path: |
+            services/collector/dist/ControlsLifecycleCollector-Setup-*.exe
+            services/collector/dist/collector.exe
+          if-no-files-found: error

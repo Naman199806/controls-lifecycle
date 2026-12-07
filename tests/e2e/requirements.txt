@@ -5,6 +5,7 @@
 -e packages/store
 -e services/worker
 -e services/api
+-e services/collector
 pytest>=8
 httpx>=0.27
 boto3>=1.34

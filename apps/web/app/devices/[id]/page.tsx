@@ -19,6 +19,8 @@ import { currentStatus, pendingSuggestions } from "@/features/verdict/lifecycle-
 import { MigrationPlanner } from "@/features/migration/migration-planner";
 import { successorsFor } from "@/features/migration/mock-migration";
 import { useLoad } from "@/features/plants/use-load";
+import { getDevice } from "@/features/plants/api";
+import { resolveDeviceRef } from "@/features/plants/device-ref";
 import type { Device, Match } from "@/lib/types";
 import { Tabs, type TabDef } from "./_components/tabs";
 import { findInstallations, findSpares, loadProfile, type Installation } from "./_lib/device-context";
@@ -78,8 +80,17 @@ function PageSkeleton() {
 
 function DeviceDetailInner() {
   const { id } = useParams<{ id: string }>();
-  const name = decodeURIComponent(id);
-  const { result, ready } = useResult();
+  const ref = decodeURIComponent(id);
+  // /devices/<stored device id>; older links that carry a tag name still resolve by name.
+  const resolved = useLoad(() => resolveDeviceRef(ref, getDevice), [ref]);
+  const refReady = resolved.data != null || resolved.error != null;
+  const stored = resolved.data?.stored ?? null;
+  const name = resolved.data?.name ?? ref;
+  const { result: session, ready: sessionReady } = useResult();
+  const ready = sessionReady && refReady;
+  // The stored device is the one the link points at; keep the session's copy when it is the same part.
+  const result = stored && !session.devices.some((x) => x.name === stored.device.name && x.catalog_number === stored.device.catalog_number)
+    ? { ...session, devices: [stored.device, ...session.devices] } : session;
   const [items] = useState(() => (typeof window === "undefined" ? [] : loadItems()));
   const router = useRouter();
   const pathname = usePathname();

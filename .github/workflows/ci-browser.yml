@@ -1,0 +1,70 @@
+name: CI browser
+
+# Playwright walk-through of the demo (tests/browser) against a production build of apps/web in
+# mock mode: no API, no Supabase, offline mock data. Runs only when the web app or the browser
+# tests change. The `stack` project (full stack) is not run here.
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "tests/browser/**"
+      - ".github/workflows/ci-browser.yml"
+
+concurrency:
+  group: ci-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  browser-mock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      # Mock mode: blank every API / Supabase setting (the Playwright config blanks them too).
+      NEXT_PUBLIC_INGEST_URL: ""
+      NEXT_PUBLIC_SUPABASE_URL: ""
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            tests/browser/package-lock.json
+
+      - name: Install web app
+        working-directory: apps/web
+        run: npm ci
+      - name: Build web app (mock mode)
+        working-directory: apps/web
+        run: npm run build
+
+      - name: Install browser tests
+        working-directory: tests/browser
+        run: npm ci
+      - name: Install Chromium
+        working-directory: tests/browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright (mock project)
+        working-directory: tests/browser
+        env:
+          SKIP_WEB_BUILD: "1"   # reuse the build above
+        run: npx playwright test --project=mock
+
+      - name: Upload report and traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-mock-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            tests/browser/playwright-report/
+            tests/browser/test-results/
+          retention-days: 7
+          if-no-files-found: ignore

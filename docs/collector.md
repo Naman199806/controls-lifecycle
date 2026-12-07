@@ -12,7 +12,7 @@ API (`POST /jobs/ingest`). Code: `services/collector/`.
 | Outbound | HTTPS (443) to `api_url` only, or through the configured `proxy`. `http://` is refused unless `allow_insecure_http = true`. |
 | Plant systems | **Never connects to PLCs, HMIs, MES or CMMS.** It reads files that engineers already exported. |
 | Source files | Opened **read-only**, never modified, moved or deleted. A read-only share/NTFS ACL is enough and recommended. |
-| Secrets | The API key is **never in the config file** (a config with `api_key` fails validation). It comes from an environment variable (`api_key_env`) or Windows Credential Manager (`credential_target`). It is sent only as the `X-API-Key` header over TLS. It is never logged. |
+| Secrets | The API key is **never in the config file** (a config with `api_key` fails validation). It comes from an environment variable (`api_key_env`) or Windows Credential Manager (`credential_target`); the installer stores it as a DPAPI-encrypted key file under ProgramData. It is sent only as the `X-API-Key` header over TLS. It is never logged. |
 | Local state | `state_dir/queue.sqlite3` (offline queue: path, sha256, size, status) and `state_dir/audit.jsonl` (append-only audit). No file contents are stored. |
 | XML | Pre-validation parses XML with `defusedxml` only (no entities, no external DTDs). |
 | Service account | Run as a dedicated low-privilege account (or `NT SERVICE\ControlsLifecycleCollector`) with read on the export folders and write on `state_dir` only. |
@@ -80,6 +80,8 @@ collector run    -c collector.toml   # loop until Ctrl+C / service stop
 401/403 clearly.
 
 ## Install as a Windows service
+
+**Use the installer.** The supported path is the Windows installer, which registers the service and stores the API key with Windows DPAPI: see [runbooks/collector-install.md](runbooks/collector-install.md). The manual options below are kept for IT teams that build their own packages.
 
 Build the exes on a Windows build machine (Python 3.12):
 

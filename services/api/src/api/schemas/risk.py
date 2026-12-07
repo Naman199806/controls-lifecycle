@@ -1,7 +1,9 @@
-"""Request/response models for POST /risk/devices."""
+"""Request/response models for POST /risk/devices and the persisted machine risk routes."""
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal, Optional
+from uuid import UUID
 
 from parser import Device, Match
 from pydantic import BaseModel, Field
@@ -36,3 +38,34 @@ class RiskDevicesRequest(BaseModel):
 class RiskDevicesResponse(BaseModel):
     scores: list[RiskScore]
     machine: MachineRisk
+
+
+# ---- persisted risk per machine (brief 57) -------------------------------------------------
+
+class RiskRefreshIn(BaseModel):
+    """Optional body of POST /machines/{id}/risk/refresh."""
+    storeroom_ids: Optional[list[UUID]] = Field(
+        default=None, max_length=20,
+        description="Storerooms whose stock counts as spares (same plant). Default: every storeroom of the "
+                    "machine's plant.")
+
+
+class DeviceRiskOut(RiskScore):
+    device_id: UUID
+    lifecycle_status: str = Field(description="Confirmed lifecycle status used; unknown when none is recorded")
+    lifecycle_source_url: Optional[str] = Field(default=None, description="Source of that lifecycle record")
+    failures: int = Field(default=0, ge=0, description="Failure work orders in the window")
+    failure_downtime_minutes: int = Field(default=0, ge=0)
+
+
+class MachineRiskOut(BaseModel):
+    """Latest saved risk scores of one machine. A planning signal; never says a part is safe to install."""
+    machine_id: UUID
+    computed_at: Optional[datetime] = Field(description="When these scores were saved; null if never refreshed")
+    as_of: Optional[datetime] = Field(default=None, description="End of the failure-history window")
+    failure_window_months: Optional[int] = None
+    weights_version: Optional[str] = None
+    spares_checked: bool = Field(default=False, description="False when no storeroom was available to check")
+    storeroom_ids: list[UUID] = Field(default_factory=list)
+    machine: Optional[MachineRisk] = None
+    scores: list[DeviceRiskOut] = Field(default_factory=list, description="Highest score first")

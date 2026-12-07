@@ -11,6 +11,7 @@ const PATHS: Record<NavIcon | "menu" | "close" | "chevron", string> = {
   walkdown: "M3 13.5h10M5 13.5V5.5l3-2.5 3 2.5v8M7 8.5h2M7 11h2",
   workorders: "M4 2.5h6l2.5 2.5v8.5h-8.5zM9.5 2.5V5H12M6 8h4M6 10.5h4",
   alerts: "M8 2.5a3.5 3.5 0 0 0-3.5 3.5v2.5L3 11h10l-1.5-2.5V6A3.5 3.5 0 0 0 8 2.5zM6.5 13a1.5 1.5 0 0 0 3 0",
+  spares: "M2.5 13.5h11M3.5 13.5v-9h9v9M3.5 9h9M6 6.5h1.5M6 11h1.5M9 11h1.5",
   settings: "M3 4.5h6M12 4.5h1M3 8h1M7 8h6M3 11.5h5M11 11.5h2M10.5 3v3M5.5 6.5v3M9.5 10v3",
   menu: "M2.5 4.5h11M2.5 8h11M2.5 11.5h11",
   close: "M4 4l8 8M12 4l-8 8",
