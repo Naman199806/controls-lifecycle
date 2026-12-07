@@ -1,0 +1,28 @@
+[project]
+name = "collector"
+version = "0.1.0"
+description = "On-prem collector: watches export folders and uploads controller files to the API (outbound HTTPS only)"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "defusedxml>=0.7",
+    "parser",  # local: pip install -e ../../packages/parser (AppError + local pre-validation only)
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "respx>=0.21"]
+windows = ["pywin32>=306; sys_platform == 'win32'", "keyring>=24", "pyinstaller>=6"]
+
+[project.scripts]
+collector = "collector.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

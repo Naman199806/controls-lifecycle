@@ -1,0 +1,16 @@
+# Controls Lifecycle on-prem collector. Copy to collector.toml next to the exe
+# (or point COLLECTOR_CONFIG at it). The API key is NEVER stored in this file.
+
+api_url = "https://api.example.com"     # https only (allow_insecure_http = true for lab use)
+api_key_env = "COLLECTOR_API_KEY"         # environment variable holding the key
+# credential_target = "ControlsLifecycleCollector"  # fallback: Windows Credential Manager entry (user "api_key")
+
+folders = ['D:\Exports\Line1', '\\fileserver\plc-exports']   # read-only access is enough
+# include = ["*.L5X", "*.aml", "*.csv"]   # default (case variants included)
+
+# proxy = "http://proxy.corp.local:8080"
+max_file_mb = 50
+stable_seconds = 10        # file must be unchanged this long before upload
+scan_interval_s = 15
+state_dir = 'C:\ProgramData\ControlsLifecycle\collector'   # queue.sqlite3 + audit.jsonl
+poll_jobs = true
