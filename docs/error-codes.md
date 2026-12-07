@@ -18,3 +18,6 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `AI_OUTPUT_INVALID` | Model did not return JSON matching the schema after one repair | `StructuredOutputError` (`ai.core.structured`) | 502 | no | Prompt/schema for the feature; eval set |
 | `AI_INPUT_INVALID` | Nameplate image missing, too large, or unsupported type | `NameplateInputError` (`ai.features.nameplate`) | 400 | no | Upload size and content type |
 | `AI_EXTRACTION_FAILED` | Nameplate extraction never produced valid output | `NameplateExtractionError` (`ai.features.nameplate`) | 502 | no | Image legibility; nameplate eval set |
+| `STORE_NOT_FOUND` | Row does not exist or is not visible to this tenant (RLS) | `StoreNotFound` (`store.errors`) | 404 | no | Id is correct; caller's tenant owns the row |
+| `STORE_INVALID_TRANSITION` | Extraction is not `proposed`, or confirm has no `target_id` | `StoreInvalidTransition` (`store.errors`) | 409 | no | Current extraction status; pass `target_id` on confirm |
+| `STORE_INVALID_CURSOR` | Pagination cursor is malformed or belongs to another list | `StoreInvalidCursor` (`store.errors`) | 400 | no | Pass back `next_cursor` unchanged, to the same list |
