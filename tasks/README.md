@@ -64,3 +64,12 @@ Shared contract: `tasks/api-contract-v3.md` (lead-owned).
 | 31 | Web: sign-in + plant hierarchy | `apps/web/**` | Sonnet 5.5 medium |
 | 32 | Containers + staging pipeline (disabled until accounts exist) | `infra/`, Dockerfiles, deploy workflow, Makefile | Sonnet 5.5 medium |
 | 33 | Observability: traces, metrics, error hooks | telemetry modules | Sonnet 5.5 medium |
+
+## Wave 8 (core product capabilities)
+| # | Brief | Owns | Model |
+|---|-------|------|-------|
+| 29 | (still running) API on the database | | Opus 5.5 medium |
+| 34 | Migration copilot: ranked replacements + cited plan | `ai/features/migration/**`, `routes/migration.py` | Opus 5.5 medium |
+| 35 | Lifecycle review queue: AI proposes, human confirms, catalog | `worker/jobs_lifecycle.py`, `routes/review.py`, `store/catalog.py` | Sonnet 5.5 medium |
+| 36 | Risk scoring (deterministic, explained, versioned weights) | `rules/risk.py`, `routes/risk.py` | Sonnet 5.5 medium |
+| 37 | Demo seed + quickstart + investor demo script | `scripts/seed_demo.py`, `demo/**`, docs | Sonnet 5.5 medium |
