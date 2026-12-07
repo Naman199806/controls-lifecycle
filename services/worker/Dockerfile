@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+# Worker image (Celery). Build context = repo root:
+#   docker build -f services/worker/Dockerfile -t controls-worker .
+# Ships only parser, rules, ai, jobqueue, store and the worker service (never other services).
+
+FROM python:3.12-slim AS build
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN python -m venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
+WORKDIR /src
+COPY packages/parser ./packages/parser
+COPY packages/rules ./packages/rules
+COPY packages/ai ./packages/ai
+COPY packages/jobqueue ./packages/jobqueue
+COPY packages/store ./packages/store
+COPY services/worker ./services/worker
+RUN pip install ./packages/parser ./packages/rules "./packages/ai[anthropic,openai]" \
+        ./packages/jobqueue ./packages/store ./services/worker
+
+FROM python:3.12-slim
+ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    WORKER_CONCURRENCY=2
+RUN useradd --create-home --uid 10001 app \
+    && mkdir -p /data/documents && chown app:app /data/documents
+COPY --from=build /opt/venv /opt/venv
+USER app
+WORKDIR /home/app
+# Celery answers a broadcast ping only when it is connected to the broker and consuming.
+HEALTHCHECK --interval=30s --timeout=15s --start-period=30s --retries=3 \
+    CMD ["sh", "-c", "celery -A worker.app:app inspect ping -d celery@$(hostname) --timeout 10 >/dev/null"]
+CMD ["sh", "-c", "exec celery -A worker.app:app worker --loglevel=INFO --hostname=celery@$(hostname) --concurrency=${WORKER_CONCURRENCY} --prefetch-multiplier=1"]
