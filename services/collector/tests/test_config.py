@@ -68,3 +68,14 @@ def test_api_key_from_env_then_credential_manager(tmp_path):
     assert resolve_api_key(cfg, env={}, credential_lookup=lambda t: "from-vault") == "from-vault"
     with pytest.raises(CollectorConfigError, match="K"):
         resolve_api_key(cfg, env={}, credential_lookup=lambda t: None)
+
+
+def test_example_config_parses():
+    import tomllib
+    from pathlib import Path
+    example = Path(__file__).parents[1] / "packaging" / "collector.example.toml"
+    raw = tomllib.loads(example.read_text(encoding="utf-8"))
+    assert "api_key" not in raw
+    cfg = parse_config(raw, check_folders=False)
+    assert cfg.api_url.startswith("https://")
+    assert "fileserver" in str(cfg.folders[1])
