@@ -1,14 +1,16 @@
 /**
  * Racklore base primitives. Rules in docs/design-system.md.
  * Feature code composes these; add variants here (owned by brief 47) instead of restyling locally.
+ * Export names and props are a contract: other screens build on them. Add, never rename.
  */
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { LIFECYCLE_LABEL, toLifecycleStatus, type LifecycleStatus } from "./lifecycle";
 
 function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
 }
-export { cx };
+export { cx, toLifecycleStatus, type LifecycleStatus };
 
 /* ---------- Button ---------- */
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -19,8 +21,9 @@ const VARIANT: Record<Variant, string> = {
   ghost: "bg-transparent text-ink-muted border-transparent hover:bg-surface-sunken hover:text-ink",
   danger: "bg-surface text-danger border-danger/40 hover:bg-danger-soft",
 };
-const SIZE: Record<Size, string> = { sm: "h-7 px-2.5 text-xs", md: "h-9 px-3.5 text-sm" };
-const BTN = "inline-flex items-center justify-center gap-1.5 rounded-md border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+/* md is 40px tall on touch-sized screens (tap target rule), 36px from md up. */
+const SIZE: Record<Size, string> = { sm: "h-8 px-2.5 text-xs md:h-7", md: "h-10 px-3.5 text-sm md:h-9" };
+const BTN = "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Button({ variant = "secondary", size = "md", className, ...rest }:
   ComponentProps<"button"> & { variant?: Variant; size?: Size }) {
@@ -40,7 +43,7 @@ export function Card({ className, ...rest }: ComponentProps<"section">) {
 export function CardHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
-      <div>
+      <div className="min-w-0">
         <h2 className="text-sm font-semibold text-ink">{title}</h2>
         {subtitle && <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>}
       </div>
@@ -59,38 +62,27 @@ export function PageHeader({ title, description, actions, eyebrow }:
         <h1 className="truncate text-xl font-semibold tracking-tight text-ink">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-ink-muted">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
 
 /* ---------- Lifecycle status pill ---------- */
-export type LifecycleStatus = "active" | "active_mature" | "end_of_life" | "discontinued" | "unknown";
-const STATUS: Record<LifecycleStatus, { label: string; cls: string }> = {
-  active: { label: "Active", cls: "bg-status-active-soft text-status-active" },
-  active_mature: { label: "Active Mature", cls: "bg-status-mature-soft text-status-mature" },
-  end_of_life: { label: "End of Life", cls: "bg-status-eol-soft text-status-eol" },
-  discontinued: { label: "Discontinued", cls: "bg-status-discontinued-soft text-status-discontinued" },
-  unknown: { label: "Unknown", cls: "bg-status-unknown-soft text-status-unknown" },
+const STATUS_CLS: Record<LifecycleStatus, string> = {
+  active: "bg-status-active-soft text-status-active",
+  active_mature: "bg-status-mature-soft text-status-mature",
+  end_of_life: "bg-status-eol-soft text-status-eol",
+  discontinued: "bg-status-discontinued-soft text-status-discontinued",
+  unknown: "bg-status-unknown-soft text-status-unknown",
 };
 
-/** Maps free-text statuses from the API/mock data to the five canonical ones. */
-export function toLifecycleStatus(raw: string | null | undefined): LifecycleStatus {
-  const s = (raw ?? "").toLowerCase().replace(/[\s-]+/g, "_");
-  if (s === "active") return "active";
-  if (s.includes("mature")) return "active_mature";
-  if (s.includes("end_of_life") || s === "eol" || s.includes("end_of_sale")) return "end_of_life";
-  if (s.includes("discontinued") || s.includes("obsolete") || s === "silent") return "discontinued";
-  return "unknown";
-}
-
+/** Color plus text: the label always carries the meaning. */
 export function StatusPill({ status, label }: { status: LifecycleStatus | string | null | undefined; label?: string }) {
-  const key = (typeof status === "string" && status in STATUS ? status : toLifecycleStatus(status)) as LifecycleStatus;
-  const s = STATUS[key];
+  const key: LifecycleStatus = typeof status === "string" && status in STATUS_CLS ? (status as LifecycleStatus) : toLifecycleStatus(status);
   return (
-    <span className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", s.cls)}>
+    <span className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", STATUS_CLS[key])}>
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
-      {label ?? s.label}
+      {label ?? LIFECYCLE_LABEL[key]}
     </span>
   );
 }
@@ -105,7 +97,7 @@ const TONE: Record<Tone, string> = {
   info: "bg-info-soft text-info",
 };
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={cx("inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium", TONE[tone])}>{children}</span>;
+  return <span className={cx("inline-flex items-center whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium tabular-nums", TONE[tone])}>{children}</span>;
 }
 
 /* ---------- Catalog number (always mono) ---------- */
@@ -141,7 +133,7 @@ export function Td({ className, ...rest }: ComponentProps<"td">) {
 }
 
 /* ---------- Form fields ---------- */
-const FIELD = "h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none";
+const FIELD = "h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-muted aria-invalid:border-danger md:h-9";
 export function Input({ className, ...rest }: ComponentProps<"input">) {
   return <input className={cx(FIELD, className)} {...rest} />;
 }
@@ -164,7 +156,7 @@ export function EmptyState({ title, body, action }: { title: ReactNode; body?: R
     <div className="rounded-lg border border-dashed border-line-strong bg-surface px-6 py-10 text-center">
       <p className="text-sm font-semibold text-ink">{title}</p>
       {body && <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">{body}</p>}
-      {action && <div className="mt-4 flex justify-center">{action}</div>}
+      {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );
 }

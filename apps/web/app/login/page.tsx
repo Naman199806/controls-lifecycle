@@ -1,10 +1,16 @@
 "use client";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { AUTH_ENABLED } from "@/lib/auth/config";
 import { supabaseBrowser } from "@/lib/auth/browser-client";
 import { safeNext } from "@/lib/auth/paths";
+import { Button, ButtonLink, Card, Field, Input } from "@/components/ui/primitives";
+import { Wordmark } from "@/components/shell/wordmark";
+
+function Notice({ tone, children }: { tone: "danger" | "success" | "info"; children: React.ReactNode }) {
+  const cls = { danger: "border-danger/40 bg-danger-soft text-danger", success: "border-success/40 bg-success-soft text-success", info: "border-info/30 bg-info-soft text-ink" }[tone];
+  return <div role={tone === "danger" ? "alert" : "status"} className={`rounded-md border px-3 py-2 text-sm ${cls}`}>{children}</div>;
+}
 
 function LoginForm() {
   const params = useSearchParams();
@@ -16,10 +22,12 @@ function LoginForm() {
 
   if (!AUTH_ENABLED) {
     return (
-      <div className="rounded border border-amber-300 bg-amber-50 p-4 text-sm">
-        <p className="font-medium">Sign-in is off (mock mode).</p>
-        <p className="mt-1">Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to require login. Until then the app uses offline sample data.</p>
-        <Link href={next} className="mt-3 inline-block text-blue-700 underline">Continue to the app</Link>
+      <div className="space-y-4">
+        <Notice tone="info">
+          <p className="font-medium">Demo mode: no sign-in needed</p>
+          <p className="mt-1 text-ink-muted">This build runs on synthetic sample data in your browser. Sign-in turns on when Supabase is configured.</p>
+        </Notice>
+        <ButtonLink href={next} variant="primary" className="w-full">Enter demo</ButtonLink>
       </div>
     );
   }
@@ -44,30 +52,44 @@ function LoginForm() {
 
   return (
     <div className="space-y-4">
-      {error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">{error}</p>}
+      {error && <Notice tone="danger">{error}</Notice>}
       {sent ? (
-        <p className="rounded border border-green-300 bg-green-50 p-3 text-sm">Check {email} for a sign-in link. You can close this tab.</p>
+        <Notice tone="success">Check <span className="font-medium">{email}</span> for a sign-in link. You can close this tab.</Notice>
       ) : (
-        <form onSubmit={magicLink} className="space-y-2">
-          <label htmlFor="email" className="block text-sm font-medium">Work email</label>
-          <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded border px-3 py-2" placeholder="you@plant.example" autoComplete="email" />
-          <button type="submit" disabled={busy} className="w-full rounded bg-blue-700 px-3 py-2 text-white disabled:opacity-50">
+        <form onSubmit={magicLink} className="space-y-3">
+          <Field label="Work email">
+            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@plant.example" autoComplete="email" />
+          </Field>
+          <Button type="submit" variant="primary" disabled={busy} className="w-full">
             {busy ? "Sending…" : "Email me a sign-in link"}
-          </button>
+          </Button>
         </form>
       )}
-      <div className="text-center text-xs text-gray-500">or</div>
-      <button type="button" onClick={google} className="w-full rounded border px-3 py-2">Continue with Google</button>
+      <div className="flex items-center gap-3 text-xs text-ink-faint">
+        <span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" />
+      </div>
+      <Button onClick={google} className="w-full">Continue with Google</Button>
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto mt-10 max-w-sm">
-      <h1 className="mb-4 text-xl font-semibold">Sign in</h1>
-      <Suspense fallback={null}><LoginForm /></Suspense>
+    <div data-bare-page className="-mx-4 -my-5 flex min-h-screen items-center justify-center px-4 py-10 md:-mx-8 md:-my-7">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <Wordmark size="lg" />
+          <p className="mt-3 text-sm text-ink-muted">
+            Know which controls parts in your plant are End of Life, Discontinued or missing a spare, before they fail.
+          </p>
+        </div>
+        <Card className="px-5 py-5">
+          <h1 className="mb-4 text-base font-semibold text-ink">Sign in</h1>
+          <Suspense fallback={null}><LoginForm /></Suspense>
+        </Card>
+        <p className="mt-4 text-center text-xs text-ink-faint">Read-only toward your plant systems. Nothing is written to a PLC, MES or CMMS.</p>
+      </div>
     </div>
   );
 }

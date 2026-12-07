@@ -11,14 +11,18 @@ export function CopyOnce({ label, value, warning, onDone }: { label: string; val
     } catch { /* clipboard unavailable: the value is selectable */ }
   }
   return (
-    <div role="status" className="space-y-2 border border-amber-400 bg-amber-50 p-3">
-      <p className="font-medium">{label}</p>
+    <div role="status" className="space-y-2 rounded-lg border border-accent/50 bg-accent-soft p-3">
+      <p className="text-sm font-medium text-ink">{label}</p>
       <div className="flex items-center gap-2">
-        <input readOnly value={value} onFocus={(e) => e.currentTarget.select()} aria-label={label} className="min-w-0 flex-1 border border-slate-400 bg-white px-2 py-1 font-mono text-xs" />
-        <button type="button" onClick={copy} className="border border-slate-500 bg-white px-2 py-1">{copied ? "Copied" : "Copy"}</button>
+        <input readOnly value={value} onFocus={(e) => e.currentTarget.select()} aria-label={label}
+          className="h-10 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-2 font-mono text-xs text-ink md:h-9" />
+        <button type="button" onClick={copy}
+          className="h-10 rounded-md border border-line-strong bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-sunken md:h-9">
+          {copied ? "Copied" : "Copy"}
+        </button>
       </div>
-      <p className="text-xs text-amber-900">{warning}</p>
-      <button type="button" onClick={onDone} className="text-xs underline">I saved it, hide it</button>
+      <p className="text-xs text-accent-ink">{warning}</p>
+      <button type="button" onClick={onDone} className="text-xs text-ink-muted underline hover:text-ink">I saved it, hide it</button>
     </div>
   );
 }

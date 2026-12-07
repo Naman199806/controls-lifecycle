@@ -24,16 +24,16 @@ export function ErrorNotice({ error, className = "" }: { error: unknown; classNa
   }
 
   return (
-    <div role="alert" className={`border border-red-300 bg-red-50 p-2 text-red-800 ${className}`}>
+    <div role="alert" className={`rounded-lg border border-danger/40 bg-danger-soft px-4 py-3 text-sm text-danger ${className}`}>
       <p className="font-medium">{message}</p>
       {(code || requestId) && (
-        <p className="mt-1 text-xs">
-          {code && <>Code: <code>{code}</code></>}
+        <p className="mt-1 break-all text-xs text-ink-muted">
+          {code && <>Code: <code className="font-mono text-ink">{code}</code></>}
           {code && requestId && " · "}
-          {requestId && <>Request ID: <code>{requestId}</code></>}
+          {requestId && <>Request ID: <code className="font-mono text-ink">{requestId}</code></>}
         </p>
       )}
-      <button type="button" onClick={copy} className="mt-1 border border-red-300 bg-white px-2 py-0.5 text-xs hover:bg-red-100">
+      <button type="button" onClick={copy} className="mt-2 h-8 rounded-md border border-danger/40 bg-surface px-2.5 text-xs font-medium text-danger hover:bg-danger-soft md:h-7">
         {copied ? "Copied" : "Copy details"}
       </button>
     </div>

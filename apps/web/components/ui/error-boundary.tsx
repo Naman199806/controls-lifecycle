@@ -13,9 +13,10 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <div>
+        <div className="space-y-2">
           <ErrorNotice error={this.state.error} />
-          <button type="button" onClick={() => this.setState({ error: null })} className="mt-2 border border-slate-400 bg-white px-3 py-1 hover:bg-slate-200">
+          <button type="button" onClick={() => this.setState({ error: null })}
+            className="h-10 rounded-md border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink hover:bg-surface-sunken md:h-9">
             Try again
           </button>
         </div>

@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
+
 export function Loading({ label = "Loading…" }: { label?: string }) {
-  return <p role="status" aria-live="polite" className="text-slate-500">{label}</p>;
+  return <p role="status" aria-live="polite" className="text-sm text-ink-muted">{label}</p>;
 }
 
-export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="border border-dashed border-slate-300 bg-white p-4 text-center text-slate-500">{children}</p>;
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="rounded-lg border border-dashed border-line-strong bg-surface p-4 text-center text-sm text-ink-muted">{children}</p>;
 }
