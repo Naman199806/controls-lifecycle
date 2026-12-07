@@ -1,0 +1,40 @@
+# Risk scoring weights. Deterministic; every point in a score comes from a line below.
+# Bump `version` on ANY change: each score records the version that produced it.
+# These weights are a planning heuristic (spares + lifecycle exposure), not a safety verdict.
+version: "risk-1.0.0"
+
+lifecycle:            # points by vendor lifecycle status
+  active: 0
+  active_mature: 10
+  end_of_life: 30
+  discontinued: 45
+  unknown: 15         # no status known: treated as moderate risk until researched
+
+spares:               # points by storeroom match type
+  exact: 0            # at least one usable exact spare
+  series_mismatch: 15 # stock only in another series: needs a compatibility check
+  no_spare: 30
+  exact_zero_qty: 30  # exact match but no usable quantity counts as no spare
+
+firmware_age:         # points by years since the installed firmware was released (if known)
+  - {min_years: 10, points: 15}
+  - {min_years: 5, points: 8}
+  - {min_years: 0, points: 0}
+
+downtime_cost:        # points by downtime cost per hour (if known), currency-agnostic
+  - {min_per_hour: 50000, points: 10}
+  - {min_per_hour: 10000, points: 5}
+  - {min_per_hour: 0, points: 0}
+
+criticality_multiplier:   # applied to the subtotal of the factors above; 3 = neutral
+  1: 0.6
+  2: 0.8
+  3: 1.0
+  4: 1.2
+  5: 1.4
+
+bands:                # lowest score for each band; a score falls in the highest band it reaches
+  low: 0
+  medium: 25
+  high: 50
+  critical: 75
