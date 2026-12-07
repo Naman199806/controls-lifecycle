@@ -12,6 +12,8 @@
     "test": "node --import ./scripts/ts-resolve.mjs --test \"lib/**/*.test.ts\" \"features/**/*.test.ts\""
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "next": "16.5.0",

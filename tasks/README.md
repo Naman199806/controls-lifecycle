@@ -91,3 +91,14 @@ Shared contract: `tasks/api-contract-v3.md` (lead-owned).
 | 44 | Web: review queue, team, API keys, onboarding | `apps/web/**` | Sonnet 5.5 medium |
 | 45 | Load and scale test (100k devices, 10 tenants) | `tests/load/**`, capacity runbook | Sonnet 5.5 medium |
 | 46 | Pilot onboarding kit (security overview, questionnaire, collector install, pilot plan) | `docs/pilot/**` | Sonnet 5.5 medium |
+
+## Wave 11: UI/UX (parallel, file ownership is disjoint)
+| # | Brief | Owns |
+|---|---|---|
+| 47 | App shell, dashboard home, login, gallery | layout, `/`, `/login`, `/design`, `components/**`, globals.css |
+| 48 | Plants, lines, machines, installed base | those routes + features/plants, installed-base, storeroom, risk |
+| 49 | Device page, verdicts, migration, copilot | `/devices` + features/migration, verdict, copilot |
+| 50 | Review queue and settings | `/review`, `/settings`, `/invite` + features/review, api-keys, tenants |
+| 51 | Onboarding, upload, mobile capture | `/onboarding`, `/upload`, `/capture`, `/auth` + features/capture, ingest |
+
+Wave 12 (after UI review): 52 risk report export, 53 work-order import, 54 catalog bootstrap, 55 mobile walkdown, 56 alerts + weekly digest.
