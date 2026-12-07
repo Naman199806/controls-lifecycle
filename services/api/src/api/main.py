@@ -9,14 +9,19 @@ from fastapi import FastAPI
 from .core import install
 from .deps import MAX_BYTES  # noqa: F401  (re-exported for tests/clients)
 from .routes.ingest import router as ingest_router
-from .routes.v2 import router as v2_router
+from .routes.copilot import router as copilot_router
+from .routes.match import router as match_router
+from .routes.nameplate import router as nameplate_router
+from .routes.storeroom import router as storeroom_router
+from .routes.verdict import router as verdict_router
 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Controls Lifecycle API", version="0.2.0")
     install(app)
     app.include_router(ingest_router)
-    app.include_router(v2_router)
+    for r in (storeroom_router, match_router, nameplate_router, copilot_router, verdict_router):
+        app.include_router(r)
     return app
 
 

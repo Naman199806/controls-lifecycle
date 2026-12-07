@@ -1,6 +1,81 @@
 {
   "components": {
     "schemas": {
+      "CandidateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          }
+        },
+        "required": [
+          "catalog_number"
+        ],
+        "title": "CandidateIn",
+        "type": "object"
+      },
+      "Citation": {
+        "properties": {
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "source_note": {
+            "title": "Source Note",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "synthetic": {
+            "default": false,
+            "title": "Synthetic",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rule_id",
+          "source_url",
+          "source_note"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
       "ControllerOut": {
         "properties": {
           "firmware": {
@@ -842,6 +917,89 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "Verdict": {
+        "properties": {
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "result": {
+            "enum": [
+              "compatible",
+              "not_compatible",
+              "needs_review"
+            ],
+            "title": "Result",
+            "type": "string"
+          },
+          "rule_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rule Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "Verdict",
+        "type": "object"
+      },
+      "VerdictContextIn": {
+        "additionalProperties": false,
+        "properties": {
+          "controller_firmware": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controller Firmware"
+          }
+        },
+        "title": "VerdictContextIn",
+        "type": "object"
+      },
+      "VerdictRequest": {
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/CandidateIn"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerdictContextIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "installed": {
+            "$ref": "#/components/schemas/DeviceIn"
+          }
+        },
+        "required": [
+          "installed",
+          "candidate"
+        ],
+        "title": "VerdictRequest",
+        "type": "object"
       }
     }
   },
@@ -1024,6 +1182,44 @@
           }
         },
         "summary": "Storeroom Import"
+      }
+    },
+    "/verdict": {
+      "post": {
+        "operationId": "verdict_verdict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerdictRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verdict"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verdict"
       }
     }
   }
