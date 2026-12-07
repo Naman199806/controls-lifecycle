@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic demo TIA Portal "Export CAx data" file. Not from any customer project. -->
+<CAEXFile FileName="capper_line3.aml" SchemaVersion="2.15"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <AdditionalInformation AutomationMLVersion="2.0" />
+  <AdditionalInformation>
+    <WriterHeader>
+      <WriterName>TIA Portal</WriterName>
+      <WriterVersion>V18</WriterVersion>
+    </WriterHeader>
+  </AdditionalInformation>
+  <InstanceHierarchy Name="Capper_L3">
+    <InternalElement Name="Capper_L3" ID="p-0001">
+      <Attribute Name="Type"><Value>Project</Value></Attribute>
+
+      <!-- Station 1: S7-1500 central rack -->
+      <InternalElement Name="S7-1500 station_1" ID="d-0100">
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Device" />
+        <InternalElement Name="Rack_0" ID="r-0100">
+          <Attribute Name="TypeName"><Value>Rail</Value></Attribute>
+          <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Rack" />
+
+          <InternalElement Name="PLC_Capper" ID="m-0101">
+            <Attribute Name="OrderNumber" AttributeDataType="xs:string"><Value>6ES7 515-2AM01-0AB0</Value></Attribute>
+            <Attribute Name="FirmwareVersion" AttributeDataType="xs:string"><Value>V2.9</Value></Attribute>
+            <Attribute Name="PositionNumber" AttributeDataType="xs:int"><Value>1</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+          </InternalElement>
+
+          <InternalElement Name="DI 32x24VDC HF_1" ID="m-0102">
+            <Attribute Name="OrderNumber"><Value>6ES7 521-1BL00-0AB0</Value></Attribute>
+            <Attribute Name="FirmwareVersion"><Value>V2.2</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>2</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+          </InternalElement>
+        </InternalElement>
+      </InternalElement>
+
+      <!-- Station 2: SINAMICS servo for the capping head -->
+      <InternalElement Name="SINAMICS_CapHead" ID="d-0200">
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Device" />
+        <InternalElement Name="Rack_Drive" ID="r-0200">
+          <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Rack" />
+          <InternalElement Name="CapHead_Servo" ID="m-0201">
+            <Attribute Name="OrderNumber"><Value>6SL3210-5FE10-4UF0</Value></Attribute>
+            <Attribute Name="FirmwareVersion"><Value>V1.12</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>0</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+          </InternalElement>
+        </InternalElement>
+      </InternalElement>
+
+      <!-- PROFINET subnet: no order number, not a device -->
+      <InternalElement Name="PN/IE_1" ID="s-0001">
+        <Attribute Name="Type"><Value>Ethernet</Value></Attribute>
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Subnet" />
+      </InternalElement>
+    </InternalElement>
+  </InstanceHierarchy>
+</CAEXFile>

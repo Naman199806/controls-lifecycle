@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Synthetic demo file modeled on a Studio 5000 L5X export. Not from a real plant. -->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="20.01" TargetName="Filler_L3" TargetType="Controller" ContainsContext="false" ExportDate="Mon Nov 30 08:15:00 2026" ExportOptions="NoRawData L5KData DecoratedData ForceProtectedEncoding AllProjDocTrans">
+  <Controller Use="Target" Name="Filler_L3" ProcessorType="1756-L61" MajorRev="20" MinorRev="11" CommPath="AB_ETHIP-1\10.3.10.10\Backplane\0">
+    <Modules>
+      <Module Name="Local" CatalogNumber="1756-L61" Vendor="1" ProductType="14" ProductCode="54" Major="20" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="ExactMatch"/>
+        <Ports>
+          <Port Id="1" Address="0" Type="ICP" Upstream="false"><Bus Size="10"/></Port>
+        </Ports>
+      </Module>
+      <Module Name="ENET_Filler" CatalogNumber="1756-ENBT/A" Vendor="1" ProductType="12" ProductCode="58" Major="6" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports>
+          <Port Id="1" Address="1" Type="ICP" Upstream="true"/>
+          <Port Id="2" Address="10.3.10.11" Type="Ethernet" Upstream="false"><Bus/></Port>
+        </Ports>
+      </Module>
+      <Module Name="DI_Valves" CatalogNumber="1756-IB16/A" Vendor="1" ProductType="7" ProductCode="9" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports><Port Id="1" Address="2" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="DO_Valves" CatalogNumber="1756-OB16E/A" Vendor="1" ProductType="7" ProductCode="21" Major="3" Minor="2" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports><Port Id="1" Address="3" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="Infeed_VFD" CatalogNumber="20G1ANC022JN0NNNNN" Vendor="1" ProductType="143" ProductCode="2192" Major="11" Minor="1" ParentModule="ENET_Filler" ParentModPortId="2" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports><Port Id="2" Address="10.3.10.50" Type="Ethernet" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="Bowl_VFD" CatalogNumber="25B-D010N104" Vendor="1" ProductType="143" ProductCode="2100" Major="6" Minor="1" ParentModule="ENET_Filler" ParentModPortId="2" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports><Port Id="2" Address="10.3.10.51" Type="Ethernet" Upstream="true"/></Ports>
+      </Module>
+    </Modules>
+    <Programs>
+      <Program Name="MainProgram"><Routines><Routine Name="MainRoutine" Type="RLL"/></Routines></Program>
+    </Programs>
+  </Controller>
+</RSLogix5000Content>
