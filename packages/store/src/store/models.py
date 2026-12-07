@@ -89,3 +89,4 @@ class Extraction:
     reviewed_at: datetime | None
     created_at: datetime
     evidence: list[Evidence] = field(default_factory=list)
+    review_reason: str | None = None

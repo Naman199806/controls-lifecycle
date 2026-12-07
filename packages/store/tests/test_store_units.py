@@ -75,10 +75,12 @@ def test_source_kinds_match_migration_check_constraint():
 
     from store.extractions import SOURCE_KINDS
 
-    sql = (Path(__file__).resolve().parents[3] / "db" / "migrations"
-           / "0002_machine_first_and_provenance.sql").read_text()
-    block = re.search(r"source_kind\s+text not null\s+check \(source_kind in \(([^)]*)\)\)", sql).group(1)
-    assert set(re.findall(r"'([a-z0-9_]+)'", block)) == set(SOURCE_KINDS)
+    # The newest migration that (re)defines the constraint wins (0002 created it, 0005 widened it).
+    migrations = sorted((Path(__file__).resolve().parents[3] / "db" / "migrations").glob("0*.sql"))
+    blocks = [m.group(1) for f in migrations
+              for m in re.finditer(r"check \(source_kind in \(([^)]*)\)\)", f.read_text(encoding="utf-8"))]
+    assert set(re.findall(r"'([a-z0-9_]+)'", blocks[-1])) == set(SOURCE_KINDS)
+    assert "web_page" in SOURCE_KINDS
 
 
 def test_evidence_kinds_match_migration_check_constraint():
