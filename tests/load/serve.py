@@ -53,13 +53,19 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--job-workers", type=int, default=4)
     ap.add_argument("--jwt-secret", default=DEFAULT_SECRET)
+    ap.add_argument("--workers", type=int, default=1,
+                    help="API processes. >1 is for api.js only: jobs need the shared in-memory status store")
     a = ap.parse_args(argv)
     env = configure_env(a.database_url, a.jwt_secret)
     print({k: ("<set>" if k in ("DATABASE_URL", "SUPABASE_JWT_SECRET") else v) for k, v in env.items()})
     Path(env["DOCUMENT_ROOT"]).mkdir(parents=True, exist_ok=True)
-    install_job_pool(a.job_workers)
-
     import uvicorn
+
+    if a.workers > 1:  # children inherit os.environ; no job pool (ingest.js needs --workers 1)
+        uvicorn.run("api.main:app", host="127.0.0.1", port=a.port, workers=a.workers,
+                    log_level="warning", access_log=False)
+        return
+    install_job_pool(a.job_workers)
     from api.main import create_app
 
     uvicorn.run(create_app(), host="127.0.0.1", port=a.port, log_level="warning", access_log=False)
