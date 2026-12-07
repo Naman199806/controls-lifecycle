@@ -1,0 +1,72 @@
+/**
+ * Onboarding wizard state, kept in sessionStorage so a refresh does not lose progress.
+ * Pure: storage is passed in, and every access is wrapped so a blocked storage never throws.
+ */
+
+export type OnboardingStep = 1 | 2 | 3;
+
+export interface OnboardingState {
+  step: OnboardingStep;
+  companyName: string;
+  tenantId: string | null;
+  plantName: string;
+  lineName: string;
+  plantId: string | null;
+  lineId: string | null;
+  /** Machine created by the step-3 upload; Finish opens it. */
+  machineId: string | null;
+}
+
+export const ONBOARDING_KEY = "cl.onboarding.v1";
+
+export const INITIAL_ONBOARDING: OnboardingState = {
+  step: 1, companyName: "", tenantId: null, plantName: "", lineName: "", plantId: null, lineId: null, machineId: null,
+};
+
+export const STEP_LABELS: Record<OnboardingStep, string> = {
+  1: "Company",
+  2: "Plant and line",
+  3: "Add data",
+};
+
+type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+function isStep(n: unknown): n is OnboardingStep {
+  return n === 1 || n === 2 || n === 3;
+}
+
+const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : fallback);
+const idOrNull = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+
+export function loadOnboarding(store: Store | null | undefined): OnboardingState {
+  try {
+    const raw = store?.getItem(ONBOARDING_KEY);
+    if (!raw) return INITIAL_ONBOARDING;
+    const o = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      step: isStep(o.step) ? o.step : 1,
+      companyName: str(o.companyName),
+      tenantId: idOrNull(o.tenantId),
+      plantName: str(o.plantName),
+      lineName: str(o.lineName),
+      plantId: idOrNull(o.plantId),
+      lineId: idOrNull(o.lineId),
+      machineId: idOrNull(o.machineId),
+    };
+  } catch {
+    return INITIAL_ONBOARDING;
+  }
+}
+
+export function saveOnboarding(store: Store | null | undefined, s: OnboardingState): void {
+  try { store?.setItem(ONBOARDING_KEY, JSON.stringify(s)); } catch { /* storage blocked: progress is lost on refresh only */ }
+}
+
+export function clearOnboarding(store: Store | null | undefined): void {
+  try { store?.removeItem(ONBOARDING_KEY); } catch { /* ignore */ }
+}
+
+/** Where Finish goes: the imported machine, else the plants list. */
+export function finishHref(s: Pick<OnboardingState, "machineId">): string {
+  return s.machineId ? `/machines/${encodeURIComponent(s.machineId)}` : "/plants";
+}
