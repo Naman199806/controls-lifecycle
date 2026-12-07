@@ -42,6 +42,7 @@ modules =
     ai.features.nameplate
     ai.features.lifecycle_research
     ai.features.copilot
+    ai.features.migration
 
 [importlinter:contract:ai-core-below-features]
 name = ai.core and ai.providers never import ai.features

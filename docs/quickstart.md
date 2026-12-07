@@ -68,3 +68,13 @@ see the demo tenant. Until that changes, demo the tenant through Supabase login,
 ```bash
 make down
 ```
+
+## See the demo tenant in local dev (no login)
+`seed_demo.py` prints `Demo tenant <id>  user <id>`. Put those in `.env` so the dev-mode user acts as the demo tenant:
+
+```
+APP_ENV=dev
+DEV_TENANT_ID=<demo tenant id>
+DEV_USER_ID=<demo user id>
+```
+Restart the API. The web app (mock mode off, `NEXT_PUBLIC_INGEST_URL` set) now shows the demo plant.

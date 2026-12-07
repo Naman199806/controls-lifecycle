@@ -243,7 +243,9 @@ class Authenticator:
 
     @staticmethod
     def _dev() -> Principal:
-        return Principal("user", DEV_USER_ID, DEV_TENANT_ID, DEV_SCOPES)
+        # DEV_TENANT_ID / DEV_USER_ID let local dev act as the seeded demo tenant (scripts/seed_demo.py).
+        return Principal("user", os.environ.get("DEV_USER_ID", DEV_USER_ID),
+                         os.environ.get("DEV_TENANT_ID", DEV_TENANT_ID), DEV_SCOPES)
 
     def require(self, scope: str | None = None):
         """FastAPI dependency factory. Authenticates, checks `scope`, and sets tenant_id_var for the

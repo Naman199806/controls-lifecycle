@@ -44,7 +44,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ../parser
+      - run: pip install -e ../parser -e ../rules
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
@@ -123,7 +123,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai -e ../../packages/jobqueue
+      - run: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai -e ../../packages/jobqueue -e ../../packages/store
       - run: pip install -e ".[dev]"
       - run: pytest -q
 

@@ -56,6 +56,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/devices/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Device */
+        get: operations["get_device_devices__device_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -141,6 +158,97 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Machines */
+        get: operations["list_machines_lines__line_id__machines_get"];
+        put?: never;
+        /** Create Machine */
+        post: operations["create_machine_lines__line_id__machines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Machine */
+        get: operations["get_machine_machines__machine_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Machine Coverage
+         * @description Match a machine's installed devices against storerooms of the same plant.
+         *
+         *     The store cannot yet list storerooms by plant, so callers name them explicitly.
+         */
+        get: operations["machine_coverage_machines__machine_id__coverage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Devices */
+        get: operations["list_devices_machines__machine_id__devices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/ingest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ingest Into Machine */
+        post: operations["ingest_into_machine_machines__machine_id__ingest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/match": {
         parameters: {
             query?: never;
@@ -152,6 +260,23 @@ export interface paths {
         put?: never;
         /** Match */
         post: operations["match_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Migration Plan */
+        post: operations["migration_plan_migration_plan_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -175,6 +300,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plants */
+        get: operations["list_plants_plants_get"];
+        put?: never;
+        /** Create Plant */
+        post: operations["create_plant_plants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plant */
+        get: operations["get_plant_plants__plant_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Lines */
+        get: operations["list_lines_plants__plant_id__lines_get"];
+        put?: never;
+        /** Create Line */
+        post: operations["create_line_plants__plant_id__lines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/storerooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Storeroom */
+        post: operations["create_storeroom_plants__plant_id__storerooms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ready": {
         parameters: {
             query?: never;
@@ -192,6 +387,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/risk/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Risk Devices */
+        post: operations["risk_devices_risk_devices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storeroom/import": {
         parameters: {
             query?: never;
@@ -203,6 +415,23 @@ export interface paths {
         put?: never;
         /** Storeroom Import */
         post: operations["storeroom_import_storeroom_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storerooms/{storeroom_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace Storeroom Items */
+        put: operations["replace_storeroom_items_storerooms__storeroom_id__items_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -274,6 +503,14 @@ export interface components {
             items: components["schemas"]["ApiKeyOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** Body_replace_storeroom_items_storerooms__storeroom_id__items_put */
+        Body_replace_storeroom_items_storerooms__storeroom_id__items_put: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** CandidateIn */
         CandidateIn: {
@@ -395,6 +632,33 @@ export interface components {
             /** Vendor */
             vendor: string;
         };
+        /** DevicePage */
+        DevicePage: {
+            /** Items */
+            items: components["schemas"]["StoredDeviceOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Driver */
+        Driver: {
+            /** Device Name */
+            device_name: string;
+            /** Factor */
+            factor: string;
+            /** Points */
+            points: number;
+            /** Reason */
+            reason: string;
+        };
+        /** Factor */
+        Factor: {
+            /** Name */
+            name: string;
+            /** Points */
+            points: number;
+            /** Reason */
+            reason: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -471,6 +735,92 @@ export interface components {
              */
             updated_at: string;
         };
+        /** LineCreate */
+        LineCreate: {
+            /** Name */
+            name: string;
+        };
+        /** LineOut */
+        LineOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Plant Id */
+            plant_id: string;
+        };
+        /** LinePage */
+        LinePage: {
+            /** Items */
+            items: components["schemas"]["LineOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** MachineCreate */
+        MachineCreate: {
+            /** Criticality */
+            criticality?: number | null;
+            /** Downtime Cost Per Hour */
+            downtime_cost_per_hour?: number | null;
+            /** Name */
+            name: string;
+        };
+        /** MachineOut */
+        MachineOut: {
+            /** Criticality */
+            criticality?: number | null;
+            /** Downtime Cost Per Hour */
+            downtime_cost_per_hour?: number | null;
+            /** Id */
+            id: string;
+            /** Line Id */
+            line_id: string;
+            /** Name */
+            name: string;
+        };
+        /** MachinePage */
+        MachinePage: {
+            /** Items */
+            items: components["schemas"]["MachineOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** MachineRisk */
+        MachineRisk: {
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "low" | "medium" | "high" | "critical";
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Device Count */
+            device_count: number;
+            /** Max Score */
+            max_score: number;
+            /** Top Drivers */
+            top_drivers: components["schemas"]["Driver"][];
+            /** Weights Version */
+            weights_version: string;
+        };
+        /**
+         * MatchIn
+         * @description Storeroom match for one device (as returned by POST /storeroom/match).
+         */
+        MatchIn: {
+            /**
+             * Match Type
+             * @enum {string}
+             */
+            match_type: "exact" | "series_mismatch" | "no_spare";
+            /**
+             * Qty Available
+             * @default 0
+             */
+            qty_available: number;
+        };
         /** MatchOut */
         MatchOut: {
             /** Bins */
@@ -506,6 +856,30 @@ export interface components {
         MatchResponse: {
             /** Matches */
             matches: components["schemas"]["MatchOut"][];
+        };
+        /** MigrationPlanRequest */
+        MigrationPlanRequest: {
+            /** Candidates */
+            candidates: components["schemas"]["CandidateIn"][];
+            context?: components["schemas"]["VerdictContextIn"] | null;
+            installed: components["schemas"]["DeviceIn"];
+            /** Logic Refs */
+            logic_refs?: {
+                [key: string]: unknown;
+            }[];
+            /** Matches */
+            matches?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** MigrationPlanResponse */
+        MigrationPlanResponse: {
+            /** Plan Markdown */
+            plan_markdown: string;
+            /** Ranked */
+            ranked: components["schemas"]["RankedOptionOut"][];
+            /** Warnings */
+            warnings?: string[];
         };
         /** NameplateOut */
         NameplateOut: {
@@ -551,12 +925,128 @@ export interface components {
             /** Voltage */
             voltage?: string | null;
         };
+        /** PlantCreate */
+        PlantCreate: {
+            /** Name */
+            name: string;
+            /** Site Code */
+            site_code?: string | null;
+        };
+        /** PlantOut */
+        PlantOut: {
+            /** Created At */
+            created_at?: string | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Site Code */
+            site_code?: string | null;
+        };
+        /** PlantPage */
+        PlantPage: {
+            /** Items */
+            items: components["schemas"]["PlantOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** RankedOptionOut */
+        RankedOptionOut: {
+            /** Candidate */
+            candidate: string;
+            /** Program Refs */
+            program_refs?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Spares
+             * @default 0
+             */
+            spares: number;
+            verdict: components["schemas"]["Verdict"];
+        };
         /** RejectedRowOut */
         RejectedRowOut: {
             /** Reason */
             reason: string;
             /** Row */
             row: number;
+        };
+        /** RiskDevicesRequest */
+        RiskDevicesRequest: {
+            /** Items */
+            items: components["schemas"]["RiskItemIn"][];
+        };
+        /** RiskDevicesResponse */
+        RiskDevicesResponse: {
+            machine: components["schemas"]["MachineRisk"];
+            /** Scores */
+            scores: components["schemas"]["RiskScore"][];
+        };
+        /** RiskItemIn */
+        RiskItemIn: {
+            /**
+             * Criticality
+             * @default 3
+             */
+            criticality: number;
+            device: components["schemas"]["DeviceIn"];
+            /** Downtime Cost Per Hour */
+            downtime_cost_per_hour?: number | null;
+            /** Firmware Age Years */
+            firmware_age_years?: number | null;
+            /** Lifecycle Status */
+            lifecycle_status?: string | null;
+            match?: components["schemas"]["MatchIn"] | null;
+        };
+        /** RiskScore */
+        RiskScore: {
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "low" | "medium" | "high" | "critical";
+            /** Catalog Number */
+            catalog_number: string;
+            /** Device Name */
+            device_name: string;
+            /** Factors */
+            factors: components["schemas"]["Factor"][];
+            /** Score */
+            score: number;
+            /** Weights Version */
+            weights_version: string;
+        };
+        /** StoredDeviceOut */
+        StoredDeviceOut: {
+            /** Category */
+            category?: string | null;
+            /** Confidence */
+            confidence?: number | null;
+            device: components["schemas"]["DeviceOut"];
+            /** First Seen At */
+            first_seen_at?: string | null;
+            /** Id */
+            id: string;
+            /** Last Seen At */
+            last_seen_at?: string | null;
+            /** Machine Id */
+            machine_id: string;
+            /** Model */
+            model?: string | null;
+            /** Oem */
+            oem?: string | null;
+            /** Serial */
+            serial?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Source Document Id */
+            source_document_id?: string | null;
+        };
+        /** StoreroomCreate */
+        StoreroomCreate: {
+            /** Name */
+            name: string;
         };
         /** StoreroomImportResponse */
         StoreroomImportResponse: {
@@ -588,6 +1078,22 @@ export interface components {
             series?: string | null;
             /** Unit Cost */
             unit_cost?: string | null;
+        };
+        /** StoreroomItemsWritten */
+        StoreroomItemsWritten: {
+            /** Items Written */
+            items_written: number;
+            /** Rejected */
+            rejected: components["schemas"]["RejectedRowOut"][];
+        };
+        /** StoreroomOut */
+        StoreroomOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Plant Id */
+            plant_id?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -763,6 +1269,37 @@ export interface operations {
             };
         };
     };
+    get_device_devices__device_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredDeviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -898,6 +1435,206 @@ export interface operations {
             };
         };
     };
+    list_machines_lines__line_id__machines_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachinePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_machine_lines__line_id__machines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_machine_machines__machine_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_coverage_machines__machine_id__coverage_get: {
+        parameters: {
+            query: {
+                storeroom_id: string[];
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_devices_machines__machine_id__devices_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ingest_into_machine_machines__machine_id__ingest_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     match_match_post: {
         parameters: {
             query?: never;
@@ -931,6 +1668,48 @@ export interface operations {
             };
         };
     };
+    migration_plan_migration_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MigrationPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationPlanResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description AI not configured: deterministic ranking and plan */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationPlanResponse"];
+                };
+            };
+        };
+    };
     nameplate_nameplate_post: {
         parameters: {
             query?: never;
@@ -947,6 +1726,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NameplateOut"];
+                };
+            };
+        };
+    };
+    list_plants_plants_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_plant_plants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlantCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plant_plants__plant_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_lines_plants__plant_id__lines_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_line_plants__plant_id__lines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_storeroom_plants__plant_id__storerooms_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreroomCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreroomOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -971,6 +1950,39 @@ export interface operations {
             };
         };
     };
+    risk_devices_risk_devices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiskDevicesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDevicesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     storeroom_import_storeroom_import_post: {
         parameters: {
             query?: never;
@@ -987,6 +1999,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoreroomImportResponse"];
+                };
+            };
+        };
+    };
+    replace_storeroom_items_storerooms__storeroom_id__items_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                storeroom_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_replace_storeroom_items_storerooms__storeroom_id__items_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreroomItemsWritten"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

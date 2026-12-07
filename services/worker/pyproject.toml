@@ -10,6 +10,7 @@ dependencies = [
     "parser",  # local packages: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai
     "ai",
     "jobqueue",
+    "store",
 ]
 
 [project.optional-dependencies]

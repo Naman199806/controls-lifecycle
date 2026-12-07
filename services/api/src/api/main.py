@@ -12,6 +12,12 @@ from .core.telemetry import install_telemetry, metrics_router
 from .deps import MAX_BYTES  # noqa: F401  (re-exported for tests/clients)
 from .routes.api_keys import router as api_keys_router
 from .routes.ingest import router as ingest_router
+from .routes.machine_ingest import router as machine_ingest_router
+from .routes.machines import router as machines_router
+from .routes.migration import router as migration_router
+from .routes.plants import router as plants_router
+from .routes.risk import router as risk_router
+from .routes.storerooms_v3 import router as storerooms_v3_router
 from .routes.jobs import register_readiness
 from .routes.jobs import router as jobs_router
 from .routes.copilot import router as copilot_router
@@ -28,7 +34,11 @@ def create_app() -> FastAPI:
     install_telemetry(app, include_metrics_route=False)
     app.include_router(metrics_router, dependencies=[Depends(require("metrics:read"))])
     app.include_router(ingest_router)
-    for r in (storeroom_router, match_router, nameplate_router, copilot_router, verdict_router, jobs_router, api_keys_router):
+    for r in (
+        storeroom_router, match_router, nameplate_router, copilot_router, verdict_router, jobs_router,
+        api_keys_router, plants_router, machines_router, storerooms_v3_router, machine_ingest_router,
+        migration_router, risk_router,
+    ):
         app.include_router(r)
     register_readiness(app)
     return app
