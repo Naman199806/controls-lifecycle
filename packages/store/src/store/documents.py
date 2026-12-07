@@ -16,7 +16,7 @@ from .errors import StoreInvalidInput, StoreNotFound
 from .pagination import Page
 from .session import TenantSession
 
-KINDS = ("l5x", "aml", "storeroom", "cmms", "mes", "photo", "manual", "other")
+KINDS = ("l5x", "aml", "gxworks_csv", "storeroom", "cmms", "mes", "photo", "manual", "other")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 _COLS = "id, kind, filename, sha256, size_bytes, storage_path, status, uploaded_by, created_at"

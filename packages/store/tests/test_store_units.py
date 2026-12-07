@@ -112,3 +112,29 @@ def test_unknown_evidence_kind_rejected_before_sql():
     with pytest.raises(StoreInvalidInput):
         extractions.propose(NoDb(), source_kind="l5x", target_table="device", payload={},
                             confidence=0.5, evidence=[EvidenceIn("photo", {})])
+
+
+def test_device_sources_match_migrations():
+    from store.devices import DEVICE_SOURCES
+    import re
+    from pathlib import Path
+
+    migs = sorted((Path(__file__).resolve().parents[3] / "db" / "migrations").glob("0*.sql"))
+    latest = None
+    for m in migs:
+        for block in re.findall(r"check \(source in \(([^)]*)\)\)", m.read_text()):
+            latest = set(re.findall(r"'([a-z0-9_]+)'", block))
+    assert latest == set(DEVICE_SOURCES)
+
+
+def test_document_kinds_match_migrations():
+    from store.documents import KINDS
+    import re
+    from pathlib import Path
+
+    migs = sorted((Path(__file__).resolve().parents[3] / "db" / "migrations").glob("0*.sql"))
+    latest = None
+    for m in migs:
+        for block in re.findall(r"check \(kind in \('l5x'([^)]*)\)\)", m.read_text()):
+            latest = set(re.findall(r"'([a-z0-9_]+)'", "'l5x'" + block))
+    assert latest == set(KINDS)

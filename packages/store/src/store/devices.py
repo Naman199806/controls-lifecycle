@@ -7,7 +7,7 @@ from uuid import UUID
 from parser import Device, normalize_catalog_number
 
 from ._sql import one_or_none, paged_by_id, require_visible
-from .errors import StoreNotFound
+from .errors import StoreInvalidInput, StoreNotFound
 from .models import StoredDevice
 from .pagination import Page
 from .session import TenantSession
@@ -18,7 +18,9 @@ _COLS = ("id, machine_id, name, raw_catalog_number, vendor, firmware, parent_nam
 _SELECT = f"select {_COLS} from device"
 
 # document.kind -> device.source (device.source has a narrower check constraint)
-_SOURCE_BY_DOC_KIND = {"l5x": "l5x", "aml": "aml", "photo": "photo"}
+_SOURCE_BY_DOC_KIND = {"l5x": "l5x", "aml": "aml", "gxworks_csv": "gxworks_csv", "photo": "photo"}
+# Must match the CHECK constraint on device.source (latest: db/migrations/0009). A test keeps them in sync.
+DEVICE_SOURCES = frozenset({"l5x", "aml", "gxworks_csv", "photo", "nameplate_photo", "scan", "manual"})
 
 _UPSERT = f"""
 insert into device (tenant_id, machine_id, name, raw_catalog_number, vendor, firmware,
@@ -67,11 +69,18 @@ def _source_for(s: TenantSession, document_id: UUID | None, source: str | None) 
     return source or _SOURCE_BY_DOC_KIND.get(r.kind, "manual")
 
 
+def _check_source(src: str) -> str:
+    if src not in DEVICE_SOURCES:
+        raise StoreInvalidInput(f"unknown device source {src!r}",
+                                details={"source": src, "allowed": sorted(DEVICE_SOURCES)})
+    return src
+
+
 def upsert_from_ingest(s: TenantSession, machine_id: UUID, document_id: UUID | None,
                        devices: Iterable[Device], *, source: str | None = None) -> list[StoredDevice]:
     """Insert or update devices on a machine. Idempotent by (machine_id, name)."""
     require_visible(s, "machine", machine_id)
-    src = _source_for(s, document_id, source)
+    src = _check_source(_source_for(s, document_id, source))
     out: list[StoredDevice] = []
     for d in devices:
         r = one_or_none(

@@ -136,7 +136,7 @@ def ingest_into_machine(self, document_ref: str, filename: str, machine_id: str,
 
         result = _parse(document_ref, filename, tenant_id)
         data = deps.documents().get(document_ref, tenant_id)  # second read: _parse keeps its signature
-        kind = {".l5x": "l5x", ".aml": "aml"}.get(PurePath(filename).suffix.lower(), "other")
+        kind = {".l5x": "l5x", ".aml": "aml", ".csv": "gxworks_csv"}.get(PurePath(filename).suffix.lower(), "other")
         with store.tenant_session(_store_engine(), tenant_id, user_id) as s:
             doc = store_documents.create(s, kind, PurePath(filename).name, hashlib.sha256(data).hexdigest(),
                                          len(data), f"{tenant_id}/{document_ref}", user_id)
