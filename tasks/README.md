@@ -54,3 +54,13 @@ Shared contract: `tasks/api-contract-v2.md` (lead-owned).
 | 26 | On-prem collector (Windows service) | `services/collector/**` | Sonnet 5.5 medium |
 | 27 | Eval golden sets + runner | `packages/ai/evals/**`, `scripts/run_evals.py` | Sonnet 5.5 medium |
 | 28 | Web: async uploads, verdict panel, machine grouping | `apps/web/**` | Sonnet 5.5 medium |
+
+## Wave 7 (pilot readiness)
+Shared contract: `tasks/api-contract-v3.md` (lead-owned).
+| # | Brief | Owns | Model |
+|---|-------|------|-------|
+| 29 | API on the database: plants/lines/machines, machine ingest, coverage | new api routes + `api/db.py`, worker job | Opus 5.5 medium |
+| 30 | Persistent API keys | migration 0004, `store/api_keys.py`, `routes/api_keys.py` | Sonnet 5.5 medium |
+| 31 | Web: sign-in + plant hierarchy | `apps/web/**` | Sonnet 5.5 medium |
+| 32 | Containers + staging pipeline (disabled until accounts exist) | `infra/`, Dockerfiles, deploy workflow, Makefile | Sonnet 5.5 medium |
+| 33 | Observability: traces, metrics, error hooks | telemetry modules | Sonnet 5.5 medium |
