@@ -1,3 +1,4 @@
+from pathlib import Path
 from api.main import MAX_BYTES
 
 
@@ -55,10 +56,36 @@ def test_xml_entity_bomb_422(client, headers):
     assert r.status_code == 422
 
 
-def test_aml_csv_501(client, headers):
-    for name in ("plant.aml", "list.csv"):
-        r = post(client, headers, name, b"data")
-        assert r.status_code == 501 and "not merged yet" in r.json()["detail"]
+PARSER_FIXTURES = Path(__file__).resolve().parents[2] / "parser" / "tests" / "fixtures"
+
+
+def test_aml_upload(client, headers):
+    data = (PARSER_FIXTURES / "s7_1500_line4.aml").read_bytes()
+    r = client.post("/ingest/file", headers=headers, files={"file": ("line4.aml", data)})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["source_type"] == "aml"
+    assert body["devices"] and any(d["is_controller"] for d in body["devices"])
+    assert all(d["vendor"] == "Siemens" for d in body["devices"])
+
+
+def test_gxworks_upload(client, headers):
+    data = (PARSER_FIXTURES / "gx_iqr_utf8.csv").read_bytes()
+    r = client.post("/ingest/file", headers=headers, files={"file": ("rack.csv", data)})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["source_type"] == "gxworks_csv"
+    assert body["controller"]["processor_type"].startswith("R")
+
+
+def test_aml_not_xml_is_rejected(client, headers):
+    r = client.post("/ingest/file", headers=headers, files={"file": ("x.aml", b"not xml")})
+    assert r.status_code in (415, 422)
+
+
+def test_garbage_csv_422(client, headers):
+    r = client.post("/ingest/file", headers=headers, files={"file": ("x.csv", b"\x00\x01garbage")})
+    assert r.status_code == 422
 
 
 def test_missing_file_field_400(client, headers):

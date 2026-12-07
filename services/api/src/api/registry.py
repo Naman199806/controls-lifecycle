@@ -9,7 +9,14 @@ from __future__ import annotations
 
 from typing import Callable
 
-from parser import L5XParseError, parse_l5x
+from parser import (
+    AMLParseError,
+    GXParseError,
+    L5XParseError,
+    parse_aml,
+    parse_gxworks_csv,
+    parse_l5x,
+)
 
 from .schemas import ControllerOut, DeviceOut, IngestResponse
 
@@ -48,14 +55,50 @@ def _l5x(data: bytes) -> IngestResponse:
     )
 
 
-def _pending(data: bytes) -> IngestResponse:
-    raise NotImplementedYet("parser not merged yet")
+def _controller(devices) -> ControllerOut:
+    cpu = next((d for d in devices if d.is_controller), None)
+    if cpu is None:
+        return ControllerOut(name="Unknown controller")
+    return ControllerOut(name=cpu.name, processor_type=cpu.catalog_number, firmware=cpu.firmware)
+
+
+def _aml(data: bytes) -> IngestResponse:
+    if data.lstrip(b"\xef\xbb\xbf \t\r\n")[:1] != b"<":
+        raise WrongContent("File has an .aml extension but does not contain XML")
+    try:
+        res = parse_aml(data)
+    except AMLParseError as exc:
+        raise ParserError(str(exc)) from exc
+    except Exception as exc:
+        raise ParserError(f"Could not parse AML: {type(exc).__name__}: {exc}") from exc
+    return IngestResponse(
+        source_type="aml",
+        controller=_controller(res.devices),
+        devices=[DeviceOut(**d.to_dict()) for d in res.devices],
+        warnings=list(res.warnings),
+    )
+
+
+def _gxworks(data: bytes) -> IngestResponse:
+    # .csv is GX Works module configuration for now; storeroom CSVs get their own endpoint.
+    try:
+        res = parse_gxworks_csv(data)
+    except GXParseError as exc:
+        raise ParserError(str(exc)) from exc
+    except Exception as exc:
+        raise ParserError(f"Could not parse GX Works CSV: {type(exc).__name__}: {exc}") from exc
+    return IngestResponse(
+        source_type="gxworks_csv",
+        controller=_controller(res.devices),
+        devices=[DeviceOut(**d.to_dict()) for d in res.devices],
+        warnings=list(res.warnings),
+    )
 
 
 Handler = Callable[[bytes], IngestResponse]
 
 REGISTRY: dict[str, Handler] = {
     ".l5x": _l5x,
-    ".aml": _pending,
-    ".csv": _pending,
+    ".aml": _aml,
+    ".csv": _gxworks,
 }
