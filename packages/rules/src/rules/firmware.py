@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import re
 from functools import total_ordering
+from parser import AppError
 
 _PREFIX = re.compile(r"^(?:V|VER|VERSION|REV|FW)\.?\s*", re.IGNORECASE)
 _NUMERIC = re.compile(r"^\d+(?:\.\d+)*$")
 
 
-class FirmwareParseError(ValueError):
+class FirmwareParseError(AppError, ValueError):
     """Raised when a firmware string is not a dotted numeric revision."""
+    code = "RULES_FIRMWARE_INVALID"
 
 
 @total_ordering

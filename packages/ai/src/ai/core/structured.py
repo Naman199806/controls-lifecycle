@@ -13,14 +13,16 @@ from typing import TypeVar
 from pydantic import BaseModel, ValidationError
 
 from ai.core.llm import LLMClient, LLMResponse, Message, Usage
+from parser import AppError
 
 T = TypeVar("T", bound=BaseModel)
 
 _FENCE = re.compile(r"^\s*```[a-zA-Z0-9_-]*\s*\n?(.*?)\n?\s*```\s*$", re.DOTALL)
 
 
-class StructuredOutputError(ValueError):
+class StructuredOutputError(AppError, ValueError):
     """The model did not return valid JSON for the schema after one repair attempt."""
+    code = "AI_OUTPUT_INVALID"
 
     def __init__(self, message: str, *, raw: str = "", responses: list[LLMResponse] | None = None):
         super().__init__(message)

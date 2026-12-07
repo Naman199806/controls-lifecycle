@@ -19,6 +19,7 @@ from typing import Optional
 
 from parser.core.catalog import normalize_catalog_number
 from parser.core.device import Device
+from parser.core.errors import AppError
 
 VENDOR = "Mitsubishi Electric"
 HEADER_SCAN_LINES = 20
@@ -36,8 +37,9 @@ _ALIASES = {
     "先頭xy": "start", "先頭x/y": "start",
 }
 
-class GXParseError(ValueError):
+class GXParseError(AppError, ValueError):
     """Raised when a file is not a readable GX Works module configuration CSV."""
+    code = "PARSER_GX_INVALID"
 
 
 @dataclass

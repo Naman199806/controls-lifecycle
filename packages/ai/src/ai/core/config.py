@@ -11,10 +11,11 @@ from pathlib import Path
 from typing import Optional
 
 from ai.core.llm import LLMClient
+from parser import AppError
 
 
-class ProviderConfigError(RuntimeError):
-    pass
+class ProviderConfigError(AppError, RuntimeError):
+    code = "AI_PROVIDER_NOT_CONFIGURED"
 
 
 def _find_env_file(start: Optional[Path] = None) -> Optional[Path]:

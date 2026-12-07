@@ -18,6 +18,7 @@ from defusedxml import ElementTree as ET
 
 from parser.core.catalog import normalize_catalog_number
 from parser.core.device import Device
+from parser.core.errors import AppError
 
 Element = Any  # defusedxml returns stdlib Elements; no xml.etree import here
 
@@ -45,8 +46,9 @@ _ADDRESS_ATTRS = ("NetworkAddress", "IPAddress")
 Source = Union[str, bytes, Path]
 
 
-class AMLParseError(ValueError):
+class AMLParseError(AppError, ValueError):
     """Input is not a readable CAEX / AutomationML document."""
+    code = "PARSER_AML_INVALID"
 
 
 @dataclass

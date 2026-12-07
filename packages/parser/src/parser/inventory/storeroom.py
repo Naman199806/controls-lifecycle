@@ -19,10 +19,12 @@ from typing import Iterable, Literal, Optional
 
 from parser.core.catalog import normalize_catalog_number
 from parser.core.device import Device
+from parser.core.errors import AppError
 
 
-class StoreroomParseError(ValueError):
+class StoreroomParseError(AppError, ValueError):
     """Raised when the file cannot be read as an inventory CSV at all."""
+    code = "PARSER_STOREROOM_INVALID"
 
 
 @dataclass

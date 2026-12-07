@@ -18,12 +18,14 @@ from defusedxml import ElementTree as ET
 
 from parser.core.catalog import normalize_catalog_number
 from parser.core.device import Device  # re-exported for compatibility
+from parser.core.errors import AppError
 
 ROCKWELL_VENDOR_ID = "1"
 
 
-class L5XParseError(ValueError):
+class L5XParseError(AppError, ValueError):
     """Raised when a file is not a readable L5X export."""
+    code = "PARSER_L5X_INVALID"
 
 
 
