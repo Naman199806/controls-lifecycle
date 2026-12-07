@@ -112,3 +112,12 @@ Wave 12 (after UI review): 52 risk report export, 53 work-order import, 54 catal
 | 55 | Mobile walkdown | 0012 |
 | 56 | Alerts + weekly digest | 0014 |
 42 restarted against the redesigned UI.
+
+## Wave 13 (started 2026-12-07)
+| # | Brief | Migration |
+|---|---|---|
+| 57 | Persisted risk + failure history, demo IDs, CI browser job | 0015 if needed |
+| 58 | Landing page (apps/landing) | none |
+| 59 | Collector Windows installer | none |
+| 60 | Guided demo tour | none |
+| 61 | Spares recommendations | none |
