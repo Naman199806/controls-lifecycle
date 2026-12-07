@@ -54,3 +54,47 @@ def traced_dispatcher(fn: Callable[[str, dict], Any]) -> Callable[[str, dict], A
 
     dispatch.__wrapped__ = fn  # type: ignore[attr-defined]
     return dispatch
+
+
+ENDPOINT_ENV = "OTEL_EXPORTER_OTLP_ENDPOINT"
+_configured: Optional[Any] = None
+
+
+def configure_provider(service_name: str, *, env: Optional[dict] = None, exporter: Any = None) -> Optional[Any]:
+    """Install a global TracerProvider exporting via OTLP/HTTP.
+
+    No-op (returns None) unless ``OTEL_EXPORTER_OTLP_ENDPOINT`` is set or an explicit
+    ``exporter`` is given (tests). Idempotent per process.
+    """
+    global _configured
+    import os
+
+    if _configured is not None:
+        return _configured
+    endpoint = (env if env is not None else os.environ).get(ENDPOINT_ENV, "").strip()
+    if _trace is None or (not endpoint and exporter is None):
+        return None
+    try:
+        from opentelemetry.sdk.resources import Resource
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import BatchSpanProcessor, SimpleSpanProcessor
+    except ImportError:  # pragma: no cover
+        return None
+    provider = TracerProvider(resource=Resource.create({"service.name": service_name}))
+    if exporter is not None:
+        provider.add_span_processor(SimpleSpanProcessor(exporter))
+    else:
+        from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+
+        provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+    _trace.set_tracer_provider(provider)
+    _configured = provider
+    return provider
+
+
+def current_trace_id() -> Optional[str]:
+    """Hex trace id of the current span, or None."""
+    if _trace is None:
+        return None
+    sc = _trace.get_current_span().get_span_context()
+    return f"{sc.trace_id:032x}" if sc.is_valid else None

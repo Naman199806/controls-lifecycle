@@ -44,3 +44,13 @@ def test_traced_dispatcher_does_not_mutate_input(tracer):
     with tracer.start_as_current_span("s"):
         wrapped("ingest_file", original)
     assert "traceparent" in seen["kw"] and "traceparent" not in original
+
+
+def test_configure_provider_noop_when_endpoint_unset():
+    assert tracing.configure_provider("t", env={}) is None
+
+
+def test_current_trace_id(tracer):
+    assert tracing.current_trace_id() is None
+    with tracer.start_as_current_span("s") as span:
+        assert tracing.current_trace_id() == f"{span.get_span_context().trace_id:032x}"
