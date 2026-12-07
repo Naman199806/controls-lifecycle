@@ -8,7 +8,8 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 
 def l5x_module(name: str, catalog: str | None, parent: str, *, slot: str | None = None,
-               ip: str | None = None, major: str = "1", minor: str = "1", vendor: str = "1") -> str:
+               ip: str | None = None, major: str = "1", minor: str = "1", vendor: str = "1",
+               config_bytes: int = 0) -> str:
     cat = f" CatalogNumber={quoteattr(catalog)}" if catalog is not None else ""
     ports = []
     if slot is not None:
@@ -18,7 +19,23 @@ def l5x_module(name: str, catalog: str | None, parent: str, *, slot: str | None 
     return (
         f'<Module Name={quoteattr(name)}{cat} Vendor={quoteattr(vendor)} Major={quoteattr(major)}'
         f' Minor={quoteattr(minor)} ParentModule={quoteattr(parent)} ParentModPortId="1"'
-        f' Inhibited="false"><EKey State="CompatibleModule"/><Ports>{"".join(ports)}</Ports></Module>'
+        f' Inhibited="false"><EKey State="CompatibleModule"/><Ports>{"".join(ports)}</Ports>'
+        f"{_communications(config_bytes)}</Module>"
+    )
+
+
+def _communications(config_bytes: int) -> str:
+    """Connection and config tag data like Studio 5000 writes (L5K-style hex words + decorated data)."""
+    if not config_bytes:
+        return ""
+    words = " ".join("16#0000_0000" for _ in range(config_bytes // 26))
+    members = "".join(f'<DataValueMember Name="Pt{i:02d}Filter" DataType="SINT" Radix="Decimal" Value="0"/>'
+                      for i in range(config_bytes // 160))
+    return (
+        '<Communications CommMethod="536870913"><ConfigTag ConfigSize="400" ExternalAccess="Read/Write">'
+        f'<Data Format="L5K"><![CDATA[[{words}]]]></Data>'
+        f'<Data Format="Decorated"><Structure DataType="AB:1756_DI:C:0">{members}</Structure></Data>'
+        "</ConfigTag></Communications>"
     )
 
 
@@ -40,7 +57,7 @@ def l5x_document(modules: list[str], *, software_revision: str = "33.00",
     )
 
 
-def large_l5x(module_count: int) -> bytes:
+def large_l5x(module_count: int, config_bytes: int = 0) -> bytes:
     """A controller with `module_count` modules spread over remote 17-slot chassis."""
     modules: list[str] = []
     chassis = 0
@@ -53,7 +70,7 @@ def large_l5x(module_count: int) -> bytes:
             if len(modules) >= module_count:
                 break
             modules.append(l5x_module(f"{adapter}_S{slot:02d}", "1756-IB16/A", adapter,
-                                      slot=str(slot), major="3", minor="1"))
+                                      slot=str(slot), major="3", minor="1", config_bytes=config_bytes))
     return l5x_document(modules[:module_count]).encode("utf-8")
 
 

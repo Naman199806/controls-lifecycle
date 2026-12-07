@@ -11,10 +11,11 @@ from robust_builders import aml_document, aml_element, assert_normalized, large_
 MODULES = 5_000
 TIME_LIMIT_S = 5.0
 MEMORY_LIMIT_BYTES = 300 * 1024 * 1024
+CONFIG_BYTES = 4_096  # per I/O module: real exports carry config and connection tag data
 
 
 def test_large_l5x_parses_within_time_budget():
-    data = large_l5x(MODULES)
+    data = large_l5x(MODULES, CONFIG_BYTES)
     start = time.perf_counter()
     result = parse_l5x(data)
     elapsed = time.perf_counter() - start
@@ -25,7 +26,7 @@ def test_large_l5x_parses_within_time_budget():
 
 
 def test_large_l5x_parses_within_memory_budget():
-    data = large_l5x(MODULES)
+    data = large_l5x(MODULES, CONFIG_BYTES)
     gc.collect()
     tracemalloc.start()
     try:
@@ -38,7 +39,7 @@ def test_large_l5x_parses_within_memory_budget():
 
 def test_large_l5x_from_path(tmp_path):
     path = tmp_path / "large.L5X"
-    path.write_bytes(large_l5x(MODULES))
+    path.write_bytes(large_l5x(MODULES, CONFIG_BYTES))
     assert len(parse_l5x(path).devices) == MODULES + 1
 
 
