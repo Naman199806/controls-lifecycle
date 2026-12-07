@@ -1,0 +1,85 @@
+# Local/dev stack. Build context is the repo root. Secrets come from the environment (.env), never committed.
+x-python-env: &python-env
+  REDIS_URL: redis://redis:6379/0
+  DATABASE_URL: postgresql://controls:${POSTGRES_PASSWORD:-controls}@postgres:5432/controls
+  DOCUMENT_ROOT: /data/documents
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: controls
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-controls}
+      POSTGRES_DB: controls
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U controls -d controls"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args: { SERVICE: api }
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: *python-env
+    ports: ["8000:8000"]
+    volumes: [documents:/data/documents]
+    depends_on:
+      redis: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.python
+      args: { SERVICE: worker }
+    command: ["celery", "-A", "worker.app:app", "worker", "--loglevel=INFO", "--concurrency=2", "--prefetch-multiplier=1"]
+    environment:
+      <<: *python-env
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+    volumes: [documents:/data/documents]
+    depends_on:
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A worker.app:app inspect ping -d celery@$$HOSTNAME --timeout 5"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  web:
+    build:
+      context: ../apps/web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  redis-data:
+  pg-data:
+  documents:
