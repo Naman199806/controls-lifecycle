@@ -28,3 +28,5 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `STORAGE_REQUEST_FAILED` | Object storage returned an error or timed out | `jobqueue.storage_s3` | 502 | yes | Bucket status, credentials, network; retry |
 | `STORE_FORBIDDEN` | Caller is not a member of the tenant, or their role cannot manage members | `TenantForbidden` (`store.tenants`) | 403 | no | Caller's membership and role (owner/admin manage members) |
 | `STORE_LAST_OWNER` | Removing this member would leave the tenant without an owner | `LastOwnerError` (`store.tenants`) | 409 | no | Promote or invite another owner first |
+| `ALERTS_EMAIL_NOT_CONFIGURED` | `ALERTS_EMAIL_PROVIDER` names an unknown email provider | `worker.jobs_alerts` (permanent job error) | 500 | no | Set `ALERTS_EMAIL_PROVIDER` to a supported provider (default `console`) |
+| `ALERTS_INVALID_THRESHOLD` | Alert job `risk_threshold` is outside 1-100 | `worker.jobs_alerts` (permanent job error) | 422 | no | Pass a threshold between 1 and 100 or omit it to use the rule default |
