@@ -94,3 +94,13 @@ def aml_document(body: str, *, namespace: bool = False, schema: str = "2.15", pr
 
 def _text(value: str) -> str:
     return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def assert_normalized(devices) -> None:
+    """Every Device carries a non-empty catalog number produced by normalize_catalog_number."""
+    from parser import normalize_catalog_number
+
+    for d in devices:
+        assert d.catalog_number, d
+        assert (d.catalog_number, d.series) == normalize_catalog_number(d.raw_catalog_number), d
+        assert d.catalog_number == d.catalog_number.upper() and " " not in d.catalog_number, d
