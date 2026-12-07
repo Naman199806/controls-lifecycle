@@ -1,0 +1,5 @@
+Product Lifecycle Notice
+
+The   1756-IB16   digital input module
+has been discontinued as of 2024-03-31. Replacement: 1756-IB16K is the recommended successor
+(also see 1756-IB16D). Contact your distributor for remaining stock.

@@ -27,3 +27,12 @@ Shared contract: `tasks/api-contract-v2.md` (lead-owned).
 | 13 | Rules engine v0 | `services/rules/**` | Opus 5.5 medium |
 | 14 | API v2 endpoints | `services/api/**` | Sonnet 5.5 medium |
 | 15 | Web v2 screens | `apps/web/**` | Sonnet 5.5 medium |
+
+## Wave 4 (foundation) — layout is now packages/ + services/ + apps/ (see docs/ARCHITECTURE.md)
+| # | Brief | Owns | Model |
+|---|-------|------|-------|
+| 14 | (still running) API v2 endpoints | `services/api/**` except `api/core/**` | Sonnet 5.5 medium |
+| 16 | API platform: request IDs, JSON logs, settings, errors, rate limit, /ready | `services/api/src/api/core/**` | Sonnet 5.5 medium |
+| 17 | Contract pipeline OpenAPI -> TS | `contracts/**`, `scripts/`, `apps/web/lib/api/**` | Sonnet 5.5 medium |
+| 18 | Worker + job queue (Celery/Redis) | `services/worker/**`, `infra/` | Sonnet 5.5 medium |
+| 19 | Error taxonomy across packages | `parser/core/errors.py`, exception classes, `docs/error-codes.md` | Sonnet 5.5 medium |

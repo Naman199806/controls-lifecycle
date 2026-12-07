@@ -1,0 +1,54 @@
+[importlinter]
+root_packages =
+    parser
+    rules
+    ai
+    api
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = Package layers: api -> ai -> rules -> parser (never upward)
+type = layers
+layers =
+    api
+    ai
+    rules
+    parser
+
+[importlinter:contract:libraries-stay-pure]
+name = Libraries never import web frameworks or the API
+type = forbidden
+source_modules =
+    parser
+    rules
+    ai
+forbidden_modules =
+    api
+    fastapi
+    starlette
+
+[importlinter:contract:ai-features-independent]
+name = AI features do not import each other
+type = independence
+modules =
+    ai.features.nameplate
+    ai.features.lifecycle_research
+    ai.features.copilot
+
+[importlinter:contract:ai-core-below-features]
+name = ai.core and ai.providers never import ai.features
+type = forbidden
+source_modules =
+    ai.core
+    ai.providers
+forbidden_modules =
+    ai.features
+
+[importlinter:contract:parser-core-is-base]
+name = parser.core imports nothing else from parser
+type = forbidden
+source_modules =
+    parser.core
+forbidden_modules =
+    parser.formats
+    parser.inventory
