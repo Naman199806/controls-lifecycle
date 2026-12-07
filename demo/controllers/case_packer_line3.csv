@@ -1,0 +1,10 @@
+GX Works3 Module Configuration (synthetic demo file)
+Project: CASE_PACKER_L3,,,,
+,,,,
+Slot,Module Type,Model Name,Points,Start XY
+CPU,CPU,R04CPU,,
+0,Input,RX40C7,16,X0000
+1,Output,RY40NT5P,16,Y0010
+2,Intelligent,RJ71EN71,32,X0020
+3,Intelligent,R16RTCPU,32,X0040
+4,Empty,Empty,,
