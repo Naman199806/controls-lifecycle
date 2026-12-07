@@ -6,6 +6,7 @@ import { useResult, loadItems } from "@/lib/store";
 import { Copilot } from "@/features/copilot/copilot";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { Loading } from "@/components/ui/states";
+import { ReplacementCheck } from "@/features/verdict/replacement-check";
 
 function Soon({ title }: { title: string }) {
   return (
@@ -45,6 +46,9 @@ function DeviceDetailInner() {
           </div>
         ))}
       </dl>
+      <div className="mb-4">
+        <ReplacementCheck key={d.name} device={d} controllerFirmware={result.controller?.firmware} />
+      </div>
       <div className="grid max-w-3xl gap-3 md:grid-cols-2">
         <Soon title="Lifecycle status" />
         <Soon title="Risk assessment" />
