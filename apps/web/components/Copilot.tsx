@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { AiNotConfigured, API_CONFIGURED, askCopilot } from "@/lib/api";
+import { isAiNotConfigured, API_CONFIGURED, askCopilot } from "@/lib/api";
 import type { ChatTurn, CopilotAnswer, Device, StoreroomItem } from "@/lib/types";
 
 type Turn = ChatTurn & { citations?: string[] };
@@ -26,7 +26,7 @@ export default function Copilot({ devices, items }: { devices: Device[]; items: 
       const a: CopilotAnswer = await askCopilot(question, devices, items, history);
       setTurns((t) => [...t, { role: "assistant", text: a.text, citations: a.citations }]);
     } catch (err) {
-      if (err instanceof AiNotConfigured) setNotConfigured(true);
+      if (isAiNotConfigured(err)) setNotConfigured(true);
       else setError(err instanceof Error ? err.message : "Request failed");
     } finally {
       setBusy(false);

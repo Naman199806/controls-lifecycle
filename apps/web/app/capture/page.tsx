@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { AiNotConfigured, readNameplate } from "@/lib/api";
+import { isAiNotConfigured, readNameplate } from "@/lib/api";
 import type { NameplateProposal } from "@/lib/types";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -41,7 +41,7 @@ export default function CapturePage() {
       setDraft(Object.fromEntries(FIELDS.map(([k]) => [k, (p[k] as string | null) ?? ""])));
     } catch (e) {
       setProposal(null);
-      if (e instanceof AiNotConfigured) setNotConfigured(true);
+      if (isAiNotConfigured(e)) setNotConfigured(true);
       else setError(e instanceof Error ? e.message : "Nameplate read failed");
     } finally {
       setBusy(false);

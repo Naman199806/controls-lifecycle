@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveResult } from "@/lib/store";
 import { MOCK_RESULT } from "@/lib/mock";
-import type { IngestResult } from "@/lib/types";
+import { ingestFile } from "@/lib/api";
 
 const EXTS = [".l5x", ".aml", ".csv"];
 const INGEST_URL = process.env.NEXT_PUBLIC_INGEST_URL;
@@ -29,20 +29,7 @@ export default function UploadPage() {
     }
     setBusy(true);
     try {
-      const body = new FormData();
-      body.append("file", file);
-      const headers: HeadersInit = {};
-      if (process.env.NEXT_PUBLIC_INGEST_API_KEY) headers["X-API-Key"] = process.env.NEXT_PUBLIC_INGEST_API_KEY;
-      const res = await fetch(`${INGEST_URL.replace(/\/$/, "")}/ingest/file`, { method: "POST", body, headers });
-      if (!res.ok) {
-        let msg = `Upload failed (${res.status})`;
-        try {
-          const j = await res.json();
-          if (j?.detail) msg += `: ${typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail)}`;
-        } catch {}
-        throw new Error(msg);
-      }
-      saveResult((await res.json()) as IngestResult);
+      saveResult(await ingestFile(file));
       router.push("/installed-base");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
