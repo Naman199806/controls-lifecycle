@@ -1,0 +1,11 @@
+GX Works3 Module Configuration (synthetic test fixture)
+Project: TEST_LINE_1,,,,
+,,,,
+Slot,Module Type,Model Name,Points,Start XY
+CPU,CPU,R04CPU,,
+0,Input,RX40C7,16,X0000
+1,Output,RY40NT5P,16,Y0010
+2,Empty,Empty,,
+3,Intelligent,RJ71EN71,32,X0020
+4,-,-,,
+Unused column note,,,,
