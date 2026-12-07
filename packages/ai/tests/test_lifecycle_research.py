@@ -115,3 +115,30 @@ def test_trim_window_deterministic_and_bounded():
     w = trim_window(text, "1756-ib16")
     assert len(w) <= 6000 and "1756-IB16" in w
     assert w == trim_window(text, "1756-ib16")
+
+
+def test_successor_not_on_source_page_is_dropped():
+    # The model adds a successor the page never mentions: keep the status, drop the successor.
+    p = run(llm_for(successor_catalog_numbers=["1756-IB16K", "1756-IB32"]), page())
+    assert p.status == "proposed" and p.verified
+    assert p.successor_catalog_numbers == ["1756-IB16K"]
+    assert any("1756-IB32" in r and "not found" in r for r in p.reasons)
+
+
+def test_successors_dropped_when_source_unverifiable():
+    p = run(llm_for(source_url="https://example.test/other"), page())
+    assert p.status == "rejected" and p.successor_catalog_numbers == []
+
+
+def test_max_prompt_chars_bounds_the_real_prompt():
+    from ai.features.lifecycle_research import max_prompt_chars
+
+    long_text = "1756-IB16 is discontinued. " + "filler words " * 2000
+    urls = [URL, "https://example.test/two"]
+    f = FakeFetcher({u: (200, long_text) for u in urls})
+    llm = llm_for()
+    run(llm, f, urls)
+    call = llm.calls[0]
+    used = len(call["system"]) + sum(len(m.text) for m in call["messages"])
+    assert used <= max_prompt_chars(urls, "1756-IB16", "Rockwell Automation")
+    assert max_prompt_chars([], "x", "y") == 0

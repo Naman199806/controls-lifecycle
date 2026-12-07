@@ -1,0 +1,17 @@
+{
+  "_comment": "Where the catalog bootstrap may look. Only hosts under allowed_domains are ever fetched. URL templates are public vendor product pages; {catalog_number} is URL-encoded. Check each template by hand before a real batch (docs/runbooks/catalog-bootstrap.md).",
+  "vendors": {
+    "Rockwell Automation": {
+      "allowed_domains": ["rockwellautomation.com"],
+      "url_templates": ["https://www.rockwellautomation.com/en-us/products/details.{catalog_number}.html"]
+    },
+    "Siemens": {
+      "allowed_domains": ["siemens.com"],
+      "url_templates": ["https://sieportal.siemens.com/en-ww/products-services/detail/{catalog_number}"]
+    },
+    "Mitsubishi Electric": {
+      "allowed_domains": ["mitsubishielectric.com"],
+      "url_templates": ["https://www.mitsubishielectric.com/fa/products/search.html?q={catalog_number}"]
+    }
+  }
+}
