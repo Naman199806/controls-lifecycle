@@ -29,3 +29,22 @@ export function useResult(): { result: IngestResult; ready: boolean; isMock: boo
   }, []);
   return { ...state, isMock: state.result === MOCK_RESULT };
 }
+
+// ---- storeroom items (v2): kept per session so the copilot on device pages can see them ----
+import type { StoreroomItem } from "./types";
+
+const ITEMS_KEY = "cl.storeroomItems";
+
+export function saveItems(items: StoreroomItem[]) {
+  sessionStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+}
+
+export function loadItems(): StoreroomItem[] {
+  try {
+    const raw = sessionStorage.getItem(ITEMS_KEY);
+    if (raw) return JSON.parse(raw) as StoreroomItem[];
+  } catch {
+    /* ignore */
+  }
+  return [];
+}
