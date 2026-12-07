@@ -5,7 +5,7 @@
  */
 import type { LifecycleStatus } from "../../components/ui/primitives";
 import type { Machine, Match, Plant, StoredDevice } from "../../lib/types";
-import { countStatuses, lifecycleOf, worstStatus, type StatusCounts } from "../risk/lifecycle";
+import { countStatuses, lifecycleOf, STATUS_RANK, worstStatus, type StatusCounts } from "../risk/lifecycle";
 import { summarizeCoverage, type CoverageSummary } from "./coverage";
 
 export interface MachineSummary {
@@ -27,12 +27,27 @@ export function addCounts(all: StatusCounts[]): StatusCounts {
   return out;
 }
 
-export interface PlantSummary { plant: Plant; lines: number; machines: number; devices: number; statuses: StatusCounts }
+export interface MachineLink { id: string; name: string; devices: number; worst: LifecycleStatus | null }
+
+export interface PlantSummary {
+  plant: Plant; lines: number; machines: number; devices: number; statuses: StatusCounts;
+  /** Machines to link from the plants list: worst lifecycle status first, then most devices, then name. */
+  machineLinks: MachineLink[];
+}
+
+export function machineLinks(machines: MachineSummary[]): MachineLink[] {
+  return machines
+    .map((m) => ({ id: m.machine.id, name: m.machine.name, devices: m.devices, worst: m.worst }))
+    .sort((a, b) =>
+      (b.worst ? STATUS_RANK[b.worst] : -1) - (a.worst ? STATUS_RANK[a.worst] : -1) ||
+      b.devices - a.devices || a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
 
 export function summarizePlant(plant: Plant, lines: number, machines: MachineSummary[]): PlantSummary {
   return {
     plant, lines, machines: machines.length,
     devices: machines.reduce((n, m) => n + m.devices, 0),
     statuses: addCounts(machines.map((m) => m.statuses)),
+    machineLinks: machineLinks(machines),
   };
 }

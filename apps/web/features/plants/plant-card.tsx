@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { Card } from "@/components/ui/primitives";
+import { Card, StatusPill } from "@/components/ui/primitives";
 import { StatusBar } from "@/features/risk/status-bar";
 import type { PlantSummary } from "./rollup";
+
+/** Machines listed on a plant card; the rest are on the plant page. */
+const MAX_MACHINE_LINKS = 4;
 
 function Count({ n, label }: { n: number; label: string }) {
   return (
@@ -12,14 +15,16 @@ function Count({ n, label }: { n: number; label: string }) {
   );
 }
 
-/** One plant in the plants list: name, site code, line/machine/device counts, risk bar. */
+/** One plant in the plants list: name, site code, line/machine/device counts, risk bar, machine links. */
 export function PlantCard({ s }: { s: PlantSummary }) {
   const href = `/plants/${encodeURIComponent(s.plant.id)}`;
+  const shown = s.machineLinks.slice(0, MAX_MACHINE_LINKS);
+  const more = s.machineLinks.length - shown.length;
   return (
-    <Card className="group relative flex flex-col gap-3 px-4 py-3 transition-colors hover:border-line-strong">
+    <Card className="flex flex-col gap-3 px-4 py-3 transition-colors hover:border-line-strong">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="truncate text-sm font-semibold text-ink">
-          <Link href={href} className="after:absolute after:inset-0 after:rounded-lg group-hover:text-accent-strong">{s.plant.name}</Link>
+          <Link href={href} className="hover:text-accent-strong hover:underline">{s.plant.name}</Link>
         </h2>
         {s.plant.site_code && <span className="font-mono text-xs text-ink-muted">{s.plant.site_code}</span>}
       </div>
@@ -29,6 +34,27 @@ export function PlantCard({ s }: { s: PlantSummary }) {
         <Count n={s.devices} label="Devices" />
       </dl>
       <StatusBar counts={s.statuses} />
+      {shown.length > 0 ? (
+        <ul aria-label={`Machines in ${s.plant.name}`} className="-mx-1 divide-y divide-line border-t border-line pt-1">
+          {shown.map((m) => (
+            <li key={m.id}>
+              <Link href={`/machines/${encodeURIComponent(m.id)}`}
+                className="flex min-h-10 items-center justify-between gap-2 rounded-md px-1 text-sm text-ink hover:bg-surface-sunken hover:text-accent-strong">
+                <span className="min-w-0 truncate font-medium">{m.name}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="text-xs tabular-nums text-ink-muted">{m.devices} {m.devices === 1 ? "device" : "devices"}</span>
+                  {m.worst && <StatusPill status={m.worst} />}
+                </span>
+              </Link>
+            </li>
+          ))}
+          {more > 0 && (
+            <li><Link href={href} className="flex min-h-10 items-center px-1 text-xs text-ink-muted hover:text-ink hover:underline">{more} more on the plant page</Link></li>
+          )}
+        </ul>
+      ) : (
+        <p className="border-t border-line pt-2 text-xs text-ink-muted">No machines yet. <Link href={href} className="underline underline-offset-2 hover:text-ink">Open the plant</Link> to add one.</p>
+      )}
     </Card>
   );
 }

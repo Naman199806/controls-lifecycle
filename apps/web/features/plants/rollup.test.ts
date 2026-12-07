@@ -33,3 +33,14 @@ test("plant summary sums its machines", () => {
   assert.equal(p.devices, 3);
   assert.equal(p.statuses.discontinued + p.statuses.end_of_life, 2);
 });
+
+test("plant summary lists its machines for linking, worst status first", () => {
+  const press: Machine = { ...machine, id: "m2", name: "Cap press" };
+  const empty: Machine = { ...machine, id: "m3", name: "Case wrapper" };
+  const a = summarizeMachine(press, [sd("x", "1756-IB16")], [], true);
+  const b = summarizeMachine(machine, [sd("a", "1756-L61")], [], true);
+  const c = summarizeMachine(empty, [], [], true);
+  const p = summarizePlant({ id: "p", name: "Akron", site_code: null, created_at: "2026-01-01T00:00:00Z" }, 1, [c, a, b]);
+  assert.deepEqual(p.machineLinks.map((x) => x.id), ["m1", "m2", "m3"]);
+  assert.deepEqual(p.machineLinks[0], { id: "m1", name: "Filler", devices: 1, worst: "discontinued" });
+});

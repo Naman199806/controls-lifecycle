@@ -804,6 +804,92 @@
         "title": "DevicePage",
         "type": "object"
       },
+      "DeviceRiskOut": {
+        "properties": {
+          "band": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "device_name": {
+            "title": "Device Name",
+            "type": "string"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/Factor"
+            },
+            "title": "Factors",
+            "type": "array"
+          },
+          "failure_downtime_minutes": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Failure Downtime Minutes",
+            "type": "integer"
+          },
+          "failures": {
+            "default": 0,
+            "description": "Failure work orders in the window",
+            "minimum": 0.0,
+            "title": "Failures",
+            "type": "integer"
+          },
+          "lifecycle_source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Source of that lifecycle record",
+            "title": "Lifecycle Source Url"
+          },
+          "lifecycle_status": {
+            "description": "Confirmed lifecycle status used; unknown when none is recorded",
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "integer"
+          },
+          "weights_version": {
+            "title": "Weights Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_name",
+          "catalog_number",
+          "score",
+          "band",
+          "factors",
+          "weights_version",
+          "device_id",
+          "lifecycle_status"
+        ],
+        "title": "DeviceRiskOut",
+        "type": "object"
+      },
       "Driver": {
         "properties": {
           "device_name": {
@@ -1480,6 +1566,102 @@
           "weights_version"
         ],
         "title": "MachineRisk",
+        "type": "object"
+      },
+      "MachineRiskOut": {
+        "description": "Latest saved risk scores of one machine. A planning signal; never says a part is safe to install.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End of the failure-history window",
+            "title": "As Of"
+          },
+          "computed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When these scores were saved; null if never refreshed",
+            "title": "Computed At"
+          },
+          "failure_window_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Window Months"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MachineRisk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "scores": {
+            "description": "Highest score first",
+            "items": {
+              "$ref": "#/components/schemas/DeviceRiskOut"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "spares_checked": {
+            "default": false,
+            "description": "False when no storeroom was available to check",
+            "title": "Spares Checked",
+            "type": "boolean"
+          },
+          "storeroom_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Storeroom Ids",
+            "type": "array"
+          },
+          "weights_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights Version"
+          }
+        },
+        "required": [
+          "machine_id",
+          "computed_at"
+        ],
+        "title": "MachineRiskOut",
         "type": "object"
       },
       "MarkOut": {
@@ -2860,6 +3042,30 @@
           "device"
         ],
         "title": "RiskItemIn",
+        "type": "object"
+      },
+      "RiskRefreshIn": {
+        "description": "Optional body of POST /machines/{id}/risk/refresh.",
+        "properties": {
+          "storeroom_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Storerooms whose stock counts as spares (same plant). Default: every storeroom of the machine's plant.",
+            "title": "Storeroom Ids"
+          }
+        },
+        "title": "RiskRefreshIn",
         "type": "object"
       },
       "RiskScore": {
@@ -5158,6 +5364,109 @@
         ]
       }
     },
+    "/machines/{machine_id}/risk": {
+      "get": {
+        "operationId": "get_machine_risk_machines__machine_id__risk_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineRiskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Machine Risk",
+        "tags": [
+          "risk"
+        ]
+      }
+    },
+    "/machines/{machine_id}/risk/refresh": {
+      "post": {
+        "operationId": "refresh_machine_risk_machines__machine_id__risk_refresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RiskRefreshIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineRiskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Machine Risk",
+        "tags": [
+          "risk"
+        ]
+      }
+    },
     "/machines/{machine_id}/walkdowns": {
       "post": {
         "operationId": "start_walkdown_machines__machine_id__walkdowns_post",
@@ -6042,7 +6351,10 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Risk Devices"
+        "summary": "Risk Devices",
+        "tags": [
+          "risk"
+        ]
       }
     },
     "/storeroom/import": {

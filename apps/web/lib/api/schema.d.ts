@@ -429,6 +429,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Machine Risk */
+        get: operations["get_machine_risk_machines__machine_id__risk_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/risk/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh Machine Risk */
+        post: operations["refresh_machine_risk_machines__machine_id__risk_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/walkdowns": {
         parameters: {
             query?: never;
@@ -1279,6 +1313,50 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** DeviceRiskOut */
+        DeviceRiskOut: {
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "low" | "medium" | "high" | "critical";
+            /** Catalog Number */
+            catalog_number: string;
+            /**
+             * Device Id
+             * Format: uuid
+             */
+            device_id: string;
+            /** Device Name */
+            device_name: string;
+            /** Factors */
+            factors: components["schemas"]["Factor"][];
+            /**
+             * Failure Downtime Minutes
+             * @default 0
+             */
+            failure_downtime_minutes: number;
+            /**
+             * Failures
+             * @description Failure work orders in the window
+             * @default 0
+             */
+            failures: number;
+            /**
+             * Lifecycle Source Url
+             * @description Source of that lifecycle record
+             */
+            lifecycle_source_url?: string | null;
+            /**
+             * Lifecycle Status
+             * @description Confirmed lifecycle status used; unknown when none is recorded
+             */
+            lifecycle_status: string;
+            /** Score */
+            score: number;
+            /** Weights Version */
+            weights_version: string;
+        };
         /** Driver */
         Driver: {
             /** Device Name */
@@ -1535,6 +1613,45 @@ export interface components {
             top_drivers: components["schemas"]["Driver"][];
             /** Weights Version */
             weights_version: string;
+        };
+        /**
+         * MachineRiskOut
+         * @description Latest saved risk scores of one machine. A planning signal; never says a part is safe to install.
+         */
+        MachineRiskOut: {
+            /**
+             * As Of
+             * @description End of the failure-history window
+             */
+            as_of?: string | null;
+            /**
+             * Computed At
+             * @description When these scores were saved; null if never refreshed
+             */
+            computed_at: string | null;
+            /** Failure Window Months */
+            failure_window_months?: number | null;
+            machine?: components["schemas"]["MachineRisk"] | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Scores
+             * @description Highest score first
+             */
+            scores?: components["schemas"]["DeviceRiskOut"][];
+            /**
+             * Spares Checked
+             * @description False when no storeroom was available to check
+             * @default false
+             */
+            spares_checked: boolean;
+            /** Storeroom Ids */
+            storeroom_ids?: string[];
+            /** Weights Version */
+            weights_version?: string | null;
         };
         /** MarkOut */
         MarkOut: {
@@ -1956,6 +2073,17 @@ export interface components {
             /** Lifecycle Status */
             lifecycle_status?: string | null;
             match?: components["schemas"]["api__schemas__risk__MatchIn"] | null;
+        };
+        /**
+         * RiskRefreshIn
+         * @description Optional body of POST /machines/{id}/risk/refresh.
+         */
+        RiskRefreshIn: {
+            /**
+             * Storeroom Ids
+             * @description Storerooms whose stock counts as spares (same plant). Default: every storeroom of the machine's plant.
+             */
+            storeroom_ids?: string[] | null;
         };
         /** RiskScore */
         RiskScore: {
@@ -3077,6 +3205,72 @@ export interface operations {
                     "application/json": unknown;
                     "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_machine_risk_machines__machine_id__risk_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineRiskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_machine_risk_machines__machine_id__risk_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RiskRefreshIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineRiskOut"];
                 };
             };
             /** @description Validation Error */

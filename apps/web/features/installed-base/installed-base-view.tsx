@@ -13,6 +13,9 @@ import { DEMO_LIFECYCLE, LifecycleSourceNote } from "@/features/risk/lifecycle-s
 import { devicesToCsv } from "@/lib/csv";
 import type { Device } from "@/lib/types";
 import { groupByMachine, type MachineGroup } from "./group-by-machine";
+import { deviceHref, storedIdFor } from "@/features/plants/device-ref";
+import { loadDeviceIndex } from "@/features/plants/device-index-load";
+import { useLoad } from "@/features/plants/use-load";
 
 type Key = "status" | "name" | "catalog_number" | "series" | "firmware" | "slot" | "address" | "inhibited";
 const HEADERS: [Key, string][] = [
@@ -50,6 +53,10 @@ export function InstalledBaseView() {
   const [onlyNoSpare, setOnlyNoSpare] = useState(false);
   const { items, matches, rejected, busy, error, csvInput, upload: uploadStoreroom } = useStoreroom(result.devices);
   const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: "status", dir: 1 });
+  // Device pages are addressed by stored id. Until the index loads, names show without a link.
+  const index = useLoad(loadDeviceIndex, []);
+  const idx = index.data ?? (index.error != null ? new Map<string, string>() : null);
+  const linkOf = (d: Device): string | null | undefined => (idx ? (storedIdFor(idx, d) ?? null) : undefined);
 
   const byName = useMemo(() => new Map((matches ?? []).map((m) => [m.device_name, m])), [matches]);
   const counts = useMemo(() => {
@@ -162,7 +169,7 @@ export function InstalledBaseView() {
                     <tr key={d.name} className="hover:bg-surface-sunken">
                       <Td><StatusPill status={statusOf(d)} /></Td>
                       <Td><CatalogNo>{d.catalog_number}</CatalogNo></Td>
-                      <Td><DeviceLink d={d} /></Td>
+                      <Td><DeviceLink d={d} storedId={linkOf(d)} /></Td>
                       <Td className="text-ink-muted">{d.series ?? "—"}</Td>
                       <Td className="font-mono text-xs">{d.firmware ?? "—"}</Td>
                       <Td className="tabular-nums">{d.slot ?? "—"}</Td>
@@ -180,7 +187,7 @@ export function InstalledBaseView() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <CatalogNo>{d.catalog_number}</CatalogNo>
-                      <div><DeviceLink d={d} /></div>
+                      <div><DeviceLink d={d} storedId={linkOf(d)} /></div>
                     </div>
                     <StatusPill status={statusOf(d)} />
                   </div>
@@ -207,10 +214,16 @@ export function InstalledBaseView() {
   );
 }
 
-function DeviceLink({ d }: { d: Device }) {
+/**
+ * Links by stored device id. `storedId` undefined: index still loading (plain text). null: the device is
+ * only in this session's upload, not saved on a machine, so its page is opened by tag name (the one case).
+ */
+function DeviceLink({ d, storedId }: { d: Device; storedId: string | null | undefined }) {
+  const cls = "font-medium text-ink hover:text-accent-strong hover:underline";
   return (
     <>
-      <Link className="font-medium text-ink hover:text-accent-strong hover:underline" href={`/devices/${encodeURIComponent(d.name)}`}>{d.name}</Link>
+      {storedId === undefined ? <span className="font-medium text-ink">{d.name}</span>
+        : <Link className={cls} href={storedId ? deviceHref(storedId) : `/devices/${encodeURIComponent(d.name)}`}>{d.name}</Link>}
       {d.is_controller && <span className="ml-1.5 text-xs text-ink-muted">controller</span>}
     </>
   );
