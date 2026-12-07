@@ -255,12 +255,11 @@ class Authenticator:
             if scope is not None and not principal.has_scope(scope):
                 log.info("auth forbidden", extra={"scope": scope, "tenant_id_checked": principal.tenant_id})
                 raise HTTPException(403, "Not allowed to perform this action")
-            token = tenant_id_var.set(principal.tenant_id)
+            # Not reset on exit: each request runs in its own context, and the access-log middleware
+            # reads the tenant after the response, so the value must outlive this dependency.
+            tenant_id_var.set(principal.tenant_id)
             request.state.principal = principal
-            try:
-                yield principal
-            finally:
-                tenant_id_var.reset(token)
+            yield principal
 
         return dependency
 
