@@ -56,7 +56,7 @@ def test_xml_entity_bomb_422(client, headers):
     assert r.status_code == 422
 
 
-PARSER_FIXTURES = Path(__file__).resolve().parents[2] / "parser" / "tests" / "fixtures"
+PARSER_FIXTURES = Path(__file__).resolve().parents[3] / "packages" / "parser" / "tests" / "fixtures"
 
 
 def test_aml_upload(client, headers):

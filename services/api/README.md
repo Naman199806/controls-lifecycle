@@ -7,7 +7,7 @@ FastAPI service: upload a controller file, get the parsed installed base back as
 ```
 py -3.12 -m venv .venv
 .venv\Scripts\activate
-pip install -e ../parser[dev]     # parser first: it is a local package
+pip install -e ../../packages/parser[dev]     # parser first: it is a local package
 pip install -e .[dev]
 set APP_ENV=dev                   # or set INGEST_API_KEY=<secret>
 uvicorn api.main:app --reload

@@ -11,14 +11,14 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from ai.copilot import answer
-from ai.fake import FakeLLM
-from ai.llm import LLMResponse, ToolCall
-from ai.tools import PlantContext
+from ai.features.copilot import answer
+from ai.core.fake import FakeLLM
+from ai.core.llm import LLMResponse, ToolCall
+from ai.features.copilot.tools import PlantContext
 from parser import Device, import_storeroom_csv, match_installed_base
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURES = ROOT / "services" / "parser" / "tests" / "fixtures"
+FIXTURES = ROOT / "packages" / "parser" / "tests" / "fixtures"
 
 
 @pytest.fixture()

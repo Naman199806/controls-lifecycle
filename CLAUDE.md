@@ -11,22 +11,23 @@ Each Orca workspace runs ONE brief. Read your brief, this file, and `docs/ARCHIT
 - Anything that decides whether a part is safe to install is a deterministic rule with a
   cited source. No LLM calls in parsers, matchers or verdicts.
 - Stay inside the files your brief says you own. If you need a change elsewhere
-  (for example `services/parser/src/parser/__init__.py`), write it under
+  (for example `packages/parser/src/parser/__init__.py`), write it under
   "Integration notes" in your PR description instead of editing it.
 
 ## AI code
-- AI lives in `services/ai`. Every feature takes an `ai.llm.LLMClient`; tests use `ai.fake.FakeLLM`, never the network.
+- AI lives in `packages/ai`. Every feature takes an `ai.core.llm.LLMClient`; tests use `ai.core.fake.FakeLLM`, never the network.
 - AI proposes and explains. It never says a part is compatible or safe to install.
 
 ## Shared types
-- Parsers return `parser.l5x.Device` objects (import it, don't copy it).
-  Use `normalize_catalog_number` from `parser.catalog` for every catalog number.
+- Parsers return `parser.core.Device` objects (import it, don't copy it).
+  Use `normalize_catalog_number` from `parser.core` for every catalog number.
+- Import public names from a package's top level (`from parser import ...`), not deep paths, outside that package.
 - Vendor names are full names: "Rockwell Automation", "Siemens", "Mitsubishi Electric".
 
 ## How to work
 1. Write tests first (pytest, synthetic fixtures under your own `tests/fixtures/` names).
 2. Python 3.12. On Windows, `python` may be the Store stub: use `py -3.12 -m venv .venv`.
-3. Run your tests, `pytest services/parser`, and `pytest tests/e2e` before you finish. All must pass.
+3. Run your tests, `pytest packages/parser`, and `pytest tests/e2e` before you finish. All must pass.
    If your change adds a user-facing capability, add an e2e scenario for it in `tests/e2e/`.
 4. Commit on your workspace branch with a clear message, push, and open a PR to `main`
    with `gh pr create`. PR body: what you built, test count, integration notes, open questions.

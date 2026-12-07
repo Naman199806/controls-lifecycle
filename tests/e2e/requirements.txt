@@ -1,5 +1,6 @@
--e services/parser
--e services/ai
+-e packages/parser
+-e packages/rules
+-e packages/ai
 -e services/api
 pytest>=8
 httpx>=0.27

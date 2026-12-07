@@ -7,50 +7,51 @@ the parts that can be enforced. Change it only through the lead architect.
 
 ```
 controls-lifecycle/
-├─ packages/                 Libraries. Pure Python, no web framework, no global state.
-│  ├─ core/                  Shared domain types + errors + IDs (Device, Machine, StoreroomItem, ...)
-│  ├─ parsers/               File formats -> core types. No I/O beyond reading bytes given to it.
-│  │  └─ src/parsers/{rockwell_l5x, rockwell_logic, siemens_aml, mitsubishi_gx, storeroom}/
-│  ├─ rules/                 Deterministic verdicts (the only code that may say "compatible").
-│  │  └─ src/rules/{engine, kinds/, data/}
-│  └─ ai/                    LLM features. Proposes and explains; never decides compatibility.
-│     └─ src/ai/{core/ (llm, fake, config, structured), providers/{openai, anthropic},
-│                features/{nameplate, copilot, lifecycle_research}, evals/}
-├─ services/                 Deployables. Thin: wire packages to the outside world.
-│  ├─ api/                   HTTP edge (FastAPI).
-│  │  └─ src/api/{main.py, core/ (settings, logging, errors, middleware, deps),
-│  │              routes/ (one file per resource), schemas/ (request/response models)}
-│  └─ worker/                Background jobs (ingestion, AI, lifecycle refresh). Same packages as api.
-├─ apps/
-│  └─ web/                   Next.js. Talks to the API only through the generated client in lib/api/.
-│     └─ {app/ (routes), features/<feature>/ (components + hooks), components/ui/, lib/api/}
-├─ db/                       Migrations (SQL, numbered) + migration tests.
-├─ contracts/                openapi.json (generated) -> TS types for web. Single source of truth.
-├─ tests/e2e/                Cross-package flows. Run on every PR.
-├─ docs/                     This file, runbooks, ADRs (docs/adr/NNN-title.md).
-└─ tasks/                    Agent briefs (lead-owned).
+├─ packages/                       Libraries. Pure Python, no web framework, no global state.
+│  ├─ parser/   (import: parser)   Domain types + file formats + inventory.
+│  │  └─ src/parser/
+│  │     ├─ core/                  Device, normalize_catalog_number (shared by everything)
+│  │     ├─ formats/               rockwell_l5x, rockwell_logic, siemens_aml, mitsubishi_gx
+│  │     └─ inventory/             storeroom import + spare matching
+│  ├─ rules/    (import: rules)    Deterministic verdicts. The only code that may say "compatible".
+│  └─ ai/       (import: ai)       LLM features. Proposes and explains; never decides compatibility.
+│     └─ src/ai/
+│        ├─ core/                  llm (interface), fake, config (provider + .env), structured
+│        ├─ providers/             openai_client, anthropic_client
+│        ├─ features/              nameplate, lifecycle_research, copilot/ (agent, tools)
+│        └─ evals/                 harness, scorers, cost, golden-set runner
+├─ services/                       Deployables. Thin: wire packages to the outside world.
+│  ├─ api/                         HTTP edge (FastAPI): core/ (settings, logging, errors,
+│  │                               middleware, deps), routes/ (one file per resource), schemas/
+│  └─ worker/                      Background jobs (wave 4). Same packages as api.
+├─ apps/web/                       Next.js. Talks to the API only via the generated client (lib/api/).
+├─ db/                             Numbered SQL migrations + migration tests.
+├─ contracts/                      openapi.json (generated) -> TS types for web.
+├─ tests/e2e/                      Cross-package flows. Run on every PR.
+├─ docs/                           This file, runbooks, ADRs (docs/adr/NNN-title.md).
+└─ tasks/                          Agent briefs (lead-owned).
 ```
 
-Today the libraries still live under `services/{parser,ai,rules}`. They move to `packages/` in
-one mechanical commit right after wave 3 merges (no behaviour change, imports updated, CI green).
-Until then, follow the dependency rules below with the current paths.
+Public API rule: outside a package, import from its top level (`from parser import parse_l5x`,
+`from ai.features.copilot import answer`). Deep paths are internal and may move.
 
-## 2. Dependency rules (enforced by import-linter in CI after the move)
+## 2. Dependency rules (enforced by import-linter in CI: `.importlinter`, job `boundaries`)
 
 ```
-core  <-  parsers  <-  rules  <-  ai  <-  services/api, services/worker
-                                   web -> HTTP API only (generated client)
+parser  <-  rules  <-  ai  <-  services/api, services/worker
+                                web -> HTTP API only (generated client)
 ```
 - Arrows point at what you may import. Never the reverse, never sideways between features.
 - `ai` gets verdicts by calling `rules`; it never re-implements a compatibility decision.
 - Nothing imports from `services/*`. Services import packages, never each other.
-- Inside a package: `features/*` may use `core/*`; one feature never imports another feature.
+- Inside a package: `features/*` may use `core/*`; one feature never imports another feature;
+  `core/` never imports `features/`. `parser.core` imports nothing else from `parser`.
 - Web never hardcodes API shapes: types come from `contracts/openapi.json`.
 
 ## 3. Cross-cutting conventions (same everywhere, so bugs are easy to trace)
 
 **Errors.** Each package raises typed errors from its own `errors.py`, all subclassing
-`core.errors.AppError(code, message, details)`. Codes are stable strings like
+`parser.core.errors.AppError(code, message, details)`. Codes are stable strings like
 `PARSER_L5X_INVALID`, `AI_PROVIDER_NOT_CONFIGURED`, `RULES_SOURCE_MISSING`. The API maps codes to
 HTTP status in ONE place (`api/core/errors.py`) and returns
 `{ "error": { "code", "message", "request_id" } }`. Never a stack trace to a client.

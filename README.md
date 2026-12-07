@@ -6,7 +6,7 @@ Working codename for a vendor-neutral controls lifecycle platform: it builds a p
 
 | Path | What it is |
 | --- | --- |
-| `services/parser` | Python parsers for PLC exports. L5X (Rockwell Studio 5000) is done; AML (Siemens TIA Portal) is next |
+| `packages/parser` | Python parsers for PLC exports. L5X (Rockwell Studio 5000) is done; AML (Siemens TIA Portal) is next |
 | `db/migrations` | Supabase Postgres schema: shared parts catalog + tenant installed base, locked by row-level security |
 | `apps/web` | Next.js web app (to be scaffolded with the Supabase project) |
 | `.github/workflows` | CI: parser tests on every push |
@@ -14,7 +14,7 @@ Working codename for a vendor-neutral controls lifecycle platform: it builds a p
 ## Run the parser tests
 
 ```bash
-cd services/parser
+cd packages/parser
 pip install -e ".[dev]"
 pytest -q
 ```

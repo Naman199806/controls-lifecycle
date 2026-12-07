@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: services/parser
+        working-directory: packages/parser
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ../parser
+      - run: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: services/ai
+        working-directory: packages/ai
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: services/rules
+        working-directory: packages/rules
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -70,6 +70,16 @@ jobs:
           python-version: "3.12"
       - run: pip install -r db/tests/requirements.txt
       - run: pytest -q db/tests
+
+  boundaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install import-linter -e packages/parser -e packages/rules -e packages/ai -e services/api
+      - run: lint-imports
 
   e2e:
     runs-on: ubuntu-latest
