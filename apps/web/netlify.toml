@@ -1,0 +1,7 @@
+# Demo deploy: the web app in mock mode (no API or Supabase env set -> sample data, no login).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
