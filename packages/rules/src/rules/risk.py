@@ -1,7 +1,7 @@
 """Deterministic, explainable risk scoring per device and per machine.
 
 Every point in a score is a factor with a reason; the factors always sum to the score.
-Weights come from a versioned YAML file (data/risk_weights.yaml) and each score records
+Weights come from a versioned YAML file (data/risk_weights.yml) and each score records
 the version that produced it. No LLM calls. A risk score is a planning signal about spares
 and lifecycle exposure; it never says a part is compatible or safe to install.
 """
@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .loader import DATA_DIR, RuleDataError
 
-WEIGHTS_FILE = DATA_DIR / "risk_weights.yaml"
+WEIGHTS_FILE = DATA_DIR / "risk_weights.yml"  # .yml: loader globs *.yaml as rule files
 
 Band = Literal["low", "medium", "high", "critical"]
 BANDS: tuple[Band, ...] = ("low", "medium", "high", "critical")
