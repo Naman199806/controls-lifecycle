@@ -1,16 +1,18 @@
-# Controls Lifecycle on-prem collector. Copy to collector.toml next to the exe
-# (or point COLLECTOR_CONFIG at it). The API key is NEVER stored in this file.
+# Controls Lifecycle on-prem collector config. The installer writes this for you to
+#   C:\ProgramData\ControlsLifecycle\Collector\collector.toml   (run `collector configure`).
+# The API key is NEVER stored in this file: `collector configure` encrypts it with Windows DPAPI
+# into api_key.dpapi next to this file. For lab use you may set the env var named below instead.
 
 api_url = "https://api.example.com"     # https only (allow_insecure_http = true for lab use)
-api_key_env = "COLLECTOR_API_KEY"         # environment variable holding the key
-# credential_target = "ControlsLifecycleCollector"  # fallback: Windows Credential Manager entry (user "api_key")
+api_key_env = "COLLECTOR_API_KEY"       # optional override; normally the DPAPI key file is used
+# credential_target = "ControlsLifecycleCollector"  # last fallback: Credential Manager (user "api_key")
 
-folders = ['D:\Exports\Line1', '\\fileserver\plc-exports']   # read-only access is enough
+folders = ['D:\Exports\Line1', '\fileserver\plc-exports']   # read-only access is enough
 # include = ["*.L5X", "*.aml", "*.csv"]   # default (case variants included)
 
 # proxy = "http://proxy.corp.local:8080"
 max_file_mb = 50
 stable_seconds = 10        # file must be unchanged this long before upload
 scan_interval_s = 15
-state_dir = 'C:\ProgramData\ControlsLifecycle\collector'   # queue.sqlite3 + audit.jsonl
+state_dir = 'C:\ProgramData\ControlsLifecycle\Collector\state'   # queue.sqlite3 + audit.jsonl
 poll_jobs = true
