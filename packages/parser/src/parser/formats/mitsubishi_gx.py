@@ -13,6 +13,7 @@ from __future__ import annotations
 import csv
 import io
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
@@ -63,8 +64,13 @@ def _decode(data: bytes) -> tuple[str, str]:
         raise GXParseError("Could not decode file as UTF-8, Shift-JIS or cp1252") from exc
 
 
+def _nfkc(text: str) -> str:
+    """Fold half-width katakana (ｽﾛｯﾄ) and full-width ASCII (ＸＹ, ０) to their usual forms."""
+    return unicodedata.normalize("NFKC", text)
+
+
 def _norm_header(cell: str) -> str:
-    return re.sub(r"[\s_　]+", "", cell.strip().lower())
+    return re.sub(r"[\s_]+", "", _nfkc(cell).strip().lower())
 
 
 def _find_header(rows: list[list[str]]) -> tuple[int, dict[str, int]]:
@@ -98,15 +104,16 @@ def _slot_number(text: str) -> Optional[int]:
 
 
 def _address(start: str, type_text: str) -> Optional[str]:
-    start = start.strip().upper()
+    start = _nfkc(start).strip().upper()
     if not start or start in {"-", "--"}:
         return None
     if start[0].isalpha():
         return start
-    kind = type_text.strip().lower()
-    if kind.startswith(("input", "in", "入力")):
+    kind = _nfkc(type_text).strip().lower()
+    # "in"/"out" only as whole words: "Intelligent" / "Intelli." modules use both X and Y
+    if re.match(r"(input|in\b|入力)", kind):
         return "X" + start
-    if kind.startswith(("output", "out", "出力")):
+    if re.match(r"(output|out\b|出力)", kind):
         return "Y" + start
     return start
 
@@ -115,7 +122,7 @@ def parse_gxworks_csv(source: str | Path | bytes) -> GXResult:
     """Parse a GX Works module configuration CSV from a path, text or bytes."""
     try:
         data = _read_source(source)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:  # missing file, bad path (NUL byte, too long)
         raise GXParseError(f"Cannot read file: {exc}") from exc
     if not data.strip():
         raise GXParseError("File is empty")
@@ -123,7 +130,10 @@ def parse_gxworks_csv(source: str | Path | bytes) -> GXResult:
     text, encoding = _decode(data)
     head = "\n".join(text.splitlines()[:HEADER_SCAN_LINES])
     delimiter = "\t" if head.count("\t") > head.count(",") else ","
-    rows = [[c.strip() for c in r] for r in csv.reader(io.StringIO(text), delimiter=delimiter)]
+    try:
+        rows = [[c.strip() for c in r] for r in csv.reader(io.StringIO(text), delimiter=delimiter)]
+    except csv.Error as exc:  # e.g. an unterminated quote swallowing the file past the field limit
+        raise GXParseError(f"Malformed CSV: {exc}") from exc
 
     header_idx, cols = _find_header(rows)
     result = GXResult(encoding_detected=encoding)
@@ -138,7 +148,7 @@ def parse_gxworks_csv(source: str | Path | bytes) -> GXResult:
         model = cell(row, "model")
         if model.strip().upper() in _EMPTY_MODELS:
             continue
-        slot_text = cell(row, "slot")
+        slot_text = _nfkc(cell(row, "slot"))
         catalog, series = normalize_catalog_number(model)
         is_cpu = slot_text.strip().upper() == "CPU" or catalog.startswith(_CONTROLLER_PREFIXES)
         slot = _slot_number(slot_text)

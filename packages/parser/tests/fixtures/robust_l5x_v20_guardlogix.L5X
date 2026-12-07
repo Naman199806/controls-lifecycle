@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Synthetic GuardLogix export modeled on a Studio 5000 v20 L5X. Not from a real plant. -->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="20.04" TargetName="Press_Safety" TargetType="Controller" ContainsContext="false">
+  <Controller Use="Target" Name="Press_Safety" ProcessorType="1756-L73S" MajorRev="20" MinorRev="13" SafetyLevel="SIL3/PLe">
+    <Modules>
+      <Module Name="Local" CatalogNumber="1756-L73S" Vendor="1" ProductType="14" ProductCode="148" Major="20" Minor="13" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="true" SafetyNetwork="16#0000_3e2a_0221_a5b1">
+        <EKey State="ExactMatch"/>
+        <Ports><Port Id="1" Address="0" Type="ICP" Upstream="false"><Bus Size="7"/></Port></Ports>
+      </Module>
+      <Module Name="Local:Partner" CatalogNumber="1756-LSP/B" Vendor="1" ProductType="14" ProductCode="149" Major="20" Minor="13" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="ExactMatch"/>
+        <Ports><Port Id="1" Address="1" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="ENET_Safety" CatalogNumber="1756-EN2T/D" Vendor="1" ProductType="12" ProductCode="166" Major="10" Minor="7" ParentModule="Local" ParentModPortId="1" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports>
+          <Port Id="1" Address="2" Type="ICP" Upstream="true"/>
+          <Port Id="2" Address="10.1.1.2" Type="Ethernet" Upstream="false"><Bus/></Port>
+        </Ports>
+      </Module>
+      <Module Name="POINT_Safety" CatalogNumber="1734-AENTR/B" Vendor="1" ProductType="12" ProductCode="140" Major="5" Minor="12" ParentModule="ENET_Safety" ParentModPortId="2" Inhibited="false" MajorFault="false">
+        <EKey State="CompatibleModule"/>
+        <Ports>
+          <Port Id="1" Address="0" Type="PointIO" Upstream="false"><Bus Size="4"/></Port>
+          <Port Id="2" Address="10.1.1.30" Type="Ethernet" Upstream="true"/>
+        </Ports>
+      </Module>
+      <Module Name="SafeIn_1" CatalogNumber="1734-IB8S/A" Vendor="1" ProductType="35" ProductCode="11" Major="1" Minor="11" ParentModule="POINT_Safety" ParentModPortId="1" Inhibited="false" MajorFault="false" SafetyNetwork="16#0000_3e2a_0221_a5b2">
+        <EKey State="ExactMatch"/>
+        <Ports><Port Id="1" Address="1" Type="PointIO" Upstream="true"/></Ports>
+        <Communications><SafetyScript/></Communications>
+      </Module>
+      <Module Name="SafeOut_2" CatalogNumber="1734-OB8S/A" Vendor="1" ProductType="35" ProductCode="12" Major="1" Minor="11" ParentModule="POINT_Safety" ParentModPortId="1" Inhibited="false" MajorFault="false" SafetyNetwork="16#0000_3e2a_0221_a5b3">
+        <EKey State="ExactMatch"/>
+        <Ports><Port Id="1" Address="2" Type="PointIO" Upstream="true"/></Ports>
+      </Module>
+    </Modules>
+  </Controller>
+</RSLogix5000Content>

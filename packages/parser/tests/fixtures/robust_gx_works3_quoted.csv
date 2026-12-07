@@ -1,0 +1,8 @@
+"GX Works3 Module Configuration (synthetic test fixture)"
+"Project:","PACK_LINE, cell 2"
+"Slot","Module Type","Model Name","Points","Start XY","Comment"
+"CPU","CPU","R08CPU","","","Main CPU, rack 0"
+"0","Input","RX42C4","64","X0000","Guards, doors ""A"" and ""B"""
+"1","Output","RY42NT2P","64","Y0040","Valves,
+multi-line comment"
+"2","Intelligent","RJ71EN71","32","0080",""

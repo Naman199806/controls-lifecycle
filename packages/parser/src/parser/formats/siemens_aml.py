@@ -42,6 +42,10 @@ _KNOWN_CHILDREN = {
     "Communication",
 }
 _ADDRESS_ATTRS = ("NetworkAddress", "IPAddress")
+# TIA exports nest about ten levels deep. The walk is recursive, so anything far deeper is
+# refused with AMLParseError rather than letting Python raise RecursionError.
+MAX_DEPTH = 200
+_LEADING = "\ufeff \t\r\n"  # BOM and blank space a pasted XML string may start with
 
 Source = Union[str, bytes, Path]
 
@@ -98,9 +102,10 @@ def _role_paths(el: Element) -> list[str]:
 
 def _load(source: Source) -> Element:
     try:
-        if isinstance(source, Path) or (
-            isinstance(source, str) and not source.lstrip().startswith("<")
-        ):
+        if isinstance(source, str) and source.lstrip(_LEADING).startswith("<"):
+            # Text may carry a BOM or leading blank lines (copy/paste); expat refuses both
+            root = ET.fromstring(source.lstrip(_LEADING))
+        elif isinstance(source, (str, Path)):
             root = ET.parse(str(source)).getroot()
         else:
             root = ET.fromstring(source)
@@ -108,7 +113,7 @@ def _load(source: Source) -> Element:
         raise AMLParseError(f"Refused unsafe XML: {exc}") from exc
     except ET.ParseError as exc:  # type: ignore[attr-defined]
         raise AMLParseError(f"Not valid XML: {exc}") from exc
-    except OSError as exc:
+    except (OSError, ValueError) as exc:  # missing file, bad path (NUL byte, too long)
         raise AMLParseError(f"Cannot read AML file: {exc}") from exc
     if _local(root.tag) != "CAEXFile":
         raise AMLParseError(
@@ -154,9 +159,11 @@ def _is_rack(el: Element, attrs: dict[str, str]) -> bool:
     return attrs.get("TypeName", "").lower() in {"rack", "rail"}
 
 
-def _find_address(el: Element) -> Optional[str]:
+def _find_address(el: Element, depth: int = 0) -> Optional[str]:
     """IP from the element, a <Communication> child, or a non-device
     descendant such as a PROFINET interface node."""
+    if depth > MAX_DEPTH:
+        return None  # the walk raises AMLParseError when it gets this deep
     attrs = _attributes(el)
     for key in _ADDRESS_ATTRS:
         if attrs.get(key):
@@ -170,7 +177,7 @@ def _find_address(el: Element) -> Optional[str]:
         child_attrs = _attributes(child)
         if _order_number(child_attrs)[0]:
             continue  # another device; its address is its own
-        found = _find_address(child)
+        found = _find_address(child, depth + 1)
         if found:
             return found
     return None
@@ -181,7 +188,12 @@ class _Walker:
         self.devices: list[Device] = []
         self.warnings: list[str] = []
 
-    def walk(self, el: Element, parent: Optional[str], path: str) -> None:
+    def walk(self, el: Element, parent: Optional[str], path: str, depth: int = 0) -> None:
+        if depth > MAX_DEPTH:
+            raise AMLParseError(
+                f"InternalElement nesting deeper than {MAX_DEPTH} levels at {path}",
+                details={"max_depth": MAX_DEPTH},
+            )
         name = el.get("Name") or el.get("ID") or "<unnamed>"
         here = f"{path}/{name}"
         attrs = _attributes(el)
@@ -202,7 +214,7 @@ class _Walker:
             next_parent = name
 
         for child in _children(el, "InternalElement"):
-            self.walk(child, next_parent, here)
+            self.walk(child, next_parent, here, depth + 1)
 
     def _device(
         self,
