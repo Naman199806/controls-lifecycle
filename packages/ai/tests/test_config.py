@@ -28,3 +28,32 @@ def test_anthropic_provider_resolves(monkeypatch, tmp_path):
     from ai.providers.anthropic_client import AnthropicClient
 
     assert isinstance(get_llm("anthropic"), AnthropicClient)
+
+
+def test_fake_provider_for_load_tests(monkeypatch, tmp_path):
+    """AI_PROVIDER=fake: a stateless canned client so load tests never touch the network."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".git").mkdir()
+    monkeypatch.setenv("APP_ENV", "test")
+    from ai.core.llm import Message, ToolResult
+
+    llm = get_llm("fake")
+    first = llm.complete([Message("user", "which devices lack spares?")])
+    assert [c.name for c in first.tool_calls] == ["devices_without_spares"]
+    done = llm.complete([Message("user", "q"), Message("assistant", ""),
+                         Message("user", tool_results=[ToolResult(first.tool_calls[0].id, "{}")])])
+    assert done.tool_calls == [] and done.text
+    # stateless: it never runs out, unlike the scripted FakeLLM
+    assert llm.complete([Message("user", "again")]).tool_calls
+
+
+@pytest.mark.parametrize("env", ["prod", "staging", None])
+def test_fake_provider_refused_outside_dev_and_test(monkeypatch, tmp_path, env):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".git").mkdir()
+    if env is None:
+        monkeypatch.delenv("APP_ENV", raising=False)
+    else:
+        monkeypatch.setenv("APP_ENV", env)
+    with pytest.raises(ProviderConfigError):
+        get_llm("fake")

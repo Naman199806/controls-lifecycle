@@ -62,4 +62,31 @@ def get_llm(provider: Optional[str] = None) -> LLMClient:
         except ImportError as exc:
             raise ProviderConfigError("Anthropic client is not built yet (brief 07).") from exc
         return AnthropicClient()
+    if name == "fake":
+        return _load_test_llm()
     raise ProviderConfigError(f"Unknown AI_PROVIDER {name!r}; use 'openai' or 'anthropic'.")
+
+
+_FAKE_ENVS = ("dev", "test")
+
+
+def _load_test_llm() -> LLMClient:
+    """AI_PROVIDER=fake: canned, network-free client for load tests (brief 45). Never in prod/staging."""
+    env = (os.environ.get("APP_ENV") or "prod").strip().lower()
+    if env not in _FAKE_ENVS:
+        raise ProviderConfigError(f"AI_PROVIDER=fake is for load tests only (APP_ENV={env!r}).")
+    return _CannedLLM()
+
+
+class _CannedLLM:
+    """Stateless: one tool round-trip, then a fixed answer. Exercises the copilot loop, costs nothing."""
+
+    def complete(self, messages, *, system="", tools=None, max_tokens=2048, temperature=0.0):
+        from ai.core.llm import LLMResponse, ToolCall, Usage
+
+        usage = Usage(input_tokens=200, output_tokens=40)
+        if messages and messages[-1].tool_results:
+            return LLMResponse(text="Load-test answer: see the devices listed by the tool.",
+                               usage=usage, model="fake")
+        call = ToolCall(id="fake-1", name="devices_without_spares", input={})
+        return LLMResponse(tool_calls=[call], stop_reason="tool_use", usage=usage, model="fake")
