@@ -38,12 +38,12 @@ def make_jwt(claims=None, secret=SECRET, alg="HS256", drop=()):
 
 
 def make_app(store=None, **cfg):
-    kw = dict(APP_ENV="test", SUPABASE_JWT_SECRET=SECRET, SUPABASE_JWT_AUD=AUD, SUPABASE_JWT_ISS=ISS)
-    kw.update(cfg)
-    settings = Settings(_env_file=None, RATE_LIMIT_PER_MIN=0, **kw)
+    kw = dict(app_env="test", jwt_secret=SECRET, jwt_audience=AUD, jwt_issuer=ISS)
+    kw.update({k.lower(): v for k, v in cfg.items()})
+    settings = Settings(_env_file=None, APP_ENV="test", RATE_LIMIT_PER_MIN=0)
     app = FastAPI()
     core.install(app, settings)
-    authn = auth.Authenticator(settings, key_store=store)
+    authn = auth.Authenticator(auth.AuthConfig(**kw), key_store=store)
 
     @app.get("/me")
     def me(p: Principal = Depends(authn.require())):
@@ -155,31 +155,39 @@ def test_keystore_stores_only_hashes(store):
 
 
 def test_dev_mode_fixed_principal():
-    r = client(APP_ENV="dev", SUPABASE_JWT_SECRET=None).get("/me")
+    r = client(APP_ENV="dev", JWT_SECRET=None).get("/me")
     assert r.status_code == 200
     assert r.json()["kind"] == "user" and r.json()["tenant"] == auth.DEV_TENANT_ID
     assert "ingest:write" in r.json()["scopes"]
 
 
+def test_config_from_env(monkeypatch):
+    monkeypatch.setenv("SUPABASE_JWT_SECRET", "abc")
+    monkeypatch.setenv("APP_ENV", "dev")
+    c = auth.AuthConfig.from_env()
+    assert c.jwt_secret == "abc" and c.app_env == "dev" and not c.dev_mode
+
+
 def test_dev_mode_off_when_configured_or_not_dev():
     assert client(APP_ENV="dev").get("/me").status_code == 401  # secret configured
-    assert client(APP_ENV="prod", SUPABASE_JWT_SECRET=None).get("/me").status_code == 401
-    assert client(APP_ENV="test", SUPABASE_JWT_SECRET=None).get("/me").status_code == 401
+    assert client(APP_ENV="prod", JWT_SECRET=None).get("/me").status_code == 401
+    assert client(APP_ENV="test", JWT_SECRET=None).get("/me").status_code == 401
 
 
 def test_tenant_in_log_line_and_no_secrets(store):
     buf = io.StringIO()
-    configure_logging("INFO", stream=buf)
     tok = make_jwt()
     log = logging.getLogger("api.test")
     app = make_app(store=store)
+    authn = auth.Authenticator(auth.AuthConfig(app_env="test", jwt_secret=SECRET, jwt_audience=AUD,
+                                               jwt_issuer=ISS))
 
     @app.get("/logged")
-    def logged(p: Principal = Depends(auth.Authenticator(Settings(_env_file=None, APP_ENV="test",
-              SUPABASE_JWT_SECRET=SECRET, SUPABASE_JWT_AUD=AUD, SUPABASE_JWT_ISS=ISS)).require())):
+    def logged(p: Principal = Depends(authn.require())):
         log.info("hello")
         return {}
 
+    configure_logging("INFO", stream=buf)  # after make_app, which configures stdout logging
     c = TestClient(app, raise_server_exceptions=False)
     c.get("/logged", headers=bearer(tok))
     c.get("/me", headers={"X-API-Key": "plain-key-123"})
