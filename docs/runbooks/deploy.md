@@ -44,12 +44,11 @@ to `main`, the deploy jobs also run, but only when the repo variable `STAGING_EN
    Settings, then Database, copy the *session pooler* connection string. Under Settings, then
    API, copy the JWT secret, or use the JWKS URL if you use asymmetric keys.
 2. **Upstash.** Create a Redis database in the same region as Fly. Copy its `rediss://` URL.
-3. **Fly.io.** Create both apps, matching the `app` names in the toml files, then add the
-   volume and token:
+3. **Fly.io.** Create both apps, matching the `app` names in the toml files (region `iad`;
+   change both to suit), then create the deploy token:
    ```sh
    fly apps create controls-lifecycle-api-staging
    fly apps create controls-lifecycle-worker-staging
-   fly volumes create documents --app controls-lifecycle-api-staging --region <region> --size 1   # if the toml mounts one
    fly tokens create org        # becomes the FLY_API_TOKEN secret
    ```
    Runtime secrets go on the apps, never in the repo. Values come from steps 1 and 2:
@@ -60,8 +59,9 @@ to `main`, the deploy jobs also run, but only when the repo variable `STAGING_EN
    fly secrets set --app controls-lifecycle-worker-staging \
      DATABASE_URL=... REDIS_URL=... ANTHROPIC_API_KEY=...
    ```
-   Non-secret settings (`APP_ENV`, `LOG_LEVEL`, `AI_PROVIDER`, `AI_MODEL`, `DOCUMENT_ROOT`) are
-   in the toml `[env]` blocks. `API_KEYS_JSON` holds SHA-256 *hashes* of collector keys, never
+   `APP_ENV` and `LOG_LEVEL` are in the toml `[env]` blocks. Set `AI_PROVIDER` and `AI_MODEL`
+   with `fly secrets set` if you need them. There is no Fly volume yet, so `DOCUMENT_ROOT` storage
+   is ephemeral on staging. `API_KEYS_JSON` holds SHA-256 *hashes* of collector keys, never
    the keys.
 4. **Vercel.** Import the repo and set Root Directory to `apps/web`. Set `NEXT_PUBLIC_API_URL`
    to the Fly api URL for the Preview environment. Then run `vercel link` locally and read
