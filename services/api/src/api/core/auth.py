@@ -1,0 +1,262 @@
+"""Authentication and tenancy: who is calling, for which tenant, with which scopes.
+
+Three paths, tried in order by `Authenticator.authenticate(request)`:
+  1. `Authorization: Bearer <jwt>`  Supabase Auth JWT (HS256 secret or JWKS), exp/aud/iss checked,
+     tenant from the `app_metadata.tenant_id` claim (never user_metadata: users can edit that).
+  2. `X-API-Key`                    on-prem collector key, looked up by SHA-256 hash in a KeyStore.
+  3. dev mode                       APP_ENV=dev and no JWT secret/JWKS configured: a fixed principal.
+
+401 (`AUTH_INVALID`) means "we don't know who you are"; 403 (`FORBIDDEN`) means "we do, and no".
+Neither tokens nor keys are ever logged or put in error messages.
+See docs/auth.md.
+"""
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import hmac
+import json
+import logging
+import os
+import time
+from dataclasses import dataclass, field
+from typing import Literal, Protocol, runtime_checkable
+
+from fastapi import HTTPException, Request
+
+from .request_id import tenant_id_var
+
+log = logging.getLogger("api.auth")
+
+DEV_TENANT_ID = "dev-tenant"
+DEV_USER_ID = "dev-user"
+DEV_SCOPES = frozenset({"read", "ingest:write", "admin"})
+LEEWAY_SECONDS = 5
+
+
+@dataclass(frozen=True)
+class Principal:
+    kind: Literal["user", "service"]
+    user_id: str | None
+    tenant_id: str
+    scopes: frozenset[str] = frozenset()
+
+    def has_scope(self, scope: str) -> bool:
+        return scope in self.scopes or "admin" in self.scopes
+
+
+# ---- API keys ------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ApiKeyRecord:
+    tenant_id: str
+    scopes: frozenset[str]
+    name: str = ""
+
+
+def hash_api_key(key: str) -> str:
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()
+
+
+@runtime_checkable
+class KeyStore(Protocol):
+    """Interface for the store package. `lookup` takes the raw key and returns its record or None.
+
+    Implementations must persist only hashes (see `hash_api_key`) and should compare in constant time.
+    """
+
+    def lookup(self, api_key: str) -> ApiKeyRecord | None: ...
+
+
+@dataclass
+class InMemoryKeyStore:
+    _records: dict[str, ApiKeyRecord] = field(default_factory=dict)
+
+    def add(self, api_key: str, record: ApiKeyRecord) -> None:
+        self._records[hash_api_key(api_key)] = record
+
+    def lookup(self, api_key: str) -> ApiKeyRecord | None:
+        digest = hash_api_key(api_key)
+        found = None
+        for stored, rec in self._records.items():  # no early exit: constant-time per entry
+            if hmac.compare_digest(stored, digest):
+                found = rec
+        return found
+
+
+# ---- config --------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class AuthConfig:
+    app_env: str = "prod"
+    jwt_secret: str | None = None
+    jwks_url: str | None = None
+    jwt_audience: str | None = "authenticated"
+    jwt_issuer: str | None = None
+
+    @property
+    def dev_mode(self) -> bool:
+        return self.app_env == "dev" and not self.jwt_secret and not self.jwks_url
+
+    @classmethod
+    def from_env(cls, env=None) -> "AuthConfig":
+        e = os.environ if env is None else env
+        return cls(
+            app_env=e.get("APP_ENV", "prod"),
+            jwt_secret=e.get("SUPABASE_JWT_SECRET") or None,
+            jwks_url=e.get("SUPABASE_JWKS_URL") or None,
+            jwt_audience=e.get("SUPABASE_JWT_AUD", "authenticated") or None,
+            jwt_issuer=e.get("SUPABASE_JWT_ISS") or None,
+        )
+
+
+# ---- JWT -----------------------------------------------------------------------------------
+
+class _Invalid(Exception):
+    """Internal: carries a log-safe reason, never the token."""
+
+
+def _unauthorized(reason: str) -> HTTPException:
+    log.info("auth rejected", extra={"reason": reason})
+    return HTTPException(401, "Invalid or missing credentials", headers={"WWW-Authenticate": "Bearer"})
+
+
+def _b64d(part: str) -> bytes:
+    try:
+        return base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))
+    except (binascii.Error, ValueError):
+        raise _Invalid("malformed base64")
+
+
+def _decode_hs256(token: str, secret: str) -> dict:
+    parts = token.split(".")
+    if len(parts) != 3:
+        raise _Invalid("malformed token")
+    try:
+        header = json.loads(_b64d(parts[0]))
+        claims = json.loads(_b64d(parts[1]))
+    except (ValueError, UnicodeDecodeError):
+        raise _Invalid("malformed json")
+    if not isinstance(header, dict) or not isinstance(claims, dict):
+        raise _Invalid("malformed json")
+    if header.get("alg") != "HS256":
+        raise _Invalid("unsupported alg")
+    expected = hmac.new(secret.encode("utf-8"), f"{parts[0]}.{parts[1]}".encode("ascii"), hashlib.sha256).digest()
+    if not hmac.compare_digest(expected, _b64d(parts[2])):
+        raise _Invalid("bad signature")
+    return claims
+
+
+def _decode_jwks(token: str, url: str, audience, issuer) -> dict:
+    try:
+        import jwt  # PyJWT[crypto]; only needed for the JWKS path
+    except ImportError as e:  # pragma: no cover
+        raise _Invalid("JWKS needs PyJWT[crypto] installed") from e
+    try:
+        key = jwt.PyJWKClient(url).get_signing_key_from_jwt(token).key
+        return jwt.decode(token, key, algorithms=["RS256", "ES256"], audience=audience, issuer=issuer,
+                          leeway=LEEWAY_SECONDS, options={"require": ["exp"]})
+    except jwt.PyJWTError as e:
+        raise _Invalid(f"jwks verify failed: {type(e).__name__}")
+
+
+def _check_claims(claims: dict, cfg: AuthConfig) -> None:
+    now = time.time()
+    exp = claims.get("exp")
+    if not isinstance(exp, (int, float)) or isinstance(exp, bool) or now > exp + LEEWAY_SECONDS:
+        raise _Invalid("expired or missing exp")
+    nbf = claims.get("nbf")
+    if isinstance(nbf, (int, float)) and now + LEEWAY_SECONDS < nbf:
+        raise _Invalid("not yet valid")
+    if cfg.jwt_audience:
+        aud = claims.get("aud")
+        auds = aud if isinstance(aud, list) else [aud]
+        if cfg.jwt_audience not in auds:
+            raise _Invalid("wrong audience")
+    if cfg.jwt_issuer and claims.get("iss") != cfg.jwt_issuer:
+        raise _Invalid("wrong issuer")
+
+
+def _principal_from_claims(claims: dict) -> Principal:
+    meta = claims.get("app_metadata")
+    tenant = meta.get("tenant_id") if isinstance(meta, dict) else None
+    if not isinstance(tenant, str) or not tenant.strip():
+        raise _Invalid("missing tenant claim")
+    sub = claims.get("sub")
+    if not isinstance(sub, str) or not sub:
+        raise _Invalid("missing sub")
+    scopes = meta.get("scopes", [])
+    scopes = frozenset(s for s in scopes if isinstance(s, str)) if isinstance(scopes, list) else frozenset()
+    return Principal("user", sub, tenant, scopes)
+
+
+# ---- authenticator -------------------------------------------------------------------------
+
+class Authenticator:
+    def __init__(self, config: AuthConfig | None = None, key_store: KeyStore | None = None):
+        self.config = config or AuthConfig.from_env()
+        self.key_store = key_store
+
+    def authenticate(self, request: Request) -> Principal:
+        cfg = self.config
+        authz = request.headers.get("authorization")
+        api_key = request.headers.get("x-api-key")
+
+        if authz is not None:
+            scheme, _, token = authz.partition(" ")
+            if scheme.lower() != "bearer" or not token.strip():
+                raise _unauthorized("bad authorization header")
+            if not (cfg.jwt_secret or cfg.jwks_url):
+                if cfg.dev_mode:
+                    return self._dev()
+                raise _unauthorized("jwt auth not configured")
+            try:
+                if cfg.jwt_secret:
+                    claims = _decode_hs256(token.strip(), cfg.jwt_secret)
+                else:
+                    claims = _decode_jwks(token.strip(), cfg.jwks_url, cfg.jwt_audience, cfg.jwt_issuer)
+                _check_claims(claims, cfg)
+                return _principal_from_claims(claims)
+            except _Invalid as e:
+                raise _unauthorized(str(e))
+
+        if api_key is not None:
+            rec = self.key_store.lookup(api_key) if self.key_store is not None and api_key else None
+            if rec is None:
+                if cfg.dev_mode and self.key_store is None:
+                    return self._dev()
+                raise _unauthorized("unknown api key")
+            return Principal("service", None, rec.tenant_id, frozenset(rec.scopes))
+
+        if cfg.dev_mode:
+            return self._dev()
+        raise _unauthorized("no credentials")
+
+    @staticmethod
+    def _dev() -> Principal:
+        return Principal("user", DEV_USER_ID, DEV_TENANT_ID, DEV_SCOPES)
+
+    def require(self, scope: str | None = None):
+        """FastAPI dependency factory. Authenticates, checks `scope`, and sets tenant_id_var for the
+        request so every log line (and downstream job/RLS call) carries the tenant."""
+        authenticator = self
+
+        async def dependency(request: Request):
+            principal = authenticator.authenticate(request)
+            if scope is not None and not principal.has_scope(scope):
+                log.info("auth forbidden", extra={"scope": scope, "tenant_id_checked": principal.tenant_id})
+                raise HTTPException(403, "Not allowed to perform this action")
+            token = tenant_id_var.set(principal.tenant_id)
+            request.state.principal = principal
+            try:
+                yield principal
+            finally:
+                tenant_id_var.reset(token)
+
+        return dependency
+
+
+def require(scope: str | None = None, authenticator: Authenticator | None = None):
+    """Module-level convenience: uses an env-configured Authenticator unless one is given."""
+    return (authenticator or Authenticator()).require(scope)
