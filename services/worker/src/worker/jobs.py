@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import dataclasses
+import functools
 import logging
 import time
 from pathlib import PurePath
@@ -90,18 +91,52 @@ def run_job(task, kind: str, job_id: Optional[str], request_id: str, tenant_id: 
         logs.unbind(token)
 
 
+def _parse(document_ref: str, filename: str, tenant_id: str):
+    """Parse a stored document by extension; unsupported types fail permanently."""
+    from parser import parse_aml, parse_gxworks_csv, parse_l5x
+
+    data = deps.documents().get(document_ref, tenant_id)
+    ext = PurePath(filename).suffix.lower()
+    parsers = {".l5x": parse_l5x, ".aml": parse_aml, ".csv": parse_gxworks_csv}
+    if ext not in parsers:
+        raise PermanentJobError(f"unsupported file type {ext or '(none)'}", "WORKER_UNSUPPORTED_FILE_TYPE")
+    return parsers[ext](data)
+
+
+@functools.lru_cache(maxsize=1)
+def _store_engine():
+    """One SQLAlchemy engine per worker process for persistent ingests."""
+    import os
+
+    import store
+
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise PermanentJobError("DATABASE_URL not set", "WORKER_NO_DATABASE")
+    return store.make_engine(url)
+
+
 @app.task(bind=True, name="worker.ingest_file", acks_late=True)
 def ingest_file(self, document_ref: str, filename: str, request_id: str, tenant_id: str,
                 job_id: Optional[str] = None) -> dict:
     def work() -> dict:
-        from parser import parse_aml, parse_gxworks_csv, parse_l5x
-        data = deps.documents().get(document_ref, tenant_id)
-        ext = PurePath(filename).suffix.lower()
-        parsers = {".l5x": parse_l5x, ".aml": parse_aml, ".csv": parse_gxworks_csv}
-        if ext not in parsers:
-            raise PermanentJobError(f"unsupported file type {ext or '(none)'}", "WORKER_UNSUPPORTED_FILE_TYPE")
-        return _to_dict(parsers[ext](data))
+        return _to_dict(_parse(document_ref, filename, tenant_id))
     return run_job(self, "ingest_file", job_id, request_id, tenant_id, work)
+
+
+@app.task(bind=True, name="worker.ingest_into_machine", acks_late=True)
+def ingest_into_machine(self, document_ref: str, filename: str, machine_id: str, user_id: str,
+                        request_id: str, tenant_id: str, job_id: Optional[str] = None) -> dict:
+    """Parse a project file and upsert its devices into a machine (tenant session, RLS)."""
+    def work() -> dict:
+        import store
+
+        result = _parse(document_ref, filename, tenant_id)
+        with store.tenant_session(_store_engine(), tenant_id, user_id) as s:
+            rows = store.devices.upsert_from_ingest(s, machine_id, None, result.devices, source=filename)
+        return {"document_ref": document_ref, "document_id": None, "devices_upserted": len(rows),
+                "warnings": list(result.warnings)}
+    return run_job(self, "ingest_into_machine", job_id, request_id, tenant_id, work)
 
 
 @app.task(bind=True, name="worker.extract_nameplate", acks_late=True)
