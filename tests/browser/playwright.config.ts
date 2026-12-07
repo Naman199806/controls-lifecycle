@@ -1,0 +1,69 @@
+import { defineConfig, devices } from "@playwright/test";
+
+/**
+ * Browser tests of the investor demo (docs/demo-script.md).
+ *
+ * Projects
+ * - mock:      production build of apps/web with no API configured (offline mock data). Runs everywhere.
+ * - api-error: dev server of apps/web pointed at a fake API origin that Playwright answers with a 500,
+ *              to check ErrorNotice shows code + request_id. Needs no API either.
+ * - stack:     the full stack from `make up` + `scripts/seed_demo.py`. Skipped unless DEMO_STACK=1.
+ *
+ * The two web servers use different Next output folders (`next start` reads `.next`, `next dev` writes
+ * `.next/dev`), so they can run side by side from the same apps/web checkout.
+ */
+const STACK = process.env.DEMO_STACK === "1";
+const MOCK_PORT = Number(process.env.MOCK_PORT ?? 3100);
+const ERROR_PORT = Number(process.env.ERROR_PORT ?? 3101);
+import { FAKE_API } from "./fixtures/demo-data";
+const WEB = "../../apps/web";
+
+// Mock mode means no API and no Supabase: blank them even if the caller's shell has them set.
+const mockEnv = { NEXT_PUBLIC_INGEST_URL: "", NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", NEXT_TELEMETRY_DISABLED: "1" };
+
+export default defineConfig({
+  testDir: "./specs",
+  outputDir: "./test-results",
+  timeout: 30_000,
+  expect: { timeout: 10_000 },
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
+  use: {
+    screenshot: "only-on-failure",
+    trace: "on-first-retry",
+    viewport: { width: 1440, height: 900 },
+  },
+  projects: [
+    { name: "mock", testMatch: /demo\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
+    { name: "api-error", testMatch: /error-notice\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${ERROR_PORT}` } },
+    ...(STACK
+      ? [{ name: "stack", testMatch: /demo\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: process.env.DEMO_WEB_URL ?? "http://localhost:3000" } }]
+      : []),
+  ],
+  webServer: STACK
+    ? undefined
+    : [
+        {
+          command: process.env.SKIP_WEB_BUILD === "1" ? `npx next start -p ${MOCK_PORT}` : `npm run build && npx next start -p ${MOCK_PORT}`,
+          cwd: WEB,
+          url: `http://localhost:${MOCK_PORT}/plants`,
+          env: mockEnv,
+          timeout: 240_000,
+          reuseExistingServer: !process.env.CI,
+          stdout: "ignore",
+          stderr: "pipe",
+        },
+        {
+          command: `npx next dev -p ${ERROR_PORT}`,
+          cwd: WEB,
+          url: `http://localhost:${ERROR_PORT}/plants`,
+          env: { ...mockEnv, NEXT_PUBLIC_INGEST_URL: FAKE_API },
+          timeout: 180_000,
+          reuseExistingServer: !process.env.CI,
+          stdout: "ignore",
+          stderr: "pipe",
+        },
+      ],
+});
