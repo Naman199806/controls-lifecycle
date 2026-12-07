@@ -13,6 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "packages" / "parser" / "tests" / "fixtures"
 sys.path.insert(0, str(ROOT / "services" / "api" / "tests"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 @pytest.fixture
@@ -28,7 +29,10 @@ def flow(monkeypatch, tmp_path):
     from api.routes import jobs, machine_ingest, machines, plants
     from v3_harness import install_fake_store, make_client
 
+    from documents_fake import install_fake_documents
+
     install_fake_store(monkeypatch)
+    install_fake_documents(monkeypatch)
     monkeypatch.setattr(worker_jobs, "_store_engine", lambda: object())
     old_eager = celery_app.conf.task_always_eager
     celery_app.conf.task_always_eager = True
