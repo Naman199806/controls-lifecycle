@@ -74,3 +74,25 @@ def test_l5x_to_storeroom_to_copilot(client):
     assert "ENET_1" in result.citations
     tool_payload = llm.calls[1]["messages"][-1].tool_results[0].content
     assert json.loads(tool_payload)  # tool results are valid JSON for the model
+
+
+def test_l5x_device_to_verdict(client):
+    """Ingested device -> POST /verdict, deterministic rules with citations (synthetic seed injected)."""
+    from api.main import app
+    from api.routes.verdict import get_rules_dep
+    from rules import load_rules
+
+    devices = _ingest(client, "sample_controller.L5X")["devices"]
+    enet = next(d for d in devices if d["name"] == "ENET_1")
+    app.dependency_overrides[get_rules_dep] = lambda: load_rules(include_synthetic=True)
+    try:
+        body = {"installed": enet, "candidate": {"catalog_number": "1756-ENBT/B"},
+                "context": {"controller_firmware": "20.011"}}
+        r = client.post("/verdict", json=body)
+    finally:
+        app.dependency_overrides.pop(get_rules_dep, None)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["result"] in {"compatible", "not_compatible", "needs_review"}
+    if j["rule_ids"]:
+        assert j["citations"]
