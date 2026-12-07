@@ -1,17 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { AiNotConfigured, API_CONFIGURED, askCopilot } from "@/lib/api";
+import { isAiNotConfigured, API_CONFIGURED, askCopilot } from "@/lib/api";
+import { ErrorNotice } from "@/components/ui/error-notice";
 import type { ChatTurn, CopilotAnswer, Device, StoreroomItem } from "@/lib/types";
 
 type Turn = ChatTurn & { citations?: string[] };
 
-export default function Copilot({ devices, items }: { devices: Device[]; items: StoreroomItem[] }) {
+export function Copilot({ devices, items }: { devices: Device[]; items: StoreroomItem[] }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [notConfigured, setNotConfigured] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -26,8 +27,8 @@ export default function Copilot({ devices, items }: { devices: Device[]; items: 
       const a: CopilotAnswer = await askCopilot(question, devices, items, history);
       setTurns((t) => [...t, { role: "assistant", text: a.text, citations: a.citations }]);
     } catch (err) {
-      if (err instanceof AiNotConfigured) setNotConfigured(true);
-      else setError(err instanceof Error ? err.message : "Request failed");
+      if (isAiNotConfigured(err)) setNotConfigured(true);
+      else setError(err);
     } finally {
       setBusy(false);
     }
@@ -69,7 +70,7 @@ export default function Copilot({ devices, items }: { devices: Device[]; items: 
             ))}
             {busy && <li className="text-slate-500">Thinking…</li>}
           </ol>
-          {error && <p role="alert" className="mx-2 mb-2 border border-red-300 bg-red-50 p-1.5 text-red-800">{error}</p>}
+          {error != null && <ErrorNotice error={error} className="mx-2 mb-2" />}
           <form onSubmit={send} className="flex gap-1 border-t border-slate-300 p-2">
             <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Ask the copilot" placeholder="Ask a question…" className="min-w-0 flex-1 border border-slate-400 px-2 py-1" />
             <button disabled={busy || !q.trim()} className="border border-slate-400 bg-white px-3 py-1 hover:bg-slate-200 disabled:opacity-50">Ask</button>
