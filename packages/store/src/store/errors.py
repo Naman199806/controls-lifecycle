@@ -24,3 +24,9 @@ class StoreInvalidCursor(StoreError, ValueError):
     """Pagination cursor is malformed or was made for another list."""
 
     code = "STORE_INVALID_CURSOR"
+
+
+class StoreInvalidInput(StoreError, ValueError):
+    """A value the database would reject (e.g. unknown extraction source_kind); caught before SQL."""
+
+    code = "STORE_INVALID_INPUT"

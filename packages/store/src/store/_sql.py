@@ -18,7 +18,17 @@ def rows(s: Session, sql: str, **params: Any) -> list[Any]:
 
 
 def one_or_none(s: Session, sql: str, **params: Any) -> Any:
+    """First row of a statement that returns rows (SELECT or ... RETURNING)."""
     return s.conn.execute(text(sql), params).first()
+
+
+def execute(s: Session, sql: str, **params: Any) -> int:
+    """Run a statement that returns no rows (DELETE/INSERT/UPDATE without RETURNING).
+
+    Returns the affected row count. Never call one_or_none() on such statements: the result
+    has no rows and SQLAlchemy raises ResourceClosedError.
+    """
+    return s.conn.execute(text(sql), params).rowcount
 
 
 def require_visible(s: TenantSession, table: str, id_: UUID) -> None:

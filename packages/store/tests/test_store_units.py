@@ -48,3 +48,34 @@ def test_claims_json():
     u, t = uuid4(), uuid4()
     c = json.loads(claims_json(u, t))
     assert c == {"sub": str(u), "role": "authenticated", "tenant_id": str(t)}
+
+
+def test_unknown_source_kind_rejected_before_sql():
+    import pytest
+
+    from store import extractions
+    from store.errors import StoreInvalidInput
+
+    class NoDb:  # any database access would fail the test
+        tenant_id = "t"
+
+        @property
+        def conn(self):
+            raise AssertionError("database touched")
+
+    with pytest.raises(StoreInvalidInput) as e:
+        extractions.propose(NoDb(), source_kind="photo", target_table="device", payload={},
+                             confidence=0.5)
+    assert "nameplate_photo" in e.value.details["allowed"]
+
+
+def test_source_kinds_match_migration_check_constraint():
+    import re
+    from pathlib import Path
+
+    from store.extractions import SOURCE_KINDS
+
+    sql = (Path(__file__).resolve().parents[3] / "db" / "migrations"
+           / "0002_machine_first_and_provenance.sql").read_text()
+    block = re.search(r"source_kind\s+text not null\s+check \(source_kind in \(([^)]*)\)\)", sql).group(1)
+    assert set(re.findall(r"'([a-z0-9_]+)'", block)) == set(SOURCE_KINDS)

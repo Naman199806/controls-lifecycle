@@ -6,7 +6,7 @@ from uuid import UUID
 
 from parser import StoreroomItem, normalize_catalog_number
 
-from ._sql import one_or_none, paged_by_id, require_visible
+from ._sql import execute, one_or_none, paged_by_id, require_visible
 from .errors import StoreNotFound
 from .models import Storeroom, StoredStoreroomItem
 from .pagination import Page
@@ -55,10 +55,10 @@ def replace_items(s: TenantSession, storeroom_id: UUID, items: Iterable[Storeroo
     require_visible(s, "storeroom", storeroom_id)
     if document_id is not None:
         require_visible(s, "document", document_id)
-    one_or_none(s, "delete from storeroom_item where storeroom_id = :r", r=storeroom_id)
+    execute(s, "delete from storeroom_item where storeroom_id = :r", r=storeroom_id)
     n = 0
     for it in items:
-        one_or_none(
+        execute(
             s,
             "insert into storeroom_item (tenant_id, storeroom_id, raw_part_number, raw_description,"
             " manufacturer, quantity, bin, min_qty, unit_cost, source_document_id)"

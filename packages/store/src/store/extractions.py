@@ -13,10 +13,14 @@ from typing import Any
 from uuid import UUID
 
 from ._sql import one_or_none, paged_by_id, require_visible, rows
-from .errors import StoreInvalidTransition, StoreNotFound
+from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .models import Evidence, EvidenceIn, Extraction
 from .pagination import Page
 from .session import TenantSession
+
+# Must match the CHECK constraint on extraction.source_kind (db/migrations/0002).
+SOURCE_KINDS = frozenset({"l5x", "aml", "gxworks_csv", "nameplate_photo", "manual_pdf",
+                          "storeroom_csv", "chat"})
 
 _COLS = ("id, source_kind, source_document_id, target_table, target_id, payload, confidence, "
          "model, status, reviewed_by, reviewed_at, created_at")
@@ -53,6 +57,11 @@ def propose(
     confidence: Decimal | float, model: str | None = None,
     source_document_id: UUID | None = None, evidence: Iterable[EvidenceIn] = (),
 ) -> Extraction:
+    if source_kind not in SOURCE_KINDS:
+        raise StoreInvalidInput(
+            f"unknown source_kind {source_kind!r}",
+            details={"source_kind": source_kind, "allowed": sorted(SOURCE_KINDS)},
+        )
     if source_document_id is not None:
         require_visible(s, "document", source_document_id)
     r = one_or_none(
