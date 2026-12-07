@@ -1,4 +1,4 @@
-"""Documents are passed by reference. Local filesystem for dev; object storage plugs in later."""
+"""Documents are passed by reference. Local filesystem for dev; S3-compatible storage in prod."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -53,10 +53,16 @@ def configure_documents(store: "DocumentStore | None") -> None:
 
 
 def get_documents() -> DocumentStore:
-    """Configured store, else LocalDocumentStore at DOCUMENT_ROOT (default ./.data/documents)."""
+    """Configured store; else S3DocumentStore when DOCUMENT_STORE=s3 (S3_BUCKET, S3_ENDPOINT_URL...);
+    else LocalDocumentStore at DOCUMENT_ROOT (default ./.data/documents)."""
     global _documents
     if _documents is None:
         import os
 
-        _documents = LocalDocumentStore(os.environ.get("DOCUMENT_ROOT", ".data/documents"))
+        if os.environ.get("DOCUMENT_STORE", "local").strip().lower() == "s3":
+            from jobqueue.storage_s3 import S3DocumentStore
+
+            _documents = S3DocumentStore.from_env(os.environ)
+        else:
+            _documents = LocalDocumentStore(os.environ.get("DOCUMENT_ROOT", ".data/documents"))
     return _documents
