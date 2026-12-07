@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     RATE_LIMIT_PER_MIN: int = Field(120, ge=0)  # 0 disables limiting
     DATABASE_URL: str | None = None
     REDIS_URL: str | None = None
+    # auth (see docs/auth.md)
+    SUPABASE_JWT_SECRET: str | None = None
+    SUPABASE_JWKS_URL: str | None = None
+    SUPABASE_JWT_AUD: str | None = "authenticated"
+    SUPABASE_JWT_ISS: str | None = None
+    DEFAULT_TENANT_ID: str = "default"
+    API_KEYS_JSON: str | None = None
 
     @field_validator("LOG_LEVEL", mode="before")
     @classmethod
@@ -39,7 +46,8 @@ class Settings(BaseSettings):
             return [o.strip() for o in v.split(",") if o.strip()]
         return v
 
-    @field_validator("INGEST_API_KEY", "DATABASE_URL", "REDIS_URL", mode="before")
+    @field_validator("INGEST_API_KEY", "DATABASE_URL", "REDIS_URL", "SUPABASE_JWT_SECRET",
+                     "SUPABASE_JWKS_URL", "SUPABASE_JWT_ISS", "API_KEYS_JSON", mode="before")
     @classmethod
     def _blank_is_none(cls, v):
         return None if isinstance(v, str) and not v.strip() else v

@@ -1,29 +1,18 @@
-"""Shared request dependencies: auth, streaming upload reader, LLM client.Shared auth and in-memory multipart upload helpers. Uploaded bytes never touch disk."""
+"""Shared request dependencies: auth, streaming upload reader, LLM client. Uploaded bytes never touch disk."""
 
 from __future__ import annotations
-
-import hmac
-import os
 
 from ai.core.config import get_llm
 from ai.core.llm import LLMClient
 from fastapi import HTTPException, Request
 from python_multipart.multipart import MultipartParser, parse_options_header
 
+# Auth: every route uses `Depends(require(scope))`; see core/auth.py and docs/auth.md.
+from .core.auth import Principal, get_authenticator, require  # noqa: F401  (re-exported)
+
 MAX_BYTES = 25 * 1024 * 1024
 MULTIPART_OVERHEAD = 64 * 1024  # boundaries and headers on top of the file itself
 MAX_FIELD_BYTES = 8 * 1024  # small text form fields (e.g. nameplate hint)
-
-
-def check_auth(request: Request) -> None:
-    expected = os.environ.get("INGEST_API_KEY")
-    if not expected:
-        if os.environ.get("APP_ENV") == "dev":
-            return
-        raise HTTPException(503, "Server auth is not configured (set INGEST_API_KEY)")
-    supplied = request.headers.get("x-api-key", "")
-    if not hmac.compare_digest(supplied.encode(), expected.encode()):
-        raise HTTPException(401, "Invalid or missing X-API-Key")
 
 
 def _too_large(max_bytes: int) -> HTTPException:

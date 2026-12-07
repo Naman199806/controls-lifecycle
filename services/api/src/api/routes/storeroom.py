@@ -7,10 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from parser import StoreroomParseError, import_storeroom_csv
 
-from ..deps import MAX_BYTES, check_auth, read_upload
+from ..deps import require, MAX_BYTES, read_upload
 from ..schemas import RejectedRowOut, StoreroomImportResponse, StoreroomItemModel
 
-router = APIRouter(dependencies=[Depends(check_auth)])
+router = APIRouter(dependencies=[Depends(require("inventory:write"))])
 
 
 @router.post("/storeroom/import", response_model=StoreroomImportResponse)

@@ -6,7 +6,6 @@ from functools import lru_cache
 from fastapi import APIRouter, Depends, HTTPException
 from rules import CandidatePart, Context, RuleSet, Verdict, default_rules, evaluate_replacement
 
-from ..deps import check_auth
 from ..schemas import VerdictRequest
 
 
@@ -16,7 +15,9 @@ def get_rules_dep() -> RuleSet:
     return default_rules()
 
 
-router = APIRouter(dependencies=[Depends(check_auth)])
+from ..deps import require
+
+router = APIRouter(dependencies=[Depends(require("rules:read"))])
 
 
 @router.post("/verdict", response_model=Verdict)

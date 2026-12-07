@@ -7,10 +7,10 @@ from ai.features.copilot import answer as copilot_answer
 from fastapi import APIRouter, Depends
 from parser import match_installed_base
 
-from ..deps import check_auth, get_llm_dep
+from ..deps import require, get_llm_dep
 from ..schemas import CopilotRequest, CopilotResponse
 
-router = APIRouter(dependencies=[Depends(check_auth)])
+router = APIRouter(dependencies=[Depends(require("ai:use"))])
 
 
 @router.post("/copilot/ask", response_model=CopilotResponse)

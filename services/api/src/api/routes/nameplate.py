@@ -8,12 +8,12 @@ from ai.features.nameplate import NameplateExtractionError, NameplateInputError,
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
-from ..deps import check_auth, get_llm_dep, read_upload
+from ..deps import require, get_llm_dep, read_upload
 from ..schemas import NameplateOut
 
 NAMEPLATE_MAX_BYTES = 10 * 1024 * 1024
 
-router = APIRouter(dependencies=[Depends(check_auth)])
+router = APIRouter(dependencies=[Depends(require("ai:use"))])
 
 
 def _sniff_image(data: bytes) -> Optional[str]:

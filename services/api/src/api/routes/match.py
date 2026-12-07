@@ -4,10 +4,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from parser import match_installed_base
 
-from ..deps import check_auth
 from ..schemas import MatchOut, MatchRequest, MatchResponse
 
-router = APIRouter(dependencies=[Depends(check_auth)])
+from ..deps import require
+
+router = APIRouter(dependencies=[Depends(require("inventory:write"))])
 
 
 @router.post("/match", response_model=MatchResponse)
