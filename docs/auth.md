@@ -41,3 +41,35 @@ class KeyStore(Protocol):
     def lookup(self, api_key: str) -> ApiKeyRecord | None: ...
 ```
 `InMemoryKeyStore` is for tests/dev; the store package supplies a persistent one.
+
+## Tenants, members and the active tenant (brief 40)
+Code: `services/api/src/api/routes/tenants.py`, `packages/store/src/store/tenants.py`.
+
+**First sign-in.** A new user's JWT has no `app_metadata.tenant_id`. The tenant routes accept a
+valid JWT without that claim (signature, `exp`, `aud`, `iss` still checked); every other route
+still returns 401 for it. `POST /tenants {name}` creates a tenant and makes the caller its owner.
+After that, set the claim (Supabase admin API / auth hook) or send `X-Tenant-ID`.
+
+**Active tenant for a request.**
+1. The JWT claim `app_metadata.tenant_id`, when present, wins.
+2. Otherwise the `X-Tenant-ID` header, only if the caller is a member of that tenant (403 if not,
+   including a malformed id). The header is never trusted on its own and never applies to API keys.
+3. Neither: 400. `GET /tenants/active` returns `{tenant_id, role, source: jwt|header}`.
+
+**Members.** Roles `owner`, `admin`, `member`. Only owner/admin invite or remove members; only an
+owner removes an owner; any member may remove themselves; the last owner can never be removed
+(409 `STORE_LAST_OWNER`). A user may belong to several tenants (`GET /tenants/me`).
+
+**Invites.** `POST /tenants/{id}/invites {email, role: admin|member}` returns a token once
+(`inv_...`); only its SHA-256 is stored (`tenant_invite.token_hash`). Invites expire after 7 days
+and are single-use. `POST /invites/{token}/accept` joins the signed-in user; unknown, used and
+expired tokens all return 404 (no oracle).
+
+| Route | Who |
+|---|---|
+| `POST /tenants`, `GET /tenants/me`, `GET /tenants/active`, `POST /invites/{token}/accept` | any signed-in user |
+| `GET /tenants/{id}/members` | members |
+| `POST /tenants/{id}/invites`, `DELETE /tenants/{id}/members/{user_id}` | owner/admin (members may remove themselves) |
+
+API keys (service principals) get 403 on all tenant routes. Membership writes run in a service
+session; `store.tenants` checks the caller's role before every change.

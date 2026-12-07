@@ -5,8 +5,8 @@
 
 Everything in ``demo/`` is synthetic. Devices go through the real parsers and storeroom
 items through the real importer, then into the database through ``store`` repositories.
-The only raw SQL creates (or, with --reset, deletes) the demo tenant and its auth user,
-because ``store`` has no tenant-management functions. Running it twice changes nothing.
+The tenant and its owner come from ``store.tenants``; the only raw SQL creates the demo
+auth user and, with --reset, deletes the demo tenant. Running it twice changes nothing.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from sqlalchemy import text
 
 from parser import import_storeroom_csv, parse_aml, parse_gxworks_csv, parse_l5x
 from store import (EvidenceIn, extractions, lines, machines, make_engine, plants,
-                   service_session, storeroom, tenant_session)
+                   service_session, storeroom, tenant_session, tenants)
 from store import devices as device_repo
 
 REPO = Path(__file__).resolve().parents[1]
@@ -84,15 +84,12 @@ def load_demo_data(demo_dir: Path = DEMO_DIR) -> DemoData:
 
 
 def _bootstrap_tenant(engine) -> None:
-    """Raw SQL, local dev only: the demo auth user, tenant and owner membership."""
+    """Local dev only: the demo auth user (raw SQL, Supabase Auth owns that table), then the
+    tenant and its owner membership through store.tenants (idempotent with a fixed tenant id)."""
     with service_session(engine) as s:
         s.conn.execute(text("insert into auth.users (id) values (:u) on conflict do nothing"),
                        {"u": DEMO_USER_ID})
-        s.conn.execute(text("insert into tenant (id, name) values (:t, :n) on conflict do nothing"),
-                       {"t": DEMO_TENANT_ID, "n": DEMO_TENANT_NAME})
-        s.conn.execute(text("insert into tenant_member (tenant_id, user_id, role) "
-                            "values (:t, :u, 'owner') on conflict do nothing"),
-                       {"t": DEMO_TENANT_ID, "u": DEMO_USER_ID})
+        tenants.create(s, DEMO_TENANT_NAME, DEMO_USER_ID, tenant_id=DEMO_TENANT_ID)
 
 
 def reset(engine) -> None:
