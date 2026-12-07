@@ -7,9 +7,10 @@ Own: `services/worker/src/worker/jobs_lifecycle.py` (new module; do not edit job
 successor_link, with source_url required) + tests. List wiring (celery include, router, store export) under Integration notes.
 
 - Worker job `refresh_lifecycle_into_review(catalog_number, manufacturer, candidate_urls, tenant_id, ...)`: runs
-  `ai.features.lifecycle_research`, stores the result via `store.extractions.propose(source_kind="chat"?)` -> NO: add the
-  proposal with source_kind matching the constraint (use "manual_pdf" only if a PDF; otherwise request a new kind via
-  Integration notes and a migration 0005 adding 'web_page'), payload = proposal, evidence = text_span quote + url.
+  `ai.features.lifecycle_research`, then `store.extractions.propose(source_kind="web_page", ...)` with payload = the
+  proposal and evidence = [text_span quote, url]. You own `db/migrations/0005_web_page_source.sql`, which adds 'web_page'
+  to the extraction.source_kind CHECK constraint; also add it to `store.extractions.SOURCE_KINDS` (a test keeps the
+  two in sync).
 - API (scope `review:write` / `review:read`): GET /review/pending (paginated), GET /review/{id}, POST /review/{id}/confirm,
   POST /review/{id}/reject {reason}. Confirm of a lifecycle proposal writes lifecycle_record (+ successor links) via
   store.catalog in a service session, recording who confirmed it and the source.
