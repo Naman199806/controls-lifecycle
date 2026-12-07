@@ -60,7 +60,8 @@ Go to <http://localhost:3000>.
 
 The API's dev principal uses fixed non-UUID ids (`dev-tenant`, `dev-user`), so in dev mode it cannot
 see the demo tenant. Until that changes, demo the tenant through Supabase login, or set
-`SUPABASE_JWT_SECRET` and sign a JWT whose `sub` is the demo user id.
+`SUPABASE_JWT_SECRET` and sign an HS256 JWT whose `sub` is the demo user id and whose
+`app_metadata.tenant_id` is the demo tenant id (see [auth](auth.md)).
 
 ## Stop
 
