@@ -28,7 +28,7 @@ def test_unset_key_dev_skips(monkeypatch):
 def test_unset_key_non_dev_fails_closed(monkeypatch):
     monkeypatch.delenv("INGEST_API_KEY", raising=False)
     monkeypatch.delenv("APP_ENV", raising=False)
-    assert up(TestClient(app), {}).status_code == 503
+    assert up(TestClient(app), {}).status_code == 401  # fail closed: AUTH_INVALID
 
 
 def test_health_needs_no_key(client):

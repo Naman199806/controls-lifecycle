@@ -3,18 +3,18 @@ from __future__ import annotations
 
 from pathlib import PurePath
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
-from ..deps import check_auth, read_upload
+from ..deps import read_upload, require
 from ..schemas import IngestResponse
 from .ingest_registry import REGISTRY, NotImplementedYet, ParserError, WrongContent
 
 router = APIRouter(tags=["ingest"])
 
 
-@router.post("/ingest/file", response_model=IngestResponse)
+@router.post("/ingest/file", response_model=IngestResponse,
+             dependencies=[Depends(require("ingest:write"))])
 async def ingest_file(request: Request) -> IngestResponse:
-    check_auth(request)
     filename, data, _ = await read_upload(request)
 
     ext = PurePath(filename.replace("\\", "/")).suffix.lower()

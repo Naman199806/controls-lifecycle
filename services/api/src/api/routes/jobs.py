@@ -16,23 +16,18 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from jobqueue import JobStatus, get_documents, get_status, submit
 
-from ..core import get_request_id, tenant_id_var
-from ..deps import MAX_BYTES, check_auth, read_upload
+from ..core import get_request_id
+from ..deps import MAX_BYTES, Principal, read_upload, require
 
 NAMEPLATE_MAX_BYTES = 10 * 1024 * 1024
-DEFAULT_TENANT = "default"
 _MEDIA = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 
-router = APIRouter(prefix="/jobs", tags=["jobs"], dependencies=[Depends(check_auth)])
+router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 
 class JobAccepted(BaseModel):
     job_id: str
     state: str
-
-
-def _tenant() -> str:
-    return tenant_id_var.get() or DEFAULT_TENANT
 
 
 def _idem(key: Optional[str]) -> Optional[str]:
@@ -49,36 +44,40 @@ def _store_document(data: bytes, filename: str, tenant: str) -> str:
     return ref
 
 
-async def _accept(kind: str, params: dict, idem: Optional[str]) -> JobAccepted:
+async def _accept(kind: str, params: dict, idem: Optional[str], tenant: str) -> JobAccepted:
     job_id = await run_in_threadpool(
-        lambda: submit(kind, params, request_id=get_request_id() or "", tenant_id=_tenant(),
+        lambda: submit(kind, params, request_id=get_request_id() or "", tenant_id=tenant,
                        idempotency_key=idem))
     return JobAccepted(job_id=job_id, state="queued")
 
 
 @router.post("/ingest", status_code=202, response_model=JobAccepted)
-async def jobs_ingest(request: Request, idempotency_key: Optional[str] = Header(None)):
+async def jobs_ingest(request: Request, idempotency_key: Optional[str] = Header(None),
+                      principal: Principal = Depends(require("ingest:write"))):
     idem = _idem(idempotency_key)
     filename, data, _ = await read_upload(request, MAX_BYTES)
-    ref = await run_in_threadpool(_store_document, data, filename, _tenant())
-    return await _accept("ingest_file", {"document_ref": ref, "filename": filename}, idem)
+    ref = await run_in_threadpool(_store_document, data, filename, principal.tenant_id)
+    return await _accept("ingest_file", {"document_ref": ref, "filename": filename}, idem,
+                         principal.tenant_id)
 
 
 @router.post("/nameplate", status_code=202, response_model=JobAccepted)
-async def jobs_nameplate(request: Request, idempotency_key: Optional[str] = Header(None)):
+async def jobs_nameplate(request: Request, idempotency_key: Optional[str] = Header(None),
+                         principal: Principal = Depends(require("ingest:write"))):
     idem = _idem(idempotency_key)
     filename, data, fields = await read_upload(request, NAMEPLATE_MAX_BYTES, fields=("hint",))
     media = _MEDIA.get(PurePath(filename).suffix.lower())
     if media is None:
         raise HTTPException(415, "Nameplate image must be PNG, JPEG or WebP")
-    ref = await run_in_threadpool(_store_document, data, filename, _tenant())
+    ref = await run_in_threadpool(_store_document, data, filename, principal.tenant_id)
     return await _accept("extract_nameplate",
-                         {"document_ref": ref, "media_type": media, "hint": fields.get("hint") or None}, idem)
+                         {"document_ref": ref, "media_type": media, "hint": fields.get("hint") or None}, idem,
+                         principal.tenant_id)
 
 
 @router.get("/{job_id}", response_model=JobStatus)
-async def jobs_get(job_id: str):
-    status = await run_in_threadpool(get_status, job_id, _tenant())
+async def jobs_get(job_id: str, principal: Principal = Depends(require("jobs:read"))):
+    status = await run_in_threadpool(get_status, job_id, principal.tenant_id)
     if status is None:
         raise HTTPException(404, "Job not found")
     return status

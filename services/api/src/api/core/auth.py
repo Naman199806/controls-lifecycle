@@ -23,7 +23,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Literal, Protocol, runtime_checkable
 
-from fastapi import HTTPException, Request
+from fastapi import Depends, HTTPException, Request
 
 from .request_id import tenant_id_var
 
@@ -31,7 +31,9 @@ log = logging.getLogger("api.auth")
 
 DEV_TENANT_ID = "dev-tenant"
 DEV_USER_ID = "dev-user"
-DEV_SCOPES = frozenset({"read", "ingest:write", "admin"})
+#: Every scope a route can require. Routes name exactly one (see docs/auth.md).
+ROUTE_SCOPES = frozenset({"ingest:write", "jobs:read", "inventory:write", "ai:use", "rules:read"})
+DEV_SCOPES = frozenset({"read", *ROUTE_SCOPES, "admin"})
 LEEWAY_SECONDS = 5
 
 
@@ -43,7 +45,9 @@ class Principal:
     scopes: frozenset[str] = frozenset()
 
     def has_scope(self, scope: str) -> bool:
-        return scope in self.scopes or "admin" in self.scopes
+        # `admin` is a bypass for service principals (operator keys) only; a user's JWT claim of
+        # `admin` grants nothing beyond what its scopes list says.
+        return scope in self.scopes or (self.kind == "service" and "admin" in self.scopes)
 
 
 # ---- API keys ------------------------------------------------------------------------------
@@ -75,6 +79,10 @@ class InMemoryKeyStore:
 
     def add(self, api_key: str, record: ApiKeyRecord) -> None:
         self._records[hash_api_key(api_key)] = record
+
+    def add_hashed(self, key_hash: str, record: ApiKeyRecord) -> None:
+        """Register a key by its SHA-256 hex digest (`hash_api_key`), as stored in API_KEYS_JSON."""
+        self._records[key_hash.strip().lower()] = record
 
     def lookup(self, api_key: str) -> ApiKeyRecord | None:
         digest = hash_api_key(api_key)
@@ -247,16 +255,57 @@ class Authenticator:
             if scope is not None and not principal.has_scope(scope):
                 log.info("auth forbidden", extra={"scope": scope, "tenant_id_checked": principal.tenant_id})
                 raise HTTPException(403, "Not allowed to perform this action")
-            token = tenant_id_var.set(principal.tenant_id)
+            # Not reset on exit: each request runs in its own context, and the access-log middleware
+            # reads the tenant after the response, so the value must outlive this dependency.
+            tenant_id_var.set(principal.tenant_id)
             request.state.principal = principal
-            try:
-                yield principal
-            finally:
-                tenant_id_var.reset(token)
+            yield principal
 
         return dependency
 
 
+def key_store_from_env(env=None) -> InMemoryKeyStore:
+    """Env-backed key store: `API_KEYS_JSON` (list of {hash, tenant_id, scopes[, name]}) plus the
+    legacy `INGEST_API_KEY`, accepted as a service principal with every scope for
+    `DEFAULT_TENANT_ID`. The store package will supply a persistent KeyStore behind the same protocol."""
+    e = os.environ if env is None else env
+    store = InMemoryKeyStore()
+    raw = (e.get("API_KEYS_JSON") or "").strip()
+    if raw:
+        try:
+            items = json.loads(raw)
+            for it in items:
+                store.add_hashed(str(it["hash"]), ApiKeyRecord(
+                    tenant_id=str(it["tenant_id"]), scopes=frozenset(it.get("scopes") or ()),
+                    name=str(it.get("name") or "")))
+        except (ValueError, TypeError, KeyError) as exc:
+            raise ValueError("API_KEYS_JSON must be a JSON list of {hash, tenant_id, scopes}") from exc
+    legacy = e.get("INGEST_API_KEY") or None
+    if legacy:
+        tenant = e.get("DEFAULT_TENANT_ID") or "default"
+        store.add(legacy, ApiKeyRecord(tenant_id=tenant, scopes=frozenset({*ROUTE_SCOPES, "admin"}),
+                                       name="legacy INGEST_API_KEY"))
+    return store
+
+
+def get_authenticator() -> Authenticator:
+    """Per-request authenticator built from env (cheap: no network). Tests override this with
+    `app.dependency_overrides[get_authenticator]`."""
+    return Authenticator(AuthConfig.from_env(), key_store_from_env())
+
+
 def require(scope: str | None = None, authenticator: Authenticator | None = None):
-    """Module-level convenience: uses an env-configured Authenticator unless one is given."""
-    return (authenticator or Authenticator()).require(scope)
+    """Route dependency: `Depends(require("ingest:write"))`. With no authenticator given, one is
+    resolved per request through `get_authenticator` (so env changes and test overrides apply)."""
+    if authenticator is not None:
+        return authenticator.require(scope)
+
+    async def dependency(request: Request, authn: Authenticator = Depends(get_authenticator)):
+        gen = authn.require(scope)(request)
+        principal = await gen.__anext__()
+        try:
+            yield principal
+        finally:
+            await gen.aclose()
+
+    return dependency
