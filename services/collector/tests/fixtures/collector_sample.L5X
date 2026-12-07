@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="33.00" TargetName="SYNTH_LINE1" TargetType="Controller">
+  <Controller Use="Target" Name="SYNTH_LINE1" ProcessorType="1756-L83E" MajorRev="33" MinorRev="11">
+    <Modules>
+      <Module Name="Local" CatalogNumber="1756-L83E" Vendor="1" Major="33" Minor="11"/>
+    </Modules>
+  </Controller>
+</RSLogix5000Content>
