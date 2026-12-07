@@ -1,13 +1,20 @@
 # racklore.ai landing page
 
-Plain HTML + CSS, no build step, no JavaScript, no cookies, no third-party requests.
-Separate from the product app in `apps/web`.
+Plain HTML + CSS + one small deferred script (`main.js`), no build step, no cookies, no trackers,
+no third-party requests. Separate from the product app in `apps/web`.
 
 - `index.html`: the page. `thanks.html`: thank-you state after the waitlist form. `404.html`.
-- `styles.css`: color tokens copied from `apps/web/app/globals.css` (a test keeps them in sync).
-- `fonts/`: Inter variable (latin), self-hosted, OFL licence in `fonts/OFL.txt`.
-- `img/`: WebP images made from `docs/screenshots/49..55` by `scripts/build_images.py`
+- `styles.css`: color tokens copied from `apps/web/app/globals.css` (a test keeps them in sync),
+  plus landing-only dark surfaces.
+- `main.js`: progressive enhancement only (sticky header, section reveal, product tour tabs, the hero
+  console animation with pause, offscreen and reduced-motion handling). With it blocked the page still
+  works and the hero shows its final static state. CSP allows `script-src 'self'` only.
+- `fonts/`: Space Grotesk, Inter and JetBrains Mono variable fonts, self-hosted and subset to Latin
+  basics (OFL licences in `fonts/`). Re-subset with fontTools `pyftsubset` if you need more glyphs.
+- `img/`: WebP images made from `docs/screenshots/47..55` by `scripts/build_images.py`
   (`py -3.12 apps/landing/scripts/build_images.py`, needs Pillow).
+- `design-system/`: output of the ui-ux-pro-max skill (`MASTER.md`) and the Racklore override
+  for this page (`pages/landing.md`), which wins where they differ.
 
 ## Deploy (Netlify)
 New site from this repo with base directory `apps/landing`. `netlify.toml` publishes the folder as is.

@@ -3,27 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Racklore: know which plant parts are obsolete before they fail</title>
-  <meta name="description" content="Racklore reads your PLC project files, shows the lifecycle status of every module with its source, and helps controls and maintenance teams plan replacements before a discontinued part stops a line.">
-  <meta name="theme-color" content="#0f1720">
-  <meta property="og:title" content="Racklore: know which plant parts are obsolete before they fail">
+  <title>Racklore: find the obsolete parts in your plant before they fail</title>
+  <meta name="description" content="Racklore reads your PLC project files, shows the lifecycle status of every controller, I/O module and drive with its source, and helps controls and maintenance teams plan replacements before a discontinued part stops a line.">
+  <meta name="theme-color" content="#0a0f16">
+  <meta property="og:title" content="Racklore: find the obsolete parts in your plant before they fail">
   <meta property="og:description" content="Read-only lifecycle risk for PLC, I/O and drive hardware. Every fact cited. AI proposes, a person confirms.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/jetbrains-mono-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-cite" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="m15.5 11 2 2 4-4"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/><path d="M3 3l18 18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-5"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 1.4-1.3a4 4 0 0 0-5-5L3 9.3 9.3 3l1.4 1.3a4 4 0 0 0 4 2Z"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></symbol>
+  </svg>
+
+  <div class="nav-sentinel" aria-hidden="true"></div>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="wordmark" href="#top" aria-label="Racklore home">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="6" width="2.5" height="12" rx="1" fill="#e8890c"/><rect x="11" y="6" width="2.5" height="12" rx="1" fill="#e8890c"/><rect x="15" y="6" width="2.5" height="12" rx="1" fill="currentColor"/></svg>
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="10.7" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="14.9" y="6" width="2.6" height="12" rx="1" fill="currentColor"/></svg>
         <span>Racklore</span>
       </a>
       <nav class="site-nav" aria-label="Sections">
         <a href="#how">How it works</a>
+        <a href="#tour">Product</a>
         <a href="#trust">Trust</a>
         <a href="#faq">FAQ</a>
       </nav>
@@ -32,187 +55,346 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="top">
-      <div class="wrap">
-        <p class="eyebrow">For controls and maintenance teams</p>
-        <h1>Know which parts in your plant are obsolete, and what to do before they fail.</h1>
-        <p class="lede">Racklore reads your PLC project files, lists every controller, I/O module and drive with its lifecycle status and where that status came from, and helps you plan replacements on your schedule instead of during a breakdown.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
-          <a class="btn btn-secondary" href="#how">See how it works</a>
-        </div>
-        <p class="fine">Read-only. Works with project files from Rockwell Automation, Siemens and Mitsubishi Electric.</p>
-        <figure class="shot shot-hero">
-          <img src="img/risk-report.webp"
-               srcset="img/risk-report-sm.webp 600w, img/risk-report.webp 1200w"
-               sizes="(min-width: 1120px) 1072px, calc(100vw - 32px)"
-               width="1200" height="900" fetchpriority="high" decoding="async"
-               alt="Lifecycle risk report for a demo plant: 5 devices, 1 End of Life, 2 Discontinued, 3 with no spare, listed highest risk first with the lifecycle source and replacement candidates for each.">
-          <figcaption>Plant risk report, highest risk first. Demo data.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="band" id="problem" aria-labelledby="problem-title">
-      <div class="wrap">
-        <h2 id="problem-title">The problem: a discontinued part turns a small fault into a long stop</h2>
-        <div class="two-col">
-          <div class="prose">
-            <p>PLC, I/O and drive vendors retire product lines on their own schedule. When a discontinued module fails, the replacement may not be on the shelf, may need a different firmware, or may need program changes. The line waits while someone searches distributors and old manuals.</p>
-            <p>Most plants know the risk is there. What they lack is one list that shows it, because the facts live in three different places.</p>
+    <!-- Hero: control-room console -->
+    <section class="hero dark" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Lifecycle risk for controls and maintenance teams</p>
+          <h1 id="hero-title">Find the obsolete parts in your plant <span class="hl">before they fail.</span></h1>
+          <p class="lede">Racklore reads your PLC project files and shows the lifecycle status of every controller, I/O module and drive, with the source of each fact. Plan replacements on your schedule, not during a breakdown.</p>
+          <div class="actions">
+            <a class="btn btn-primary btn-lg" href="#waitlist">Join the waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost-dark btn-lg" href="#how">See how it works</a>
           </div>
-          <ul class="facts">
-            <li><strong>The installed base</strong> is in controller project files on an engineering laptop.</li>
-            <li><strong>Lifecycle status</strong> is on vendor websites and in notices that are easy to miss.</li>
-            <li><strong>Spares</strong> are in a storeroom spreadsheet that nobody has matched to the hardware.</li>
+          <ul class="hero-points" aria-label="At a glance">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Read-only, never touches a PLC</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Every status shows its source</li>
           </ul>
         </div>
+
+        <figure class="console" aria-labelledby="console-cap">
+          <figcaption id="console-cap" class="sr-only">Illustration with demo data: Racklore scans a ControlLogix chassis. 1756-L61 is Discontinued with no spare, 1756-OB16E is Active Mature with a spare in another series, 1756-ENBT is End of Life. The top risk score is 79 out of 100.</figcaption>
+          <div class="console-bar">
+            <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="console-title">Filler PLC cell <span class="sep">/</span> Local chassis</span>
+            <span class="chip-demo">Demo data</span>
+            <button class="console-toggle" type="button" aria-pressed="false" hidden>
+              <svg class="icon i-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+              <svg class="icon i-play" aria-hidden="true"><use href="#i-play"/></svg>
+              <span class="sr-only">Pause animation</span>
+            </button>
+          </div>
+          <div class="console-body" aria-hidden="true">
+            <div class="rack-wrap">
+              <div class="rack-head"><span class="mono">1756-A7</span><span class="scan-state"><span class="scan-dot"></span><span class="scan-label">Scan complete</span></span></div>
+              <div class="chassis">
+                <div class="scanline"></div>
+                <div class="slot is-on" data-status="disc"><span class="led"></span><span class="slot-no">00</span><span class="cat">1756-L61</span><span class="callout pill pill-disc">Discontinued</span></div>
+                <div class="slot is-on" data-status="eol"><span class="led"></span><span class="slot-no">01</span><span class="cat">1756-ENBT</span><span class="callout pill pill-eol">End of Life</span></div>
+                <div class="slot is-on" data-status="active"><span class="led"></span><span class="slot-no">02</span><span class="cat">1756-IB16</span></div>
+                <div class="slot is-on" data-status="mature"><span class="led"></span><span class="slot-no">03</span><span class="cat">1756-OB16E</span></div>
+                <div class="slot is-on" data-status="active"><span class="led"></span><span class="slot-no">04</span><span class="cat">1756-IF8</span></div>
+                <div class="slot is-on" data-status="active"><span class="led"></span><span class="slot-no">05</span><span class="cat">1756-OF8</span></div>
+                <div class="slot slot-empty"><span class="slot-no">06</span></div>
+              </div>
+              <ul class="legend">
+                <li><i class="dot dot-active"></i>Active</li>
+                <li><i class="dot dot-mature"></i>Active Mature</li>
+                <li><i class="dot dot-eol"></i>End of Life</li>
+                <li><i class="dot dot-disc"></i>Discontinued</li>
+              </ul>
+            </div>
+            <div class="results">
+              <div class="score">
+                <div class="score-label">Top risk score</div>
+                <div class="score-value"><span class="score-num">79</span><span class="score-max">/100</span></div>
+                <div class="score-track"><div class="score-fill"></div></div>
+              </div>
+              <div class="risks">
+              <div class="risk-head"><span>Risk, highest first</span><span>Score</span></div>
+              <ol class="risk-list">
+                <li class="risk-row"><span class="mono">1756-L61</span><span class="pill pill-disc">Discontinued</span><span class="risk-score">79</span><span class="risk-note">No spare on the shelf</span></li>
+                <li class="risk-row"><span class="mono">1756-OB16E</span><span class="pill pill-mature">Active Mature</span><span class="risk-score">54</span><span class="risk-note">Spare is another series</span></li>
+                <li class="risk-row"><span class="mono">1756-ENBT</span><span class="pill pill-eol">End of Life</span><span class="risk-score">44</span><span class="risk-note">Successor 1756-EN2T, needs review</span></li>
+              </ol>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </div>
+
+      <div class="wrap">
+        <ul class="facts-strip" aria-label="What Racklore works with">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg><span><span class="fs-label">Vendors</span>Rockwell Automation · Siemens · Mitsubishi Electric</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span><span class="fs-label">Project files</span>L5X · AML · GX Works CSV</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><span class="fs-label">Plant access</span>Read-only</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg><span><span class="fs-label">Evidence</span>Every fact cited</span></li>
+        </ul>
       </div>
     </section>
 
-    <section id="how" aria-labelledby="how-title">
+    <!-- Problem -->
+    <section class="section" id="problem" aria-labelledby="problem-title">
+      <div class="wrap problem-grid">
+        <div class="reveal">
+          <p class="kicker">The problem</p>
+          <h2 id="problem-title">A discontinued part turns a small fault into a long stop.</h2>
+          <p class="section-lede">PLC, I/O and drive vendors retire product lines on their own schedule. Most plants know the risk is there. What they lack is one list that shows it, because the facts live in three places.</p>
+          <ul class="sources">
+            <li><span class="src-tag">Installed base</span>Controller project files on an engineering laptop.</li>
+            <li><span class="src-tag">Lifecycle status</span>Vendor websites and notices that are easy to miss.</li>
+            <li><span class="src-tag">Spares</span>A storeroom spreadsheet nobody has matched to the hardware.</li>
+          </ul>
+        </div>
+
+        <div class="timelines reveal" role="group" aria-labelledby="tl-title">
+          <p id="tl-title" class="tl-title">Two ways the same module ends</p>
+          <div class="tl tl-bad">
+            <p class="tl-name"><span class="dot dot-disc" aria-hidden="true"></span>Found out when it fails</p>
+            <ol>
+              <li>Module faults</li>
+              <li>No spare on the shelf</li>
+              <li>Search distributors and old manuals</li>
+              <li>Successor needs new firmware or program changes</li>
+              <li>Line restarts</li>
+            </ol>
+            <p class="tl-band"><span>Line stopped the whole time</span></p>
+          </div>
+          <div class="tl tl-good">
+            <p class="tl-name"><span class="dot dot-active" aria-hidden="true"></span>Found out from the list</p>
+            <ol>
+              <li>Racklore flags the part as Discontinued, with its source</li>
+              <li>Order a spare or plan the migration</li>
+              <li>Swap it on a planned stop</li>
+            </ol>
+            <p class="tl-band"><span>Line keeps running</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section section-alt" id="how" aria-labelledby="how-title">
       <div class="wrap">
-        <h2 id="how-title">How it works</h2>
+        <div class="section-head reveal">
+          <p class="kicker">How it works</p>
+          <h2 id="how-title">From project file to replacement plan in three steps.</h2>
+        </div>
         <ol class="steps">
-          <li class="card">
-            <span class="step-no" aria-hidden="true">1</span>
-            <h3>Upload a PLC project</h3>
-            <p>Export the project from Studio 5000 (<code>.L5X</code>), TIA Portal (<code>.aml</code>) or GX Works2 (<code>.csv</code>) and upload it, or let the collector pick up exports from a shared folder. Racklore reads the hardware tree: catalog numbers, firmware, slots and addresses.</p>
+          <li class="step reveal">
+            <div class="frame frame-browser"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+              <img src="img/upload-result-sm.webp" srcset="img/upload-result-sm.webp 460w, img/upload-result.webp 920w" sizes="(min-width: 1024px) 380px, (min-width: 768px) 45vw, calc(100vw - 48px)" width="920" height="650" loading="lazy" decoding="async" alt="Import complete for a Studio 5000 export: 5 devices found, 1 End of Life, 1 Discontinued, with status, catalog number, vendor and firmware for each module.">
+            </div>
+            <div class="step-text">
+              <span class="step-no"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Step 1</span>
+              <h3>Upload a PLC project</h3>
+              <p>Export from Studio 5000 (<code>.L5X</code>), TIA Portal (<code>.aml</code>) or GX Works2 (<code>.csv</code>) and upload it, or let the collector pick up exports from a shared folder. Racklore reads the hardware tree: catalog numbers, firmware, slots and addresses.</p>
+            </div>
           </li>
-          <li class="card">
-            <span class="step-no" aria-hidden="true">2</span>
-            <h3>See the risk</h3>
-            <p>Every module gets its lifecycle status (Active, Active Mature, End of Life, Discontinued) with the source and the date it was checked. Add your storeroom list and each part shows how many spares you have. A risk score puts the worst parts at the top.</p>
+          <li class="step reveal">
+            <div class="frame frame-browser"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+              <img src="img/top-risks-sm.webp" srcset="img/top-risks-sm.webp 400w, img/top-risks.webp 800w" sizes="(min-width: 1024px) 380px, (min-width: 768px) 45vw, calc(100vw - 48px)" width="800" height="436" loading="lazy" decoding="async" alt="Top risks list, highest rule-based risk score first: 1756-L61 Discontinued with no spare at 79, then 1756-OB16E, a drive, 1756-ENBT End of Life and 1756-IB16.">
+            </div>
+            <div class="step-text">
+              <span class="step-no"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg>Step 2</span>
+              <h3>See the risk</h3>
+              <p>Every module gets its lifecycle status (Active, Active Mature, End of Life, Discontinued) with its source and the date it was checked. Add your storeroom list and each part shows its spares. A risk score puts the worst parts at the top.</p>
+            </div>
           </li>
-          <li class="card">
-            <span class="step-no" aria-hidden="true">3</span>
-            <h3>Plan migrations</h3>
-            <p>For each part at risk, check candidate replacements against documented rules and get a step-by-step migration plan that your engineers review and adjust. Print the plant report for the next maintenance or budget meeting.</p>
+          <li class="step reveal">
+            <div class="frame frame-browser"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+              <img src="img/migration-plan-sm.webp" srcset="img/migration-plan-sm.webp 320w, img/migration-plan.webp 640w" sizes="(min-width: 1024px) 380px, (min-width: 768px) 45vw, calc(100vw - 48px)" width="640" height="660" loading="lazy" decoding="async" alt="Migration plan for a 1756-ENBT module: two candidates with their rule verdicts, then the steps from backing up the controller project to installing and verifying on site.">
+            </div>
+            <div class="step-text">
+              <span class="step-no"><svg class="icon" aria-hidden="true"><use href="#i-route"/></svg>Step 3</span>
+              <h3>Plan migrations</h3>
+              <p>For each part at risk, check candidate replacements against documented rules and get a step-by-step migration plan your engineers review and adjust. Print the plant report for the next maintenance or budget meeting.</p>
+            </div>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="band" id="trust" aria-labelledby="trust-title">
+    <!-- Product tour -->
+    <section class="section dark tour" id="tour" aria-labelledby="tour-title">
       <div class="wrap">
-        <h2 id="trust-title">Why a plant can trust it</h2>
-        <div class="grid-3">
-          <div class="card">
+        <div class="section-head reveal">
+          <p class="kicker">Product</p>
+          <h2 id="tour-title">What it looks like</h2>
+          <p class="section-lede">Screens from the app with demo data.</p>
+        </div>
+        <div class="tabs reveal">
+          <div class="tablist" role="tablist" aria-label="Product screens">
+            <button class="tab" role="tab" type="button" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg>Risk dashboard</button>
+            <button class="tab" role="tab" type="button" id="tab-device" aria-controls="panel-device" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Device page</button>
+            <button class="tab" role="tab" type="button" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg>Review queue</button>
+            <button class="tab" role="tab" type="button" id="tab-report" aria-controls="panel-report" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Reports</button>
+            <button class="tab" role="tab" type="button" id="tab-walkdown" aria-controls="panel-walkdown" aria-selected="false" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg>Walkdown</button>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-dashboard" aria-labelledby="tab-dashboard" tabindex="0">
+            <div class="panel-text">
+              <h3>Risk dashboard</h3>
+              <p>Your installed base ranked by a rule-based risk score: lifecycle, spares, criticality and downtime cost. End of Life and Discontinued counts sit on top.</p>
+            </div>
+            <div class="frame frame-browser frame-tour"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+              <img src="img/tour-dashboard.webp" srcset="img/tour-dashboard-sm.webp 584w, img/tour-dashboard.webp 1168w" sizes="(min-width: 1200px) 820px, (min-width: 768px) 66vw, calc(100vw - 48px)" width="1168" height="730" loading="lazy" decoding="async" alt="Overview for a demo company: 5 devices tracked, 1 End of Life, 1 Discontinued, 2 with no spare, and the top risks list led by a 1756-L61 controller that is Discontinued with no spare and a risk score of 79.">
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-device" aria-labelledby="tab-device" tabindex="0" hidden>
+            <div class="panel-text">
+              <h3>Device page</h3>
+              <p>One module with everything read from the controller project: catalog number, series, firmware, slot and address, where it is installed, its spares and its replacement candidates.</p>
+            </div>
+            <div class="frame frame-browser frame-tour"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+              <img src="img/tour-device.webp" srcset="img/tour-device-sm.webp 650w, img/tour-device.webp 1300w" sizes="(min-width: 1200px) 820px, (min-width: 768px) 66vw, calc(100vw - 48px)" width="1300" height="812" loading="lazy" decoding="async" alt="Device page for a 1756-ENBT module marked End of Life with one AI suggestion to review, 2 spares on the shelf, 2 replacement candidates and the device record read from the controller project.">
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-review" aria-labelledby="tab-review" tabindex="0" hidden>
+            <div class="panel-text">
+              <h3>Review queue</h3>
+              <p>An AI finding shows the quote it found on the source page, the link and its confidence. Nothing reaches the catalog until a person confirms it.</p>
+            </div>
+            <div class="frame frame-browser frame-tour"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+              <img src="img/tour-review.webp" srcset="img/tour-review-sm.webp 650w, img/tour-review.webp 1300w" sizes="(min-width: 1200px) 820px, (min-width: 768px) 66vw, calc(100vw - 48px)" width="1300" height="812" loading="lazy" decoding="async" alt="Review queue: an AI suggestion that a 1756-L61 controller is discontinued, with the verified quote from the source page, its link, and Confirm and Reject buttons.">
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="panel-report" aria-labelledby="tab-report" tabindex="0" hidden>
+            <div class="panel-text">
+              <h3>Plant report</h3>
+              <p>A printable lifecycle risk report per plant, highest risk first, with the source of every status and the rule each replacement verdict cites.</p>
+            </div>
+            <div class="frame frame-browser frame-tour"><span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+              <img src="img/tour-report.webp" srcset="img/tour-report-sm.webp 584w, img/tour-report.webp 1168w" sizes="(min-width: 1200px) 820px, (min-width: 768px) 66vw, calc(100vw - 48px)" width="1168" height="730" loading="lazy" decoding="async" alt="Lifecycle risk report for a demo plant: 5 devices, 1 End of Life, 2 Discontinued, 3 with no spare, top risk score 79, and a device table with lifecycle source and replacement candidates.">
+            </div>
+          </div>
+          <div class="panel panel-phone" role="tabpanel" id="panel-walkdown" aria-labelledby="tab-walkdown" tabindex="0" hidden>
+            <div class="panel-text">
+              <h3>Walkdown on a phone</h3>
+              <p>Walk each cabinet and check what is installed against the PLC file: confirm, mark a wrong part or a missing one. Works without signal and syncs later.</p>
+            </div>
+            <div class="frame frame-phone">
+              <img src="img/walkdown-mobile-sm.webp" srcset="img/walkdown-mobile-sm.webp 390w, img/walkdown-mobile.webp 780w" sizes="280px" width="780" height="1688" loading="lazy" decoding="async" alt="Walkdown on a phone: one device card from a cabinet with the catalog number from the PLC file and buttons to confirm, mark as wrong part or missing.">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust -->
+    <section class="section" id="trust" aria-labelledby="trust-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Trust</p>
+          <h2 id="trust-title">Built for how plants work.</h2>
+        </div>
+        <div class="grid-4">
+          <div class="card reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
             <h3>Read-only</h3>
-            <p>Racklore never connects to a PLC, HMI, MES or CMMS, and it has no way to write to one. It reads files your engineers already export. The optional collector opens no inbound ports and only makes outbound HTTPS calls.</p>
+            <p>Racklore never connects to a PLC, HMI, MES or CMMS and has no way to write to one. It reads files your engineers already export.</p>
           </div>
-          <div class="card">
+          <div class="card reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg></span>
             <h3>Every fact cited</h3>
-            <p>Each lifecycle status shows where it came from and when it was checked. Each replacement verdict comes from a fixed rule with its source shown next to it, so an engineer can check the reasoning.</p>
+            <p>Each lifecycle status shows where it came from and when it was checked. Each replacement verdict comes from a fixed rule with its source shown.</p>
           </div>
-          <div class="card">
+          <div class="card reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg></span>
             <h3>AI proposes, a person confirms</h3>
-            <p>AI helps find lifecycle notices and drafts plan notes. Its output is labelled <span class="tag">AI suggestion · needs review</span> and nothing reaches your catalog until a person confirms it. AI never decides whether a part is compatible or safe to install.</p>
+            <p>AI output is labelled <span class="tag">AI suggestion · needs review</span> and nothing reaches your catalog until a person confirms it. AI never decides whether a part is compatible or safe to install.</p>
+          </div>
+          <div class="card reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-offline"/></svg></span>
+            <h3>Works for air-gapped plants</h3>
+            <p>No path into the control network is needed. Export on an engineering workstation and upload from any machine with internet access. The optional collector opens no inbound ports.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="screens" aria-labelledby="screens-title">
+    <!-- Who -->
+    <section class="section section-alt" id="who" aria-labelledby="who-title">
       <div class="wrap">
-        <h2 id="screens-title">What it looks like</h2>
-        <p class="section-lede">Screens from the app with demo data.</p>
-        <div class="gallery">
-          <figure class="shot">
-            <img src="img/upload-result.webp"
-                 srcset="img/upload-result-sm.webp 460w, img/upload-result.webp 920w"
-                 sizes="(min-width: 900px) 520px, calc(100vw - 32px)"
-                 width="920" height="650" loading="lazy" decoding="async"
-                 alt="Import complete for a Studio 5000 export: 5 devices found, 1 End of Life, 1 Discontinued, with status, catalog number, vendor and firmware for each module.">
-            <figcaption>After an upload: every module with its lifecycle status.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="img/migration-plan.webp"
-                 srcset="img/migration-plan-sm.webp 320w, img/migration-plan.webp 640w"
-                 sizes="(min-width: 900px) 520px, calc(100vw - 32px)"
-                 width="640" height="660" loading="lazy" decoding="async"
-                 alt="Migration plan for a 1756-ENBT module: two candidates with their rule verdicts, then four steps from backing up the controller project to installing and verifying on site.">
-            <figcaption>Migration plan: rule verdicts per candidate, then the steps.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="img/review-queue.webp"
-                 srcset="img/review-queue-sm.webp 660w, img/review-queue.webp 1320w"
-                 sizes="(min-width: 900px) 520px, calc(100vw - 32px)"
-                 width="1320" height="840" loading="lazy" decoding="async"
-                 alt="Review queue: an AI suggestion that a controller is discontinued, with the quote found on the source page, its link, and Confirm and Reject buttons.">
-            <figcaption>Review queue: an AI finding waits for a person to confirm it.</figcaption>
-          </figure>
-          <figure class="shot shot-phone">
-            <img src="img/walkdown-mobile.webp"
-                 srcset="img/walkdown-mobile-sm.webp 390w, img/walkdown-mobile.webp 780w"
-                 sizes="(min-width: 900px) 240px, 60vw"
-                 width="780" height="1688" loading="lazy" decoding="async"
-                 alt="Walkdown on a phone: one device card from a cabinet with the catalog number from the PLC file and buttons to confirm, mark as wrong part or missing.">
-            <figcaption>Walkdown on a phone: check each cabinet against the PLC file.</figcaption>
-          </figure>
+        <div class="section-head reveal">
+          <p class="kicker">Who it is for</p>
+          <h2 id="who-title">One list for the people who keep the line running.</h2>
         </div>
-      </div>
-    </section>
-
-    <section class="band" id="who" aria-labelledby="who-title">
-      <div class="wrap">
-        <h2 id="who-title">Who it is for</h2>
-        <div class="grid-3">
-          <div class="card">
+        <div class="grid-3 roles">
+          <div class="role reveal">
+            <svg class="icon role-icon" aria-hidden="true"><use href="#i-wrench"/></svg>
             <h3>Controls engineers</h3>
             <p>See every controller and module across lines in one list, with firmware and slot, and plan the migration before the part fails.</p>
           </div>
-          <div class="card">
+          <div class="role reveal">
+            <svg class="icon role-icon" aria-hidden="true"><use href="#i-clipboard"/></svg>
             <h3>Maintenance planners</h3>
-            <p>Know which discontinued parts have no spare on the shelf and order or migrate on a planned stop.</p>
+            <p>Know which discontinued parts have no spare on the shelf, and order or migrate on a planned stop.</p>
           </div>
-          <div class="card">
+          <div class="role reveal">
+            <svg class="icon role-icon" aria-hidden="true"><use href="#i-chart"/></svg>
             <h3>Plant and engineering managers</h3>
-            <p>Get a printable risk report per plant to explain where the exposure is and what it will take to close it.</p>
+            <p>Get a printable risk report per plant that shows where the exposure is and what it will take to close it.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="faq" aria-labelledby="faq-title">
-      <div class="wrap narrow">
-        <h2 id="faq-title">Questions</h2>
-        <details>
-          <summary>Does Racklore connect to our PLCs or control network?</summary>
-          <p>No. Racklore works from project files your engineers export. It never connects to a PLC, HMI, MES or CMMS and cannot write to them. If you use the collector, it watches a folder, opens files read-only, listens on no ports and only makes outbound HTTPS calls to Racklore.</p>
-        </details>
-        <details>
-          <summary>How do you handle security and our data?</summary>
-          <p>Each company's data is kept separate and access is per user, with roles. Uploaded XML is parsed with a hardened parser that refuses entity tricks and external references. Collector API keys are never stored in its config file and are only sent over TLS. We will go through your security questionnaire with your IT and OT security team before a pilot.</p>
-        </details>
-        <details>
-          <summary>Our plant is air-gapped. Can we still use it?</summary>
-          <p>Yes, with one step by hand. Racklore never needs a path into the control network: export the project on an engineering workstation and upload the file from any machine with internet access. If a host is allowed outbound HTTPS, the collector can do this for you; it queues files while offline and uploads them when the connection returns. The walkdown checklist on a phone also works without signal and syncs later. A fully offline, self-hosted install is not available today. Tell us on the form if you need one.</p>
-        </details>
-        <details>
-          <summary>Which vendors and files are supported?</summary>
-          <p>Rockwell Automation Studio 5000 exports (<code>.L5X</code>, including ControlLogix, CompactLogix and GuardLogix), Siemens TIA Portal V15 to V19 exports (<code>.aml</code>) and Mitsubishi Electric GX Works2 exports (<code>.csv</code>). Spares come from a storeroom CSV. Hardware from other vendors can be added by hand during a walkdown.</p>
-        </details>
-        <details>
-          <summary>Will Racklore tell us a replacement is safe to install?</summary>
-          <p>No. It shows the rule verdict for each candidate with the rule and source it cites, and marks anything a rule does not cover as needing review. The decision to install stays with your engineers.</p>
-        </details>
-        <details>
-          <summary>Do we need to install anything?</summary>
-          <p>No. Racklore runs in the browser. The collector is an optional Windows service for plants that want exports picked up from a folder.</p>
-        </details>
-        <details>
-          <summary>What does it cost?</summary>
-          <p>We are starting pilots with a small number of plants. Join the waitlist and we will contact you about scope and terms.</p>
-        </details>
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-grid">
+        <div class="section-head reveal">
+          <p class="kicker">FAQ</p>
+          <h2 id="faq-title">Questions</h2>
+          <p class="section-lede">Anything else, ask on the waitlist form and we will answer by email.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Does Racklore connect to our PLCs or control network?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>No. Racklore works from project files your engineers export. It never connects to a PLC, HMI, MES or CMMS and cannot write to them. If you use the collector, it watches a folder, opens files read-only, listens on no ports and only makes outbound HTTPS calls to Racklore.</p>
+          </details>
+          <details>
+            <summary>How do you handle security and our data?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Each company's data is kept separate and access is per user, with roles. Uploaded XML is parsed with a hardened parser that refuses entity tricks and external references. Collector API keys are never stored in its config file and are only sent over TLS. We will go through your security questionnaire with your IT and OT security team before a pilot.</p>
+          </details>
+          <details>
+            <summary>Our plant is air-gapped. Can we still use it?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Yes, with one step by hand. Racklore never needs a path into the control network: export the project on an engineering workstation and upload the file from any machine with internet access. If a host is allowed outbound HTTPS, the collector can do this for you; it queues files while offline and uploads them when the connection returns. The walkdown checklist on a phone also works without signal and syncs later. A fully offline, self-hosted install is not available today. Tell us on the form if you need one.</p>
+          </details>
+          <details>
+            <summary>Which vendors and files are supported?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Rockwell Automation Studio 5000 exports (<code>.L5X</code>, including ControlLogix, CompactLogix and GuardLogix), Siemens TIA Portal V15 to V19 exports (<code>.aml</code>) and Mitsubishi Electric GX Works2 exports (<code>.csv</code>). Spares come from a storeroom CSV. Hardware from other vendors can be added by hand during a walkdown.</p>
+          </details>
+          <details>
+            <summary>Will Racklore tell us a replacement is safe to install?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>No. It shows the rule verdict for each candidate with the rule and source it cites, and marks anything a rule does not cover as needing review. The decision to install stays with your engineers.</p>
+          </details>
+          <details>
+            <summary>Do we need to install anything?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>No. Racklore runs in the browser. The collector is an optional Windows service for plants that want exports picked up from a folder.</p>
+          </details>
+          <details>
+            <summary>What does it cost?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>We are starting pilots with a small number of plants. Join the waitlist and we will contact you about scope and terms.</p>
+          </details>
+        </div>
       </div>
     </section>
 
-    <section class="band" id="waitlist" aria-labelledby="waitlist-title">
-      <div class="wrap narrow">
-        <h2 id="waitlist-title">Join the waitlist</h2>
-        <p class="section-lede">We will contact you about a pilot. We use these details only for that.</p>
-        <form class="card form" name="waitlist" method="POST" action="thanks.html" data-netlify="true" netlify-honeypot="bot-field">
+    <!-- CTA band with the waitlist -->
+    <section class="section dark cta" id="waitlist" aria-labelledby="waitlist-title">
+      <div class="wrap cta-grid">
+        <div class="cta-copy reveal">
+          <p class="kicker">Pilot</p>
+          <h2 id="waitlist-title">Join the waitlist</h2>
+          <p class="section-lede">We are starting pilots with a small number of plants. Leave your details and we will contact you about one. We use them only for that.</p>
+          <ul class="cta-points">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Start from one exported project file</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Security review with your IT and OT team first</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No tracking and no cookies on this site</li>
+          </ul>
+        </div>
+        <form class="form reveal" name="waitlist" method="POST" action="thanks.html" data-netlify="true" netlify-honeypot="bot-field">
           <input type="hidden" name="form-name" value="waitlist">
           <p class="hp">
             <label for="bot-field">Leave this field empty</label>
@@ -224,44 +406,56 @@
           </div>
           <div class="field">
             <label for="email">Work email</label>
-            <input id="email" name="email" type="email" autocomplete="email" required>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
           </div>
           <div class="field">
             <label for="company">Company</label>
             <input id="company" name="company" type="text" autocomplete="organization" required>
           </div>
-          <div class="field">
-            <label for="role">Role</label>
-            <select id="role" name="role" required>
-              <option value="">Choose your role</option>
-              <option>Controls engineer</option>
-              <option>Maintenance or reliability</option>
-              <option>Plant or engineering manager</option>
-              <option>IT or OT security</option>
-              <option>Other</option>
-            </select>
+          <div class="field-row">
+            <div class="field">
+              <label for="role">Role</label>
+              <select id="role" name="role" required>
+                <option value="">Choose your role</option>
+                <option>Controls engineer</option>
+                <option>Maintenance or reliability</option>
+                <option>Plant or engineering manager</option>
+                <option>IT or OT security</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="plants">Number of plants</label>
+              <select id="plants" name="plants" required>
+                <option value="">Choose a number</option>
+                <option>1</option>
+                <option>2 to 5</option>
+                <option>6 to 20</option>
+                <option>More than 20</option>
+              </select>
+            </div>
           </div>
-          <div class="field">
-            <label for="plants">Number of plants</label>
-            <select id="plants" name="plants" required>
-              <option value="">Choose a number</option>
-              <option>1</option>
-              <option>2 to 5</option>
-              <option>6 to 20</option>
-              <option>More than 20</option>
-            </select>
-          </div>
-          <button class="btn btn-primary" type="submit">Join the waitlist</button>
-          <p class="fine">No tracking and no cookies on this site.</p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Join the waitlist</button>
+          <p class="fine">All fields are required.</p>
         </form>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer dark">
     <div class="wrap footer-inner">
-      <span>© 2026 Racklore</span>
-      <a href="#top">Back to top</a>
+      <a class="wordmark" href="#top" aria-label="Racklore, back to top">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="10.7" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="14.9" y="6" width="2.6" height="12" rx="1" fill="currentColor"/></svg>
+        <span>Racklore</span>
+      </a>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#how">How it works</a>
+        <a href="#tour">Product</a>
+        <a href="#trust">Trust</a>
+        <a href="#faq">FAQ</a>
+        <a href="#waitlist">Waitlist</a>
+      </nav>
+      <p class="footer-fine">© 2026 Racklore · Read-only lifecycle risk for plant hardware · No tracking, no cookies</p>
     </div>
   </footer>
 </body>
