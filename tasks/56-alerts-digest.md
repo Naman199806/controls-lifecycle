@@ -2,7 +2,7 @@
 
 Why: brings users back every week. Starts after one of 52-55 merges.
 
-Own: `packages/store/src/store/alerts.py` (new), `db/migrations/0013_alerts.sql`, `services/worker/src/worker/jobs_alerts.py` (new), `services/api/src/api/routes/alerts.py` (new),
+Own: `packages/store/src/store/alerts.py` (new), `db/migrations/0014_alerts.sql`, `services/worker/src/worker/jobs_alerts.py` (new), `services/api/src/api/routes/alerts.py` (new),
 `apps/web/features/alerts/**`, `apps/web/app/alerts/**`, `tests/e2e/test_alerts.py`.
 
 - Alert when a device in the tenant's installed base changes lifecycle status (confirmed facts only), a spare drops to zero, or a risk score crosses a threshold.

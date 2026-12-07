@@ -110,5 +110,5 @@ Wave 12 (after UI review): 52 risk report export, 53 work-order import, 54 catal
 | 53 | Work-order import + failure-aware risk | 0011 |
 | 54 | Catalog bootstrap pipeline | none |
 | 55 | Mobile walkdown | 0012 |
-| 56 | Alerts + weekly digest (queued) | 0013 |
+| 56 | Alerts + weekly digest | 0014 |
 42 restarted against the redesigned UI.

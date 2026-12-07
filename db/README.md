@@ -17,6 +17,7 @@ Never edit a migration that has shipped; add a new one.
 | `0010_keyset_pagination_indexes.sql` | keyset pagination indexes |
 | `0011_work_orders.sql` | CMMS work-order imports and matches (read-only import) |
 | `0012_walkdowns.sql` | walkdowns and observations (never overwrite PLC data) |
+| `0013_fk_indexes_wave12.sql` | covering indexes for 0011/0012 foreign keys |
 
 ## Apply with the Supabase CLI
 
