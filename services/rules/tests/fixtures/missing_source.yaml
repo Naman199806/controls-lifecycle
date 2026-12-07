@@ -1,0 +1,9 @@
+schema_version: 1
+data_version: "test"
+synthetic: true
+rules:
+  - id: no-source
+    kind: successor_link
+    vendor: Rockwell Automation
+    catalog: 1756-ENBT
+    successor_catalog: 1756-EN2T

@@ -1,0 +1,11 @@
+schema_version: 1
+data_version: "test"
+synthetic: false
+rules:
+  - id: dup
+    kind: successor_link
+    vendor: Rockwell Automation
+    catalog: 1756-ENBT
+    successor_catalog: 1756-EN2T
+    source_url: https://example.com/a
+    source_note: "test fixture"
