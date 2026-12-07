@@ -22,7 +22,7 @@ from parser.core.device import Device  # re-exported for compatibility
 from parser.core.errors import AppError
 
 ROCKWELL_VENDOR_ID = "1"
-_LEADING = "﻿ \t\r\n"  # BOM and blank space a pasted XML string may start with
+_LEADING = "\ufeff \t\r\n"  # BOM and blank space a pasted XML string may start with
 
 
 class L5XParseError(AppError, ValueError):
