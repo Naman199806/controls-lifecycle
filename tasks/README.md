@@ -6,7 +6,9 @@ Lead-owned (only edited at merge): `parser/__init__.py`, `ai/llm.py`, `ai/fake.p
 ## Wave 1 (merged)
 01 Siemens AML parser · 02 GX Works parser · 03 Storeroom importer · 04 Ingest API · 05 Web app shell
 
-## Wave 2 (AI-native, machine-first)
+## Wave 2 (merged except 07)
+
+## Wave 2 detail
 | # | Brief | Owns | Model |
 |---|-------|------|-------|
 | 06 | Schema v2 machine-first + AI provenance | `db/migrations/0002_*`, `db/tests/**` | Sonnet 5.5 medium |
@@ -15,3 +17,13 @@ Lead-owned (only edited at merge): `parser/__init__.py`, `ai/llm.py`, `ai/fake.p
 | 09 | L5X logic dependency map | `parser/l5x_logic.py` + tests/fixtures | Sonnet 5.5 medium |
 | 10 | Copilot with tools | `ai/copilot.py`, `ai/tools.py` + tests | Sonnet 5.5 medium |
 | 11 | OpenAI client (second provider) | `ai/openai_client.py` + tests | Sonnet 5.5 medium |
+
+## Wave 3
+Shared contract: `tasks/api-contract-v2.md` (lead-owned).
+| # | Brief | Owns | Model |
+|---|-------|------|-------|
+| 07 | (retry) AI core + evals | as above | Opus 5.5 medium |
+| 12 | Lifecycle research agent | `ai/lifecycle_research.py` + tests | Sonnet 5.5 medium |
+| 13 | Rules engine v0 | `services/rules/**` | Opus 5.5 medium |
+| 14 | API v2 endpoints | `services/api/**` | Sonnet 5.5 medium |
+| 15 | Web v2 screens | `apps/web/**` | Sonnet 5.5 medium |
