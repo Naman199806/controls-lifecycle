@@ -56,3 +56,17 @@ export type RankedOption = S["RankedOptionOut"];
 
 /** UI-only: the machine-ingest job result (the job contract types it as a free-form object). */
 export type MachineIngestResult = { document_id?: string | null; devices_upserted: number; warnings?: string[] };
+
+// Review queue, tenants, members, API keys (wave 10)
+export type ReviewItem = S["ReviewItemOut"];
+export type ReviewEvidence = S["EvidenceOut"];
+export type ReviewPage = S["ReviewPage"];
+export type ConfirmResult = S["ConfirmOut"];
+export type Tenant = S["TenantOut"];
+export type TenantRole = Tenant["role"];
+export type Member = S["MemberOut"];
+export type InviteIn = S["InviteCreate"];
+export type InviteCreated = S["InviteCreated"];
+export type ApiKey = S["ApiKeyOut"];
+export type ApiKeyIn = S["ApiKeyCreate"];
+export type ApiKeyCreated = S["ApiKeyCreated"];
