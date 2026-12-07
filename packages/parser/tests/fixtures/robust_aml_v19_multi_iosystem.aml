@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic TIA Portal V19 "Export CAx data" file (CAEX 3.0). Not from any customer project. -->
+<CAEXFile FileName="robust_aml_v19_multi_iosystem.aml" SchemaVersion="3.0" xmlns="http://www.dke.de/CAEX"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SuperiorStandardVersion>AutomationML 2.10</SuperiorStandardVersion>
+  <SourceDocumentInformation OriginName="TIA Portal" OriginVersion="V19" ProjectTitle="Förderanlage_Halle2" OriginRelease="19.0" LastWritingDateTime="2026-11-02T08:00:00Z"/>
+  <InstanceHierarchy Name="Förderanlage_Halle2">
+    <Version>1.0</Version>
+    <InternalElement Name="Förderanlage_Halle2" ID="p-1">
+      <InternalElement Name="S7-1500/ET200MP station_1" ID="d-1">
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Device"/>
+        <InternalElement Name="Rack_0" ID="r-1">
+          <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Rack"/>
+          <InternalElement Name="PLC_Halle2" ID="m-1">
+            <Attribute Name="TypeIdentifier"><Value>OrderNumber:6ES7 516-3AN02-0AB0/V3.1</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>1</Value></Attribute>
+            <Attribute Name="TypeName"><Value>CPU 1516-3 PN/DP</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem"/>
+            <InternalElement Name="PROFINET-Schnittstelle_1" ID="i-1">
+              <InternalElement Name="E1" ID="n-1">
+                <Attribute Name="NetworkAddress"><Value>10.10.1.1</Value></Attribute>
+                <ExternalInterface Name="LogicalEndPoint" ID="e-1" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/LogicalEndPoint"/>
+              </InternalElement>
+            </InternalElement>
+            <InternalElement Name="PROFINET-Schnittstelle_2" ID="i-2">
+              <InternalElement Name="E1" ID="n-2">
+                <Attribute Name="NetworkAddress"><Value>10.10.2.1</Value></Attribute>
+              </InternalElement>
+            </InternalElement>
+          </InternalElement>
+          <InternalElement Name="DI 16x24VDC BA_1" ID="m-2">
+            <Attribute Name="OrderNumber"><Value>6ES7 521-1BH10-0AA0</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>2</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem"/>
+          </InternalElement>
+        </InternalElement>
+      </InternalElement>
+
+      <InternalElement Name="ET200SP_Förderband_Ü1" ID="d-2">
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Device"/>
+        <InternalElement Name="Rack_0" ID="r-2">
+          <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Rack"/>
+          <InternalElement Name="IM_Förderband" ID="m-3">
+            <Attribute Name="OrderNumber"><Value>6ES7 155-6AU30-0CN0</Value></Attribute>
+            <Attribute Name="FirmwareVersion"><Value>V6.0</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>0</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem"/>
+            <InternalElement Name="PROFINET-Schnittstelle" ID="i-3">
+              <InternalElement Name="E1" ID="n-3"><Attribute Name="NetworkAddress"><Value>10.10.1.21</Value></Attribute></InternalElement>
+            </InternalElement>
+          </InternalElement>
+          <InternalElement Name="DI 8x24VDC ST_1" ID="m-4">
+            <Attribute Name="OrderNumber"><Value>6ES7 131-6BF01-0BA0</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>1</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem"/>
+          </InternalElement>
+        </InternalElement>
+      </InternalElement>
+
+      <InternalElement Name="ET200SP_搬送ライン_2" ID="d-3">
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Device"/>
+        <InternalElement Name="Rack_0" ID="r-3">
+          <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Rack"/>
+          <InternalElement Name="IM_搬送" ID="m-5">
+            <Attribute Name="OrderNumber"><Value>6ES7 155-6AU01-0BN0</Value></Attribute>
+            <Attribute Name="FirmwareVersion"><Value>V4.2</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>0</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem"/>
+            <InternalElement Name="PROFINET-Schnittstelle" ID="i-5">
+              <InternalElement Name="E1" ID="n-5"><Attribute Name="NetworkAddress"><Value>10.10.2.21</Value></Attribute></InternalElement>
+            </InternalElement>
+          </InternalElement>
+          <InternalElement Name="DQ 8x24VDC/0.5A ST_1" ID="m-6">
+            <Attribute Name="OrderNumber"><Value>6ES7 132-6BF01-0BA0</Value></Attribute>
+            <Attribute Name="FirmwareVersion"><Value></Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>1</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem"/>
+          </InternalElement>
+        </InternalElement>
+      </InternalElement>
+
+      <InternalElement Name="PN/IE_1" ID="s-1">
+        <Attribute Name="Type"><Value>Ethernet</Value></Attribute>
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Subnet"/>
+        <InternalElement Name="PROFINET IO-System (100)" ID="io-100">
+          <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/IoSystem"/>
+        </InternalElement>
+        <InternalLink Name="Link_1" RefPartnerSideA="e-1:LogicalEndPoint" RefPartnerSideB="s-1:LogicalEndPoint"/>
+      </InternalElement>
+      <InternalElement Name="PN/IE_2" ID="s-2">
+        <Attribute Name="Type"><Value>Ethernet</Value></Attribute>
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Subnet"/>
+        <InternalElement Name="PROFINET IO-System (101)" ID="io-101">
+          <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/IoSystem"/>
+        </InternalElement>
+      </InternalElement>
+    </InternalElement>
+  </InstanceHierarchy>
+</CAEXFile>
