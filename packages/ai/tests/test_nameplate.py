@@ -123,5 +123,5 @@ def test_golden_set_shape():
             .read_text().splitlines() if l.strip()]
     assert len(rows) == 30
     for r in rows:
-        assert {"image", "expected"} <= r.keys()
+        assert "expected" in r and "image" in r.get("input", r)
         assert "catalog_number" in r["expected"]
