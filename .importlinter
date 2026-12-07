@@ -6,15 +6,17 @@ root_packages =
     api
     worker
     jobqueue
+    store
+    collector
 include_external_packages = True
 
 [importlinter:contract:layers]
 name = Package layers: api -> ai -> rules -> parser (never upward)
 type = layers
 layers =
-    api | worker
+    api | worker | collector
     ai
-    rules | jobqueue
+    rules | jobqueue | store
     parser
 
 [importlinter:contract:libraries-stay-pure]
@@ -25,9 +27,11 @@ source_modules =
     rules
     ai
     jobqueue
+    store
 forbidden_modules =
     api
     worker
+    collector
     fastapi
     starlette
 
@@ -56,3 +60,24 @@ source_modules =
 forbidden_modules =
     parser.formats
     parser.inventory
+
+[importlinter:contract:ai-no-database]
+name = AI never touches the database directly (services pass data in)
+type = forbidden
+source_modules =
+    ai
+forbidden_modules =
+    store
+
+[importlinter:contract:collector-http-only]
+name = On-prem collector talks to the cloud only over HTTP
+type = forbidden
+source_modules =
+    collector
+forbidden_modules =
+    api
+    worker
+    ai
+    store
+    rules
+    jobqueue

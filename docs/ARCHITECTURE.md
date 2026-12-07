@@ -15,6 +15,7 @@ controls-lifecycle/
 │  │     └─ inventory/             storeroom import + spare matching
 │  ├─ rules/    (import: rules)    Deterministic verdicts. The only code that may say "compatible".
 │  ├─ jobqueue/ (import: jobqueue) Job contract: status, documents, submit. API submits, worker runs.
+│  ├─ store/    (import: store)    The only code that reads/writes Postgres. Tenant RLS via tenant_session().
 │  └─ ai/       (import: ai)       LLM features. Proposes and explains; never decides compatibility.
 │     └─ src/ai/
 │        ├─ core/                  llm (interface), fake, config (provider + .env), structured
@@ -24,7 +25,8 @@ controls-lifecycle/
 ├─ services/                       Deployables. Thin: wire packages to the outside world.
 │  ├─ api/                         HTTP edge (FastAPI): core/ (settings, logging, errors,
 │  │                               middleware, deps), routes/ (one file per resource), schemas/
-│  └─ worker/                      Background jobs (wave 4). Same packages as api.
+│  ├─ worker/                      Background jobs (Celery). Same packages as api.
+│  └─ collector/                   On-prem Windows agent: watches export folders, uploads via HTTP only.
 ├─ apps/web/                       Next.js. Talks to the API only via the generated client (lib/api/).
 ├─ db/                             Numbered SQL migrations + migration tests.
 ├─ contracts/                      openapi.json (generated) -> TS types for web.
@@ -40,7 +42,8 @@ Public API rule: outside a package, import from its top level (`from parser impo
 
 ```
 parser  <-  rules  <-  ai  <-  services/api, services/worker
-            jobqueue  <-  services/api, services/worker   (services never import each other)
+            jobqueue, store  <-  services/api, services/worker   (services never import each other)
+            collector -> HTTP API only (plus parser for local pre-checks); ai never imports store
                                 web -> HTTP API only (generated client)
 ```
 - Arrows point at what you may import. Never the reverse, never sideways between features.

@@ -85,6 +85,34 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
+  store:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/store
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ../parser
+      - run: pip install -e ".[dev]"
+      - run: pytest -q -rs   # Postgres RLS tests run via testcontainers (Docker is available on runners)
+
+  collector:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/collector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ../../packages/parser
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
   worker:
     runs-on: ubuntu-latest
     defaults:
@@ -125,7 +153,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install import-linter -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e services/api -e services/worker
+      - run: pip install import-linter -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e packages/store -e services/api -e services/worker -e services/collector
       - run: lint-imports
 
   e2e:
