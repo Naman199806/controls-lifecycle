@@ -73,3 +73,12 @@ Shared contract: `tasks/api-contract-v3.md` (lead-owned).
 | 35 | Lifecycle review queue: AI proposes, human confirms, catalog | `worker/jobs_lifecycle.py`, `routes/review.py`, `store/catalog.py` | Sonnet 5.5 medium |
 | 36 | Risk scoring (deterministic, explained, versioned weights) | `rules/risk.py`, `routes/risk.py` | Sonnet 5.5 medium |
 | 37 | Demo seed + quickstart + investor demo script | `scripts/seed_demo.py`, `demo/**`, docs | Sonnet 5.5 medium |
+
+## Wave 9
+| # | Brief | Owns | Model |
+|---|-------|------|-------|
+| 35 | (still running) Lifecycle review queue | | Sonnet 5.5 medium |
+| 38 | Web: migration plans + risk on screen | `apps/web/**` | Sonnet 5.5 medium |
+| 39 | Documents + S3-compatible object storage | `store/documents.py`, `jobqueue/storage_s3.py`, ingest_into_machine | Sonnet 5.5 medium |
+| 40 | Tenant onboarding + members + invites | `store/tenants.py`, `routes/tenants.py` | Sonnet 5.5 medium |
+| 41 | Independent security review (prove with tests, then fix) | `tests/security/**`, review doc | Opus 5.5 medium |
