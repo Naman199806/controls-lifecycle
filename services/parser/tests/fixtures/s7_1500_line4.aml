@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic TIA Portal "Export CAx data" file. Not from any customer project. -->
+<CAEXFile FileName="s7_1500_line4.aml" SchemaVersion="2.15"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <AdditionalInformation AutomationMLVersion="2.0" />
+  <AdditionalInformation>
+    <WriterHeader>
+      <WriterName>TIA Portal</WriterName>
+      <WriterVersion>V18</WriterVersion>
+    </WriterHeader>
+  </AdditionalInformation>
+  <InstanceHierarchy Name="Packaging_Line4">
+    <InternalElement Name="Packaging_Line4" ID="p-0001">
+      <Attribute Name="Type"><Value>Project</Value></Attribute>
+
+      <!-- Station 1: S7-1500 central rack -->
+      <InternalElement Name="S7-1500 station_1" ID="d-0100">
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Device" />
+        <InternalElement Name="Rack_0" ID="r-0100">
+          <Attribute Name="TypeName"><Value>Rail</Value></Attribute>
+          <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Rack" />
+
+          <InternalElement Name="PLC_Line4" ID="m-0101">
+            <Attribute Name="OrderNumber" AttributeDataType="xs:string"><Value>6ES7 515-2AM01-0AB0</Value></Attribute>
+            <Attribute Name="FirmwareVersion" AttributeDataType="xs:string"><Value>V2.9</Value></Attribute>
+            <Attribute Name="PositionNumber" AttributeDataType="xs:int"><Value>1</Value></Attribute>
+            <Attribute Name="TypeName"><Value>CPU 1515-2 PN</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+            <InternalElement Name="PROFINET interface_1" ID="i-0101">
+              <Attribute Name="PositionNumber"><Value>32768</Value></Attribute>
+              <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Interface" />
+              <InternalElement Name="E1" ID="n-0101">
+                <Attribute Name="Type"><Value>Ethernet</Value></Attribute>
+                <Attribute Name="NetworkAddress"><Value>192.168.0.1</Value></Attribute>
+                <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Node" />
+                <ExternalInterface Name="LogicalEndPoint" ID="e-0101"
+                                   RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/LogicalEndPoint" />
+              </InternalElement>
+            </InternalElement>
+          </InternalElement>
+
+          <InternalElement Name="DI 32x24VDC HF_1" ID="m-0102">
+            <Attribute Name="OrderNumber"><Value>6ES7 521-1BL00-0AB0</Value></Attribute>
+            <Attribute Name="FirmwareVersion"><Value>V2.2</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>2</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+          </InternalElement>
+
+          <InternalElement Name="DQ 32x24VDC/0.5A HF_1" ID="m-0103">
+            <Attribute Name="TypeIdentifier"><Value>OrderNumber:6ES7 522-1BL01-0AB0/V1.1</Value></Attribute>
+            <Attribute Name="FirmwareVersion"><Value>V1.1</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>3</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+          </InternalElement>
+        </InternalElement>
+      </InternalElement>
+
+      <!-- Station 2: ET 200SP distributed I/O on PROFINET -->
+      <InternalElement Name="ET200SP_Infeed" ID="d-0200">
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Device" />
+        <InternalElement Name="Rack_ET200SP" ID="r-0200">
+          <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Rack" />
+
+          <InternalElement Name="IM_Infeed" ID="m-0201">
+            <Attribute Name="OrderNumber"><Value>6ES7 155-6AU01-0BN0</Value></Attribute>
+            <Attribute Name="FirmwareVersion"><Value>V4.2</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>0</Value></Attribute>
+            <Attribute Name="TypeName"><Value>IM 155-6 PN ST</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+            <InternalElement Name="PROFINET interface" ID="i-0201">
+              <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Interface" />
+              <InternalElement Name="E1" ID="n-0201">
+                <Attribute Name="Type"><Value>Ethernet</Value></Attribute>
+                <Attribute Name="NetworkAddress"><Value>192.168.0.20</Value></Attribute>
+                <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Node" />
+              </InternalElement>
+            </InternalElement>
+          </InternalElement>
+
+          <InternalElement Name="DI 8x24VDC ST_1" ID="m-0202">
+            <Attribute Name="OrderNumber"><Value>6ES7 131-6BF01-0BA0</Value></Attribute>
+            <Attribute Name="FirmwareVersion"><Value>V2.0</Value></Attribute>
+            <Attribute Name="PositionNumber"><Value>1</Value></Attribute>
+            <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+          </InternalElement>
+        </InternalElement>
+      </InternalElement>
+
+      <!-- PROFINET subnet: no order number, not a device -->
+      <InternalElement Name="PN/IE_1" ID="s-0001">
+        <Attribute Name="Type"><Value>Ethernet</Value></Attribute>
+        <RoleRequirements RefBaseRoleClassPath="AutomationProjectConfigurationRoleClassLib/Subnet" />
+        <InternalLink Name="Link_PLC" RefPartnerSideA="e-0101" RefPartnerSideB="s-0001:Port" />
+      </InternalElement>
+    </InternalElement>
+  </InstanceHierarchy>
+</CAEXFile>
