@@ -3,7 +3,8 @@ import { runJob } from "./jobs";
 import { MOCK_IMPORT, MOCK_NAMEPLATE, MOCK_RESULT, mockCopilot, mockMatch } from "../mock";
 import { mockVerdict } from "../mock-verdict";
 import { mockRisk } from "../../features/risk/mock-risk";
-import type { RiskDevicesRequest, RiskDevicesResponse } from "../types";
+import { mockMigrationPlan } from "../../features/migration/mock-migration";
+import type { MigrationPlanRequest, MigrationPlanResponse, RiskDevicesRequest, RiskDevicesResponse } from "../types";
 import type {
   CandidateIn, ChatTurn, CopilotAnswer, Device, JobState, Verdict, IngestResult, Match, NameplateProposal, StoreroomImportResult, StoreroomItem,
 } from "../types";
@@ -88,4 +89,10 @@ export async function askCopilot(
 export async function scoreRisk(req: RiskDevicesRequest): Promise<RiskDevicesResponse> {
   if (!API_CONFIGURED) return mockRisk(req);
   return api.post<RiskDevicesResponse>("/risk/devices", { body: req });
+}
+
+/** Ranked migration options plus an AI-written plan. Verdicts in `ranked` come from the rule engine. */
+export async function planMigration(req: MigrationPlanRequest): Promise<MigrationPlanResponse> {
+  if (!API_CONFIGURED) return mockMigrationPlan(req);
+  return api.post<MigrationPlanResponse>("/migration/plan", { body: req });
 }
