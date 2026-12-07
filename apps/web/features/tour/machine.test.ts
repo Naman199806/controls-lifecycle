@@ -1,0 +1,154 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  DEFAULT_DEVICE_PATH, IDLE, SEEN_KEY, devicePathFrom, keyAction, placePopover, progressLabel, readSeen, reduce,
+  routeMatches, startRequested, stepPath, writeSeen, type TourState,
+} from "./machine";
+import { TOUR_STEPS } from "./steps";
+
+const N = TOUR_STEPS.length;
+const run = (index: number, device: string | null = null): TourState => ({ status: "running", index, device });
+
+test("the tour has 6-8 steps, each with a short title, plain body, a path and a target", () => {
+  assert.ok(N >= 6 && N <= 8, `got ${N} steps`);
+  const ids = new Set<string>();
+  for (const s of TOUR_STEPS) {
+    assert.ok(!ids.has(s.id), `duplicate id ${s.id}`);
+    ids.add(s.id);
+    assert.ok(s.title.length > 0 && s.title.length <= 40, s.title);
+    assert.ok(!s.title.includes("!") && !s.body.includes("!"), "no exclamation marks");
+    const sentences = s.body.split(/(?<=\.)\s+/).filter(Boolean);
+    assert.ok(sentences.length >= 1 && sentences.length <= 2, `${s.id}: ${sentences.length} sentences`);
+    assert.ok(s.target.length > 0);
+  }
+});
+
+test("steps walk dashboard -> top risk -> device -> review -> report -> walkdown in that order", () => {
+  const paths = TOUR_STEPS.map((s) => stepPath(s, { devicePath: "/devices/Local" }));
+  assert.equal(paths[0], "/");
+  assert.equal(paths[1], "/");
+  const firstDevice = paths.findIndex((p) => p.startsWith("/devices/"));
+  const review = paths.indexOf("/review");
+  const report = paths.findIndex((p) => p.startsWith("/reports/"));
+  const walk = paths.findIndex((p) => p.startsWith("/walkdown"));
+  assert.ok(firstDevice > 1 && review > firstDevice && report > review && walk > report && walk === N - 1);
+  const deviceTabs = paths.filter((p) => p.startsWith("/devices/")).map((p) => new URL(p, "http://x").searchParams.get("tab"));
+  assert.deepEqual(deviceTabs, ["lifecycle", "replacement", "migration"]);
+});
+
+test("the AI step never claims compatibility and says a person decides", () => {
+  const review = TOUR_STEPS.find((s) => s.id === "review")!;
+  assert.match(review.body, /person/i);
+  for (const s of TOUR_STEPS) assert.doesNotMatch(`${s.title} ${s.body}`, /AI[^.]*(compatible|safe to install)/i);
+});
+
+test("start, next, back and exit move through the steps and stop at the ends", () => {
+  let s = reduce(IDLE, { type: "start" }, N);
+  assert.deepEqual(s, run(0));
+  s = reduce(s, { type: "back" }, N);
+  assert.equal(s.index, 0, "back on the first step stays");
+  s = reduce(s, { type: "next" }, N);
+  assert.equal(s.index, 1);
+  s = reduce(s, { type: "back" }, N);
+  assert.equal(s.index, 0);
+  for (let i = 0; i < N - 1; i++) s = reduce(s, { type: "next" }, N);
+  assert.equal(s.index, N - 1);
+  assert.deepEqual(reduce(s, { type: "next" }, N), IDLE, "next on the last step finishes");
+  assert.deepEqual(reduce(run(3), { type: "exit" }, N), IDLE);
+});
+
+test("next/back/device do nothing while idle; start keeps the found device", () => {
+  assert.deepEqual(reduce(IDLE, { type: "next" }, N), IDLE);
+  assert.deepEqual(reduce(IDLE, { type: "back" }, N), IDLE);
+  assert.deepEqual(reduce(IDLE, { type: "device", path: "/devices/X" }, N), IDLE);
+  const s = reduce(run(1), { type: "device", path: "/devices/DO_Slot3" }, N);
+  assert.equal(s.device, "/devices/DO_Slot3");
+  assert.deepEqual(reduce(run(1), { type: "device", path: "javascript:alert(1)" }, N), run(1), "unsafe paths are ignored");
+});
+
+test("goto clamps to the step range", () => {
+  assert.equal(reduce(run(0), { type: "goto", index: 4 }, N).index, 4);
+  assert.equal(reduce(run(0), { type: "goto", index: 99 }, N).index, N - 1);
+  assert.equal(reduce(run(2), { type: "goto", index: -3 }, N).index, 0);
+});
+
+test("devicePathFrom accepts only same-site device links and drops the query", () => {
+  assert.equal(devicePathFrom("/devices/Local"), "/devices/Local");
+  assert.equal(devicePathFrom("/devices/DO%20Slot3?tab=x#y"), "/devices/DO%20Slot3");
+  assert.equal(devicePathFrom("https://evil.example/devices/x"), null);
+  assert.equal(devicePathFrom("//evil.example/devices/x"), null);
+  assert.equal(devicePathFrom("/plants/x"), null);
+  assert.equal(devicePathFrom(null), null);
+  assert.equal(devicePathFrom("/devices/"), null);
+});
+
+test("device steps use the device found on the dashboard, else the demo default", () => {
+  const lifecycle = TOUR_STEPS.find((s) => s.id === "lifecycle")!;
+  assert.equal(stepPath(lifecycle, { devicePath: "/devices/DO_Slot3" }), "/devices/DO_Slot3?tab=lifecycle");
+  assert.equal(stepPath(lifecycle, { devicePath: null }), `${DEFAULT_DEVICE_PATH}?tab=lifecycle`);
+});
+
+test("routeMatches compares path (decoded, no trailing slash) and the step's query params only", () => {
+  assert.ok(routeMatches("/", { pathname: "/", search: "?tour=1" }));
+  assert.ok(routeMatches("/devices/DO%20Slot3?tab=lifecycle", { pathname: "/devices/DO Slot3", search: "tab=lifecycle&x=1" }));
+  assert.ok(!routeMatches("/devices/Local?tab=lifecycle", { pathname: "/devices/Local", search: "" }));
+  assert.ok(!routeMatches("/devices/Local?tab=lifecycle", { pathname: "/devices/Local", search: "?tab=migration" }));
+  assert.ok(routeMatches("/review", { pathname: "/review/", search: "" }));
+  assert.ok(!routeMatches("/review", { pathname: "/", search: "" }));
+});
+
+test("progressLabel reads naturally", () => {
+  assert.equal(progressLabel(0, 8), "Step 1 of 8");
+  assert.equal(progressLabel(7, 8), "Step 8 of 8");
+});
+
+test("keyboard: Escape exits, arrows move, but not while typing", () => {
+  assert.deepEqual(keyAction("Escape", false), { type: "exit" });
+  assert.deepEqual(keyAction("ArrowRight", false), { type: "next" });
+  assert.deepEqual(keyAction("ArrowLeft", false), { type: "back" });
+  assert.equal(keyAction("ArrowRight", true), null);
+  assert.deepEqual(keyAction("Escape", true), { type: "exit" });
+  assert.equal(keyAction("Enter", false), null);
+});
+
+test("?tour=1 starts the tour in mock mode, and with a real API only because it was typed by hand", () => {
+  assert.equal(startRequested("?tour=1"), true);
+  assert.equal(startRequested("tour=1&x=2"), true);
+  assert.equal(startRequested("?tour=0"), false);
+  assert.equal(startRequested(""), false);
+});
+
+function memoryStorage(): Storage {
+  const m = new Map<string, string>();
+  return {
+    get length() { return m.size; }, clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null,
+    getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k),
+  };
+}
+
+test("seen flag round-trips and survives a storage that throws", () => {
+  const st = memoryStorage();
+  assert.equal(readSeen(st), false);
+  writeSeen(st);
+  assert.equal(readSeen(st), true);
+  assert.equal(st.getItem(SEEN_KEY), "1");
+  const broken = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } } as unknown as Storage;
+  assert.equal(readSeen(broken), false);
+  assert.doesNotThrow(() => writeSeen(broken));
+  assert.equal(readSeen(undefined), false);
+  assert.doesNotThrow(() => writeSeen(undefined));
+});
+
+test("placePopover: bottom sheet below md, else below the target, above when no room, clamped to the viewport", () => {
+  const pop = { width: 340, height: 180 };
+  assert.deepEqual(placePopover({ top: 100, left: 10, width: 200, height: 50 }, { width: 390, height: 844 }, pop), { mode: "sheet" });
+  const below = placePopover({ top: 100, left: 400, width: 200, height: 50 }, { width: 1440, height: 900 }, pop);
+  assert.equal(below.mode, "popover");
+  if (below.mode === "popover") { assert.equal(below.top, 100 + 50 + 12); assert.equal(below.left, 400); }
+  const above = placePopover({ top: 700, left: 400, width: 200, height: 150 }, { width: 1440, height: 900 }, pop);
+  if (above.mode === "popover") assert.equal(above.top, 700 - 12 - 180); else assert.fail("expected popover");
+  const right = placePopover({ top: 100, left: 1400, width: 30, height: 20 }, { width: 1440, height: 900 }, pop);
+  if (right.mode === "popover") assert.equal(right.left, 1440 - 16 - 340); else assert.fail("expected popover");
+  const tall = placePopover({ top: -200, left: 300, width: 900, height: 2000 }, { width: 1440, height: 900 }, pop);
+  if (tall.mode === "popover") { assert.ok(tall.top >= 16 && tall.top + 180 <= 900 - 16); } else assert.fail("expected popover");
+});
