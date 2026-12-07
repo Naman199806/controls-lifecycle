@@ -1,6 +1,6 @@
-"""Static checks for the racklore.ai landing page (brief 58).
+"""Static checks for the racklore.ai landing page (briefs 58 and 62).
 
-The site is plain HTML + CSS with no build step, so these tests read the files directly.
+The site is plain HTML + CSS + one small same-origin script, no build step, so these tests read the files directly.
 Run: pytest apps/landing
 """
 
@@ -77,7 +77,7 @@ def test_pages_have_lang_title_viewport(page):
 
 def test_index_has_every_section(index):
     ids = {a.get("id") for _, a in index.tags if a.get("id")}
-    for section in ["problem", "how", "trust", "screens", "who", "faq", "waitlist"]:
+    for section in ["problem", "how", "tour", "trust", "who", "faq", "waitlist"]:
         assert section in ids, section
 
 
@@ -136,16 +136,27 @@ def test_thank_you_page_exists():
 # --- privacy, speed, assets -----------------------------------------------
 
 @pytest.mark.parametrize("page", PAGES)
-def test_no_scripts_trackers_or_third_party_requests(page):
-    html = (SITE / page).read_text(encoding="utf-8")
-    assert "<script" not in html.lower()
+def test_only_own_script_no_trackers_or_third_party_requests(page):
     c = parse(page)
+    scripts = c.find("script")
+    if page == "index.html":
+        # One deferred same-origin script; CSP forbids inline script, so every <script> needs a src.
+        assert scripts == [{"src": "main.js", "defer": None}]
+    else:
+        assert scripts == []
     for tag, attrs in c.tags:
+        assert "style" not in attrs, (tag, "inline style is blocked by the CSP")
         for key in ("src", "href", "srcset"):
             value = attrs.get(key) or ""
             if tag == "a" and key == "href":
                 continue  # outbound links are fine, they load nothing
             assert not re.search(r"(https?:)?//", value), (tag, value)
+
+
+def test_script_makes_no_network_requests():
+    js = (SITE / "main.js").read_text(encoding="utf-8")
+    for api in ["fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "import(", "localStorage", "document.cookie"]:
+        assert api not in js, api
 
 
 def test_css_loads_nothing_from_other_hosts():
@@ -155,12 +166,19 @@ def test_css_loads_nothing_from_other_hosts():
         assert "//" not in url, url
 
 
-def test_inter_is_self_hosted():
+def test_fonts_are_self_hosted_subset_and_swap():
     css = (SITE / "styles.css").read_text(encoding="utf-8")
-    assert '"Inter Variable"' in css
-    src = re.search(r"@font-face\s*{[^}]*url\(\"?([^\")]+)", css).group(1)
-    assert (SITE / src).is_file()
-    assert (SITE / "fonts" / "OFL.txt").is_file()
+    faces = re.findall(r"@font-face\s*{([^}]*)}", css)
+    families = {re.search(r'font-family:\s*"([^"]+)"', f).group(1) for f in faces}
+    assert families == {"Space Grotesk Variable", "Inter Variable", "JetBrains Mono Variable"}
+    for face in faces:
+        assert "font-display: swap" in face
+        src = re.search(r'url\("?([^")]+)', face).group(1)
+        assert src.startswith("fonts/") and "subset" in src, src
+        assert (SITE / src).is_file(), src
+        assert (SITE / src).stat().st_size < 40_000, src
+    for licence in ["OFL.txt", "OFL-SpaceGrotesk.txt", "OFL-JetBrainsMono.txt"]:
+        assert (SITE / "fonts" / licence).is_file(), licence
 
 
 def test_images_exist_and_have_alt_and_size(index):
@@ -189,7 +207,9 @@ def test_netlify_config_publishes_the_folder_without_a_build():
     assert cfg["build"]["publish"] == "."
     headers = {h["for"]: h["values"] for h in cfg["headers"]}
     csp = headers["/*"]["Content-Security-Policy"]
-    assert "script-src 'none'" in csp
+    assert "script-src 'self'" in csp
+    assert "unsafe-inline" not in csp and "unsafe-eval" not in csp
+    assert "connect-src 'none'" in csp
 
 
 # --- copy rules --------------------------------------------------------------
@@ -228,3 +248,46 @@ def test_never_says_ai_decides_compatibility(index):
     text = visible_text(index).lower()
     assert "ai suggestion · needs review" in text
     assert not re.search(r"ai (decides|confirms|approves)", text)
+
+
+# --- brief 62: hero preview, product tour, motion ----------------------------------------------
+
+def test_hero_preview_is_labelled_demo_data_with_a_pause_control(index):
+    text = visible_text(index)
+    assert "Demo data" in text
+    assert "1756-L61" in text and "1756-ENBT" in text
+    assert index.find("figure", **{"aria-labelledby": "console-cap"})
+    toggle = index.find("button", **{"class": "console-toggle"})
+    assert len(toggle) == 1 and toggle[0].get("aria-pressed") == "false"
+    # The static HTML is the final state: every module lit, no risk row hidden.
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    assert "is-hidden" not in html
+    assert html.count('class="slot is-on"') == 6
+
+
+def test_reduced_motion_and_offscreen_pause_are_handled():
+    css = (SITE / "styles.css").read_text(encoding="utf-8")
+    js = (SITE / "main.js").read_text(encoding="utf-8")
+    assert "@media (prefers-reduced-motion: reduce)" in css
+    assert "prefers-reduced-motion: reduce" in js
+    assert "IntersectionObserver" in js and "visibilitychange" in js
+    assert "cancelAnimationFrame" in js
+
+
+def test_product_tour_tabs_are_wired(index):
+    tabs = index.find("button", role="tab")
+    names = ["dashboard", "device", "review", "report", "walkdown"]
+    assert [t["id"] for t in tabs] == [f"tab-{n}" for n in names]
+    assert [t.get("aria-selected") for t in tabs] == ["true"] + ["false"] * 4
+    for tab in tabs:
+        panel = index.find("div", id=tab["aria-controls"])
+        assert len(panel) == 1 and panel[0].get("role") == "tabpanel"
+        assert panel[0].get("aria-labelledby") == tab["id"]
+    text = visible_text(index)
+    for label in ["Risk dashboard", "Device page", "Review queue", "Reports", "Walkdown"]:
+        assert label in text
+
+
+def test_no_emoji_icons():
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    assert not re.search("[🌀-🫿☀-➿]", html)
