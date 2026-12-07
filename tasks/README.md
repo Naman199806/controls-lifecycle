@@ -45,3 +45,12 @@ Shared contract: `tasks/api-contract-v2.md` (lead-owned).
 | 22 | Auth + tenancy (Supabase JWT, collector API keys) | `api/core/auth.py` | Sonnet 5.5 medium |
 | 23 | Web: generated client everywhere, feature folders, ErrorNotice w/ request_id | `apps/web/**` | Sonnet 5.5 medium |
 | 24 | API routes split per resource + POST /verdict | `api/routes/*`, `api/schemas/` | Sonnet 5.5 medium |
+
+## Wave 6
+| # | Brief | Owns | Model |
+|---|-------|------|-------|
+| 21 | (still running) packages/store | `packages/store/**` | Opus 5.5 medium |
+| 25 | Auth rollout on every route | `api/deps.py` auth, route dependency lines, `api/core/auth.py` | Sonnet 5.5 medium |
+| 26 | On-prem collector (Windows service) | `services/collector/**` | Sonnet 5.5 medium |
+| 27 | Eval golden sets + runner | `packages/ai/evals/**`, `scripts/run_evals.py` | Sonnet 5.5 medium |
+| 28 | Web: async uploads, verdict panel, machine grouping | `apps/web/**` | Sonnet 5.5 medium |
