@@ -1,0 +1,2 @@
+pglast>=7
+pytest>=8
