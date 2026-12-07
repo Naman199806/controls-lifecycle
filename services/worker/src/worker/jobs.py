@@ -1,0 +1,124 @@
+"""Job entry points. Each is a thin adapter over a package's public API."""
+from __future__ import annotations
+
+import dataclasses
+import logging
+import time
+from pathlib import PurePath
+from typing import Any, Callable, Optional
+
+from celery.exceptions import Retry, SoftTimeLimitExceeded
+
+from worker import deps, logs
+from worker.app import MAX_RETRIES, app, backoff_seconds
+from worker.errors import JobError, PermanentJobError, RetryableJobError
+from worker.status import JobError as StatusError
+from worker.status import get_store, transition
+
+_TRANSIENT = (OSError, TimeoutError, ConnectionError, SoftTimeLimitExceeded)
+
+
+def _to_dict(obj: Any) -> dict:
+    if hasattr(obj, "model_dump"):
+        return obj.model_dump(mode="json")
+    if hasattr(obj, "to_dict"):
+        return obj.to_dict()
+    if dataclasses.is_dataclass(obj):
+        return dataclasses.asdict(obj)
+    raise TypeError(type(obj).__name__)
+
+
+def _classify(exc: Exception) -> JobError:
+    """Map any exception to a coded Retryable/Permanent error. Messages stay generic: no file contents."""
+    if isinstance(exc, JobError):
+        return exc
+    from ai.core.config import ProviderConfigError
+    from ai.features.nameplate import NameplateExtractionError, NameplateInputError
+    from parser import AMLParseError, GXParseError, L5XParseError
+    if isinstance(exc, L5XParseError):
+        return PermanentJobError(str(exc), "PARSER_L5X_INVALID")
+    if isinstance(exc, AMLParseError):
+        return PermanentJobError(str(exc), "PARSER_AML_INVALID")
+    if isinstance(exc, GXParseError):
+        return PermanentJobError(str(exc), "PARSER_GX_INVALID")
+    if isinstance(exc, NameplateInputError):
+        return PermanentJobError(str(exc), "AI_NAMEPLATE_INPUT_INVALID")
+    if isinstance(exc, NameplateExtractionError):
+        return PermanentJobError(str(exc), "AI_NAMEPLATE_EXTRACTION_FAILED")
+    if isinstance(exc, ProviderConfigError):
+        return PermanentJobError("AI provider not configured", "AI_PROVIDER_NOT_CONFIGURED")
+    if isinstance(exc, _TRANSIENT):
+        return RetryableJobError(f"transient failure: {type(exc).__name__}")
+    return PermanentJobError(f"unexpected error: {type(exc).__name__}", "JOB_INTERNAL_ERROR")
+
+
+def run_job(task, kind: str, job_id: Optional[str], request_id: str, tenant_id: str,
+            fn: Callable[[], dict]) -> dict:
+    token = logs.bind(request_id=request_id, tenant_id=tenant_id, job_id=job_id, job_kind=kind)
+    started = time.monotonic()
+    attempt = task.request.retries
+    try:
+        if job_id and get_store().get(job_id):
+            transition(job_id, "running")
+        logs.log_event("job_started", attempt=attempt)
+        try:
+            result = fn()
+        except Retry:
+            raise
+        except Exception as raw:
+            err = _classify(raw)
+            ms = round((time.monotonic() - started) * 1000, 1)
+            if isinstance(err, RetryableJobError) and attempt < MAX_RETRIES:
+                delay = backoff_seconds(attempt)
+                logs.log_event("job_retry", logging.WARNING, code=err.code, attempt=attempt,
+                               retry_in_s=round(delay, 2), duration_ms=ms)
+                if job_id and get_store().get(job_id):
+                    transition(job_id, "queued")
+                raise task.retry(exc=err, countdown=delay, max_retries=MAX_RETRIES)
+            code = "JOB_RETRIES_EXHAUSTED" if isinstance(err, RetryableJobError) else err.code
+            logs.log_event("job_dead_letter", logging.ERROR, code=code, attempt=attempt, duration_ms=ms,
+                           error_class=type(raw).__name__)
+            if job_id and get_store().get(job_id):
+                transition(job_id, "failed", error=StatusError(code=code, message=err.message or code))
+            return {"ok": False, "code": code}
+        ms = round((time.monotonic() - started) * 1000, 1)
+        if job_id and get_store().get(job_id):
+            transition(job_id, "succeeded", result=result)
+        logs.log_event("job_succeeded", duration_ms=ms)
+        return {"ok": True}
+    finally:
+        logs.unbind(token)
+
+
+@app.task(bind=True, name="worker.ingest_file", acks_late=True)
+def ingest_file(self, document_ref: str, filename: str, request_id: str, tenant_id: str,
+                job_id: Optional[str] = None) -> dict:
+    def work() -> dict:
+        from parser import parse_aml, parse_gxworks_csv, parse_l5x
+        data = deps.documents().get(document_ref, tenant_id)
+        ext = PurePath(filename).suffix.lower()
+        parsers = {".l5x": parse_l5x, ".aml": parse_aml, ".csv": parse_gxworks_csv}
+        if ext not in parsers:
+            raise PermanentJobError(f"unsupported file type {ext or '(none)'}", "WORKER_UNSUPPORTED_FILE_TYPE")
+        return _to_dict(parsers[ext](data))
+    return run_job(self, "ingest_file", job_id, request_id, tenant_id, work)
+
+
+@app.task(bind=True, name="worker.extract_nameplate", acks_late=True)
+def extract_nameplate(self, document_ref: str, media_type: str, hint: Optional[str], request_id: str,
+                      tenant_id: str, job_id: Optional[str] = None) -> dict:
+    def work() -> dict:
+        from ai.features.nameplate import extract_nameplate as extract
+        image = deps.documents().get(document_ref, tenant_id)
+        return _to_dict(extract(deps.llm(), image, media_type, hint))
+    return run_job(self, "extract_nameplate", job_id, request_id, tenant_id, work)
+
+
+@app.task(bind=True, name="worker.refresh_lifecycle", acks_late=True)
+def refresh_lifecycle(self, catalog_number: str, manufacturer: str, candidate_urls: list[str],
+                      request_id: str, tenant_id: str, job_id: Optional[str] = None) -> dict:
+    def work() -> dict:
+        from ai.features.lifecycle_research import research_lifecycle
+        return _to_dict(research_lifecycle(deps.llm(), deps.fetcher(), catalog_number, manufacturer,
+                                           candidate_urls))
+    return run_job(self, "refresh_lifecycle", job_id, request_id, tenant_id, work)

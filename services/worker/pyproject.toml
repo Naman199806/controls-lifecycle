@@ -1,0 +1,26 @@
+[project]
+name = "worker"
+version = "0.1.0"
+description = "Background jobs: ingest, nameplate extraction, lifecycle refresh (Celery + Redis)"
+requires-python = ">=3.11"
+dependencies = [
+    "celery>=5.3,<6",
+    "redis>=5",
+    "pydantic>=2",
+    "parser",  # local packages: pip install -e ../../packages/parser -e ../../packages/rules -e ../../packages/ai
+    "ai",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pillow>=10"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
