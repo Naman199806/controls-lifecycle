@@ -1,7 +1,9 @@
 import { api, ApiError } from "./client";
-import { MOCK_IMPORT, MOCK_NAMEPLATE, mockCopilot, mockMatch } from "../mock";
+import { runJob } from "./jobs";
+import { MOCK_IMPORT, MOCK_NAMEPLATE, MOCK_RESULT, mockCopilot, mockMatch } from "../mock";
+import { mockVerdict } from "../mock-verdict";
 import type {
-  ChatTurn, CopilotAnswer, Device, IngestResult, Match, NameplateProposal, StoreroomImportResult, StoreroomItem,
+  CandidateIn, ChatTurn, CopilotAnswer, Device, JobState, Verdict, IngestResult, Match, NameplateProposal, StoreroomImportResult, StoreroomItem,
 } from "../types";
 
 export const API_CONFIGURED = !!process.env.NEXT_PUBLIC_INGEST_URL;
@@ -11,10 +13,33 @@ export function isAiNotConfigured(err: unknown): boolean {
   return err instanceof ApiError && err.status === 503;
 }
 
-export async function ingestFile(file: File): Promise<IngestResult> {
+export interface JobCallbacks {
+  /** Called with queued / running / succeeded / failed while a background job runs. */
+  onState?: (s: JobState) => void;
+  signal?: AbortSignal;
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Offline: walk the same job states the API would report, then return the demo result. */
+async function mockJob<T>(result: T, cb: JobCallbacks): Promise<T> {
+  for (const s of ["queued", "running"] as const) {
+    cb.onState?.(s);
+    await pause(400);
+  }
+  cb.onState?.("succeeded");
+  return result;
+}
+
+/** Uploads go through POST /jobs/ingest and are polled; an API without /jobs (404)
+ *  falls back to the synchronous POST /ingest/file. */
+export async function ingestFile(file: File, cb: JobCallbacks = {}): Promise<IngestResult> {
+  if (!API_CONFIGURED) return mockJob(MOCK_RESULT, cb);
   const form = new FormData();
   form.append("file", file);
-  return api.post<IngestResult>("/ingest/file", { form });
+  const r = await runJob<IngestResult>(api, "ingest", form, cb);
+  if (r !== null) return r;
+  return api.post<IngestResult>("/ingest/file", { form, signal: cb.signal });
 }
 
 export async function importStoreroom(file: File): Promise<StoreroomImportResult> {
@@ -30,12 +55,22 @@ export async function matchSpares(devices: Device[], items: StoreroomItem[]): Pr
   return r.matches;
 }
 
-export async function readNameplate(file: File, hint?: string): Promise<NameplateProposal> {
-  if (!API_CONFIGURED) return MOCK_NAMEPLATE;
+export async function readNameplate(file: File, hint?: string, cb: JobCallbacks = {}): Promise<NameplateProposal> {
+  if (!API_CONFIGURED) return mockJob(MOCK_NAMEPLATE, cb);
   const form = new FormData();
   form.append("file", file);
   if (hint) form.append("hint", hint);
-  return api.post<NameplateProposal>("/nameplate", { form });
+  const r = await runJob<NameplateProposal>(api, "nameplate", form, cb);
+  if (r !== null) return r;
+  return api.post<NameplateProposal>("/nameplate", { form, signal: cb.signal });
+}
+
+/** Deterministic, rule-based replacement check (POST /verdict). Never AI. */
+export async function checkReplacement(
+  installed: Device, candidate: CandidateIn, context?: { controller_firmware?: string | null },
+): Promise<Verdict> {
+  if (!API_CONFIGURED) return mockVerdict(installed, candidate);
+  return api.post<Verdict>("/verdict", { body: { installed, candidate, ...(context ? { context } : {}) } });
 }
 
 export async function askCopilot(

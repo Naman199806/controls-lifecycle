@@ -2,7 +2,8 @@
 import { useRef, useState } from "react";
 import { isAiNotConfigured, readNameplate } from "@/lib/api";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import type { NameplateProposal } from "@/lib/types";
+import { JobProgress } from "@/components/ui/job-progress";
+import type { JobState, NameplateProposal } from "@/lib/types";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -20,6 +21,7 @@ interface Added { id: number; fields: Draft }
 export function CaptureView() {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [job, setJob] = useState<JobState | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [notConfigured, setNotConfigured] = useState(false);
   const [proposal, setProposal] = useState<NameplateProposal | null>(null);
@@ -36,8 +38,9 @@ export function CaptureView() {
     if (preview) URL.revokeObjectURL(preview);
     setPreview(URL.createObjectURL(file));
     setBusy(true);
+    setJob(null);
     try {
-      const p = await readNameplate(file);
+      const p = await readNameplate(file, undefined, { onState: setJob });
       setProposal(p);
       setDraft(Object.fromEntries(FIELDS.map(([k]) => [k, (p[k] as string | null) ?? ""])));
     } catch (e) {
@@ -62,6 +65,7 @@ export function CaptureView() {
         <input ref={input} type="file" accept="image/*" capture="environment" aria-label="Nameplate photo" onChange={(e) => handle(e.target.files?.[0])} />
         {busy && <span className="text-slate-600">Reading nameplate…</span>}
       </div>
+      <JobProgress state={job} className="mb-3" />
       {error != null && <ErrorNotice error={error} className="mb-3" />}
       {notConfigured && <p role="status" className="mb-3 border border-slate-300 bg-slate-50 p-2 text-slate-700">AI not configured. Nameplate reading needs an AI provider on the server.</p>}
 

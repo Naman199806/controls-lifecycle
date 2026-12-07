@@ -10,6 +10,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Loading } from "@/components/ui/states";
 import { devicesToCsv } from "@/lib/csv";
 import type { Device } from "@/lib/types";
+import { groupByMachine, type MachineGroup } from "./group-by-machine";
 
 type Key = "name" | "catalog_number" | "series" | "firmware" | "slot" | "address" | "inhibited";
 const HEADERS: [Key, string][] = [
@@ -47,6 +48,10 @@ export function InstalledBaseView() {
         (!needle || [d.name, d.catalog_number, d.raw_catalog_number, d.address, d.firmware, d.parent].some((v) => v?.toLowerCase().includes(needle))))
       .sort((a, b) => cmp(a, b, sort.k) * sort.dir);
   }, [result, q, onlyInhibited, onlyNoSpare, byName, sort]);
+
+  // Machines are grouped from the full device list so a filter never breaks a parent chain.
+  const groups = useMemo(() => groupByMachine(result.devices, matches), [result, matches]);
+  const machineOf = useMemo(() => new Map(groups.flatMap((g) => g.devices.map((d) => [d.name, g.machine] as const))), [groups]);
 
   function exportCsv() {
     const url = URL.createObjectURL(new Blob([devicesToCsv(rows)], { type: "text/csv" }));
@@ -99,37 +104,63 @@ export function InstalledBaseView() {
         </p>
       )}
 
-      <table className="w-full border-collapse border border-slate-300 bg-white text-left">
-        <thead className="bg-slate-200">
-          <tr>
-            {HEADERS.map(([k, label]) => (
-              <th key={k} scope="col" aria-sort={sort.k === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"} className="border-b border-slate-300 px-2 py-1.5">
-                <button onClick={() => setSort((s) => ({ k, dir: s.k === k && s.dir === 1 ? -1 : 1 }))} className="font-semibold hover:underline">
-                  {label}{sort.k === k ? (sort.dir === 1 ? " ▲" : " ▼") : ""}
-                </button>
-              </th>
-            ))}
-            <th scope="col" className="border-b border-slate-300 px-2 py-1.5 font-semibold">Spares</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((d) => (
-            <tr key={d.name} className="border-b border-slate-200 odd:bg-white even:bg-slate-50 hover:bg-sky-50">
-              <td className="px-2 py-1"><Link className="text-sky-800 underline" href={`/devices/${encodeURIComponent(d.name)}`}>{d.name}</Link>{d.is_controller && <span className="ml-1 text-xs text-slate-500">(controller)</span>}</td>
-              <td className="px-2 py-1 font-mono">{d.catalog_number}</td>
-              <td className="px-2 py-1">{d.series ?? "—"}</td>
-              <td className="px-2 py-1 font-mono">{d.firmware ?? "—"}</td>
-              <td className="px-2 py-1">{d.slot ?? "—"}</td>
-              <td className="px-2 py-1 font-mono">{d.address ?? "—"}</td>
-              <td className="px-2 py-1">{d.inhibited ? <span className="bg-amber-200 px-1.5 font-semibold text-amber-900">INHIBITED</span> : "No"}</td>
-              <td className="px-2 py-1"><SparesCell m={byName.get(d.name)} /></td>
-            </tr>
-          ))}
-          {rows.length === 0 && <tr><td colSpan={HEADERS.length + 1} className="px-2 py-4 text-center text-slate-500">No devices match.</td></tr>}
-        </tbody>
-      </table>
+      {rows.length === 0 && <p className="border border-slate-300 bg-white px-2 py-4 text-center text-slate-500">No devices match.</p>}
+      {groups.map((g) => {
+        const groupRows = rows.filter((d) => machineOf.get(d.name) === g.machine);
+        if (groupRows.length === 0) return null;
+        return (
+          <section key={g.machine} aria-label={`Machine ${g.machine}`} className="mb-4">
+            <div className="flex flex-wrap items-baseline gap-x-4 border border-b-0 border-slate-300 bg-slate-100 px-2 py-1.5">
+              <h2 className="font-semibold">{g.machine}</h2>
+              <span className="text-slate-600">{g.devices.length} devices</span>
+              {matches && <CoverageSummary g={g} />}
+            </div>
+            <table className="w-full border-collapse border border-slate-300 bg-white text-left">
+              <thead className="bg-slate-200">
+                <tr>
+                  {HEADERS.map(([k, label]) => (
+                    <th key={k} scope="col" aria-sort={sort.k === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"} className="border-b border-slate-300 px-2 py-1.5">
+                      <button onClick={() => setSort((s) => ({ k, dir: s.k === k && s.dir === 1 ? -1 : 1 }))} className="font-semibold hover:underline">
+                        {label}{sort.k === k ? (sort.dir === 1 ? " ▲" : " ▼") : ""}
+                      </button>
+                    </th>
+                  ))}
+                  <th scope="col" className="border-b border-slate-300 px-2 py-1.5 font-semibold">Spares</th>
+                </tr>
+              </thead>
+              <tbody>
+                {groupRows.map((d) => (
+                  <tr key={d.name} className="border-b border-slate-200 odd:bg-white even:bg-slate-50 hover:bg-sky-50">
+                    <td className="px-2 py-1"><Link className="text-sky-800 underline" href={`/devices/${encodeURIComponent(d.name)}`}>{d.name}</Link>{d.is_controller && <span className="ml-1 text-xs text-slate-500">(controller)</span>}</td>
+                    <td className="px-2 py-1 font-mono">{d.catalog_number}</td>
+                    <td className="px-2 py-1">{d.series ?? "—"}</td>
+                    <td className="px-2 py-1 font-mono">{d.firmware ?? "—"}</td>
+                    <td className="px-2 py-1">{d.slot ?? "—"}</td>
+                    <td className="px-2 py-1 font-mono">{d.address ?? "—"}</td>
+                    <td className="px-2 py-1">{d.inhibited ? <span className="bg-amber-200 px-1.5 font-semibold text-amber-900">INHIBITED</span> : "No"}</td>
+                    <td className="px-2 py-1"><SparesCell m={byName.get(d.name)} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        );
+      })}
     </div>
     <Copilot devices={result.devices} items={items} />
     </div>
+  );
+}
+
+/** Per-machine spare coverage, counted over all of the machine's devices (not just filtered rows). */
+function CoverageSummary({ g }: { g: MachineGroup }) {
+  const c = g.coverage;
+  return (
+    <span>
+      Spares: <span className="font-semibold text-green-800">{c.exact} covered</span> ·{" "}
+      <span className="font-semibold text-amber-800">{c.series_mismatch} series mismatch</span> ·{" "}
+      <span className="font-semibold text-red-800">{c.no_spare} no spare</span>
+      {c.unknown > 0 && <> · <span className="text-slate-600">{c.unknown} not matched</span></>}
+    </span>
   );
 }

@@ -16,3 +16,12 @@ export type CopilotAnswer = S["CopilotResponse"];
 // UI-only types.
 export type SourceType = "l5x" | "aml" | "csv";
 export type ChatTurn = { role: "user" | "assistant"; text: string };
+
+// Jobs + verdict (wave 6)
+export type JobStatus = S["JobStatus"];
+export type JobAccepted = S["JobAccepted"];
+export type JobState = "queued" | "running" | "succeeded" | "failed";
+export type CandidateIn = S["CandidateIn"];
+export type Citation = S["Citation"];
+export type Verdict = S["Verdict"];
+export type VerdictResult = Verdict["result"];
