@@ -90,15 +90,17 @@ def _resolve_owner(engine, owner_email: str | None) -> uuid.UUID:
     Without it (local dev / tests): a placeholder auth row; Supabase Auth owns that table, so this
     raw insert is only for databases where nobody signs in.
     """
+    if owner_email:
+        # Read auth.users as the connecting (owner) role: on Supabase, service_role cannot.
+        with engine.connect() as conn:
+            row = conn.execute(text("select id from auth.users where lower(email) = lower(:e)"),
+                               {"e": owner_email.strip()}).first()
+        if row is None:
+            raise SystemExit(
+                f"No Supabase Auth user with email {owner_email!r}. Create one first: "
+                "Supabase dashboard > Authentication > Users > Add user.")
+        return row.id
     with service_session(engine) as s:
-        if owner_email:
-            row = s.conn.execute(text("select id from auth.users where lower(email) = lower(:e)"),
-                                 {"e": owner_email.strip()}).first()
-            if row is None:
-                raise SystemExit(
-                    f"No Supabase Auth user with email {owner_email!r}. Create one first: "
-                    "Supabase dashboard > Authentication > Users > Add user.")
-            return row.id
         s.conn.execute(text("insert into auth.users (id) values (:u) on conflict do nothing"),
                        {"u": DEMO_USER_ID})
         return DEMO_USER_ID
