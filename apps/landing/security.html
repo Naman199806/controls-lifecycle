@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security and continuity · Racklore</title>
+  <meta name="description" content="Read-only by design, the security pack for your IT and OT review, and what happens to your data if Racklore goes away.">
+  <meta name="theme-color" content="#0a0f16">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/space-grotesk-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="m15.5 11 2 2 4-4"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/><path d="M3 3l18 18"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 1.4-1.3a4 4 0 0 0-5-5L3 9.3 9.3 3l1.4 1.3a4 4 0 0 0 4 2Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  </svg>
+
+  <header class="site-header is-solid">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="index.html" aria-label="Racklore home">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="10.7" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="14.9" y="6" width="2.6" height="12" rx="1" fill="currentColor"/></svg>
+        <span>Racklore</span>
+      </a>
+      <nav class="site-nav" aria-label="Pages">
+        <a href="index.html#capabilities">What it does</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="security.html" aria-current="page">Security</a>
+        <a href="integrators.html">Integrators</a>
+        <a href="index.html#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="index.html#waitlist">Start a free pilot</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section dark page-hero" aria-labelledby="security-title">
+      <div class="wrap">
+        <p class="kicker">Security and continuity</p>
+        <h1 id="security-title">Read-only. Your data stays yours.</h1>
+        <p class="section-lede">What your IT and OT security team will ask, answered before the first call. Ask for the security pack on the waitlist form and we send it the same week.</p>
+      </div>
+    </section>
+
+    <section class="section" id="read-only" aria-labelledby="read-only-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">In plain words</p>
+          <h2 id="read-only-title">Racklore cannot change anything in your plant.</h2>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3>It only reads</h3>
+            <p>It reads files your people export: PLC projects, robot and HMI backups, manuals, spares lists and work orders. There is no code in the product that writes to a PLC, robot, HMI, MES or CMMS.</p>
+          </div>
+          <div class="card">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-offline"/></svg></span>
+            <h3>No path into the control network</h3>
+            <p>Uploads go over the browser, or through an optional on-site collector that only watches an export folder and sends files out over HTTPS. It works for air-gapped plants too.</p>
+          </div>
+          <div class="card">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg></span>
+            <h3>People decide</h3>
+            <p>Fixed rules with a cited source decide whether a part fits. AI suggestions are labelled <span class="tag">AI suggestion · needs review</span> and a person approves them. AI never says a part is compatible or safe to install.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="pack" aria-labelledby="pack-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Security pack</p>
+          <h2 id="pack-title">What is in the pack</h2>
+          <p class="section-lede">Each answer points at the place in our code or our providers' documents that backs it.</p>
+        </div>
+        <ul class="doc-list">
+          <li><strong>Security overview for plant IT and OT</strong><span>What we read, read-only design, data flow and where data lives, encryption, tenant isolation, AI usage, sign-in, logging, retention and deletion, subprocessors.</span></li>
+          <li><strong>Vendor security questionnaire answers</strong><span>A filled-in questionnaire in the usual format, so your team can start from our answers.</span></li>
+          <li><strong>Data request checklist</strong><span>Exactly which exports a pilot needs and what to strip before sending them.</span></li>
+          <li><strong>Security review and its regression tests</strong><span>An attacker-style review of the product and the tests that keep each finding fixed. An external penetration test is planned.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="continuity" aria-labelledby="continuity-title">
+      <div class="wrap faq-grid">
+        <div class="section-head">
+          <p class="kicker">Continuity</p>
+          <h2 id="continuity-title">What if Racklore goes away?</h2>
+          <p class="section-lede">A fair question from a plant that plans in decades. Here is what you keep.</p>
+        </div>
+        <div class="faq">
+          <details open>
+            <summary>Can we get our data out?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Yes, at any time, without asking us: installed base, spares matches, risk scores, plans and reports export as CSV, Excel workbooks, JSON and PDF. Your original files stay on your side; we only hold copies.</p>
+          </details>
+          <details>
+            <summary>Are the formats documented?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Yes. The API is described in an OpenAPI file and every export uses plain columns with headers, so another tool or your own team can read it.</p>
+          </details>
+          <details>
+            <summary>Is there a source-code escrow?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>We can discuss an escrow arrangement with a third-party agent as part of your order, so the code is released to you if we stop trading.</p>
+          </details>
+          <details>
+            <summary>What happens at the end of a pilot or a contract?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>We export your data to you if you want it, delete your tenant and its files, revoke every key and invite, and confirm in writing within 10 business days.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark" aria-labelledby="security-next">
+      <div class="wrap">
+        <h2 id="security-next">Start the review with the pilot.</h2>
+        <p class="section-lede">First line free for 30 days. The security pack comes first, then the files.</p>
+        <p><a class="btn btn-primary btn-lg" href="index.html#waitlist">Ask for the security pack</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer dark">
+    <div class="wrap footer-inner">
+      <a class="wordmark" href="index.html" aria-label="Racklore home">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="10.7" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="14.9" y="6" width="2.6" height="12" rx="1" fill="currentColor"/></svg>
+        <span>Racklore</span>
+      </a>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="security.html">Security</a>
+        <a href="integrators.html">Integrators</a>
+        <a href="index.html#waitlist">Waitlist</a>
+      </nav>
+      <p class="footer-fine">© 2026 Racklore · The AI line engineer for your plant · Read-only · No tracking, no cookies</p>
+    </div>
+  </footer>
+</body>
+</html>

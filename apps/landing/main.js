@@ -20,6 +20,12 @@
     }).observe(sentinel);
   }
 
+  /* ---- Integrator referral: ?ref=CODE fills the waitlist's hidden referral field (brief 115) -- */
+  var ref = new URLSearchParams(window.location.search).get("ref");
+  if (ref && /^[A-Za-z0-9-]{3,40}$/.test(ref)) {
+    document.querySelectorAll('input[name="referral"]').forEach(function (el) { el.value = ref; });
+  }
+
   /* ---- Section reveal on scroll ------------------------------------------------------------ */
   var reveals = document.querySelectorAll(".reveal");
   if (!hasIO || reduceQuery.matches) {
