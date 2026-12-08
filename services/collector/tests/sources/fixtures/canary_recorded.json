@@ -1,0 +1,15 @@
+{
+  "_note": "Synthetic Canary read API v2 answers recorded for brief 113 tests. No real plant data.",
+  "browseTags": {"statusCode": "Good", "tags": ["Synth.Line1.Filler3.State", "Synth.Line1.Filler3.GoodCount", "Synth.Line1.Filler3.FaultCode"]},
+  "getLiveData": {"statusCode": "Good", "data": {
+    "Synth.Line1.Filler3.State": [{"t": "2026-12-01T06:30:00.0000000+00:00", "v": 1, "q": 192}],
+    "Synth.Line1.Filler3.GoodCount": [{"t": "2026-12-01T06:30:00.0000000+00:00", "v": 1500, "q": 192}]
+  }},
+  "getTagData": {"statusCode": "Good", "data": {
+    "Synth.Line1.Filler3.GoodCount": [
+      {"t": "2026-12-01T06:00:00+00:00", "v": 1000, "q": 192},
+      {"t": "2026-12-01T06:10:00+00:00", "v": 1200, "q": 192},
+      {"t": "2026-12-01T06:11:00+00:00", "v": null, "q": 0}
+    ]
+  }}
+}

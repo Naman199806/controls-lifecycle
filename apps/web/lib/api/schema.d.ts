@@ -647,6 +647,254 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Connections */
+        get: operations["list_connections_connections_get"];
+        put?: never;
+        /** Create Connection */
+        post: operations["create_connection_connections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Connection */
+        get: operations["get_connection_connections__connection_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/automation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Automation */
+        put: operations["set_automation_connections__connection_id__automation_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/browse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Browse
+         * @description What the collector browsed, and a role / machine suggestion for each name that reads like one. A
+         *     suggestion is never used until a person confirms it in the map.
+         */
+        get: operations["browse_connections__connection_id__browse_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/collector/browse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Collector Browse
+         * @description The collector's connection test: what it could browse, or the error it got (shown in the wizard).
+         */
+        post: operations["collector_browse_connections__connection_id__collector_browse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/collector/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Collector Health
+         * @description Collector heartbeat: up / down, buffered values, and its clock (drift = our clock - its clock).
+         */
+        post: operations["collector_health_connections__connection_id__collector_health_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/collector/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collector Map */
+        get: operations["collector_map_connections__connection_id__collector_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/collector/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Collector Signals */
+        post: operations["collector_signals_connections__connection_id__collector_signals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["list_events_connections__connection_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health
+         * @description Last value seen per mapped signal, stale signals, gaps in the last hour, collector clock drift, and the
+         *     'connection down' alert text when the collector reports down or nothing arrived for too long.
+         */
+        get: operations["health_connections__connection_id__health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Map */
+        get: operations["get_map_connections__connection_id__map_get"];
+        /**
+         * Put Map
+         * @description Save the map a person confirmed: each address -> one machine of the line and one role.
+         */
+        put: operations["put_map_connections__connection_id__map_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview
+         * @description Events and KPIs of the last `minutes` from the raw values, before the connection is turned on. Nothing
+         *     is saved.
+         */
+        get: operations["preview_connections__connection_id__preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{connection_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Status
+         * @description Turn the connection on (KPI rows are built from the raw values of the last 24 h and then from every
+         *     upload) or off (rows already built stay; new uploads are kept but build nothing).
+         */
+        post: operations["set_status_connections__connection_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/copilot/ask": {
         parameters: {
             query?: never;
@@ -2854,6 +3102,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/copia-revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Copia Revisions */
+        get: operations["machine_copia_revisions_machines__machine_id__copia_revisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/coverage": {
         parameters: {
             query?: never;
@@ -4658,6 +4923,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partner-facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Partner Facts */
+        get: operations["partner_facts_partner_facts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-links/{link_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Partner Link */
+        post: operations["confirm_partner_link_partner_links__link_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-links/{link_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Partner Link */
+        post: operations["reject_partner_link_partner_links__link_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-machine-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Partner Machine Options
+         * @description Machines a person can map a Copia object to (bounded, by name).
+         */
+        get: operations["partner_machine_options_partner_machine_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Partners */
+        get: operations["list_partners_partners_get"];
+        put?: never;
+        /** Connect Partner */
+        post: operations["connect_partner_partners_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partners/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Partner */
+        get: operations["get_partner_partners__connection_id__get"];
+        put?: never;
+        post?: never;
+        /** Disconnect Partner */
+        delete: operations["disconnect_partner_partners__connection_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partners/{connection_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Partner Links */
+        get: operations["list_partner_links_partners__connection_id__links_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partners/{connection_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Partner */
+        post: operations["sync_partner_partners__connection_id__sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/parts/availability": {
         parameters: {
             query?: never;
@@ -4914,6 +5320,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_plans__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plans/{plan_id}/criteria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Plan Criteria */
+        put: operations["put_plan_criteria_plans__plan_id__criteria_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plans/{plan_id}/criteria/{key}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Plan Criterion */
+        post: operations["confirm_plan_criterion_plans__plan_id__criteria__key__confirm_post"];
+        /** Unconfirm Plan Criterion */
+        delete: operations["unconfirm_plan_criterion_plans__plan_id__criteria__key__confirm_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plans/{plan_id}/criteria/{key}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Plan Evidence */
+        post: operations["add_plan_evidence_plans__plan_id__criteria__key__evidence_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plans/{plan_id}/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Plan Quote */
+        post: operations["create_plan_quote_plans__plan_id__quotes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plans/{plan_id}/results.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan Results Pdf */
+        get: operations["plan_results_pdf_plans__plan_id__results_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plans/{plan_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Plan Status */
+        post: operations["set_plan_status_plans__plan_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants": {
         parameters: {
             query?: never;
@@ -4962,6 +5488,58 @@ export interface paths {
         /** Create Line */
         post: operations["create_line_plants__plant_id__lines_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/pilot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Pilot */
+        post: operations["start_pilot_plants__plant_id__pilot_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plant Plan */
+        get: operations["get_plant_plan_plants__plant_id__plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/referral": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Plant Referral */
+        put: operations["put_plant_referral_plants__plant_id__referral_put"];
+        post?: never;
+        /** Delete Plant Referral */
+        delete: operations["delete_plant_referral_plants__plant_id__referral_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5154,6 +5732,26 @@ export interface paths {
         patch: operations["set_plc_version_note_plc_versions__version_id__patch"];
         trace?: never;
     };
+    "/plc-versions/{version_id}/copia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plc Version In Copia
+         * @description The Copia revision a PLC version came from, so a cited rung can offer "view in Copia".
+         */
+        get: operations["plc_version_in_copia_plc_versions__version_id__copia_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pm/recommendations/{rec_id}/decision": {
         parameters: {
             query?: never;
@@ -5216,6 +5814,23 @@ export interface paths {
         put?: never;
         /** Review Task */
         post: operations["review_task_pm_tasks__task_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pricing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pricing */
+        get: operations["get_pricing_pricing_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5526,6 +6141,91 @@ export interface paths {
         get: operations["public_part_lookup_public_parts_lookup_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quotes/{quote_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan Quote */
+        get: operations["get_plan_quote_quotes__quote_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quotes/{quote_id}/order-form.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan Order Form Pdf */
+        get: operations["plan_order_form_pdf_quotes__quote_id__order_form_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quotes/{quote_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan Quote Pdf */
+        get: operations["plan_quote_pdf_quotes__quote_id__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quotes/{quote_id}/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign Plan Quote */
+        post: operations["sign_plan_quote_quotes__quote_id__sign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quotes/{quote_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Plan Quote Status */
+        post: operations["set_plan_quote_status_quotes__quote_id__status_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6289,6 +6989,23 @@ export interface paths {
         get?: never;
         /** Update Supplier */
         put: operations["update_supplier_sourcing_suppliers__supplier_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storeroom-items/{item_id}/partner-facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Storeroom Item Partner Facts */
+        get: operations["storeroom_item_partner_facts_storeroom_items__item_id__partner_facts_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -7504,6 +8221,11 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** AutomationIn */
+        AutomationIn: {
+            /** Open Incident On Fault */
+            open_incident_on_fault: boolean;
+        };
         /** AvailabilityIn */
         AvailabilityIn: {
             /**
@@ -7606,6 +8328,24 @@ export interface components {
             name: string;
             /** Share */
             share: number;
+        };
+        /** BrowseItem */
+        BrowseItem: {
+            /** Address */
+            address: string;
+            /** Name */
+            name?: string | null;
+        };
+        /** BrowseOut */
+        BrowseOut: {
+            /** Items */
+            items: components["schemas"]["BrowseItem"][];
+            /** Machines */
+            machines: {
+                [key: string]: unknown;
+            }[];
+            /** Suggestions */
+            suggestions: components["schemas"]["LiveSuggestionOut"][];
         };
         /** BuildOut */
         BuildOut: {
@@ -8363,6 +9103,38 @@ export interface components {
              */
             machine_id: string;
         };
+        /** CollectorBrowseIn */
+        CollectorBrowseIn: {
+            /** Error */
+            error?: string | null;
+            /** Items */
+            items?: components["schemas"]["BrowseItem"][];
+            /** Ok */
+            ok: boolean;
+        };
+        /** CollectorMapItem */
+        CollectorMapItem: {
+            /** Address */
+            address: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Role */
+            role: string;
+        };
+        /** CollectorMapOut */
+        CollectorMapOut: {
+            /** Items */
+            items: components["schemas"]["CollectorMapItem"][];
+            /** Status */
+            status: string;
+        };
         /** CompareOut */
         CompareOut: {
             /** Rows */
@@ -8648,6 +9420,24 @@ export interface components {
              */
             secret_env?: string | null;
         };
+        /** ConnectionIn */
+        ConnectionIn: {
+            /**
+             * Endpoint Label
+             * @description A name people recognise, e.g. 'Line 1 KepServer'. Never a password.
+             */
+            endpoint_label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "opcua" | "mqtt" | "sql" | "pi" | "canary" | "mes_rest" | "mes_sql";
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+        };
         /** Control */
         Control: {
             /**
@@ -8718,6 +9508,23 @@ export interface components {
              * @default 90
              */
             window_days: number;
+        };
+        /** CriterionInfoOut */
+        CriterionInfoOut: {
+            /** Default Target */
+            default_target: number;
+            /** Direction */
+            direction: string;
+            /** Evidence Hint */
+            evidence_hint: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Max Target */
+            max_target: number;
+            /** Unit */
+            unit: string;
         };
         /** DecisionIn */
         DecisionIn: {
@@ -9788,6 +10595,60 @@ export interface components {
              */
             unmatched: number;
         };
+        /** FactList */
+        FactList: {
+            /** Items */
+            items: components["schemas"]["FactOut"][];
+        };
+        /** FactOut */
+        FactOut: {
+            /** Catalog Number */
+            catalog_number?: string | null;
+            /** Citation */
+            citation: string;
+            /** Classification */
+            classification?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Lifecycle
+             * @description SPARETECH's words, shown as a cited source. Our lifecycle rules still decide the verdict.
+             */
+            lifecycle?: string | null;
+            /**
+             * Link Id
+             * Format: uuid
+             */
+            link_id: string;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Material Number */
+            material_number?: string | null;
+            /**
+             * Note
+             * @default Source: SPARETECH. Shown for reference; our own rules decide lifecycle and compatibility.
+             */
+            note: string;
+            /** Part Number */
+            part_number?: string | null;
+            /**
+             * Source
+             * @default SPARETECH
+             */
+            source: string;
+            /** Source Url */
+            source_url: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "linked" | "confirmed";
+            /**
+             * Storeroom Item Id
+             * Format: uuid
+             */
+            storeroom_item_id: string;
+        };
         /** Factor */
         Factor: {
             /** Name */
@@ -10834,6 +11695,49 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** HealthIn */
+        HealthIn: {
+            /**
+             * Buffered
+             * @default 0
+             */
+            buffered: number;
+            /** Error */
+            error?: string | null;
+            /** Sent At */
+            sent_at?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "up" | "down";
+        };
+        /** HealthOut */
+        HealthOut: {
+            /** Alert */
+            alert: string | null;
+            /** Buffered */
+            buffered: number | null;
+            /** Clock Drift Seconds */
+            clock_drift_seconds: number | null;
+            /** Collector */
+            collector: string | null;
+            /** Gaps */
+            gaps: components["schemas"]["LiveGapOut"][];
+            /** Last Seen */
+            last_seen: string | null;
+            /** Signals */
+            signals: components["schemas"]["SignalHealth"][];
+            /** Stale */
+            stale: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "degraded" | "down";
+            /** Warnings */
+            warnings: string[];
+        };
         /** HistoryOut */
         HistoryOut: {
             /**
@@ -11200,6 +12104,23 @@ export interface components {
             prompt: components["schemas"]["LotoPrompt"];
             /** Records */
             records: components["schemas"]["LotoRecordOut"][];
+        };
+        /** IncidentOpened */
+        IncidentOpened: {
+            /** Fault Code */
+            fault_code: string | null;
+            /**
+             * Incident Id
+             * Format: uuid
+             */
+            incident_id: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Troubleshoot Url */
+            troubleshoot_url: string;
         };
         /** IncidentOut */
         IncidentOut: {
@@ -12876,6 +13797,13 @@ export interface components {
             /** Source Url */
             source_url: string;
         };
+        /** LinkPage */
+        LinkPage: {
+            /** Items */
+            items: components["schemas"]["PartnerLinkOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Links */
         Links: {
             /** Downtime */
@@ -12887,6 +13815,55 @@ export interface components {
             fault_code?: string | null;
             /** Machine */
             machine?: string | null;
+        };
+        /** LiveConnectionOut */
+        LiveConnectionOut: {
+            /** Automation */
+            automation: {
+                [key: string]: unknown;
+            };
+            /** Browsed */
+            browsed: number;
+            /** Collector Config */
+            collector_config: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Endpoint Label */
+            endpoint_label: string;
+            /** Health */
+            health: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Last Seen */
+            last_seen: string | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string | null;
+            /** Mapped */
+            mapped: number;
+            /** Status */
+            status: string;
+        };
+        /** LiveConnectionPage */
+        LiveConnectionPage: {
+            /** Items */
+            items: components["schemas"]["LiveConnectionOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** LiveCounts */
         LiveCounts: {
@@ -12900,6 +13877,42 @@ export interface components {
             stopped: number;
             /** Unknown */
             unknown: number;
+        };
+        /** LiveEventOut */
+        LiveEventOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+            /** Kind */
+            kind: string;
+        };
+        /** LiveEventsOut */
+        LiveEventsOut: {
+            /** Items */
+            items: components["schemas"]["LiveEventOut"][];
+        };
+        /** LiveGapOut */
+        LiveGapOut: {
+            /** Address */
+            address: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Minutes */
+            minutes: number;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
         };
         /** LiveLineOut */
         LiveLineOut: {
@@ -13035,6 +14048,31 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** LivePreviewOut */
+        LivePreviewOut: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Events */
+            events: components["schemas"]["PreviewEvent"][];
+            /** Machines */
+            machines: components["schemas"]["PreviewMachine"][];
+            /** Signals */
+            signals: number;
+            /** Source */
+            source: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Warnings */
+            warnings: string[];
+            /** Window Minutes */
+            window_minutes: number;
+        };
         /** LiveRef */
         LiveRef: {
             /**
@@ -13085,6 +14123,31 @@ export interface components {
             items: components["schemas"]["LiveSourceOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** LiveStatusIn */
+        LiveStatusIn: {
+            /** On */
+            on: boolean;
+        };
+        /** LiveSuggestionOut */
+        LiveSuggestionOut: {
+            /** Address */
+            address: string;
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Why */
+            why: string;
         };
         /** LiveSummary */
         LiveSummary: {
@@ -13392,6 +14455,21 @@ export interface components {
              * @description Who built the machine, full name ("Atlas Copco"). With model it finds the machine's own lifecycle.
              */
             oem?: string | null;
+        };
+        /** MachineOption */
+        MachineOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** MachineOptions */
+        MachineOptions: {
+            /** Items */
+            items: components["schemas"]["MachineOption"][];
         };
         /** MachineOut */
         MachineOut: {
@@ -13717,6 +14795,59 @@ export interface components {
             model?: string | null;
             /** Suggested */
             suggested: components["schemas"]["TaskOut"][];
+        };
+        /** MapIn */
+        MapIn: {
+            /** Items */
+            items: components["schemas"]["MapItemIn"][];
+        };
+        /** MapItemIn */
+        MapItemIn: {
+            /** Address */
+            address: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "run_state" | "good_count" | "reject_count" | "fault_code" | "speed";
+        };
+        /** MapItemOut */
+        MapItemOut: {
+            /** Address */
+            address: string;
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Last Seen */
+            last_seen: string | null;
+            /** Last Value */
+            last_value: string | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Role */
+            role: string;
+        };
+        /** MapOut */
+        MapOut: {
+            /** Items */
+            items: components["schemas"]["MapItemOut"][];
         };
         /** MapReviewOut */
         MapReviewOut: {
@@ -15692,6 +16823,264 @@ export interface components {
             /** Series */
             series?: string | null;
         };
+        /** PartnerConfirmIn */
+        PartnerConfirmIn: {
+            /**
+             * Machine Id
+             * @description Copia: the machine, when not the proposed one
+             */
+            machine_id?: string | null;
+        };
+        /**
+         * PartnerConnectIn
+         * @description Give exactly one of `api_key` (stored in Vault) or `secret_env` (a host secret's name).
+         */
+        PartnerConnectIn: {
+            /**
+             * Account Label
+             * @description How people recognise the account
+             */
+            account_label?: string | null;
+            /**
+             * Api Key
+             * @description Copia: a personal access or application token. SPARETECH: 'client_id:client_secret'. Write-only: never returned.
+             */
+            api_key?: string | null;
+            /**
+             * Base Url
+             * @description Copia: your instance (default https://app.copia.io)
+             */
+            base_url?: string | null;
+            /**
+             * Environment
+             * @description SPARETECH environment
+             */
+            environment?: ("production" | "sandbox") | null;
+            /**
+             * Field Map
+             * @description SPARETECH: our field -> export attribute (manufacturer, part_number, description, classification, lifecycle)
+             */
+            field_map?: {
+                [key: string]: string | null;
+            } | null;
+            /**
+             * Org
+             * @description Copia: organization name
+             */
+            org?: string | null;
+            /**
+             * Partner
+             * @enum {string}
+             */
+            partner: "copia" | "sparetech";
+            /**
+             * Plant Id
+             * @description SPARETECH: match only this plant's storerooms
+             */
+            plant_id?: string | null;
+            /**
+             * Plants
+             * @description SPARETECH plant codes to read
+             */
+            plants?: string[] | null;
+            /**
+             * Secret Env
+             * @description Name of a host secret holding the token; must start with PARTNER_
+             */
+            secret_env?: string | null;
+        };
+        /** PartnerConnectionOut */
+        PartnerConnectionOut: {
+            /** Account Label */
+            account_label: string;
+            /** Connected At */
+            connected_at?: string | null;
+            /** Counts */
+            counts?: {
+                [key: string]: number;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Last Error */
+            last_error?: string | null;
+            /** Last Error Code */
+            last_error_code?: string | null;
+            /** Last Sync At */
+            last_sync_at?: string | null;
+            /** Last Sync Started At */
+            last_sync_started_at?: string | null;
+            /**
+             * Partner
+             * @enum {string}
+             */
+            partner: "copia" | "sparetech";
+            /** Scope */
+            scope: {
+                [key: string]: unknown;
+            };
+            /** Secret Env */
+            secret_env?: string | null;
+            /**
+             * Secret Source
+             * @description Where the token lives; never the token
+             */
+            secret_source: ("env" | "vault") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "connected" | "syncing" | "ok" | "error" | "disconnected";
+            /** Updated At */
+            updated_at?: string | null;
+            /**
+             * Waiting For Review
+             * @default 0
+             */
+            waiting_for_review: number;
+        };
+        /** PartnerConnectionPage */
+        PartnerConnectionPage: {
+            /** Items */
+            items: components["schemas"]["PartnerConnectionOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Partners */
+            partners: components["schemas"]["PartnerInfo"][];
+            /** Vault Available */
+            vault_available: boolean;
+        };
+        /** PartnerInfo */
+        PartnerInfo: {
+            /** Key Hint */
+            key_hint: string;
+            /** Label */
+            label: string;
+            /**
+             * Not Available
+             * @description What the partner's published API does not offer, so we do not do it
+             */
+            not_available: string[];
+            /**
+             * Partner
+             * @enum {string}
+             */
+            partner: "copia" | "sparetech";
+            /** Reads */
+            reads: string;
+            /** Sources */
+            sources: components["schemas"]["PartnerSourceOut"][];
+        };
+        /** PartnerLinkOut */
+        PartnerLinkOut: {
+            /** Attributes */
+            attributes?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Connection Id
+             * Format: uuid
+             */
+            connection_id: string;
+            /** Decided At */
+            decided_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Label
+             * @description Rule proposal or person's decision, in words
+             */
+            label: string;
+            /** Last Revision */
+            last_revision?: string | null;
+            /** Last Revision At */
+            last_revision_at?: string | null;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name?: string | null;
+            /** Match Reason */
+            match_reason?: string | null;
+            /** Match Score */
+            match_score?: number | null;
+            /**
+             * Object Kind
+             * @enum {string}
+             */
+            object_kind: "device" | "repo" | "material";
+            /**
+             * Partner
+             * @enum {string}
+             */
+            partner: "copia" | "sparetech";
+            /** Partner Name */
+            partner_name?: string | null;
+            /** Partner Ref */
+            partner_ref: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "unmatched" | "proposed" | "linked" | "needs_review" | "confirmed" | "rejected";
+            /** Storeroom Item Id */
+            storeroom_item_id?: string | null;
+        };
+        /** PartnerRevisionOut */
+        PartnerRevisionOut: {
+            /** Author */
+            author?: string | null;
+            /** Committed At */
+            committed_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Message */
+            message?: string | null;
+            /** Plc Change Id */
+            plc_change_id?: string | null;
+            /** Plc Version Id */
+            plc_version_id?: string | null;
+            /** Revision */
+            revision: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "imported" | "no_program" | "parse_failed";
+            /**
+             * Url
+             * @description View in Copia
+             */
+            url?: string | null;
+        };
+        /** PartnerSourceOut */
+        PartnerSourceOut: {
+            /** Label */
+            label: string;
+            /** Url */
+            url: string;
+        };
         /** PaybackInputs */
         PaybackInputs: {
             expected_reduction: components["schemas"]["Range"];
@@ -16163,6 +17552,27 @@ export interface components {
              */
             target: "work_orders" | "review";
         };
+        /** PilotStartIn */
+        PilotStartIn: {
+            /** Criteria */
+            criteria: components["schemas"]["PlanCriterionIn"][];
+            /**
+             * Fiscal Year Start Month
+             * @description First month of the plant's budget year
+             * @default 1
+             */
+            fiscal_year_start_month: number;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Start Date
+             * @description Day 1 of the pilot; today when empty
+             */
+            start_date?: string | null;
+        };
         /** Plan */
         Plan: {
             /** Assumptions */
@@ -16198,6 +17608,329 @@ export interface components {
             unfunded: components["schemas"]["Unscheduled"][];
             /** Years */
             years: components["schemas"]["YearPlan"][];
+        };
+        /** PlanConfirmIn */
+        PlanConfirmIn: {
+            /** Met */
+            met: boolean;
+        };
+        /** PlanCriteriaIn */
+        PlanCriteriaIn: {
+            /** Criteria */
+            criteria: components["schemas"]["PlanCriterionIn"][];
+        };
+        /** PlanCriterionIn */
+        PlanCriterionIn: {
+            /** Key */
+            key: string;
+            /**
+             * Target
+             * @description Default target for the criterion when empty
+             */
+            target?: number | null;
+        };
+        /** PlanCriterionOut */
+        PlanCriterionOut: {
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Confirmed By */
+            confirmed_by: string | null;
+            /** Direction */
+            direction: string;
+            /** Evidence */
+            evidence: components["schemas"]["PlanEvidenceOut"][];
+            /** Evidence Hint */
+            evidence_hint: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Met
+             * @description What a person confirmed; null until then
+             */
+            met: boolean | null;
+            /** Observed */
+            observed: number | null;
+            /**
+             * Suggested Met
+             * @description Fixed comparison of observed with target; a person confirms
+             */
+            suggested_met: boolean | null;
+            /** Target */
+            target: number;
+            /** Unit */
+            unit: string;
+        };
+        /** PlanDetailOut */
+        PlanDetailOut: {
+            /** Criteria */
+            criteria: components["schemas"]["PlanCriterionOut"][];
+            /** Line Name */
+            line_name: string | null;
+            plan: components["schemas"]["PlanOut"];
+            /** Plant Name */
+            plant_name: string;
+            referral: components["schemas"]["PlanReferralOut"] | null;
+            /** Results Due */
+            results_due: string | null;
+            summary: components["schemas"]["PlanSummaryOut"];
+        };
+        /** PlanEvidenceIn */
+        PlanEvidenceIn: {
+            /**
+             * Ref
+             * @description e.g. pilot_result:<id> from the tracker
+             */
+            ref?: string | null;
+            /** Text */
+            text: string;
+            /** Value */
+            value?: number | null;
+        };
+        /** PlanEvidenceOut */
+        PlanEvidenceOut: {
+            /** Added At */
+            added_at?: string | null;
+            /** Ref */
+            ref?: string | null;
+            /** Text */
+            text: string;
+            /** Value */
+            value?: number | null;
+        };
+        /** PlanLineItemOut */
+        PlanLineItemOut: {
+            /** Amount */
+            amount: number;
+            /** Label */
+            label: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit Price */
+            unit_price: number;
+        };
+        /** PlanOut */
+        PlanOut: {
+            /** Amount */
+            amount: number;
+            /** Calculator Version */
+            calculator_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Fiscal Year Start Month */
+            fiscal_year_start_month: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pilot" | "line" | "plant";
+            /** Line Id */
+            line_id: string | null;
+            /** Lines */
+            lines: number;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "active" | "ended" | "cancelled";
+        };
+        /** PlanPriceOut */
+        PlanPriceOut: {
+            /** Amount */
+            amount: number;
+            /** Cap Applied */
+            cap_applied: boolean;
+            /** Currency */
+            currency: string;
+            /** Items */
+            items: components["schemas"]["PlanLineItemOut"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pilot" | "line" | "plant";
+            /** Lines */
+            lines: number;
+            /** List Amount */
+            list_amount: number;
+        };
+        /** PlanQuoteIn */
+        PlanQuoteIn: {
+            /** Fiscal Year Start Month */
+            fiscal_year_start_month?: number | null;
+            /**
+             * Kind
+             * @description line or plant; the cheaper one when empty
+             */
+            kind?: ("pilot" | "line" | "plant") | null;
+            /**
+             * Lines
+             * @description The plant's line count when empty
+             */
+            lines?: number | null;
+            /**
+             * Start Date
+             * @description The next budget year's first day when empty
+             */
+            start_date?: string | null;
+        };
+        /** PlanQuoteOut */
+        PlanQuoteOut: {
+            /** Amount */
+            amount: number;
+            /** Calculator Version */
+            calculator_version: string;
+            /** Currency */
+            currency: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Issued On
+             * Format: date
+             */
+            issued_on: string;
+            /** Items */
+            items: components["schemas"]["PlanLineItemOut"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line" | "plant";
+            /** Lines */
+            lines: number;
+            /** Notes */
+            notes: string[];
+            /** Number */
+            number: string;
+            /** Pdf Ref */
+            pdf_ref: string | null;
+            /** Plan Id */
+            plan_id: string | null;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+            /** Price Note */
+            price_note: string;
+            /** Signed By Name */
+            signed_by_name: string | null;
+            /** Signed On */
+            signed_on: string | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "issued" | "signed" | "declined" | "withdrawn";
+            /**
+             * Valid Until
+             * Format: date
+             */
+            valid_until: string;
+        };
+        /** PlanQuoteSignIn */
+        PlanQuoteSignIn: {
+            /** Signed By Name */
+            signed_by_name: string;
+            /**
+             * Signed On
+             * Format: date
+             */
+            signed_on: string;
+        };
+        /** PlanQuoteStatusIn */
+        PlanQuoteStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "declined" | "withdrawn";
+        };
+        /** PlanReferralIn */
+        PlanReferralIn: {
+            /** Code */
+            code?: string | null;
+            /** Integrator */
+            integrator: string;
+        };
+        /** PlanReferralOut */
+        PlanReferralOut: {
+            /** Code */
+            code: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Integrator */
+            integrator: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "referred" | "pilot" | "customer" | "closed";
+        };
+        /** PlanStatusIn */
+        PlanStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "active" | "ended" | "cancelled";
+        };
+        /** PlanSummaryOut */
+        PlanSummaryOut: {
+            /** All Confirmed */
+            all_confirmed: boolean;
+            /** All Met */
+            all_met: boolean;
+            /** Confirmed */
+            confirmed: number;
+            /** Headline */
+            headline: string;
+            /** Met */
+            met: number;
+            /** Total */
+            total: number;
         };
         /** PlannedRowOut */
         PlannedRowOut: {
@@ -16272,6 +18005,50 @@ export interface components {
             items: components["schemas"]["PlantOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** PlantPlanOut */
+        PlantPlanOut: {
+            book: components["schemas"]["PriceBookOut"];
+            current: components["schemas"]["PlanOut"] | null;
+            /**
+             * Integrator Link
+             * @description Invite your system integrator to the program
+             * @default https://racklore.ai/integrators.html
+             */
+            integrator_link: string;
+            /** Lines */
+            lines: number;
+            /** Messaging */
+            messaging: string[];
+            /** Plans */
+            plans: components["schemas"]["PlanOut"][];
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Prices */
+            prices: components["schemas"]["PlanPriceOut"][];
+            /** Quotes */
+            quotes: components["schemas"]["PlanQuoteOut"][];
+            /**
+             * Recommended
+             * @enum {string}
+             */
+            recommended: "line" | "plant";
+            referral: components["schemas"]["PlanReferralOut"] | null;
+            /**
+             * Referral Link
+             * @description The integrator's referral link (with their code)
+             */
+            referral_link?: string | null;
+            /**
+             * Security Link
+             * @default https://racklore.ai/security.html
+             */
+            security_link: string;
         };
         /** PlantRoadmapOut */
         PlantRoadmapOut: {
@@ -16659,6 +18436,80 @@ export interface components {
              */
             user_id: string;
         };
+        /** PreviewEvent */
+        PreviewEvent: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Planned */
+            planned: boolean;
+            /** Reason Code */
+            reason_code: string | null;
+            /** Reason Text */
+            reason_text: string | null;
+            /** Refs */
+            refs: string[];
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** State */
+            state: string;
+        };
+        /** PreviewMachine */
+        PreviewMachine: {
+            /** Availability */
+            availability: number | null;
+            /** Avg Speed */
+            avg_speed: number | null;
+            /** Downtime By Reason */
+            downtime_by_reason: {
+                [key: string]: unknown;
+            }[];
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Failures */
+            failures: number;
+            /** Formula */
+            formula: {
+                [key: string]: string;
+            };
+            /** Good */
+            good: number;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Mtbf Minutes */
+            mtbf_minutes: number | null;
+            /** Mttr Minutes */
+            mttr_minutes: number | null;
+            /** Oee */
+            oee: number | null;
+            /** Performance */
+            performance: number | null;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Quality */
+            quality: number | null;
+            /** Reject */
+            reject: number;
+        };
         /** PreviewOut */
         PreviewOut: {
             /**
@@ -16708,6 +18559,25 @@ export interface components {
             /** Valid Rows */
             valid_rows: number;
         };
+        /** PriceBookOut */
+        PriceBookOut: {
+            /** Currency */
+            currency: string;
+            /** Extra Line */
+            extra_line: number;
+            /** First Line */
+            first_line: number;
+            /** Pilot Days */
+            pilot_days: number;
+            /** Pilot Results Day */
+            pilot_results_day: number;
+            /** Plant Cap */
+            plant_cap: number;
+            /** Quote Valid Days */
+            quote_valid_days: number;
+            /** Status Note */
+            status_note: string;
+        };
         /** PriceFact */
         PriceFact: {
             /** Amount */
@@ -16715,6 +18585,33 @@ export interface components {
             /**
              * Source
              * @description e.g. 'Storeroom unit cost (MAIN, row 12)'
+             */
+            source: string;
+        };
+        /** PricingOut */
+        PricingOut: {
+            book: components["schemas"]["PriceBookOut"];
+            /**
+             * Calculator Version
+             * @default pricing-1.0
+             */
+            calculator_version: string;
+            /** Criteria */
+            criteria: components["schemas"]["CriterionInfoOut"][];
+            /** Lines */
+            lines: number;
+            /** Messaging */
+            messaging: string[];
+            /** Plans */
+            plans: components["schemas"]["PlanPriceOut"][];
+            /**
+             * Recommended
+             * @enum {string}
+             */
+            recommended: "line" | "plant";
+            /**
+             * Source
+             * @default Racklore price book (rules.pricing.PRICE_BOOK), set from the December 2026 buyer panel: $5,000 a year read as a bargain, $9,000 as getting expensive, about $12,000 as the ceiling.
              */
             source: string;
         };
@@ -17308,6 +19205,23 @@ export interface components {
             k: number;
             /** Plants */
             plants?: number | null;
+        };
+        /** Rebuilt */
+        Rebuilt: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Periods */
+            periods: number;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Stops */
+            stops: number;
         };
         /** RecipientIn */
         RecipientIn: {
@@ -18200,6 +20114,13 @@ export interface components {
             status: "draft" | "released" | "superseded";
             /** Superseded At */
             superseded_at: string | null;
+        };
+        /** RevisionPage */
+        RevisionPage: {
+            /** Items */
+            items: components["schemas"]["PartnerRevisionOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** RfqCreate */
         RfqCreate: {
@@ -19444,6 +21365,54 @@ export interface components {
         SignIn: {
             /** Name */
             name: string;
+        };
+        /** SignalHealth */
+        SignalHealth: {
+            /** Address */
+            address: string;
+            /** Last Seen */
+            last_seen: string | null;
+            /** Last Value */
+            last_value: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Role */
+            role: string;
+            /** Stale */
+            stale: boolean;
+        };
+        /** SignalItem */
+        SignalItem: {
+            /** Address */
+            address: string;
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Value */
+            value?: boolean | number | string | null;
+        };
+        /** SignalsIn */
+        SignalsIn: {
+            /** Items */
+            items: components["schemas"]["SignalItem"][];
+            /** Sent At */
+            sent_at?: string | null;
+        };
+        /** SignalsOut */
+        SignalsOut: {
+            /** Accepted */
+            accepted: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Incidents Opened */
+            incidents_opened?: components["schemas"]["IncidentOpened"][];
+            rebuilt?: components["schemas"]["Rebuilt"] | null;
+            /** Received */
+            received: number;
+            /** Unmapped */
+            unmapped: number;
         };
         /** SignoffIn */
         SignoffIn: {
@@ -23998,6 +25967,503 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveWatchList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_connections_connections_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveConnectionPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_connection_connections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_connection_connections__connection_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_automation_connections__connection_id__automation_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutomationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    browse_connections__connection_id__browse_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collector_browse_connections__connection_id__collector_browse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectorBrowseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collector_health_connections__connection_id__collector_health_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collector_map_connections__connection_id__collector_map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectorMapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collector_signals_connections__connection_id__collector_signals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignalsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignalsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_events_connections__connection_id__events_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveEventsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    health_connections__connection_id__health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_map_connections__connection_id__map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_map_connections__connection_id__map_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_connections__connection_id__preview_get: {
+        parameters: {
+            query?: {
+                minutes?: number;
+            };
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LivePreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_status_connections__connection_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveConnectionOut"];
                 };
             };
             /** @description Validation Error */
@@ -28886,6 +31352,40 @@ export interface operations {
             };
         };
     };
+    machine_copia_revisions_machines__machine_id__copia_revisions_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     machine_coverage_machines__machine_id__coverage_get: {
         parameters: {
             query: {
@@ -32839,6 +35339,308 @@ export interface operations {
             };
         };
     };
+    partner_facts_partner_facts_get: {
+        parameters: {
+            query: {
+                catalog_number: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_partner_link_partner_links__link_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PartnerConfirmIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_partner_link_partner_links__link_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    partner_machine_options_partner_machine_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineOptions"];
+                };
+            };
+        };
+    };
+    list_partners_partners_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerConnectionPage"];
+                };
+            };
+        };
+    };
+    connect_partner_partners_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerConnectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_partner_partners__connection_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_partner_partners__connection_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_partner_links_partners__connection_id__links_get: {
+        parameters: {
+            query?: {
+                status?: ("unmatched" | "proposed" | "linked" | "needs_review" | "confirmed" | "rejected")[] | null;
+                /** @description Only what waits for a person */
+                review?: boolean;
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_partner_partners__connection_id__sync_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     parts_availability_parts_availability_post: {
         parameters: {
             query?: never;
@@ -33334,6 +36136,280 @@ export interface operations {
             };
         };
     };
+    get_plan_plans__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_plan_criteria_plans__plan_id__criteria_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanCriteriaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_plan_criterion_plans__plan_id__criteria__key__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanCriterionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unconfirm_plan_criterion_plans__plan_id__criteria__key__confirm_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanCriterionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_plan_evidence_plans__plan_id__criteria__key__evidence_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanEvidenceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanCriterionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_plan_quote_plans__plan_id__quotes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanQuoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_results_pdf_plans__plan_id__results_pdf_get: {
+        parameters: {
+            query?: {
+                /** @description Add the integrator's name */
+                cobrand?: boolean;
+            };
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_plan_status_plans__plan_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_plants_plants_get: {
         parameters: {
             query?: {
@@ -33487,6 +36563,136 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LineOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_pilot_plants__plant_id__pilot_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PilotStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plant_plan_plants__plant_id__plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_plant_referral_plants__plant_id__referral_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanReferralIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanReferralOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_plant_referral_plants__plant_id__referral_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -33868,6 +37074,37 @@ export interface operations {
             };
         };
     };
+    plc_version_in_copia_plc_versions__version_id__copia_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerRevisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     decide_recommendation_pm_recommendations__rec_id__decision_post: {
         parameters: {
             query?: never;
@@ -33995,6 +37232,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pricing_pricing_get: {
+        parameters: {
+            query?: {
+                lines?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricingOut"];
                 };
             };
             /** @description Validation Error */
@@ -34611,6 +37879,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicLookupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_quote_quotes__quote_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_order_form_pdf_quotes__quote_id__order_form_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_quote_pdf_quotes__quote_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sign_plan_quote_quotes__quote_id__sign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanQuoteSignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_plan_quote_status_quotes__quote_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanQuoteStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanQuoteOut"];
                 };
             };
             /** @description Validation Error */
@@ -36262,6 +39693,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    storeroom_item_partner_facts_storeroom_items__item_id__partner_facts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FactList"];
                 };
             };
             /** @description Validation Error */

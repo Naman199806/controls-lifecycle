@@ -70,6 +70,9 @@ from .routes.bulletins import router as bulletins_router
 from .routes.notifications import router as notifications_router
 from .routes.floor import router as floor_router
 from .routes.tenant_admin import router as tenant_admin_router
+from .routes.connections import router as connections_router
+from .routes.partners import router as partners_router
+from .routes.plans import router as plans_router
 
 
 def create_app() -> FastAPI:
@@ -92,7 +95,7 @@ def create_app() -> FastAPI:
         shifts_router, pm_router, sops_router, voice_router, plc_versions_router, sourcing_router,
         roadmaps_router, oem_router, audit_router, loto_router, line_sim_router,
         personas_router, library_router, pilot_router, bulletins_router, notifications_router, floor_router,
-        tenant_admin_router,
+        tenant_admin_router, connections_router, partners_router, plans_router,
     ):
         app.include_router(r)
     register_readiness(app)

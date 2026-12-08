@@ -15,8 +15,9 @@ from typing import Any
 
 from worker import jobs, jobs_alerts, jobs_cad, jobs_lifecycle, jobs_cmms, jobs_manuals, jobs_troubleshoot
 from worker.tasks import bulletins as tasks_bulletins
+from worker.tasks import partner_sync as tasks_partner_sync
 
-TASKS = {"match_bulletins": tasks_bulletins.match_bulletins,
+TASKS = {"match_bulletins": tasks_bulletins.match_bulletins, "sync_partner": tasks_partner_sync.sync_partner,
          "refresh_lifecycle_into_review": jobs_lifecycle.refresh_lifecycle_into_review,
          "ingest_file": jobs.ingest_file, "ingest_into_machine": jobs.ingest_into_machine,
          "extract_nameplate": jobs.extract_nameplate,

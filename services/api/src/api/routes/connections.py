@@ -1,0 +1,714 @@
+"""Live plant connections (brief 113): connect a line once, and OEE, downtime, MTBF / MTTR and faults flow in.
+
+Wizard (people; plant:read to look, plant:write to change):
+    POST /connections                       pick the source kind and name the endpoint (no secrets: they stay
+                                            in the collector's local config; the answer carries a config snippet)
+    GET  /connections?line_id=              list;  GET /connections/{id}  one, with status and health
+    GET  /connections/{id}/browse           what the collector could browse + role suggestions from names
+    GET|PUT /connections/{id}/map           the signal map a person confirmed (machine + role per address)
+    GET  /connections/{id}/preview?minutes= events and KPIs from the raw values, nothing saved
+    POST /connections/{id}/status           {on: true|false}: on builds KPI rows from the raw values
+    PUT  /connections/{id}/automation       {open_incident_on_fault}: off by default
+    GET  /connections/{id}/health           last value seen, stale tags, gaps, clock drift, "connection down"
+    GET  /connections/{id}/events           the health log
+
+Collector (an API key with ingest:write; outbound HTTPS from the plant):
+    GET  /connections/{id}/collector/map    POST .../collector/browse | signals | health
+
+Rules: `rules.signals` turns raw values into run / stop events and counts, then `rules.kpi` computes OEE,
+downtime by reason and MTBF / MTTR (deterministic, cited). When the connection is on, each upload rebuilds the
+rows of the hours it touched in downtime_event / production_run, which brief 75's KPI reads (and the machine
+Performance page) use with no file import. Read-only toward plant systems: nothing here writes to a PLC,
+SCADA, historian or MES; the collector only reads.
+"""
+from __future__ import annotations
+
+import contextlib
+import logging
+from datetime import datetime, timedelta, timezone
+from typing import Any, Literal, Optional, Union
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
+from fastapi.concurrency import run_in_threadpool
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+
+from ..db import tenant_db
+from ..deps import require
+
+router = APIRouter(tags=["connections"])
+log = logging.getLogger(__name__)
+
+MAX_SIGNALS = 5_000
+MAX_BROWSE_IN = 5_000
+MAX_MAP_IN = 2_000
+TURN_ON_LOOKBACK = timedelta(hours=24)     # raw values already received when a connection is turned on
+HEALTH_GAP_WINDOW = timedelta(hours=1)
+DEFAULT_PREVIEW_MINUTES = 10
+
+Kind = Literal["opcua", "mqtt", "sql", "pi", "canary", "mes_rest", "mes_sql"]
+Role = Literal["run_state", "good_count", "reject_count", "fault_code", "speed"]
+Scalar = Union[bool, int, float, str, None]
+
+
+def _now() -> datetime:   # patched in tests
+    return datetime.now(timezone.utc)
+
+
+def _store():
+    from store import connections
+    return connections
+
+
+# ---- schemas ----------------------------------------------------------------------------------
+
+class _In(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ConnectionIn(_In):
+    line_id: UUID
+    kind: Kind
+    endpoint_label: str = Field(min_length=1, max_length=200,
+                                description="A name people recognise, e.g. 'Line 1 KepServer'. Never a password.")
+
+
+class LiveConnectionOut(BaseModel):
+    id: UUID
+    line_id: UUID
+    line_name: Optional[str]
+    kind: str
+    endpoint_label: str
+    status: str
+    last_seen: Optional[datetime]
+    health: dict[str, Any]
+    automation: dict[str, Any]
+    mapped: int
+    browsed: int
+    created_at: datetime
+    collector_config: str
+
+
+class LiveConnectionPage(BaseModel):
+    items: list[LiveConnectionOut]
+    next_cursor: Optional[str] = None
+
+
+class BrowseItem(BaseModel):
+    address: str = Field(min_length=1, max_length=500)
+    name: Optional[str] = Field(default=None, max_length=500)
+
+
+class LiveSuggestionOut(BaseModel):
+    address: str
+    name: str
+    role: str
+    machine_id: Optional[UUID]
+    machine_name: Optional[str]
+    why: str
+    confirmed: bool = False
+
+
+class BrowseOut(BaseModel):
+    items: list[BrowseItem]
+    suggestions: list[LiveSuggestionOut]
+    machines: list[dict[str, Any]]
+
+
+class MapItemIn(_In):
+    address: str = Field(min_length=1, max_length=500)
+    machine_id: UUID
+    role: Role
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class MapIn(_In):
+    items: list[MapItemIn] = Field(max_length=MAX_MAP_IN)
+
+
+class MapItemOut(BaseModel):
+    address: str
+    machine_id: UUID
+    machine_name: Optional[str]
+    role: str
+    params: dict[str, Any]
+    last_value: Optional[str]
+    last_seen: Optional[datetime]
+    confirmed_at: Optional[datetime]
+
+
+class MapOut(BaseModel):
+    items: list[MapItemOut]
+
+
+class CollectorMapItem(BaseModel):
+    address: str
+    machine_id: UUID
+    role: str
+    params: dict[str, Any]
+
+
+class CollectorMapOut(BaseModel):
+    status: str
+    items: list[CollectorMapItem]
+
+
+class CollectorBrowseIn(_In):
+    ok: bool
+    error: Optional[str] = Field(default=None, max_length=500)
+    items: list[BrowseItem] = Field(default_factory=list, max_length=MAX_BROWSE_IN)
+
+
+class SignalItem(_In):
+    address: str = Field(min_length=1, max_length=500)
+    ts: AwareDatetime
+    value: Scalar = None
+
+
+class SignalsIn(_In):
+    items: list[SignalItem] = Field(max_length=MAX_SIGNALS)
+    sent_at: Optional[AwareDatetime] = None
+
+
+class Rebuilt(BaseModel):
+    start: datetime
+    end: datetime
+    stops: int
+    periods: int
+
+
+class IncidentOpened(BaseModel):
+    incident_id: UUID
+    machine_id: UUID
+    fault_code: Optional[str]
+    troubleshoot_url: str
+
+
+class SignalsOut(BaseModel):
+    received: int
+    accepted: int
+    duplicates: int
+    unmapped: int
+    rebuilt: Optional[Rebuilt] = None
+    incidents_opened: list[IncidentOpened] = Field(default_factory=list)
+
+
+class HealthIn(_In):
+    status: Literal["up", "down"]
+    buffered: int = Field(default=0, ge=0)
+    error: Optional[str] = Field(default=None, max_length=500)
+    sent_at: Optional[AwareDatetime] = None
+
+
+class LiveStatusIn(_In):
+    on: bool
+
+
+class AutomationIn(_In):
+    open_incident_on_fault: bool
+
+
+class LiveEventOut(BaseModel):
+    kind: str
+    detail: dict[str, Any]
+    at: datetime
+
+
+class LiveEventsOut(BaseModel):
+    items: list[LiveEventOut]
+
+
+class SignalHealth(BaseModel):
+    address: str
+    role: str
+    machine_name: Optional[str]
+    last_value: Optional[str]
+    last_seen: Optional[datetime]
+    stale: bool
+
+
+class LiveGapOut(BaseModel):
+    address: str
+    start: datetime
+    end: datetime
+    minutes: float
+
+
+class HealthOut(BaseModel):
+    status: Literal["ok", "degraded", "down"]
+    collector: Optional[str]
+    last_seen: Optional[datetime]
+    stale: list[str]
+    gaps: list[LiveGapOut]
+    clock_drift_seconds: Optional[float]
+    buffered: Optional[int]
+    warnings: list[str]
+    alert: Optional[str]
+    signals: list[SignalHealth]
+
+
+class PreviewEvent(BaseModel):
+    machine_id: UUID
+    machine_name: Optional[str]
+    state: str
+    start: datetime
+    end: datetime
+    minutes: float
+    reason_code: Optional[str]
+    reason_text: Optional[str]
+    planned: bool
+    refs: list[str]
+
+
+class PreviewMachine(BaseModel):
+    machine_id: UUID
+    machine_name: Optional[str]
+    availability: Optional[float]
+    performance: Optional[float]
+    quality: Optional[float]
+    oee: Optional[float]
+    good: int
+    reject: int
+    downtime_minutes: float
+    planned_minutes: float
+    mtbf_minutes: Optional[float]
+    mttr_minutes: Optional[float]
+    failures: int
+    avg_speed: Optional[float]
+    formula: dict[str, str]
+    downtime_by_reason: list[dict[str, Any]]
+
+
+class LivePreviewOut(BaseModel):
+    start: datetime
+    end: datetime
+    window_minutes: int
+    signals: int
+    events: list[PreviewEvent]
+    machines: list[PreviewMachine]
+    warnings: list[str]
+    source: str
+
+
+# ---- helpers ------------------------------------------------------------------------------------
+
+_CONFIG = {
+    "opcua": 'endpoint = "opc.tcp://<server>:4840"\nusername = "<read-only user>"\npassword_env = "OPCUA_PASSWORD"',
+    "mqtt": 'host = "<broker>"\nport = 8883\nusername = "<read-only user>"\npassword_env = "MQTT_PASSWORD"\n'
+            'topics = ["spBv1.0/<group>/+/#"]',
+    "sql": 'dialect = "mssql"\ndsn_env = "PLANT_SQL_DSN"\nallow_list = "allow_list.toml"\nquery = "signals"',
+    "pi": 'base_url = "https://<pi-server>/piwebapi"\nusername = "<read-only identity>"\npassword_env = "PI_PASSWORD"',
+    "canary": 'base_url = "https://<canary>:55236/api/v2"\ntoken_env = "CANARY_API_TOKEN"',
+    "mes_rest": 'base_url = "https://<mes>"\npath = "/export/line-status"\nprofile = "ignition"\ntoken_env = "MES_TOKEN"',
+    "mes_sql": 'dialect = "mssql"\ndsn_env = "MES_SQL_DSN"\nallow_list = "allow_list.toml"\nquery = "line_status"',
+}
+
+
+def collector_config(c: Any) -> str:
+    """The TOML a plant IT person saves next to the collector (docs/connect/collector.md). No secrets: each
+    password or token is an environment variable NAME set on the collector host."""
+    return (f'# {c.endpoint_label} ({c.kind}), line {c.line_name or c.line_id}\n'
+            f'api_url = "<this API, https://...>"\napi_key_env = "COLLECTOR_API_KEY"\n'
+            f'connection_id = "{c.id}"\nstate_dir = "state"\n\n[source]\nkind = "{c.kind}"\n{_CONFIG[c.kind]}\n')
+
+
+def _out(c: Any) -> LiveConnectionOut:
+    return LiveConnectionOut(id=c.id, line_id=c.line_id, line_name=c.line_name, kind=c.kind,
+                         endpoint_label=c.endpoint_label, status=c.status, last_seen=c.last_seen, health=c.health,
+                         automation=c.automation, mapped=c.mapped, browsed=len(c.browse), created_at=c.created_at,
+                         collector_config=collector_config(c))
+
+
+def _bad(message: str, **details: Any):
+    from store.errors import StoreInvalidInput
+    return StoreInvalidInput(message, details=details)
+
+
+def _machines(s: Any, line_id: UUID) -> dict[UUID, str]:
+    import store
+    out: dict[UUID, str] = {}
+    cursor = None
+    for _ in range(50):
+        page = store.machines.list(s, line_id=line_id, cursor=cursor, limit=200)
+        for m in page.items:
+            out[UUID(str(m.id))] = m.name
+        cursor = page.next_cursor
+        if not cursor:
+            break
+    return out
+
+
+def _hour(ts: datetime) -> datetime:
+    return ts.replace(minute=0, second=0, microsecond=0)
+
+
+def _configs(rows: list[Any], line_id: UUID):
+    """Signal map rows -> rules.signals machine configs and address -> (machine, role)."""
+    from rules import signals as sg
+
+    by_machine: dict[UUID, dict[str, Any]] = {}
+    addr: dict[str, tuple[str, str]] = {}
+    for r in rows:
+        mid = UUID(str(r.machine_id))
+        cfg = by_machine.setdefault(mid, {})
+        addr[r.address] = (str(mid), r.role)
+        p = r.params or {}
+        if r.role == "run_state" and any(p.get(k) for k in ("running", "stopped", "faulted", "idle")):
+            cfg["state_rule"] = sg.StateRule(**{k: tuple(p.get(k) or ()) for k in ("running", "stopped", "faulted",
+                                                                                   "idle")})
+        elif r.role == "good_count":
+            cfg["ideal_cycle_seconds"] = float(p.get("ideal_cycle_seconds") or 0) or None
+        elif r.role == "fault_code":
+            cfg["reasons"] = {str(k): str(v) for k, v in (p.get("reasons") or {}).items()}
+            cfg["planned_codes"] = frozenset(str(x) for x in (p.get("planned_codes") or ()))
+    machines = [sg.MachineConfig(machine_id=str(mid), line_id=str(line_id), **cfg) for mid, cfg in by_machine.items()]
+    return machines, addr
+
+
+def _shift_windows(s: Any, line_id: UUID, start: datetime, end: datetime):
+    """The line's shift windows over [start, end), or None (no calendar: every hour counts)."""
+    import store
+    from rules import shift as rs
+
+    try:
+        cal = store.shifts.get_calendar(s, line_id)
+    except Exception:  # noqa: BLE001 - no calendar module / table: hourly periods
+        return None
+    if cal is None or not cal.shifts:
+        return None
+
+    def hm(v: str):
+        h, m = str(v).split(":")[:2]
+        from datetime import time
+        return time(int(h), int(m))
+    try:
+        c = rs.Calendar(tz=cal.tz, shifts=tuple(rs.ShiftDef(name=str(x["name"]), start=hm(x["start"]), end=hm(x["end"]))
+                                                for x in cal.shifts))
+        rs.validate_calendar(c)
+        return rs.shift_windows(c, start, end)
+    except (rs.ShiftCalendarError, ValueError, KeyError):
+        return None
+
+
+def _signals(st: Any, s: Any, cid: UUID, addr: dict[str, tuple[str, str]], start: datetime, end: datetime):
+    """Raw values in [start, end) plus each mapped address's last value before start, as rules.signals.Signal."""
+    from rules import signals as sg
+
+    raw = st.last_before(s, cid, start, list(addr)) + st.signals_between(s, cid, start, end, addresses=list(addr))
+    out = []
+    for r in raw:
+        m = addr.get(r.address)
+        if m is not None:
+            out.append(sg.Signal(machine_id=m[0], role=m[1], ts=r.ts, value=r.value,
+                                 ref=f"{r.address}@{r.ts.isoformat()}"))
+    return out
+
+
+def _report(st: Any, s: Any, conn: Any, start: datetime, end: datetime):
+    from rules import signals as sg
+
+    rows = st.get_map(s, conn.id)
+    machines, addr = _configs(rows, conn.line_id)
+    sigs = _signals(st, s, conn.id, addr, start, end)
+    rep = sg.report(sigs, machines, start=start, end=end, shifts=_shift_windows(s, conn.line_id, start, end))
+    return rep, sigs, machines
+
+
+def _rebuild(st: Any, s: Any, conn: Any, first_ts: datetime, last_ts: Optional[datetime]) -> tuple[Rebuilt, list]:
+    """Rebuild this connection's KPI rows from the hour of `first_ts` (pulled back to the start of a stop that
+    was still running then) to now."""
+    ws = _hour(first_ts)
+    for _ in range(5):                                       # a stop spanning the start pulls the start back
+        nxt = _hour(st.derived_start(s, conn.id, ws))
+        if nxt == ws:
+            break
+        ws = nxt
+    end = max(_now(), (last_ts or first_ts) + timedelta(seconds=1))
+    rep, _sigs, _m = _report(st, s, conn, ws, end)
+    stops = [st.DerivedStop(machine_id=UUID(e.machine_id), state=e.state, start=e.start, end=e.end,
+                            reason_code=e.reason_code, reason_text=e.reason_text, planned=e.planned, trace=e.refs)
+             for e in rep.events if e.is_stop]
+    runs = [st.DerivedRun(machine_id=UUID(c.machine_id), shift=c.shift, start=c.start, end=c.end, good=c.good,
+                          reject=c.reject, ideal_cycle_seconds=c.ideal_cycle_seconds, trace=c.refs + c.reject_refs)
+            for c in rep.counts]
+    new = st.replace_derived(s, conn.id, ws, end, stops, runs)
+    return Rebuilt(start=ws, end=end, stops=len(stops), periods=len(runs)), new
+
+
+def _open_incidents(s: Any, conn: Any, faults: list) -> list[IncidentOpened]:
+    """Automation (off by default): a new fault event opens an incident with its fault code filled in, and the
+    answer links troubleshooting for that machine and code. Best effort: never fails the upload."""
+    if not conn.automation.get("open_incident_on_fault") or not faults:
+        return []
+    from store import incidents
+
+    names = _machines(s, conn.line_id)
+    out = []
+    for f in faults:
+        try:
+            conn_ = getattr(s, "conn", None)
+            with (conn_.begin_nested() if conn_ is not None and hasattr(conn_, "begin_nested")
+                  else contextlib.nullcontext()):
+                what = f.reason_text or f.reason_code or "fault"
+                inc = incidents.create(s, incidents.IncidentIn(
+                    title=f"{what} on {names.get(f.machine_id, 'machine')} (live connection)"[:200],
+                    machine_id=f.machine_id, fault_code=f.reason_code, started_at=f.start, severity=2))
+        except Exception:  # noqa: BLE001 - the signals are saved; log and carry on
+            log.warning("auto-open incident skipped", exc_info=True)
+            continue
+        url = f"/machines/{f.machine_id}/troubleshoot" + (f"?fault={f.reason_code}" if f.reason_code else "")
+        out.append(IncidentOpened(incident_id=inc.id, machine_id=f.machine_id, fault_code=f.reason_code,
+                                  troubleshoot_url=url))
+    return out
+
+
+# ---- wizard ------------------------------------------------------------------------------------
+
+@router.post("/connections", response_model=LiveConnectionOut, status_code=201)
+def create_connection(body: ConnectionIn, principal=Depends(require("plant:write"))) -> LiveConnectionOut:
+    with tenant_db(principal) as s:
+        return _out(_store().create(s, body.line_id, body.kind, body.endpoint_label))
+
+
+@router.get("/connections", response_model=LiveConnectionPage)
+def list_connections(line_id: Optional[UUID] = None, cursor: Optional[str] = None,
+                     limit: int = Query(default=50, ge=1, le=200),
+                     principal=Depends(require("plant:read"))) -> LiveConnectionPage:
+    with tenant_db(principal) as s:
+        page = _store().list_connections(s, line_id=line_id, cursor=cursor, limit=limit)
+    return LiveConnectionPage(items=[_out(c) for c in page.items], next_cursor=page.next_cursor)
+
+
+@router.get("/connections/{connection_id}", response_model=LiveConnectionOut)
+def get_connection(connection_id: UUID, principal=Depends(require("plant:read"))) -> LiveConnectionOut:
+    with tenant_db(principal) as s:
+        return _out(_store().get(s, connection_id))
+
+
+@router.get("/connections/{connection_id}/browse", response_model=BrowseOut)
+def browse(connection_id: UUID, principal=Depends(require("plant:read"))) -> BrowseOut:
+    """What the collector browsed, and a role / machine suggestion for each name that reads like one. A
+    suggestion is never used until a person confirms it in the map."""
+    from rules import signals as sg
+
+    with tenant_db(principal) as s:
+        c = _store().get(s, connection_id)
+        machines = _machines(s, c.line_id)
+    names = {b["address"]: b.get("name") or b["address"] for b in c.browse}
+    by_name: dict[str, str] = {}
+    for a, n in names.items():
+        by_name.setdefault(n, a)
+    sugg = sg.suggest_roles(list(by_name), [(str(k), v) for k, v in machines.items()])
+    return BrowseOut(
+        items=[BrowseItem(address=a, name=n) for a, n in names.items()],
+        suggestions=[LiveSuggestionOut(address=by_name[x.address], name=x.address, role=x.role,
+                                   machine_id=UUID(x.machine_id) if x.machine_id else None,
+                                   machine_name=machines.get(UUID(x.machine_id)) if x.machine_id else None,
+                                   why=x.why) for x in sugg],
+        machines=[{"id": str(k), "name": v} for k, v in machines.items()])
+
+
+def _map_out(rows: list[Any]) -> MapOut:
+    return MapOut(items=[MapItemOut(address=r.address, machine_id=r.machine_id, machine_name=r.machine_name,
+                                    role=r.role, params=r.params, last_value=r.last_value, last_seen=r.last_seen,
+                                    confirmed_at=r.confirmed_at) for r in rows])
+
+
+@router.get("/connections/{connection_id}/map", response_model=MapOut)
+def get_map(connection_id: UUID, principal=Depends(require("plant:read"))) -> MapOut:
+    with tenant_db(principal) as s:
+        return _map_out(_store().get_map(s, connection_id))
+
+
+@router.put("/connections/{connection_id}/map", response_model=MapOut)
+def put_map(connection_id: UUID, body: MapIn, principal=Depends(require("plant:write"))) -> MapOut:
+    """Save the map a person confirmed: each address -> one machine of the line and one role."""
+    st = _store()
+    if any(i.role == "run_state" for i in body.items):
+        from rules import signals as sg
+        for i in body.items:
+            if i.role == "run_state" and any(i.params.get(k) for k in ("running", "stopped", "faulted", "idle")):
+                try:
+                    sg.StateRule(**{k: tuple(i.params.get(k) or ()) for k in ("running", "stopped", "faulted", "idle")})
+                except (ValueError, TypeError) as e:
+                    raise _bad(str(e), field="params", address=i.address) from e
+    with tenant_db(principal) as s:
+        rows = st.save_map(s, connection_id, [st.MapIn(i.address, i.machine_id, i.role, i.params) for i in body.items])
+    return _map_out(rows)
+
+
+@router.get("/connections/{connection_id}/preview", response_model=LivePreviewOut)
+def preview(connection_id: UUID, minutes: int = Query(default=DEFAULT_PREVIEW_MINUTES, ge=1, le=24 * 60),
+            principal=Depends(require("plant:read"))) -> LivePreviewOut:
+    """Events and KPIs of the last `minutes` from the raw values, before the connection is turned on. Nothing
+    is saved."""
+    st = _store()
+    end = _now()
+    start = end - timedelta(minutes=minutes)
+    with tenant_db(principal) as s:
+        conn = st.get(s, connection_id)
+        rep, sigs, _machines_cfg = _report(st, s, conn, start, end)
+        names = _machines(s, conn.line_id)
+    counts: dict[str, tuple[int, int]] = {}
+    for c in rep.counts:
+        g, r = counts.get(c.machine_id, (0, 0))
+        counts[c.machine_id] = (g + c.good, r + c.reject)
+    machines = []
+    for m in rep.machines:
+        rel = m.reliability
+        i = m.oee.inputs
+        machines.append(PreviewMachine(
+            machine_id=UUID(m.machine_id), machine_name=names.get(UUID(m.machine_id)), availability=m.oee.availability,
+            performance=m.oee.performance, quality=m.oee.quality, oee=m.oee.oee,
+            good=counts.get(m.machine_id, (0, 0))[0], reject=counts.get(m.machine_id, (0, 0))[1],
+            downtime_minutes=i.unplanned_downtime_minutes, planned_minutes=i.planned_downtime_minutes,
+            mtbf_minutes=rel.mtbf_minutes if rel else None, mttr_minutes=rel.mttr_minutes if rel else None,
+            failures=rel.failures if rel else 0, avg_speed=m.avg_speed, formula=m.oee.formula,
+            downtime_by_reason=[p.model_dump() for p in m.downtime_by_reason]))
+    return LivePreviewOut(
+        start=start, end=end, window_minutes=minutes, signals=sum(1 for x in sigs if x.ts >= start),
+        events=[PreviewEvent(machine_id=UUID(e.machine_id), machine_name=names.get(UUID(e.machine_id)), state=e.state,
+                             start=e.start, end=e.end, minutes=e.minutes, reason_code=e.reason_code,
+                             reason_text=e.reason_text, planned=e.planned, refs=e.refs) for e in rep.events],
+        machines=machines, warnings=rep.warnings, source=rep.source)
+
+
+@router.post("/connections/{connection_id}/status", response_model=LiveConnectionOut)
+def set_status(connection_id: UUID, body: LiveStatusIn, principal=Depends(require("plant:write"))) -> LiveConnectionOut:
+    """Turn the connection on (KPI rows are built from the raw values of the last 24 h and then from every
+    upload) or off (rows already built stay; new uploads are kept but build nothing)."""
+    st = _store()
+    with tenant_db(principal) as s:
+        conn = st.get(s, connection_id)
+        if not body.on:
+            return _out(st.set_status(s, connection_id, "off"))
+        if conn.mapped == 0:
+            raise _bad("map at least one signal (and confirm it) before turning the connection on", field="map")
+        conn = st.set_status(s, connection_id, "on")
+        now = _now()
+        raw = st.signals_between(s, connection_id, now - TURN_ON_LOOKBACK, now + timedelta(days=1))
+        if raw:
+            _rebuild(st, s, conn, raw[0].ts, raw[-1].ts)
+        return _out(st.get(s, connection_id))
+
+
+@router.put("/connections/{connection_id}/automation", response_model=LiveConnectionOut)
+def set_automation(connection_id: UUID, body: AutomationIn,
+                   principal=Depends(require("plant:write"))) -> LiveConnectionOut:
+    with tenant_db(principal) as s:
+        return _out(_store().set_automation(s, connection_id, open_incident_on_fault=body.open_incident_on_fault))
+
+
+@router.get("/connections/{connection_id}/events", response_model=LiveEventsOut)
+def list_events(connection_id: UUID, limit: int = Query(default=50, ge=1, le=200),
+                principal=Depends(require("plant:read"))) -> LiveEventsOut:
+    with tenant_db(principal) as s:
+        evs = _store().list_events(s, connection_id, limit=limit)
+    return LiveEventsOut(items=[LiveEventOut(kind=e.kind, detail=e.detail, at=e.at) for e in evs])
+
+
+@router.get("/connections/{connection_id}/health", response_model=HealthOut)
+def health(connection_id: UUID, principal=Depends(require("plant:read"))) -> HealthOut:
+    """Last value seen per mapped signal, stale signals, gaps in the last hour, collector clock drift, and the
+    'connection down' alert text when the collector reports down or nothing arrived for too long."""
+    from rules import signals as sg
+
+    st = _store()
+    now = _now()
+    with tenant_db(principal) as s:
+        conn = st.get(s, connection_id)
+        rows = st.get_map(s, connection_id)
+        stamps = st.timestamps_since(s, connection_id, now - HEALTH_GAP_WINDOW)
+    mapped = {r.address for r in rows}
+    last = {r.address: r.last_seen for r in rows if r.last_seen is not None}
+    h = sg.assess_health(last_seen=last, timestamps={a: v for a, v in stamps.items() if a in mapped},
+                         clock_drift_seconds=conn.health.get("clock_drift_seconds"), now=now)
+    collector = conn.health.get("collector")
+    status = "down" if collector == "down" else h.status
+    warnings = list(h.warnings)
+    if collector == "down" and conn.health.get("error"):
+        warnings.insert(0, f"the collector reports: {conn.health['error']}")
+    alert = f"Connection down: {conn.endpoint_label} ({conn.line_name or 'line'})" if status == "down" else None
+    return HealthOut(
+        status=status, collector=collector, last_seen=h.last_seen or conn.last_seen, stale=h.stale,
+        gaps=[LiveGapOut(**g.model_dump()) for g in h.gaps], clock_drift_seconds=h.clock_drift_seconds,
+        buffered=conn.health.get("buffered"), warnings=warnings, alert=alert,
+        signals=[SignalHealth(address=r.address, role=r.role, machine_name=r.machine_name, last_value=r.last_value,
+                              last_seen=r.last_seen, stale=r.address in h.stale or r.last_seen is None)
+                 for r in rows])
+
+
+# ---- collector ------------------------------------------------------------------------------------
+
+@router.get("/connections/{connection_id}/collector/map", response_model=CollectorMapOut)
+def collector_map(connection_id: UUID, principal=Depends(require("ingest:write"))) -> CollectorMapOut:
+    st = _store()
+    with tenant_db(principal) as s:
+        conn = st.get(s, connection_id)
+        rows = st.get_map(s, connection_id)
+    return CollectorMapOut(status=conn.status, items=[CollectorMapItem(address=r.address, machine_id=r.machine_id,
+                                                                      role=r.role, params=r.params) for r in rows])
+
+
+@router.post("/connections/{connection_id}/collector/browse", response_model=LiveConnectionOut)
+def collector_browse(connection_id: UUID, body: CollectorBrowseIn,
+                     principal=Depends(require("ingest:write"))) -> LiveConnectionOut:
+    """The collector's connection test: what it could browse, or the error it got (shown in the wizard)."""
+    with tenant_db(principal) as s:
+        return _out(_store().save_browse(s, connection_id, [i.model_dump() for i in body.items], ok=body.ok,
+                                         error=body.error))
+
+
+@router.post("/connections/{connection_id}/collector/signals", response_model=SignalsOut)
+async def collector_signals(connection_id: UUID, body: SignalsIn,
+                            principal=Depends(require("ingest:write"))) -> SignalsOut:
+    return await run_in_threadpool(_signals_sync, principal, connection_id, body)
+
+
+def _signals_sync(principal: Any, connection_id: UUID, body: SignalsIn) -> SignalsOut:
+    st = _store()
+    with tenant_db(principal) as s:
+        conn = st.get(s, connection_id)
+        res = st.save_signals(s, connection_id, [st.SignalIn(i.address, i.ts, i.value) for i in body.items],
+                              received_at=_now())
+        rebuilt = None
+        opened: list[IncidentOpened] = []
+        if conn.status == "on" and res.first_ts is not None and res.accepted:
+            rebuilt, new = _rebuild(st, s, conn, res.first_ts, res.last_ts)
+            opened = _open_incidents(s, conn, new)
+    return SignalsOut(received=res.received, accepted=res.accepted, duplicates=res.duplicates,
+                      unmapped=res.unmapped, rebuilt=rebuilt, incidents_opened=opened)
+
+
+@router.post("/connections/{connection_id}/collector/health", response_model=LiveConnectionOut)
+def collector_health(connection_id: UUID, body: HealthIn,
+                     principal=Depends(require("ingest:write"))) -> LiveConnectionOut:
+    """Collector heartbeat: up / down, buffered values, and its clock (drift = our clock - its clock)."""
+    st = _store()
+    now = _now()
+    with tenant_db(principal) as s:
+        conn = st.get(s, connection_id)
+        before = conn.health.get("collector")
+        drift = round((now - body.sent_at).total_seconds(), 1) if body.sent_at else conn.health.get("clock_drift_seconds")
+        health_ = {"collector": body.status, "buffered": body.buffered, "error": body.error,
+                   "clock_drift_seconds": drift, "reported_at": now.isoformat(), "status": body.status}
+        event = None
+        if body.status == "down" and before != "down":
+            event = "down"
+        elif body.status == "up" and before == "down":
+            event = "up"
+        st.set_health(s, connection_id, health_, event=event)
+        return _out(st.get(s, connection_id))
+
+
+__all__ = ["collector_config", "router"]
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+ConnectionOut = LiveConnectionOut
+ConnectionPage = LiveConnectionPage
+EventOut = LiveEventOut
+EventsOut = LiveEventsOut
+GapOut = LiveGapOut
+PreviewOut = LivePreviewOut
+StatusIn = LiveStatusIn
+SuggestionOut = LiveSuggestionOut

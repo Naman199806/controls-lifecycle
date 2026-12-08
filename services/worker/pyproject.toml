@@ -11,6 +11,8 @@ dependencies = [
     "ai",
     "jobqueue",
     "store",
+    "integrations-copia",  # brief 114: pip install -e ../../packages/integrations/copia -e ../../packages/integrations/sparetech
+    "integrations-sparetech",
 ]
 
 [project.optional-dependencies]

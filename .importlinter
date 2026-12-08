@@ -9,6 +9,7 @@ root_packages =
     store
     collector
     cad
+    integrations
 include_external_packages = True
 
 [importlinter:contract:layers]
@@ -17,7 +18,7 @@ type = layers
 layers =
     api | worker | collector
     ai
-    rules | jobqueue | store | cad
+    rules | jobqueue | store | cad | integrations
     parser
 
 [importlinter:contract:libraries-stay-pure]

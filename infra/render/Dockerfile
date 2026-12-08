@@ -15,12 +15,13 @@ COPY packages/rules ./packages/rules
 COPY packages/ai ./packages/ai
 COPY packages/jobqueue ./packages/jobqueue
 COPY packages/store ./packages/store
+COPY packages/integrations ./packages/integrations
 COPY services/api ./services/api
 COPY services/worker ./services/worker
 # PyJWT[crypto]: Supabase sign-in with asymmetric keys (JWKS, ES256/RS256). The api package does
 # not declare it yet (see the PR's integration notes), so this image adds it.
 RUN pip install ./packages/parser ./packages/rules "./packages/ai[anthropic,openai]" \
-        ./packages/jobqueue[s3] ./packages/store ./services/api ./services/worker \
+        ./packages/jobqueue[s3] ./packages/store ./packages/integrations/copia ./packages/integrations/sparetech ./services/api ./services/worker \
         "PyJWT[crypto]>=2.8"
 
 FROM python:3.12-slim

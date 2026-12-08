@@ -13,9 +13,10 @@ COPY packages/rules ./packages/rules
 COPY packages/ai ./packages/ai
 COPY packages/jobqueue ./packages/jobqueue
 COPY packages/store ./packages/store
+COPY packages/integrations ./packages/integrations
 COPY services/worker ./services/worker
 RUN pip install ./packages/parser ./packages/rules "./packages/ai[anthropic,openai]" \
-        ./packages/jobqueue[s3] ./packages/store ./services/worker
+        ./packages/jobqueue[s3] ./packages/store ./packages/integrations/copia ./packages/integrations/sparetech ./services/worker
 
 FROM python:3.12-slim
 ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \

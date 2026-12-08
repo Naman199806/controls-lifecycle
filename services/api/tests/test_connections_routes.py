@@ -1,0 +1,306 @@
+"""/connections routes (brief 113) on the in-memory store: wizard steps, collector uploads, KPIs, health,
+automation, tenant isolation and scopes. The router is mounted on a local app (registering it in api.main is an
+integration note). The real store is covered by tests/test_connections_db.py."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+from uuid import UUID
+
+import pytest
+
+import store
+from api.routes import connections as routes
+from api.routes import kpis as kpi_routes
+from connections_fake import install_fake_connections
+from kpis_fake import FakeRiskScores
+from v3_harness import TENANT_B, USER_B, FakeSession, install_fake_store, make_client, principal
+
+NOW = datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)
+
+
+def t(h, m=0, s=0):
+    return datetime(2026, 12, 1, h, m, s, tzinfo=timezone.utc)
+
+
+def iso(d):
+    return d.isoformat().replace("+00:00", "Z")
+
+
+@pytest.fixture
+def env(monkeypatch):
+    db = install_fake_store(monkeypatch)
+    conns, kpis, incidents = install_fake_connections(monkeypatch, db)
+    monkeypatch.setattr(store, "risk_scores", FakeRiskScores(), raising=False)
+    monkeypatch.setattr(routes, "_now", lambda: NOW)
+    client, who = make_client(routes.router, kpi_routes.router)
+    s = FakeSession(tenant_id=principal().tenant_id, user_id=principal().user_id)
+    p = store.plants.create(s, "Plant")
+    ln = store.lines.create(s, p.id, "Bottling line 1")
+    filler = store.machines.create(s, ln.id, "Filler 3")
+    capper = store.machines.create(s, ln.id, "Capper")
+    return client, who, conns, kpis, incidents, {"line": ln.id, "filler": filler.id, "capper": capper.id}
+
+
+def make_conn(c, ids, kind="opcua"):
+    r = c.post("/connections", json={"line_id": str(ids["line"]), "kind": kind, "endpoint_label": "Line 1 KepServer"})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+BROWSE = [{"address": "ns=2;s=Filler3.State", "name": "Line1/Filler3/State"},
+          {"address": "ns=2;s=Filler3.Good", "name": "Line1/Filler3/GoodCount"},
+          {"address": "ns=2;s=Filler3.Reject", "name": "Line1/Filler3/RejectCount"},
+          {"address": "ns=2;s=Filler3.Fault", "name": "Line1/Filler3/FaultCode"},
+          {"address": "ns=2;s=Capper.Running", "name": "Line1/Capper/Running"},
+          {"address": "ns=2;s=Ambient", "name": "Line1/Ambient/Temp"}]
+
+
+def mapping(ids):
+    f = str(ids["filler"])
+    return {"items": [
+        {"address": "ns=2;s=Filler3.State", "machine_id": f, "role": "run_state",
+         "params": {"running": [1], "stopped": [0], "faulted": [3], "idle": [2]}},
+        {"address": "ns=2;s=Filler3.Good", "machine_id": f, "role": "good_count", "params": {"ideal_cycle_seconds": 2}},
+        {"address": "ns=2;s=Filler3.Reject", "machine_id": f, "role": "reject_count", "params": {}},
+        {"address": "ns=2;s=Filler3.Fault", "machine_id": f, "role": "fault_code",
+         "params": {"reasons": {"F12": "Jam at infeed"}, "planned_codes": ["CO"]}}]}
+
+
+# The hand-worked two hours from packages/rules/tests/test_signals.py, as raw collector values.
+SIGNALS = [("ns=2;s=Filler3.State", t(6), 1), ("ns=2;s=Filler3.Good", t(6), 1000), ("ns=2;s=Filler3.Reject", t(6), 50),
+           ("ns=2;s=Filler3.Fault", t(6, 29, 59), "F12"), ("ns=2;s=Filler3.State", t(6, 30), 3),
+           ("ns=2;s=Filler3.Fault", t(6, 40), ""), ("ns=2;s=Filler3.State", t(6, 40), 1),
+           ("ns=2;s=Filler3.Good", t(7), 1700), ("ns=2;s=Filler3.Reject", t(7), 60),
+           ("ns=2;s=Filler3.Fault", t(7, 9, 59), "CO"), ("ns=2;s=Filler3.State", t(7, 10), 0),
+           ("ns=2;s=Filler3.Fault", t(7, 30), ""), ("ns=2;s=Filler3.State", t(7, 30), 1),
+           ("ns=2;s=Filler3.Good", t(7, 59, 59), 2300), ("ns=2;s=Filler3.Reject", t(7, 59, 59), 60),
+           ("ns=2;s=Ambient", t(7), 21.5)]
+
+
+def upload(c, cid, items=SIGNALS, sent_at=NOW):
+    r = c.post(f"/connections/{cid}/collector/signals", json={
+        "items": [{"address": a, "ts": iso(ts), "value": v} for a, ts, v in items], "sent_at": iso(sent_at)})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def wizard_to_mapped(c, ids):
+    conn = make_conn(c, ids)
+    cid = conn["id"]
+    assert c.post(f"/connections/{cid}/collector/browse", json={"ok": True, "items": BROWSE}).status_code == 200
+    r = c.put(f"/connections/{cid}/map", json=mapping(ids))
+    assert r.status_code == 200, r.text
+    return cid
+
+
+# ---- create / list / get ------------------------------------------------------------------------
+
+def test_create_list_get_and_collector_config_without_secrets(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    conn = make_conn(c, ids)
+    assert conn["status"] == "draft" and conn["line_name"] == "Bottling line 1" and conn["mapped"] == 0
+    assert conn["automation"] == {"open_incident_on_fault": False}
+    assert f'connection_id = "{conn["id"]}"' in conn["collector_config"]
+    assert "password_env" in conn["collector_config"] and "password =" not in conn["collector_config"]
+    assert [x["id"] for x in c.get("/connections", params={"line_id": str(ids["line"])}).json()["items"]] == [conn["id"]]
+    assert c.get(f"/connections/{conn['id']}").json()["endpoint_label"] == "Line 1 KepServer"
+
+
+def test_endpoint_label_with_a_secret_is_refused(env):
+    c, *_rest, ids = env
+    r = c.post("/connections", json={"line_id": str(ids["line"]), "kind": "opcua",
+                                     "endpoint_label": "opc.tcp://admin:hunter2@10.0.0.5:4840"})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "STORE_INVALID_INPUT"
+    r = c.post("/connections", json={"line_id": str(ids["line"]), "kind": "modbus_write", "endpoint_label": "x"})
+    assert r.status_code == 422
+
+
+# ---- test connection, browse, suggestions, map ----------------------------------------------------
+
+def test_browse_suggests_roles_and_machines(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = make_conn(c, ids)["id"]
+    r = c.post(f"/connections/{cid}/collector/browse", json={"ok": False, "error": "BadIdentityTokenRejected"})
+    assert r.status_code == 200 and c.get(f"/connections/{cid}").json()["status"] == "draft"
+    c.post(f"/connections/{cid}/collector/browse", json={"ok": True, "items": BROWSE})
+    assert c.get(f"/connections/{cid}").json()["status"] == "tested"
+    b = c.get(f"/connections/{cid}/browse").json()
+    assert len(b["items"]) == 6
+    sug = {s["address"]: (s["role"], s["machine_name"]) for s in b["suggestions"]}
+    assert sug["ns=2;s=Filler3.State"] == ("run_state", "Filler 3")
+    assert sug["ns=2;s=Filler3.Good"] == ("good_count", "Filler 3")
+    assert sug["ns=2;s=Capper.Running"] == ("run_state", "Capper")
+    assert "ns=2;s=Ambient" not in sug
+    assert all(s["confirmed"] is False for s in b["suggestions"])
+    kinds = [e["kind"] for e in c.get(f"/connections/{cid}/events").json()["items"]]
+    assert kinds[:2] == ["tested", "test_failed"]
+
+
+def test_map_save_and_collector_reads_it(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    got = c.get(f"/connections/{cid}/map").json()["items"]
+    assert [(i["address"], i["role"], i["machine_name"]) for i in got][:2] == [
+        ("ns=2;s=Filler3.Fault", "fault_code", "Filler 3"), ("ns=2;s=Filler3.Good", "good_count", "Filler 3")]
+    cm = c.get(f"/connections/{cid}/collector/map").json()
+    assert cm["status"] == "mapped" and {i["address"] for i in cm["items"]} == {
+        "ns=2;s=Filler3.State", "ns=2;s=Filler3.Good", "ns=2;s=Filler3.Reject", "ns=2;s=Filler3.Fault"}
+    bad = mapping(ids)
+    bad["items"][1]["params"] = {}
+    assert c.put(f"/connections/{cid}/map", json=bad).status_code == 422          # good count needs ideal cycle
+    bad = mapping(ids)
+    bad["items"][0]["role"] = "temperature"
+    assert c.put(f"/connections/{cid}/map", json=bad).status_code == 422
+
+
+# ---- preview, turn on, KPIs ----------------------------------------------------------------------
+
+def test_preview_shows_events_before_anything_is_saved(env, monkeypatch):
+    c, _who, _conns, kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    res = upload(c, cid)
+    assert (res["received"], res["accepted"], res["unmapped"], res["rebuilt"]) == (16, 16, 1, None)
+    assert kpis.events == [] and kpis.runs == []                                  # not on yet: nothing derived
+    p = c.get(f"/connections/{cid}/preview", params={"minutes": 120}).json()
+    assert [(e["state"], e["start"][11:16], e["reason_code"], e["planned"]) for e in p["events"]] == [
+        ("running", "06:00", None, False), ("faulted", "06:30", "F12", False), ("running", "06:40", None, False),
+        ("stopped", "07:10", "CO", True), ("running", "07:30", None, False)]
+    (m,) = p["machines"]
+    assert m["machine_name"] == "Filler 3" and m["availability"] == pytest.approx(0.9)
+    assert m["oee"] == pytest.approx(1300 * 2 / 6000)
+    assert m["downtime_minutes"] == 10 and m["mtbf_minutes"] == 90 and m["mttr_minutes"] == 10
+    assert p["events"][1]["refs"][0].startswith("ns=2;s=Filler3.State@")      # traceable to raw values
+    assert p["window_minutes"] == 120
+
+
+def test_turn_on_writes_kpi_rows_and_the_line_kpis_show_oee(env):
+    c, _who, _conns, kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid)
+    r = c.post(f"/connections/{cid}/status", json={"on": True})
+    assert r.status_code == 200 and r.json()["status"] == "on"
+    assert [(e.reason_code, e.planned) for e in kpis.events] == [("F12", False), ("CO", True)]
+    assert sorted((r_.started_at.hour, r_.good, r_.scrap) for r_ in kpis.runs) == [(6, 700, 10), (7, 600, 0)]
+    k = c.get(f"/lines/{ids['line']}/kpis", params={"days": 1, "end": iso(t(8))}).json()
+    (fm,) = [m for m in k["by_machine"] if m["key"] == str(ids["filler"])]
+    assert fm["availability"] == pytest.approx(0.9) and fm["oee"] == pytest.approx(1300 * 2 / 6000)
+    assert k["reliability"][0]["mtbf_minutes"] == 90
+    # more values later: the rows are rebuilt, never duplicated
+    upload(c, cid, [("ns=2;s=Filler3.Good", t(7, 59, 59), 2300)])
+    assert len(kpis.events) == 2 and len(kpis.runs) == 2
+    c.post(f"/connections/{cid}/status", json={"on": False})
+    assert c.get(f"/connections/{cid}").json()["status"] == "off"
+
+
+def test_cannot_turn_on_before_mapping(env):
+    c, *_rest, ids = env
+    cid = make_conn(c, ids)["id"]
+    r = c.post(f"/connections/{cid}/status", json={"on": True})
+    assert r.status_code == 422 and "map" in r.json()["error"]["message"]
+
+
+def test_shift_calendar_keeps_off_shift_time_out(env, monkeypatch):
+    c, _who, _conns, kpis, _inc, ids = env
+    from types import SimpleNamespace
+    store.shifts.calendars[ids["line"]] = SimpleNamespace(tz="UTC", shifts=[{"name": "Early", "start": "06:00",
+                                                                           "end": "07:00"}])
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid)
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    assert [(r_.shift, r_.started_at.hour) for r_ in kpis.runs] == [("Early", 6)]
+
+
+# ---- automation ----------------------------------------------------------------------------------
+
+def test_fault_opens_an_incident_only_when_the_rule_is_on(env):
+    c, _who, _conns, kpis, incidents, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid, SIGNALS[:5])
+    c.post(f"/connections/{cid}/status", json={"on": True})
+    assert incidents.opened == []                                                  # off by default
+    r = c.put(f"/connections/{cid}/automation", json={"open_incident_on_fault": True})
+    assert r.json()["automation"] == {"open_incident_on_fault": True}
+    out = upload(c, cid, [("ns=2;s=Filler3.State", t(7, 40), 1), ("ns=2;s=Filler3.Fault", t(7, 44, 59), "F12"),
+                          ("ns=2;s=Filler3.State", t(7, 45), 3)])
+    (inc,) = incidents.opened
+    assert inc.fault_code == "F12" and inc.machine_id == ids["filler"] and "Jam at infeed" in inc.title
+    (o,) = out["incidents_opened"]
+    assert o["troubleshoot_url"] == f"/machines/{ids['filler']}/troubleshoot?fault=F12"
+    upload(c, cid, [("ns=2;s=Filler3.Good", t(7, 50), 2000)])                       # same fault: no second incident
+    assert len(incidents.opened) == 1
+
+
+# ---- health ----------------------------------------------------------------------------------------
+
+def test_health_reports_drift_stale_tags_and_down(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    upload(c, cid, [("ns=2;s=Filler3.State", t(7, 58), 1), ("ns=2;s=Filler3.Good", t(7, 30), 5)])
+    r = c.post(f"/connections/{cid}/collector/health",
+               json={"status": "up", "buffered": 0, "sent_at": iso(NOW - timedelta(seconds=120))})
+    assert r.status_code == 200
+    h = c.get(f"/connections/{cid}/health").json()
+    assert h["status"] == "degraded" and h["clock_drift_seconds"] == pytest.approx(120)
+    assert "ns=2;s=Filler3.Good" in h["stale"] and any("clock" in w for w in h["warnings"])
+    sig = {s["address"]: s for s in h["signals"]}
+    assert sig["ns=2;s=Filler3.State"]["stale"] is False and sig["ns=2;s=Filler3.Good"]["stale"] is True
+    c.post(f"/connections/{cid}/collector/health", json={"status": "down", "buffered": 40, "error": "PLC unreachable",
+                                                        "sent_at": iso(NOW)})
+    h = c.get(f"/connections/{cid}/health").json()
+    assert h["status"] == "down" and h["alert"] == "Connection down: Line 1 KepServer (Bottling line 1)"
+    assert c.get(f"/connections/{cid}/events").json()["items"][0]["kind"] == "down"
+    c.post(f"/connections/{cid}/collector/health", json={"status": "up", "buffered": 0, "sent_at": iso(NOW)})
+    assert c.get(f"/connections/{cid}/events").json()["items"][0]["kind"] == "up"
+
+
+# ---- isolation and scopes ----------------------------------------------------------------------------
+
+def test_another_tenant_sees_nothing(env):
+    c, who, *_rest, ids = env
+    cid = wizard_to_mapped(c, ids)
+    who.current = principal(tenant=TENANT_B, user=USER_B)
+    assert c.get(f"/connections/{cid}").status_code == 404
+    assert c.get("/connections").json()["items"] == []
+    assert c.post(f"/connections/{cid}/collector/signals", json={"items": []}).status_code == 404
+    assert c.post("/connections", json={"line_id": str(ids["line"]), "kind": "opcua",
+                                        "endpoint_label": "x"}).status_code == 404
+
+
+def test_signal_upload_limits_and_validation(env):
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    naive = c.post(f"/connections/{cid}/collector/signals",
+                   json={"items": [{"address": "a", "ts": "2026-12-01T06:00:00", "value": 1}]})
+    assert naive.status_code == 422
+    too_many = {"items": [{"address": "a", "ts": iso(t(6)), "value": i} for i in range(5001)]}
+    assert c.post(f"/connections/{cid}/collector/signals", json=too_many).status_code == 422
+
+
+def test_scopes_collector_key_uploads_but_cannot_map(env, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from api.core.auth import ApiKeyRecord, AuthConfig, Authenticator, InMemoryKeyStore, get_authenticator
+    from api.core.errors import ErrorMiddleware, install_error_handlers
+
+    c, _who, _conns, _kpis, _inc, ids = env
+    cid = wizard_to_mapped(c, ids)
+    keys = InMemoryKeyStore()
+    keys.add("k-ingest", ApiKeyRecord(tenant_id=principal().tenant_id, scopes=frozenset({"ingest:write"}),
+                                      name="line 1 collector", created_by=principal().user_id))
+    keys.add("k-read", ApiKeyRecord(tenant_id=principal().tenant_id, scopes=frozenset({"plant:read"}),
+                                    name="viewer", created_by=principal().user_id))
+    app = FastAPI()
+    install_error_handlers(app)
+    app.add_middleware(ErrorMiddleware)
+    app.include_router(routes.router)
+    app.dependency_overrides[get_authenticator] = lambda: Authenticator(AuthConfig(app_env="prod"), keys)
+    http = TestClient(app, base_url="https://api.example.test", raise_server_exceptions=False)
+    col = {"X-API-Key": "k-ingest"}
+    assert http.get(f"/connections/{cid}/collector/map", headers=col).status_code == 200
+    assert http.post(f"/connections/{cid}/collector/signals", headers=col, json={"items": []}).status_code == 200
+    assert http.put(f"/connections/{cid}/map", headers=col, json=mapping(ids)).status_code == 403
+    assert http.post(f"/connections/{cid}/status", headers=col, json={"on": True}).status_code == 403
+    viewer = {"X-API-Key": "k-read"}
+    assert http.get(f"/connections/{cid}", headers=viewer).status_code == 200
+    assert http.post(f"/connections/{cid}/collector/signals", headers=viewer, json={"items": []}).status_code == 403

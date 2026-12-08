@@ -48,6 +48,24 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `COLLECTOR_MQTT_PAYLOAD_INVALID` | MQTT message could not be decoded (bad JSON or Sparkplug B protobuf) | `collector.mqtt.errors` | n/a (collector) | no | Topic map and payload format (plain JSON vs Sparkplug B) |
 | `COLLECTOR_MQTT_READ_ONLY` | Something tried to publish or send a Sparkplug command; refused (collector is subscribe-only) | `collector.mqtt.errors` | n/a (collector) | no | A bug: the collector never publishes NCMD/DCMD or data |
 | `COLLECTOR_SQL_NOT_SELECT` | A query for the read-only SQL source is not one plain SELECT (or WITH ... SELECT), or contains a write/DDL/exec keyword | `collector.sql` | n/a (collector) | no | Fix the allow-list entry; only SELECT runs (docs/migration/sql-database.md) |
+| `COLLECTOR_SOURCE_UNAVAILABLE` | A live source (OPC UA, MQTT, historian, MES) cannot be reached or browsed | `collector.sources` | n/a (collector) | yes | Check the endpoint and the plant firewall; the health page shows the last value seen (docs/connect/) |
+| `COLLECTOR_SOURCE_READ_ONLY` | Something asked a source adapter to write; adapters have no write path | `collector.sources` | n/a (collector) | no | A bug: report it. Racklore never writes to plant systems |
+| `PARTNER_COPIA_AUTH` | Copia: the token was refused | `integrations.copia` | 502 | no | See docs/integrations/copia.md |
+| `PARTNER_COPIA_UNAVAILABLE` | Copia: Copia did not answer | `integrations.copia` | 502 | yes | See docs/integrations/copia.md |
+| `PARTNER_COPIA_RATE_LIMITED` | Copia: Copia asked us to slow down | `integrations.copia` | 502 | yes | See docs/integrations/copia.md |
+| `PARTNER_COPIA_INVALID_RESPONSE` | Copia: Copia sent a reply we could not read | `integrations.copia` | 502 | no | See docs/integrations/copia.md |
+| `PARTNER_COPIA_REQUEST_REFUSED` | Copia: Copia refused the request | `integrations.copia` | 502 | no | See docs/integrations/copia.md |
+| `PARTNER_COPIA_WRITE_REFUSED` | Copia: something tried a write call; the client is read-only | `integrations.copia` | 500 | no | See docs/integrations/copia.md |
+| `PARTNER_COPIA_LIMIT` | Copia: a sync hit its page or size limit | `integrations.copia` | 502 | yes | See docs/integrations/copia.md |
+| `PARTNER_COPIA_ERROR` | Copia: any other Copia error | `integrations.copia` | 502 | yes | See docs/integrations/copia.md |
+| `PARTNER_SPARETECH_AUTH` | SPARETECH: the token was refused | `integrations.sparetech` | 502 | no | See docs/integrations/sparetech.md |
+| `PARTNER_SPARETECH_UNAVAILABLE` | SPARETECH: SPARETECH did not answer | `integrations.sparetech` | 502 | yes | See docs/integrations/sparetech.md |
+| `PARTNER_SPARETECH_RATE_LIMITED` | SPARETECH: SPARETECH asked us to slow down | `integrations.sparetech` | 502 | yes | See docs/integrations/sparetech.md |
+| `PARTNER_SPARETECH_INVALID_RESPONSE` | SPARETECH: SPARETECH sent a reply we could not read | `integrations.sparetech` | 502 | no | See docs/integrations/sparetech.md |
+| `PARTNER_SPARETECH_REQUEST_REFUSED` | SPARETECH: SPARETECH refused the request | `integrations.sparetech` | 502 | no | See docs/integrations/sparetech.md |
+| `PARTNER_SPARETECH_WRITE_REFUSED` | SPARETECH: something tried a write call; the client is read-only | `integrations.sparetech` | 500 | no | See docs/integrations/sparetech.md |
+| `PARTNER_SPARETECH_LIMIT` | SPARETECH: a sync hit its page or size limit | `integrations.sparetech` | 502 | yes | See docs/integrations/sparetech.md |
+| `PARTNER_SPARETECH_ERROR` | SPARETECH: any other SPARETECH error | `integrations.sparetech` | 502 | yes | See docs/integrations/sparetech.md |
 | `COLLECTOR_SQL_NOT_ALLOWED` | The query or its parameters are not on the site's allow list | `collector.sql` | n/a (collector) | no | Plant IT adds the query to the allow list (queries.toml) |
 | `COLLECTOR_SQL_TOO_MANY_ROWS` | An allow-listed query returned more rows than its `max_rows` | `collector.sql` | n/a (collector) | no | Narrow the query (date range, site) or raise `max_rows` |
 | `RULES_RETROFIT_INVALID` | Retrofit request is invalid (card, channel or sensor does not fit) | `RetrofitInputError` (`rules.wiring`) | 422 | no | Pick a free channel of the right type; check sensor output (PNP/NPN) and voltage |
