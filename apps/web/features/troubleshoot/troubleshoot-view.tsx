@@ -12,6 +12,8 @@ import { getLine, getMachine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { MachineTabs } from "@/features/machines/machine-tabs";
+import { OpenIncidentLink } from "@/features/incidents/open-incident-link";
+import { ConfirmedKnowledge } from "@/features/problem-reports/confirmed-knowledge";
 import { PartAvailability } from "@/features/parts/part-availability";
 import type { JobState } from "@/lib/types";
 import { askTroubleshoot, countPendingFaultCodes, listFaultCodes, uploadFaultManual } from "./api";
@@ -302,8 +304,10 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
         { label: "Troubleshoot" },
       ]} />
       <PageHeader title={machine.name} eyebrow={<>{line.name} · {plant.name}</>}
-        description="Ask about a fault code or a symptom. Answers come from this machine's manuals, fault tables, parts and work orders, and cite them. Read-only: nothing is written to the machine." />
+        description="Ask about a fault code or a symptom. Answers come from this machine's manuals, fault tables, parts and work orders, and cite them. Read-only: nothing is written to the machine."
+        actions={<OpenIncidentLink machineId={machine.id} source="troubleshoot" code={code || undefined} />} />
       <MachineTabs machineId={machine.id} lineId={line.id} />
+      {code && <div className="mb-4"><ConfirmedKnowledge machineId={machine.id} faultCode={code} /></div>}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4">

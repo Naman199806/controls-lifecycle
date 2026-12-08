@@ -10,7 +10,6 @@ import { summarizeCoverage } from "@/features/plants/coverage";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { CategoryLabel } from "@/features/plants/category-icon";
 import { categoryOf } from "@/features/plants/equipment";
-import Link from "next/link";
 import { ExportReportButton } from "@/features/reports/export-report-button";
 import { DeviceFilters } from "@/features/plants/device-filters";
 import { buildRows, filterRows, importInfo, NO_FILTER, rowStats, sortRows, vendorsOf, type RowFilter } from "@/features/plants/device-rows";
@@ -24,6 +23,9 @@ import { MachineRiskCard, MachineRiskInline } from "@/features/risk/machine-risk
 import { getOwnRisk, refreshOwnRisk, type OwnRisk } from "@/features/risk/machine-risk-api";
 import { ReplacementCheck } from "@/features/verdict/replacement-check";
 import { RobotSection } from "@/features/robots/robot-section";
+import { MachineTabs } from "@/features/machines/machine-tabs";
+import { OpenIncidentLink } from "@/features/incidents/open-incident-link";
+import { OpenActionItems } from "@/features/incidents/incident-list";
 import { scoreRisk } from "@/lib/api/services";
 import type { JobState, MachineIngestResult, RiskScore } from "@/lib/types";
 
@@ -125,7 +127,7 @@ function MachinePageInner() {
       ]} />
       <PageHeader
         title={machine.name}
-        eyebrow={<span className="flex flex-wrap items-center gap-2"><CategoryLabel category={categoryOf(machine)} /><span>{line.name} · {plant.name}</span><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/manuals`}>Manuals</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/troubleshoot`}>Troubleshoot</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/process`}>Process</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/lines/${encodeURIComponent(line.id)}/proposals`}>Improvements</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/retrofit`}>Retrofit</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/cad?machine=${encodeURIComponent(machine.id)}`}>Parts</Link></span>}
+        eyebrow={<span className="flex flex-wrap items-center gap-2"><CategoryLabel category={categoryOf(machine)} /><span>{line.name} · {plant.name}</span></span>}
         description={
           <span className="flex flex-col gap-0.5">
             <span>{meta}</span>
@@ -144,8 +146,10 @@ function MachinePageInner() {
             {busy ? "Importing…" : "Upload PLC project"}
           </Button>
           <ExportReportButton scope="machine" id={machine.id} plantId={plant.id} />
+          <OpenIncidentLink machineId={machine.id} source="machine" />
         </>}
       />
+      <MachineTabs machineId={machine.id} lineId={machine.line_id} />
 
       <div className="space-y-6">
         {(job || upload.result || upload.error != null) && (
@@ -194,6 +198,7 @@ function MachinePageInner() {
                 error={ownFresh.error ?? ownLoad.error ?? null} loading={!ownLoad.data && ownLoad.error == null && !ownFresh.risk}
                 refreshing={ownFresh.busy} onRefresh={() => void refreshOwn()} />
             </div>
+            <OpenActionItems machineId={machine.id} />
             <RobotSection machine={machine} onImported={() => { devices.reload(); coverage.reload(); }} />
             <Card id="replacement-check" className="scroll-mt-4">
               <CardHeader title="Replacement check" subtitle="Rule verdict for a part against the selected device." />

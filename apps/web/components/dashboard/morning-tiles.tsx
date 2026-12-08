@@ -34,8 +34,8 @@ async function loadLive(): Promise<LineLive[]> {
 async function countOpenActionItems(): Promise<{ n: number | null }> {
   if (!API_CONFIGURED) return { n: null };
   try {
-    const page = await api.get<{ total?: number; items?: unknown[] }>("/incidents/action-items", { query: { status: "open", limit: 1 } });
-    return { n: page.total ?? page.items?.length ?? null };
+    const page = await api.get<{ items?: unknown[] }>("/incidents/actions/open", { query: { limit: 200 } });
+    return { n: page.items?.length ?? null };
   } catch {
     return { n: null };
   }

@@ -1,5 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
+import { LineProblemSolvingCard } from "@/features/problem-reports/line-problem-solving-card";
 import { Suspense, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -43,6 +44,7 @@ function LinePageInner() {
             { label: "Spares covered", value: rows.reduce((n, m) => n + m.coverage.exact, 0) },
           ]} />
         )}
+        <LineProblemSolvingCard lineId={line.id} />
         <section className="space-y-2">
           <h2 className="text-sm font-semibold text-ink">Machines</h2>
           {machines.error != null ? <ErrorNotice error={machines.error} /> : !machines.data ? <SkeletonRows label="Loading machines" /> : (

@@ -52,6 +52,8 @@ modules =
     ai.features.selection
     ai.features.line_assistant
     ai.features.cad_params
+    ai.features.problem_report
+    ai.features.incident_summary
 
 [importlinter:contract:ai-core-below-features]
 name = ai.core and ai.providers never import ai.features

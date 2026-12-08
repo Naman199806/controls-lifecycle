@@ -33,7 +33,8 @@ def incident(s, ln, m, code="E-101", started=T0):
     if s.conn.execute(text("select to_regclass('public.incident')")).scalar() is not None:
         s.conn.execute(text(
             "insert into incident (id, tenant_id, machine_id, line_id, title, status, severity, fault_code, started_at, "
-            "opened_by) values (:id, :t, :m, :l, 'Drops', 'resolved', 2, :c, :st, :u)"),
+            "opened_by, resolved_at, fix_text) values (:id, :t, :m, :l, 'Drops', 'resolved', 2, :c, :st, :u, "
+            ":st + interval '1 hour', 'Replaced the worn gripper pad')"),
             {"id": iid, "t": s.tenant_id, "m": m.id, "l": ln.id, "c": code, "st": started, "u": s.user_id})
     return iid
 
