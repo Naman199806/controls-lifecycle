@@ -16,6 +16,8 @@ test("login, auth callback and assets are public", () => {
   assert.ok(isPublicPath("/login"));
   assert.ok(isPublicPath("/auth/callback"));
   assert.ok(isPublicPath("/favicon.ico"));
+  assert.ok(isPublicPath("/hmi/mach-filler"));
+  assert.ok(!isPublicPath("/hmi/setup/mach-filler"));
   assert.ok(!isPublicPath("/plants"));
   assert.ok(!isPublicPath("/"));
   assert.ok(!isPublicPath("/loginx"));

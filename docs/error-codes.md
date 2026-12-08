@@ -53,4 +53,5 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `CAD_BUILD_UNAVAILABLE` | Geometry kernel (build123d) not installed on the worker | `cad.errors` | 500 | no | Install the worker's `cad` extra |
 | `CAD_BUILD_FAILED` | Geometry build or export failed | `cad.errors` | 500 | no | Parameters near a limit; see the job error detail |
 | `CAD_TEMPLATE_CHANGED` | Template version changed since the part was drafted; rebuild needed | `jobs_cad` (job-level) | 409 | no | Re-open the part and rebuild with the current template |
+| `PARSER_HMI_INVALID` | HMI alarm configuration export or alarm log could not be read | `HmiParseError` (`parser.hmi`) | 422 | no | Export it again from the HMI project (FactoryTalk alarm XML, WinCC alarm list, alarm log CSV) |
 | `JOBS_INLINE_BUSY` | Inline job pool (JOBS_MODE=inline) is full; the job was not run | `api.core.inline_jobs` (job-level failure) | 503 | yes | Retry later, or raise `JOBS_INLINE_*` limits; use the Celery worker for heavy load |
