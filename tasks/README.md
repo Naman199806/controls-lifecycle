@@ -167,3 +167,9 @@ Taxonomy `data/taxonomy/equipment.yml` + migration 0015 merged first (applied to
 | 85 | OPC UA read-only collector + collector upload API | 0024 |
 | 86 | MQTT / Sparkplug B collector + live line status | none |
 | 87 | Ask the line: cross-data assistant | none |
+
+## Wave 19: incidents and problem solving
+| # | Brief | Migration |
+|---|---|---|
+| 88 | Incident timeline: live shared troubleshooting record, handovers, summary, action items | 0025 |
+| 89 | Problem solving: 3D/8D reports, 5-Why, fishbone, learning loop | 0026 |
