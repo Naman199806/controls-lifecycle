@@ -1,0 +1,16 @@
+{
+  "name": "Racklore Floor",
+  "short_name": "Floor",
+  "description": "Scan a machine, see its faults, spares and SOPs, and log your work, even without signal.",
+  "id": "/floor",
+  "start_url": "/floor",
+  "scope": "/floor",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f8",
+  "theme_color": "#0f1720",
+  "icons": [
+    { "src": "/floor/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/floor/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
