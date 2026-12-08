@@ -100,9 +100,23 @@ class FakePersonas:
         key = (str(s.tenant_id), str(line_id), str(user_id))
         old = self.assign.get(key)
         a = real.LineAssignment(line_id=UUID(str(line_id)), user_id=UUID(str(user_id)), role=role,
-                                created_at=old.created_at if old else self._now())
+                                created_at=old.created_at if old else self._now(), confirmed=True)
         self.assign[key] = a
         return a
+
+    def set_my_lines(self, s, line_ids, role="owner"):
+        real.check_line_role(role)
+        self._member(s, s.user_id)
+        wanted = list(dict.fromkeys(str(x) for x in line_ids))
+        for lid in wanted:
+            self.db.get(s, "line", lid)
+        t, u = str(s.tenant_id), str(s.user_id)
+        for key in [k for k in self.assign if k[0] == t and k[2] == u and k[1] not in wanted]:
+            del self.assign[key]
+        for lid in wanted:
+            self.assign.setdefault((t, lid, u), real.LineAssignment(line_id=UUID(lid), user_id=UUID(u), role=role,
+                                                                     created_at=self._now(), confirmed=False))
+        return self.lines_for(s)
 
     def unassign_line(self, s, line_id, user_id):
         self._admin(s, "assign lines")

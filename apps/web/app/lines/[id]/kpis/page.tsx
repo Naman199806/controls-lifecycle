@@ -37,7 +37,7 @@ function LineKpisInner() {
         { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
         { label: "KPIs" },
       ]} />
-      <PageHeader eyebrow={line.name} title="Losses & KPIs"
+      <PageHeader eyebrow={line.name} title="KPIs & losses"
         description="OEE, top losses and machine reliability from your MES exports. Imported read-only; nothing is written back."
         actions={
           <div className="flex items-center gap-2">

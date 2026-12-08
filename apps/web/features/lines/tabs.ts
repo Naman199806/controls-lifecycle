@@ -5,35 +5,35 @@
  * Every `/lines/[id]/...` route belongs to exactly one section; the active section and pill come from the URL.
  * Pure: unit-tested in features/machines/tabs.test.ts together with the machine map.
  */
-export type LineSectionKey = "overview" | "performance" | "improve" | "plan" | "people";
+export type LineSectionKey = "overview" | "run" | "improve" | "plan" | "engineering";
 export type LineSubKey =
-  | "kpis" | "live" | "shift" | "meeting" | "story" | "pm"
-  | "improvements" | "simulate" | "ask"
+  | "live" | "shift" | "meeting" | "pm"
+  | "kpis" | "story" | "improvements" | "simulate" | "ask"
   | "roadmap" | "sourcing" | "oem"
-  | "sops" | "skills" | "safety";
+  | "library" | "sops" | "skills" | "safety";
 
 export interface SubPage<K extends string = string> { key: K; label: string; href: string }
 export interface Section<S extends string = string, K extends string = string> {
   key: S; label: string; href: string; description: string; subs: SubPage<K>[];
 }
 
-export const LINE_SECTION_KEYS: LineSectionKey[] = ["overview", "performance", "improve", "plan", "people"];
+export const LINE_SECTION_KEYS: LineSectionKey[] = ["overview", "run", "improve", "plan", "engineering"];
 
-/** [key, label, url segment]. The segment is the existing route: URLs never change. */
+/** [key, label, url segment]. The segment is the existing route: URLs never change. Brief 104 addendum (Dec 8). */
 const LINE_MAP: { key: LineSectionKey; label: string; description: string; subs: [LineSubKey, string, string][] }[] = [
   { key: "overview", label: "Overview", description: "Machines, OEE today, top loss, open incidents and shift status", subs: [] },
-  { key: "performance", label: "Performance", description: "How the line runs: KPIs and losses, live state, shifts and the PMs due", subs: [
-    ["kpis", "Losses & KPIs", "kpis"], ["live", "Live", "live"], ["shift", "Shift report", "shift"], ["meeting", "Daily meeting", "meeting"],
-    ["story", "Line story", "story"], ["pm", "PMs due", "pm"],
+  { key: "run", label: "Run", description: "What is happening on the line now and this shift, and the PMs due", subs: [
+    ["live", "Live", "live"], ["shift", "Shift report", "shift"], ["meeting", "Daily meeting", "meeting"], ["pm", "PMs due", "pm"],
   ] },
-  { key: "improve", label: "Improve", description: "What to change and what it would earn", subs: [
-    ["improvements", "Improvements", "proposals"], ["simulate", "Simulate", "simulate"], ["ask", "Ask the line", "ask"],
+  { key: "improve", label: "Improve", description: "Where the line loses time, the story behind it and what to change", subs: [
+    ["kpis", "KPIs & losses", "kpis"], ["story", "Line story", "story"], ["improvements", "Improvements", "proposals"],
+    ["simulate", "Simulate", "simulate"], ["ask", "Ask the line", "ask"],
   ] },
   { key: "plan", label: "Plan", description: "Obsolescence, buying and what the OEMs publish", subs: [
     ["roadmap", "Roadmap", "roadmap"], ["sourcing", "Sourcing", "sourcing"], ["oem", "From the OEM", "oem"],
   ] },
-  { key: "people", label: "People & standards", description: "SOPs, skills and the safety and quality overview", subs: [
-    ["sops", "SOP library", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"],
+  { key: "engineering", label: "Engineering", description: "The line's library (FMEAs, DOE, designs and fixtures), SOPs, skills and safety", subs: [
+    ["library", "Library", "engineering"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"],
   ] },
 ];
 

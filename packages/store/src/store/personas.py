@@ -24,6 +24,7 @@ from .tenants import MANAGER_ROLES, TenantForbidden
 PERSONAS = ("engineer", "manager", "maintenance")
 LINE_ROLES = ("owner", "member")
 MAX_MEMBERS = 500
+MAX_MY_LINES = 200
 _UNSET: Any = object()
 
 
@@ -33,6 +34,7 @@ class LineAssignment:
     user_id: UUID
     role: str
     created_at: datetime
+    confirmed: bool = True
 
 
 @dataclass(frozen=True)
@@ -96,10 +98,11 @@ def _require_admin(s: TenantSession, action: str) -> None:
 
 
 def _map_assignment(r: Any) -> LineAssignment:
-    return LineAssignment(line_id=r.line_id, user_id=r.user_id, role=r.role, created_at=r.created_at)
+    return LineAssignment(line_id=r.line_id, user_id=r.user_id, role=r.role, created_at=r.created_at,
+                          confirmed=r.confirmed)
 
 
-_A_COLS = "line_id, user_id, role, created_at"
+_A_COLS = "line_id, user_id, role, created_at, confirmed"
 
 
 def _profile(user_id: UUID, role: str, row: Any, assignments: list[LineAssignment]) -> Profile:
@@ -188,11 +191,32 @@ def assign_line(s: TenantSession, line_id: UUID, user_id: UUID, role: str = "own
     _require_admin(s, "assign lines")
     require_visible(s, "line", line_id)
     _require_member(s, user_id)
-    r = one_or_none(s, f"insert into line_owner (tenant_id, line_id, user_id, role, created_by) "
-                       f"values (:t, :l, :u, :r, :by) on conflict (tenant_id, line_id, user_id) "
-                       f"do update set role = excluded.role returning {_A_COLS}",
+    r = one_or_none(s, f"insert into line_owner (tenant_id, line_id, user_id, role, confirmed, created_by) "
+                       f"values (:t, :l, :u, :r, true, :by) on conflict (tenant_id, line_id, user_id) "
+                       f"do update set role = excluded.role, confirmed = true returning {_A_COLS}",
                     t=s.tenant_id, l=line_id, u=user_id, r=role, by=s.user_id)
     return _map_assignment(r)
+
+
+def set_my_lines(s: TenantSession, line_ids: Sequence[UUID], role: str = "owner") -> list[LineAssignment]:
+    """The caller picks the lines they own (or work on): their assignments become exactly ``line_ids``. New rows
+    are unconfirmed until an owner/admin confirms them; rows already there keep their role and confirmation."""
+    check_line_role(role)
+    wanted = list(dict.fromkeys(line_ids))
+    if len(wanted) > MAX_MY_LINES:
+        raise StoreInvalidInput(f"at most {MAX_MY_LINES} lines", details={"field": "line_ids"})
+    for lid in wanted:
+        require_visible(s, "line", lid)
+    have = {a.line_id: a for a in lines_for(s)}
+    for lid in have:
+        if lid not in wanted:
+            execute(s, "delete from line_owner where tenant_id = :t and line_id = :l and user_id = :u",
+                    t=s.tenant_id, l=lid, u=s.user_id)
+    for lid in wanted:
+        if lid not in have:
+            execute(s, "insert into line_owner (tenant_id, line_id, user_id, role, confirmed, created_by) "
+                       "values (:t, :l, :u, :r, false, :u)", t=s.tenant_id, l=lid, u=s.user_id, r=role)
+    return lines_for(s)
 
 
 def unassign_line(s: TenantSession, line_id: UUID, user_id: UUID) -> None:
@@ -206,4 +230,4 @@ def unassign_line(s: TenantSession, line_id: UUID, user_id: UUID) -> None:
 
 __all__ = ["LINE_ROLES", "LineAssignment", "PERSONAS", "Profile", "assign_line", "check_line_role", "check_persona",
            "default_persona", "get_profile", "list_line_people", "list_profiles", "lines_for", "reset_profile",
-           "resolve_home_line", "set_profile", "unassign_line"]
+           "resolve_home_line", "set_my_lines", "set_profile", "unassign_line"]

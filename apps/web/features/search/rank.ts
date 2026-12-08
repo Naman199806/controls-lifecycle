@@ -87,11 +87,12 @@ export function rankSearch(items: SearchItem[], query: string, { limit = 30, per
 
 const EXTRA_KEYWORDS: Record<string, string[]> = {
   "Shift report": ["handover", "shift"], "Daily meeting": ["standup", "tier meeting", "huddle"],
-  "Losses & KPIs": ["oee", "downtime", "pareto", "kpi"], Improvements: ["proposals", "kaizen", "payback"],
+  "KPIs & losses": ["oee", "downtime", "pareto", "kpi"], Improvements: ["proposals", "kaizen", "payback"],
   "PM plan": ["pm", "preventive", "fmea", "maintenance plan"], "PMs due": ["pm", "preventive", "maintenance"],
   "Safety & quality": ["loto", "lockout", "audit"], LOTO: ["lockout", "tagout"], "OEE & downtime": ["oee", "mtbf", "mttr", "kpi"],
   "Line story": ["narrative", "weekly", "why"], "My work": ["today", "tasks", "technician"], Reports: ["scorecard", "export"],
-  "SOP library": ["sop", "procedure", "standard work"],
+  SOPs: ["sop", "procedure", "standard work"], Library: ["fmea", "doe", "drawings", "designs", "engineering"],
+  History: ["timeline", "what happened", "log"], "Downtime log": ["stops", "downtime"], Notes: ["knowledge", "tips", "known issues"],
   Roadmap: ["obsolescence", "capex", "migration"], "Ask the line": ["assistant", "question"],
   "Ask / fault code": ["troubleshoot", "fault", "alarm"], "PLC logic": ["fault trace", "rungs", "ladder"],
   "Find a part": ["select", "installed base", "catalog"], "Fixtures and brackets": ["cad", "3d print"],

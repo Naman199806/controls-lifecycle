@@ -91,10 +91,14 @@ def test_members_cannot_change_others_or_assign_lines(a, member, engine, tenants
         with pytest.raises(TenantForbidden):
             ps.assign_line(s, ln.id, uid, "owner")
     # RLS says the same, even if the store check were skipped.
-    with pytest.raises(Exception):
+    with pytest.raises(Exception):      # a member cannot confirm their own claim...
+        with as_member() as s:
+            s.conn.execute(text("insert into line_owner (tenant_id, line_id, user_id, role, confirmed) "
+                                "values (:t, :l, :u, 'owner', true)"), {"t": tenants[0].tenant_id, "l": ln.id, "u": uid})
+    with pytest.raises(Exception):      # ...nor claim a line for someone else
         with as_member() as s:
             s.conn.execute(text("insert into line_owner (tenant_id, line_id, user_id, role) values (:t, :l, :u, 'owner')"),
-                           {"t": tenants[0].tenant_id, "l": ln.id, "u": uid})
+                           {"t": tenants[0].tenant_id, "l": ln.id, "u": owner})
     with pytest.raises(Exception):
         with as_member() as s:
             s.conn.execute(text("insert into member_profile (tenant_id, user_id, persona) values (:t, :u, 'manager')"),
@@ -127,3 +131,21 @@ def test_tenant_isolation(a, b, member):
             ps.list_line_people(s, ln.id)                  # A's line is invisible to B
         with pytest.raises(StoreNotFound):
             ps.set_profile(s, s.user_id, home_line_id=ln.id)
+
+
+def test_engineers_pick_their_own_lines_and_admins_confirm(a, member):
+    uid, as_member = member
+    with a() as s:
+        l1, l2, l3 = a_line(s), a_line(s), a_line(s)
+    with as_member() as s:
+        got = ps.set_my_lines(s, [l1.id, l2.id, l1.id])
+        assert [(x.line_id, x.role, x.confirmed) for x in got] == [(l1.id, "owner", False), (l2.id, "owner", False)]
+        assert ps.get_profile(s).home_line_id == l1.id
+        with pytest.raises(StoreNotFound):
+            ps.set_my_lines(s, [uuid.uuid4()])
+    with a() as s:
+        ps.assign_line(s, l2.id, uid, "owner")                                   # the admin confirms l2
+        assert {x.line_id: x.confirmed for x in ps.lines_for(s, uid)} == {l1.id: False, l2.id: True}
+    with as_member() as s:
+        got = ps.set_my_lines(s, [l2.id, l3.id])                                  # drop l1, add l3, keep l2 confirmed
+        assert {x.line_id: x.confirmed for x in got} == {l2.id: True, l3.id: False}

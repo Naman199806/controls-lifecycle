@@ -5,6 +5,7 @@
  * any line with abnormal downtime (rule stated on the page). KPIs and the story behind them; no device detail.
  */
 import Link from "next/link";
+import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, EmptyState, PageHeader, cx } from "@/components/ui/primitives";
 import { formatPct } from "@/features/kpis/logic";
@@ -12,7 +13,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
 import { loadScorecard } from "./load";
-import { ABNORMAL_RULE, age, money, type LineCard } from "./scorecard";
+import { ABNORMAL_RULE, age, filterCards, LINE_FILTER_KEY, money, parseLineFilter, type LineCard, type LineFilter } from "./scorecard";
 
 const enc = encodeURIComponent;
 
@@ -72,13 +73,59 @@ function Card({ c }: { c: LineCard }) {
   );
 }
 
+/** Managers choose lines too (brief 104 addendum): all lines, or a remembered pick. */
+function LineFilterControl({ cards, filter, onChange }: { cards: LineCard[]; filter: LineFilter; onChange: (f: LineFilter) => void }) {
+  const picked = new Set(filter.mode === "pick" ? filter.ids : []);
+  const toggle = (id: string) => {
+    const n = new Set(picked); if (n.has(id)) n.delete(id); else n.add(id);
+    onChange(n.size ? { mode: "pick", ids: [...n] } : { mode: "all" });
+  };
+  return (
+    <details className="group relative">
+      <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm text-ink hover:border-line-strong">
+        Lines: <span className="font-medium">{filter.mode === "all" ? "All lines" : `${filter.ids.length} chosen`}</span>
+      </summary>
+      <div className="absolute right-0 z-20 mt-1 w-72 rounded-lg border border-line bg-surface p-2 shadow-pop" role="group" aria-label="Choose lines">
+        <label className="flex min-h-10 items-center gap-2 rounded px-2 text-sm hover:bg-surface-sunken">
+          <input type="radio" name="line-filter" checked={filter.mode === "all"} onChange={() => onChange({ mode: "all" })} /> All lines
+        </label>
+        <div className="my-1 border-t border-line" />
+        {cards.map((c) => (
+          <label key={c.lineId} className="flex min-h-10 items-center gap-2 rounded px-2 text-sm hover:bg-surface-sunken">
+            <input type="checkbox" checked={picked.has(c.lineId)} onChange={() => toggle(c.lineId)} />
+            <span className="truncate">{c.lineName}</span>
+          </label>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function useLineFilter(): [LineFilter, (f: LineFilter) => void] {
+  // Read once on mount. The cards (and this control) only render after data loads, so no hydration mismatch.
+  const [f, setF] = useState<LineFilter>(() => {
+    try { return typeof window === "undefined" ? { mode: "all" } : parseLineFilter(window.localStorage.getItem(LINE_FILTER_KEY)); }
+    catch { return { mode: "all" }; }
+  });
+  const set = (next: LineFilter) => {
+    setF(next);
+    try { window.localStorage.setItem(LINE_FILTER_KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+  };
+  return [f, set];
+}
+
 export function PlantScorecard() {
   const data = useLoad(() => loadScorecard(), []);
-  const flagged = (data.data ?? []).filter((c) => c.abnormal?.abnormal);
+  const [filter, setFilter] = useLineFilter();
+  const shown = data.data ? filterCards(data.data, filter) : null;
+  const flagged = (shown ?? []).filter((c) => c.abnormal?.abnormal);
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <PageHeader title="Plant scorecard" description="Every line at a glance, most expensive downtime first. Open a line for the story behind the numbers."
-        actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
+        actions={<>
+          {data.data && data.data.length > 1 && <LineFilterControl cards={data.data} filter={filter} onChange={setFilter} />}
+          {!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}
+        </>} />
       {flagged.length > 0 && (
         <div role="alert" className="rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-ink">
           <p className="font-semibold text-danger">Abnormal downtime today on {flagged.map((c) => c.lineName).join(", ")}</p>
@@ -93,11 +140,11 @@ export function PlantScorecard() {
         </div>
       )}
       {data.error != null ? <ErrorNotice error={data.error} />
-        : !data.data ? <SkeletonRows rows={6} label="Loading the plant scorecard" />
-        : data.data.length === 0 ? <EmptyState title="No lines yet" body="Add a plant and its lines to see the scorecard." action={<Link className="text-sm text-accent-strong hover:underline" href="/plants">Plants</Link>} />
+        : !shown ? <SkeletonRows rows={6} label="Loading the plant scorecard" />
+        : shown.length === 0 ? <EmptyState title="No lines yet" body="Add a plant and its lines to see the scorecard." action={<Link className="text-sm text-accent-strong hover:underline" href="/plants">Plants</Link>} />
         : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {data.data.map((c) => <Card key={c.lineId} c={c} />)}
+            {shown.map((c) => <Card key={c.lineId} c={c} />)}
           </div>
         )}
       <p className="text-xs text-ink-faint">OEE and downtime from the lines&apos; MES exports (rules.kpi). Cost = stop minutes × each machine&apos;s downtime cost per hour; * means some machines have no rate set. {ABNORMAL_RULE}</p>

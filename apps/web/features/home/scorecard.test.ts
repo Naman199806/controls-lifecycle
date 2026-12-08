@@ -55,3 +55,16 @@ test("formatting", () => {
   assert.equal(age("2026-12-08T10:00:00Z", new Date("2026-12-08T12:00:00Z")), "2 h");
   assert.equal(age("2026-12-01T10:00:00Z", new Date("2026-12-08T10:00:00Z")), "7 days");
 });
+
+
+test("line filter: remembered pick, all by default, never an empty board", async () => {
+  const { filterCards, parseLineFilter } = await import("./scorecard");
+  const cards = [{ lineId: "a" }, { lineId: "b" }, { lineId: "c" }];
+  assert.deepEqual(parseLineFilter(null), { mode: "all" });
+  assert.deepEqual(parseLineFilter("{bad"), { mode: "all" });
+  assert.deepEqual(parseLineFilter(JSON.stringify({ mode: "pick", ids: [] })), { mode: "all" });
+  const f = parseLineFilter(JSON.stringify({ mode: "pick", ids: ["c", "a", 3] }));
+  assert.deepEqual(f, { mode: "pick", ids: ["c", "a"] });
+  assert.deepEqual(filterCards(cards, f).map((c) => c.lineId), ["a", "c"]);
+  assert.equal(filterCards(cards, { mode: "pick", ids: ["gone"] }).length, 3);
+});

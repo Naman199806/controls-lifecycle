@@ -85,7 +85,11 @@ export function TeamPersonasPanel() {
                       {p.lines.length === 0 && <span className="text-sm text-ink-muted">No lines</span>}
                       {p.lines.map((l) => (
                         <span key={l.line_id} className="inline-flex items-center gap-1">
-                          <Badge tone={l.role === "owner" ? "accent" : "neutral"}>{lineName[l.line_id] ?? "Line"} · {l.role === "owner" ? "owner" : "works on"}</Badge>
+                          <Badge tone={l.role === "owner" ? "accent" : "neutral"}>{lineName[l.line_id] ?? "Line"} · {l.role === "owner" ? "owner" : "works on"}{l.confirmed === false ? " · unconfirmed" : ""}</Badge>
+                          {admin && l.confirmed === false && (
+                            <Button size="sm" variant="ghost" aria-label={`Confirm ${label} on ${lineName[l.line_id] ?? "the line"}`}
+                              onClick={() => run(() => assignLine(l.line_id, p.user_id, l.role))}>Confirm</Button>
+                          )}
                           {admin && (
                             <button type="button" aria-label={`Remove ${label} from ${lineName[l.line_id] ?? "the line"}`} onClick={() => run(() => unassignLine(l.line_id, p.user_id))}
                               className="grid size-7 place-items-center rounded text-ink-muted hover:bg-surface-sunken hover:text-ink">×</button>

@@ -3,6 +3,7 @@
 GET    /me/profile                         my persona (chosen or the default for my tenant role), home line, lines
 PUT    /me/profile                         change my persona and/or home line (partial; null clears the home line)
 DELETE /me/profile                         back to the default persona
+PUT    /me/lines                           pick the lines I own (or work on); unconfirmed until an admin confirms
 GET    /personas/members                   every member with persona and lines (Settings > Team)
 PUT    /personas/members/{user_id}         owner/admin: set someone's persona and/or home line
 GET    /lines/{id}/people                  who owns and who works on a line
@@ -39,11 +40,18 @@ class LineAssignmentOut(BaseModel):
     user_id: UUID
     role: LineRole
     created_at: datetime
+    confirmed: bool = Field(description="False: the member picked it themselves and no owner/admin confirmed it yet")
 
 
 class LineRef(BaseModel):
     line_id: UUID
     role: LineRole
+    confirmed: bool = True
+
+
+class MyLinesIn(BaseModel):
+    line_ids: list[UUID] = Field(max_length=200)
+    role: LineRole = "owner"
 
 
 class ProfileOut(BaseModel):
@@ -80,7 +88,7 @@ def profile_out(p) -> ProfileOut:
     return ProfileOut(user_id=p.user_id, tenant_role=p.tenant_role, persona=p.persona,
                       persona_source=p.persona_source, home_line_id=p.home_line_id,
                       chosen_home_line_id=p.chosen_home_line_id,
-                      lines=[LineRef(line_id=a.line_id, role=a.role) for a in p.lines], updated_at=p.updated_at)
+                      lines=[LineRef(line_id=a.line_id, role=a.role, confirmed=a.confirmed) for a in p.lines], updated_at=p.updated_at)
 
 
 def _changes(body: ProfileIn) -> dict:
@@ -110,6 +118,13 @@ def set_my_profile(body: ProfileIn, principal=Depends(require("plant:read"))) ->
 def reset_my_profile(principal=Depends(require("plant:read"))) -> ProfileOut:
     with tenant_db(principal) as s:
         return profile_out(store.personas.reset_profile(s, s.user_id))
+
+
+@router.put("/me/lines", response_model=ProfileOut)
+def set_my_lines(body: MyLinesIn, principal=Depends(require("plant:read"))) -> ProfileOut:
+    with tenant_db(principal) as s:
+        store.personas.set_my_lines(s, body.line_ids, body.role)
+        return profile_out(store.personas.get_profile(s))
 
 
 @router.get("/personas/members", response_model=ProfilePage)

@@ -5,10 +5,13 @@
 --    my tenant role" (owner/admin -> manager, member/viewer -> engineer); the app computes that, not the DB.
 --    Personas are UI shaping, NOT a security boundary: permissions stay the API scopes and tenant roles.
 --  * line_owner: who owns which line (role owner) and who works on it (role member). Engineers open on the
---    line they own; maintenance sees work for their lines.
+--    line they own; maintenance sees work for their lines. An engineer may own several lines and picks them
+--    themselves (first login, Settings > My lines): those rows are `confirmed = false` until an owner/admin
+--    confirms or overrides them; rows an admin writes are confirmed.
 --
--- Who may write: a member edits their own profile; tenant owners/admins edit anyone's profile and the line
--- assignments. Enforced twice: by RLS (below) and by store.personas (clear 403 before SQL).
+-- Who may write: a member edits their own profile and claims or drops their own lines; tenant
+-- owners/admins edit anyone's profile and every line assignment. Enforced twice: by RLS (below) and by
+-- store.personas (clear 403 before SQL).
 -- Read-only toward the plant: nothing here touches a PLC, MES or CMMS.
 
 -- Tenants where the signed-in user is owner or admin. SECURITY DEFINER like my_tenant_ids(): it reads
@@ -57,6 +60,7 @@ create table line_owner (
   line_id     uuid not null references line(id) on delete cascade,
   user_id     uuid not null,
   role        text not null default 'owner' check (role in ('owner', 'member')),
+  confirmed   boolean not null default false,                 -- true once an owner/admin set or confirmed it
   created_by  uuid references auth.users(id) on delete set null,
   created_at  timestamptz not null default now(),
   primary key (tenant_id, line_id, user_id),
@@ -70,10 +74,15 @@ create index line_owner_created_by_idx on line_owner (created_by);
 alter table line_owner enable row level security;
 create policy line_owner_read on line_owner for select to authenticated
   using (tenant_id in (select my_tenant_ids()));
-create policy line_owner_admin_insert on line_owner for insert to authenticated
-  with check (tenant_id in (select my_admin_tenant_ids()));
-create policy line_owner_admin_update on line_owner for update to authenticated
-  using (tenant_id in (select my_admin_tenant_ids()))
-  with check (tenant_id in (select my_admin_tenant_ids()));
-create policy line_owner_admin_delete on line_owner for delete to authenticated
-  using (tenant_id in (select my_admin_tenant_ids()));
+-- Admins write anything; a member writes only their own rows, and never marks them confirmed.
+create policy line_owner_write on line_owner for insert to authenticated
+  with check (tenant_id in (select my_admin_tenant_ids())
+              or (tenant_id in (select my_tenant_ids()) and user_id = auth.uid() and not confirmed));
+create policy line_owner_update on line_owner for update to authenticated
+  using (tenant_id in (select my_admin_tenant_ids())
+         or (tenant_id in (select my_tenant_ids()) and user_id = auth.uid()))
+  with check (tenant_id in (select my_admin_tenant_ids())
+              or (tenant_id in (select my_tenant_ids()) and user_id = auth.uid() and not confirmed));
+create policy line_owner_delete on line_owner for delete to authenticated
+  using (tenant_id in (select my_admin_tenant_ids())
+         or (tenant_id in (select my_tenant_ids()) and user_id = auth.uid()));

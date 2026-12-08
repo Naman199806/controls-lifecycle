@@ -85,7 +85,7 @@ function ShellExtras() {
   const closeSearch = useCallback(() => setSearchOpen(false), [setSearchOpen]);
   return (
     <>
-      <PhoneBar items={phoneBar(persona)} pathname={pathname} lastLine={lastLine} onSearch={() => setSearchOpen(true)} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
+      <PhoneBar items={phoneBar(persona)} pathname={pathname} onSearch={() => setSearchOpen(true)} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
       <VoiceFab lineId={lineId} onHub={onHub} pathname={pathname} />
       <CommandPalette open={searchOpen} onClose={closeSearch}
         context={{ lineId, machineId: ref?.kind === "machine" ? ref.id : null, machineLineId: trail?.line?.id ?? null }} />
@@ -93,8 +93,9 @@ function ShellExtras() {
   );
 }
 
-function linesHref(item: NavItem, lastLine: string | null): string {
-  return item.href === "/lines" && lastLine ? `/lines/${encodeURIComponent(lastLine)}` : item.href;
+/** Lines always opens the line picker (brief 104 addendum, "line first"); the picker skips itself for one line. */
+function linesHref(item: NavItem): string {
+  return item.href;
 }
 
 function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
@@ -138,7 +139,6 @@ function ActiveNavList({ onNavigate, collapsed }: { onNavigate?: () => void; col
 }
 
 function NavList({ pathname, pending, onNavigate, collapsed }: { pathname: string | null; pending: string | null; onNavigate?: () => void; collapsed?: boolean }) {
-  const { lastLine } = useShell();
   const { persona, admin } = usePersona();
   return (
     <div className="space-y-4" data-nav-persona={persona ?? "loading"}>
@@ -154,7 +154,7 @@ function NavList({ pathname, pending, onNavigate, collapsed }: { pathname: strin
               const active = isActive(item, pathname);
               return (
                 <li key={item.href}>
-                  <Link href={linesHref(item, lastLine)} onClick={onNavigate} aria-current={active ? "page" : undefined}
+                  <Link href={linesHref(item)} onClick={onNavigate} aria-current={active ? "page" : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cx(
                       "relative flex h-10 items-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
@@ -197,15 +197,15 @@ function TopBarReview() {
   );
 }
 
-function PhoneBar({ items, pathname, lastLine, onSearch, onMore, moreOpen }: {
-  items: ReturnType<typeof phoneBar>; pathname: string; lastLine: string | null; onSearch: () => void; onMore: () => void; moreOpen: boolean;
+function PhoneBar({ items, pathname, onSearch, onMore, moreOpen }: {
+  items: ReturnType<typeof phoneBar>; pathname: string; onSearch: () => void; onMore: () => void; moreOpen: boolean;
 }) {
   const BTN = "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
   return (
     <nav data-shell-chrome aria-label="Phone" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/5 bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       {items.map((p) => {
         if (p.href) {
-          const href = p.href === "/lines" && lastLine ? `/lines/${encodeURIComponent(lastLine)}` : p.href;
+          const href = p.href;
           const on = p.href === "/" ? pathname === "/" : isActive({ href: p.href, label: p.label, icon: p.icon, also: p.href === "/lines" ? ["/plants", "/machines"] : [] }, pathname);
           return (
             <Link key={p.label} href={href} aria-current={on ? "page" : undefined} className={cx(BTN, on ? "text-white" : "text-sidebar-ink/80")}>

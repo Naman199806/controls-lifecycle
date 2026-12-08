@@ -69,7 +69,8 @@ def test_admin_assigns_lines_and_personas(env):
     client, who, _, ids = env
     r = client.put(f"/lines/{ids['l1']}/people/{TECH}", json={"role": "owner"})
     assert r.status_code == 200, r.text
-    assert r.json() == {"line_id": ids["l1"], "user_id": TECH, "role": "owner", "created_at": r.json()["created_at"]}
+    assert r.json() == {"line_id": ids["l1"], "user_id": TECH, "role": "owner", "created_at": r.json()["created_at"],
+                        "confirmed": True}
     assert client.put(f"/lines/{ids['l2']}/people/{TECH}", json={"role": "member"}).status_code == 200
     people = client.get(f"/lines/{ids['l1']}/people").json()["items"]
     assert [(p["user_id"], p["role"]) for p in people] == [(TECH, "owner")]
@@ -100,3 +101,17 @@ def test_tenant_isolation(env):
     assert client.put("/me/profile", json={"home_line_id": ids["l1"]}).status_code == 404
     assert client.put(f"/personas/members/{TECH}", json={"persona": "manager"}).status_code == 404
     assert [m["user_id"] for m in client.get("/personas/members").json()["items"]] == [USER_B]
+
+
+def test_engineer_picks_several_lines_then_admin_confirms(env):
+    client, who, _, ids = env
+    as_tech(who)
+    r = client.put("/me/lines", json={"line_ids": [ids["l1"], ids["l2"]]})
+    assert r.status_code == 200, r.text
+    assert [(x["line_id"], x["confirmed"]) for x in r.json()["lines"]] == [(ids["l1"], False), (ids["l2"], False)]
+    assert r.json()["home_line_id"] == ids["l1"]
+    assert client.put("/me/lines", json={"line_ids": [ids["l2"]]}).json()["lines"][0]["line_id"] == ids["l2"]
+    who.current = principal(scopes=WRITE)
+    assert client.put(f"/lines/{ids['l2']}/people/{TECH}", json={"role": "owner"}).json()["confirmed"] is True
+    who.current = principal(tenant=TENANT_B, user=USER_B, scopes=WRITE)
+    assert client.put("/me/lines", json={"line_ids": [ids["l1"]]}).status_code == 404

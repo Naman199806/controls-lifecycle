@@ -31,7 +31,7 @@ export function SectionNav({ label, sections, active, badges, className }: {
             <Link key={s.key} href={s.href} aria-current={on ? "page" : undefined}
               className={cx(TAB, on ? "border-accent text-ink" : "border-transparent text-ink-muted hover:border-line-strong hover:text-ink")}>
               {s.label}
-              {badge && <span className="rounded-full bg-surface-sunken px-1.5 text-xs tabular-nums text-ink-muted" aria-label={`${badge} to look at`}>{badge}</span>}
+              {badge && <><span aria-hidden className="rounded-full bg-surface-sunken px-1.5 text-xs tabular-nums text-ink-muted">{badge}</span><span className="sr-only"> ({badge} to look at)</span></>}
             </Link>
           );
         })}
@@ -45,7 +45,7 @@ export function SectionNav({ label, sections, active, badges, className }: {
               <Link key={p.key} href={p.href} aria-current={on ? "page" : undefined}
                 className={cx(PILL, on ? "border-accent bg-accent-soft font-medium text-ink" : "border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink")}>
                 {p.label}
-                {badge && <span className="rounded-full bg-surface-sunken px-1.5 text-xs tabular-nums text-ink-muted" aria-label={`${badge} to look at`}>{badge}</span>}
+                {badge && <><span aria-hidden className="rounded-full bg-surface-sunken px-1.5 text-xs tabular-nums text-ink-muted">{badge}</span><span className="sr-only"> ({badge} to look at)</span></>}
               </Link>
             );
           })}

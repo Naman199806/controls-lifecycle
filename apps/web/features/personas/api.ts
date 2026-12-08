@@ -12,11 +12,12 @@ const enc = encodeURIComponent;
 export const MOCK_ME = "00000000-0000-7000-8000-00000000me01";          // = features/tenants MOCK_USER_ID
 export const PERSONA_STORAGE_KEY = "cl.persona.v1";
 
-export interface LineAssignment { line_id: string; user_id: string; role: LineRole; created_at: string }
+export interface LineAssignment { line_id: string; user_id: string; role: LineRole; created_at: string; confirmed?: boolean }
 
 // ---- offline mock ----------------------------------------------------------------------------
 
-interface Stored { persona?: Persona; home_line_id?: string | null }
+/** `lines`: the lines the demo user picked themselves (Settings › My lines), kept across reloads. */
+interface Stored { persona?: Persona; home_line_id?: string | null; lines?: string[] }
 interface MockDb {
   roles: Record<string, string>;
   profiles: Record<string, Stored>;
@@ -65,7 +66,13 @@ function mock(): MockDb {
   if (!db) {
     db = seed();
     const mine = readMine();
-    if (mine) db.profiles[MOCK_ME] = { ...db.profiles[MOCK_ME], ...mine };
+    if (mine) {
+      const { lines, ...rest } = mine;
+      db.profiles[MOCK_ME] = { ...db.profiles[MOCK_ME], ...rest };
+      for (const id of Array.isArray(lines) ? lines.slice(0, 200) : []) {
+        if (typeof id === "string") db.people.push({ line_id: id, user_id: MOCK_ME, role: "owner", created_at: AT, confirmed: false });
+      }
+    }
   }
   return db;
 }
@@ -76,7 +83,7 @@ export function resetPersonaMock(): void { db = null; }
 function mockProfile(d: MockDb, userId: string, roleHint?: string | null): Profile {
   const role = d.roles[userId] ?? roleHint ?? "member";
   const stored = d.profiles[userId];
-  const lines = d.people.filter((p) => p.user_id === userId).map((p) => ({ line_id: p.line_id, role: p.role }));
+  const lines = d.people.filter((p) => p.user_id === userId).map((p) => ({ line_id: p.line_id, role: p.role, confirmed: p.confirmed !== false }));
   const chosen = stored?.home_line_id ?? null;
   return {
     user_id: userId, tenant_role: role,
@@ -89,9 +96,11 @@ function mockProfile(d: MockDb, userId: string, roleHint?: string | null): Profi
 function mockSet(userId: string, patch: Stored): Profile {
   const d = mock();
   d.profiles[userId] = { ...d.profiles[userId], ...patch };
-  if (userId === MOCK_ME) writeMine(d.profiles[userId]);
+  if (userId === MOCK_ME) writeMine({ ...d.profiles[userId], lines: myPicked(d) });
   return mockProfile(d, userId);
 }
+
+const myPicked = (d: MockDb) => d.people.filter((p) => p.user_id === MOCK_ME).map((p) => p.line_id);
 
 const pause = () => new Promise((r) => setTimeout(r, 60));
 
@@ -110,6 +119,23 @@ export async function setMyProfile(patch: { persona?: Persona; home_line_id?: st
 export async function resetMyProfile(): Promise<Profile> {
   if (!API_CONFIGURED) { delete mock().profiles[MOCK_ME]; writeMine(null); return mockProfile(mock(), MOCK_ME); }
   return api.delete<Profile>("/me/profile");
+}
+
+/** Pick the lines I own: they become exactly `lineIds`; new ones wait for an owner/admin to confirm. */
+export async function setMyLines(lineIds: string[]): Promise<Profile> {
+  const ids = [...new Set(lineIds)].slice(0, 200);
+  if (!API_CONFIGURED) {
+    const d = mock();
+    d.people = d.people.filter((p) => p.user_id !== MOCK_ME || ids.includes(p.line_id));
+    for (const id of ids) {
+      if (!d.people.some((p) => p.user_id === MOCK_ME && p.line_id === id)) {
+        d.people.push({ line_id: id, user_id: MOCK_ME, role: "owner", created_at: new Date().toISOString(), confirmed: false });
+      }
+    }
+    writeMine({ ...d.profiles[MOCK_ME], lines: myPicked(d) });
+    return mockProfile(d, MOCK_ME);
+  }
+  return api.put<Profile>("/me/lines", { body: { line_ids: ids } });
 }
 
 export async function listMemberProfiles(): Promise<Profile[]> {
@@ -131,8 +157,8 @@ export async function assignLine(lineId: string, userId: string, role: LineRole)
   if (!API_CONFIGURED) {
     const d = mock();
     const old = d.people.find((p) => p.line_id === lineId && p.user_id === userId);
-    if (old) { old.role = role; return old; }
-    const a = { line_id: lineId, user_id: userId, role, created_at: new Date().toISOString() };
+    if (old) { old.role = role; old.confirmed = true; return old; }
+    const a = { line_id: lineId, user_id: userId, role, created_at: new Date().toISOString(), confirmed: true };
     d.people.push(a);
     return a;
   }
@@ -152,7 +178,10 @@ export function fallbackProfile(userId: string | null, tenantRole: string | null
   return {
     user_id: userId ?? "", tenant_role: tenantRole ?? "member",
     persona: mine?.persona ?? defaultPersona(tenantRole), persona_source: mine?.persona ? "chosen" : "default",
-    chosen_home_line_id: mine?.home_line_id ?? null, home_line_id: mine?.home_line_id ?? null, lines: [], updated_at: null,
+    chosen_home_line_id: mine?.home_line_id ?? null,
+    home_line_id: mine?.home_line_id ?? (Array.isArray(mine?.lines) ? mine.lines[0] ?? null : null),
+    lines: (Array.isArray(mine?.lines) ? mine.lines : []).map((id) => ({ line_id: id, role: "owner" as const, confirmed: false })),
+    updated_at: null,
   };
 }
 

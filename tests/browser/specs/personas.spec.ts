@@ -19,7 +19,12 @@ const CATALOG = /\b\d{2,4}[A-Z]?-[A-Z]{1,3}\d/;
 const PLC_TERMS = /\b(PLC|L5X|ladder|rung|firmware|controller tag|I\/O module)\b/i;
 
 async function as(page: Page, profile: { persona: string; home_line_id?: string | null }) {
-  await page.addInitScript(([k, v]) => { window.localStorage.setItem(k, v); }, [KEY, JSON.stringify(profile)] as const);
+  // Seed once per tab, like a real login: later navigations keep what the user changed (My lines, Workspace).
+  await page.addInitScript(([k, v]) => {
+    if (window.sessionStorage.getItem("cl.test.seeded")) return;
+    window.localStorage.setItem(k, v);
+    window.sessionStorage.setItem("cl.test.seeded", "1");
+  }, [KEY, JSON.stringify(profile)] as const);
 }
 
 async function sidebar(page: Page) {
@@ -53,7 +58,7 @@ test.describe("personas", () => {
     await expect(await sidebar(page)).toHaveText(["Home", "Lines", "Incidents", /^Review/, /^Alerts/, "Spares", "Find a part", "Sourcing", "Fixtures and brackets", "Add data", "Settings"]);
     await expect(page.getByRole("combobox", { name: "Switch workspace" })).toHaveValue("engineer");
     await expect(page.getByRole("navigation", { name: "Line sections" }).getByRole("link"))
-      .toHaveText(["Overview", "Performance", "Improve", "Plan", "People & standards"]);
+      .toHaveText(["Overview", "Run", "Improve", "Plan", "Engineering"]);
     await shoot(page, "engineer");
   });
 
@@ -133,7 +138,7 @@ test.describe("personas", () => {
     await crumbs.getByRole("button", { name: "Switch machine" }).click();
     await page.getByRole("menu", { name: "Switch machine" }).getByRole("menuitem", { name: "Filler PLC cell" }).click();
     await expect(page).toHaveURL(/\/machines\/mach-filler\/pm$/);
-    await expect(page.getByRole("navigation", { name: "Maintenance pages" }).getByRole("link", { name: "PM plan" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Maintenance & history pages" }).getByRole("link", { name: "PM plan" })).toHaveAttribute("aria-current", "page");
 
     await crumbs.getByRole("button", { name: "Switch line" }).click();
     await expect(page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: "Packaging line 2" })).toBeVisible();
@@ -147,10 +152,10 @@ test.describe("personas", () => {
     await page.goto("/machines/mach-filler/performance");
     await expect(page.getByRole("heading", { level: 1, name: "OEE & downtime" })).toBeVisible();
     await expect(page.getByText("Downtime by reason")).toBeVisible();
-    for (const [path, title] of [["loto", "LOTO"], ["work-orders", "Work orders"], ["incidents", "Incidents"]] as const) {
+    for (const [path, title] of [["history", "History"], ["downtime", "Downtime log"], ["loto", "LOTO"], ["work-orders", "Work orders"], ["incidents", "Incidents"], ["changes", /PLC changes|Program changes/]] as const) {
       await page.goto(`/machines/mach-filler/${path}`);
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-      await expect(page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Maintenance" })).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Maintenance & history" })).toHaveAttribute("aria-current", "page");
     }
     await page.goto(`/lines/${LINE.id}/pm`);
     await expect(page.getByRole("heading", { level: 1, name: "PMs due" })).toBeVisible();
@@ -159,5 +164,64 @@ test.describe("personas", () => {
     await expect(page).toHaveURL(/\/machines\/mach-press\/pm$/);
     await page.goto(`/lines/${LINE.id}/kpis?machine=mach-press`);
     await expect(page).toHaveURL(/\/machines\/mach-press\/performance$/);
+  });
+
+  test("line first: picker lists My lines then All lines; picking my lines in Settings; one line skips the picker", async ({ page }) => {
+    await as(page, { persona: "engineer" });
+    await page.goto("/");
+    await expect(page.getByText("Start with your lines.")).toBeVisible();
+    await page.goto("/lines");
+    await expect(page.getByRole("heading", { level: 1, name: "Choose a line" })).toBeVisible();
+    await expect(page.getByText("Which lines are yours?")).toBeVisible();
+    const card = page.locator(`[data-line-choice="${LINE.id}"]`);
+    for (const label of ["Owner", "OEE today", "Open incidents"]) await expect(card).toContainText(label);
+    await shoot(page, "line-picker");
+
+    await page.goto("/settings/lines");
+    await page.getByRole("checkbox", { name: LINE.name }).check();
+    await page.getByRole("checkbox", { name: "Packaging line 2" }).check();
+    await page.getByRole("button", { name: "Save my lines" }).click();
+    await expect(page.getByRole("status")).toHaveText("Saved: 2 lines.");
+    await expect(page.getByText("Unconfirmed")).toHaveCount(2);
+
+    await page.goto("/lines");
+    await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("My lines");
+    await expect(page.getByRole("heading", { level: 2, name: /^All lines in / }).first()).toBeVisible();
+    await page.goto("/");
+    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));     // the first line I own is home
+
+    await page.goto("/settings/lines");
+    await page.getByRole("checkbox", { name: "Packaging line 2" }).uncheck();
+    await page.getByRole("button", { name: "Save my lines" }).click();
+    await expect(page.getByRole("status")).toHaveText("Saved: 1 line.");
+    await page.goto("/lines");
+    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));     // one line: the picker skips itself
+    await page.goto("/lines?all=1");
+    await expect(page.getByRole("heading", { level: 1, name: "Choose a line" })).toBeVisible();
+  });
+
+  test("manager line filter is remembered; Knowledge and Engineering tabs open their placeholders", async ({ page }) => {
+    await as(page, { persona: "manager" });
+    await page.goto("/");
+    const cards = page.locator("[data-line-card]");
+    await expect(cards).toHaveCount(4);
+    await page.getByText("Lines:").click();
+    await page.getByRole("group", { name: "Choose lines" }).getByRole("checkbox", { name: "Packaging line 2" }).check();
+    await expect(cards).toHaveCount(1);
+    await page.reload();
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toHaveAttribute("data-line-card", "line-a2");
+    await page.getByText("Lines:").click();
+    await page.getByRole("group", { name: "Choose lines" }).getByRole("radio", { name: "All lines" }).check();
+    await expect(cards).toHaveCount(4);
+
+    await page.goto("/machines/mach-press");
+    await page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Knowledge" }).click();
+    await expect(page).toHaveURL(/\/machines\/mach-press\/knowledge$/);
+    await expect(page.getByText("Machine knowledge is coming")).toBeVisible();
+    await page.goto(`/lines/${LINE.id}`);
+    await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Engineering" }).click();
+    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/engineering$`));
+    await expect(page.getByText("The engineering library is coming")).toBeVisible();
   });
 });

@@ -32,7 +32,8 @@ export interface Profile {
   persona_source: "chosen" | "default";
   home_line_id: string | null;
   chosen_home_line_id: string | null;
-  lines: { line_id: string; role: LineRole }[];
+  /** confirmed false: the member picked the line themselves and no owner/admin confirmed it yet. */
+  lines: { line_id: string; role: LineRole; confirmed?: boolean }[];
   updated_at: string | null;
 }
 
@@ -78,4 +79,40 @@ export function homeRedirect(persona: Persona | null, homeLineId: string | null 
 export function myLineIds(lines: { line_id: string; role: LineRole }[]): string[] {
   return [...lines.filter((l) => l.role === "owner"), ...lines.filter((l) => l.role !== "owner")].map((l) => l.line_id)
     .filter((id, i, all) => all.indexOf(id) === i);
+}
+
+// ---- line first (brief 104 addendum) -----------------------------------------------------------
+
+export interface PickerLine { id: string; name: string; plant: string; plantId?: string }
+export interface PickerGroup<L extends PickerLine = PickerLine> { key: string; title: string; lines: L[] }
+
+/** The line picker: "My lines" (owned first, then worked on) then "All lines in <plant>" for the rest, per plant,
+ *  plants and lines by name. Empty groups are left out. */
+export function pickerGroups<L extends PickerLine>(lines: L[], mine: { line_id: string; role: LineRole }[]): PickerGroup<L>[] {
+  const order = myLineIds(mine);
+  const byId = new Map(lines.map((l) => [l.id, l]));
+  const my = order.map((id) => byId.get(id)).filter((l): l is L => !!l);
+  const mySet = new Set(my.map((l) => l.id));
+  const rest = lines.filter((l) => !mySet.has(l.id));
+  const plants = [...new Set(rest.map((l) => l.plant))].sort((a, b) => a.localeCompare(b));
+  const groups: PickerGroup<L>[] = my.length ? [{ key: "mine", title: "My lines", lines: my }] : [];
+  for (const p of plants) {
+    groups.push({ key: `plant:${p}`, title: my.length ? `All lines in ${p}` : `Lines in ${p}`,
+      lines: rest.filter((l) => l.plant === p).sort((a, b) => a.name.localeCompare(b.name)) });
+  }
+  return groups;
+}
+
+/** Users with one line skip the picker: one line of their own, or only one line in the whole tenant. */
+export function pickerSkip(lineIds: string[], mine: { line_id: string; role: LineRole }[]): string | null {
+  const visible = new Set(lineIds);
+  const my = myLineIds(mine).filter((id) => visible.has(id));
+  if (my.length === 1) return my[0];
+  if (my.length === 0 && lineIds.length === 1) return lineIds[0];
+  return null;
+}
+
+/** First login: an engineer or maintenance person with no lines yet is asked to pick theirs. */
+export function needsLinePick(p: Pick<Profile, "persona" | "lines"> | null): boolean {
+  return !!p && p.persona !== "manager" && p.lines.length === 0;
 }

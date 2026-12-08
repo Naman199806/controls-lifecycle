@@ -38,8 +38,8 @@ export function PersonaMenu({ onNavigate }: { onNavigate?: () => void }) {
       </label>
       {persona === "engineer" && lines && lines.length > 0 && (
         <label className="block">
-          <span className="mb-1 block px-1 text-[11px] font-medium uppercase tracking-wide text-sidebar-ink/70">My line</span>
-          <select aria-label="My line" value={homeLineId ?? ""} className={SELECT}
+          <span className="mb-1 block px-1 text-[11px] font-medium uppercase tracking-wide text-sidebar-ink/70">Opens on</span>
+          <select aria-label="Opens on" value={homeLineId ?? ""} className={SELECT}
             onChange={async (e) => {
               const id = e.target.value || null;
               await setHomeLine(id);

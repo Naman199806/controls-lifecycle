@@ -7,7 +7,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTenant } from "@/features/tenants/tenant-provider";
-import { fallbackProfile, getMyProfile, resetMyProfile, setFallback, setMyProfile } from "./api";
+import { fallbackProfile, getMyProfile, resetMyProfile, setFallback, setMyLines as saveMyLines, setMyProfile } from "./api";
 import { isAdminRole, type Persona, type Profile } from "./logic";
 
 interface PersonaState {
@@ -18,12 +18,14 @@ interface PersonaState {
   admin: boolean | null;
   setPersona: (p: Persona) => Promise<void>;
   setHomeLine: (lineId: string | null) => Promise<void>;
+  /** Pick the lines I own (Settings › My lines, first login). */
+  setMyLines: (lineIds: string[]) => Promise<void>;
   reset: () => Promise<void>;
 }
 
 const Ctx = createContext<PersonaState>({
   profile: null, persona: null, homeLineId: null, admin: null,
-  setPersona: async () => {}, setHomeLine: async () => {}, reset: async () => {},
+  setPersona: async () => {}, setHomeLine: async () => {}, setMyLines: async () => {}, reset: async () => {},
 });
 
 export function PersonaProvider({ children }: { children: ReactNode }) {
@@ -49,6 +51,11 @@ export function PersonaProvider({ children }: { children: ReactNode }) {
 
   const setPersona = useCallback((p: Persona) => update({ persona: p }), [update]);
   const setHomeLine = useCallback((lineId: string | null) => update({ home_line_id: lineId }), [update]);
+  const setMyLines = useCallback(async (ids: string[]) => {
+    if (offline) { setProfile(setFallback(userId, role, { lines: ids })); return; }
+    try { setProfile(await saveMyLines(ids)); }
+    catch { setOffline(true); setProfile(setFallback(userId, role, { lines: ids })); }
+  }, [offline, userId, role]);
   const reset = useCallback(async () => {
     if (offline) { setProfile(setFallback(userId, role, null)); return; }
     setProfile(await resetMyProfile());
@@ -56,7 +63,7 @@ export function PersonaProvider({ children }: { children: ReactNode }) {
 
   const admin = role ? isAdminRole(role) : profile && !offline ? isAdminRole(profile.tenant_role) : null;
   return (
-    <Ctx.Provider value={{ profile, persona: profile?.persona ?? null, homeLineId: profile?.home_line_id ?? null, admin, setPersona, setHomeLine, reset }}>
+    <Ctx.Provider value={{ profile, persona: profile?.persona ?? null, homeLineId: profile?.home_line_id ?? null, admin, setPersona, setHomeLine, setMyLines, reset }}>
       {children}
     </Ctx.Provider>
   );

@@ -11,8 +11,8 @@ const LINE = { id: "line-a1", name: "Filler line 1" };
 const OTHER_LINE = { id: "line-a2", name: "Packaging line 2" };
 const MACHINE = { id: "mach-press", name: "Cap press" };
 
-const LINE_SECTIONS = ["Overview", "Performance", "Improve", "Plan", "People & standards"];
-const MACHINE_SECTIONS = ["Overview", "Performance", "Maintenance", "Troubleshoot", "Parts", "Docs"];
+const LINE_SECTIONS = ["Overview", "Run", "Improve", "Plan", "Engineering"];
+const MACHINE_SECTIONS = ["Overview", "Performance", "Maintenance & history", "Troubleshoot", "Parts", "Knowledge"];
 
 async function primaryTabsAtMostSix(page: Page) {
   const tabs = page.locator("[data-primary-tabs]:visible a");
@@ -60,7 +60,7 @@ test.describe("navigation", () => {
   test("home → line → switch line → every line section → machine → every machine section → search → back", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Lines", exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "All lines" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Choose a line" })).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: new RegExp(`^${LINE.name}`) }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
     await expect(page.getByRole("heading", { level: 1, name: LINE.name })).toBeVisible();
@@ -69,18 +69,20 @@ test.describe("navigation", () => {
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(crumbs.getByRole("link", { name: "Akron Assembly" })).toBeVisible();
     await expect(crumbs.getByRole("link", { name: LINE.name })).toBeVisible();
-    await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Performance" }).click();
+    await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Improve" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/kpis$`));
     await crumbs.getByRole("button", { name: "Switch line" }).click();
     await page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: OTHER_LINE.name }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${OTHER_LINE.id}/kpis$`));
     await expect(crumbs.getByRole("link", { name: OTHER_LINE.name })).toBeVisible();
 
-    // The Lines item now opens the last line visited; "All lines" is one click away in the switcher.
+    // Line first (brief 104 addendum): the Lines item always opens the line picker.
     await crumbs.getByRole("button", { name: "Switch line" }).click();
     await page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: LINE.name }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/kpis$`));
     await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Lines", exact: true }).click();
+    await expect(page).toHaveURL(/\/lines$/);
+    await page.getByRole("main").locator(`[data-line-choice="${LINE.id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
 
     await visitSections(page, "Line sections", LINE_SECTIONS);

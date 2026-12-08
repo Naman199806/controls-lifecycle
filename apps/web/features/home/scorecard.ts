@@ -113,3 +113,28 @@ export function age(iso: string | null, now: Date = new Date()): string {
   const h = Math.max(0, (now.getTime() - new Date(iso).getTime()) / 3_600_000);
   return h < 1 ? "under 1 h" : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`;
 }
+
+// ---- line filter (brief 104 addendum): managers choose lines too; the choice is remembered -------
+
+export type LineFilter = { mode: "all" } | { mode: "pick"; ids: string[] };
+export const LINE_FILTER_KEY = "cl.scorecard-lines.v1";
+
+/** Parse a stored filter; anything unexpected means "all lines". */
+export function parseLineFilter(raw: string | null): LineFilter {
+  try {
+    const v = raw ? JSON.parse(raw) : null;
+    if (v?.mode === "pick" && Array.isArray(v.ids)) {
+      const ids = v.ids.filter((x: unknown): x is string => typeof x === "string").slice(0, 200);
+      if (ids.length) return { mode: "pick", ids };
+    }
+  } catch { /* fall through */ }
+  return { mode: "all" };
+}
+
+/** Cards for the chosen lines. A pick that matches no line any more shows every line rather than nothing. */
+export function filterCards<C extends { lineId: string }>(cards: C[], f: LineFilter): C[] {
+  if (f.mode === "all") return cards;
+  const want = new Set(f.ids);
+  const got = cards.filter((c) => want.has(c.lineId));
+  return got.length ? got : cards;
+}
