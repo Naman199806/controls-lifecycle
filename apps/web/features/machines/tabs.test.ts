@@ -5,7 +5,7 @@ import { activeLineTab, lineTabs } from "../lines/tabs";
 
 test("machine hub: one tab list, fixed order and labels", () => {
   const tabs = machineTabs("mach-press", "line-a1");
-  assert.deepEqual(tabs.map((t) => t.label), ["Overview", "Troubleshoot", "Incidents", "Process", "Live", "Retrofit", "Parts (CAD)", "Manuals"]);
+  assert.deepEqual(tabs.map((t) => t.label), ["Overview", "Troubleshoot", "PLC logic", "Incidents", "Process", "Live", "Retrofit", "Parts (CAD)", "Manuals"]);
   const href = Object.fromEntries(tabs.map((t) => [t.key, t.href]));
   assert.equal(href.overview, "/machines/mach-press");
   assert.equal(href.incidents, "/machines/mach-press/incidents");

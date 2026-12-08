@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
-  Badge, Button, Card, CardHeader, CatalogNo, Input, PageHeader, Skeleton, cx,
+  Badge, Button, ButtonLink, Card, CardHeader, CatalogNo, Input, PageHeader, Skeleton, cx,
 } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -305,7 +305,7 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
       ]} />
       <PageHeader title={machine.name} eyebrow={<>{line.name} · {plant.name}</>}
         description="Ask about a fault code or a symptom. Answers come from this machine's manuals, fault tables, parts and work orders, and cite them. Read-only: nothing is written to the machine."
-        actions={<OpenIncidentLink machineId={machine.id} source="troubleshoot" code={code || undefined} />} />
+        actions={<span className="flex flex-wrap gap-2"><ButtonLink href={`/machines/${encodeURIComponent(machine.id)}/fault-trace${code ? `?code=${encodeURIComponent(code)}` : ""}`} size="sm">Show PLC logic</ButtonLink><OpenIncidentLink machineId={machine.id} source="troubleshoot" code={code || undefined} /></span>} />
       <MachineTabs machineId={machine.id} lineId={line.id} />
       {code && <div className="mb-4"><ConfirmedKnowledge machineId={machine.id} faultCode={code} /></div>}
 

@@ -1398,6 +1398,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/fault-trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fault Trace */
+        get: operations["fault_trace_machines__machine_id__fault_trace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/fault-trace/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fault Trace Explain */
+        post: operations["fault_trace_explain_machines__machine_id__fault_trace_explain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/fault-trace/watch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fault Trace Watch */
+        post: operations["fault_trace_watch_machines__machine_id__fault_trace_watch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/ingest": {
         parameters: {
             query?: never;
@@ -2742,6 +2793,19 @@ export interface components {
             machine: components["schemas"]["AssetMachineOut"];
             proposal: components["schemas"]["ReviewItemOut"];
         };
+        /** AccessRef */
+        AccessRef: {
+            /** Citation */
+            citation: string;
+            /** Comment */
+            comment?: string | null;
+            /** Instruction */
+            instruction?: string | null;
+            /** Operand */
+            operand: string;
+            /** Role */
+            role: string;
+        };
         /** ActionIn */
         ActionIn: {
             /** Due On */
@@ -3526,6 +3590,37 @@ export interface components {
              */
             synthetic: boolean;
         };
+        /** ConditionView */
+        ConditionView: {
+            /**
+             * Effect
+             * @default unknown
+             * @enum {string}
+             */
+            effect: "causing" | "blocking" | "stale" | "unknown";
+            /** Instr Id */
+            instr_id?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "contact" | "timer_bit" | "one_shot" | "compare";
+            /** Mnemonic */
+            mnemonic: string;
+            /**
+             * Negated
+             * @default false
+             */
+            negated: boolean;
+            /** Note */
+            note?: string | null;
+            /** Operands */
+            operands: components["schemas"]["OperandView"][];
+            /** Passes */
+            passes?: boolean | null;
+            /** Text */
+            text: string;
+        };
         /**
          * ConfirmIn
          * @description Optional corrections by the person confirming. Asset proposals take manufacturer, model and category;
@@ -4158,22 +4253,6 @@ export interface components {
             /** Source */
             source: string;
         };
-        /** ExplainOut */
-        ExplainOut: {
-            /** Available */
-            available: boolean;
-            /** Citations */
-            citations?: string[];
-            /** Label */
-            label: string;
-            /**
-             * Reason
-             * @description Why no note was produced
-             */
-            reason?: string | null;
-            /** Text */
-            text?: string | null;
-        };
         /** ExtractIn */
         ExtractIn: {
             /**
@@ -4296,6 +4375,75 @@ export interface components {
             items: components["schemas"]["FaultProposalOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** FaultTraceOut */
+        FaultTraceOut: {
+            /** Alarm Map Available */
+            alarm_map_available: boolean;
+            /** Controller */
+            controller?: string | null;
+            /** Fault Active */
+            fault_active?: boolean | null;
+            /** Fault Code */
+            fault_code: string;
+            /** Formats */
+            formats: string[];
+            live: components["schemas"]["LiveSummary"];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Matches */
+            matches?: components["schemas"]["TagMatch"][];
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Part Links */
+            part_links: components["schemas"]["PartLink"][];
+            /** Parts */
+            parts?: components["schemas"]["PartRef"][];
+            /**
+             * Policy Version
+             * @default fault-trace-1.0.0
+             */
+            policy_version: string;
+            /**
+             * Read Only Note
+             * @default Read-only: values come from the collector's read-only subscription. Nothing here writes to the PLC.
+             */
+            read_only_note: string;
+            /** Readers */
+            readers?: components["schemas"]["AccessRef"][];
+            /** Resetters */
+            resetters?: components["schemas"]["RungTrace"][];
+            /** Setters */
+            setters?: components["schemas"]["RungTrace"][];
+            /**
+             * Snapshot
+             * @description Compact copy to attach to an incident timeline event
+             */
+            snapshot: {
+                [key: string]: unknown;
+            };
+            /** Sources */
+            sources?: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "ambiguous" | "no_match" | "logic_not_imported";
+            /** Tag */
+            tag?: string | null;
+            tag_view?: components["schemas"]["OperandView"] | null;
+            /** Upstream */
+            upstream?: components["schemas"]["RungTrace"][];
+            /** Watch Tags */
+            watch_tags?: string[];
         };
         /** FieldProposal */
         FieldProposal: {
@@ -5692,6 +5840,36 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** LiveSummary */
+        LiveSummary: {
+            /** Connected */
+            connected: boolean;
+            /**
+             * Current
+             * @default 0
+             */
+            current: number;
+            /**
+             * Evaluated At
+             * Format: date-time
+             */
+            evaluated_at: string;
+            /**
+             * Missing
+             * @default 0
+             */
+            missing: number;
+            /**
+             * Stale
+             * @default 0
+             */
+            stale: number;
+            /**
+             * Stale After S
+             * @default 30
+             */
+            stale_after_s: number;
+        };
         /** LossRef */
         LossRef: {
             /** Events */
@@ -6159,6 +6337,30 @@ export interface components {
             /** Voltage */
             voltage?: string | null;
         };
+        /** NodeView */
+        NodeView: {
+            /** Id */
+            id?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "instr" | "branch";
+            /** Legs */
+            legs?: components["schemas"]["NodeView"][][];
+            /** Mnemonic */
+            mnemonic?: string | null;
+            /** Operands */
+            operands?: components["schemas"]["OperandView"][];
+            /** Passes */
+            passes?: boolean | null;
+            /**
+             * Role
+             * @default other
+             * @enum {string}
+             */
+            role: "condition" | "target" | "output" | "other" | "branch";
+        };
         /** NumberRefOut */
         NumberRefOut: {
             /**
@@ -6269,6 +6471,57 @@ export interface components {
             items: components["schemas"]["ObservationOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** OperandView */
+        OperandView: {
+            /** Address */
+            address?: string | null;
+            /** Alias Chain */
+            alias_chain?: string[];
+            /** Catalog Number */
+            catalog_number?: string | null;
+            /** Data Type */
+            data_type?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Freshness
+             * @default not_live
+             * @enum {string}
+             */
+            freshness: "current" | "stale" | "missing" | "not_live" | "literal";
+            /** Literal */
+            literal?: number | null;
+            /**
+             * Member
+             * @default
+             */
+            member: string;
+            /** Member Note */
+            member_note?: string | null;
+            /** Module */
+            module?: string | null;
+            /** Module Description */
+            module_description?: string | null;
+            /** Preset */
+            preset?: number | null;
+            /** Slot */
+            slot?: number | null;
+            /**
+             * System
+             * @default false
+             */
+            system: boolean;
+            /** Tag */
+            tag?: string | null;
+            /** Text */
+            text: string;
+            /** Value */
+            value?: number | null;
+            /** Value Ts */
+            value_ts?: string | null;
+            /** Vendor */
+            vendor?: string | null;
         };
         /** Option */
         Option: {
@@ -6607,12 +6860,51 @@ export interface components {
             /** Why */
             why: string;
         };
+        /** PartLink */
+        PartLink: {
+            /** Catalog Number */
+            catalog_number?: string | null;
+            /**
+             * Device Id
+             * @description The machine's device record, for the device page
+             */
+            device_id?: string | null;
+            /** Effect */
+            effect: string;
+            /** Module */
+            module: string;
+            /** Vendor */
+            vendor?: string | null;
+        };
         /** PartPage */
         PartPage: {
             /** Items */
             items: components["schemas"]["api__routes__cad__PartOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** PartRef */
+        PartRef: {
+            /** Addresses */
+            addresses?: string[];
+            /** Catalog Number */
+            catalog_number?: string | null;
+            /**
+             * Effect
+             * @default unknown
+             * @enum {string}
+             */
+            effect: "causing" | "blocking" | "stale" | "unknown";
+            /** Module */
+            module: string;
+            /** Module Description */
+            module_description?: string | null;
+            /** Slot */
+            slot?: number | null;
+            /** Tags */
+            tags?: string[];
+            /** Vendor */
+            vendor?: string | null;
         };
         /** PartResult */
         PartResult: {
@@ -7695,6 +7987,55 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** RungTrace */
+        RungTrace: {
+            /** Citation */
+            citation: string;
+            /** Comment */
+            comment?: string | null;
+            /** Conditions */
+            conditions?: components["schemas"]["ConditionView"][];
+            /**
+             * Depth
+             * @default 0
+             */
+            depth: number;
+            /** Energized */
+            energized?: boolean | null;
+            /**
+             * Evaluable
+             * @default true
+             */
+            evaluable: boolean;
+            /**
+             * Feeds
+             * @description For upstream rungs: the condition operand this drives
+             */
+            feeds?: string | null;
+            /** Instruction */
+            instruction?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rung" | "line";
+            /** Note */
+            note?: string | null;
+            /** Number */
+            number: number;
+            /** Operand */
+            operand: string;
+            /** Program */
+            program: string;
+            /** Role */
+            role: string;
+            /** Routine */
+            routine: string;
+            /** Text */
+            text: string;
+            /** Tree */
+            tree?: components["schemas"]["NodeView"][];
+        };
         /** SafetyLineOut */
         SafetyLineOut: {
             /**
@@ -7702,6 +8043,15 @@ export interface components {
              * @enum {string}
              */
             key: "loto" | "guards" | "high_voltage" | "stored_energy" | "read_only";
+            /** Source */
+            source: string;
+            /** Text */
+            text: string;
+        };
+        /** SafetyOut */
+        SafetyOut: {
+            /** Key */
+            key: string;
             /** Source */
             source: string;
             /** Text */
@@ -8403,6 +8753,27 @@ export interface components {
             /** Items */
             items: components["schemas"]["SummaryOut"][];
         };
+        /** TagMatch */
+        TagMatch: {
+            /**
+             * Also
+             * @description Other ways the same tag matched
+             */
+            also?: string[];
+            /** Citation */
+            citation?: string | null;
+            /** Evidence */
+            evidence: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "alarm_map" | "tag_description" | "rung_comment" | "tag_name" | "fault_text" | "array_index";
+            /** Rank */
+            rank: number;
+            /** Tag */
+            tag: string;
+        };
         /** TagOut */
         TagOut: {
             /** Tag */
@@ -8495,6 +8866,13 @@ export interface components {
             /** Href */
             href: string | null;
             proposal: components["schemas"]["ProposalOut"] | null;
+        };
+        /** TraceIn */
+        TraceIn: {
+            /** Code */
+            code: string;
+            /** Tag */
+            tag?: string | null;
         };
         /** TroubleshootIn */
         TroubleshootIn: {
@@ -8711,6 +9089,32 @@ export interface components {
              * @description Client-generated id; retrying with it returns the same walkdown.
              */
             id?: string | null;
+        };
+        /** WatchOut */
+        WatchOut: {
+            /** Available */
+            available: boolean;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Message */
+            message: string;
+            /**
+             * Reason
+             * @default fault_trace
+             */
+            reason: string;
+            /** Tags */
+            tags: string[];
+            /**
+             * Ttl Minutes
+             * @default 60
+             */
+            ttl_minutes: number;
         };
         /** Why */
         Why: {
@@ -9028,6 +9432,34 @@ export interface components {
              */
             values: components["schemas"]["ProposedValueOut"][];
         };
+        /** ExplainOut */
+        api__routes__fault_trace__ExplainOut: {
+            /** Ai Status */
+            ai_status: string;
+            /** Checks */
+            checks: string[];
+            /** Citations */
+            citations: string[];
+            /** Dropped */
+            dropped: number;
+            /** Fault Code */
+            fault_code: string;
+            /** Label */
+            label: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Right Now */
+            right_now: string;
+            /** Safety */
+            safety: components["schemas"]["SafetyOut"][];
+            /** Summary */
+            summary: string;
+            /** Tag */
+            tag: string | null;
+        };
         /** ActionOut */
         api__routes__incidents__ActionOut: {
             /**
@@ -9342,6 +9774,22 @@ export interface components {
             title: string;
             /** Unit */
             unit: string | null;
+        };
+        /** ExplainOut */
+        api__routes__process__ExplainOut: {
+            /** Available */
+            available: boolean;
+            /** Citations */
+            citations?: string[];
+            /** Label */
+            label: string;
+            /**
+             * Reason
+             * @description Why no note was produced
+             */
+            reason?: string | null;
+            /** Text */
+            text?: string | null;
         };
         /** ImportOut */
         api__routes__process__ImportOut: {
@@ -12428,6 +12876,112 @@ export interface operations {
             };
         };
     };
+    fault_trace_machines__machine_id__fault_trace_get: {
+        parameters: {
+            query: {
+                /** @description Fault code as the HMI shows it */
+                code: string;
+                /** @description Pick one tag when the code is ambiguous */
+                tag?: string | null;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultTraceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fault_trace_explain_machines__machine_id__fault_trace_explain_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TraceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__routes__fault_trace__ExplainOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fault_trace_watch_machines__machine_id__fault_trace_watch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TraceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ingest_into_machine_machines__machine_id__ingest_post: {
         parameters: {
             query?: never;
@@ -13953,7 +14507,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ExplainOut"];
+                    "application/json": components["schemas"]["api__routes__process__ExplainOut"];
                 };
             };
             /** @description Validation Error */

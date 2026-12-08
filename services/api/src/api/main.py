@@ -50,6 +50,7 @@ from .routes.cad import router as cad_router
 from .routes.incidents import router as incidents_router
 from .routes.problem_reports import router as problem_reports_router
 from .routes.availability import router as availability_router
+from .routes.fault_trace import router as fault_trace_router
 
 
 def create_app() -> FastAPI:
@@ -68,7 +69,7 @@ def create_app() -> FastAPI:
         assets_router, manuals_router, troubleshoot_router, kpis_router, process_router,
         selection_router, proposals_router, integrations_router,
         collector_ingest_router, retrofit_router, live_router, line_assistant_router, cad_router,
-        incidents_router, problem_reports_router, availability_router,
+        incidents_router, problem_reports_router, availability_router, fault_trace_router,
     ):
         app.include_router(r)
     register_readiness(app)
