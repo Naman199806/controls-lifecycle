@@ -1,0 +1,100 @@
+"""Subscribe-only MQTT client (paho-mqtt 2.x).
+
+Read-only by construction:
+  * this wrapper has no publish / will_set method, and the inner paho client's publish and will_set
+    are replaced by functions that raise, so no code path can send an application PUBLISH;
+  * no will message, so the broker never publishes on our behalf when we drop off;
+  * Sparkplug NCMD / DCMD (writes to edge nodes) and host STATE topics are refused as subscriptions.
+The only packets sent are MQTT protocol ones: CONNECT, SUBSCRIBE, PUBACK, PINGREQ, DISCONNECT.
+"""
+from __future__ import annotations
+
+import logging
+import ssl
+import threading
+from typing import Callable, Optional, Sequence
+
+import paho.mqtt.client as paho
+
+from collector.mqtt.config import BrokerConfig
+from collector.mqtt.errors import MqttReadOnlyViolation
+
+log = logging.getLogger("collector.mqtt")
+
+
+def _refuse(*_a, **_k):
+    raise MqttReadOnlyViolation("The MQTT collector is subscribe-only: publishing is disabled")
+
+
+def _is_command_filter(f: str) -> bool:
+    levels = f.split("/")
+    if levels[0] not in ("spBv1.0", "+", "#"):
+        return False
+    if levels[0] == "#" or (len(levels) > 2 and levels[2] in ("NCMD", "DCMD", "STATE", "+", "#")):
+        return True
+    return len(levels) > 1 and levels[1] in ("STATE", "#")
+
+
+class ReadOnlyMqttClient:
+    def __init__(self, broker: BrokerConfig, password: Optional[str] = None) -> None:
+        self.broker = broker
+        self.connected = threading.Event()
+        c = paho.Client(paho.CallbackAPIVersion.VERSION2, client_id=broker.client_id, clean_session=True)
+        c.publish = _refuse          # instance attributes shadow paho's methods
+        c.will_set = _refuse
+        if broker.username:
+            c.username_pw_set(broker.username, password)
+        if broker.tls:
+            ctx = ssl.create_default_context(cafile=str(broker.ca_file) if broker.ca_file else None)
+            c.tls_set_context(ctx)
+        c.reconnect_delay_set(min_delay=1, max_delay=60)
+        self._paho = c
+        self._subs: list[str] = []
+        self._on_message: Optional[Callable[[str, bytes], None]] = None
+        c.on_connect = self._handle_connect
+        c.on_disconnect = self._handle_disconnect
+        c.on_message = self._handle_message
+
+    def start(self, subscriptions: Sequence[str], on_message: Callable[[str, bytes], None]) -> None:
+        bad = [s for s in subscriptions if _is_command_filter(s)]
+        if bad:
+            raise MqttReadOnlyViolation(
+                f"Refusing to subscribe to Sparkplug command / host STATE topics: {', '.join(bad)}",
+                details={"topics": bad})
+        self._subs = list(subscriptions)
+        self._on_message = on_message
+        self._paho.connect_async(self.broker.host, self.broker.port, keepalive=self.broker.keepalive_s)
+        self._paho.loop_start()
+
+    def stop(self) -> None:
+        try:
+            self._paho.disconnect()
+        finally:
+            self._paho.loop_stop()
+            self.connected.clear()
+
+    # ---- paho callbacks (network thread) --------------------------------------------------------
+
+    def _handle_connect(self, client, userdata, flags, reason_code, properties=None) -> None:
+        if getattr(reason_code, "is_failure", False):
+            log.warning("mqtt.connect_failed", extra={"reason": str(reason_code)})
+            return
+        if self._subs:   # clean session: subscribe again after every (re)connect
+            client.subscribe([(s, 1) for s in self._subs])
+        self.connected.set()
+        log.info("mqtt.connected", extra={"host": self.broker.host, "subscriptions": len(self._subs)})
+
+    def _handle_disconnect(self, client, userdata, flags, reason_code, properties=None) -> None:
+        self.connected.clear()
+        log.info("mqtt.disconnected", extra={"reason": str(reason_code)})
+
+    def _handle_message(self, client, userdata, msg) -> None:
+        if self._on_message is None:
+            return
+        try:
+            self._on_message(msg.topic, bytes(msg.payload))
+        except Exception:  # never let one bad message kill the network loop
+            log.exception("mqtt.message_failed", extra={"topic": msg.topic})
+
+
+__all__ = ["ReadOnlyMqttClient"]
