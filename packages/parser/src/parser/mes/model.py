@@ -1,0 +1,96 @@
+"""MES export types: downtime events and production runs (counts per shift). Read-only copies."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Literal, Optional
+
+from parser.core.errors import AppError
+
+Kind = Literal["downtime", "production"]
+KINDS: tuple[Kind, ...] = ("downtime", "production")
+
+
+class MesParseError(AppError, ValueError):
+    """The file cannot be read as an MES export at all (row problems go to `rejected`)."""
+    code = "PARSER_MES_INVALID"
+
+
+class MesLimitError(MesParseError):
+    """More data rows than one import accepts (same code; details.max_rows says why)."""
+
+
+@dataclass(frozen=True)
+class DowntimeEvent:
+    """One stop of a machine or line. Times are UTC; `planned` stops (changeover, CIP, breaks,
+    planned maintenance) are excluded from availability, per the standard OEE definition."""
+    start: datetime
+    end: datetime
+    machine_ref: Optional[str]
+    line_ref: Optional[str]
+    reason_code: Optional[str]
+    reason_text: Optional[str]
+    planned: bool
+    source_row: int                   # 1-based line in the file (header is row 1)
+
+    @property
+    def duration_minutes(self) -> float:
+        minutes = (self.end - self.start).total_seconds() / 60
+        return int(minutes) if minutes == int(minutes) else round(minutes, 3)
+
+
+@dataclass(frozen=True)
+class ProductionRun:
+    """Counts for one shift (or other period) of a line, or of one machine. Times are UTC."""
+    start: datetime
+    end: datetime
+    shift: Optional[str]
+    line_ref: Optional[str]
+    machine_ref: Optional[str]
+    good: int
+    scrap: int
+    ideal_cycle_seconds: float        # ideal time for one unit, at the machine's rated speed
+    source_row: int
+
+    @property
+    def total(self) -> int:
+        return self.good + self.scrap
+
+    @property
+    def planned_minutes(self) -> float:
+        """Length of the period before any downtime is taken off."""
+        minutes = (self.end - self.start).total_seconds() / 60
+        return int(minutes) if minutes == int(minutes) else round(minutes, 3)
+
+
+@dataclass(frozen=True)
+class RejectedRow:
+    row_number: int
+    reason: str
+    raw: dict[str, str]
+
+
+@dataclass
+class MesResult:
+    kind: Kind
+    file_type: str                                    # csv | xlsx
+    format: str                                       # generic (header synonyms + optional mapping)
+    headers: list[str]
+    column_map: dict[str, str]                        # field -> header used
+    day_first: bool
+    events: list[DowntimeEvent] = field(default_factory=list)
+    runs: list[ProductionRun] = field(default_factory=list)
+    rejected: list[RejectedRow] = field(default_factory=list)
+    raw_rows: list[tuple[int, dict[str, str]]] = field(default_factory=list)
+
+    @property
+    def total_rows(self) -> int:
+        """Non-blank data rows read: always len(events or runs) + len(rejected)."""
+        return len(self.raw_rows)
+
+    @property
+    def valid_rows(self) -> int:
+        return len(self.events) + len(self.runs)
+
+    def preview(self, n: int = 20) -> list[dict[str, str | int]]:
+        return [{"row_number": row, **raw} for row, raw in self.raw_rows[:n]]

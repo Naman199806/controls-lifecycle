@@ -1,0 +1,199 @@
+"use client";
+import Link from "next/link";
+import { Badge, Card, CardHeader, EmptyState, Stat, Table, Td, Th } from "@/components/ui/primitives";
+import { OeeTrendChart, ParetoChart } from "./charts";
+import { changeText, formatCount, formatMinutes, formatPct, windowText } from "./logic";
+import type { KpiLoss, KpiOee, LineKpis } from "./types";
+
+/** Big numbers, OEE per day, loss Pareto, top losses (linked to the machine and its risk), per shift and
+ *  per machine tables, and the formulas with this period's inputs. Every number is a rule-based calculation. */
+export function LineKpiView({ data }: { data: LineKpis }) {
+  const c = data.current;
+  const empty = data.data.runs === 0 && data.data.events === 0;
+  if (empty) {
+    return (
+      <EmptyState title="No MES data for this line yet"
+        body="Import a downtime log and production counts per shift from your MES or line logs below. OEE, top losses and MTBF / MTTR appear here once rows match this line's machines." />
+    );
+  }
+  const i = c.inputs;
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <Stat label="OEE" value={formatPct(c.oee)} tone={data.change.direction === "down" ? "danger" : undefined}
+          hint={changeText(data.change)} />
+        <Stat label="Availability" value={formatPct(c.availability)}
+          hint={`${formatMinutes(i.unplanned_downtime_minutes)} unplanned down of ${formatMinutes(i.planned_production_minutes)}`} />
+        <Stat label="Performance" value={formatPct(c.performance)}
+          hint={`${formatMinutes(i.ideal_output_minutes)} ideal output in ${formatMinutes(i.run_minutes)} run`} />
+        <Stat label="Quality" value={formatPct(c.quality)}
+          hint={`${formatCount(i.good_count)} good · ${formatCount(i.scrap_count)} scrap`} />
+      </div>
+      {c.warnings.length > 0 && (
+        <ul className="rounded-lg border border-line bg-accent-soft px-4 py-2 text-sm text-ink">
+          {c.warnings.map((w) => <li key={w}>{w}</li>)}
+        </ul>
+      )}
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Card>
+          <CardHeader title="OEE per day" subtitle={`${windowText(data.window)} · previous period ${formatPct(data.previous.oee)}`} />
+          <div className="px-2 py-3 sm:px-4">
+            {data.trend.length ? <OeeTrendChart days={data.trend} /> : <p className="text-sm text-ink-muted">No production counts in this period.</p>}
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title="Downtime by reason" subtitle={`Unplanned only · ${formatMinutes(data.planned_downtime_minutes)} planned downtime excluded`} />
+          <div className="px-4 py-3">
+            {data.pareto_reason.length ? <ParetoChart losses={data.pareto_reason} /> : <p className="text-sm text-ink-muted">No unplanned stops in this period.</p>}
+          </div>
+        </Card>
+      </div>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <TopLosses losses={data.top_losses} />
+        <Card>
+          <CardHeader title="Downtime by machine" subtitle="Unplanned stop minutes per machine" />
+          <div className="px-4 py-3">
+            {data.pareto_machine.length ? <ParetoChart losses={data.pareto_machine} linkMachines /> : <p className="text-sm text-ink-muted">No unplanned stops in this period.</p>}
+          </div>
+        </Card>
+      </div>
+
+      {data.by_shift.length > 0 && <OeeTable title="By shift" rows={data.by_shift} />}
+      {data.by_machine.length > 0 && <OeeTable title="By machine" rows={data.by_machine} />}
+
+      {data.reliability.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold text-ink">Machine reliability</h2>
+          <MobileCards rows={data.reliability.map((r) => ({
+            key: r.machine_id, title: r.machine_name ?? r.machine_id, href: `/machines/${encodeURIComponent(r.machine_id)}`,
+            cells: [["Failures", String(r.failures)], ["Unplanned down", formatMinutes(r.downtime_minutes)],
+              ["MTBF", r.mtbf_minutes == null ? "No failures" : formatMinutes(r.mtbf_minutes)], ["MTTR", formatMinutes(r.mttr_minutes)]],
+          }))} />
+          <div className="hidden md:block"><Table>
+            <thead><tr><Th>Machine</Th><Th className="text-right">Failures</Th><Th className="text-right">Unplanned down</Th><Th className="text-right">MTBF</Th><Th className="text-right">MTTR</Th></tr></thead>
+            <tbody>
+              {data.reliability.map((r) => (
+                <tr key={r.machine_id}>
+                  <Td><Link href={`/machines/${encodeURIComponent(r.machine_id)}`} className="hover:underline">{r.machine_name ?? r.machine_id}</Link></Td>
+                  <Td className="text-right tabular-nums">{r.failures}</Td>
+                  <Td className="text-right tabular-nums">{formatMinutes(r.downtime_minutes)}</Td>
+                  <Td className="text-right tabular-nums" title={r.formula.mtbf}>{r.mtbf_minutes == null ? "No failures" : formatMinutes(r.mtbf_minutes)}</Td>
+                  <Td className="text-right tabular-nums" title={r.formula.mttr}>{formatMinutes(r.mttr_minutes)}</Td>
+                </tr>
+              ))}
+            </tbody>
+          </Table></div>
+        </section>
+      )}
+
+      <HowComputed oee={c} />
+    </div>
+  );
+}
+
+function TopLosses({ losses }: { losses: KpiLoss[] }) {
+  return (
+    <Card>
+      <CardHeader title="Top losses" subtitle="Machine and reason, most unplanned minutes first. Each links to the machine's lifecycle and spares risk." />
+      {losses.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">No unplanned stops in this period.</p> : (
+        <ol className="divide-y divide-line">
+          {losses.map((l, n) => (
+            <li key={l.key} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+              <span aria-hidden className="w-4 shrink-0 text-xs font-medium text-ink-faint tabular-nums">{n + 1}</span>
+              <div className="min-w-0 flex-1 basis-48">
+                <div className="truncate font-medium text-ink">
+                  {l.machine_href ? <Link href={l.machine_href} className="hover:underline">{l.machine_name ?? "Machine"}</Link> : "Line (no machine matched)"}
+                </div>
+                <div className="truncate text-xs text-ink-muted">{[l.reason_code, l.reason_text].filter(Boolean).join(" · ") || "No reason given"}</div>
+              </div>
+              <span className="text-sm tabular-nums text-ink">{formatMinutes(l.minutes)}</span>
+              <span className="w-16 text-xs tabular-nums text-ink-muted">{l.events} stop{l.events === 1 ? "" : "s"}</span>
+              {l.machine_href && (
+                <Link href={`${l.machine_href}#risk`} className="flex min-h-10 items-center text-xs text-ink-muted hover:text-ink hover:underline">
+                  {l.risk_score != null ? <Badge tone={l.risk_score >= 70 ? "danger" : l.risk_score >= 40 ? "accent" : "neutral"}>Risk {l.risk_score}</Badge> : "Lifecycle and spares risk"}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+    </Card>
+  );
+}
+
+function OeeTable({ title, rows }: { title: string; rows: KpiOee[] }) {
+  return (
+    <section className="space-y-2">
+      <h2 className="text-sm font-semibold text-ink">{title}</h2>
+      <MobileCards rows={rows.map((r) => ({
+        key: r.key, title: r.label,
+        cells: [["OEE", formatPct(r.oee)], ["Availability", formatPct(r.availability)], ["Performance", formatPct(r.performance)],
+          ["Quality", formatPct(r.quality)], ["Good / scrap", `${formatCount(r.inputs.good_count)} / ${formatCount(r.inputs.scrap_count)}`],
+          ["Unplanned down", formatMinutes(r.inputs.unplanned_downtime_minutes)]],
+      }))} />
+      <div className="hidden md:block"><Table>
+        <thead>
+          <tr><Th>{title === "By shift" ? "Shift" : "Machine"}</Th><Th className="text-right">OEE</Th><Th className="text-right">Availability</Th><Th className="text-right">Performance</Th><Th className="text-right">Quality</Th><Th className="text-right">Good</Th><Th className="text-right">Scrap</Th><Th className="text-right">Unplanned down</Th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key}>
+              <Td className="font-medium">{r.label}</Td>
+              <Td className="text-right font-semibold tabular-nums" title={r.formula.oee}>{formatPct(r.oee)}</Td>
+              <Td className="text-right tabular-nums" title={r.formula.availability}>{formatPct(r.availability)}</Td>
+              <Td className="text-right tabular-nums" title={r.formula.performance}>{formatPct(r.performance)}</Td>
+              <Td className="text-right tabular-nums" title={r.formula.quality}>{formatPct(r.quality)}</Td>
+              <Td className="text-right tabular-nums">{formatCount(r.inputs.good_count)}</Td>
+              <Td className="text-right tabular-nums">{formatCount(r.inputs.scrap_count)}</Td>
+              <Td className="text-right tabular-nums">{formatMinutes(r.inputs.unplanned_downtime_minutes)}</Td>
+            </tr>
+          ))}
+        </tbody>
+      </Table></div>
+    </section>
+  );
+}
+
+/** Below md, a table becomes stacked cards (design system rule). */
+function MobileCards({ rows }: { rows: { key: string; title: string; href?: string; cells: [string, string][] }[] }) {
+  return (
+    <ul className="space-y-2 md:hidden">
+      {rows.map((r) => (
+        <li key={r.key} className="rounded-lg border border-line bg-surface px-4 py-3">
+          <div className="font-medium text-ink">{r.href ? <Link href={r.href} className="hover:underline">{r.title}</Link> : r.title}</div>
+          <dl className="mt-1 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+            {r.cells.map(([k, val]) => (
+              <div key={k} className="flex justify-between gap-2"><dt className="text-ink-muted">{k}</dt><dd className="tabular-nums text-ink">{val}</dd></div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function HowComputed({ oee }: { oee: KpiOee }) {
+  const order = ["planned_production_time", "availability", "performance", "quality", "oee"];
+  return (
+    <Card>
+      <details>
+        <summary className="flex min-h-10 cursor-pointer items-center gap-2 px-4 py-3 text-sm font-semibold text-ink">
+          How these numbers are computed <Badge tone="info">Rule-based calculation</Badge>
+        </summary>
+        <div className="space-y-2 border-t border-line px-4 py-3 text-sm">
+          <ul className="space-y-1 font-mono text-xs text-ink">
+            {order.filter((k) => oee.formula[k]).map((k) => <li key={k}>{oee.formula[k]}</li>)}
+          </ul>
+          <p className="text-xs text-ink-muted">
+            Planned downtime (changeover, cleaning, breaks, planned maintenance) is excluded from availability: it shortens the
+            time the line was meant to run and is not counted as a loss. Overlapping stops on one line count once.
+            Groups are computed from summed inputs, never by averaging ratios.
+          </p>
+          <p className="text-xs text-ink-faint">Source: {oee.source}</p>
+        </div>
+      </details>
+    </Card>
+  );
+}
