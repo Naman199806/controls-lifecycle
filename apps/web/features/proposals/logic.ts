@@ -46,6 +46,18 @@ export interface LossGroup { key: string; label: string; machineName: string | n
   minutesPerWeek: number; events: number; windowDays: number; items: Proposal[] }
 
 /** Cards grouped by the loss they attack: biggest loss first; short-term options before long-term ones. */
+/** Catalog numbers of the parts a proposal cites ("part:<catalog>" sources), in order, once each. */
+export function partCatalogs(p: Pick<Proposal, "sources">): string[] {
+  return [...new Set(p.sources.filter((s) => s.kind === "part" && s.id.startsWith("part:")).map((s) => s.id.slice(5)).filter(Boolean))];
+}
+
+/** `?loss=` matches a loss group by its key ("<machine>|<reason>") or by the reason code alone. */
+export function matchesLoss(groupKey: string, loss: string | null | undefined): boolean {
+  if (!loss) return false;
+  const want = loss.trim().toUpperCase();
+  return groupKey.toUpperCase() === want || (groupKey.split("|")[1] ?? "").toUpperCase() === want;
+}
+
 export function groupByLoss(items: Proposal[]): LossGroup[] {
   const groups = new Map<string, LossGroup>();
   for (const p of items) {

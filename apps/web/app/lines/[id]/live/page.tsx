@@ -1,5 +1,5 @@
 "use client";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -7,6 +7,7 @@ import { Badge, PageHeader } from "@/components/ui/primitives";
 import { getLine, getPlant, listMachines } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { LineTabs } from "@/features/lines/line-tabs";
 import { getLineLive } from "@/features/live/api";
 import { LiveLineView } from "@/features/live/live-view";
 import { POLL_MS } from "@/features/live/logic";
@@ -25,6 +26,7 @@ function UpdatedNote({ paused, updatedAt }: { paused: boolean; updatedAt: number
 
 function LineLiveInner() {
   const { id } = useParams<{ id: string }>();
+  const focusMachine = useSearchParams().get("machine");   // from the machine hub's Live tab
   const ctx = useLoad(async () => {
     const line = await getLine(id);
     // Mock mode animates the line's own machines; with an API the live endpoint lists them.
@@ -55,8 +57,9 @@ function LineLiveInner() {
             <UpdatedNote paused={live.paused} updatedAt={live.updatedAt} />
           </div>
         } />
+      <LineTabs lineId={line.id} />
       {live.error != null && <div className="mb-4"><ErrorNotice error={live.error} /></div>}
-      {live.data ? <LiveLineView data={live.data} />
+      {live.data ? <LiveLineView data={live.data} focusMachine={focusMachine} />
         : live.error == null ? <SkeletonRows rows={6} label="Loading live status" /> : null}
     </div>
   );

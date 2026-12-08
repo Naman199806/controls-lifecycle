@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -14,6 +13,7 @@ import { addCounts } from "@/features/plants/rollup";
 import { loadLineMachines } from "@/features/plants/rollup-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { LineTabs } from "@/features/lines/line-tabs";
 
 function LinePageInner() {
   const { id } = useParams<{ id: string }>();
@@ -33,7 +33,8 @@ function LinePageInner() {
     <div className="mx-auto max-w-[1400px]">
       <Breadcrumbs items={[{ label: "Plants", href: "/plants" }, { label: plant.name, href: `/plants/${encodeURIComponent(plant.id)}` }, { label: line.name }]} />
       <PageHeader title={line.name} eyebrow={plant.name} description="Machines on this line with their worst lifecycle status and spare coverage."
-        actions={<span className="flex items-center gap-3"><Link className="text-sm font-medium underline underline-offset-2 hover:text-ink" href={`/lines/${encodeURIComponent(line.id)}/kpis`}>KPIs</Link><Link className="text-sm font-medium underline underline-offset-2 hover:text-ink" href={`/lines/${encodeURIComponent(line.id)}/proposals`}>Improvements</Link><Link className="text-sm font-medium underline underline-offset-2 hover:text-ink" href={`/lines/${encodeURIComponent(line.id)}/live`}>Live</Link><Link className="text-sm font-medium underline underline-offset-2 hover:text-ink" href={`/lines/${encodeURIComponent(line.id)}/ask`}>Ask</Link><LifecycleSourceNote /></span>} />
+        actions={<LifecycleSourceNote />} />
+      <LineTabs lineId={line.id} />
       <div className="space-y-6">
         {machines.data && (
           <HierarchyStats statuses={addCounts(rows.map((m) => m.statuses))} items={[

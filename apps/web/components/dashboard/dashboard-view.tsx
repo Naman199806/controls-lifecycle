@@ -10,6 +10,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { useTenant } from "@/features/tenants/tenant-provider";
 import { TakeTourButton } from "@/features/tour";
 import { KpiTiles } from "./kpi-tiles";
+import { MorningTiles } from "./morning-tiles";
 import { TopOpportunityTile } from "@/features/proposals/top-opportunity-tile";
 import { loadDashboard, type DashboardData } from "./load-dashboard";
 import type { DeviceRow } from "./summarize";
@@ -23,7 +24,7 @@ export function DashboardView() {
       <PageHeader
         eyebrow={active?.name}
         title="Overview"
-        description="Lifecycle and spare-parts risk across your installed base."
+        description="Your morning view: what is down now, the biggest loss, the best fix, and the parts at risk."
         actions={data?.sample ? <><Badge tone="info">Sample data</Badge><TakeTourButton /></> : undefined}
       />
       {error ? <DashboardError error={error} onRetry={reload} />
@@ -43,7 +44,11 @@ function DashboardBody({ data, tenantKey }: { data: DashboardData; tenantKey: st
   const split = (machines: number, parts: number) => `${plural(machines, "machine")} · ${plural(parts, "part")}`;
   return (
     <div className="space-y-4">
-      <div data-tour="risk-tiles" className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+      <MorningTiles tenantKey={tenantKey} noSpare={s.noSpare} />
+      <KpiTiles tenantKey={tenantKey} />
+      <TopOpportunityTile tenantKey={tenantKey} />
+
+      <div data-tour="risk-tiles" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat label="Machines" value={s.machines}
           hint={`${s.machinesScored} scored as a whole · ${plural(data.plants, "plant")}${data.truncated ? " (first 40 read)" : ""}`} />
         <Stat label="Parts tracked" value={s.devices} hint="Modules, drives and devices in machines" />
@@ -51,11 +56,7 @@ function DashboardBody({ data, tenantKey }: { data: DashboardData; tenantKey: st
           hint={lcHint ?? split(s.machineEndOfLife, s.endOfLife)} />
         <Stat label="Discontinued" value={lc(disc)} tone={disc && data.lifecycleKnown ? "danger" : undefined}
           hint={lcHint ?? split(s.machineDiscontinued, s.discontinued)} />
-        <Stat label="Parts with no spare" value={s.noSpare} tone={s.noSpare ? "danger" : undefined} hint="Nothing matching in the storeroom" />
       </div>
-
-      <KpiTiles tenantKey={tenantKey} />
-      <TopOpportunityTile tenantKey={tenantKey} />
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>

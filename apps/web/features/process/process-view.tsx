@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -7,6 +6,7 @@ import {
   Badge, Button, Card, CardHeader, EmptyState, Input, PageHeader, Stat, Table, Td, Th, cx,
 } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant } from "@/features/plants/api";
+import { MachineTabs } from "@/features/machines/machine-tabs";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { explainDrift, getChart, listEvents, listParameters, setSpec, uploadProcessCsv, uploadSpecCsv } from "./api";
@@ -18,18 +18,6 @@ import {
 import type { ExplainResult, ProcessEvent, ProcessParameter } from "./types";
 
 const enc = encodeURIComponent;
-
-/** Machine sub-navigation. Overview and Manuals are the existing pages; Process is this tab. */
-function MachineTabs({ machineId }: { machineId: string }) {
-  const tab = "inline-flex h-10 items-center border-b-2 px-3 text-sm font-medium md:h-9";
-  return (
-    <nav aria-label="Machine sections" className="mb-5 flex gap-1 border-b border-line">
-      <Link href={`/machines/${enc(machineId)}`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Overview</Link>
-      <Link href={`/machines/${enc(machineId)}/manuals`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Manuals</Link>
-      <Link href={`/machines/${enc(machineId)}/process`} aria-current="page" className={cx(tab, "border-accent text-ink")}>Process</Link>
-    </nav>
-  );
-}
 
 function StatusBadge({ status }: { status: string }) {
   const s = statusOf(status);
@@ -312,7 +300,7 @@ export function ProcessView({ machineId }: { machineId: string }) {
           {dataButton}
         </>}
       />
-      <MachineTabs machineId={machine.id} />
+      <MachineTabs machineId={machine.id} lineId={line.id} />
 
       <div className="space-y-6">
         {(upload.message || upload.error != null) && (
