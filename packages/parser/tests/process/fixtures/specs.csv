@@ -1,0 +1,5 @@
+Parameter,Unit,Target,LSL,USL
+Barrel temp,degC,210,205,215
+Hold pressure,bar,85,82,88
+Cycle time,s,32,,34
+Unknown thing,,,1,0

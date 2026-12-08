@@ -1,0 +1,6 @@
+TagName;Value;t_stamp;Units
+Line4/Press1/Torque;12,5;02.11.2026 08:00:00;Nm
+Line4/Press1/Torque;12,7;02.11.2026 08:01:00;Nm
+Line4/Press1/OilTemp;41,2;02.11.2026 08:00:00;degC
+Line4/Press1/OilTemp;41,4;02.11.2026 08:01:00;degC
+Line4/Press1/Torque;;02.11.2026 08:02:00;Nm
