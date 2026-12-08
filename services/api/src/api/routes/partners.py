@@ -51,7 +51,7 @@ REVIEW = ("proposed", "needs_review")
 
 # ---- schemas ------------------------------------------------------------------------------------
 
-class ConnectIn(BaseModel):
+class PartnerConnectIn(BaseModel):
     """Give exactly one of `api_key` (stored in Vault) or `secret_env` (a host secret's name)."""
     model_config = ConfigDict(extra="forbid")
     partner: Partner
@@ -70,7 +70,7 @@ class ConnectIn(BaseModel):
     plant_id: Optional[UUID] = Field(default=None, description="SPARETECH: match only this plant's storerooms")
 
 
-class SourceOut(BaseModel):
+class PartnerSourceOut(BaseModel):
     label: str
     url: str
 
@@ -80,11 +80,11 @@ class PartnerInfo(BaseModel):
     label: str
     reads: str
     key_hint: str
-    sources: list[SourceOut]
+    sources: list[PartnerSourceOut]
     not_available: list[str] = Field(description="What the partner's published API does not offer, so we do not do it")
 
 
-class ConnectionOut(BaseModel):
+class PartnerConnectionOut(BaseModel):
     id: UUID
     partner: Partner
     label: str
@@ -103,14 +103,14 @@ class ConnectionOut(BaseModel):
     updated_at: Optional[datetime] = None
 
 
-class ConnectionPage(BaseModel):
-    items: list[ConnectionOut]
+class PartnerConnectionPage(BaseModel):
+    items: list[PartnerConnectionOut]
     next_cursor: Optional[str] = None
     partners: list[PartnerInfo]
     vault_available: bool
 
 
-class LinkOut(BaseModel):
+class PartnerLinkOut(BaseModel):
     id: UUID
     connection_id: UUID
     partner: Partner
@@ -131,7 +131,7 @@ class LinkOut(BaseModel):
 
 
 class LinkPage(BaseModel):
-    items: list[LinkOut]
+    items: list[PartnerLinkOut]
     next_cursor: Optional[str] = None
 
 
@@ -144,12 +144,12 @@ class MachineOptions(BaseModel):
     items: list[MachineOption]
 
 
-class ConfirmIn(BaseModel):
+class PartnerConfirmIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     machine_id: Optional[UUID] = Field(default=None, description="Copia: the machine, when not the proposed one")
 
 
-class RevisionOut(BaseModel):
+class PartnerRevisionOut(BaseModel):
     id: UUID
     machine_id: UUID
     revision: str
@@ -165,7 +165,7 @@ class RevisionOut(BaseModel):
 
 
 class RevisionPage(BaseModel):
-    items: list[RevisionOut]
+    items: list[PartnerRevisionOut]
     next_cursor: Optional[str] = None
 
 
@@ -200,15 +200,15 @@ def partner_infos() -> list[PartnerInfo]:
         PartnerInfo(partner="copia", label=copia.LABEL,
                     reads="Repositories, DeviceLink devices and their backups (program files, commit message, author)",
                     key_hint="A Copia personal access or application token with repository, site, project and job read",
-                    sources=[SourceOut(label=f"Copia API {copia.SPEC_VERSION} (OpenAPI)", url=copia.SPEC_URL),
-                             SourceOut(label="Copia API overview", url=copia.OVERVIEW_URL)],
+                    sources=[PartnerSourceOut(label=f"Copia API {copia.SPEC_VERSION} (OpenAPI)", url=copia.SPEC_URL),
+                             PartnerSourceOut(label="Copia API overview", url=copia.OVERVIEW_URL)],
                     not_available=["Webhooks we can receive: Copia's API creates Azure DevOps webhooks only, and the "
                                    "generic webhook's payload is not documented, so we sync on a schedule",
                                    "File download for a source-control commit: map the DeviceLink device to get program files"]),
         PartnerInfo(partner="sparetech", label=sparetech.LABEL,
                     reads="Cleaned material data from creation, change and extension intents (never confirmed or rejected by us)",
                     key_hint="client_id:client_secret from SPARETECH (one token is requested per sync)",
-                    sources=[SourceOut(label=f"SPARETECH {sparetech.SPEC_TITLE} {sparetech.SPEC_VERSION}", url=sparetech.DOC_URL)],
+                    sources=[PartnerSourceOut(label=f"SPARETECH {sparetech.SPEC_TITLE} {sparetech.SPEC_VERSION}", url=sparetech.DOC_URL)],
                     not_available=["Reading the full material master: the Sync API documents no read endpoint for it, "
                                    "so records come from intents",
                                    "A lifecycle / obsolescence or classification field: map one only if your export "
@@ -222,8 +222,8 @@ LINK_LABEL = {"unmatched": "No match yet · pick a machine", "proposed": "Rule p
               "confirmed": "Confirmed by a person", "rejected": "Rejected by a person"}
 
 
-def _conn_out(c: Any, waiting: int = 0) -> ConnectionOut:
-    return ConnectionOut(
+def _conn_out(c: Any, waiting: int = 0) -> PartnerConnectionOut:
+    return PartnerConnectionOut(
         id=c.id, partner=c.partner, label=LABELS.get(c.partner, c.partner), account_label=c.account_label,
         status=c.status, scope=c.scope, secret_source=c.secret_source, secret_env=c.secret_env,
         last_sync_at=c.last_sync_at, last_sync_started_at=c.last_sync_started_at, last_error_code=c.last_error_code,
@@ -231,8 +231,8 @@ def _conn_out(c: Any, waiting: int = 0) -> ConnectionOut:
         waiting_for_review=waiting, connected_at=c.created_at, updated_at=c.updated_at)
 
 
-def _link_out(x: Any, names: Optional[dict] = None) -> LinkOut:
-    return LinkOut(id=x.id, connection_id=x.connection_id, partner=x.partner, object_kind=x.object_kind,
+def _link_out(x: Any, names: Optional[dict] = None) -> PartnerLinkOut:
+    return PartnerLinkOut(id=x.id, connection_id=x.connection_id, partner=x.partner, object_kind=x.object_kind,
                    partner_ref=x.partner_ref, partner_name=x.partner_name, machine_id=x.machine_id,
                    machine_name=(names or {}).get(x.machine_id),
                    storeroom_item_id=x.storeroom_item_id, status=x.status, match_score=x.match_score,
@@ -240,8 +240,8 @@ def _link_out(x: Any, names: Optional[dict] = None) -> LinkOut:
                    last_revision_at=x.last_revision_at, decided_at=x.decided_at, label=LINK_LABEL[x.status])
 
 
-def _rev_out(r: Any) -> RevisionOut:
-    return RevisionOut(id=r.id, machine_id=r.machine_id, revision=r.revision, message=r.message, author=r.author,
+def _rev_out(r: Any) -> PartnerRevisionOut:
+    return PartnerRevisionOut(id=r.id, machine_id=r.machine_id, revision=r.revision, message=r.message, author=r.author,
                        committed_at=r.committed_at, url=r.url, status=r.status, detail=r.detail,
                        plc_version_id=r.plc_version_id, plc_change_id=r.plc_change_id, created_at=r.created_at)
 
@@ -276,7 +276,7 @@ def _partner_error(exc: Exception) -> HTTPException:
     return HTTPException(422, str(exc))
 
 
-def _check_settings(body: ConnectIn, key: str) -> tuple[str, dict[str, Any]]:
+def _check_settings(body: PartnerConnectIn, key: str) -> tuple[str, dict[str, Any]]:
     """(account label, scope), checked by the partner adapters before anything is stored."""
     from parser.core.errors import AppError
 
@@ -303,18 +303,18 @@ def _check_settings(body: ConnectIn, key: str) -> tuple[str, dict[str, Any]]:
 
 # ---- connections --------------------------------------------------------------------------------
 
-@router.get("/partners", response_model=ConnectionPage, dependencies=[Depends(require("admin"))])
-def list_partners(request: Request) -> ConnectionPage:
+@router.get("/partners", response_model=PartnerConnectionPage, dependencies=[Depends(require("admin"))])
+def list_partners(request: Request) -> PartnerConnectionPage:
     from store import partner_links as pl
 
     p = _member(request)
     with tenant_db(p) as s:
         items = [_conn_out(c, pl.review_count(s, c.id)) for c in pl.list_connections(s)]
-    return ConnectionPage(items=items, partners=partner_infos(), vault_available=_vault(pl.vault_available))
+    return PartnerConnectionPage(items=items, partners=partner_infos(), vault_available=_vault(pl.vault_available))
 
 
-@router.post("/partners", response_model=ConnectionOut, status_code=201, dependencies=[Depends(require("admin"))])
-def connect_partner(body: ConnectIn, request: Request) -> ConnectionOut:
+@router.post("/partners", response_model=PartnerConnectionOut, status_code=201, dependencies=[Depends(require("admin"))])
+def connect_partner(body: PartnerConnectIn, request: Request) -> PartnerConnectionOut:
     from store import partner_links as pl
 
     p = _member(request)
@@ -341,8 +341,8 @@ def connect_partner(body: ConnectIn, request: Request) -> ConnectionOut:
     return _conn_out(conn)
 
 
-@router.get("/partners/{connection_id}", response_model=ConnectionOut, dependencies=[Depends(require("admin"))])
-def get_partner(connection_id: UUID, request: Request) -> ConnectionOut:
+@router.get("/partners/{connection_id}", response_model=PartnerConnectionOut, dependencies=[Depends(require("admin"))])
+def get_partner(connection_id: UUID, request: Request) -> PartnerConnectionOut:
     from store import partner_links as pl
 
     with tenant_db(_member(request)) as s:
@@ -375,8 +375,8 @@ async def sync_partner(connection_id: UUID, request: Request, idempotency_key: O
     return JSONResponse(status_code=202, content=accepted.model_dump())
 
 
-@router.delete("/partners/{connection_id}", response_model=ConnectionOut, dependencies=[Depends(require("admin"))])
-def disconnect_partner(connection_id: UUID, request: Request) -> ConnectionOut:
+@router.delete("/partners/{connection_id}", response_model=PartnerConnectionOut, dependencies=[Depends(require("admin"))])
+def disconnect_partner(connection_id: UUID, request: Request) -> PartnerConnectionOut:
     from store import partner_links as pl
 
     p = _member(request)
@@ -414,9 +414,9 @@ def partner_machine_options(principal=Depends(require("plant:read"))) -> Machine
         return MachineOptions(items=[MachineOption(id=i, name=n) for i, n in pl.machine_names(s)])
 
 
-@router.post("/partner-links/{link_id}/confirm", response_model=LinkOut)
-def confirm_partner_link(link_id: UUID, body: Optional[ConfirmIn] = None,
-                         principal=Depends(require("review:write"))) -> LinkOut:
+@router.post("/partner-links/{link_id}/confirm", response_model=PartnerLinkOut)
+def confirm_partner_link(link_id: UUID, body: Optional[PartnerConfirmIn] = None,
+                         principal=Depends(require("review:write"))) -> PartnerLinkOut:
     from store import partner_links as pl
 
     with tenant_db(principal) as s:
@@ -426,8 +426,8 @@ def confirm_partner_link(link_id: UUID, body: Optional[ConfirmIn] = None,
     return _link_out(link, names)
 
 
-@router.post("/partner-links/{link_id}/reject", response_model=LinkOut)
-def reject_partner_link(link_id: UUID, principal=Depends(require("review:write"))) -> LinkOut:
+@router.post("/partner-links/{link_id}/reject", response_model=PartnerLinkOut)
+def reject_partner_link(link_id: UUID, principal=Depends(require("review:write"))) -> PartnerLinkOut:
     from store import partner_links as pl
 
     with tenant_db(principal) as s:
@@ -449,8 +449,8 @@ def machine_copia_revisions(machine_id: UUID, cursor: Optional[str] = None,
     return RevisionPage(items=[_rev_out(r) for r in page.items], next_cursor=page.next_cursor)
 
 
-@router.get("/plc-versions/{version_id}/copia", response_model=RevisionOut)
-def plc_version_in_copia(version_id: UUID, principal=Depends(require("plant:read"))) -> RevisionOut:
+@router.get("/plc-versions/{version_id}/copia", response_model=PartnerRevisionOut)
+def plc_version_in_copia(version_id: UUID, principal=Depends(require("plant:read"))) -> PartnerRevisionOut:
     """The Copia revision a PLC version came from, so a cited rung can offer "view in Copia"."""
     from store import partner_links as pl
 
@@ -479,3 +479,12 @@ def partner_facts(catalog_number: str = Query(min_length=1, max_length=100),
 
 
 __all__ = ["JOB_KIND", "partner_infos", "router"]
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+ConfirmIn = PartnerConfirmIn
+ConnectIn = PartnerConnectIn
+ConnectionOut = PartnerConnectionOut
+ConnectionPage = PartnerConnectionPage
+LinkOut = PartnerLinkOut
+RevisionOut = PartnerRevisionOut
+SourceOut = PartnerSourceOut

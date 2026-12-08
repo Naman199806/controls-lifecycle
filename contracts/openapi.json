@@ -2288,6 +2288,20 @@
         "title": "AuditPage",
         "type": "object"
       },
+      "AutomationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "open_incident_on_fault": {
+            "title": "Open Incident On Fault",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "open_incident_on_fault"
+        ],
+        "title": "AutomationIn",
+        "type": "object"
+      },
       "AvailabilityIn": {
         "additionalProperties": false,
         "properties": {
@@ -2581,6 +2595,66 @@
           "share"
         ],
         "title": "Bottleneck",
+        "type": "object"
+      },
+      "BrowseItem": {
+        "properties": {
+          "address": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Address",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "title": "BrowseItem",
+        "type": "object"
+      },
+      "BrowseOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BrowseItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "machines": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/LiveSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "suggestions",
+          "machines"
+        ],
+        "title": "BrowseOut",
         "type": "object"
       },
       "BuildOut": {
@@ -4666,6 +4740,91 @@
         "title": "CollectorAlarmMap",
         "type": "object"
       },
+      "CollectorBrowseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BrowseItem"
+            },
+            "maxItems": 5000,
+            "title": "Items",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "CollectorBrowseIn",
+        "type": "object"
+      },
+      "CollectorMapItem": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "machine_id",
+          "role",
+          "params"
+        ],
+        "title": "CollectorMapItem",
+        "type": "object"
+      },
+      "CollectorMapOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CollectorMapItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "items"
+        ],
+        "title": "CollectorMapOut",
+        "type": "object"
+      },
       "CompareOut": {
         "properties": {
           "rows": {
@@ -5409,6 +5568,43 @@
         "title": "ConnectIn",
         "type": "object"
       },
+      "ConnectionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "endpoint_label": {
+            "description": "A name people recognise, e.g. 'Line 1 KepServer'. Never a password.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Endpoint Label",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "opcua",
+              "mqtt",
+              "sql",
+              "pi",
+              "canary",
+              "mes_rest",
+              "mes_sql"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "kind",
+          "endpoint_label"
+        ],
+        "title": "ConnectionIn",
+        "type": "object"
+      },
       "Control": {
         "additionalProperties": false,
         "properties": {
@@ -5609,6 +5805,49 @@
           }
         },
         "title": "CreateIn",
+        "type": "object"
+      },
+      "CriterionInfoOut": {
+        "properties": {
+          "default_target": {
+            "title": "Default Target",
+            "type": "number"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "evidence_hint": {
+            "title": "Evidence Hint",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_target": {
+            "title": "Max Target",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "direction",
+          "default_target",
+          "max_target",
+          "evidence_hint"
+        ],
+        "title": "CriterionInfoOut",
         "type": "object"
       },
       "DecisionIn": {
@@ -8503,6 +8742,149 @@
         "title": "ExtractOut",
         "type": "object"
       },
+      "FactList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FactOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FactList",
+        "type": "object"
+      },
+      "FactOut": {
+        "properties": {
+          "catalog_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "lifecycle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SPARETECH's words, shown as a cited source. Our lifecycle rules still decide the verdict.",
+            "title": "Lifecycle"
+          },
+          "link_id": {
+            "format": "uuid",
+            "title": "Link Id",
+            "type": "string"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "material_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Number"
+          },
+          "note": {
+            "default": "Source: SPARETECH. Shown for reference; our own rules decide lifecycle and compatibility.",
+            "title": "Note",
+            "type": "string"
+          },
+          "part_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Number"
+          },
+          "source": {
+            "default": "SPARETECH",
+            "title": "Source",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "linked",
+              "confirmed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storeroom_item_id": {
+            "format": "uuid",
+            "title": "Storeroom Item Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "link_id",
+          "storeroom_item_id",
+          "status",
+          "citation",
+          "source_url"
+        ],
+        "title": "FactOut",
+        "type": "object"
+      },
       "Factor": {
         "properties": {
           "name": {
@@ -11318,6 +11700,165 @@
         "title": "HeadlineOut",
         "type": "object"
       },
+      "HealthIn": {
+        "additionalProperties": false,
+        "properties": {
+          "buffered": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Buffered",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "status": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthIn",
+        "type": "object"
+      },
+      "HealthOut": {
+        "properties": {
+          "alert": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert"
+          },
+          "buffered": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buffered"
+          },
+          "clock_drift_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Drift Seconds"
+          },
+          "collector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collector"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/LiveGapOut"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/SignalHealth"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "stale": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stale",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "degraded",
+              "down"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "status",
+          "collector",
+          "last_seen",
+          "stale",
+          "gaps",
+          "clock_drift_seconds",
+          "buffered",
+          "warnings",
+          "alert",
+          "signals"
+        ],
+        "title": "HealthOut",
+        "type": "object"
+      },
       "HistoryOut": {
         "properties": {
           "changed_at": {
@@ -12378,6 +12919,43 @@
           "records"
         ],
         "title": "IncidentLotoOut",
+        "type": "object"
+      },
+      "IncidentOpened": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "troubleshoot_url": {
+            "title": "Troubleshoot Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "incident_id",
+          "machine_id",
+          "fault_code",
+          "troubleshoot_url"
+        ],
+        "title": "IncidentOpened",
         "type": "object"
       },
       "IncidentOut": {
@@ -17136,6 +17714,33 @@
         "title": "LinkOut",
         "type": "object"
       },
+      "LinkPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerLinkOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "LinkPage",
+        "type": "object"
+      },
       "Links": {
         "properties": {
           "downtime": {
@@ -17176,6 +17781,126 @@
         "title": "Links",
         "type": "object"
       },
+      "LiveConnectionOut": {
+        "properties": {
+          "automation": {
+            "additionalProperties": true,
+            "title": "Automation",
+            "type": "object"
+          },
+          "browsed": {
+            "title": "Browsed",
+            "type": "integer"
+          },
+          "collector_config": {
+            "title": "Collector Config",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "endpoint_label": {
+            "title": "Endpoint Label",
+            "type": "string"
+          },
+          "health": {
+            "additionalProperties": true,
+            "title": "Health",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "mapped": {
+            "title": "Mapped",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "line_name",
+          "kind",
+          "endpoint_label",
+          "status",
+          "last_seen",
+          "health",
+          "automation",
+          "mapped",
+          "browsed",
+          "created_at",
+          "collector_config"
+        ],
+        "title": "LiveConnectionOut",
+        "type": "object"
+      },
+      "LiveConnectionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LiveConnectionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "LiveConnectionPage",
+        "type": "object"
+      },
       "LiveCounts": {
         "properties": {
           "faulted": {
@@ -17207,6 +17932,77 @@
           "unknown"
         ],
         "title": "LiveCounts",
+        "type": "object"
+      },
+      "LiveEventOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "title": "Detail",
+            "type": "object"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "detail",
+          "at"
+        ],
+        "title": "LiveEventOut",
+        "type": "object"
+      },
+      "LiveEventsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LiveEventOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "LiveEventsOut",
+        "type": "object"
+      },
+      "LiveGapOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "start",
+          "end",
+          "minutes"
+        ],
+        "title": "LiveGapOut",
         "type": "object"
       },
       "LiveLineOut": {
@@ -17545,6 +18341,65 @@
         "title": "LivePoint",
         "type": "object"
       },
+      "LivePreviewOut": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewMachine"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "signals": {
+            "title": "Signals",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "window_minutes": {
+            "title": "Window Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "window_minutes",
+          "signals",
+          "events",
+          "machines",
+          "warnings",
+          "source"
+        ],
+        "title": "LivePreviewOut",
+        "type": "object"
+      },
       "LiveRef": {
         "properties": {
           "id": {
@@ -17704,6 +18559,78 @@
           "items"
         ],
         "title": "LiveSourcePage",
+        "type": "object"
+      },
+      "LiveStatusIn": {
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "title": "On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "title": "LiveStatusIn",
+        "type": "object"
+      },
+      "LiveSuggestionOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "confirmed": {
+            "default": false,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "name",
+          "role",
+          "machine_id",
+          "machine_name",
+          "why"
+        ],
+        "title": "LiveSuggestionOut",
         "type": "object"
       },
       "LiveSummary": {
@@ -18576,6 +19503,41 @@
           "name"
         ],
         "title": "MachineCreate",
+        "type": "object"
+      },
+      "MachineOption": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "MachineOption",
+        "type": "object"
+      },
+      "MachineOptions": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MachineOption"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MachineOptions",
         "type": "object"
       },
       "MachineOut": {
@@ -19484,6 +20446,159 @@
           "assumptions"
         ],
         "title": "ManualSuggestOut",
+        "type": "object"
+      },
+      "MapIn": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MapItemIn"
+            },
+            "maxItems": 2000,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MapIn",
+        "type": "object"
+      },
+      "MapItemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Address",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "role": {
+            "enum": [
+              "run_state",
+              "good_count",
+              "reject_count",
+              "fault_code",
+              "speed"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "machine_id",
+          "role"
+        ],
+        "title": "MapItemIn",
+        "type": "object"
+      },
+      "MapItemOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "last_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Value"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "machine_id",
+          "machine_name",
+          "role",
+          "params",
+          "last_value",
+          "last_seen",
+          "confirmed_at"
+        ],
+        "title": "MapItemOut",
+        "type": "object"
+      },
+      "MapOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MapItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MapOut",
         "type": "object"
       },
       "MapReviewOut": {
@@ -25233,6 +26348,739 @@
         "title": "PartUsedOut",
         "type": "object"
       },
+      "PartnerConfirmIn": {
+        "additionalProperties": false,
+        "properties": {
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Copia: the machine, when not the proposed one",
+            "title": "Machine Id"
+          }
+        },
+        "title": "PartnerConfirmIn",
+        "type": "object"
+      },
+      "PartnerConnectIn": {
+        "additionalProperties": false,
+        "description": "Give exactly one of `api_key` (stored in Vault) or `secret_env` (a host secret's name).",
+        "properties": {
+          "account_label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How people recognise the account",
+            "title": "Account Label"
+          },
+          "api_key": {
+            "anyOf": [
+              {
+                "format": "password",
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Copia: a personal access or application token. SPARETECH: 'client_id:client_secret'. Write-only: never returned.",
+            "title": "Api Key"
+          },
+          "base_url": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Copia: your instance (default https://app.copia.io)",
+            "title": "Base Url"
+          },
+          "environment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "production",
+                  "sandbox"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SPARETECH environment",
+            "title": "Environment"
+          },
+          "field_map": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SPARETECH: our field -> export attribute (manufacturer, part_number, description, classification, lifecycle)",
+            "title": "Field Map"
+          },
+          "org": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Copia: organization name",
+            "title": "Org"
+          },
+          "partner": {
+            "enum": [
+              "copia",
+              "sparetech"
+            ],
+            "title": "Partner",
+            "type": "string"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SPARETECH: match only this plant's storerooms",
+            "title": "Plant Id"
+          },
+          "plants": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SPARETECH plant codes to read",
+            "title": "Plants"
+          },
+          "secret_env": {
+            "anyOf": [
+              {
+                "maxLength": 110,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Name of a host secret holding the token; must start with PARTNER_",
+            "title": "Secret Env"
+          }
+        },
+        "required": [
+          "partner"
+        ],
+        "title": "PartnerConnectIn",
+        "type": "object"
+      },
+      "PartnerConnectionOut": {
+        "properties": {
+          "account_label": {
+            "title": "Account Label",
+            "type": "string"
+          },
+          "connected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connected At"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "last_error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Code"
+          },
+          "last_sync_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync At"
+          },
+          "last_sync_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync Started At"
+          },
+          "partner": {
+            "enum": [
+              "copia",
+              "sparetech"
+            ],
+            "title": "Partner",
+            "type": "string"
+          },
+          "scope": {
+            "additionalProperties": true,
+            "title": "Scope",
+            "type": "object"
+          },
+          "secret_env": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Env"
+          },
+          "secret_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "env",
+                  "vault"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the token lives; never the token",
+            "title": "Secret Source"
+          },
+          "status": {
+            "enum": [
+              "connected",
+              "syncing",
+              "ok",
+              "error",
+              "disconnected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "waiting_for_review": {
+            "default": 0,
+            "title": "Waiting For Review",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "partner",
+          "label",
+          "account_label",
+          "status",
+          "scope",
+          "secret_source"
+        ],
+        "title": "PartnerConnectionOut",
+        "type": "object"
+      },
+      "PartnerConnectionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerConnectionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "partners": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerInfo"
+            },
+            "title": "Partners",
+            "type": "array"
+          },
+          "vault_available": {
+            "title": "Vault Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "partners",
+          "vault_available"
+        ],
+        "title": "PartnerConnectionPage",
+        "type": "object"
+      },
+      "PartnerInfo": {
+        "properties": {
+          "key_hint": {
+            "title": "Key Hint",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "not_available": {
+            "description": "What the partner's published API does not offer, so we do not do it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Available",
+            "type": "array"
+          },
+          "partner": {
+            "enum": [
+              "copia",
+              "sparetech"
+            ],
+            "title": "Partner",
+            "type": "string"
+          },
+          "reads": {
+            "title": "Reads",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerSourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "partner",
+          "label",
+          "reads",
+          "key_hint",
+          "sources",
+          "not_available"
+        ],
+        "title": "PartnerInfo",
+        "type": "object"
+      },
+      "PartnerLinkOut": {
+        "properties": {
+          "attributes": {
+            "additionalProperties": true,
+            "title": "Attributes",
+            "type": "object"
+          },
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "Rule proposal or person's decision, in words",
+            "title": "Label",
+            "type": "string"
+          },
+          "last_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Revision"
+          },
+          "last_revision_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Revision At"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "match_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Reason"
+          },
+          "match_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Score"
+          },
+          "object_kind": {
+            "enum": [
+              "device",
+              "repo",
+              "material"
+            ],
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "partner": {
+            "enum": [
+              "copia",
+              "sparetech"
+            ],
+            "title": "Partner",
+            "type": "string"
+          },
+          "partner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Name"
+          },
+          "partner_ref": {
+            "title": "Partner Ref",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "unmatched",
+              "proposed",
+              "linked",
+              "needs_review",
+              "confirmed",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storeroom_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storeroom Item Id"
+          }
+        },
+        "required": [
+          "id",
+          "connection_id",
+          "partner",
+          "object_kind",
+          "partner_ref",
+          "status",
+          "label"
+        ],
+        "title": "PartnerLinkOut",
+        "type": "object"
+      },
+      "PartnerRevisionOut": {
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "committed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "plc_change_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plc Change Id"
+          },
+          "plc_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plc Version Id"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "imported",
+              "no_program",
+              "parse_failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "View in Copia",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "machine_id",
+          "revision",
+          "status",
+          "created_at"
+        ],
+        "title": "PartnerRevisionOut",
+        "type": "object"
+      },
+      "PartnerSourceOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ],
+        "title": "PartnerSourceOut",
+        "type": "object"
+      },
       "PaybackInputs": {
         "additionalProperties": false,
         "properties": {
@@ -26529,6 +28377,50 @@
         "title": "PilotReviewItemOut",
         "type": "object"
       },
+      "PilotStartIn": {
+        "properties": {
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/PlanCriterionIn"
+            },
+            "maxItems": 10,
+            "title": "Criteria",
+            "type": "array"
+          },
+          "fiscal_year_start_month": {
+            "default": 1,
+            "description": "First month of the plant's budget year",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Fiscal Year Start Month",
+            "type": "integer"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Day 1 of the pilot; today when empty",
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "line_id",
+          "criteria"
+        ],
+        "title": "PilotStartIn",
+        "type": "object"
+      },
       "Plan": {
         "additionalProperties": false,
         "properties": {
@@ -26626,6 +28518,885 @@
           "assumptions"
         ],
         "title": "Plan",
+        "type": "object"
+      },
+      "PlanConfirmIn": {
+        "properties": {
+          "met": {
+            "title": "Met",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "met"
+        ],
+        "title": "PlanConfirmIn",
+        "type": "object"
+      },
+      "PlanCriteriaIn": {
+        "properties": {
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/PlanCriterionIn"
+            },
+            "maxItems": 10,
+            "title": "Criteria",
+            "type": "array"
+          }
+        },
+        "required": [
+          "criteria"
+        ],
+        "title": "PlanCriteriaIn",
+        "type": "object"
+      },
+      "PlanCriterionIn": {
+        "properties": {
+          "key": {
+            "pattern": "^[a-z_]{3,40}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default target for the criterion when empty",
+            "title": "Target"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "PlanCriterionIn",
+        "type": "object"
+      },
+      "PlanCriterionOut": {
+        "properties": {
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "confirmed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/PlanEvidenceOut"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "evidence_hint": {
+            "title": "Evidence Hint",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a person confirmed; null until then",
+            "title": "Met"
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed"
+          },
+          "suggested_met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fixed comparison of observed with target; a person confirms",
+            "title": "Suggested Met"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "direction",
+          "target",
+          "observed",
+          "suggested_met",
+          "met",
+          "confirmed_by",
+          "confirmed_at",
+          "evidence",
+          "evidence_hint"
+        ],
+        "title": "PlanCriterionOut",
+        "type": "object"
+      },
+      "PlanDetailOut": {
+        "properties": {
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/PlanCriterionOut"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanOut"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "referral": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanReferralOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "results_due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Results Due"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PlanSummaryOut"
+          }
+        },
+        "required": [
+          "plan",
+          "plant_name",
+          "line_name",
+          "criteria",
+          "summary",
+          "results_due",
+          "referral"
+        ],
+        "title": "PlanDetailOut",
+        "type": "object"
+      },
+      "PlanEvidenceIn": {
+        "properties": {
+          "ref": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "e.g. pilot_result:<id> from the tracker",
+            "title": "Ref"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "PlanEvidenceIn",
+        "type": "object"
+      },
+      "PlanEvidenceOut": {
+        "properties": {
+          "added_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added At"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "PlanEvidenceOut",
+        "type": "object"
+      },
+      "PlanLineItemOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "unit_price": {
+            "title": "Unit Price",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "quantity",
+          "unit_price",
+          "amount"
+        ],
+        "title": "PlanLineItemOut",
+        "type": "object"
+      },
+      "PlanOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "calculator_version": {
+            "title": "Calculator Version",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "fiscal_year_start_month": {
+            "title": "Fiscal Year Start Month",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "pilot",
+              "line",
+              "plant"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "active",
+              "ended",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "line_id",
+          "kind",
+          "lines",
+          "start_date",
+          "end_date",
+          "status",
+          "amount",
+          "currency",
+          "calculator_version",
+          "fiscal_year_start_month",
+          "created_at"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
+      "PlanPriceOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "cap_applied": {
+            "title": "Cap Applied",
+            "type": "boolean"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanLineItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "pilot",
+              "line",
+              "plant"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "list_amount": {
+            "title": "List Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "lines",
+          "items",
+          "list_amount",
+          "amount",
+          "cap_applied",
+          "currency"
+        ],
+        "title": "PlanPriceOut",
+        "type": "object"
+      },
+      "PlanQuoteIn": {
+        "properties": {
+          "fiscal_year_start_month": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Year Start Month"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pilot",
+                  "line",
+                  "plant"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "line or plant; the cheaper one when empty",
+            "title": "Kind"
+          },
+          "lines": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The plant's line count when empty",
+            "title": "Lines"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The next budget year's first day when empty",
+            "title": "Start Date"
+          }
+        },
+        "title": "PlanQuoteIn",
+        "type": "object"
+      },
+      "PlanQuoteOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "calculator_version": {
+            "title": "Calculator Version",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issued_on": {
+            "format": "date",
+            "title": "Issued On",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanLineItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "line",
+              "plant"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "pdf_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pdf Ref"
+          },
+          "plan_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "price_note": {
+            "title": "Price Note",
+            "type": "string"
+          },
+          "signed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed By Name"
+          },
+          "signed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed On"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "issued",
+              "signed",
+              "declined",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "valid_until": {
+            "format": "date",
+            "title": "Valid Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "plan_id",
+          "number",
+          "kind",
+          "lines",
+          "amount",
+          "currency",
+          "issued_on",
+          "start_date",
+          "end_date",
+          "valid_until",
+          "items",
+          "notes",
+          "price_note",
+          "pdf_ref",
+          "status",
+          "signed_by_name",
+          "signed_on",
+          "calculator_version"
+        ],
+        "title": "PlanQuoteOut",
+        "type": "object"
+      },
+      "PlanQuoteSignIn": {
+        "properties": {
+          "signed_by_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Signed By Name",
+            "type": "string"
+          },
+          "signed_on": {
+            "format": "date",
+            "title": "Signed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signed_by_name",
+          "signed_on"
+        ],
+        "title": "PlanQuoteSignIn",
+        "type": "object"
+      },
+      "PlanQuoteStatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "declined",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "PlanQuoteStatusIn",
+        "type": "object"
+      },
+      "PlanReferralIn": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "integrator": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Integrator",
+            "type": "string"
+          }
+        },
+        "required": [
+          "integrator"
+        ],
+        "title": "PlanReferralIn",
+        "type": "object"
+      },
+      "PlanReferralOut": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "integrator": {
+            "title": "Integrator",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "referred",
+              "pilot",
+              "customer",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "integrator",
+          "code",
+          "status",
+          "created_at"
+        ],
+        "title": "PlanReferralOut",
+        "type": "object"
+      },
+      "PlanStatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "proposed",
+              "active",
+              "ended",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "PlanStatusIn",
+        "type": "object"
+      },
+      "PlanSummaryOut": {
+        "properties": {
+          "all_confirmed": {
+            "title": "All Confirmed",
+            "type": "boolean"
+          },
+          "all_met": {
+            "title": "All Met",
+            "type": "boolean"
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "integer"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "met": {
+            "title": "Met",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "confirmed",
+          "met",
+          "all_confirmed",
+          "all_met",
+          "headline"
+        ],
+        "title": "PlanSummaryOut",
         "type": "object"
       },
       "PlannedRowOut": {
@@ -26876,6 +29647,120 @@
           "items"
         ],
         "title": "PlantPage",
+        "type": "object"
+      },
+      "PlantPlanOut": {
+        "properties": {
+          "book": {
+            "$ref": "#/components/schemas/PriceBookOut"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "integrator_link": {
+            "default": "https://racklore.ai/integrators.html",
+            "description": "Invite your system integrator to the program",
+            "title": "Integrator Link",
+            "type": "string"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "messaging": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Messaging",
+            "type": "array"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanOut"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPriceOut"
+            },
+            "title": "Prices",
+            "type": "array"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/PlanQuoteOut"
+            },
+            "title": "Quotes",
+            "type": "array"
+          },
+          "recommended": {
+            "enum": [
+              "line",
+              "plant"
+            ],
+            "title": "Recommended",
+            "type": "string"
+          },
+          "referral": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanReferralOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "referral_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The integrator's referral link (with their code)",
+            "title": "Referral Link"
+          },
+          "security_link": {
+            "default": "https://racklore.ai/security.html",
+            "title": "Security Link",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "lines",
+          "current",
+          "plans",
+          "quotes",
+          "referral",
+          "messaging",
+          "book",
+          "recommended",
+          "prices"
+        ],
+        "title": "PlantPlanOut",
         "type": "object"
       },
       "PlantRoadmapOut": {
@@ -27919,6 +30804,243 @@
         "title": "PrefsOut",
         "type": "object"
       },
+      "PreviewEvent": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "boolean"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "reason_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Text"
+          },
+          "refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name",
+          "state",
+          "start",
+          "end",
+          "minutes",
+          "reason_code",
+          "reason_text",
+          "planned",
+          "refs"
+        ],
+        "title": "PreviewEvent",
+        "type": "object"
+      },
+      "PreviewMachine": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "avg_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Speed"
+          },
+          "downtime_by_reason": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Downtime By Reason",
+            "type": "array"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "failures": {
+            "title": "Failures",
+            "type": "integer"
+          },
+          "formula": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Formula",
+            "type": "object"
+          },
+          "good": {
+            "title": "Good",
+            "type": "integer"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "mtbf_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mtbf Minutes"
+          },
+          "mttr_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Minutes"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "reject": {
+            "title": "Reject",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name",
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "good",
+          "reject",
+          "downtime_minutes",
+          "planned_minutes",
+          "mtbf_minutes",
+          "mttr_minutes",
+          "failures",
+          "avg_speed",
+          "formula",
+          "downtime_by_reason"
+        ],
+        "title": "PreviewMachine",
+        "type": "object"
+      },
       "PreviewOut": {
         "properties": {
           "column_map": {
@@ -28044,6 +31166,54 @@
         "title": "PreviewOut",
         "type": "object"
       },
+      "PriceBookOut": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "extra_line": {
+            "title": "Extra Line",
+            "type": "integer"
+          },
+          "first_line": {
+            "title": "First Line",
+            "type": "integer"
+          },
+          "pilot_days": {
+            "title": "Pilot Days",
+            "type": "integer"
+          },
+          "pilot_results_day": {
+            "title": "Pilot Results Day",
+            "type": "integer"
+          },
+          "plant_cap": {
+            "title": "Plant Cap",
+            "type": "integer"
+          },
+          "quote_valid_days": {
+            "title": "Quote Valid Days",
+            "type": "integer"
+          },
+          "status_note": {
+            "title": "Status Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first_line",
+          "extra_line",
+          "plant_cap",
+          "pilot_days",
+          "pilot_results_day",
+          "quote_valid_days",
+          "currency",
+          "status_note"
+        ],
+        "title": "PriceBookOut",
+        "type": "object"
+      },
       "PriceFact": {
         "additionalProperties": false,
         "properties": {
@@ -28064,6 +31234,66 @@
           "source"
         ],
         "title": "PriceFact",
+        "type": "object"
+      },
+      "PricingOut": {
+        "properties": {
+          "book": {
+            "$ref": "#/components/schemas/PriceBookOut"
+          },
+          "calculator_version": {
+            "default": "pricing-1.0",
+            "title": "Calculator Version",
+            "type": "string"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionInfoOut"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "messaging": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Messaging",
+            "type": "array"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPriceOut"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "recommended": {
+            "enum": [
+              "line",
+              "plant"
+            ],
+            "title": "Recommended",
+            "type": "string"
+          },
+          "source": {
+            "default": "Racklore price book (rules.pricing.PRICE_BOOK), set from the December 2026 buyer panel: $5,000 a year read as a bargain, $9,000 as getting expensive, about $12,000 as the ceiling.",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messaging",
+          "book",
+          "lines",
+          "plans",
+          "recommended",
+          "criteria"
+        ],
+        "title": "PricingOut",
         "type": "object"
       },
       "ProblemOut": {
@@ -29895,6 +33125,36 @@
           "fewer_than_k"
         ],
         "title": "Reach",
+        "type": "object"
+      },
+      "Rebuilt": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "stops",
+          "periods"
+        ],
+        "title": "Rebuilt",
         "type": "object"
       },
       "RecipientIn": {
@@ -32464,6 +35724,33 @@
           "file_path"
         ],
         "title": "RevisionOut",
+        "type": "object"
+      },
+      "RevisionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PartnerRevisionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RevisionPage",
         "type": "object"
       },
       "RfqCreate": {
@@ -35944,6 +39231,183 @@
           "name"
         ],
         "title": "SignIn",
+        "type": "object"
+      },
+      "SignalHealth": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "last_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Value"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "address",
+          "role",
+          "machine_name",
+          "last_value",
+          "last_seen",
+          "stale"
+        ],
+        "title": "SignalHealth",
+        "type": "object"
+      },
+      "SignalItem": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Address",
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "address",
+          "ts"
+        ],
+        "title": "SignalItem",
+        "type": "object"
+      },
+      "SignalsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SignalItem"
+            },
+            "maxItems": 5000,
+            "title": "Items",
+            "type": "array"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SignalsIn",
+        "type": "object"
+      },
+      "SignalsOut": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "duplicates": {
+            "title": "Duplicates",
+            "type": "integer"
+          },
+          "incidents_opened": {
+            "items": {
+              "$ref": "#/components/schemas/IncidentOpened"
+            },
+            "title": "Incidents Opened",
+            "type": "array"
+          },
+          "rebuilt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rebuilt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "received": {
+            "title": "Received",
+            "type": "integer"
+          },
+          "unmapped": {
+            "title": "Unmapped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "received",
+          "accepted",
+          "duplicates",
+          "unmapped"
+        ],
+        "title": "SignalsOut",
         "type": "object"
       },
       "SignoffIn": {
@@ -47441,6 +50905,771 @@
         ]
       }
     },
+    "/connections": {
+      "get": {
+        "operationId": "list_connections_connections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveConnectionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Connections",
+        "tags": [
+          "connections"
+        ]
+      },
+      "post": {
+        "operationId": "create_connection_connections_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Connection",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}": {
+      "get": {
+        "operationId": "get_connection_connections__connection_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Connection",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/automation": {
+      "put": {
+        "operationId": "set_automation_connections__connection_id__automation_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Automation",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/browse": {
+      "get": {
+        "description": "What the collector browsed, and a role / machine suggestion for each name that reads like one. A\nsuggestion is never used until a person confirms it in the map.",
+        "operationId": "browse_connections__connection_id__browse_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Browse",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/collector/browse": {
+      "post": {
+        "description": "The collector's connection test: what it could browse, or the error it got (shown in the wizard).",
+        "operationId": "collector_browse_connections__connection_id__collector_browse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectorBrowseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Browse",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/collector/health": {
+      "post": {
+        "description": "Collector heartbeat: up / down, buffered values, and its clock (drift = our clock - its clock).",
+        "operationId": "collector_health_connections__connection_id__collector_health_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HealthIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Health",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/collector/map": {
+      "get": {
+        "operationId": "collector_map_connections__connection_id__collector_map_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectorMapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Map",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/collector/signals": {
+      "post": {
+        "operationId": "collector_signals_connections__connection_id__collector_signals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Signals",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/events": {
+      "get": {
+        "operationId": "list_events_connections__connection_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveEventsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Events",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/health": {
+      "get": {
+        "description": "Last value seen per mapped signal, stale signals, gaps in the last hour, collector clock drift, and the\n'connection down' alert text when the collector reports down or nothing arrived for too long.",
+        "operationId": "health_connections__connection_id__health_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/map": {
+      "get": {
+        "operationId": "get_map_connections__connection_id__map_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Map",
+        "tags": [
+          "connections"
+        ]
+      },
+      "put": {
+        "description": "Save the map a person confirmed: each address -> one machine of the line and one role.",
+        "operationId": "put_map_connections__connection_id__map_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Map",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/preview": {
+      "get": {
+        "description": "Events and KPIs of the last `minutes` from the raw values, before the connection is turned on. Nothing\nis saved.",
+        "operationId": "preview_connections__connection_id__preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minutes",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 1440,
+              "minimum": 1,
+              "title": "Minutes",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivePreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{connection_id}/status": {
+      "post": {
+        "description": "Turn the connection on (KPI rows are built from the raw values of the last 24 h and then from every\nupload) or off (rows already built stay; new uploads are kept but build nothing).",
+        "operationId": "set_status_connections__connection_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Status",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/copilot/ask": {
       "post": {
         "operationId": "copilot_ask_copilot_ask_post",
@@ -55678,6 +59907,83 @@
         ]
       }
     },
+    "/machines/{machine_id}/copia-revisions": {
+      "get": {
+        "operationId": "machine_copia_revisions_machines__machine_id__copia_revisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 200,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Copia Revisions",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
     "/machines/{machine_id}/coverage": {
       "get": {
         "description": "Match a machine's installed devices against storerooms of the same plant.\n\nThe store cannot yet list storerooms by plant, so callers name them explicitly.",
@@ -62241,6 +66547,494 @@
         ]
       }
     },
+    "/partner-facts": {
+      "get": {
+        "operationId": "partner_facts_partner_facts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "catalog_number",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Catalog Number",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Partner Facts",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
+    "/partner-links/{link_id}/confirm": {
+      "post": {
+        "operationId": "confirm_partner_link_partner_links__link_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PartnerConfirmIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Partner Link",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
+    "/partner-links/{link_id}/reject": {
+      "post": {
+        "operationId": "reject_partner_link_partner_links__link_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Partner Link",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
+    "/partner-machine-options": {
+      "get": {
+        "description": "Machines a person can map a Copia object to (bounded, by name).",
+        "operationId": "partner_machine_options_partner_machine_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Partner Machine Options",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
+    "/partners": {
+      "get": {
+        "operationId": "list_partners_partners_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerConnectionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Partners",
+        "tags": [
+          "partners"
+        ]
+      },
+      "post": {
+        "operationId": "connect_partner_partners_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerConnectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect Partner",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
+    "/partners/{connection_id}": {
+      "delete": {
+        "operationId": "disconnect_partner_partners__connection_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disconnect Partner",
+        "tags": [
+          "partners"
+        ]
+      },
+      "get": {
+        "operationId": "get_partner_partners__connection_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Partner",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
+    "/partners/{connection_id}/links": {
+      "get": {
+        "operationId": "list_partner_links_partners__connection_id__links_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "unmatched",
+                      "proposed",
+                      "linked",
+                      "needs_review",
+                      "confirmed",
+                      "rejected"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Only what waits for a person",
+            "in": "query",
+            "name": "review",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Only what waits for a person",
+              "title": "Review",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 200,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Partner Links",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
+    "/partners/{connection_id}/sync": {
+      "post": {
+        "operationId": "sync_partner_partners__connection_id__sync_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Partner",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
     "/parts/availability": {
       "post": {
         "operationId": "parts_availability_parts_availability_post",
@@ -62929,6 +67723,436 @@
         ]
       }
     },
+    "/plans/{plan_id}": {
+      "get": {
+        "operationId": "get_plan_plans__plan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Plan",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/plans/{plan_id}/criteria": {
+      "put": {
+        "operationId": "put_plan_criteria_plans__plan_id__criteria_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCriteriaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Plan Criteria",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/plans/{plan_id}/criteria/{key}/confirm": {
+      "delete": {
+        "operationId": "unconfirm_plan_criterion_plans__plan_id__criteria__key__confirm_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z_]{3,40}$",
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanCriterionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unconfirm Plan Criterion",
+        "tags": [
+          "plans"
+        ]
+      },
+      "post": {
+        "operationId": "confirm_plan_criterion_plans__plan_id__criteria__key__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z_]{3,40}$",
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanCriterionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Plan Criterion",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/plans/{plan_id}/criteria/{key}/evidence": {
+      "post": {
+        "operationId": "add_plan_evidence_plans__plan_id__criteria__key__evidence_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z_]{3,40}$",
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanEvidenceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanCriterionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Plan Evidence",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/plans/{plan_id}/quotes": {
+      "post": {
+        "operationId": "create_plan_quote_plans__plan_id__quotes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanQuoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Plan Quote",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/plans/{plan_id}/results.pdf": {
+      "get": {
+        "operationId": "plan_results_pdf_plans__plan_id__results_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Add the integrator's name",
+            "in": "query",
+            "name": "cobrand",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Add the integrator's name",
+              "title": "Cobrand",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "A PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Results Pdf",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/plans/{plan_id}/status": {
+      "post": {
+        "operationId": "set_plan_status_plans__plan_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Plan Status",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
     "/plants": {
       "get": {
         "operationId": "list_plants_plants_get",
@@ -63191,6 +68415,189 @@
         "summary": "Create Line",
         "tags": [
           "plants"
+        ]
+      }
+    },
+    "/plants/{plant_id}/pilot": {
+      "post": {
+        "operationId": "start_pilot_plants__plant_id__pilot_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PilotStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Pilot",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/plants/{plant_id}/plan": {
+      "get": {
+        "operationId": "get_plant_plan_plants__plant_id__plan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Plant Plan",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/plants/{plant_id}/referral": {
+      "delete": {
+        "operationId": "delete_plant_referral_plants__plant_id__referral_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Plant Referral",
+        "tags": [
+          "plans"
+        ]
+      },
+      "put": {
+        "operationId": "put_plant_referral_plants__plant_id__referral_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanReferralIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanReferralOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Plant Referral",
+        "tags": [
+          "plans"
         ]
       }
     },
@@ -63811,6 +69218,50 @@
         ]
       }
     },
+    "/plc-versions/{version_id}/copia": {
+      "get": {
+        "description": "The Copia revision a PLC version came from, so a cited rung can offer \"view in Copia\".",
+        "operationId": "plc_version_in_copia_plc_versions__version_id__copia_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerRevisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plc Version In Copia",
+        "tags": [
+          "partners"
+        ]
+      }
+    },
     "/pm/recommendations/{rec_id}/decision": {
       "post": {
         "operationId": "decide_recommendation_pm_recommendations__rec_id__decision_post",
@@ -64020,6 +69471,51 @@
         "summary": "Review Task",
         "tags": [
           "pm"
+        ]
+      }
+    },
+    "/pricing": {
+      "get": {
+        "operationId": "get_pricing_pricing_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lines",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Lines",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pricing",
+        "tags": [
+          "plans"
         ]
       }
     },
@@ -64923,6 +70419,233 @@
         "summary": "Public Part Lookup",
         "tags": [
           "public"
+        ]
+      }
+    },
+    "/quotes/{quote_id}": {
+      "get": {
+        "operationId": "get_plan_quote_quotes__quote_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quote Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Plan Quote",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/quotes/{quote_id}/order-form.pdf": {
+      "get": {
+        "operationId": "plan_order_form_pdf_quotes__quote_id__order_form_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quote Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "A PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Order Form Pdf",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/quotes/{quote_id}/pdf": {
+      "get": {
+        "operationId": "plan_quote_pdf_quotes__quote_id__pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quote Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "A PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Quote Pdf",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/quotes/{quote_id}/sign": {
+      "post": {
+        "operationId": "sign_plan_quote_quotes__quote_id__sign_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quote Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanQuoteSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign Plan Quote",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/quotes/{quote_id}/status": {
+      "post": {
+        "operationId": "set_plan_quote_status_quotes__quote_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quote Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanQuoteStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Plan Quote Status",
+        "tags": [
+          "plans"
         ]
       }
     },
@@ -67237,6 +72960,49 @@
         "summary": "Update Supplier",
         "tags": [
           "sourcing"
+        ]
+      }
+    },
+    "/storeroom-items/{item_id}/partner-facts": {
+      "get": {
+        "operationId": "storeroom_item_partner_facts_storeroom_items__item_id__partner_facts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Storeroom Item Partner Facts",
+        "tags": [
+          "partners"
         ]
       }
     },
