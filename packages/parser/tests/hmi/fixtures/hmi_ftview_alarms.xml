@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic FactoryTalk View ME-style alarm export for tests. Not customer data. -->
+<alarms xmlns="urn://www.factorytalk.net/schema/2003/FTVAlarms.xsd" version="1.0">
+  <alarm history-size="128" capacity-high-warning="90">
+    <triggers>
+      <trigger id="T1" type="bit" ack-all-value="0" use-ack-all="false" exp="{[PLC1]Filler_Alarms}"/>
+      <trigger id="T2" type="value" exp="{[PLC1]Filler_FaultCode}"/>
+      <trigger id="T3" type="bit" exp="{::[PLC1]Capper_Alarms}"/>
+    </triggers>
+    <messages>
+      <message id="M1" trigger-value="1" identifier="101" trigger="#T1" severity="1" text="Infeed jam"/>
+      <message id="M2" trigger-value="4" identifier="104" trigger="#T1" severity="2" text="Low air pressure"/>
+      <message id="M3" trigger-value="12" trigger="#T2"><text>Servo drive fault</text></message>
+      <message id="M4" trigger-value="1" identifier="301" trigger="#T3" text="Cap chute empty"/>
+      <message id="M5" trigger-value="2" trigger="#T9" text="Orphan trigger"/>
+    </messages>
+  </alarm>
+</alarms>
