@@ -130,12 +130,17 @@ function FullView({ item, catalog, actions, qty }: { item: PartAvailabilityItem;
 
 function Actions({ actions, catalog, item, qty, size }: { actions: PartAction[]; catalog: string; item: PartAvailabilityItem; qty: number; size: "sm" | "md" }) {
   const [copied, setCopied] = useState(false);
+  // No clipboard (plain-http plant LAN, permission denied): show the line to copy by hand instead of doing nothing.
+  const [manual, setManual] = useState<string | null>(null);
   async function copy() {
+    const line = workOrderLine(catalog, item, qty);
     try {
-      await navigator.clipboard.writeText(workOrderLine(catalog, item, qty));
+      await navigator.clipboard.writeText(line);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch { /* clipboard unavailable */ }
+    } catch {
+      setManual(line);
+    }
   }
   return (
     <div className="flex flex-wrap items-center gap-1.5" aria-label={`Next steps for ${catalog}`}>
@@ -151,6 +156,11 @@ function Actions({ actions, catalog, item, qty, size }: { actions: PartAction[];
         if (!a.href) return null;
         return <ButtonLink key={a.key} size={size} variant={a.key === "alternative" ? "secondary" : "ghost"} href={a.href}>{a.label}</ButtonLink>;
       })}
+      {manual && (
+        <p role="status" className="w-full text-xs text-ink-muted">
+          Copy this line into the work order: <span className="select-all font-mono text-ink">{manual}</span>
+        </p>
+      )}
     </div>
   );
 }
