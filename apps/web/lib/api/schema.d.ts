@@ -10240,7 +10240,7 @@ export interface components {
             line_id: string | null;
             /** Links */
             links: {
-                [key: string]: string;
+                [key: string]: string | null;
             };
             /**
              * Machine Id
