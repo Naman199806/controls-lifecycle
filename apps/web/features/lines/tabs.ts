@@ -10,7 +10,7 @@ export type LineSubKey =
   | "live" | "shift" | "meeting" | "pm"
   | "kpis" | "story" | "improvements" | "simulate" | "ask"
   | "roadmap" | "sourcing" | "oem"
-  | "library" | "sops" | "skills" | "safety";
+  | "library" | "fmea" | "doe" | "designs" | "sops" | "skills" | "safety";
 
 export interface SubPage<K extends string = string> { key: K; label: string; href: string }
 export interface Section<S extends string = string, K extends string = string> {
@@ -33,7 +33,8 @@ const LINE_MAP: { key: LineSectionKey; label: string; description: string; subs:
     ["roadmap", "Roadmap", "roadmap"], ["sourcing", "Sourcing", "sourcing"], ["oem", "From the OEM", "oem"],
   ] },
   { key: "engineering", label: "Engineering", description: "The line's library (FMEAs, DOE, designs and fixtures), SOPs, skills and safety", subs: [
-    ["library", "Library", "engineering"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"],
+    ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"],
+    ["designs", "Designs & fixtures", "engineering/designs"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"],
   ] },
 ];
 
@@ -60,7 +61,10 @@ export function activeLineSection(pathname: string, lineId: string): ActiveSecti
   const p = clean(pathname);
   for (const base of new Set([`/lines/${enc(lineId)}`, `/lines/${lineId}`])) {
     if (p === base) return { section: "overview", sub: null };
-    if (p.startsWith(base + "/")) return SEG_TO[p.slice(base.length + 1).split("/")[0]] ?? null;
+    if (p.startsWith(base + "/")) {
+      const parts = p.slice(base.length + 1).split("/");
+      return SEG_TO[parts.slice(0, 2).join("/")] ?? SEG_TO[parts[0]] ?? null;
+    }
   }
   return null;
 }

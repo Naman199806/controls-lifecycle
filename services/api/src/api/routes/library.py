@@ -226,7 +226,7 @@ class FieldChange(BaseModel):
     b: Optional[str]
 
 
-class CompareOut(BaseModel):
+class LibCompareOut(BaseModel):
     item_id: UUID
     a: RevisionOut
     b: RevisionOut
@@ -249,7 +249,7 @@ class DesignsOut(BaseModel):
     cad_parts: list[CadLinkOut]
 
 
-class LayoutOut(BaseModel):
+class LibLayoutOut(BaseModel):
     kinds: list[dict[str, str]]
     extensions: list[str]
     max_file_bytes: int
@@ -411,7 +411,7 @@ class DoeList(BaseModel):
 
 # ---- schemas: knowledge -------------------------------------------------------------------------
 
-class SectionOut(BaseModel):
+class LibSectionOut(BaseModel):
     section: Section
     title: str
     body: str
@@ -430,7 +430,7 @@ class CiteOut(BaseModel):
     href: Optional[str]
 
 
-class SuggestionOut(BaseModel):
+class LibSuggestionOut(BaseModel):
     id: UUID
     section: Section
     text: str
@@ -447,8 +447,8 @@ class KnowledgeOut(BaseModel):
     machine_id: UUID
     machine_name: str
     line_id: Optional[UUID]
-    sections: list[SectionOut]
-    suggestions: list[SuggestionOut]
+    sections: list[LibSectionOut]
+    suggestions: list[LibSuggestionOut]
     documents: list[ItemOut]
     links: dict[str, str]
     md_path: str
@@ -465,10 +465,10 @@ class RestoreIn(BaseModel):
     version: int = Field(ge=1)
 
 
-class SuggestOut(BaseModel):
+class LibSuggestOut(BaseModel):
     ai_status: Literal["ok", "not_configured", "failed", "no_sources", "skipped"]
     message: Optional[str] = None
-    created: list[SuggestionOut]
+    created: list[LibSuggestionOut]
     dropped: list[str]
     sources_seen: int
 
@@ -478,9 +478,9 @@ class DecisionIn(BaseModel):
     text: Optional[str] = Field(default=None, min_length=1, max_length=2000, description="Edited text to accept")
 
 
-class DecisionOut(BaseModel):
-    suggestion: SuggestionOut
-    section: Optional[SectionOut]
+class LibDecisionOut(BaseModel):
+    suggestion: LibSuggestionOut
+    section: Optional[LibSectionOut]
 
 
 # ---- mapping ------------------------------------------------------------------------------------
@@ -570,19 +570,19 @@ def _cite_href(kind: str, id_: str) -> Optional[str]:
     return {"incident": f"/incidents/{id_}", "report": f"/problem-reports/{id_}"}.get(kind)
 
 
-def sug_out(x: Any) -> SuggestionOut:
+def sug_out(x: Any) -> LibSuggestionOut:
     from ai.features.knowledge_suggest import LABEL
 
     cites = [CiteOut(kind=c.get("kind", "incident"), id=str(c.get("id", "")), label=str(c.get("label", ""))[:300],
                      href=_cite_href(c.get("kind", ""), str(c.get("id", ""))))
              for c in x.cites if isinstance(c, dict) and c.get("kind") in ("incident", "report", "work_order")]
-    return SuggestionOut(id=x.id, section=x.section, text=x.text, cites=cites, status=x.status,
+    return LibSuggestionOut(id=x.id, section=x.section, text=x.text, cites=cites, status=x.status,
                          accepted_text=x.accepted_text, model=x.model, label=LABEL, created_at=x.created_at,
                          decided_at=x.decided_at)
 
 
-def sec_out(n: Any) -> SectionOut:
-    return SectionOut(section=n.section, title=SECTIONS[n.section], body=n.body, version=n.version, note=n.note,
+def sec_out(n: Any) -> LibSectionOut:
+    return LibSectionOut(section=n.section, title=SECTIONS[n.section], body=n.body, version=n.version, note=n.note,
                       restored_from=n.restored_from, suggestion_id=n.suggestion_id, edited_by=n.edited_by,
                       edited_at=n.edited_at)
 
@@ -594,12 +594,12 @@ def _safe_name(v: str, limit: int = 80) -> str:
 
 # ---- layout -------------------------------------------------------------------------------------
 
-@router.get("/library/layout", response_model=LayoutOut)
-def layout(principal=Depends(require("plant:read"))) -> LayoutOut:
+@router.get("/library/layout", response_model=LibLayoutOut)
+def layout(principal=Depends(require("plant:read"))) -> LibLayoutOut:
     fractions: dict[str, list[int]] = {}
     for k in range(1, rdoe.MAX_FACTORS + 1):
         fractions[str(k)] = [0] + sorted(p for (kk, p) in rdoe.GENERATORS if kk == k)
-    return LayoutOut(kinds=[{"key": k, "label": v} for k, v in KINDS.items()], extensions=sorted(MEDIA_TYPES),
+    return LibLayoutOut(kinds=[{"key": k, "label": v} for k, v in KINDS.items()], extensions=sorted(MEDIA_TYPES),
                      max_file_bytes=FILE_MAX_BYTES, sections=[{"key": k, "label": v} for k, v in SECTIONS.items()],
                      fmea_types=[{"key": k, "label": rfmea.TYPE_LABEL[k], "item_label": rfmea.ITEM_LABEL[k]}
                                  for k in rfmea.TYPES],
@@ -758,8 +758,8 @@ def download_revision(revision_id: UUID, inline: bool = False, principal=Depends
                              "X-Content-Type-Options": "nosniff"})
 
 
-@router.get("/library/items/{item_id}/compare", response_model=CompareOut)
-def compare(item_id: UUID, a: UUID, b: UUID, principal=Depends(require("plant:read"))) -> CompareOut:
+@router.get("/library/items/{item_id}/compare", response_model=LibCompareOut)
+def compare(item_id: UUID, a: UUID, b: UUID, principal=Depends(require("plant:read"))) -> LibCompareOut:
     repo = _repo()
     with tenant_db(principal) as s:
         ra, rb = repo.get_revision(s, a), repo.get_revision(s, b)
@@ -772,7 +772,7 @@ def compare(item_id: UUID, a: UUID, b: UUID, principal=Depends(require("plant:re
         va, vb = getattr(oa, f), getattr(ob, f)
         if va != vb:
             changes.append(FieldChange(field=f, a=None if va is None else str(va), b=None if vb is None else str(vb)))
-    return CompareOut(item_id=item_id, a=oa, b=ob, changes=changes, same_file=bool(ra.sha256) and ra.sha256 == rb.sha256,
+    return LibCompareOut(item_id=item_id, a=oa, b=ob, changes=changes, same_file=bool(ra.sha256) and ra.sha256 == rb.sha256,
                       side_by_side=oa.previewable and ob.previewable)
 
 
@@ -1269,30 +1269,30 @@ def get_knowledge(machine_id: UUID, principal=Depends(require("plant:read"))) ->
     return _knowledge(principal, machine_id)
 
 
-@router.put("/machines/{machine_id}/knowledge/{section}", response_model=SectionOut)
+@router.put("/machines/{machine_id}/knowledge/{section}", response_model=LibSectionOut)
 def save_section(machine_id: UUID, section: Section, body: SectionIn,
-                 principal=Depends(require("plant:write"))) -> SectionOut:
+                 principal=Depends(require("plant:write"))) -> LibSectionOut:
     with tenant_db(principal) as s:
         n = _repo().save_section(s, machine_id, section, body.body, base_version=body.base_version, note=body.note)
     return sec_out(n)
 
 
-@router.get("/machines/{machine_id}/knowledge/{section}/history", response_model=list[SectionOut])
-def section_history(machine_id: UUID, section: Section, principal=Depends(require("plant:read"))) -> list[SectionOut]:
+@router.get("/machines/{machine_id}/knowledge/{section}/history", response_model=list[LibSectionOut])
+def section_history(machine_id: UUID, section: Section, principal=Depends(require("plant:read"))) -> list[LibSectionOut]:
     with tenant_db(principal) as s:
         return [sec_out(n) for n in _repo().section_history(s, machine_id, section)]
 
 
-@router.post("/machines/{machine_id}/knowledge/{section}/restore", response_model=SectionOut)
+@router.post("/machines/{machine_id}/knowledge/{section}/restore", response_model=LibSectionOut)
 def restore_section(machine_id: UUID, section: Section, body: RestoreIn,
-                    principal=Depends(require("plant:write"))) -> SectionOut:
+                    principal=Depends(require("plant:write"))) -> LibSectionOut:
     with tenant_db(principal) as s:
         return sec_out(_repo().restore_section(s, machine_id, section, body.version))
 
 
-@router.post("/machines/{machine_id}/knowledge/suggest", response_model=SuggestOut)
+@router.post("/machines/{machine_id}/knowledge/suggest", response_model=LibSuggestOut)
 def suggest_knowledge(machine_id: UUID, principal=Depends(require("plant:write")),
-                      llm=Depends(get_knowledge_llm)) -> SuggestOut:
+                      llm=Depends(get_knowledge_llm)) -> LibSuggestOut:
     import store
     from ai.features.knowledge_suggest import FEATURE, KnowledgeContext, Source, suggest_updates
 
@@ -1306,7 +1306,7 @@ def suggest_knowledge(machine_id: UUID, principal=Depends(require("plant:write")
     seen_parts = {p for k in seen for p in k.split("+")}
     sources = tuple(Source(key=f"{x.kind}:{x.id}", kind=x.kind, label=x.title, text=x.text) for x in src)
     if not principal.has_scope("ai:use"):
-        return SuggestOut(ai_status="skipped", message="Missing scope ai:use: suggestions are off for this key",
+        return LibSuggestOut(ai_status="skipped", message="Missing scope ai:use: suggestions are off for this key",
                           created=[], dropped=[], sources_seen=len(sources))
     ctx = KnowledgeContext(machine=m.name, sections={n.section: n.body for n in notes}, sources=sources,
                            skip_keys=frozenset(seen_parts))
@@ -1322,15 +1322,15 @@ def suggest_knowledge(machine_id: UUID, principal=Depends(require("plant:write")
                 cites=[{"kind": by_key[k].kind, "id": k.split(":", 1)[1], "label": by_key[k].label}
                        for k in x.source_keys]) for x in res.suggestions])
     log.info("knowledge_suggest", extra={"event": "knowledge_suggest", "code": res.ai_status})
-    return SuggestOut(ai_status=res.ai_status, message=res.message, created=[sug_out(x) for x in created],
+    return LibSuggestOut(ai_status=res.ai_status, message=res.message, created=[sug_out(x) for x in created],
                       dropped=list(res.dropped), sources_seen=len(sources))
 
 
-@router.post("/knowledge/suggestions/{suggestion_id}/decision", response_model=DecisionOut)
-def decide(suggestion_id: UUID, body: DecisionIn, principal=Depends(require("plant:write"))) -> DecisionOut:
+@router.post("/knowledge/suggestions/{suggestion_id}/decision", response_model=LibDecisionOut)
+def decide(suggestion_id: UUID, body: DecisionIn, principal=Depends(require("plant:write"))) -> LibDecisionOut:
     with tenant_db(principal) as s:
         sug, note = _repo().decide_suggestion(s, suggestion_id, body.decision, text=body.text)
-    return DecisionOut(suggestion=sug_out(sug), section=sec_out(note) if note else None)
+    return LibDecisionOut(suggestion=sug_out(sug), section=sec_out(note) if note else None)
 
 
 def _markdown(k: KnowledgeOut) -> str:
@@ -1378,3 +1378,11 @@ def export_knowledge_pdf(machine_id: UUID, principal=Depends(require("plant:read
 
 
 FmeaOut.model_rebuild()
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+CompareOut = LibCompareOut
+DecisionOut = LibDecisionOut
+LayoutOut = LibLayoutOut
+SectionOut = LibSectionOut
+SuggestOut = LibSuggestOut
+SuggestionOut = LibSuggestionOut

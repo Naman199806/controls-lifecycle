@@ -816,6 +816,158 @@
         "title": "AnalyseOut",
         "type": "object"
       },
+      "Analysis": {
+        "additionalProperties": false,
+        "properties": {
+          "alpha": {
+            "title": "Alpha",
+            "type": "number"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/Effect"
+            },
+            "title": "Effects",
+            "type": "array"
+          },
+          "error_df": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Df"
+          },
+          "error_ss": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Ss"
+          },
+          "goal": {
+            "enum": [
+              "maximize",
+              "minimize",
+              "target"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "grand_mean": {
+            "title": "Grand Mean",
+            "type": "number"
+          },
+          "margin_of_error": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lenth ME: |effect| above it is active",
+            "title": "Margin Of Error"
+          },
+          "method": {
+            "enum": [
+              "anova",
+              "lenth",
+              "none"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "pareto": {
+            "items": {
+              "$ref": "#/components/schemas/ParetoBar"
+            },
+            "title": "Pareto",
+            "type": "array"
+          },
+          "policy_version": {
+            "default": "doe-1.0",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "pse": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lenth pseudo standard error (unreplicated)",
+            "title": "Pse"
+          },
+          "recommended": {
+            "$ref": "#/components/schemas/Recommendation"
+          },
+          "replicates": {
+            "title": "Replicates",
+            "type": "integer"
+          },
+          "source": {
+            "default": "Montgomery, Design and Analysis of Experiments, 8th ed. (2013): 2^k designs (ch. 6), 2^(k-p) fractional designs and their generators (ch. 8, table 8.14). Lenth, 'Quick and easy analysis of unreplicated factorials', Technometrics 31 (1989). p-values from the F and t distributions.",
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "total_ss": {
+            "title": "Total Ss",
+            "type": "number"
+          }
+        },
+        "required": [
+          "goal",
+          "target",
+          "alpha",
+          "method",
+          "replicates",
+          "observations",
+          "grand_mean",
+          "total_ss",
+          "error_ss",
+          "error_df",
+          "effects",
+          "pareto",
+          "recommended",
+          "notes"
+        ],
+        "title": "Analysis",
+        "type": "object"
+      },
       "AnswerItem": {
         "properties": {
           "likelihood": {
@@ -1873,6 +2025,21 @@
         "title": "AssetProposalPage",
         "type": "object"
       },
+      "AssignIn": {
+        "properties": {
+          "role": {
+            "default": "owner",
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "title": "AssignIn",
+        "type": "object"
+      },
       "AttachIn": {
         "additionalProperties": false,
         "properties": {
@@ -2504,6 +2671,61 @@
           "bbox_mm"
         ],
         "title": "BuildOut",
+        "type": "object"
+      },
+      "CadLinkOut": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "library_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Item Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "machine_id",
+          "href",
+          "library_item_id"
+        ],
+        "title": "CadLinkOut",
         "type": "object"
       },
       "CalendarIn": {
@@ -3666,6 +3888,46 @@
         "title": "Citation",
         "type": "object"
       },
+      "CiteOut": {
+        "properties": {
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "incident",
+              "report",
+              "work_order"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "label",
+          "href"
+        ],
+        "title": "CiteOut",
+        "type": "object"
+      },
       "CitedFieldOut": {
         "properties": {
           "quote": {
@@ -4778,6 +5040,37 @@
         "title": "CreateIn",
         "type": "object"
       },
+      "DecisionIn": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Edited text to accept",
+            "title": "Text"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
       "DecisionOut": {
         "properties": {
           "decided_at": {
@@ -4982,6 +5275,119 @@
           "source"
         ],
         "title": "Derived",
+        "type": "object"
+      },
+      "Design": {
+        "additionalProperties": false,
+        "properties": {
+          "defining_relation": {
+            "description": "Words of I = ..., shortest first",
+            "items": {
+              "type": "string"
+            },
+            "title": "Defining Relation",
+            "type": "array"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/DoeFactor"
+            },
+            "title": "Factors",
+            "type": "array"
+          },
+          "fraction": {
+            "title": "Fraction",
+            "type": "integer"
+          },
+          "generators": {
+            "description": "Like 'D=ABC'",
+            "items": {
+              "type": "string"
+            },
+            "title": "Generators",
+            "type": "array"
+          },
+          "letters": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Letters",
+            "type": "array"
+          },
+          "policy_version": {
+            "default": "doe-1.0",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for a full factorial",
+            "title": "Resolution"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "runs_count": {
+            "title": "Runs Count",
+            "type": "integer"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "source": {
+            "default": "Montgomery, Design and Analysis of Experiments, 8th ed. (2013): 2^k designs (ch. 6), 2^(k-p) fractional designs and their generators (ch. 8, table 8.14). Lenth, 'Quick and easy analysis of unreplicated factorials', Technometrics 31 (1989). p-values from the F and t distributions.",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "factors",
+          "letters",
+          "fraction",
+          "generators",
+          "defining_relation",
+          "resolution",
+          "runs_count",
+          "seed",
+          "runs"
+        ],
+        "title": "Design",
+        "type": "object"
+      },
+      "DesignsOut": {
+        "properties": {
+          "cad_parts": {
+            "items": {
+              "$ref": "#/components/schemas/CadLinkOut"
+            },
+            "title": "Cad Parts",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "cad_parts"
+        ],
+        "title": "DesignsOut",
         "type": "object"
       },
       "DetectionBasis": {
@@ -5570,6 +5976,402 @@
         "title": "DisciplineSpec",
         "type": "object"
       },
+      "DocumentCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/FmeaIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "policy_version": {
+            "default": "fmea-1.0",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "source": {
+            "default": "AIAG & VDA FMEA Handbook, 1st ed. (2019): PFMEA severity, occurrence and detection, Action Priority (AP) table. RPN = S x O x D: AIAG Potential FMEA Reference Manual, 4th ed. (2008). The occurrence scale from the observed failure rate and the detection scale by control type are this app's fixed mappings, stated in rules.pfmea. DFMEA and equipment FMEA use the same S / O / D scales and AP table in this app.",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "issues",
+          "counts"
+        ],
+        "title": "DocumentCheck",
+        "type": "object"
+      },
+      "DoeCreateIn": {
+        "properties": {
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/DoeFactor"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Factors",
+            "type": "array"
+          },
+          "fraction": {
+            "default": 0,
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Fraction",
+            "type": "integer"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "responses": {
+            "items": {
+              "$ref": "#/components/schemas/ResponseDef"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Responses",
+            "type": "array"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Run-order seed; random when omitted",
+            "title": "Seed"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "factors",
+          "responses"
+        ],
+        "title": "DoeCreateIn",
+        "type": "object"
+      },
+      "DoeFactor": {
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "low": {
+            "title": "Low",
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "parameter_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The machine's process parameter it sets (brief 85), if linked",
+            "title": "Parameter Id"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "low",
+          "high"
+        ],
+        "title": "DoeFactor",
+        "type": "object"
+      },
+      "DoeList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DoeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "DoeList",
+        "type": "object"
+      },
+      "DoeOut": {
+        "properties": {
+          "analysis": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Analysis"
+            },
+            "title": "Analysis",
+            "type": "object"
+          },
+          "analysis_errors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Analysis Errors",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "design": {
+            "$ref": "#/components/schemas/Design"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/DoeFactor"
+            },
+            "title": "Factors",
+            "type": "array"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "pdf_path": {
+            "title": "Pdf Path",
+            "type": "string"
+          },
+          "process_href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Href"
+          },
+          "responses": {
+            "items": {
+              "$ref": "#/components/schemas/ResponseDef"
+            },
+            "title": "Responses",
+            "type": "array"
+          },
+          "results": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "title": "Results",
+            "type": "object"
+          },
+          "runsheet_path": {
+            "title": "Runsheet Path",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "designed",
+              "running",
+              "analysed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "machine_id",
+          "machine_name",
+          "title",
+          "objective",
+          "factors",
+          "responses",
+          "design",
+          "results",
+          "analysis",
+          "status",
+          "created_at",
+          "updated_at",
+          "href",
+          "runsheet_path",
+          "pdf_path",
+          "process_href"
+        ],
+        "title": "DoeOut",
+        "type": "object"
+      },
+      "DoeResultsIn": {
+        "properties": {
+          "alpha": {
+            "default": 0.05,
+            "exclusiveMaximum": 0.5,
+            "exclusiveMinimum": 0.0,
+            "title": "Alpha",
+            "type": "number"
+          },
+          "results": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "description": "{response: {std_order: [value per replicate]}}",
+            "title": "Results",
+            "type": "object"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "DoeResultsIn",
+        "type": "object"
+      },
       "DraftFieldOut": {
         "properties": {
           "cites": {
@@ -5777,6 +6579,91 @@
           "field"
         ],
         "title": "EditOut",
+        "type": "object"
+      },
+      "Effect": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "coefficient": {
+            "title": "Coefficient",
+            "type": "number"
+          },
+          "effect": {
+            "title": "Effect",
+            "type": "number"
+          },
+          "f_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F Value"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "pct_contribution": {
+            "title": "Pct Contribution",
+            "type": "number"
+          },
+          "significant": {
+            "default": false,
+            "title": "Significant",
+            "type": "boolean"
+          },
+          "sum_sq": {
+            "title": "Sum Sq",
+            "type": "number"
+          },
+          "t_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T Value"
+          },
+          "term": {
+            "description": "'A' or 'A:B'",
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term",
+          "label",
+          "effect",
+          "coefficient",
+          "sum_sq",
+          "pct_contribution"
+        ],
+        "title": "Effect",
         "type": "object"
       },
       "EquipmentRiskOut": {
@@ -7247,6 +8134,43 @@
         "title": "FaultTraceOut",
         "type": "object"
       },
+      "FieldChange": {
+        "properties": {
+          "a": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A"
+          },
+          "b": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "a",
+          "b"
+        ],
+        "title": "FieldChange",
+        "type": "object"
+      },
       "FieldProposal": {
         "properties": {
           "name": {
@@ -7600,6 +8524,642 @@
           "source"
         ],
         "title": "FlagOut",
+        "type": "object"
+      },
+      "FmeaCreateIn": {
+        "properties": {
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FmeaRowIn"
+            },
+            "maxItems": 2000,
+            "title": "Rows",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "pfmea",
+              "dfmea",
+              "efmea"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title"
+        ],
+        "title": "FmeaCreateIn",
+        "type": "object"
+      },
+      "FmeaHistoryOut": {
+        "properties": {
+          "approver_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Name"
+          },
+          "change_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Note"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released At"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "released",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "status",
+          "change_note",
+          "approver_name",
+          "released_at",
+          "created_at"
+        ],
+        "title": "FmeaHistoryOut",
+        "type": "object"
+      },
+      "FmeaImportOut": {
+        "properties": {
+          "fmea": {
+            "$ref": "#/components/schemas/FmeaOut"
+          },
+          "header_row": {
+            "title": "Header Row",
+            "type": "integer"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "integer"
+          },
+          "mapped": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Mapped",
+            "type": "object"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "unmapped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmapped",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fmea",
+          "header_row",
+          "imported",
+          "skipped",
+          "mapped",
+          "unmapped",
+          "warnings"
+        ],
+        "title": "FmeaImportOut",
+        "type": "object"
+      },
+      "FmeaIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "blocking": {
+            "default": true,
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0-based row index (document checks)",
+            "title": "Row"
+          }
+        },
+        "required": [
+          "code",
+          "field",
+          "message"
+        ],
+        "title": "FmeaIssue",
+        "type": "object"
+      },
+      "FmeaList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FmeaOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FmeaList",
+        "type": "object"
+      },
+      "FmeaOut": {
+        "properties": {
+          "approver_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Name"
+          },
+          "change_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Note"
+          },
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "family_id": {
+            "format": "uuid",
+            "title": "Family Id",
+            "type": "string"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FmeaHistoryOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_label": {
+            "title": "Item Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released At"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FmeaRowOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "released",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "pfmea",
+              "dfmea",
+              "efmea"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "type_label": {
+            "title": "Type Label",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "xlsx_path": {
+            "title": "Xlsx Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "family_id",
+          "line_id",
+          "machine_id",
+          "machine_name",
+          "type",
+          "type_label",
+          "item_label",
+          "title",
+          "revision",
+          "status",
+          "change_note",
+          "approver_name",
+          "released_at",
+          "created_at",
+          "updated_at",
+          "row_count",
+          "href",
+          "xlsx_path"
+        ],
+        "title": "FmeaOut",
+        "type": "object"
+      },
+      "FmeaRow": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Actions",
+            "type": "string"
+          },
+          "cause": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Cause",
+            "type": "string"
+          },
+          "detection": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detection"
+          },
+          "detection_control": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Detection Control",
+            "type": "string"
+          },
+          "due": {
+            "default": "",
+            "description": "YYYY-MM-DD",
+            "maxLength": 10,
+            "title": "Due",
+            "type": "string"
+          },
+          "effect": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Effect",
+            "type": "string"
+          },
+          "failure_mode": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Failure Mode",
+            "type": "string"
+          },
+          "function": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Function",
+            "type": "string"
+          },
+          "item": {
+            "default": "",
+            "description": "Process step, component or subsystem",
+            "maxLength": 300,
+            "title": "Item",
+            "type": "string"
+          },
+          "justification": {
+            "default": "",
+            "description": "Why a High row needs no action",
+            "maxLength": 1000,
+            "title": "Justification",
+            "type": "string"
+          },
+          "occurrence": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurrence"
+          },
+          "owner": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Owner",
+            "type": "string"
+          },
+          "prevention_control": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Prevention Control",
+            "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          }
+        },
+        "title": "FmeaRow",
+        "type": "object"
+      },
+      "FmeaRowIn": {
+        "properties": {
+          "row": {
+            "additionalProperties": true,
+            "title": "Row",
+            "type": "object"
+          },
+          "source_pfmea_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Pfmea Item Id"
+          }
+        },
+        "required": [
+          "row"
+        ],
+        "title": "FmeaRowIn",
+        "type": "object"
+      },
+      "FmeaRowOut": {
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/FmeaIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "row": {
+            "$ref": "#/components/schemas/FmeaRow"
+          },
+          "score": {
+            "$ref": "#/components/schemas/RowScore"
+          },
+          "source_pfmea_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Pfmea Item Id"
+          }
+        },
+        "required": [
+          "row",
+          "score",
+          "issues"
+        ],
+        "title": "FmeaRowOut",
+        "type": "object"
+      },
+      "FmeaUpdateIn": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FmeaRowIn"
+            },
+            "maxItems": 2000,
+            "title": "Rows",
+            "type": "array"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "FmeaUpdateIn",
         "type": "object"
       },
       "FormatOut": {
@@ -9926,6 +11486,353 @@
         "title": "Issue",
         "type": "object"
       },
+      "ItemList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ItemList",
+        "type": "object"
+      },
+      "ItemOut": {
+        "properties": {
+          "cad_part_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cad Part Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Label"
+          },
+          "current_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Revision Id"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "maintenance",
+              "design",
+              "fixture",
+              "drawing",
+              "fmea",
+              "doe",
+              "procedure",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "kind_label": {
+            "title": "Kind Label",
+            "type": "string"
+          },
+          "latest_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Label"
+          },
+          "latest_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Revision Id"
+          },
+          "latest_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "draft",
+                  "released",
+                  "superseded"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Status"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "rev_scheme": {
+            "enum": [
+              "letter",
+              "number"
+            ],
+            "title": "Rev Scheme",
+            "type": "string"
+          },
+          "revision_count": {
+            "title": "Revision Count",
+            "type": "integer"
+          },
+          "revisions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RevisionOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisions"
+          },
+          "scope": {
+            "enum": [
+              "line",
+              "machine"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scope",
+          "line_id",
+          "line_name",
+          "machine_id",
+          "machine_name",
+          "kind",
+          "kind_label",
+          "title",
+          "description",
+          "tags",
+          "rev_scheme",
+          "cad_part_id",
+          "current_revision_id",
+          "current_label",
+          "latest_revision_id",
+          "latest_label",
+          "latest_status",
+          "revision_count",
+          "created_at",
+          "updated_at",
+          "href"
+        ],
+        "title": "ItemOut",
+        "type": "object"
+      },
+      "ItemPatch": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "maintenance",
+                  "design",
+                  "fixture",
+                  "drawing",
+                  "fmea",
+                  "doe",
+                  "procedure",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "unlink_machine": {
+            "default": false,
+            "title": "Unlink Machine",
+            "type": "boolean"
+          }
+        },
+        "title": "ItemPatch",
+        "type": "object"
+      },
       "JobAccepted": {
         "properties": {
           "job_id": {
@@ -10142,6 +12049,80 @@
           "key_hint"
         ],
         "title": "KindOut",
+        "type": "object"
+      },
+      "KnowledgeOut": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "links": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Links",
+            "type": "object"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "md_path": {
+            "title": "Md Path",
+            "type": "string"
+          },
+          "pdf_path": {
+            "title": "Pdf Path",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/LibSectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/LibSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name",
+          "line_id",
+          "sections",
+          "suggestions",
+          "documents",
+          "links",
+          "md_path",
+          "pdf_path"
+        ],
+        "title": "KnowledgeOut",
         "type": "object"
       },
       "KpiChange": {
@@ -11344,6 +13325,397 @@
         "title": "LevelIn",
         "type": "object"
       },
+      "LibCompareOut": {
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/RevisionOut"
+          },
+          "b": {
+            "$ref": "#/components/schemas/RevisionOut"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/FieldChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "same_file": {
+            "title": "Same File",
+            "type": "boolean"
+          },
+          "side_by_side": {
+            "description": "Both are PDFs or images: the UI shows them next to each other",
+            "title": "Side By Side",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "item_id",
+          "a",
+          "b",
+          "changes",
+          "same_file",
+          "side_by_side"
+        ],
+        "title": "LibCompareOut",
+        "type": "object"
+      },
+      "LibDecisionOut": {
+        "properties": {
+          "section": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LibSectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestion": {
+            "$ref": "#/components/schemas/LibSuggestionOut"
+          }
+        },
+        "required": [
+          "suggestion",
+          "section"
+        ],
+        "title": "LibDecisionOut",
+        "type": "object"
+      },
+      "LibLayoutOut": {
+        "properties": {
+          "doe_fractions": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Doe Fractions",
+            "type": "object"
+          },
+          "doe_max_factors": {
+            "title": "Doe Max Factors",
+            "type": "integer"
+          },
+          "doe_source": {
+            "title": "Doe Source",
+            "type": "string"
+          },
+          "extensions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extensions",
+            "type": "array"
+          },
+          "fmea_source": {
+            "title": "Fmea Source",
+            "type": "string"
+          },
+          "fmea_types": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Fmea Types",
+            "type": "array"
+          },
+          "kinds": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "max_file_bytes": {
+            "title": "Max File Bytes",
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kinds",
+          "extensions",
+          "max_file_bytes",
+          "sections",
+          "fmea_types",
+          "doe_max_factors",
+          "doe_fractions",
+          "fmea_source",
+          "doe_source"
+        ],
+        "title": "LibLayoutOut",
+        "type": "object"
+      },
+      "LibSectionOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "edited_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited By"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "restored_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restored From"
+          },
+          "section": {
+            "enum": [
+              "overview",
+              "known_issues",
+              "settings",
+              "tips",
+              "contacts"
+            ],
+            "title": "Section",
+            "type": "string"
+          },
+          "suggestion_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "section",
+          "title",
+          "body",
+          "version",
+          "note",
+          "restored_from",
+          "suggestion_id",
+          "edited_by",
+          "edited_at"
+        ],
+        "title": "LibSectionOut",
+        "type": "object"
+      },
+      "LibSuggestOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_sources",
+              "skipped"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/LibSuggestionOut"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "dropped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "sources_seen": {
+            "title": "Sources Seen",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ai_status",
+          "created",
+          "dropped",
+          "sources_seen"
+        ],
+        "title": "LibSuggestOut",
+        "type": "object"
+      },
+      "LibSuggestionOut": {
+        "properties": {
+          "accepted_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Text"
+          },
+          "cites": {
+            "items": {
+              "$ref": "#/components/schemas/CiteOut"
+            },
+            "title": "Cites",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "section": {
+            "enum": [
+              "overview",
+              "known_issues",
+              "settings",
+              "tips",
+              "contacts"
+            ],
+            "title": "Section",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "section",
+          "text",
+          "cites",
+          "status",
+          "accepted_text",
+          "model",
+          "label",
+          "created_at",
+          "decided_at"
+        ],
+        "title": "LibSuggestionOut",
+        "type": "object"
+      },
       "LifecycleOut": {
         "properties": {
           "checked_on": {
@@ -11542,6 +13914,47 @@
           "part_ids"
         ],
         "title": "LineActionOut",
+        "type": "object"
+      },
+      "LineAssignmentOut": {
+        "properties": {
+          "confirmed": {
+            "description": "False: the member picked it themselves and no owner/admin confirmed it yet",
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "user_id",
+          "role",
+          "created_at",
+          "confirmed"
+        ],
+        "title": "LineAssignmentOut",
         "type": "object"
       },
       "LineCitationOut": {
@@ -11986,6 +14399,22 @@
         "title": "LinePage",
         "type": "object"
       },
+      "LinePeopleOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LineAssignmentOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "LinePeopleOut",
+        "type": "object"
+      },
       "LinePmOut": {
         "properties": {
           "counts": {
@@ -12177,6 +14606,34 @@
           "href"
         ],
         "title": "LineRecurrenceOut",
+        "type": "object"
+      },
+      "LineRef": {
+        "properties": {
+          "confirmed": {
+            "default": true,
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "role"
+        ],
+        "title": "LineRef",
         "type": "object"
       },
       "LineRoadmapOut": {
@@ -15858,6 +18315,33 @@
         "title": "ModuleChangeOut",
         "type": "object"
       },
+      "MyLinesIn": {
+        "properties": {
+          "line_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Line Ids",
+            "type": "array"
+          },
+          "role": {
+            "default": "owner",
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_ids"
+        ],
+        "title": "MyLinesIn",
+        "type": "object"
+      },
       "NameplateOut": {
         "properties": {
           "catalog_number": {
@@ -16120,6 +18604,21 @@
           "dropped"
         ],
         "title": "NarrativeOut",
+        "type": "object"
+      },
+      "NewRevisionIn": {
+        "properties": {
+          "change_note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Change Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "change_note"
+        ],
+        "title": "NewRevisionIn",
         "type": "object"
       },
       "NodeView": {
@@ -18240,6 +20739,45 @@
         "title": "ParameterRef",
         "type": "object"
       },
+      "ParetoBar": {
+        "additionalProperties": false,
+        "properties": {
+          "abs_effect": {
+            "title": "Abs Effect",
+            "type": "number"
+          },
+          "cumulative_pct": {
+            "title": "Cumulative Pct",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "number"
+          },
+          "significant": {
+            "title": "Significant",
+            "type": "boolean"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "term",
+          "label",
+          "abs_effect",
+          "pct",
+          "cumulative_pct",
+          "significant"
+        ],
+        "title": "ParetoBar",
+        "type": "object"
+      },
       "PartAvailabilityOut": {
         "properties": {
           "base_catalog_number": {
@@ -19767,6 +22305,83 @@
           "status"
         ],
         "title": "PfmeaStatusIn",
+        "type": "object"
+      },
+      "PfmeaSuggestionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PfmeaSuggestionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "note": {
+            "default": "Proposed from incidents and approved 8D root causes (brief 94). Accepting copies the row into this draft; an engineer still confirms every rating.",
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PfmeaSuggestionList",
+        "type": "object"
+      },
+      "PfmeaSuggestionOut": {
+        "properties": {
+          "already_added": {
+            "title": "Already Added",
+            "type": "boolean"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "pfmea_item_id": {
+            "format": "uuid",
+            "title": "Pfmea Item Id",
+            "type": "string"
+          },
+          "row": {
+            "$ref": "#/components/schemas/FmeaRow"
+          },
+          "score": {
+            "$ref": "#/components/schemas/RowScore"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pfmea_item_id",
+          "status",
+          "machine_name",
+          "fault_code",
+          "row",
+          "score",
+          "already_added"
+        ],
+        "title": "PfmeaSuggestionOut",
         "type": "object"
       },
       "PfmeaUpdateIn": {
@@ -21299,6 +23914,160 @@
         "title": "ProductOut",
         "type": "object"
       },
+      "ProfileIn": {
+        "properties": {
+          "home_line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Line Id"
+          },
+          "persona": {
+            "anyOf": [
+              {
+                "enum": [
+                  "engineer",
+                  "manager",
+                  "maintenance"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persona"
+          }
+        },
+        "title": "ProfileIn",
+        "type": "object"
+      },
+      "ProfileOut": {
+        "properties": {
+          "chosen_home_line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen Home Line Id"
+          },
+          "home_line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chosen home line, else the first line owned, else worked on",
+            "title": "Home Line Id"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineRef"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "persona": {
+            "enum": [
+              "engineer",
+              "manager",
+              "maintenance"
+            ],
+            "title": "Persona",
+            "type": "string"
+          },
+          "persona_source": {
+            "description": "default: from the tenant role (owner/admin -> manager, others -> engineer)",
+            "enum": [
+              "chosen",
+              "default"
+            ],
+            "title": "Persona Source",
+            "type": "string"
+          },
+          "personas": {
+            "default": [
+              "engineer",
+              "manager",
+              "maintenance"
+            ],
+            "items": {
+              "enum": [
+                "engineer",
+                "manager",
+                "maintenance"
+              ],
+              "type": "string"
+            },
+            "title": "Personas",
+            "type": "array"
+          },
+          "tenant_role": {
+            "title": "Tenant Role",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "tenant_role",
+          "persona",
+          "persona_source",
+          "home_line_id",
+          "chosen_home_line_id",
+          "lines",
+          "updated_at"
+        ],
+        "title": "ProfileOut",
+        "type": "object"
+      },
+      "ProfilePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ProfilePage",
+        "type": "object"
+      },
       "ProposalOut": {
         "properties": {
           "calculator_version": {
@@ -22669,6 +25438,64 @@
         "title": "RecipientOut",
         "type": "object"
       },
+      "Recommendation": {
+        "additionalProperties": false,
+        "properties": {
+          "actual": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Actual",
+            "type": "object"
+          },
+          "coded": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Coded",
+            "type": "object"
+          },
+          "free_factors": {
+            "description": "No significant effect: either level is the same, low is shown",
+            "items": {
+              "type": "string"
+            },
+            "title": "Free Factors",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "predicted": {
+            "title": "Predicted",
+            "type": "number"
+          },
+          "supported": {
+            "description": "False when no effect is significant: the data do not back a setting",
+            "title": "Supported",
+            "type": "boolean"
+          },
+          "terms_used": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms Used",
+            "type": "array"
+          }
+        },
+        "required": [
+          "coded",
+          "actual",
+          "predicted",
+          "terms_used",
+          "free_factors",
+          "supported",
+          "note"
+        ],
+        "title": "Recommendation",
+        "type": "object"
+      },
       "RecommendationOut": {
         "properties": {
           "action": {
@@ -23262,6 +26089,22 @@
           "reason"
         ],
         "title": "RejectedRowOut",
+        "type": "object"
+      },
+      "ReleaseIn": {
+        "properties": {
+          "approver_name": {
+            "description": "The named person who approves the release",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Approver Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approver_name"
+        ],
+        "title": "ReleaseIn",
         "type": "object"
       },
       "ReliabilityEvidence": {
@@ -24283,6 +27126,62 @@
         "title": "RequirementTextIn",
         "type": "object"
       },
+      "ResponseDef": {
+        "properties": {
+          "goal": {
+            "default": "maximize",
+            "enum": [
+              "maximize",
+              "minimize",
+              "target"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ResponseDef",
+        "type": "object"
+      },
+      "RestoreIn": {
+        "properties": {
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "RestoreIn",
+        "type": "object"
+      },
       "RetireIn": {
         "properties": {
           "reason": {
@@ -24549,6 +27448,181 @@
           "items"
         ],
         "title": "ReviewPage",
+        "type": "object"
+      },
+      "RevisionOut": {
+        "properties": {
+          "approver_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Name"
+          },
+          "change_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Note"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "file_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Download path; add ?inline=true to preview",
+            "title": "File Path"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "has_body": {
+            "title": "Has Body",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "previewable": {
+            "title": "Previewable",
+            "type": "boolean"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released At"
+          },
+          "released_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released By"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "released",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          }
+        },
+        "required": [
+          "id",
+          "item_id",
+          "label",
+          "filename",
+          "media_type",
+          "size_bytes",
+          "sha256",
+          "has_body",
+          "change_note",
+          "status",
+          "approver_name",
+          "released_by",
+          "released_at",
+          "superseded_at",
+          "created_at",
+          "previewable",
+          "file_path"
+        ],
+        "title": "RevisionOut",
         "type": "object"
       },
       "RfqCreate": {
@@ -26249,6 +29323,41 @@
         "title": "RuleOut",
         "type": "object"
       },
+      "Run": {
+        "additionalProperties": false,
+        "properties": {
+          "actual": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Actual",
+            "type": "object"
+          },
+          "coded": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Coded",
+            "type": "array"
+          },
+          "run_order": {
+            "title": "Run Order",
+            "type": "integer"
+          },
+          "std_order": {
+            "title": "Std Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "std_order",
+          "run_order",
+          "coded",
+          "actual"
+        ],
+        "title": "Run",
+        "type": "object"
+      },
       "RungChangeOut": {
         "properties": {
           "after_comment": {
@@ -26925,6 +30034,39 @@
           "reason"
         ],
         "title": "Scheduled",
+        "type": "object"
+      },
+      "SectionIn": {
+        "properties": {
+          "base_version": {
+            "description": "The version you edited; a newer save is a 409 conflict",
+            "minimum": 0.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "body": {
+            "maxLength": 50000,
+            "title": "Body",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "body",
+          "base_version"
+        ],
+        "title": "SectionIn",
         "type": "object"
       },
       "SectionOut": {
@@ -38882,6 +42024,515 @@
         ]
       }
     },
+    "/does/{study_id}": {
+      "get": {
+        "operationId": "get_doe_does__study_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Doe",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/does/{study_id}/results": {
+      "put": {
+        "operationId": "doe_results_does__study_id__results_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoeResultsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Doe Results",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/does/{study_id}/runsheet.xlsx": {
+      "get": {
+        "operationId": "doe_runsheet_does__study_id__runsheet_xlsx_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Doe Runsheet",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/does/{study_id}/summary.pdf": {
+      "get": {
+        "operationId": "doe_pdf_does__study_id__summary_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Doe Pdf",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/fmeas/{fmea_id}": {
+      "get": {
+        "operationId": "get_fmea_fmeas__fmea_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fmea_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fmea Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FmeaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Fmea",
+        "tags": [
+          "library"
+        ]
+      },
+      "put": {
+        "operationId": "update_fmea_fmeas__fmea_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fmea_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fmea Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FmeaUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FmeaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Fmea",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/fmeas/{fmea_id}/export.xlsx": {
+      "get": {
+        "operationId": "export_fmea_fmeas__fmea_id__export_xlsx_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fmea_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fmea Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Fmea",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/fmeas/{fmea_id}/release": {
+      "post": {
+        "operationId": "release_fmea_fmeas__fmea_id__release_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fmea_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fmea Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FmeaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release Fmea",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/fmeas/{fmea_id}/revisions": {
+      "post": {
+        "operationId": "new_fmea_revision_fmeas__fmea_id__revisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fmea_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fmea Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewRevisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FmeaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "New Fmea Revision",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/fmeas/{fmea_id}/suggestions": {
+      "get": {
+        "operationId": "pfmea_suggestions_fmeas__fmea_id__suggestions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fmea_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fmea Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PfmeaSuggestionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pfmea Suggestions",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/fmeas/{fmea_id}/suggestions/{pfmea_item_id}/accept": {
+      "post": {
+        "operationId": "accept_pfmea_suggestion_fmeas__fmea_id__suggestions__pfmea_item_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fmea_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fmea Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "pfmea_item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pfmea Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FmeaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Pfmea Suggestion",
+        "tags": [
+          "library"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "health_health_get",
@@ -40598,6 +44249,59 @@
         ]
       }
     },
+    "/knowledge/suggestions/{suggestion_id}/decision": {
+      "post": {
+        "operationId": "decide_knowledge_suggestions__suggestion_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide",
+        "tags": [
+          "library"
+        ]
+      }
+    },
     "/kpis/import": {
       "post": {
         "operationId": "import_mes_export_kpis_import_post",
@@ -40744,6 +44448,329 @@
         "summary": "Kpi Summary",
         "tags": [
           "kpis"
+        ]
+      }
+    },
+    "/library/items/{item_id}": {
+      "get": {
+        "operationId": "get_item_library_items__item_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Item",
+        "tags": [
+          "library"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_item_library_items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Item",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/library/items/{item_id}/compare": {
+      "get": {
+        "operationId": "compare_library_items__item_id__compare_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "a",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "A",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "b",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "B",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibCompareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/library/items/{item_id}/revisions": {
+      "post": {
+        "operationId": "upload_revision_library_items__item_id__revisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Revision",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/library/layout": {
+      "get": {
+        "operationId": "layout_library_layout_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibLayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Layout",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/library/revisions/{revision_id}/file": {
+      "get": {
+        "operationId": "download_revision_library_revisions__revision_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "revision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Revision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "inline",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Inline",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Revision",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/library/revisions/{revision_id}/release": {
+      "post": {
+        "operationId": "release_revision_library_revisions__revision_id__release_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "revision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Revision Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release Revision",
+        "tags": [
+          "library"
         ]
       }
     },
@@ -41037,6 +45064,171 @@
         ]
       }
     },
+    "/lines/{line_id}/designs": {
+      "get": {
+        "operationId": "designs_lines__line_id__designs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Designs",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/lines/{line_id}/does": {
+      "get": {
+        "operationId": "list_does_lines__line_id__does_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Does",
+        "tags": [
+          "library"
+        ]
+      },
+      "post": {
+        "operationId": "create_doe_lines__line_id__does_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoeCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Doe",
+        "tags": [
+          "library"
+        ]
+      }
+    },
     "/lines/{line_id}/evidence": {
       "get": {
         "operationId": "line_evidence_lines__line_id__evidence_get",
@@ -41119,6 +45311,192 @@
         ]
       }
     },
+    "/lines/{line_id}/fmeas": {
+      "get": {
+        "operationId": "list_fmeas_lines__line_id__fmeas_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pfmea",
+                    "dfmea",
+                    "efmea"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FmeaList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Fmeas",
+        "tags": [
+          "library"
+        ]
+      },
+      "post": {
+        "operationId": "create_fmea_lines__line_id__fmeas_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FmeaCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FmeaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Fmea",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/lines/{line_id}/fmeas/import": {
+      "post": {
+        "operationId": "import_fmea_lines__line_id__fmeas_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FmeaImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Fmea",
+        "tags": [
+          "library"
+        ]
+      }
+    },
     "/lines/{line_id}/kpis": {
       "get": {
         "operationId": "line_kpis_lines__line_id__kpis_get",
@@ -41189,6 +45567,237 @@
         "summary": "Line Kpis",
         "tags": [
           "kpis"
+        ]
+      }
+    },
+    "/lines/{line_id}/library": {
+      "get": {
+        "operationId": "list_library_lines__line_id__library_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "maintenance",
+                      "design",
+                      "fixture",
+                      "drawing",
+                      "fmea",
+                      "doe",
+                      "procedure",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Library",
+        "tags": [
+          "library"
+        ]
+      },
+      "post": {
+        "operationId": "upload_item_lines__line_id__library_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Item",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/lines/{line_id}/library/export.zip": {
+      "get": {
+        "operationId": "export_zip_lines__line_id__library_export_zip_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Zip",
+        "tags": [
+          "library"
         ]
       }
     },
@@ -41843,6 +46452,47 @@
       }
     },
     "/lines/{line_id}/people": {
+      "get": {
+        "operationId": "line_people_lines__line_id__people_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinePeopleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line People",
+        "tags": [
+          "personas"
+        ]
+      },
       "post": {
         "operationId": "add_line_person_lines__line_id__people_post",
         "parameters": [
@@ -41892,6 +46542,113 @@
         "summary": "Add Line Person",
         "tags": [
           "sops"
+        ]
+      }
+    },
+    "/lines/{line_id}/people/{user_id}": {
+      "delete": {
+        "operationId": "unassign_line_lines__line_id__people__user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unassign Line",
+        "tags": [
+          "personas"
+        ]
+      },
+      "put": {
+        "operationId": "assign_line_lines__line_id__people__user_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineAssignmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assign Line",
+        "tags": [
+          "personas"
         ]
       }
     },
@@ -46084,6 +50841,414 @@
         ]
       }
     },
+    "/machines/{machine_id}/knowledge": {
+      "get": {
+        "operationId": "get_knowledge_machines__machine_id__knowledge_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Knowledge",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/machines/{machine_id}/knowledge/export.md": {
+      "get": {
+        "operationId": "export_md_machines__machine_id__knowledge_export_md_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/markdown": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Md",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/machines/{machine_id}/knowledge/export.pdf": {
+      "get": {
+        "operationId": "export_knowledge_pdf_machines__machine_id__knowledge_export_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Knowledge Pdf",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/machines/{machine_id}/knowledge/suggest": {
+      "post": {
+        "operationId": "suggest_knowledge_machines__machine_id__knowledge_suggest_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibSuggestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suggest Knowledge",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/machines/{machine_id}/knowledge/{section}": {
+      "put": {
+        "operationId": "save_section_machines__machine_id__knowledge__section__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "section",
+            "required": true,
+            "schema": {
+              "enum": [
+                "overview",
+                "known_issues",
+                "settings",
+                "tips",
+                "contacts"
+              ],
+              "title": "Section",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibSectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Section",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/machines/{machine_id}/knowledge/{section}/history": {
+      "get": {
+        "operationId": "section_history_machines__machine_id__knowledge__section__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "section",
+            "required": true,
+            "schema": {
+              "enum": [
+                "overview",
+                "known_issues",
+                "settings",
+                "tips",
+                "contacts"
+              ],
+              "title": "Section",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LibSectionOut"
+                  },
+                  "title": "Response Section History Machines  Machine Id  Knowledge  Section  History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Section History",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/machines/{machine_id}/knowledge/{section}/restore": {
+      "post": {
+        "operationId": "restore_section_machines__machine_id__knowledge__section__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "section",
+            "required": true,
+            "schema": {
+              "enum": [
+                "overview",
+                "known_issues",
+                "settings",
+                "tips",
+                "contacts"
+              ],
+              "title": "Section",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibSectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Section",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/machines/{machine_id}/library": {
+      "get": {
+        "operationId": "machine_library_machines__machine_id__library_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Library",
+        "tags": [
+          "library"
+        ]
+      }
+    },
     "/machines/{machine_id}/live-watch": {
       "get": {
         "operationId": "get_live_watch_machines__machine_id__live_watch_get",
@@ -48227,6 +53392,126 @@
         "summary": "Match"
       }
     },
+    "/me/lines": {
+      "put": {
+        "operationId": "set_my_lines_me_lines_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyLinesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set My Lines",
+        "tags": [
+          "personas"
+        ]
+      }
+    },
+    "/me/profile": {
+      "delete": {
+        "operationId": "reset_my_profile_me_profile_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset My Profile",
+        "tags": [
+          "personas"
+        ]
+      },
+      "get": {
+        "operationId": "my_profile_me_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Profile",
+        "tags": [
+          "personas"
+        ]
+      },
+      "put": {
+        "operationId": "set_my_profile_me_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set My Profile",
+        "tags": [
+          "personas"
+        ]
+      }
+    },
     "/meeting-actions/{action_id}": {
       "patch": {
         "operationId": "update_meeting_action_meeting_actions__action_id__patch",
@@ -49317,6 +54602,80 @@
         "summary": "Calculate Payback",
         "tags": [
           "proposals"
+        ]
+      }
+    },
+    "/personas/members": {
+      "get": {
+        "operationId": "list_member_profiles_personas_members_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Member Profiles",
+        "tags": [
+          "personas"
+        ]
+      }
+    },
+    "/personas/members/{user_id}": {
+      "put": {
+        "operationId": "set_member_profile_personas_members__user_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Member Profile",
+        "tags": [
+          "personas"
         ]
       }
     },

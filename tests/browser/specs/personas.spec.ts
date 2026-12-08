@@ -200,7 +200,7 @@ test.describe("personas", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Choose a line" })).toBeVisible();
   });
 
-  test("manager line filter is remembered; Knowledge and Engineering tabs open their placeholders", async ({ page }) => {
+  test("manager line filter is remembered; Knowledge and Engineering tabs open their pages", async ({ page }) => {
     await as(page, { persona: "manager" });
     await page.goto("/");
     const cards = page.locator("[data-line-card]");
@@ -218,10 +218,10 @@ test.describe("personas", () => {
     await page.goto("/machines/mach-press");
     await page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Knowledge" }).click();
     await expect(page).toHaveURL(/\/machines\/mach-press\/knowledge$/);
-    await expect(page.getByText("Machine knowledge is coming")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Knowledge" })).toBeVisible();
     await page.goto(`/lines/${LINE.id}`);
     await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Engineering" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/engineering$`));
-    await expect(page.getByText("The engineering library is coming")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Engineering library" })).toBeVisible();
   });
 });

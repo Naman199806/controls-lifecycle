@@ -612,6 +612,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/does/{study_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Doe */
+        get: operations["get_doe_does__study_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/does/{study_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Doe Results */
+        put: operations["doe_results_does__study_id__results_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/does/{study_id}/runsheet.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Doe Runsheet */
+        get: operations["doe_runsheet_does__study_id__runsheet_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/does/{study_id}/summary.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Doe Pdf */
+        get: operations["doe_pdf_does__study_id__summary_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fmeas/{fmea_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Fmea */
+        get: operations["get_fmea_fmeas__fmea_id__get"];
+        /** Update Fmea */
+        put: operations["update_fmea_fmeas__fmea_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fmeas/{fmea_id}/export.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Fmea */
+        get: operations["export_fmea_fmeas__fmea_id__export_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fmeas/{fmea_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release Fmea */
+        post: operations["release_fmea_fmeas__fmea_id__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fmeas/{fmea_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New Fmea Revision */
+        post: operations["new_fmea_revision_fmeas__fmea_id__revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fmeas/{fmea_id}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pfmea Suggestions */
+        get: operations["pfmea_suggestions_fmeas__fmea_id__suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fmeas/{fmea_id}/suggestions/{pfmea_item_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Pfmea Suggestion */
+        post: operations["accept_pfmea_suggestion_fmeas__fmea_id__suggestions__pfmea_item_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1113,6 +1284,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/knowledge/suggestions/{suggestion_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_knowledge_suggestions__suggestion_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/kpis/import": {
         parameters: {
             query?: never;
@@ -1184,6 +1372,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/library/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Item */
+        get: operations["get_item_library_items__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Item */
+        patch: operations["patch_item_library_items__item_id__patch"];
+        trace?: never;
+    };
+    "/library/items/{item_id}/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare */
+        get: operations["compare_library_items__item_id__compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/library/items/{item_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Revision */
+        post: operations["upload_revision_library_items__item_id__revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/library/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Layout */
+        get: operations["layout_library_layout_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/library/revisions/{revision_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Revision */
+        get: operations["download_revision_library_revisions__revision_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/library/revisions/{revision_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release Revision */
+        post: operations["release_revision_library_revisions__revision_id__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/ask": {
         parameters: {
             query?: never;
@@ -1235,6 +1526,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/designs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Designs */
+        get: operations["designs_lines__line_id__designs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/does": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Does */
+        get: operations["list_does_lines__line_id__does_get"];
+        put?: never;
+        /** Create Doe */
+        post: operations["create_doe_lines__line_id__does_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/evidence": {
         parameters: {
             query?: never;
@@ -1269,6 +1595,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/fmeas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Fmeas */
+        get: operations["list_fmeas_lines__line_id__fmeas_get"];
+        put?: never;
+        /** Create Fmea */
+        post: operations["create_fmea_lines__line_id__fmeas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/fmeas/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Fmea */
+        post: operations["import_fmea_lines__line_id__fmeas_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/kpis": {
         parameters: {
             query?: never;
@@ -1278,6 +1639,41 @@ export interface paths {
         };
         /** Line Kpis */
         get: operations["line_kpis_lines__line_id__kpis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Library */
+        get: operations["list_library_lines__line_id__library_get"];
+        put?: never;
+        /** Upload Item */
+        post: operations["upload_item_lines__line_id__library_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/library/export.zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Zip */
+        get: operations["export_zip_lines__line_id__library_export_zip_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1431,11 +1827,30 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Line People */
+        get: operations["line_people_lines__line_id__people_get"];
         put?: never;
         /** Add Line Person */
         post: operations["add_line_person_lines__line_id__people_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/people/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign Line */
+        put: operations["assign_line_lines__line_id__people__user_id__put"];
+        post?: never;
+        /** Unassign Line */
+        delete: operations["unassign_line_lines__line_id__people__user_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2477,6 +2892,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/knowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Knowledge */
+        get: operations["get_knowledge_machines__machine_id__knowledge_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/knowledge/export.md": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Md */
+        get: operations["export_md_machines__machine_id__knowledge_export_md_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/knowledge/export.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Knowledge Pdf */
+        get: operations["export_knowledge_pdf_machines__machine_id__knowledge_export_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/knowledge/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest Knowledge */
+        post: operations["suggest_knowledge_machines__machine_id__knowledge_suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/knowledge/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Section */
+        put: operations["save_section_machines__machine_id__knowledge__section__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/knowledge/{section}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Section History */
+        get: operations["section_history_machines__machine_id__knowledge__section__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/knowledge/{section}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Section */
+        post: operations["restore_section_machines__machine_id__knowledge__section__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Library */
+        get: operations["machine_library_machines__machine_id__library_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/live-watch": {
         parameters: {
             query?: never;
@@ -2998,6 +3549,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set My Lines */
+        put: operations["set_my_lines_me_lines_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Profile */
+        get: operations["my_profile_me_profile_get"];
+        /** Set My Profile */
+        put: operations["set_my_profile_me_profile_put"];
+        post?: never;
+        /** Reset My Profile */
+        delete: operations["reset_my_profile_me_profile_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meeting-actions/{action_id}": {
         parameters: {
             query?: never;
@@ -3326,6 +3913,40 @@ export interface paths {
         put?: never;
         /** Calculate Payback */
         post: operations["calculate_payback_payback_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/personas/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Member Profiles */
+        get: operations["list_member_profiles_personas_members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/personas/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Member Profile */
+        put: operations["set_member_profile_personas_members__user_id__put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5326,6 +5947,62 @@ export interface components {
              */
             window_start: string;
         };
+        /** Analysis */
+        Analysis: {
+            /** Alpha */
+            alpha: number;
+            /** Effects */
+            effects: components["schemas"]["Effect"][];
+            /** Error Df */
+            error_df: number | null;
+            /** Error Ss */
+            error_ss: number | null;
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "maximize" | "minimize" | "target";
+            /** Grand Mean */
+            grand_mean: number;
+            /**
+             * Margin Of Error
+             * @description Lenth ME: |effect| above it is active
+             */
+            margin_of_error?: number | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "anova" | "lenth" | "none";
+            /** Notes */
+            notes: string[];
+            /** Observations */
+            observations: number;
+            /** Pareto */
+            pareto: components["schemas"]["ParetoBar"][];
+            /**
+             * Policy Version
+             * @default doe-1.0
+             */
+            policy_version: string;
+            /**
+             * Pse
+             * @description Lenth pseudo standard error (unreplicated)
+             */
+            pse?: number | null;
+            recommended: components["schemas"]["Recommendation"];
+            /** Replicates */
+            replicates: number;
+            /**
+             * Source
+             * @default Montgomery, Design and Analysis of Experiments, 8th ed. (2013): 2^k designs (ch. 6), 2^(k-p) fractional designs and their generators (ch. 8, table 8.14). Lenth, 'Quick and easy analysis of unreplicated factorials', Technometrics 31 (1989). p-values from the F and t distributions.
+             */
+            source: string;
+            /** Target */
+            target: number | null;
+            /** Total Ss */
+            total_ss: number;
+        };
         /** AnswerItem */
         AnswerItem: {
             /** Likelihood */
@@ -5714,6 +6391,15 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** AssignIn */
+        AssignIn: {
+            /**
+             * Role
+             * @default owner
+             * @enum {string}
+             */
+            role: "owner" | "member";
+        };
         /** AttachIn */
         AttachIn: {
             /** Incident Id */
@@ -5904,6 +6590,24 @@ export interface components {
             state: "none" | "queued" | "ready" | "failed";
             /** Volume Mm3 */
             volume_mm3: number | null;
+        };
+        /** CadLinkOut */
+        CadLinkOut: {
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Library Item Id */
+            library_item_id: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
         };
         /** CalendarIn */
         CalendarIn: {
@@ -6339,6 +7043,20 @@ export interface components {
              */
             synthetic: boolean;
         };
+        /** CiteOut */
+        CiteOut: {
+            /** Href */
+            href: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "incident" | "report" | "work_order";
+            /** Label */
+            label: string;
+        };
         /** CitedFieldOut */
         CitedFieldOut: {
             /** Quote */
@@ -6754,6 +7472,19 @@ export interface components {
              */
             window_days: number;
         };
+        /** DecisionIn */
+        DecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accept" | "reject";
+            /**
+             * Text
+             * @description Edited text to accept
+             */
+            text?: string | null;
+        };
         /** DecisionOut */
         DecisionOut: {
             /**
@@ -6828,6 +7559,53 @@ export interface components {
             text: string;
             /** Value */
             value: number;
+        };
+        /** Design */
+        Design: {
+            /**
+             * Defining Relation
+             * @description Words of I = ..., shortest first
+             */
+            defining_relation: string[];
+            /** Factors */
+            factors: components["schemas"]["DoeFactor"][];
+            /** Fraction */
+            fraction: number;
+            /**
+             * Generators
+             * @description Like 'D=ABC'
+             */
+            generators: string[];
+            /** Letters */
+            letters: string[];
+            /**
+             * Policy Version
+             * @default doe-1.0
+             */
+            policy_version: string;
+            /**
+             * Resolution
+             * @description None for a full factorial
+             */
+            resolution: number | null;
+            /** Runs */
+            runs: components["schemas"]["Run"][];
+            /** Runs Count */
+            runs_count: number;
+            /** Seed */
+            seed: number;
+            /**
+             * Source
+             * @default Montgomery, Design and Analysis of Experiments, 8th ed. (2013): 2^k designs (ch. 6), 2^(k-p) fractional designs and their generators (ch. 8, table 8.14). Lenth, 'Quick and easy analysis of unreplicated factorials', Technometrics 31 (1989). p-values from the F and t distributions.
+             */
+            source: string;
+        };
+        /** DesignsOut */
+        DesignsOut: {
+            /** Cad Parts */
+            cad_parts: components["schemas"]["CadLinkOut"][];
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
         };
         /** DetectionBasis */
         DetectionBasis: {
@@ -7052,6 +7830,156 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** DocumentCheck */
+        DocumentCheck: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Issues */
+            issues: components["schemas"]["FmeaIssue"][];
+            /** Ok */
+            ok: boolean;
+            /**
+             * Policy Version
+             * @default fmea-1.0
+             */
+            policy_version: string;
+            /**
+             * Source
+             * @default AIAG & VDA FMEA Handbook, 1st ed. (2019): PFMEA severity, occurrence and detection, Action Priority (AP) table. RPN = S x O x D: AIAG Potential FMEA Reference Manual, 4th ed. (2008). The occurrence scale from the observed failure rate and the detection scale by control type are this app's fixed mappings, stated in rules.pfmea. DFMEA and equipment FMEA use the same S / O / D scales and AP table in this app.
+             */
+            source: string;
+        };
+        /** DoeCreateIn */
+        DoeCreateIn: {
+            /** Factors */
+            factors: components["schemas"]["DoeFactor"][];
+            /**
+             * Fraction
+             * @default 0
+             */
+            fraction: number;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Objective */
+            objective?: string | null;
+            /** Responses */
+            responses: components["schemas"]["ResponseDef"][];
+            /**
+             * Seed
+             * @description Run-order seed; random when omitted
+             */
+            seed?: number | null;
+            /** Title */
+            title: string;
+        };
+        /** DoeFactor */
+        DoeFactor: {
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+            /** Name */
+            name: string;
+            /**
+             * Parameter Id
+             * @description The machine's process parameter it sets (brief 85), if linked
+             */
+            parameter_id?: string | null;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+        };
+        /** DoeList */
+        DoeList: {
+            /** Items */
+            items: components["schemas"]["DoeOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** DoeOut */
+        DoeOut: {
+            /** Analysis */
+            analysis: {
+                [key: string]: components["schemas"]["Analysis"];
+            };
+            /** Analysis Errors */
+            analysis_errors?: {
+                [key: string]: string;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            design: components["schemas"]["Design"];
+            /** Factors */
+            factors: components["schemas"]["DoeFactor"][];
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Objective */
+            objective: string | null;
+            /** Pdf Path */
+            pdf_path: string;
+            /** Process Href */
+            process_href: string | null;
+            /** Responses */
+            responses: components["schemas"]["ResponseDef"][];
+            /** Results */
+            results: {
+                [key: string]: {
+                    [key: string]: (number | null)[];
+                };
+            };
+            /** Runsheet Path */
+            runsheet_path: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "designed" | "running" | "analysed";
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** DoeResultsIn */
+        DoeResultsIn: {
+            /**
+             * Alpha
+             * @default 0.05
+             */
+            alpha: number;
+            /**
+             * Results
+             * @description {response: {std_order: [value per replicate]}}
+             */
+            results: {
+                [key: string]: {
+                    [key: string]: (number | null)[];
+                };
+            };
+        };
         /** DraftFieldOut */
         DraftFieldOut: {
             /** Cites */
@@ -7133,6 +8061,37 @@ export interface components {
             by_name?: string | null;
             /** Field */
             field: string;
+        };
+        /** Effect */
+        Effect: {
+            /** Aliases */
+            aliases?: string[];
+            /** Coefficient */
+            coefficient: number;
+            /** Effect */
+            effect: number;
+            /** F Value */
+            f_value?: number | null;
+            /** Label */
+            label: string;
+            /** P Value */
+            p_value?: number | null;
+            /** Pct Contribution */
+            pct_contribution: number;
+            /**
+             * Significant
+             * @default false
+             */
+            significant: boolean;
+            /** Sum Sq */
+            sum_sq: number;
+            /** T Value */
+            t_value?: number | null;
+            /**
+             * Term
+             * @description 'A' or 'A:B'
+             */
+            term: string;
         };
         /**
          * EquipmentRiskOut
@@ -7667,6 +8626,15 @@ export interface components {
             /** Watch Tags */
             watch_tags?: string[];
         };
+        /** FieldChange */
+        FieldChange: {
+            /** A */
+            a: string | null;
+            /** B */
+            b: string | null;
+            /** Field */
+            field: string;
+        };
         /** FieldProposal */
         FieldProposal: {
             /** Name */
@@ -7817,6 +8785,249 @@ export interface components {
             start_ts: string;
             /** Title */
             title: string;
+        };
+        /** FmeaCreateIn */
+        FmeaCreateIn: {
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Rows */
+            rows?: components["schemas"]["FmeaRowIn"][];
+            /** Title */
+            title: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "pfmea" | "dfmea" | "efmea";
+        };
+        /** FmeaHistoryOut */
+        FmeaHistoryOut: {
+            /** Approver Name */
+            approver_name: string | null;
+            /** Change Note */
+            change_note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Released At */
+            released_at: string | null;
+            /** Revision */
+            revision: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "released" | "superseded";
+        };
+        /** FmeaImportOut */
+        FmeaImportOut: {
+            fmea: components["schemas"]["FmeaOut"];
+            /** Header Row */
+            header_row: number;
+            /** Imported */
+            imported: number;
+            /** Mapped */
+            mapped: {
+                [key: string]: string;
+            };
+            /** Skipped */
+            skipped: number;
+            /** Unmapped */
+            unmapped: string[];
+            /** Warnings */
+            warnings: string[];
+        };
+        /** FmeaIssue */
+        FmeaIssue: {
+            /**
+             * Blocking
+             * @default true
+             */
+            blocking: boolean;
+            /** Code */
+            code: string;
+            /** Field */
+            field: string;
+            /** Message */
+            message: string;
+            /**
+             * Row
+             * @description 0-based row index (document checks)
+             */
+            row?: number | null;
+        };
+        /** FmeaList */
+        FmeaList: {
+            /** Items */
+            items: components["schemas"]["FmeaOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** FmeaOut */
+        FmeaOut: {
+            /** Approver Name */
+            approver_name: string | null;
+            /** Change Note */
+            change_note: string | null;
+            check?: components["schemas"]["DocumentCheck"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Family Id
+             * Format: uuid
+             */
+            family_id: string;
+            /** History */
+            history?: components["schemas"]["FmeaHistoryOut"][] | null;
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Label */
+            item_label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Released At */
+            released_at: string | null;
+            /** Revision */
+            revision: string;
+            /** Row Count */
+            row_count: number;
+            /** Rows */
+            rows?: components["schemas"]["FmeaRowOut"][] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "released" | "superseded";
+            /** Title */
+            title: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "pfmea" | "dfmea" | "efmea";
+            /** Type Label */
+            type_label: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Xlsx Path */
+            xlsx_path: string;
+        };
+        /** FmeaRow */
+        FmeaRow: {
+            /**
+             * Actions
+             * @default
+             */
+            actions: string;
+            /**
+             * Cause
+             * @default
+             */
+            cause: string;
+            /** Detection */
+            detection?: number | null;
+            /**
+             * Detection Control
+             * @default
+             */
+            detection_control: string;
+            /**
+             * Due
+             * @description YYYY-MM-DD
+             * @default
+             */
+            due: string;
+            /**
+             * Effect
+             * @default
+             */
+            effect: string;
+            /**
+             * Failure Mode
+             * @default
+             */
+            failure_mode: string;
+            /**
+             * Function
+             * @default
+             */
+            function: string;
+            /**
+             * Item
+             * @description Process step, component or subsystem
+             * @default
+             */
+            item: string;
+            /**
+             * Justification
+             * @description Why a High row needs no action
+             * @default
+             */
+            justification: string;
+            /** Occurrence */
+            occurrence?: number | null;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
+            /**
+             * Prevention Control
+             * @default
+             */
+            prevention_control: string;
+            /** Severity */
+            severity?: number | null;
+        };
+        /** FmeaRowIn */
+        FmeaRowIn: {
+            /** Row */
+            row: {
+                [key: string]: unknown;
+            };
+            /** Source Pfmea Item Id */
+            source_pfmea_item_id?: string | null;
+        };
+        /** FmeaRowOut */
+        FmeaRowOut: {
+            /** Issues */
+            issues: components["schemas"]["FmeaIssue"][];
+            row: components["schemas"]["FmeaRow"];
+            score: components["schemas"]["RowScore"];
+            /** Source Pfmea Item Id */
+            source_pfmea_item_id?: string | null;
+        };
+        /** FmeaUpdateIn */
+        FmeaUpdateIn: {
+            /** Rows */
+            rows: components["schemas"]["FmeaRowIn"][];
+            /** Title */
+            title?: string | null;
         };
         /** FormatOut */
         FormatOut: {
@@ -8624,6 +9835,101 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** ItemList */
+        ItemList: {
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** ItemOut */
+        ItemOut: {
+            /** Cad Part Id */
+            cad_part_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Current Label */
+            current_label: string | null;
+            /** Current Revision Id */
+            current_revision_id: string | null;
+            /** Description */
+            description: string | null;
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "maintenance" | "design" | "fixture" | "drawing" | "fmea" | "doe" | "procedure" | "other";
+            /** Kind Label */
+            kind_label: string;
+            /** Latest Label */
+            latest_label: string | null;
+            /** Latest Revision Id */
+            latest_revision_id: string | null;
+            /** Latest Status */
+            latest_status: ("draft" | "released" | "superseded") | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /**
+             * Rev Scheme
+             * @enum {string}
+             */
+            rev_scheme: "letter" | "number";
+            /** Revision Count */
+            revision_count: number;
+            /** Revisions */
+            revisions?: components["schemas"]["RevisionOut"][] | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "line" | "machine";
+            /** Tags */
+            tags: string[];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ItemPatch */
+        ItemPatch: {
+            /** Description */
+            description?: string | null;
+            /** Kind */
+            kind?: ("maintenance" | "design" | "fixture" | "drawing" | "fmea" | "doe" | "procedure" | "other") | null;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Title */
+            title?: string | null;
+            /**
+             * Unlink Machine
+             * @default false
+             */
+            unlink_machine: boolean;
+        };
         /** JobAccepted */
         JobAccepted: {
             /** Job Id */
@@ -8720,6 +10026,32 @@ export interface components {
             label: string;
             /** Needs Base Url */
             needs_base_url: boolean;
+        };
+        /** KnowledgeOut */
+        KnowledgeOut: {
+            /** Documents */
+            documents: components["schemas"]["ItemOut"][];
+            /** Line Id */
+            line_id: string | null;
+            /** Links */
+            links: {
+                [key: string]: string;
+            };
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Md Path */
+            md_path: string;
+            /** Pdf Path */
+            pdf_path: string;
+            /** Sections */
+            sections: components["schemas"]["LibSectionOut"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["LibSuggestionOut"][];
         };
         /** KpiChange */
         KpiChange: {
@@ -9111,6 +10443,134 @@ export interface components {
             /** Skill Key */
             skill_key: string;
         };
+        /** LibCompareOut */
+        LibCompareOut: {
+            a: components["schemas"]["RevisionOut"];
+            b: components["schemas"]["RevisionOut"];
+            /** Changes */
+            changes: components["schemas"]["FieldChange"][];
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Same File */
+            same_file: boolean;
+            /**
+             * Side By Side
+             * @description Both are PDFs or images: the UI shows them next to each other
+             */
+            side_by_side: boolean;
+        };
+        /** LibDecisionOut */
+        LibDecisionOut: {
+            section: components["schemas"]["LibSectionOut"] | null;
+            suggestion: components["schemas"]["LibSuggestionOut"];
+        };
+        /** LibLayoutOut */
+        LibLayoutOut: {
+            /** Doe Fractions */
+            doe_fractions: {
+                [key: string]: number[];
+            };
+            /** Doe Max Factors */
+            doe_max_factors: number;
+            /** Doe Source */
+            doe_source: string;
+            /** Extensions */
+            extensions: string[];
+            /** Fmea Source */
+            fmea_source: string;
+            /** Fmea Types */
+            fmea_types: {
+                [key: string]: string;
+            }[];
+            /** Kinds */
+            kinds: {
+                [key: string]: string;
+            }[];
+            /** Max File Bytes */
+            max_file_bytes: number;
+            /** Sections */
+            sections: {
+                [key: string]: string;
+            }[];
+        };
+        /** LibSectionOut */
+        LibSectionOut: {
+            /** Body */
+            body: string;
+            /** Edited At */
+            edited_at: string | null;
+            /** Edited By */
+            edited_by: string | null;
+            /** Note */
+            note: string | null;
+            /** Restored From */
+            restored_from: number | null;
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "overview" | "known_issues" | "settings" | "tips" | "contacts";
+            /** Suggestion Id */
+            suggestion_id: string | null;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+        };
+        /** LibSuggestOut */
+        LibSuggestOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed" | "no_sources" | "skipped";
+            /** Created */
+            created: components["schemas"]["LibSuggestionOut"][];
+            /** Dropped */
+            dropped: string[];
+            /** Message */
+            message?: string | null;
+            /** Sources Seen */
+            sources_seen: number;
+        };
+        /** LibSuggestionOut */
+        LibSuggestionOut: {
+            /** Accepted Text */
+            accepted_text: string | null;
+            /** Cites */
+            cites: components["schemas"]["CiteOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Model */
+            model: string | null;
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "overview" | "known_issues" | "settings" | "tips" | "contacts";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "accepted" | "rejected";
+            /** Text */
+            text: string;
+        };
         /** LifecycleOut */
         LifecycleOut: {
             /** Checked On */
@@ -9177,6 +10637,34 @@ export interface components {
             report_title: string;
             /** Title */
             title: string;
+        };
+        /** LineAssignmentOut */
+        LineAssignmentOut: {
+            /**
+             * Confirmed
+             * @description False: the member picked it themselves and no owner/admin confirmed it yet
+             */
+            confirmed: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "member";
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /** LineCitationOut */
         LineCitationOut: {
@@ -9340,6 +10828,11 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** LinePeopleOut */
+        LinePeopleOut: {
+            /** Items */
+            items: components["schemas"]["LineAssignmentOut"][];
+        };
         /** LinePmOut */
         LinePmOut: {
             /** Counts */
@@ -9430,6 +10923,24 @@ export interface components {
             suggest_kind: ("3d" | "8d") | null;
             /** Title */
             title: string;
+        };
+        /** LineRef */
+        LineRef: {
+            /**
+             * Confirmed
+             * @default true
+             */
+            confirmed: boolean;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "member";
         };
         /** LineRoadmapOut */
         LineRoadmapOut: {
@@ -10755,6 +12266,17 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** MyLinesIn */
+        MyLinesIn: {
+            /** Line Ids */
+            line_ids: string[];
+            /**
+             * Role
+             * @default owner
+             * @enum {string}
+             */
+            role: "owner" | "member";
+        };
         /** NameplateOut */
         NameplateOut: {
             /** Catalog Number */
@@ -10827,6 +12349,11 @@ export interface components {
             origin: "ai" | "person" | "none";
             /** Status */
             status: string | null;
+        };
+        /** NewRevisionIn */
+        NewRevisionIn: {
+            /** Change Note */
+            change_note: string;
         };
         /** NodeView */
         NodeView: {
@@ -11547,6 +13074,21 @@ export interface components {
             /** Tag */
             tag: string;
         };
+        /** ParetoBar */
+        ParetoBar: {
+            /** Abs Effect */
+            abs_effect: number;
+            /** Cumulative Pct */
+            cumulative_pct: number;
+            /** Label */
+            label: string;
+            /** Pct */
+            pct: number;
+            /** Significant */
+            significant: boolean;
+            /** Term */
+            term: string;
+        };
         /** PartAvailabilityOut */
         PartAvailabilityOut: {
             /** Base Catalog Number */
@@ -12048,6 +13590,34 @@ export interface components {
              * @enum {string}
              */
             status: "draft" | "approved";
+        };
+        /** PfmeaSuggestionList */
+        PfmeaSuggestionList: {
+            /** Items */
+            items: components["schemas"]["PfmeaSuggestionOut"][];
+            /**
+             * Note
+             * @default Proposed from incidents and approved 8D root causes (brief 94). Accepting copies the row into this draft; an engineer still confirms every rating.
+             */
+            note: string;
+        };
+        /** PfmeaSuggestionOut */
+        PfmeaSuggestionOut: {
+            /** Already Added */
+            already_added: boolean;
+            /** Fault Code */
+            fault_code: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /**
+             * Pfmea Item Id
+             * Format: uuid
+             */
+            pfmea_item_id: string;
+            row: components["schemas"]["FmeaRow"];
+            score: components["schemas"]["RowScore"];
+            /** Status */
+            status: string;
         };
         /** PfmeaUpdateIn */
         PfmeaUpdateIn: {
@@ -12585,6 +14155,59 @@ export interface components {
             /** Model */
             model: string;
         };
+        /** ProfileIn */
+        ProfileIn: {
+            /** Home Line Id */
+            home_line_id?: string | null;
+            /** Persona */
+            persona?: ("engineer" | "manager" | "maintenance") | null;
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /** Chosen Home Line Id */
+            chosen_home_line_id: string | null;
+            /**
+             * Home Line Id
+             * @description Chosen home line, else the first line owned, else worked on
+             */
+            home_line_id: string | null;
+            /** Lines */
+            lines: components["schemas"]["LineRef"][];
+            /**
+             * Persona
+             * @enum {string}
+             */
+            persona: "engineer" | "manager" | "maintenance";
+            /**
+             * Persona Source
+             * @description default: from the tenant role (owner/admin -> manager, others -> engineer)
+             * @enum {string}
+             */
+            persona_source: "chosen" | "default";
+            /**
+             * Personas
+             * @default [
+             *       "engineer",
+             *       "manager",
+             *       "maintenance"
+             *     ]
+             */
+            personas: ("engineer" | "manager" | "maintenance")[];
+            /** Tenant Role */
+            tenant_role: string;
+            /** Updated At */
+            updated_at: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** ProfilePage */
+        ProfilePage: {
+            /** Items */
+            items: components["schemas"]["ProfileOut"][];
+        };
         /** ProposalOut */
         ProposalOut: {
             /** Calculator Version */
@@ -13029,6 +14652,33 @@ export interface components {
             /** Supplier Name */
             supplier_name: string;
         };
+        /** Recommendation */
+        Recommendation: {
+            /** Actual */
+            actual: {
+                [key: string]: number;
+            };
+            /** Coded */
+            coded: {
+                [key: string]: number;
+            };
+            /**
+             * Free Factors
+             * @description No significant effect: either level is the same, low is shown
+             */
+            free_factors: string[];
+            /** Note */
+            note: string;
+            /** Predicted */
+            predicted: number;
+            /**
+             * Supported
+             * @description False when no effect is significant: the data do not back a setting
+             */
+            supported: boolean;
+            /** Terms Used */
+            terms_used: string[];
+        };
         /** RecommendationOut */
         RecommendationOut: {
             /**
@@ -13242,6 +14892,14 @@ export interface components {
             reason: string;
             /** Row */
             row: number;
+        };
+        /** ReleaseIn */
+        ReleaseIn: {
+            /**
+             * Approver Name
+             * @description The named person who approves the release
+             */
+            approver_name: string;
         };
         /** ReliabilityEvidence */
         ReliabilityEvidence: {
@@ -13553,6 +15211,29 @@ export interface components {
              */
             text: string;
         };
+        /** ResponseDef */
+        ResponseDef: {
+            /**
+             * Goal
+             * @default maximize
+             * @enum {string}
+             */
+            goal: "maximize" | "minimize" | "target";
+            /** Name */
+            name: string;
+            /** Target */
+            target?: number | null;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+        };
+        /** RestoreIn */
+        RestoreIn: {
+            /** Version */
+            version: number;
+        };
         /** RetireIn */
         RetireIn: {
             /** Reason */
@@ -13664,6 +15345,58 @@ export interface components {
             items: components["schemas"]["ReviewItemOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** RevisionOut */
+        RevisionOut: {
+            /** Approver Name */
+            approver_name: string | null;
+            /** Change Note */
+            change_note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * File Path
+             * @description Download path; add ?inline=true to preview
+             */
+            file_path: string | null;
+            /** Filename */
+            filename: string | null;
+            /** Has Body */
+            has_body: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Label */
+            label: string;
+            /** Media Type */
+            media_type: string | null;
+            /** Previewable */
+            previewable: boolean;
+            /** Released At */
+            released_at: string | null;
+            /** Released By */
+            released_by: string | null;
+            /** Sha256 */
+            sha256: string | null;
+            /** Size Bytes */
+            size_bytes: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "released" | "superseded";
+            /** Superseded At */
+            superseded_at: string | null;
         };
         /** RfqCreate */
         RfqCreate: {
@@ -14220,6 +15953,19 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Run */
+        Run: {
+            /** Actual */
+            actual: {
+                [key: string]: number;
+            };
+            /** Coded */
+            coded: number[];
+            /** Run Order */
+            run_order: number;
+            /** Std Order */
+            std_order: number;
+        };
         /** RungChangeOut */
         RungChangeOut: {
             /** After Comment */
@@ -14477,6 +16223,18 @@ export interface components {
             risk_reduction: number;
             /** Year */
             year: number;
+        };
+        /** SectionIn */
+        SectionIn: {
+            /**
+             * Base Version
+             * @description The version you edited; a newer save is a 409 conflict
+             */
+            base_version: number;
+            /** Body */
+            body: string;
+            /** Note */
+            note?: string | null;
         };
         /** SectionOut */
         SectionOut: {
@@ -19225,6 +20983,364 @@ export interface operations {
             };
         };
     };
+    get_doe_does__study_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    doe_results_does__study_id__results_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoeResultsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    doe_runsheet_does__study_id__runsheet_xlsx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    doe_pdf_does__study_id__summary_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_fmea_fmeas__fmea_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fmea_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FmeaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_fmea_fmeas__fmea_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fmea_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FmeaUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FmeaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_fmea_fmeas__fmea_id__export_xlsx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fmea_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_fmea_fmeas__fmea_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fmea_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReleaseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FmeaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_fmea_revision_fmeas__fmea_id__revisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fmea_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRevisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FmeaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pfmea_suggestions_fmeas__fmea_id__suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fmea_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PfmeaSuggestionList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_pfmea_suggestion_fmeas__fmea_id__suggestions__pfmea_item_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fmea_id: string;
+                pfmea_item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FmeaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -20301,6 +22417,41 @@ export interface operations {
             };
         };
     };
+    decide_knowledge_suggestions__suggestion_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     import_mes_export_kpis_import_post: {
         parameters: {
             query?: never;
@@ -20392,6 +22543,225 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_item_library_items__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_item_library_items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_library_items__item_id__compare_get: {
+        parameters: {
+            query: {
+                a: string;
+                b: string;
+            };
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibCompareOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_revision_library_items__item_id__revisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    layout_library_layout_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibLayoutOut"];
+                };
+            };
+        };
+    };
+    download_revision_library_revisions__revision_id__file_get: {
+        parameters: {
+            query?: {
+                inline?: boolean;
+            };
+            header?: never;
+            path: {
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_revision_library_revisions__revision_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReleaseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
                 };
             };
             /** @description Validation Error */
@@ -20512,6 +22882,106 @@ export interface operations {
             };
         };
     };
+    designs_lines__line_id__designs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_does_lines__line_id__does_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoeList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_doe_lines__line_id__does_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoeCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_evidence_lines__line_id__evidence_get: {
         parameters: {
             query?: never;
@@ -20574,6 +23044,107 @@ export interface operations {
             };
         };
     };
+    list_fmeas_lines__line_id__fmeas_get: {
+        parameters: {
+            query?: {
+                type?: ("pfmea" | "dfmea" | "efmea") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FmeaList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_fmea_lines__line_id__fmeas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FmeaCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FmeaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_fmea_lines__line_id__fmeas_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FmeaImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_kpis_lines__line_id__kpis_get: {
         parameters: {
             query?: {
@@ -20596,6 +23167,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LineKpisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_library_lines__line_id__library_get: {
+        parameters: {
+            query?: {
+                kind?: ("maintenance" | "design" | "fixture" | "drawing" | "fmea" | "doe" | "procedure" | "other")[] | null;
+                machine_id?: string | null;
+                tag?: string | null;
+                q?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_item_lines__line_id__library_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_zip_lines__line_id__library_export_zip_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
                 };
             };
             /** @description Validation Error */
@@ -20950,6 +23621,37 @@ export interface operations {
             };
         };
     };
+    line_people_lines__line_id__people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinePeopleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_line_person_lines__line_id__people_post: {
         parameters: {
             query?: never;
@@ -20973,6 +23675,72 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SopPersonOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_line_lines__line_id__people__user_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineAssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unassign_line_lines__line_id__people__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -23359,6 +26127,265 @@ export interface operations {
             };
         };
     };
+    get_knowledge_machines__machine_id__knowledge_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_md_machines__machine_id__knowledge_export_md_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_knowledge_pdf_machines__machine_id__knowledge_export_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_knowledge_machines__machine_id__knowledge_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibSuggestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_section_machines__machine_id__knowledge__section__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                section: "overview" | "known_issues" | "settings" | "tips" | "contacts";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibSectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_history_machines__machine_id__knowledge__section__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                section: "overview" | "known_issues" | "settings" | "tips" | "contacts";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibSectionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_section_machines__machine_id__knowledge__section__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                section: "overview" | "known_issues" | "settings" | "tips" | "contacts";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibSectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_library_machines__machine_id__library_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_live_watch_machines__machine_id__live_watch_get: {
         parameters: {
             query?: never;
@@ -24545,6 +27572,112 @@ export interface operations {
             };
         };
     };
+    set_my_lines_me_lines_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyLinesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_profile_me_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+        };
+    };
+    set_my_profile_me_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_my_profile_me_profile_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+        };
+    };
     update_meeting_action_meeting_actions__action_id__patch: {
         parameters: {
             query?: never;
@@ -25267,6 +28400,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaybackResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_member_profiles_personas_members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfilePage"];
+                };
+            };
+        };
+    };
+    set_member_profile_personas_members__user_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
                 };
             };
             /** @description Validation Error */

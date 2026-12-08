@@ -55,20 +55,6 @@ export function EngineeringShell({ lineId, title, description, crumb, actions, c
       <PageHeader eyebrow={`${line.name} · Engineering`} title={title} description={description}
         actions={<>{!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}{actions?.(ctx.data)}</>} />
       <LineTabs lineId={line.id} />
-      <nav aria-label="Engineering pages" className="-mt-2 mb-5 flex gap-2 overflow-x-auto pb-0.5">
-        {pages.map((p) => (
-          <Link key={p.key} href={p.href} aria-current={p.key === active ? "page" : undefined}
-            className={cx(PILL, p.key === active ? "border-accent bg-accent-soft text-accent-strong" : "border-line bg-surface text-ink-muted hover:text-ink")}>
-            {p.label}
-          </Link>
-        ))}
-        <span aria-hidden className="mx-1 self-center text-ink-faint">|</span>
-        {[["SOPs", "sops"], ["Skills", "skills"], ["Safety", "loto"]].map(([label, seg]) => (
-          <Link key={seg} href={`/lines/${enc(line.id)}/${seg}`} className={cx(PILL, "border-dashed border-line text-ink-muted hover:text-ink")}>
-            {label} ↗
-          </Link>
-        ))}
-      </nav>
       {children(ctx.data)}
     </div>
   );

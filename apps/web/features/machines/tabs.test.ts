@@ -13,7 +13,7 @@ test("line hub: 5 sections, fixed order, sub-pages as in brief 104", () => {
     ["Live", "Shift report", "Daily meeting", "PMs due"],
     ["KPIs & losses", "Line story", "Improvements", "Simulate", "Ask the line"],
     ["Roadmap", "Sourcing", "From the OEM"],
-    ["Library", "SOPs", "Skills", "Safety & quality"],
+    ["Library", "FMEAs", "DOE", "Designs & fixtures", "SOPs", "Skills", "Safety & quality"],
   ]);
   assert.equal(s[0].href, "/lines/line-a1");
   assert.equal(s[1].href, "/lines/line-a1/live", "a section opens on its first sub-page");

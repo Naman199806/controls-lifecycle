@@ -62,7 +62,7 @@ class _M(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Factor(_M):
+class DoeFactor(_M):
     name: str = Field(min_length=1, max_length=80)
     low: float
     high: float
@@ -71,7 +71,7 @@ class Factor(_M):
                                         description="The machine's process parameter it sets (brief 85), if linked")
 
     @model_validator(mode="after")
-    def _levels_differ(self) -> "Factor":
+    def _levels_differ(self) -> "DoeFactor":
         if self.low == self.high:
             raise ValueError(f"factor {self.name!r}: the low and high levels must differ")
         return self
@@ -85,7 +85,7 @@ class Run(_M):
 
 
 class Design(_M):
-    factors: list[Factor]
+    factors: list[DoeFactor]
     letters: list[str]
     fraction: int
     generators: list[str] = Field(description="Like 'D=ABC'")
@@ -238,7 +238,7 @@ def _defining_relation(words: Sequence[str]) -> list[str]:
     return sorted(group, key=lambda w: (len(w), w))
 
 
-def make_design(factors: Sequence[Factor], *, fraction: int = 0, seed: int = 0) -> Design:
+def make_design(factors: Sequence[DoeFactor], *, fraction: int = 0, seed: int = 0) -> Design:
     """A two-level design: 2^k (fraction 0) or 2^(k-p) with the standard generators, run order shuffled by seed."""
     k = len(factors)
     if not MIN_FACTORS <= k <= MAX_FACTORS:
@@ -446,6 +446,9 @@ def _recommend(design: Design, effects: list[Effect], grand: float, goal: Goal,
 
 __all__ = [
     "DEFAULT_ALPHA", "GENERATORS", "MAX_FACTORS", "POLICY_VERSION", "SOURCE", "Analysis", "Design", "DoeInputError",
-    "Effect", "Factor", "Goal", "ParetoBar", "Recommendation", "Run", "analyse", "betai", "f_sf", "make_design",
+    "Effect", "DoeFactor", "Goal", "ParetoBar", "Recommendation", "Run", "analyse", "betai", "f_sf", "make_design",
     "t_quantile", "t_two_sided_p",
 ]
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+Factor = DoeFactor
