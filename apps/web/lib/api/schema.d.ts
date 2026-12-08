@@ -284,6 +284,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Audit */
+        get: operations["search_audit_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Audit Csv */
+        get: operations["export_audit_csv_audit_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cad/check": {
         parameters: {
             query?: never;
@@ -767,6 +801,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/incidents/{incident_id}/loto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Incident Loto */
+        get: operations["incident_loto_incidents__incident_id__loto_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/incidents/{incident_id}/photos": {
         parameters: {
             query?: never;
@@ -1150,6 +1201,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Audit */
+        get: operations["line_audit_lines__line_id__audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Evidence */
+        get: operations["line_evidence_lines__line_id__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/evidence.zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Evidence Zip */
+        get: operations["line_evidence_zip_lines__line_id__evidence_zip_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/kpis": {
         parameters: {
             query?: never;
@@ -1176,6 +1278,23 @@ export interface paths {
         };
         /** Line Live */
         get: operations["line_live_lines__line_id__live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/loto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Records */
+        get: operations["line_records_lines__line_id__loto_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1247,6 +1366,57 @@ export interface paths {
         put?: never;
         /** Generate Line Proposals */
         post: operations["generate_line_proposals_lines__line_id__proposals_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loto/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Record */
+        get: operations["get_record_loto__record_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loto/{record_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release */
+        post: operations["release_loto__record_id__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loto/{record_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify */
+        post: operations["verify_loto__record_id__verify_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1702,6 +1872,42 @@ export interface paths {
         put?: never;
         /** Add Live Watch */
         post: operations["add_live_watch_machines__machine_id__live_watch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/loto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Records */
+        get: operations["machine_records_machines__machine_id__loto_get"];
+        put?: never;
+        /** Lock */
+        post: operations["lock_machines__machine_id__loto_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/loto/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Template */
+        get: operations["get_template_machines__machine_id__loto_template_get"];
+        /** Put Template */
+        put: operations["put_template_machines__machine_id__loto_template_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2704,6 +2910,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/settings/compliance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Compliance Settings */
+        get: operations["get_compliance_settings_settings_compliance_get"];
+        /** Put Compliance Settings */
+        put: operations["put_compliance_settings_settings_compliance_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storeroom/import": {
         parameters: {
             query?: never;
@@ -2732,6 +2956,23 @@ export interface paths {
         /** Replace Storeroom Items */
         put: operations["replace_storeroom_items_storerooms__storeroom_id__items_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tenant/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tenant Export */
+        post: operations["tenant_export_tenant_export_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3545,6 +3786,52 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** AuditEntryOut */
+        AuditEntryOut: {
+            /** Action */
+            action: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: number;
+            /** Line Id */
+            line_id: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Method */
+            method: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Route */
+            route: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "api" | "db" | "app";
+            /** Status Code */
+            status_code: number | null;
+            /** Target Id */
+            target_id: string | null;
+            /** Target Table */
+            target_table: string | null;
+            /** User Id */
+            user_id: string | null;
+        };
+        /** AuditPage */
+        AuditPage: {
+            /** Items */
+            items: components["schemas"]["AuditEntryOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** AvailabilityIn */
         AvailabilityIn: {
             /**
@@ -3890,6 +4177,29 @@ export interface components {
              */
             synthetic: boolean;
         };
+        /** ClauseCoverage */
+        ClauseCoverage: {
+            /** Clause */
+            clause: string;
+            /**
+             * Records
+             * @description Approved records that are evidence for this clause
+             */
+            records: number;
+            /** Standard */
+            standard: string;
+            /** Title */
+            title: string;
+        };
+        /** ClauseOut */
+        ClauseOut: {
+            /** Clause */
+            clause: string;
+            /** Standard */
+            standard: string;
+            /** Title */
+            title: string;
+        };
         /** CollectorAlarm */
         CollectorAlarm: {
             /** Alarm Number */
@@ -3918,6 +4228,29 @@ export interface components {
              * Format: uuid
              */
             machine_id: string;
+        };
+        /** ComplianceSettingsIn */
+        ComplianceSettingsIn: {
+            /** Audit Retention Days */
+            audit_retention_days?: number | null;
+            /** Loto Retention Days */
+            loto_retention_days?: number | null;
+        };
+        /** ComplianceSettingsOut */
+        ComplianceSettingsOut: {
+            /** Audit Retention Days */
+            audit_retention_days: number;
+            /** Loto Retention Days */
+            loto_retention_days: number;
+            /**
+             * Min Retention Days
+             * @default 365
+             */
+            min_retention_days: number;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Updated By */
+            updated_by?: string | null;
         };
         /** ConditionView */
         ConditionView: {
@@ -4547,6 +4880,30 @@ export interface components {
              */
             ref: string;
         };
+        /** EvidenceItemOut */
+        EvidenceItemOut: {
+            /** Approved */
+            approved: boolean;
+            /** Approved At */
+            approved_at: string | null;
+            /** Clauses */
+            clauses: components["schemas"]["ClauseOut"][];
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "problem_report" | "sop" | "pfmea" | "training";
+            /** Machine Id */
+            machine_id: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number | null;
+        };
         /** EvidenceOut */
         EvidenceOut: {
             /** Excerpt */
@@ -4559,6 +4916,16 @@ export interface components {
             locator: {
                 [key: string]: unknown;
             };
+        };
+        /** EvidenceSourceState */
+        EvidenceSourceState: {
+            /** Kind */
+            kind: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "not_installed" | "unavailable";
         };
         /** Excluded */
         Excluded: {
@@ -5218,6 +5585,19 @@ export interface components {
             started_at?: string | null;
             /** Title */
             title: string;
+        };
+        /** IncidentLotoOut */
+        IncidentLotoOut: {
+            /**
+             * Incident Id
+             * Format: uuid
+             */
+            incident_id: string;
+            /** Machine Id */
+            machine_id: string | null;
+            prompt: components["schemas"]["LotoPrompt"];
+            /** Records */
+            records: components["schemas"]["LotoRecordOut"][];
         };
         /** IncidentOut */
         IncidentOut: {
@@ -6128,6 +6508,20 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** LineEvidenceOut */
+        LineEvidenceOut: {
+            /** Coverage */
+            coverage: components["schemas"]["ClauseCoverage"][];
+            /** Items */
+            items: components["schemas"]["EvidenceItemOut"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceState"][];
+        };
         /** LineKpisOut */
         LineKpisOut: {
             /**
@@ -6544,6 +6938,171 @@ export interface components {
             message: string | null;
             /** Proposals */
             proposals: number;
+        };
+        /** LotoEnergySource */
+        LotoEnergySource: {
+            /** Isolation Point */
+            isolation_point: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "electrical" | "pneumatic" | "hydraulic" | "mechanical" | "gravity" | "thermal" | "chemical" | "stored_electrical" | "radiation" | "other";
+            /** Label */
+            label: string;
+            /**
+             * Method
+             * @default
+             */
+            method: string;
+        };
+        /** LotoHandsOnStep */
+        LotoHandsOnStep: {
+            /** Matched */
+            matched: string;
+            /**
+             * Source
+             * @description event:<kind> or action:<kind>
+             */
+            source: string;
+            /** Text */
+            text: string;
+        };
+        /** LotoLock */
+        LotoLock: {
+            /** Lock No */
+            lock_no: string;
+            /** Person */
+            person: string;
+        };
+        /** LotoLockIn */
+        LotoLockIn: {
+            /**
+             * Energy Sources
+             * @description Default: the machine's template
+             */
+            energy_sources?: components["schemas"]["LotoEnergySource"][] | null;
+            /** Incident Id */
+            incident_id?: string | null;
+            /** Locks */
+            locks: components["schemas"]["LotoLock"][];
+            /** Reason */
+            reason: string;
+        };
+        /** LotoNoteIn */
+        LotoNoteIn: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** LotoPage */
+        LotoPage: {
+            /** Items */
+            items: components["schemas"]["LotoRecordOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** LotoPrompt */
+        LotoPrompt: {
+            /** Hands On */
+            hands_on: components["schemas"]["LotoHandsOnStep"][];
+            /**
+             * Needed
+             * @description Hands-on steps and no LOTO record for this incident yet
+             */
+            needed: boolean;
+            /** Open Records */
+            open_records: number;
+            /**
+             * Rule
+             * @default loto.hands_on.v1
+             */
+            rule: string;
+            /**
+             * Source
+             * @default OSHA 29 CFR 1910.147 (control of hazardous energy): servicing and maintenance where unexpected energization or release of stored energy could cause injury
+             */
+            source: string;
+        };
+        /** LotoRecordOut */
+        LotoRecordOut: {
+            /**
+             * Controls Equipment
+             * @default false
+             * @constant
+             */
+            controls_equipment: false;
+            /** Energy Sources */
+            energy_sources: components["schemas"]["LotoEnergySource"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Incident Id */
+            incident_id: string | null;
+            /** Line Id */
+            line_id: string | null;
+            /**
+             * Locked At
+             * Format: date-time
+             */
+            locked_at: string;
+            /** Locked By */
+            locked_by: string | null;
+            /** Locks */
+            locks: components["schemas"]["LotoLock"][];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Reason */
+            reason: string;
+            /** Release Note */
+            release_note: string | null;
+            /** Released At */
+            released_at: string | null;
+            /** Released By */
+            released_by: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "locked" | "verified" | "released";
+            /** Verification Note */
+            verification_note: string | null;
+            /** Verified At */
+            verified_at: string | null;
+            /** Verified By */
+            verified_by: string | null;
+        };
+        /** LotoTemplateIn */
+        LotoTemplateIn: {
+            /** Energy Sources */
+            energy_sources: components["schemas"]["LotoEnergySource"][];
+            /** Note */
+            note?: string | null;
+        };
+        /** LotoTemplateOut */
+        LotoTemplateOut: {
+            /** Energy Sources */
+            energy_sources: components["schemas"]["LotoEnergySource"][];
+            /** Exists */
+            exists: boolean;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Note */
+            note?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Updated By */
+            updated_by?: string | null;
         };
         /** MachineCreate */
         MachineCreate: {
@@ -11183,6 +11742,84 @@ export interface operations {
             };
         };
     };
+    search_audit_audit_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+                user_id?: string | null;
+                machine_id?: string | null;
+                action?: string | null;
+                source?: ("api" | "db" | "app") | null;
+                since?: string | null;
+                until?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_audit_csv_audit_export_csv_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                user_id?: string | null;
+                machine_id?: string | null;
+                action?: string | null;
+                source?: ("api" | "db" | "app") | null;
+                since?: string | null;
+                until?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Audit trail as CSV */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     check_parameters_cad_check_post: {
         parameters: {
             query?: never;
@@ -12222,6 +12859,37 @@ export interface operations {
             };
         };
     };
+    incident_loto_incidents__incident_id__loto_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentLotoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_incident_photo_incidents__incident_id__photos_post: {
         parameters: {
             query?: never;
@@ -12978,6 +13646,109 @@ export interface operations {
             };
         };
     };
+    line_audit_lines__line_id__audit_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                user_id?: string | null;
+                machine_id?: string | null;
+                action?: string | null;
+                source?: ("api" | "db" | "app") | null;
+                since?: string | null;
+                until?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_evidence_lines__line_id__evidence_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineEvidenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_evidence_zip_lines__line_id__evidence_zip_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Evidence pack for an audit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_kpis_lines__line_id__kpis_get: {
         parameters: {
             query?: {
@@ -13036,6 +13807,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveLineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_records_lines__line_id__loto_get: {
+        parameters: {
+            query?: {
+                status?: ("locked" | "verified" | "released") | null;
+                machine_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotoPage"];
                 };
             };
             /** @description Validation Error */
@@ -13206,6 +14013,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["api__routes__proposals__GenerateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_record_loto__record_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotoRecordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_loto__record_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LotoNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotoRecordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_loto__record_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LotoNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotoRecordOut"];
                 };
             };
             /** @description Validation Error */
@@ -14249,6 +15157,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveWatchList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_records_machines__machine_id__loto_get: {
+        parameters: {
+            query?: {
+                status?: ("locked" | "verified" | "released") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotoPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lock_machines__machine_id__loto_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LotoLockIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotoRecordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_template_machines__machine_id__loto_template_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotoTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_template_machines__machine_id__loto_template_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LotoTemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LotoTemplateOut"];
                 };
             };
             /** @description Validation Error */
@@ -16280,6 +17324,59 @@ export interface operations {
             };
         };
     };
+    get_compliance_settings_settings_compliance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceSettingsOut"];
+                };
+            };
+        };
+    };
+    put_compliance_settings_settings_compliance_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComplianceSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplianceSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     storeroom_import_storeroom_import_post: {
         parameters: {
             query?: never;
@@ -16331,6 +17428,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tenant_export_tenant_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Full tenant export */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
                 };
             };
         };
