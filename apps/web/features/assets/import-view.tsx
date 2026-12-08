@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
@@ -28,11 +29,12 @@ const SOURCES = [
 const DEFAULT_OPTIONS: ImportOptions = { format: "auto", columnMap: {}, plantId: "", normalize: true };
 
 export function AssetImportView() {
+  const initialPlantId = useSearchParams()?.get("plant") ?? "";
   const input = useRef<HTMLInputElement>(null);
   const plants = useLoad(() => listPlants(), []);
   const [over, setOver] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [opts, setOpts] = useState<ImportOptions>(DEFAULT_OPTIONS);
+  const [opts, setOpts] = useState<ImportOptions>({ ...DEFAULT_OPTIONS, plantId: initialPlantId });
   const [preview, setPreview] = useState<AssetPreview | null>(null);
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState(false);
