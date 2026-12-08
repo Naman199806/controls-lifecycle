@@ -45,6 +45,7 @@ modules =
     ai.features.lifecycle_research
     ai.features.copilot
     ai.features.migration
+    ai.features.digest
     ai.features.asset_normalize
     ai.features.manual_parts
     ai.features.troubleshoot

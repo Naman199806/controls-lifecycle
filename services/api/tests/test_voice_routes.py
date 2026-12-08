@@ -147,7 +147,7 @@ def test_log_event_returns_a_confirm_card_and_writes_nothing(env):
     assert card["incident_id"] == str(inc.id)
     assert card["calls"] == [{"method": "POST", "path": f"/incidents/{inc.id}/events", "label": "Log event",
                               "body": {"kind": "action", "text": "replaced the gripper pad, didn't work",
-                                       "result": "did_not_work", "data": {}}}]
+                                       "result": "did_not_work", "data": {"via": "voice"}}}]
     assert card["readback"] == ("Log on Capper 2, tried: replaced the gripper pad, didn't work "
                                 "Result: did not work.")
     assert card["speak"].endswith("Say confirm to save, or cancel.")
@@ -161,7 +161,7 @@ def test_log_event_without_an_open_incident_opens_one_first(env):
     assert [c["path"] for c in calls] == ["/incidents", "/incidents/{incident_id}/events"]
     assert calls[0]["body"]["machine_id"] == str(env.cap.id)
     assert calls[1]["body"] == {"kind": "measurement", "text": "measured 6,2 bar at the regulator on capper 2",
-                                "data": {"value": 6.2, "unit": "bar"}}
+                                "data": {"via": "voice", "value": 6.2, "unit": "bar"}}
     assert a["confirm"]["incident_id"] is None
     assert a["confirm"]["lines"][0].startswith("No hay incidente abierto en Capper 2")
     assert "Valor: 6.2 bar." in a["confirm"]["lines"]

@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
-  Badge, Button, Card, CardHeader, CatalogNo, EmptyState, Input, PageHeader, Stat, Table, Td, Th,
+  Badge, Button, Card, CardHeader, EmptyState, Input, PageHeader, Stat, Table, Td, Th,
 } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant } from "@/features/plants/api";
 import { MachineTabs } from "@/features/machines/machine-tabs";
@@ -18,6 +18,7 @@ import {
 } from "./logic";
 import { PageViewer } from "./page-viewer";
 import type { Manual, ManualJobResult, ManualPart } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 const enc = encodeURIComponent;
 
@@ -103,7 +104,7 @@ function ReviewTable({ rows, decide, onOpen }: { rows: ManualPart[]; decide: Dec
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="align-top">
-                <Td className="whitespace-nowrap align-top"><CatalogNo>{r.part_number}</CatalogNo><div className="text-xs text-ink-muted">{r.description ?? "—"}</div></Td>
+                <Td className="whitespace-nowrap align-top"><PartChip catalog={r.part_number} /><div className="text-xs text-ink-muted">{r.description ?? "—"}</div></Td>
                 <Td className="text-right align-top tabular-nums">{r.quantity ?? "—"}</Td>
                 <Td className="align-top">{r.manufacturer ?? <span className="text-ink-faint">Not named</span>}</Td>
                 <Td className="align-top"><SourceBadge r={r} /></Td>
@@ -119,7 +120,7 @@ function ReviewTable({ rows, decide, onOpen }: { rows: ManualPart[]; decide: Dec
           <li key={r.id}>
             <Card className="space-y-2 px-4 py-3">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0"><CatalogNo>{r.part_number}</CatalogNo><div className="text-xs text-ink-muted">{r.description ?? "—"}</div></div>
+                <div className="min-w-0"><PartChip catalog={r.part_number} /><div className="text-xs text-ink-muted">{r.description ?? "—"}</div></div>
                 <span className="text-sm tabular-nums text-ink-muted">Qty {r.quantity ?? "—"}</span>
               </div>
               <div className="text-sm">{r.manufacturer ?? <span className="text-ink-faint">Manufacturer not named</span>}</div>
@@ -143,7 +144,7 @@ function SparesTable({ rows, onOpen, plantId }: { rows: ManualPart[]; onOpen: (r
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <Td className="whitespace-nowrap"><CatalogNo>{displayPartNumber(r)}</CatalogNo></Td>
+                <Td className="whitespace-nowrap"><PartChip catalog={displayPartNumber(r)} /></Td>
                 <Td>{r.description ?? "—"}
                   <div className="mt-1.5"><PartAvailability catalogNumber={r.catalog_number ?? r.part_number} plantId={plantId} from="manual" qty={r.quantity ?? 1} /></div>
                 </Td>
@@ -161,7 +162,7 @@ function SparesTable({ rows, onOpen, plantId }: { rows: ManualPart[]; onOpen: (r
             <Card className="space-y-2 px-4 py-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <CatalogNo>{displayPartNumber(r)}</CatalogNo>
+                  <PartChip catalog={displayPartNumber(r)} />
                   <div className="text-xs text-ink-muted">{r.description ?? "—"} · {r.manufacturer}</div>
                 </div>
                 <div className="flex flex-col items-end text-sm tabular-nums">Qty {r.quantity ?? "—"}<PageLink r={r} onOpen={onOpen} /></div>

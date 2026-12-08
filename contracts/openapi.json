@@ -2673,6 +2673,501 @@
         "title": "BuildOut",
         "type": "object"
       },
+      "BulletinAlertOut": {
+        "properties": {
+          "alert_text": {
+            "title": "Alert Text",
+            "type": "string"
+          },
+          "bulletin": {
+            "$ref": "#/components/schemas/BulletinOut"
+          },
+          "catalog_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The affected part found on the machine",
+            "title": "Catalog Number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "matched_on": {
+            "enum": [
+              "model",
+              "part"
+            ],
+            "title": "Matched On",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "acknowledged",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "machine_id",
+          "machine_name",
+          "line_id",
+          "matched_on",
+          "catalog_number",
+          "device_id",
+          "alert_text",
+          "status",
+          "decided_at",
+          "created_at",
+          "bulletin"
+        ],
+        "title": "BulletinAlertOut",
+        "type": "object"
+      },
+      "BulletinAlertPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BulletinAlertOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BulletinAlertPage",
+        "type": "object"
+      },
+      "BulletinDecisionIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "acknowledged",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "BulletinDecisionIn",
+        "type": "object"
+      },
+      "BulletinImportOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "errors": {
+            "description": "Every bad row; when any, nothing was imported",
+            "items": {
+              "$ref": "#/components/schemas/ImportErrorOut"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BulletinOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "created",
+          "items",
+          "errors"
+        ],
+        "title": "BulletinImportOut",
+        "type": "object"
+      },
+      "BulletinIn": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "fault_codes": {
+            "description": "Fault codes it fixes",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Fault Codes",
+            "type": "array"
+          },
+          "firmware_fix": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Firmware revision that fixes it",
+            "title": "Firmware Fix"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "oem": {
+            "description": "Full name, as on the machine (\"Krones\")",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Oem",
+            "type": "string"
+          },
+          "part_numbers": {
+            "description": "Affected catalog numbers",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Part Numbers",
+            "type": "array"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On"
+          },
+          "severity": {
+            "default": "advisory",
+            "enum": [
+              "info",
+              "advisory",
+              "urgent"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "https link to the bulletin",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "oem",
+          "title"
+        ],
+        "title": "BulletinIn",
+        "type": "object"
+      },
+      "BulletinOut": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "alert_text": {
+            "description": "The line shown on an affected machine",
+            "title": "Alert Text",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "fault_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fault Codes",
+            "type": "array"
+          },
+          "firmware_fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firmware Fix"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "oem": {
+            "title": "Oem",
+            "type": "string"
+          },
+          "oem_publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oem Publication Id"
+          },
+          "part_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Part Numbers",
+            "type": "array"
+          },
+          "published_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published On"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "advisory",
+              "urgent"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "oem",
+              "import",
+              "manual"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "oem_publication_id",
+          "oem",
+          "model",
+          "title",
+          "summary",
+          "action",
+          "url",
+          "severity",
+          "published_on",
+          "firmware_fix",
+          "part_numbers",
+          "fault_codes",
+          "alert_text",
+          "created_at"
+        ],
+        "title": "BulletinOut",
+        "type": "object"
+      },
+      "BulletinPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BulletinOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BulletinPage",
+        "type": "object"
+      },
       "CadLinkOut": {
         "properties": {
           "href": {
@@ -3102,6 +3597,46 @@
           "source"
         ],
         "title": "CapabilityOut",
+        "type": "object"
+      },
+      "CardLayout": {
+        "properties": {
+          "accepts": {
+            "title": "Accepts",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "plc",
+              "robot_hmi",
+              "manuals",
+              "spares",
+              "work_orders"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "never_writes": {
+            "default": "Read-only: we read this file and never write anything back to your systems.",
+            "title": "Never Writes",
+            "type": "string"
+          },
+          "reads": {
+            "title": "Reads",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "reads",
+          "accepts"
+        ],
+        "title": "CardLayout",
         "type": "object"
       },
       "CardOut": {
@@ -3559,6 +4094,42 @@
           "counts"
         ],
         "title": "ChangeHead",
+        "type": "object"
+      },
+      "ChannelIn": {
+        "properties": {
+          "config": {
+            "additionalProperties": true,
+            "description": "email: {host, port, sender, username?, password_env?, starttls?}; teams/slack: {webhook_url}",
+            "title": "Config",
+            "type": "object"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "config"
+        ],
+        "title": "ChannelIn",
+        "type": "object"
+      },
+      "ChannelList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NotifyChannelOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ChannelList",
         "type": "object"
       },
       "ChannelOut": {
@@ -5247,6 +5818,317 @@
           "reason"
         ],
         "title": "DeferIn",
+        "type": "object"
+      },
+      "DeletionIn": {
+        "properties": {
+          "confirm_name": {
+            "description": "The organization name, typed exactly",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Confirm Name",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "confirm_name"
+        ],
+        "title": "DeletionIn",
+        "type": "object"
+      },
+      "DeletionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeletionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "DeletionList",
+        "type": "object"
+      },
+      "DeletionOut": {
+        "properties": {
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "cancelled_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled By"
+          },
+          "hold_until": {
+            "format": "date-time",
+            "title": "Hold Until",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "cancelled",
+              "executed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "requested_by",
+          "reason",
+          "requested_at",
+          "hold_until",
+          "cancelled_by",
+          "cancelled_at"
+        ],
+        "title": "DeletionOut",
+        "type": "object"
+      },
+      "DeliveryOut": {
+        "properties": {
+          "ai_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Label"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "in_app",
+              "email",
+              "teams",
+              "slack"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/FigureOut"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "shift_end",
+              "line_daily",
+              "plant_weekly",
+              "my_work",
+              "alert",
+              "alert_digest",
+              "oem_monthly"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "sent",
+              "failed",
+              "held",
+              "bundled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "summary": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Summary",
+            "type": "array"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: a team channel (Teams/Slack webhook)",
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "kind",
+          "channel",
+          "subject",
+          "body",
+          "status",
+          "attempts",
+          "error",
+          "figures",
+          "summary",
+          "ai_label",
+          "link",
+          "created_at",
+          "sent_at",
+          "read_at"
+        ],
+        "title": "DeliveryOut",
+        "type": "object"
+      },
+      "DeliveryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "DeliveryPage",
         "type": "object"
       },
       "Derived": {
@@ -7375,6 +8257,161 @@
         "title": "Excluded",
         "type": "object"
       },
+      "ExportList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExportOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ExportList",
+        "type": "object"
+      },
+      "ExportOut": {
+        "properties": {
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Signed, expiring link (relative to the API)",
+            "title": "Download Url"
+          },
+          "downloads": {
+            "title": "Downloads",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "file_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Count"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ready_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready At"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "table_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Table Count"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "requested_by",
+          "requested_at",
+          "ready_at",
+          "expires_at",
+          "expired",
+          "size_bytes",
+          "table_count",
+          "file_count",
+          "error",
+          "downloads"
+        ],
+        "title": "ExportOut",
+        "type": "object"
+      },
       "ExtractIn": {
         "properties": {
           "document_id": {
@@ -7684,6 +8721,51 @@
           "minutes"
         ],
         "title": "FaultEventOut",
+        "type": "object"
+      },
+      "FaultOut": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "severity",
+          "started_at"
+        ],
+        "title": "FaultOut",
         "type": "object"
       },
       "FaultProposalOut": {
@@ -8134,6 +9216,62 @@
         "title": "FaultTraceOut",
         "type": "object"
       },
+      "FaultsOut": {
+        "properties": {
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "failures": {
+            "title": "Failures",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RepeatFaultOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "total_cost": {
+            "title": "Total Cost",
+            "type": "integer"
+          },
+          "total_hours": {
+            "title": "Total Hours",
+            "type": "number"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_days",
+          "since",
+          "until",
+          "failures",
+          "rows",
+          "total_hours",
+          "total_cost",
+          "evidence"
+        ],
+        "title": "FaultsOut",
+        "type": "object"
+      },
       "FieldChange": {
         "properties": {
           "a": {
@@ -8356,6 +9494,37 @@
         "title": "FieldStatsOut",
         "type": "object"
       },
+      "FigureOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "text",
+          "source"
+        ],
+        "title": "FigureOut",
+        "type": "object"
+      },
       "FileOut": {
         "properties": {
           "bytes": {
@@ -8430,6 +9599,182 @@
           }
         },
         "title": "FiveWhy",
+        "type": "object"
+      },
+      "FixOut": {
+        "properties": {
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "fix": {
+            "title": "Fix",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "incident",
+              "work_order"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "title",
+          "fix"
+        ],
+        "title": "FixOut",
+        "type": "object"
+      },
+      "FixSopOut": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "same_code": {
+            "description": "Written for this fault code (else a general SOP for the machine)",
+            "title": "Same Code",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "fault_code",
+          "version",
+          "same_code"
+        ],
+        "title": "FixSopOut",
+        "type": "object"
+      },
+      "FixesOut": {
+        "properties": {
+          "bulletins": {
+            "items": {
+              "$ref": "#/components/schemas/BulletinAlertOut"
+            },
+            "title": "Bulletins",
+            "type": "array"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RankedFixOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "default": "Rule ranking · OEM first, then plant fixes, then manual pages",
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "sops": {
+            "items": {
+              "$ref": "#/components/schemas/FixSopOut"
+            },
+            "title": "Sops",
+            "type": "array"
+          },
+          "source": {
+            "description": "The cited ranking policy",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "code",
+          "items",
+          "counts",
+          "sops",
+          "bulletins",
+          "policy_version",
+          "source"
+        ],
+        "title": "FixesOut",
         "type": "object"
       },
       "Flag": {
@@ -8524,6 +9869,551 @@
           "source"
         ],
         "title": "FlagOut",
+        "type": "object"
+      },
+      "FloorCardOut": {
+        "properties": {
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/FixOut"
+            },
+            "title": "Fixes",
+            "type": "array"
+          },
+          "machine": {
+            "$ref": "#/components/schemas/FloorMachineOut"
+          },
+          "open_faults": {
+            "items": {
+              "$ref": "#/components/schemas/FaultOut"
+            },
+            "title": "Open Faults",
+            "type": "array"
+          },
+          "recent_logs": {
+            "items": {
+              "$ref": "#/components/schemas/FloorLogOut"
+            },
+            "title": "Recent Logs",
+            "type": "array"
+          },
+          "sops": {
+            "items": {
+              "$ref": "#/components/schemas/FloorSopOut"
+            },
+            "title": "Sops",
+            "type": "array"
+          },
+          "spares": {
+            "items": {
+              "$ref": "#/components/schemas/SpareOut"
+            },
+            "title": "Spares",
+            "type": "array"
+          }
+        },
+        "required": [
+          "machine",
+          "open_faults",
+          "fixes",
+          "spares",
+          "sops",
+          "recent_logs",
+          "fetched_at"
+        ],
+        "title": "FloorCardOut",
+        "type": "object"
+      },
+      "FloorLogIn": {
+        "properties": {
+          "client_id": {
+            "description": "Made on the phone; the idempotency key of this entry",
+            "format": "uuid",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "logged_at": {
+            "format": "date-time",
+            "title": "Logged At",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "parts_used": {
+            "items": {
+              "$ref": "#/components/schemas/PartUsedIn"
+            },
+            "maxItems": 20,
+            "title": "Parts Used",
+            "type": "array"
+          },
+          "photo_caption": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Caption"
+          },
+          "photo_ref": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From POST /floor/photos",
+            "title": "Photo Ref"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "tag_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag Id"
+          },
+          "voice_text": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Voice note, as text from the phone",
+            "title": "Voice Text"
+          }
+        },
+        "required": [
+          "client_id",
+          "machine_id",
+          "logged_at"
+        ],
+        "title": "FloorLogIn",
+        "type": "object"
+      },
+      "FloorLogList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FloorLogOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FloorLogList",
+        "type": "object"
+      },
+      "FloorLogOut": {
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "conflict_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict Of"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "logged_at": {
+            "format": "date-time",
+            "title": "Logged At",
+            "type": "string"
+          },
+          "logged_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logged By"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "parts_used": {
+            "items": {
+              "$ref": "#/components/schemas/PartUsedOut"
+            },
+            "title": "Parts Used",
+            "type": "array"
+          },
+          "photo_caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Caption"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "stock_decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Decided At"
+          },
+          "stock_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stock Note"
+          },
+          "stock_status": {
+            "enum": [
+              "none",
+              "proposed",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Stock Status",
+            "type": "string"
+          },
+          "tag_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag Id"
+          },
+          "voice_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Text"
+          }
+        },
+        "required": [
+          "id",
+          "client_id",
+          "machine_id",
+          "parts_used",
+          "logged_at",
+          "stock_status",
+          "created_at"
+        ],
+        "title": "FloorLogOut",
+        "type": "object"
+      },
+      "FloorMachineOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "line_id",
+          "line_name",
+          "plant_id",
+          "plant_name"
+        ],
+        "title": "FloorMachineOut",
+        "type": "object"
+      },
+      "FloorSopOut": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "version"
+        ],
+        "title": "FloorSopOut",
+        "type": "object"
+      },
+      "FloorSyncOut": {
+        "properties": {
+          "accepted": {
+            "items": {
+              "$ref": "#/components/schemas/FloorLogOut"
+            },
+            "title": "Accepted",
+            "type": "array"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/FloorLogOut"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "duplicates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Duplicates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "accepted",
+          "duplicates",
+          "conflicts"
+        ],
+        "title": "FloorSyncOut",
+        "type": "object"
+      },
+      "FloorTagOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "printed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed At"
+          },
+          "revoked": {
+            "title": "Revoked",
+            "type": "boolean"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "machine_id",
+          "machine_name",
+          "token",
+          "revoked",
+          "created_at"
+        ],
+        "title": "FloorTagOut",
         "type": "object"
       },
       "FmeaCreateIn": {
@@ -9404,6 +11294,30 @@
         "title": "Hazard",
         "type": "object"
       },
+      "HeadlineOut": {
+        "properties": {
+          "template_id": {
+            "title": "Template Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": true,
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "template_id",
+          "text",
+          "values"
+        ],
+        "title": "HeadlineOut",
+        "type": "object"
+      },
       "HistoryOut": {
         "properties": {
           "changed_at": {
@@ -10233,6 +12147,80 @@
           "generated_at"
         ],
         "title": "HmiViewOut",
+        "type": "object"
+      },
+      "ImportErrorOut": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "message"
+        ],
+        "title": "ImportErrorOut",
+        "type": "object"
+      },
+      "ImportIn": {
+        "properties": {
+          "csv": {
+            "anyOf": [
+              {
+                "maxLength": 2097152,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CSV text: oem, model, title, part_numbers (a|b), fault_codes (a;b) ...",
+            "title": "Csv"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "maxItems": 2000,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows"
+          }
+        },
+        "title": "ImportIn",
+        "type": "object"
+      },
+      "InboxOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "unread"
+        ],
+        "title": "InboxOut",
         "type": "object"
       },
       "IncidentActionOut": {
@@ -12051,6 +14039,44 @@
         "title": "KindOut",
         "type": "object"
       },
+      "KnowledgeGapOut": {
+        "properties": {
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "enum": [
+                "manual",
+                "fault_codes"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine",
+          "missing",
+          "evidence"
+        ],
+        "title": "KnowledgeGapOut",
+        "type": "object"
+      },
       "KnowledgeOut": {
         "properties": {
           "documents": {
@@ -12074,7 +14100,14 @@
           },
           "links": {
             "additionalProperties": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "title": "Links",
             "type": "object"
@@ -12190,6 +14223,60 @@
           "direction"
         ],
         "title": "KpiChange",
+        "type": "object"
+      },
+      "KpiCompareOut": {
+        "properties": {
+          "baseline": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "baseline",
+          "now",
+          "change"
+        ],
+        "title": "KpiCompareOut",
         "type": "object"
       },
       "KpiDataCounts": {
@@ -12632,6 +14719,53 @@
           "source"
         ],
         "title": "KpiOee",
+        "type": "object"
+      },
+      "KpiOut": {
+        "properties": {
+          "downtime_hours": {
+            "title": "Downtime Hours",
+            "type": "number"
+          },
+          "failures": {
+            "title": "Failures",
+            "type": "integer"
+          },
+          "mttr_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Hours"
+          },
+          "repeat_faults": {
+            "title": "Repeat Faults",
+            "type": "integer"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "until",
+          "failures",
+          "downtime_hours",
+          "mttr_hours",
+          "repeat_faults"
+        ],
+        "title": "KpiOut",
         "type": "object"
       },
       "KpiPreviewOut": {
@@ -13144,6 +15278,42 @@
           "days"
         ],
         "title": "KpiWindow",
+        "type": "object"
+      },
+      "LabelsIn": {
+        "properties": {
+          "base_url": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Web app origin the QR points at; default: the request's Origin",
+            "title": "Base Url"
+          },
+          "machine_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only these machines (default all)",
+            "title": "Machine Ids"
+          }
+        },
+        "title": "LabelsIn",
         "type": "object"
       },
       "LastTimeOut": {
@@ -14059,6 +16229,129 @@
           "sources"
         ],
         "title": "LineEvidenceOut",
+        "type": "object"
+      },
+      "LineHealthOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "cost_per_hour": {
+            "title": "Cost Per Hour",
+            "type": "number"
+          },
+          "cost_source": {
+            "title": "Cost Source",
+            "type": "string"
+          },
+          "faults": {
+            "$ref": "#/components/schemas/FaultsOut"
+          },
+          "headline": {
+            "$ref": "#/components/schemas/HeadlineOut"
+          },
+          "knowledge_gaps": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeGapOut"
+            },
+            "title": "Knowledge Gaps",
+            "type": "array"
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/KpiOut"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "object"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "title": "Machines",
+            "type": "integer"
+          },
+          "method": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Method",
+            "type": "array"
+          },
+          "method_version": {
+            "title": "Method Version",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "enum": [
+                "plc",
+                "robot_hmi",
+                "manuals",
+                "spares",
+                "work_orders"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "obsolete": {
+            "$ref": "#/components/schemas/ObsoleteOut"
+          },
+          "pdf_filename": {
+            "title": "Pdf Filename",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "pm_gaps": {
+            "items": {
+              "$ref": "#/components/schemas/PmGapOut"
+            },
+            "title": "Pm Gaps",
+            "type": "array"
+          },
+          "xlsx_filename": {
+            "title": "Xlsx Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "plant",
+          "as_of",
+          "cost_per_hour",
+          "cost_source",
+          "machines",
+          "obsolete",
+          "faults",
+          "pm_gaps",
+          "knowledge_gaps",
+          "kpis",
+          "headline",
+          "missing",
+          "method",
+          "method_version",
+          "labels",
+          "pdf_filename",
+          "xlsx_filename"
+        ],
+        "title": "LineHealthOut",
         "type": "object"
       },
       "LineKpisOut": {
@@ -17390,6 +19683,34 @@
         "title": "MatchResponse",
         "type": "object"
       },
+      "MatchRunOut": {
+        "properties": {
+          "alerts_created": {
+            "title": "Alerts Created",
+            "type": "integer"
+          },
+          "bulletins": {
+            "title": "Bulletins",
+            "type": "integer"
+          },
+          "machines": {
+            "title": "Machines",
+            "type": "integer"
+          },
+          "synced_from_oem": {
+            "title": "Synced From Oem",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "synced_from_oem",
+          "bulletins",
+          "machines",
+          "alerts_created"
+        ],
+        "title": "MatchRunOut",
+        "type": "object"
+      },
       "MaterialOut": {
         "properties": {
           "key": {
@@ -19730,6 +22051,54 @@
         "title": "NoteIn",
         "type": "object"
       },
+      "NotifyChannelOut": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "email",
+              "teams",
+              "slack"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "config": {
+            "additionalProperties": true,
+            "description": "email: host, port, sender, username, password_env, starttls; teams/slack: webhook_url (masked)",
+            "title": "Config",
+            "type": "object"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "channel",
+          "enabled",
+          "configured",
+          "config",
+          "updated_at"
+        ],
+        "title": "NotifyChannelOut",
+        "type": "object"
+      },
       "NumberRefOut": {
         "properties": {
           "source": {
@@ -20085,6 +22454,147 @@
           "items"
         ],
         "title": "ObservationPage",
+        "type": "object"
+      },
+      "ObsoleteOut": {
+        "properties": {
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "installed": {
+            "title": "Installed",
+            "type": "integer"
+          },
+          "no_spare": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Spare"
+          },
+          "no_spare_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "No Spare Evidence",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ObsoletePartOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "spares_checked": {
+            "title": "Spares Checked",
+            "type": "boolean"
+          },
+          "unknown": {
+            "title": "Unknown",
+            "type": "integer"
+          },
+          "unknown_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknown Evidence",
+            "type": "array"
+          }
+        },
+        "required": [
+          "installed",
+          "no_spare",
+          "spares_checked",
+          "unknown",
+          "rows",
+          "evidence",
+          "no_spare_evidence",
+          "unknown_evidence"
+        ],
+        "title": "ObsoleteOut",
+        "type": "object"
+      },
+      "ObsoletePartOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "device_id": {
+            "title": "Device Id",
+            "type": "string"
+          },
+          "device_name": {
+            "title": "Device Name",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "lifecycle_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle Source"
+          },
+          "lifecycle_status": {
+            "enum": [
+              "discontinued",
+              "end_of_life"
+            ],
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "spares_on_shelf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spares On Shelf"
+          }
+        },
+        "required": [
+          "device_id",
+          "machine_id",
+          "machine",
+          "device_name",
+          "catalog_number",
+          "lifecycle_status",
+          "lifecycle_source",
+          "spares_on_shelf",
+          "evidence"
+        ],
+        "title": "ObsoletePartOut",
         "type": "object"
       },
       "OccurrenceBasis": {
@@ -20525,6 +23035,100 @@
           "items"
         ],
         "title": "OnOrderPart",
+        "type": "object"
+      },
+      "OnboardingOut": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/PilotCardOut"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "cost_is_default": {
+            "title": "Cost Is Default",
+            "type": "boolean"
+          },
+          "cost_per_hour": {
+            "title": "Cost Per Hour",
+            "type": "number"
+          },
+          "cost_source": {
+            "title": "Cost Source",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "title": "Machines",
+            "type": "integer"
+          },
+          "missing": {
+            "items": {
+              "enum": [
+                "plc",
+                "robot_hmi",
+                "manuals",
+                "spares",
+                "work_orders"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "pilot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PilotOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "ready_for_report": {
+            "title": "Ready For Report",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "plant_id",
+          "plant",
+          "machines",
+          "pilot",
+          "cost_per_hour",
+          "cost_source",
+          "cost_is_default",
+          "cards",
+          "done",
+          "missing",
+          "ready_for_report"
+        ],
+        "title": "OnboardingOut",
         "type": "object"
       },
       "OperandView": {
@@ -22573,6 +25177,62 @@
         "title": "PartUpdate",
         "type": "object"
       },
+      "PartUsedIn": {
+        "properties": {
+          "catalog_number": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "quantity": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "quantity"
+        ],
+        "title": "PartUsedIn",
+        "type": "object"
+      },
+      "PartUsedOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "raw": {
+            "title": "Raw",
+            "type": "string"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "raw",
+          "quantity"
+        ],
+        "title": "PartUsedOut",
+        "type": "object"
+      },
       "PaybackInputs": {
         "additionalProperties": false,
         "properties": {
@@ -23409,6 +26069,24 @@
         "title": "PfmeaUpdateIn",
         "type": "object"
       },
+      "PhotoOut": {
+        "properties": {
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "photo_ref": {
+            "title": "Photo Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "photo_ref",
+          "media_type"
+        ],
+        "title": "PhotoOut",
+        "type": "object"
+      },
       "PhotoRef": {
         "additionalProperties": false,
         "description": "A photo from an incident timeline (brief 88): served at /incidents/{incident_id}/photos/{event_id}.",
@@ -23437,6 +26115,418 @@
           "event_id"
         ],
         "title": "PhotoRef",
+        "type": "object"
+      },
+      "PilotCardOut": {
+        "properties": {
+          "accepts": {
+            "title": "Accepts",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "key": {
+            "enum": [
+              "plc",
+              "robot_hmi",
+              "manuals",
+              "spares",
+              "work_orders"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "never_writes": {
+            "default": "Read-only: we read this file and never write anything back to your systems.",
+            "title": "Never Writes",
+            "type": "string"
+          },
+          "reads": {
+            "title": "Reads",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "done",
+          "count",
+          "detail",
+          "reads",
+          "accepts"
+        ],
+        "title": "PilotCardOut",
+        "type": "object"
+      },
+      "PilotIn": {
+        "properties": {
+          "capture_baseline": {
+            "default": true,
+            "title": "Capture Baseline",
+            "type": "boolean"
+          },
+          "cost_per_hour": {
+            "default": 25000.0,
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Cost Per Hour",
+            "type": "number"
+          },
+          "cost_source": {
+            "default": "Racklore default for a high-volume line (industry surveys put unplanned downtime at about $25K an hour). Replace it with your plant's own figure.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Cost Source",
+            "type": "string"
+          },
+          "goals": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Goals",
+            "type": "array"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          }
+        },
+        "title": "PilotIn",
+        "type": "object"
+      },
+      "PilotLayout": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/CardLayout"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "default_cost_per_hour": {
+            "title": "Default Cost Per Hour",
+            "type": "number"
+          },
+          "default_cost_source": {
+            "title": "Default Cost Source",
+            "type": "string"
+          },
+          "headline_templates": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Headline Templates",
+            "type": "object"
+          },
+          "result_kinds": {
+            "items": {
+              "enum": [
+                "parts_found",
+                "stop_avoided",
+                "downtime_reduced",
+                "repeat_fault_fixed",
+                "knowledge_added",
+                "other"
+              ],
+              "type": "string"
+            },
+            "title": "Result Kinds",
+            "type": "array"
+          },
+          "units": {
+            "items": {
+              "enum": [
+                "parts",
+                "hours",
+                "faults",
+                "machines",
+                "usd",
+                "count"
+              ],
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "array"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cards",
+          "default_cost_per_hour",
+          "default_cost_source",
+          "window_days",
+          "result_kinds",
+          "units",
+          "headline_templates"
+        ],
+        "title": "PilotLayout",
+        "type": "object"
+      },
+      "PilotOut": {
+        "properties": {
+          "baseline": {
+            "additionalProperties": true,
+            "title": "Baseline",
+            "type": "object"
+          },
+          "cost_per_hour": {
+            "title": "Cost Per Hour",
+            "type": "number"
+          },
+          "cost_source": {
+            "title": "Cost Source",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "goals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "start_date",
+          "goals",
+          "baseline",
+          "cost_per_hour",
+          "cost_source",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PilotOut",
+        "type": "object"
+      },
+      "PilotPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PilotOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PilotPage",
+        "type": "object"
+      },
+      "PilotPatch": {
+        "properties": {
+          "cost_per_hour": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Hour"
+          },
+          "cost_source": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Source"
+          },
+          "goals": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goals"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "active",
+                  "closed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "PilotPatch",
+        "type": "object"
+      },
+      "PilotReviewItemOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "impact_cost": {
+            "title": "Impact Cost",
+            "type": "integer"
+          },
+          "impact_hours": {
+            "title": "Impact Hours",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "machine",
+              "part"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "work_orders",
+              "review"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "label",
+          "detail",
+          "count",
+          "impact_hours",
+          "impact_cost",
+          "machine_id",
+          "target"
+        ],
+        "title": "PilotReviewItemOut",
         "type": "object"
       },
       "Plan": {
@@ -24351,6 +27441,42 @@
         "title": "PmDroppedOut",
         "type": "object"
       },
+      "PmGapOut": {
+        "properties": {
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "failures": {
+            "title": "Failures",
+            "type": "integer"
+          },
+          "hours_lost": {
+            "title": "Hours Lost",
+            "type": "number"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine",
+          "failures",
+          "hours_lost",
+          "evidence"
+        ],
+        "title": "PmGapOut",
+        "type": "object"
+      },
       "PointOut": {
         "properties": {
           "flagged": {
@@ -24416,6 +27542,126 @@
           "notice"
         ],
         "title": "Policy",
+        "type": "object"
+      },
+      "PrefIO": {
+        "properties": {
+          "channels": {
+            "items": {
+              "enum": [
+                "in_app",
+                "email",
+                "teams",
+                "slack"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Channels",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "shift_end",
+              "line_daily",
+              "plant_weekly",
+              "my_work",
+              "alert"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "schedule": {
+            "description": "shift_end | immediate | 'daily HH:MM' | 'weekly mon HH:MM'",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Schedule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "enabled",
+          "channels",
+          "schedule"
+        ],
+        "title": "PrefIO",
+        "type": "object"
+      },
+      "PrefOut": {
+        "properties": {
+          "channels": {
+            "items": {
+              "enum": [
+                "in_app",
+                "email",
+                "teams",
+                "slack"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Channels",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "shift_end",
+              "line_daily",
+              "plant_weekly",
+              "my_work",
+              "alert"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "schedule": {
+            "description": "shift_end | immediate | 'daily HH:MM' | 'weekly mon HH:MM'",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Schedule",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "default",
+              "chosen"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "when": {
+            "title": "When",
+            "type": "string"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "enabled",
+          "channels",
+          "schedule",
+          "source",
+          "label",
+          "who",
+          "when"
+        ],
+        "title": "PrefOut",
         "type": "object"
       },
       "PreferencesIn": {
@@ -24573,6 +27819,104 @@
           "seen_before"
         ],
         "title": "PrefillOut",
+        "type": "object"
+      },
+      "PrefsIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PrefIO"
+            },
+            "maxItems": 5,
+            "title": "Items",
+            "type": "array"
+          },
+          "quiet_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuietHours"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tz": {
+            "default": "UTC",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Tz",
+            "type": "string"
+          }
+        },
+        "title": "PrefsIn",
+        "type": "object"
+      },
+      "PrefsOut": {
+        "properties": {
+          "channels": {
+            "default": [
+              "in_app",
+              "email",
+              "teams",
+              "slack"
+            ],
+            "items": {
+              "enum": [
+                "in_app",
+                "email",
+                "teams",
+                "slack"
+              ],
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PrefOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "persona": {
+            "enum": [
+              "engineer",
+              "manager",
+              "maintenance"
+            ],
+            "title": "Persona",
+            "type": "string"
+          },
+          "quiet_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuietHours"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tz": {
+            "title": "Tz",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "persona",
+          "items",
+          "quiet_hours",
+          "tz"
+        ],
+        "title": "PrefsOut",
         "type": "object"
       },
       "PreviewOut": {
@@ -25374,6 +28718,28 @@
         "title": "ProposedValueOut",
         "type": "object"
       },
+      "ProviderOut": {
+        "properties": {
+          "id": {
+            "enum": [
+              "azure",
+              "google"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ProviderOut",
+        "type": "object"
+      },
       "PublicLookupOut": {
         "properties": {
           "catalog_number": {
@@ -25756,6 +29122,26 @@
           "publication"
         ],
         "title": "PublishOut",
+        "type": "object"
+      },
+      "QuietHours": {
+        "properties": {
+          "end": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "QuietHours",
         "type": "object"
       },
       "QuoteCreate": {
@@ -26275,6 +29661,144 @@
           "high"
         ],
         "title": "Range",
+        "type": "object"
+      },
+      "RankedFixOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "incident_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Incident Ids",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "oem_fault_code",
+              "plant_fix",
+              "manual_page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_fixed_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Fixed On"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "enum": [
+                  "oem",
+                  "rule",
+                  "ai"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "reason": {
+            "description": "Why it ranks there",
+            "title": "Reason",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "oem",
+              "plant",
+              "manual"
+            ],
+            "title": "Tier",
+            "type": "string"
+          },
+          "times_fixed": {
+            "default": 0,
+            "title": "Times Fixed",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "tier",
+          "kind",
+          "title",
+          "detail",
+          "reason",
+          "source",
+          "ref"
+        ],
+        "title": "RankedFixOut",
         "type": "object"
       },
       "RankedOptionOut": {
@@ -27223,6 +30747,85 @@
         "title": "ReliabilityStats",
         "type": "object"
       },
+      "RepeatFaultOut": {
+        "properties": {
+          "by": {
+            "enum": [
+              "failure_code",
+              "description"
+            ],
+            "title": "By",
+            "type": "string"
+          },
+          "cost": {
+            "title": "Cost",
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "fault": {
+            "title": "Fault",
+            "type": "string"
+          },
+          "first_opened": {
+            "format": "date",
+            "title": "First Opened",
+            "type": "string"
+          },
+          "hours_lost": {
+            "title": "Hours Lost",
+            "type": "number"
+          },
+          "last_opened": {
+            "format": "date",
+            "title": "Last Opened",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "occurrences": {
+            "title": "Occurrences",
+            "type": "integer"
+          },
+          "without_downtime": {
+            "title": "Without Downtime",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine",
+          "fault",
+          "by",
+          "occurrences",
+          "hours_lost",
+          "cost",
+          "without_downtime",
+          "first_opened",
+          "last_opened",
+          "evidence"
+        ],
+        "title": "RepeatFaultOut",
+        "type": "object"
+      },
       "ReplacementOut": {
         "properties": {
           "catalog_number": {
@@ -28137,6 +31740,49 @@
         "title": "RequirementTextIn",
         "type": "object"
       },
+      "ResolveOut": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "tag_id": {
+            "title": "Tag Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag_id",
+          "machine_id",
+          "machine_name",
+          "line_id",
+          "line_name",
+          "plant_id",
+          "plant_name"
+        ],
+        "title": "ResolveOut",
+        "type": "object"
+      },
       "ResponseDef": {
         "properties": {
           "goal": {
@@ -28191,6 +31837,163 @@
           "version"
         ],
         "title": "RestoreIn",
+        "type": "object"
+      },
+      "ResultIn": {
+        "properties": {
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "parts_found",
+              "stop_avoided",
+              "downtime_reduced",
+              "repeat_fault_fixed",
+              "knowledge_added",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "parts",
+              "hours",
+              "faults",
+              "machines",
+              "usd",
+              "count"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "exclusiveMaximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "unit",
+          "summary"
+        ],
+        "title": "ResultIn",
+        "type": "object"
+      },
+      "ResultOut": {
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "confirmed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "parts_found",
+              "stop_avoided",
+              "downtime_reduced",
+              "repeat_fault_fixed",
+              "knowledge_added",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pilot_id": {
+            "format": "uuid",
+            "title": "Pilot Id",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "parts",
+              "hours",
+              "faults",
+              "machines",
+              "usd",
+              "count"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "pilot_id",
+          "kind",
+          "value",
+          "unit",
+          "summary",
+          "evidence_ids",
+          "created_at",
+          "confirmed",
+          "confirmed_by",
+          "confirmed_at"
+        ],
+        "title": "ResultOut",
         "type": "object"
       },
       "RetireIn": {
@@ -28459,6 +32262,33 @@
           "items"
         ],
         "title": "ReviewPage",
+        "type": "object"
+      },
+      "ReviewQueueOut": {
+        "properties": {
+          "cost_per_hour": {
+            "title": "Cost Per Hour",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PilotReviewItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "cost_per_hour",
+          "items"
+        ],
+        "title": "ReviewQueueOut",
         "type": "object"
       },
       "RevisionOut": {
@@ -34124,6 +37954,77 @@
         "title": "SpareIoOut",
         "type": "object"
       },
+      "SpareLocationOut": {
+        "properties": {
+          "bin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bin"
+          },
+          "storeroom": {
+            "title": "Storeroom",
+            "type": "string"
+          }
+        },
+        "required": [
+          "storeroom"
+        ],
+        "title": "SpareLocationOut",
+        "type": "object"
+      },
+      "SpareOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "installed": {
+            "title": "Installed",
+            "type": "integer"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/SpareLocationOut"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "on_shelf": {
+            "title": "On Shelf",
+            "type": "integer"
+          },
+          "raw_catalog_number": {
+            "title": "Raw Catalog Number",
+            "type": "string"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "raw_catalog_number",
+          "installed",
+          "on_shelf",
+          "locations"
+        ],
+        "title": "SpareOut",
+        "type": "object"
+      },
       "SparePolicyOut": {
         "properties": {
           "max_qty": {
@@ -34674,6 +38575,195 @@
         "title": "SpecOut",
         "type": "object"
       },
+      "SsoDiscoverOut": {
+        "properties": {
+          "authorize_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Supabase /auth/v1/authorize URL to start sign-in; null when SUPABASE_URL is not set",
+            "title": "Authorize Url"
+          },
+          "enforced": {
+            "default": false,
+            "title": "Enforced",
+            "type": "boolean"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "azure",
+                  "google"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
+          },
+          "sso": {
+            "title": "Sso",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sso"
+        ],
+        "title": "SsoDiscoverOut",
+        "type": "object"
+      },
+      "SsoSettingsIn": {
+        "properties": {
+          "domain": {
+            "maxLength": 253,
+            "minLength": 3,
+            "title": "Domain",
+            "type": "string"
+          },
+          "enforced": {
+            "default": false,
+            "title": "Enforced",
+            "type": "boolean"
+          },
+          "provider": {
+            "enum": [
+              "azure",
+              "google"
+            ],
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "domain"
+        ],
+        "title": "SsoSettingsIn",
+        "type": "object"
+      },
+      "SsoSettingsOut": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "enforced": {
+            "default": false,
+            "title": "Enforced",
+            "type": "boolean"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "azure",
+                  "google"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderOut"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "session_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Email"
+          },
+          "session_sso": {
+            "description": "True when your current session signed in through an identity provider",
+            "title": "Session Sso",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          }
+        },
+        "required": [
+          "configured",
+          "providers",
+          "session_sso"
+        ],
+        "title": "SsoSettingsOut",
+        "type": "object"
+      },
       "Stat": {
         "additionalProperties": false,
         "properties": {
@@ -35011,6 +39101,62 @@
           "text"
         ],
         "title": "Step",
+        "type": "object"
+      },
+      "StockDecisionIn": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "StockDecisionIn",
+        "type": "object"
+      },
+      "StockPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FloorLogOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StockPage",
         "type": "object"
       },
       "StopMode": {
@@ -35856,6 +40002,23 @@
         "title": "SupplierOut",
         "type": "object"
       },
+      "SyncIn": {
+        "properties": {
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/FloorLogIn"
+            },
+            "maxItems": 100,
+            "title": "Logs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "logs"
+        ],
+        "title": "SyncIn",
+        "type": "object"
+      },
       "SyncOut": {
         "properties": {
           "added": {
@@ -35962,6 +40125,22 @@
           "category"
         ],
         "title": "TagChangeOut",
+        "type": "object"
+      },
+      "TagList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FloorTagOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "TagList",
         "type": "object"
       },
       "TagMatch": {
@@ -37139,6 +41318,81 @@
           "code"
         ],
         "title": "TraceIn",
+        "type": "object"
+      },
+      "TrackerOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "compare": {
+            "items": {
+              "$ref": "#/components/schemas/KpiCompareOut"
+            },
+            "title": "Compare",
+            "type": "array"
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "integer"
+          },
+          "downtime_cost_change": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Cost Change"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "now": {
+            "$ref": "#/components/schemas/KpiOut"
+          },
+          "pilot": {
+            "$ref": "#/components/schemas/PilotOut"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "report_filename": {
+            "title": "Report Filename",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ResultOut"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pilot",
+          "line",
+          "plant",
+          "as_of",
+          "now",
+          "compare",
+          "downtime_cost_change",
+          "results",
+          "confirmed",
+          "waiting",
+          "report_filename"
+        ],
+        "title": "TrackerOut",
         "type": "object"
       },
       "TrendDayOut": {
@@ -42055,6 +46309,366 @@
         ]
       }
     },
+    "/auth/sso/discover": {
+      "get": {
+        "description": "Public: the sign-in page asks this before showing the password field.",
+        "operationId": "sso_discover_auth_sso_discover_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "email",
+            "required": true,
+            "schema": {
+              "maxLength": 320,
+              "minLength": 3,
+              "title": "Email",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "redirect_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Redirect To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoDiscoverOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sso Discover",
+        "tags": [
+          "tenant-admin"
+        ]
+      }
+    },
+    "/bulletin-alerts": {
+      "get": {
+        "operationId": "list_alerts_bulletin_alerts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "acknowledged",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "open",
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulletinAlertPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Alerts",
+        "tags": [
+          "bulletins"
+        ]
+      }
+    },
+    "/bulletin-alerts/{match_id}/decision": {
+      "post": {
+        "operationId": "decide_alert_bulletin_alerts__match_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulletinDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulletinAlertOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Alert",
+        "tags": [
+          "bulletins"
+        ]
+      }
+    },
+    "/bulletins": {
+      "get": {
+        "operationId": "list_bulletins_bulletins_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulletinPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Bulletins",
+        "tags": [
+          "bulletins"
+        ]
+      },
+      "post": {
+        "operationId": "create_bulletin_bulletins_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulletinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulletinOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Bulletin",
+        "tags": [
+          "bulletins"
+        ]
+      }
+    },
+    "/bulletins/import": {
+      "post": {
+        "operationId": "import_bulletins_bulletins_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulletinImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Bulletins",
+        "tags": [
+          "bulletins"
+        ]
+      }
+    },
+    "/bulletins/match": {
+      "post": {
+        "operationId": "match_now_bulletins_match_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Match Now",
+        "tags": [
+          "bulletins"
+        ]
+      }
+    },
     "/cad/check": {
       "post": {
         "operationId": "check_parameters_cad_check_post",
@@ -43206,6 +47820,327 @@
         "summary": "Doe Pdf",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/floor/logs/{log_id}/photo": {
+      "get": {
+        "operationId": "log_photo_floor_logs__log_id__photo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "log_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Log Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Log Photo",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
+    "/floor/logs/{log_id}/stock-decision": {
+      "post": {
+        "description": "A person accepts or rejects the stock change a log proposed. Records the decision; writes no stock.",
+        "operationId": "stock_decision_floor_logs__log_id__stock_decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "log_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Log Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorLogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stock Decision",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
+    "/floor/photos": {
+      "post": {
+        "description": "A photo for a log: PNG, JPEG or WebP up to 10 MB. `photo_id` (made on the phone) makes a retry safe.",
+        "operationId": "upload_photo_floor_photos_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Upload Photo",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
+    "/floor/resolve/{token}": {
+      "get": {
+        "description": "A scanned label. Unknown, revoked and other companies' tokens are all 404 (nothing leaks).",
+        "operationId": "resolve_token_floor_resolve__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Token",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
+    "/floor/stock-proposals": {
+      "get": {
+        "operationId": "stock_proposals_floor_stock_proposals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "proposed",
+              "enum": [
+                "proposed",
+                "accepted",
+                "rejected"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stock Proposals",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
+    "/floor/sync": {
+      "post": {
+        "description": "Logs from the phone's queue. Same entry again: `duplicates`. Same client_id with other content: kept as a\nsecond entry in `conflicts` (conflict_of names the first), never overwritten.",
+        "operationId": "sync_logs_floor_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorSyncOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Logs",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
+    "/floor/tags/{tag_id}/revoke": {
+      "post": {
+        "operationId": "revoke_tag_floor_tags__tag_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tag_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tag Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorTagOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Tag",
+        "tags": [
+          "floor"
         ]
       }
     },
@@ -46322,6 +51257,99 @@
         ]
       }
     },
+    "/lines/{line_id}/floor/labels.pdf": {
+      "post": {
+        "description": "Issue a label for each machine that has none, stamp printed_at, and return the sheet.",
+        "operationId": "print_labels_lines__line_id__floor_labels_pdf_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabelsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Print Labels",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
+    "/lines/{line_id}/floor/tags": {
+      "get": {
+        "operationId": "line_tags_lines__line_id__floor_tags_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Tags",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
     "/lines/{line_id}/fmeas": {
       "get": {
         "operationId": "list_fmeas_lines__line_id__fmeas_get",
@@ -46505,6 +51533,66 @@
         "summary": "Import Fmea",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/lines/{line_id}/health": {
+      "get": {
+        "operationId": "line_health_lines__line_id__health_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "pdf",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineHealthOut"
+                }
+              },
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Health",
+        "tags": [
+          "pilot"
         ]
       }
     },
@@ -47462,6 +52550,49 @@
         ]
       }
     },
+    "/lines/{line_id}/onboarding": {
+      "get": {
+        "operationId": "onboarding_lines__line_id__onboarding_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Onboarding",
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
     "/lines/{line_id}/people": {
       "get": {
         "operationId": "line_people_lines__line_id__people_get",
@@ -47895,6 +53026,100 @@
         "summary": "Propose Pfmea",
         "tags": [
           "pm"
+        ]
+      }
+    },
+    "/lines/{line_id}/pilot": {
+      "get": {
+        "operationId": "line_pilot_lines__line_id__pilot_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Pilot",
+        "tags": [
+          "pilot"
+        ]
+      },
+      "post": {
+        "operationId": "start_pilot_lines__line_id__pilot_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PilotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Pilot",
+        "tags": [
+          "pilot"
         ]
       }
     },
@@ -48673,6 +53898,49 @@
         "summary": "Generate Line Proposals",
         "tags": [
           "proposals"
+        ]
+      }
+    },
+    "/lines/{line_id}/review-queue": {
+      "get": {
+        "operationId": "review_queue_lines__line_id__review_queue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Queue",
+        "tags": [
+          "pilot"
         ]
       }
     },
@@ -50256,6 +55524,88 @@
         ]
       }
     },
+    "/machines/{machine_id}/bulletins": {
+      "get": {
+        "operationId": "machine_bulletins_machines__machine_id__bulletins_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "acknowledged",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "open",
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fault_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fault Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulletinAlertPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Bulletins",
+        "tags": [
+          "bulletins"
+        ]
+      }
+    },
     "/machines/{machine_id}/confirmed-knowledge": {
       "get": {
         "operationId": "machine_confirmed_knowledge_machines__machine_id__confirmed_knowledge_get",
@@ -51085,6 +56435,219 @@
         "summary": "Fault Trace Watch",
         "tags": [
           "fault-trace"
+        ]
+      }
+    },
+    "/machines/{machine_id}/fixes": {
+      "get": {
+        "operationId": "machine_fixes_machines__machine_id__fixes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FixesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Fixes",
+        "tags": [
+          "bulletins"
+        ]
+      }
+    },
+    "/machines/{machine_id}/floor/card": {
+      "get": {
+        "operationId": "machine_card_machines__machine_id__floor_card_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Card",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
+    "/machines/{machine_id}/floor/logs": {
+      "get": {
+        "operationId": "machine_logs_machines__machine_id__floor_logs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorLogList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Logs",
+        "tags": [
+          "floor"
+        ]
+      }
+    },
+    "/machines/{machine_id}/floor/tag/reissue": {
+      "post": {
+        "operationId": "reissue_tag_machines__machine_id__floor_tag_reissue_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloorTagOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reissue Tag",
+        "tags": [
+          "floor"
         ]
       }
     },
@@ -54403,6 +59966,158 @@
         "summary": "Match"
       }
     },
+    "/me/deliveries": {
+      "get": {
+        "operationId": "my_deliveries_me_deliveries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Deliveries",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/me/inbox": {
+      "get": {
+        "operationId": "my_inbox_me_inbox_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "unread",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unread",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Inbox",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/me/inbox/{delivery_id}/read": {
+      "post": {
+        "operationId": "mark_read_me_inbox__delivery_id__read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "delivery_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Delivery Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Read",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/me/lines": {
       "put": {
         "operationId": "set_my_lines_me_lines_put",
@@ -54441,6 +60156,85 @@
         "summary": "Set My Lines",
         "tags": [
           "personas"
+        ]
+      }
+    },
+    "/me/notifications": {
+      "delete": {
+        "operationId": "reset_my_notifications_me_notifications_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrefsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset My Notifications",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "get": {
+        "operationId": "my_notifications_me_notifications_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrefsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Notifications",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "operationId": "set_my_notifications_me_notifications_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrefsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrefsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set My Notifications",
+        "tags": [
+          "notifications"
         ]
       }
     },
@@ -55263,6 +61057,296 @@
           }
         },
         "summary": "Nameplate"
+      }
+    },
+    "/notifications/channels": {
+      "get": {
+        "operationId": "list_channels_notifications_channels_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Channels",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/channels/{channel}": {
+      "delete": {
+        "operationId": "delete_channel_notifications_channels__channel__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "channel",
+            "required": true,
+            "schema": {
+              "enum": [
+                "email",
+                "teams",
+                "slack"
+              ],
+              "title": "Channel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Channel",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "operationId": "set_channel_notifications_channels__channel__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "channel",
+            "required": true,
+            "schema": {
+              "enum": [
+                "email",
+                "teams",
+                "slack"
+              ],
+              "title": "Channel",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotifyChannelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Channel",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/deliveries": {
+      "get": {
+        "operationId": "list_deliveries_notifications_deliveries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "sent",
+                    "failed",
+                    "held",
+                    "bundled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "shift_end",
+                    "line_daily",
+                    "plant_weekly",
+                    "my_work",
+                    "alert",
+                    "alert_digest",
+                    "oem_monthly"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "in_app",
+                    "email",
+                    "teams",
+                    "slack"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Deliveries",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/deliveries/{delivery_id}/retry": {
+      "post": {
+        "operationId": "retry_delivery_notifications_deliveries__delivery_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "delivery_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Delivery Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry Delivery",
+        "tags": [
+          "notifications"
+        ]
       }
     },
     "/oem-sharing": {
@@ -56450,6 +62534,398 @@
         "summary": "Pfmea Status",
         "tags": [
           "pm"
+        ]
+      }
+    },
+    "/pilot-results/{result_id}": {
+      "delete": {
+        "operationId": "withdraw_result_pilot_results__result_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "result_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Result Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Result",
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
+    "/pilot-results/{result_id}/confirm": {
+      "post": {
+        "operationId": "confirm_result_pilot_results__result_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "result_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Result Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Result",
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
+    "/pilot/layout": {
+      "get": {
+        "operationId": "pilot_layout_pilot_layout_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotLayout"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pilot Layout",
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
+    "/pilots": {
+      "get": {
+        "operationId": "list_pilots_pilots_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Pilots",
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
+    "/pilots/{pilot_id}": {
+      "patch": {
+        "operationId": "update_pilot_pilots__pilot_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pilot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pilot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PilotPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Pilot",
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
+    "/pilots/{pilot_id}/baseline": {
+      "post": {
+        "operationId": "capture_baseline_pilots__pilot_id__baseline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pilot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pilot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Capture Baseline",
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
+    "/pilots/{pilot_id}/report.pdf": {
+      "get": {
+        "operationId": "pilot_report_pilots__pilot_id__report_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pilot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pilot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pilot Report",
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
+    "/pilots/{pilot_id}/results": {
+      "post": {
+        "operationId": "add_result_pilots__pilot_id__results_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pilot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pilot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Result",
+        "tags": [
+          "pilot"
+        ]
+      }
+    },
+    "/pilots/{pilot_id}/tracker": {
+      "get": {
+        "operationId": "tracker_pilots__pilot_id__tracker_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pilot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pilot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tracker",
+        "tags": [
+          "pilot"
         ]
       }
     },
@@ -59206,6 +65682,78 @@
         ]
       }
     },
+    "/settings/security/sso": {
+      "delete": {
+        "operationId": "delete_sso_settings_settings_security_sso_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Sso Settings",
+        "tags": [
+          "tenant-admin"
+        ]
+      },
+      "get": {
+        "operationId": "get_sso_settings_settings_security_sso_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Sso Settings",
+        "tags": [
+          "tenant-admin"
+        ]
+      },
+      "put": {
+        "operationId": "put_sso_settings_settings_security_sso_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SsoSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Sso Settings",
+        "tags": [
+          "tenant-admin"
+        ]
+      }
+    },
     "/shift-reports/{report_id}": {
       "get": {
         "operationId": "get_shift_report_shift_reports__report_id__get",
@@ -60763,6 +67311,109 @@
         ]
       }
     },
+    "/tenant/deletion-requests": {
+      "get": {
+        "operationId": "list_deletions_tenant_deletion_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Deletions",
+        "tags": [
+          "tenant-admin"
+        ]
+      },
+      "post": {
+        "operationId": "request_deletion_tenant_deletion_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Deletion",
+        "tags": [
+          "tenant-admin"
+        ]
+      }
+    },
+    "/tenant/deletion-requests/{request_id}/cancel": {
+      "post": {
+        "operationId": "cancel_deletion_tenant_deletion_requests__request_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Deletion",
+        "tags": [
+          "tenant-admin"
+        ]
+      }
+    },
     "/tenant/export": {
       "post": {
         "operationId": "tenant_export_tenant_export_post",
@@ -60777,6 +67428,195 @@
         "summary": "Tenant Export",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/tenant/exports": {
+      "get": {
+        "operationId": "list_exports_tenant_exports_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Exports",
+        "tags": [
+          "tenant-admin"
+        ]
+      },
+      "post": {
+        "operationId": "request_export_tenant_exports_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Request Export",
+        "tags": [
+          "tenant-admin"
+        ]
+      }
+    },
+    "/tenant/exports/{export_id}": {
+      "get": {
+        "operationId": "get_export_tenant_exports__export_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Export",
+        "tags": [
+          "tenant-admin"
+        ]
+      }
+    },
+    "/tenant/exports/{export_id}/download": {
+      "get": {
+        "description": "The signed link is the credential (a browser download cannot carry the session header). It names one\ntenant and one export, and stops working at its expiry; every download is counted and audited.",
+        "operationId": "download_export_tenant_exports__export_id__download_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Export Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tenant id",
+            "in": "query",
+            "name": "t",
+            "required": true,
+            "schema": {
+              "description": "Tenant id",
+              "format": "uuid",
+              "title": "T",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Expiry, Unix seconds",
+            "in": "query",
+            "name": "e",
+            "required": true,
+            "schema": {
+              "description": "Expiry, Unix seconds",
+              "title": "E",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "HMAC-SHA256 signature",
+            "in": "query",
+            "name": "s",
+            "required": true,
+            "schema": {
+              "description": "HMAC-SHA256 signature",
+              "maxLength": 64,
+              "minLength": 64,
+              "title": "S",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "The export zip"
+          },
+          "403": {
+            "description": "Bad signature"
+          },
+          "410": {
+            "description": "Link expired"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Export",
+        "tags": [
+          "tenant-admin"
         ]
       }
     },

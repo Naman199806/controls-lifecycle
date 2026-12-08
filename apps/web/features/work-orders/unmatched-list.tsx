@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Button, Card, CardHeader, CatalogNo, EmptyState, Field, Select, Skeleton } from "@/components/ui/primitives";
+import { Button, Card, CardHeader, EmptyState, Field, Select, Skeleton } from "@/components/ui/primitives";
 import { listLines, listMachines, listPlants } from "@/features/plants/api";
 import { useLoad } from "@/features/plants/use-load";
 import { listUnmatchedWorkOrders, matchWorkOrder } from "./api";
 import { formatDate, formatDowntime, provenance } from "./logic";
 import type { WorkOrder } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 interface MachineOption { id: string; label: string }
 
@@ -88,7 +89,7 @@ function UnmatchedRow({ w, machines, machinesError, onMatched }: {
       </div>
       <p className="mt-1 text-xs text-ink-muted tabular-nums">
         {formatDate(w.opened_at)} · Asset {w.asset_ref ? <span className="text-ink">{w.asset_ref}</span> : "not given"}
-        {w.part_ref && <> · Part <CatalogNo>{w.part_ref}</CatalogNo></>} · Downtime {formatDowntime(w.downtime_minutes)}
+        {w.part_ref && <> · Part <PartChip catalog={w.part_ref} /></>} · Downtime {formatDowntime(w.downtime_minutes)}
       </p>
       {w.match_reason && <p className="mt-1 text-xs text-ink-muted">Why: {w.match_reason}</p>}
       <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end">

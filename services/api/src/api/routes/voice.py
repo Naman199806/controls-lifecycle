@@ -317,7 +317,7 @@ def answer_stock(part: Any, catalog: str, lang: str) -> tuple[list[AnswerLineOut
 
 def _event_body(intent: Any) -> dict[str, Any]:
     kind = intent.event_kind or "note"
-    body: dict[str, Any] = {"kind": kind, "text": intent.note[:4000], "data": {}}
+    body: dict[str, Any] = {"kind": kind, "text": intent.note[:4000], "data": {"via": "voice"}}
     if kind in ("action", "part_used") and intent.result:
         body["result"] = intent.result
     if kind == "part_used":
@@ -366,7 +366,7 @@ def confirm_card(intent: Any, incident: Optional[Any], lang: str) -> VoiceConfir
     elif intent.kind == "handover":
         to = intent.handover_to or say("next_shift", lang)
         body = {"kind": "handover", "text": intent.note[:4000],
-                "data": {"from": "Voice handover", "to": to}}
+                "data": {"from": "Voice handover", "to": to, "via": "voice"}}
         calls.append(ApiCallOut(method="POST", path=f"/incidents/{target}/events", body=body, label="Hand over"))
         lines.append(say("confirm_handover", lang, machine=machine, to=to, text=intent.note))
     readback = " ".join(x.strip() for x in lines)

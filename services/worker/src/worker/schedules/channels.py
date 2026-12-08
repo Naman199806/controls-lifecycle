@@ -1,0 +1,159 @@
+"""Outbound channels: SMTP email (per tenant settings) and Microsoft Teams / Slack incoming webhooks.
+
+Outbound only: nothing here reads a reply. Every send has a timeout; a failure raises ``SendError`` with a short
+reason (never the URL or a password) and the dispatcher records it and moves on. Tests use ``MemorySink``; no
+network in tests.
+"""
+from __future__ import annotations
+
+import json
+import os
+import smtplib
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from email.message import EmailMessage
+from typing import Any, Callable, Mapping, Optional, Protocol
+
+TIMEOUT_S = 10.0
+MAX_TEAMS_TEXT = 20000
+MAX_SLACK_TEXT = 3500
+
+
+class SendError(Exception):
+    """A channel refused or could not be reached. ``str(e)`` is safe to log and show admins."""
+
+
+@dataclass(frozen=True)
+class OutMessage:
+    channel: str
+    subject: str
+    text: str
+    to: Optional[str] = None             # email address (email only)
+
+
+class Sink(Protocol):
+    def send(self, msg: OutMessage) -> None: ...
+
+
+# ---- payloads (pure) ----------------------------------------------------------------------------------------
+
+def teams_payload(msg: OutMessage) -> dict[str, Any]:
+    """An Adaptive Card in the message envelope Teams incoming webhooks and Workflows both accept."""
+    return {"type": "message", "attachments": [{
+        "contentType": "application/vnd.microsoft.card.adaptive", "contentUrl": None,
+        "content": {"$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard",
+                    "version": "1.4", "body": [
+                        {"type": "TextBlock", "text": msg.subject, "weight": "Bolder", "size": "Medium", "wrap": True},
+                        {"type": "TextBlock", "text": msg.text[:MAX_TEAMS_TEXT], "wrap": True,
+                         "fontType": "Monospace"}]}}]}
+
+
+def slack_payload(msg: OutMessage) -> dict[str, Any]:
+    return {"text": f"*{msg.subject}*\n```{msg.text[:MAX_SLACK_TEXT]}```"}
+
+
+def email_message(msg: OutMessage, sender: str) -> EmailMessage:
+    m = EmailMessage()
+    m["Subject"] = msg.subject
+    m["From"] = sender
+    m["To"] = msg.to or ""
+    m.set_content(msg.text)
+    return m
+
+
+# ---- real sinks ---------------------------------------------------------------------------------------------
+
+class SmtpSink:
+    def __init__(self, config: Mapping[str, Any], *, smtp_factory: Callable[..., Any] = smtplib.SMTP,
+                 env: Mapping[str, str] = os.environ):
+        self.cfg = dict(config)
+        self._smtp = smtp_factory
+        self._env = env
+
+    def send(self, msg: OutMessage) -> None:
+        if not msg.to:
+            raise SendError("no email address for this member")
+        password = self._env.get(self.cfg.get("password_env") or "", "") if self.cfg.get("password_env") else ""
+        try:
+            with self._smtp(self.cfg["host"], int(self.cfg.get("port", 587)), timeout=TIMEOUT_S) as smtp:
+                if self.cfg.get("starttls", True):
+                    smtp.starttls()
+                if self.cfg.get("username") and password:
+                    smtp.login(self.cfg["username"], password)
+                smtp.send_message(email_message(msg, self.cfg["sender"]))
+        except (OSError, smtplib.SMTPException) as e:
+            raise SendError(f"SMTP: {type(e).__name__}") from None
+
+
+def _post_json(url: str, payload: Mapping[str, Any]) -> int:
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST",
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:  # noqa: S310 - host allowlisted in store
+        return resp.status
+
+
+class WebhookSink:
+    def __init__(self, channel: str, config: Mapping[str, Any], *,
+                 post: Callable[[str, Mapping[str, Any]], int] = _post_json):
+        self.channel = channel
+        self.url = str(config.get("webhook_url") or "")
+        self._post = post
+
+    def send(self, msg: OutMessage) -> None:
+        from store.notifications import check_channel_config
+
+        try:
+            check_channel_config(self.channel, {"webhook_url": self.url})      # re-check the host allowlist
+        except Exception:  # noqa: BLE001
+            raise SendError(f"{self.channel} webhook URL is not allowed") from None
+        payload = teams_payload(msg) if self.channel == "teams" else slack_payload(msg)
+        try:
+            status = self._post(self.url, payload)
+        except urllib.error.HTTPError as e:
+            raise SendError(f"{self.channel}: HTTP {e.code}") from None
+        except (OSError, ValueError) as e:
+            raise SendError(f"{self.channel}: {type(e).__name__}") from None
+        if not 200 <= int(status) < 300:
+            raise SendError(f"{self.channel}: HTTP {status}")
+
+
+def real_sink(channel: str, config: Mapping[str, Any]) -> Sink:
+    if channel == "email":
+        return SmtpSink(config)
+    if channel in ("teams", "slack"):
+        return WebhookSink(channel, config)
+    raise SendError(f"no sink for {channel}")
+
+
+# ---- test sink ----------------------------------------------------------------------------------------------
+
+@dataclass
+class MemorySink:
+    """Collects messages. ``fail`` makes every send raise (a webhook that is down)."""
+    channel: str
+    sent: list[OutMessage] = field(default_factory=list)
+    fail: Optional[str] = None
+    attempts: int = 0
+
+    def send(self, msg: OutMessage) -> None:
+        self.attempts += 1
+        if self.fail:
+            raise SendError(self.fail)
+        self.sent.append(msg)
+
+
+class MemorySinks:
+    """A sink factory for tests: one MemorySink per channel, shared across ticks."""
+
+    def __init__(self, fail: Optional[Mapping[str, str]] = None):
+        self.by_channel = {c: MemorySink(c, fail=(fail or {}).get(c)) for c in ("email", "teams", "slack")}
+        self.configs: list[tuple[str, dict]] = []
+
+    def __call__(self, channel: str, config: Mapping[str, Any]) -> Sink:
+        self.configs.append((channel, dict(config)))
+        return self.by_channel[channel]
+
+
+__all__ = ["MemorySink", "MemorySinks", "OutMessage", "SendError", "Sink", "SmtpSink", "WebhookSink", "email_message",
+           "real_sink", "slack_payload", "teams_payload"]

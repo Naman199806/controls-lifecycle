@@ -3,6 +3,7 @@
  *  fixes, settings, tips, contacts), versioned with who and when; restore an old version. AI suggests cited
  *  additions from resolved incidents, approved 8D root causes and work orders; a person accepts, edits or rejects
  *  each, and the page is never edited without that. Linked manuals, SOPs and library documents; export. */
+import { MachineSops } from "@/features/sops/embeds/machine-sops";
 import Link from "next/link";
 import { useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -64,6 +65,7 @@ export function KnowledgeView({ machineId }: { machineId: string }) {
             <div className="grid content-start gap-4">
               <Suggestions k={k.data} run={run} asking={asking} onAsk={ask} onDecided={k.reload} />
               <Linked k={k.data} />
+              <MachineSops machineId={machine.id} lineId={line.id} />
             </div>
           </div>
         )}

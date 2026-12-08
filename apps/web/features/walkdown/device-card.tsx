@@ -11,6 +11,7 @@ import { imageProblem, pct } from "@/features/capture/logic";
 import { STATE_LABEL, catalogDiffers, deviceState, type DeviceLatest } from "./logic";
 import type { ObservationIn, ObservationKind } from "./types";
 import { BigButton, SourceTag, StateBadge } from "./ui";
+import { PartChip } from "@/components/parts/part-chip";
 
 type Panel = null | "wrong" | "spares" | "note" | "photo";
 
@@ -88,7 +89,7 @@ export function DeviceCard({ stored, latest, position, onRecord }: {
         </div>
         <div className="rounded-md bg-surface-sunken px-3 py-2">
           <SourceTag kind="plc" />
-          <p className="mt-0.5 text-base"><CatalogNo>{d.raw_catalog_number}</CatalogNo></p>
+          <p className="mt-0.5 text-base"><PartChip catalog={d.raw_catalog_number} /></p>
           <p className="mt-0.5 text-xs text-ink-muted">
             {d.vendor || "Unknown vendor"}{d.firmware ? ` · Firmware ` : ""}{d.firmware && <span className="font-mono">{d.firmware}</span>}
             {d.address ? <> · <span className="font-mono">{d.address}</span></> : null}

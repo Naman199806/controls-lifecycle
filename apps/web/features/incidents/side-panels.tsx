@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
-import { Badge, Card, CardHeader, CatalogNo, StatusPill, toLifecycleStatus } from "@/components/ui/primitives";
+import { Badge, Card, CardHeader, StatusPill, toLifecycleStatus } from "@/components/ui/primitives";
 import { formatDuration, partStatusText } from "./logic";
 import type { IncidentEvent, IncidentView, Similar } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
+import { StartSop } from "@/features/sops/embeds/start-sop";
 
 /** The incoming person sees where things stand first. */
 export function HandoverCard({ e }: { e: IncidentEvent }) {
@@ -41,6 +43,7 @@ export function FactsCard({ view, downtime }: { view: IncidentView; downtime: nu
           <dd className="font-semibold tabular-nums text-ink">{view.events.length}</dd>
         </div>
       </dl>
+      {view.machine_id && view.fault_code && <StartSop machineId={view.machine_id} faultCode={view.fault_code} className="mt-3 border-t border-line pt-3" />}
     </Card>
   );
 }
@@ -53,7 +56,7 @@ export function PartsCard({ parts }: { parts: IncidentView["parts"] }) {
       <ul className="divide-y divide-line">
         {parts.map((p) => (
           <li key={p.event_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
-            <span><CatalogNo>{p.catalog}{p.series ? `/${p.series}` : ""}</CatalogNo> <span className="text-ink-muted">× {p.qty}</span></span>
+            <span><PartChip catalog={p.series ? `${p.catalog}/${p.series}` : p.catalog} /> <span className="text-ink-muted">× {p.qty}</span></span>
             <span className="flex items-center gap-2">
               <StatusPill status={toLifecycleStatus(p.lifecycle_status)} />
               <span className="text-xs text-ink-muted">{partStatusText(p)}</span>

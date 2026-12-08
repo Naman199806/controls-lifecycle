@@ -1,0 +1,238 @@
+"""Celery tasks and the store-backed adapters for the notification schedules.
+
+``worker.notifications_tick`` runs every 5 minutes (celery beat; see the PR's integration notes for the beat
+entry): for every tenant it runs ``run.run_tick`` as one of the tenant's owners (RLS) with the delivery log
+written through the service role, then the OEM monthly stats. One tenant failing never stops the others.
+"""
+from __future__ import annotations
+
+import logging
+import os
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from typing import Any, Callable, Iterator, Optional, Sequence
+from uuid import UUID
+
+from worker import logs
+from worker.app import app
+from worker.schedules.channels import real_sink
+from worker.schedules.run import Tick, run_oem_tick, run_tick
+
+UTC = timezone.utc
+_clock: Optional[Callable[[], datetime]] = None
+
+
+def now() -> datetime:
+    return (_clock or (lambda: datetime.now(UTC)))()
+
+
+def set_clock(clock: Optional[Callable[[], datetime]]) -> None:
+    """Freeze time (tests/dev). ``set_clock(None)`` restores the wall clock."""
+    global _clock
+    _clock = clock
+
+
+def app_url() -> str:
+    return os.environ.get("APP_URL", "http://localhost:3000")
+
+
+def platform_email_config() -> Optional[dict[str, Any]]:
+    """SMTP for OEM portal users (no tenant settings apply to them): NOTIFY_SMTP_HOST/PORT/SENDER/USERNAME, the
+    password from NOTIFY_SMTP_PASSWORD (read by name, never stored)."""
+    host, sender = os.environ.get("NOTIFY_SMTP_HOST"), os.environ.get("NOTIFY_SMTP_SENDER")
+    if not host or not sender:
+        return None
+    return {"host": host, "port": int(os.environ.get("NOTIFY_SMTP_PORT", "587")), "sender": sender,
+            "username": os.environ.get("NOTIFY_SMTP_USERNAME") or None, "password_env": "NOTIFY_SMTP_PASSWORD",
+            "starttls": os.environ.get("NOTIFY_SMTP_STARTTLS", "1") != "0"}
+
+
+def _llm() -> Optional[Any]:
+    """The configured provider, or None: the reports never depend on the model."""
+    from worker import deps
+
+    try:
+        return deps.llm()
+    except Exception:  # noqa: BLE001 - not configured or unavailable
+        return None
+
+
+# ---- adapters -----------------------------------------------------------------------------------------------
+
+class StoreRepo:
+    """``run.Repo`` over ``store.notifications`` (or a stand-in with the same functions) with service sessions."""
+
+    def __init__(self, service_session: Callable[[], Any], tenant_id: UUID | str, module: Any = None):
+        import store.notifications as real
+
+        self._svc = service_session
+        self.tenant_id = UUID(str(tenant_id))
+        self.n = module or real
+
+    def recipients(self):
+        with self._svc() as s:
+            return self.n.recipients(s, self.tenant_id)
+
+    def channel_configs(self):
+        with self._svc() as s:
+            return self.n.channel_configs(s, self.tenant_id)
+
+    def claim(self, d):
+        with self._svc() as s:
+            return self.n.claim(s, d)
+
+    def finish(self, delivery_id, status, *, attempts, error=None):
+        with self._svc() as s:
+            self.n.finish(s, delivery_id, status, attempts=attempts, error=error)
+
+    def with_status(self, status, *, kind=None, user_id=None):
+        with self._svc() as s:
+            return self.n.deliveries_with_status(s, self.tenant_id, status, kind=kind, user_id=user_id)
+
+    def alerts_since(self, user_id, since):
+        with self._svc() as s:
+            return self.n.alerts_since(s, self.tenant_id, user_id, since)
+
+
+class StoreOemRepo:
+    def __init__(self, service_session: Callable[[], Any], module: Any = None):
+        import store.notifications as real
+
+        self._svc = service_session
+        self.n = module or real
+
+    def oem_recipients(self):
+        with self._svc() as s:
+            return self.n.oem_recipients(s)
+
+    def oem_stats(self, oem_org_id):
+        with self._svc() as s:
+            return self.n.oem_stats(s, oem_org_id)
+
+    def claim(self, d):
+        with self._svc() as s:
+            return self.n.claim(s, d)
+
+    def finish(self, delivery_id, status, *, attempts, error=None):
+        with self._svc() as s:
+            self.n.finish(s, delivery_id, status, attempts=attempts, error=error)
+
+
+def to_periods(runs: Sequence[Any]):
+    from rules.kpi import Period
+
+    return [Period(line_id=str(r.line_id) if r.line_id else None, machine_id=str(r.machine_id) if r.machine_id else None,
+                   shift=r.shift, start=r.started_at, end=r.ended_at, good=r.good, scrap=r.scrap,
+                   ideal_cycle_seconds=r.ideal_cycle_seconds, ref=f"{r.source_file} row {r.source_row}") for r in runs]
+
+
+def to_stops(events: Sequence[Any]):
+    from rules.kpi import Stop
+
+    return [Stop(line_id=str(e.line_id) if e.line_id else None, machine_id=str(e.machine_id) if e.machine_id else None,
+                 start=e.started_at, end=e.ended_at, planned=e.planned, reason_code=e.reason_code,
+                 reason_text=e.reason_text, ref=f"{e.source_file} row {e.source_row}") for e in events]
+
+
+class StoreFacts:
+    """``run.Facts`` over the store readers, each call in its own tenant session (RLS)."""
+
+    def __init__(self, tenant_session: Callable[[], Any]):
+        self._ts = tenant_session
+
+    @contextmanager
+    def _s(self) -> Iterator[Any]:
+        with self._ts() as s:
+            yield s
+
+    def calendars(self):
+        import store.notifications as n
+        with self._s() as s:
+            return n.calendars(s)
+
+    def lines(self):
+        import store.notifications as n
+        with self._s() as s:
+            return n.lines(s)
+
+    def production(self, line_ids, start, end):
+        from store import kpis
+        runs, events = [], []
+        with self._s() as s:
+            for lid in line_ids:
+                runs += kpis.runs_for_line(s, lid, start, end)
+                events += kpis.events_for_line(s, lid, start, end)
+        return to_periods(runs), to_stops(events)
+
+    def incident_counts(self, line_ids, start, end):
+        import store.notifications as n
+        with self._s() as s:
+            return n.incident_counts(s, line_ids, start, end)
+
+    def voice_entries(self, line_ids, start, end):
+        import store.notifications as n
+        with self._s() as s:
+            return n.voice_entries(s, line_ids, start, end)
+
+    def work_today(self, line_ids, day):
+        import store.notifications as n
+        with self._s() as s:
+            return n.work_today(s, line_ids, day)
+
+    def critical_faults(self, since, until):
+        import store.notifications as n
+        with self._s() as s:
+            return n.critical_faults(s, since, until)
+
+    def spares_below_min(self):
+        import store.notifications as n
+        with self._s() as s:
+            return n.spares_below_min(s)
+
+    def bulletins(self, since):
+        import store.notifications as n
+        with self._s() as s:
+            return n.bulletins(s, since)
+
+
+# ---- jobs ---------------------------------------------------------------------------------------------------
+
+def tick_all(engine, *, at: Optional[datetime] = None, sink_factory=real_sink, llm: Any = "default") -> dict:
+    """One tick over every tenant, then the OEM monthly stats. Returns counts only (no customer data)."""
+    import store
+    import store.alerts as alerts
+
+    at = at or now()
+    model = _llm() if llm == "default" else llm
+    with store.service_session(engine) as svc:
+        targets = alerts.schedule_targets(svc)
+    totals: dict[str, int] = {"tenants": 0, "tenant_errors": 0}
+    for tgt in targets:
+        try:
+            t = Tick(tenant_id=tgt.tenant_id, now=at,
+                     repo=StoreRepo(lambda: store.service_session(engine), tgt.tenant_id),
+                     facts=StoreFacts(lambda tgt=tgt: store.tenant_session(engine, tgt.tenant_id, tgt.user_id)),
+                     sink_factory=sink_factory, llm=model, app_url=app_url())
+            for k, v in run_tick(t).items():
+                totals[k] = totals.get(k, 0) + v
+            totals["tenants"] += 1
+        except Exception as e:  # noqa: BLE001 - one tenant never blocks the others
+            totals["tenant_errors"] += 1
+            logs.log_event("notifications_tenant_failed", logging.WARNING, error_class=type(e).__name__)
+    oem = run_oem_tick(StoreOemRepo(lambda: store.service_session(engine)), at, sink_factory=sink_factory,
+                       email_config=platform_email_config(), llm=model, app_url=app_url())
+    for k, v in oem.items():
+        totals[f"oem_{k}"] = v
+    logs.log_event("notifications_tick", logging.INFO, **totals)
+    return totals
+
+
+@app.task(name="worker.notifications_tick", acks_late=True)
+def notifications_tick() -> dict:
+    from worker.jobs import _store_engine
+
+    return tick_all(_store_engine())
+
+
+__all__ = ["StoreFacts", "StoreOemRepo", "StoreRepo", "app_url", "notifications_tick", "now", "platform_email_config",
+           "set_clock", "tick_all", "to_periods", "to_stops"]

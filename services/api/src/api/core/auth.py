@@ -3,6 +3,9 @@
 Three paths, tried in order by `Authenticator.authenticate(request)`:
   1. `Authorization: Bearer <jwt>`  Supabase Auth JWT (HS256 secret or JWKS), exp/aud/iss checked,
      tenant from the `app_metadata.tenant_id` claim (never user_metadata: users can edit that).
+     Brief 111: when the tenant has "SSO required" on (tenant_sso_config), the JWT must come from its
+     identity provider for an address in its domain (core/sso.py); otherwise 401 `sso_required`.
+     With SSO off, email sign-in works as before. API keys are not user sign-ins and are not affected.
   2. `X-API-Key`                    on-prem collector key, looked up by SHA-256 hash in a KeyStore.
   3. dev mode                       APP_ENV=dev and no JWT secret/JWKS configured: a fixed principal.
 
@@ -25,6 +28,7 @@ from typing import Literal, Protocol, runtime_checkable
 
 from fastapi import Depends, HTTPException, Request
 
+from . import sso as sso_mod
 from .request_id import tenant_id_var
 
 log = logging.getLogger("api.auth")
@@ -47,6 +51,10 @@ class Principal:
     user_id: str | None
     tenant_id: str
     scopes: frozenset[str] = frozenset()
+    # Brief 111: how a user signed in. `sso` is True when the access token came from an identity provider
+    # (amr oauth/sso); `email` is the address the token asserts. Both stay default for keys and dev.
+    sso: bool = False
+    email: str | None = None
 
     def has_scope(self, scope: str) -> bool:
         # `admin` is a bypass for service principals (operator keys) only; a user's JWT claim of
@@ -203,15 +211,36 @@ def _principal_from_claims(claims: dict) -> Principal:
         raise _Invalid("missing sub")
     scopes = meta.get("scopes", [])
     scopes = frozenset(s for s in scopes if isinstance(s, str)) if isinstance(scopes, list) else frozenset()
-    return Principal("user", sub, tenant, scopes)
+    ident = sso_mod.identity_from_claims(claims)
+    return Principal("user", sub, tenant, scopes, sso=ident.via_sso, email=ident.email)
+
+
+def _sso_required() -> HTTPException:
+    return HTTPException(401, "Your organization requires single sign-on. Sign in with your company account.",
+                         headers={"WWW-Authenticate": 'Bearer error="sso_required"'})
 
 
 # ---- authenticator -------------------------------------------------------------------------
 
 class Authenticator:
-    def __init__(self, config: AuthConfig | None = None, key_store: KeyStore | None = None):
+    def __init__(self, config: AuthConfig | None = None, key_store: KeyStore | None = None,
+                 sso_policies: "sso_mod.PolicyLookup | None" = None):
         self.config = config or AuthConfig.from_env()
         self.key_store = key_store
+        self.sso_policies = sso_policies
+
+    def _enforce_sso(self, claims: dict, principal: Principal) -> None:
+        if self.sso_policies is None:
+            return
+        try:
+            policy = self.sso_policies(principal.tenant_id)
+        except Exception as e:  # noqa: BLE001 - fail closed: never let a user past a policy we could not read
+            log.warning("sso policy unavailable", extra={"error": type(e).__name__})
+            raise HTTPException(503, "Sign-in policy is unavailable; try again shortly") from None
+        reason = sso_mod.check(sso_mod.identity_from_claims(claims), policy)
+        if reason is not None:
+            log.info("auth rejected", extra={"reason": reason})
+            raise _sso_required()
 
     def authenticate(self, request: Request) -> Principal:
         cfg = self.config
@@ -232,9 +261,11 @@ class Authenticator:
                 else:
                     claims = _decode_jwks(token.strip(), cfg.jwks_url, cfg.jwt_audience, cfg.jwt_issuer)
                 _check_claims(claims, cfg)
-                return _principal_from_claims(claims)
+                principal = _principal_from_claims(claims)
             except _Invalid as e:
                 raise _unauthorized(str(e))
+            self._enforce_sso(claims, principal)
+            return principal
 
         if api_key is not None:
             rec = self.key_store.lookup(api_key) if self.key_store is not None and api_key else None
@@ -326,13 +357,21 @@ def _persistent_key_store() -> KeyStore | None:
     return _persistent_keys[url]
 
 
+def _sso_policy_lookup() -> "sso_mod.PolicyLookup | None":
+    """Tenant SSO policies from the database (cached 30 s per tenant), or None without DATABASE_URL."""
+    url = os.environ.get("DATABASE_URL", "").strip()
+    if not url:
+        return None
+    return sso_mod.policy_lookup_for_url(url)
+
+
 def get_authenticator() -> Authenticator:
-    """Per-request authenticator (cheap: env read + cached key store). Tests override this with
-    `app.dependency_overrides[get_authenticator]`."""
+    """Per-request authenticator (cheap: env read + cached key store and SSO policies). Tests override
+    this with `app.dependency_overrides[get_authenticator]`."""
     env_keys = key_store_from_env()
     db_keys = _persistent_key_store()
     keys = ChainKeyStore(db_keys, env_keys) if db_keys is not None else env_keys
-    return Authenticator(AuthConfig.from_env(), keys)
+    return Authenticator(AuthConfig.from_env(), keys, sso_policies=_sso_policy_lookup())
 
 
 def require(scope: str | None = None, authenticator: Authenticator | None = None):

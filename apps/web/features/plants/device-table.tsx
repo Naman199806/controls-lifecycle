@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { Button, CatalogNo, cx, EmptyState, StatusPill, Table, Td, Th } from "@/components/ui/primitives";
+import { Button, cx, EmptyState, StatusPill, Table, Td, Th } from "@/components/ui/primitives";
 import { BandBadge } from "@/features/risk/risk-summary";
 import { SparesCell } from "@/features/storeroom/spares-cell";
 import type { DeviceRow } from "./device-rows";
 import { deviceHref as hrefFor } from "./device-ref";
+import { PartChip } from "@/components/parts/part-chip";
 
 const deviceHref = (r: DeviceRow) => hrefFor(r.id);
 const slotAddr = (r: DeviceRow) => [r.slot != null ? `Slot ${r.slot}` : null, r.address].filter(Boolean).join(" · ") || "—";
@@ -46,7 +47,7 @@ export function DeviceTable({ rows, total, selected, onSelect, scoreSort, onScor
               <tr key={r.id} onClick={() => onSelect(r.id)} aria-selected={r.id === selected}
                 className={cx("cursor-pointer", r.id === selected ? "bg-accent-soft" : "hover:bg-surface-sunken")}>
                 <Td><StatusPill status={r.status} /></Td>
-                <Td><CatalogNo>{r.catalog}</CatalogNo></Td>
+                <Td><PartChip catalog={r.catalog} /></Td>
                 <Td>
                   <Link href={deviceHref(r)} onClick={(e) => e.stopPropagation()} className="font-medium text-ink hover:text-accent-strong hover:underline">{r.name}</Link>
                   {r.isController && <span className="ml-1.5 text-xs text-ink-muted">controller</span>}
@@ -67,7 +68,7 @@ export function DeviceTable({ rows, total, selected, onSelect, scoreSort, onScor
           <li key={r.id} className={cx("rounded-lg border bg-surface px-4 py-3 shadow-card", r.id === selected ? "border-accent" : "border-line")}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <CatalogNo>{r.catalog}</CatalogNo>
+                <PartChip catalog={r.catalog} />
                 <div><Link href={deviceHref(r)} className="font-medium text-ink underline decoration-line-strong underline-offset-2">{r.name}</Link></div>
                 <div className="text-xs text-ink-muted">{r.description ?? "No description"}</div>
               </div>

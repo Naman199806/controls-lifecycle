@@ -38,7 +38,7 @@ test("sections match their sub-routes, not look-alikes", () => {
 
 test("active state: every app route maps to exactly one sidebar item (or is deliberately chrome-free)", () => {
   // Pages with no sidebar home: sign-in, invite, onboarding wizard, the design gallery, the OEM portal.
-  const NONE = ["/login", "/invite", "/onboarding", "/design", "/oem"];
+  const NONE = ["/login", "/invite", "/onboarding", "/design", "/oem", "/floor"];
   const routes = appRoutes();
   assert.ok(routes.length > 60, `found ${routes.length} routes`);
   for (const r of routes) {

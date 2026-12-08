@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
-  Badge, Button, ButtonLink, Card, CardHeader, CatalogNo, EmptyState, PageHeader, Skeleton, Stat, StatusPill, cx,
+  Badge, Button, ButtonLink, Card, CardHeader, EmptyState, PageHeader, Skeleton, Stat, StatusPill, cx,
 } from "@/components/ui/primitives";
 import type { JobState } from "@/lib/types";
 import { useLoad } from "@/features/plants/use-load";
@@ -14,6 +14,7 @@ import {
 } from "./logic";
 import { scenarioFrom } from "./mock";
 import type { Alert, AlertFilter } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 /** /alerts: what changed in the installed base, newest first, with the weekly digest setting. */
 export function AlertsView({ mock }: { mock?: string | null }) {
@@ -168,7 +169,7 @@ function AlertRow({ a, busy, onRead }: { a: Alert; busy: boolean; onRead: () => 
       </div>
       <p className="mt-1 text-sm text-ink-muted">{a.body}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
-        {a.catalog_number && <CatalogNo>{a.catalog_number}</CatalogNo>}
+        {a.catalog_number && <PartChip catalog={a.catalog_number} />}
         {from && to && (
           <span className="inline-flex flex-wrap items-center gap-1.5">
             <StatusPill status={from} /> <span aria-hidden className="text-ink-faint">→</span><span className="sr-only">to</span> <StatusPill status={to} />

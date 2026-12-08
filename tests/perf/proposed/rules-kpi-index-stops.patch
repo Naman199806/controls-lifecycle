@@ -1,0 +1,21 @@
+--- a/packages/rules/src/rules/kpi.py
++++ b/packages/rules/src/rules/kpi.py
+@@ -242,11 +242,17 @@
+     period_s = planned_s = unplanned_s = 0
+     good = scrap = 0
+     ideal_s = 0.0
++    # Index stops by machine once: a machine period can only be hit by its own stops and machine-less ones,
++    # so the scan is O(periods + stops) instead of O(periods x stops). Same result (_union sorts).
++    by_machine: dict = {}
++    for s in ss:
++        by_machine.setdefault(s.machine_id, []).append(s)
+     for p in ps:
+         lo, hi = _sec(p.start), _sec(p.end)
+         if hi <= lo:
+             continue
+-        mine = [s for s in ss if _applies(s, p)]
++        cand = ss if p.machine_id is None else by_machine.get(p.machine_id, []) + by_machine.get(None, [])
++        mine = [s for s in cand if _applies(s, p)]
+         planned = _union(_clip(((_sec(s.start), _sec(s.end)) for s in mine if s.planned), lo, hi))
+         unplanned = _subtract(_union(_clip(((_sec(s.start), _sec(s.end)) for s in mine if not s.planned), lo, hi)),
+                               planned)

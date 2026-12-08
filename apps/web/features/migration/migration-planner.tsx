@@ -2,12 +2,13 @@
 import { useState, type FormEvent } from "react";
 import { checkReplacement, planMigration } from "@/lib/api";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Button, Card, CardHeader, CatalogNo, Field, Skeleton, Table, Td, Th, cx } from "@/components/ui/primitives";
+import { Button, Card, CardHeader, Field, Skeleton, Table, Td, Th, cx } from "@/components/ui/primitives";
 import type { Device, RankedOption } from "@/lib/types";
 import { AiBlock, AiLabel, RuleVerdictBadge } from "@/features/verdict/trust";
 import { MarkdownView } from "./markdown-view";
 import { citationMap, parseCandidates, sortRanked, successorsFor } from "./mock-migration";
 import { planMarkdown, planSteps, type Level } from "./plan-steps";
+import { PartChip } from "@/components/parts/part-chip";
 
 export const VERDICT_NOTE = "Verdict comes from cited rules; the plan text is AI-written and cannot change a verdict.";
 
@@ -118,7 +119,7 @@ export function MigrationPlanner({ device }: { device: Device }) {
         {!open && !out && (
           <p className="px-4 py-3 text-sm text-ink-muted">
             {successorsFor(device.catalog_number).length
-              ? <>Listed successors: {successorsFor(device.catalog_number).map((s, i) => <span key={s}>{i > 0 && ", "}<CatalogNo>{s}</CatalogNo></span>)}.</>
+              ? <>Listed successors: {successorsFor(device.catalog_number).map((s, i) => <span key={s}>{i > 0 && ", "}<PartChip catalog={s} /></span>)}.</>
               : "No listed successor for this part. You can still enter candidates."}
           </p>
         )}
@@ -154,7 +155,7 @@ export function MigrationPlanner({ device }: { device: Device }) {
                   <tbody>
                     {out.ranked.map((r) => (
                       <tr key={r.candidate}>
-                        <Td><CatalogNo>{r.candidate}</CatalogNo></Td>
+                        <Td><PartChip catalog={r.candidate} /></Td>
                         <Td><RuleVerdictBadge verdict={r.verdict} /></Td>
                         <Td className="text-right tabular-nums">{r.spares}</Td>
                         <Td className="text-right tabular-nums">{r.program_refs?.length ?? 0}</Td>
@@ -166,7 +167,7 @@ export function MigrationPlanner({ device }: { device: Device }) {
               <ul className="grid gap-2 md:hidden">
                 {out.ranked.map((r) => (
                   <li key={r.candidate} className="rounded-lg border border-line px-3 py-2">
-                    <CatalogNo>{r.candidate}</CatalogNo>
+                    <PartChip catalog={r.candidate} />
                     <div className="mt-1.5"><RuleVerdictBadge verdict={r.verdict} /></div>
                     <p className="mt-1.5 text-xs tabular-nums text-ink-muted">Spares {r.spares} · Program refs {r.program_refs?.length ?? 0}</p>
                   </li>

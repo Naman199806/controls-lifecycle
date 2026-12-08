@@ -450,7 +450,7 @@ class KnowledgeOut(BaseModel):
     sections: list[LibSectionOut]
     suggestions: list[LibSuggestionOut]
     documents: list[ItemOut]
-    links: dict[str, str]
+    links: dict[str, Optional[str]]
     md_path: str
     pdf_path: str
 
@@ -566,15 +566,21 @@ def doe_out(d: Any) -> DoeOut:
                   process_href=f"/machines/{d.machine_id}/process" if d.machine_id else None)
 
 
-def _cite_href(kind: str, id_: str) -> Optional[str]:
-    return {"incident": f"/incidents/{id_}", "report": f"/problem-reports/{id_}"}.get(kind)
+def _cite_href(kind: str, id_: str, incident_id: Optional[str] = None) -> Optional[str]:
+    """Where a cite opens. An 8D/A3 report lives under its incident (/incidents/{id}/report); with no incident
+    known we give no link rather than a dead one."""
+    if kind == "incident":
+        return f"/incidents/{id_}"
+    if kind == "report" and incident_id:
+        return f"/incidents/{incident_id}/report"
+    return None
 
 
 def sug_out(x: Any) -> LibSuggestionOut:
     from ai.features.knowledge_suggest import LABEL
 
     cites = [CiteOut(kind=c.get("kind", "incident"), id=str(c.get("id", "")), label=str(c.get("label", ""))[:300],
-                     href=_cite_href(c.get("kind", ""), str(c.get("id", ""))))
+                     href=_cite_href(c.get("kind", ""), str(c.get("id", "")), c.get("incident_id")))
              for c in x.cites if isinstance(c, dict) and c.get("kind") in ("incident", "report", "work_order")]
     return LibSuggestionOut(id=x.id, section=x.section, text=x.text, cites=cites, status=x.status,
                          accepted_text=x.accepted_text, model=x.model, label=LABEL, created_at=x.created_at,
@@ -1259,7 +1265,7 @@ def _knowledge(principal: Any, machine_id: UUID) -> KnowledgeOut:
     return KnowledgeOut(machine_id=machine_id, machine_name=m.name, line_id=getattr(m, "line_id", None),
                         sections=[sec_out(n) for n in notes], suggestions=[sug_out(x) for x in sugs],
                         documents=[item_out(i) for i in docs],
-                        links={"manuals": f"/machines/{mid}/manuals", "sops": f"/machines/{mid}/sops",
+                        links={"manuals": f"/machines/{mid}/manuals", "sops": (f"/lines/{m.line_id}/sops" if getattr(m, "line_id", None) else None),
                                "process": f"/machines/{mid}/process", "incidents": f"/machines/{mid}/incidents"},
                         md_path=f"/machines/{mid}/knowledge/export.md", pdf_path=f"/machines/{mid}/knowledge/export.pdf")
 
@@ -1288,6 +1294,20 @@ def restore_section(machine_id: UUID, section: Section, body: RestoreIn,
                     principal=Depends(require("plant:write"))) -> LibSectionOut:
     with tenant_db(principal) as s:
         return sec_out(_repo().restore_section(s, machine_id, section, body.version))
+
+
+def _cite(s: Any, kind: str, id_: str, label: str) -> dict:
+    """A stored cite. Reports also keep their incident id so the cite can link to /incidents/{id}/report."""
+    out = {"kind": kind, "id": id_, "label": label}
+    if kind == "report":
+        import store
+        try:
+            inc = getattr(store.problem_reports.get(s, UUID(id_)), "incident_id", None)
+        except Exception:  # a report we cannot read gets no link, never an error
+            inc = None
+        if inc:
+            out["incident_id"] = str(inc)
+    return out
 
 
 @router.post("/machines/{machine_id}/knowledge/suggest", response_model=LibSuggestOut)
@@ -1319,7 +1339,7 @@ def suggest_knowledge(machine_id: UUID, principal=Depends(require("plant:write")
         with tenant_db(principal) as s:
             created = repo.add_suggestions(s, [repo.SuggestionIn(
                 machine_id=machine_id, section=x.section, text=x.text, source_key=x.source_key, model=res.model,
-                cites=[{"kind": by_key[k].kind, "id": k.split(":", 1)[1], "label": by_key[k].label}
+                cites=[_cite(s, by_key[k].kind, k.split(":", 1)[1], by_key[k].label)
                        for k in x.source_keys]) for x in res.suggestions])
     log.info("knowledge_suggest", extra={"event": "knowledge_suggest", "code": res.ai_status})
     return LibSuggestOut(ai_status=res.ai_status, message=res.message, created=[sug_out(x) for x in created],
