@@ -119,7 +119,7 @@ export function FmeaEditor({ id }: { id: string }) {
   const counts = doc.check?.counts ?? {};
   const scored: (FmeaRowOut | undefined)[] = cur.map((_, i) => doc.rows?.[i]);
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Stat label="Rows" value={counts.rows ?? cur.length} />
         <Stat label="Action priority High" value={counts.H ?? 0} tone={(counts.H ?? 0) > 0 ? "danger" : undefined} />
@@ -130,12 +130,13 @@ export function FmeaEditor({ id }: { id: string }) {
       <Card>
         <CardHeader title={`${doc.type_label} · rev ${doc.revision}`}
           subtitle={<>Rule verdict: AP and RPN from rules.fmea ({doc.check?.policy_version ?? "fmea-1.0"}). Source: AIAG &amp; VDA FMEA Handbook (2019).{!API_CONFIGURED && ` ${OFFLINE_SCORES}`}</>}
-          actions={<>
-            <Badge tone={revTone(doc.status)}>{statusLabel(doc.status)}</Badge>
-            <Button size="sm" onClick={() => run(() => download(doc.xlsx_path), true)}>Export XLSX</Button>
-          </>} />
+          />
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
+          <Badge tone={revTone(doc.status)}>{statusLabel(doc.status)}</Badge>
+          <Button size="sm" onClick={() => run(() => download(doc.xlsx_path), true)}>Export XLSX</Button>
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1500px] border-collapse text-sm">
+          <table className="w-full min-w-[2100px] border-collapse text-sm">
             <thead>
               <tr>
                 <Th className="w-8">#</Th><Th>{doc.item_label}</Th>{TEXT_COLS.map((c) => <Th key={c.key}>{c.label}</Th>)}
@@ -149,7 +150,7 @@ export function FmeaEditor({ id }: { id: string }) {
                 const sc = scored[i];
                 const ap = apTone(sc?.score.action_priority ?? null);
                 const issues = sc?.issues ?? [];
-                const cell = (k: keyof FmeaRow, cls = "") => (
+                const cell = (k: keyof FmeaRow, cls = "min-w-40") => (
                   <Td className={cx("p-1", cls)}>
                     <input aria-label={`${String(k).replace("_", " ")} row ${i + 1}`} disabled={!draft} value={(r.row[k] ?? "") as string | number}
                       onChange={(e) => set(i, k, e.target.value)}
@@ -173,7 +174,7 @@ export function FmeaEditor({ id }: { id: string }) {
                     {rating("severity")}{cell("cause")}{cell("prevention_control")}{rating("occurrence")}{cell("detection_control")}{rating("detection")}
                     <Td className="tabular-nums">{dirty ? "…" : sc?.score.rpn ?? "—"}</Td>
                     <Td>{dirty ? <span className="text-xs text-ink-faint">Save to score</span> : <Badge tone={ap.tone}>{sc?.score.action_priority ? `${sc.score.action_priority} · ${ap.label}` : ap.label}</Badge>}</Td>
-                    {cell("actions")}{cell("owner")}{cell("due")}
+                    {cell("actions")}{cell("owner", "min-w-28")}{cell("due", "min-w-28")}
                     {draft && <Td className="p-1"><Button size="sm" variant="ghost" aria-label={`Remove row ${i + 1}`} onClick={() => setRows(cur.filter((_, j) => j !== i))}>✕</Button></Td>}
                   </tr>
                 );

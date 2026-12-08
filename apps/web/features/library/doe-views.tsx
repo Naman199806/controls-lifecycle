@@ -133,7 +133,7 @@ export function DoeView({ id }: { id: string }) {
   }
   async function dl(path: string) { setErr(null); try { await download(path); } catch (x) { setErr(x); } }
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Design" value={designName(s).split(" · ")[0]} hint={s.design.generators.length ? s.design.generators.join(", ") : "Full factorial"} />
         <Stat label="Runs" value={s.design.runs_count} hint={`Run order seed ${s.design.seed}`} />
@@ -141,12 +141,12 @@ export function DoeView({ id }: { id: string }) {
         <Stat label="Results entered" value={s.responses.map((r) => `${done[r.name].filled}/${done[r.name].total}`).join(" · ")} />
       </div>
       <Card>
-        <CardHeader title="Run sheet" subtitle="Run in this order. Enter each result; several values separated by commas are replicates (every run needs the same number)."
-          actions={<>
-            <Button size="sm" onClick={() => dl(s.runsheet_path)}>Export XLSX</Button>
-            <Button size="sm" onClick={() => dl(s.pdf_path)}>PDF summary</Button>
-            {s.process_href && <Link href={s.process_href} className="text-sm text-info underline underline-offset-2">Process parameters</Link>}
-          </>} />
+        <CardHeader title="Run sheet" subtitle="Run in this order. Enter each result; several values separated by commas are replicates (every run needs the same number)." />
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
+          <Button size="sm" onClick={() => dl(s.runsheet_path)}>Export XLSX</Button>
+          <Button size="sm" onClick={() => dl(s.pdf_path)}>PDF summary</Button>
+          {s.process_href && <Link href={s.process_href} className="text-sm text-info underline underline-offset-2">Process parameters</Link>}
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead><tr><Th>Run</Th><Th>Std</Th>{s.factors.map((f, i) => <Th key={f.name}>{s.design.letters[i]} · {f.name}{f.unit ? ` (${f.unit})` : ""}</Th>)}{s.responses.map((r) => <Th key={r.name}>{r.name}{r.unit ? ` (${r.unit})` : ""}</Th>)}</tr></thead>

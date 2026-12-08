@@ -32,7 +32,7 @@ export function LibraryView({ ctx, kinds, title = "Documents" }: { ctx: LineCtx;
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <Card>
         <CardHeader title={title} subtitle="Released revisions are the ones to work from. Every older revision stays downloadable."
           actions={<>
@@ -77,7 +77,7 @@ function ItemTable({ items, open, onOpen }: { items: LibraryItem[]; open: string
     <>
       <div className="hidden md:block">
         <Table>
-          <thead><tr><Th>Title</Th><Th>Kind</Th><Th>Machine</Th><Th>Released</Th><Th>Latest</Th><Th>Updated</Th></tr></thead>
+          <thead><tr><Th>Title</Th><Th>Kind</Th><Th>Machine</Th><Th>Released</Th><Th>Latest</Th>{!open && <Th>Updated</Th>}</tr></thead>
           <tbody>
             {items.map((i) => (
               <tr key={i.id} className={cx("cursor-pointer hover:bg-surface-sunken", open === i.id && "bg-accent-soft/40")} onClick={() => onOpen(i.id)}>
@@ -89,7 +89,7 @@ function ItemTable({ items, open, onOpen }: { items: LibraryItem[]; open: string
                 <Td className="text-ink-muted">{i.machine_name ?? "Whole line"}</Td>
                 <Td>{i.current_label ? <Badge tone="success">Rev {i.current_label}</Badge> : <span className="text-ink-faint">None yet</span>}</Td>
                 <Td>{i.latest_label && i.latest_label !== i.current_label ? <Badge tone={revTone(i.latest_status)}>Rev {i.latest_label} · {statusLabel(i.latest_status)}</Badge> : <span className="text-ink-faint">—</span>}</Td>
-                <Td className="tabular-nums text-ink-muted">{fmtDate(i.updated_at)}</Td>
+                {!open && <Td className="tabular-nums text-ink-muted">{fmtDate(i.updated_at)}</Td>}
               </tr>
             ))}
           </tbody>
