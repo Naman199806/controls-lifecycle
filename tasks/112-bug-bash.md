@@ -23,3 +23,13 @@ You may regenerate `contracts/openapi.json` + `apps/web/lib/api/schema.d.ts`; Cl
 Tests first (synthetic fixtures only). Your tests, `pytest packages/parser`, `pytest tests/e2e` pass; if you touched apps/web: `npm run lint && npm test && npm run build && npm run check:api`.
 Add an e2e scenario for new capabilities. UI follows `docs/design-system.md` with screenshots in `docs/screenshots/<brief>/` embedded in the PR.
 Read-only toward PLCs, robots and MES, always. AI proposes and cites, a person confirms, fixed rules and calculators decide. No LLM or network in tests (FakeLLM). Commit, push, open the PR. Final report under 200 words.
+
+## Also finish these loose ends from the 107-115 merges (PRs #131, #132)
+- Login page: SSO button from `GET /auth/sso/discover` (brief 111, note 5); hide the password field when SSO is enforced.
+- Bulletin alerts in the main Alerts inbox (`service_bulletin` kind; brief 108).
+- Machine and line pages: "Onboard this line" (`/onboard?line=`), "Open on the floor" and "Labels" links (briefs 107, 110).
+- Machine Performance copy: "from MES exports" becomes "from this line's live connection or MES exports" (brief 113); troubleshoot prefills from `?fault=`.
+- "Connection down" alerts delivered through notifications (briefs 109 and 113).
+- `<ViewInCopia>` on troubleshoot rung citations and PLC changes; `<SparetechFacts>` on spares and risk; partner proposals in /review (brief 114).
+- Pilot tracker evidence posts to plan criteria; co-branded line health report for referred plants (briefs 107 and 115).
+- `services/collector/Dockerfile` from `docs/connect/collector.md`; CI `perf` job from `tests/perf/README.md`.
