@@ -1,0 +1,8 @@
+Date,Time,Msg Number,Message,Transition
+12/01/2026,06:00:05,101,Infeed jam,In
+12/01/2026,06:00:40,101,Infeed jam,Ack
+12/01/2026,06:04:05,101,Infeed jam,Out
+12/01/2026,07:10:00,104,Low air pressure,In
+12/01/2026,07:12:30,104,Low air pressure,Out
+12/01/2026,08:00:00,301,Cap chute empty,In
+bad date,08:00:00,301,Cap chute empty,In

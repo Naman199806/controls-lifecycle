@@ -1,0 +1,6 @@
+Time;Number;Text;State
+2026-12-02 10:00:00;1;Infeed jam at star wheel;Came in
+2026-12-02 10:02:00;1;Infeed jam at star wheel;Went out
+2026-12-02 11:30:00;17;Guard door open;Came in
+2026-12-02 11:31:15;17;Guard door open;Acknowledged
+2026-12-02 11:33:00;17;Guard door open;Went out

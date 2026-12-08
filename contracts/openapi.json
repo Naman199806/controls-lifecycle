@@ -141,6 +141,199 @@
         "title": "ActiveTenant",
         "type": "object"
       },
+      "AlarmMapPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AlarmRowOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AlarmMapPage",
+        "type": "object"
+      },
+      "AlarmMapUploadOut": {
+        "properties": {
+          "bad_rows": {
+            "items": {
+              "$ref": "#/components/schemas/HmiBadRow"
+            },
+            "title": "Bad Rows",
+            "type": "array"
+          },
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "review": {
+            "$ref": "#/components/schemas/MapReviewOut"
+          },
+          "unchanged": {
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "format",
+          "created",
+          "updated",
+          "unchanged",
+          "bad_rows",
+          "review"
+        ],
+        "title": "AlarmMapUploadOut",
+        "type": "object"
+      },
+      "AlarmRowOut": {
+        "properties": {
+          "alarm_number": {
+            "title": "Alarm Number",
+            "type": "string"
+          },
+          "alarm_text": {
+            "title": "Alarm Text",
+            "type": "string"
+          },
+          "bit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bit"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "fault_code": {
+            "title": "Fault Code",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "source_file": {
+            "title": "Source File",
+            "type": "string"
+          },
+          "source_format": {
+            "title": "Source Format",
+            "type": "string"
+          },
+          "source_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Row"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "confirmed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "trigger": {
+            "title": "Trigger",
+            "type": "string"
+          },
+          "trigger_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Value"
+          }
+        },
+        "required": [
+          "id",
+          "alarm_number",
+          "alarm_text",
+          "fault_code",
+          "tag",
+          "bit",
+          "trigger",
+          "trigger_value",
+          "severity",
+          "source_file",
+          "source_format",
+          "source_row",
+          "status",
+          "confirmed_at"
+        ],
+        "title": "AlarmRowOut",
+        "type": "object"
+      },
       "AlertOut": {
         "properties": {
           "body": {
@@ -2222,6 +2415,104 @@
         "title": "Citation",
         "type": "object"
       },
+      "CollectorAlarm": {
+        "properties": {
+          "alarm_number": {
+            "title": "Alarm Number",
+            "type": "string"
+          },
+          "alarm_text": {
+            "title": "Alarm Text",
+            "type": "string"
+          },
+          "bit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bit"
+          },
+          "fault_code": {
+            "title": "Fault Code",
+            "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "trigger": {
+            "title": "Trigger",
+            "type": "string"
+          },
+          "trigger_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Value"
+          }
+        },
+        "required": [
+          "alarm_number",
+          "alarm_text",
+          "fault_code",
+          "tag",
+          "bit",
+          "trigger",
+          "trigger_value",
+          "severity"
+        ],
+        "title": "CollectorAlarm",
+        "type": "object"
+      },
+      "CollectorAlarmMap": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CollectorAlarm"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "items"
+        ],
+        "title": "CollectorAlarmMap",
+        "type": "object"
+      },
       "ConfirmIn": {
         "description": "Optional corrections by the person confirming. Asset proposals take manufacturer, model and category;\nmanual part rows take manufacturer (required when the manual does not name it). Lifecycle takes none.",
         "properties": {
@@ -4190,6 +4481,743 @@
           "text"
         ],
         "title": "HistoryTurn",
+        "type": "object"
+      },
+      "HmiBadRow": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "reason"
+        ],
+        "title": "HmiBadRow",
+        "type": "object"
+      },
+      "HmiConfirmIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 20000,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omit to confirm every proposed row",
+            "title": "Ids"
+          }
+        },
+        "title": "HmiConfirmIn",
+        "type": "object"
+      },
+      "HmiConfirmOut": {
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "integer"
+          },
+          "review": {
+            "$ref": "#/components/schemas/MapReviewOut"
+          }
+        },
+        "required": [
+          "confirmed",
+          "review"
+        ],
+        "title": "HmiConfirmOut",
+        "type": "object"
+      },
+      "HmiFaultCodeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "fault_code": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Fault Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fault_code"
+        ],
+        "title": "HmiFaultCodeIn",
+        "type": "object"
+      },
+      "HmiFaultOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "first_checks": {
+            "description": "Likely causes from the confirmed fault-code library, in order",
+            "items": {
+              "type": "string"
+            },
+            "title": "First Checks",
+            "type": "array"
+          },
+          "manual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual"
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "remedy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remedy"
+          }
+        },
+        "required": [
+          "code",
+          "meaning",
+          "first_checks",
+          "remedy",
+          "manual",
+          "page"
+        ],
+        "title": "HmiFaultOut",
+        "type": "object"
+      },
+      "HmiHistoryOut": {
+        "properties": {
+          "bad_rows": {
+            "items": {
+              "$ref": "#/components/schemas/HmiBadRow"
+            },
+            "title": "Bad Rows",
+            "type": "array"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "integer"
+          },
+          "intervals": {
+            "title": "Intervals",
+            "type": "integer"
+          },
+          "naive_times": {
+            "description": "Times had no UTC offset and no tz was given: read as UTC",
+            "title": "Naive Times",
+            "type": "boolean"
+          },
+          "still_active": {
+            "title": "Still Active",
+            "type": "integer"
+          },
+          "unmapped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmapped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "format",
+          "intervals",
+          "imported",
+          "still_active",
+          "unmapped",
+          "bad_rows",
+          "naive_times"
+        ],
+        "title": "HmiHistoryOut",
+        "type": "object"
+      },
+      "HmiIncidentOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "qr": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "QR code modules for `url`, one string of 0/1 per row",
+            "title": "Qr"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absolute link to continue on a phone (null without a web origin)",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "started_at",
+          "url",
+          "qr"
+        ],
+        "title": "HmiIncidentOut",
+        "type": "object"
+      },
+      "HmiSeenBeforeOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fixes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fixes",
+            "type": "array"
+          },
+          "last_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last At"
+          },
+          "last_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Minutes"
+          }
+        },
+        "required": [
+          "count",
+          "last_at",
+          "last_minutes",
+          "fixes"
+        ],
+        "title": "HmiSeenBeforeOut",
+        "type": "object"
+      },
+      "HmiSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_open_incident": {
+            "title": "Auto Open Incident",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "auto_open_incident"
+        ],
+        "title": "HmiSettingsIn",
+        "type": "object"
+      },
+      "HmiSettingsOut": {
+        "properties": {
+          "auto_open_incident": {
+            "title": "Auto Open Incident",
+            "type": "boolean"
+          },
+          "incidents_available": {
+            "description": "False until brief 88's incidents are installed",
+            "title": "Incidents Available",
+            "type": "boolean"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "auto_open_incident",
+          "incidents_available"
+        ],
+        "title": "HmiSettingsOut",
+        "type": "object"
+      },
+      "HmiSpareOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "lifecycle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle"
+          },
+          "locations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "on_shelf": {
+            "title": "On Shelf",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "on_shelf",
+          "locations",
+          "lifecycle"
+        ],
+        "title": "HmiSpareOut",
+        "type": "object"
+      },
+      "HmiStickerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "web_base_url": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Web app origin as seen from the plant; default HMI_WEB_BASE_URL",
+            "title": "Web Base Url"
+          }
+        },
+        "title": "HmiStickerIn",
+        "type": "object"
+      },
+      "HmiTokenCreated": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "token": {
+            "description": "Shown once. View-only, this machine only, revocable",
+            "title": "Token",
+            "type": "string"
+          },
+          "view_path": {
+            "description": "Open <web origin><view_path> on the HMI",
+            "title": "View Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "machine_id",
+          "prefix",
+          "label",
+          "created_at",
+          "last_used_at",
+          "revoked_at",
+          "token",
+          "view_path"
+        ],
+        "title": "HmiTokenCreated",
+        "type": "object"
+      },
+      "HmiTokenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "title": "HmiTokenIn",
+        "type": "object"
+      },
+      "HmiTokenList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HmiTokenOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "HmiTokenList",
+        "type": "object"
+      },
+      "HmiTokenOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          }
+        },
+        "required": [
+          "id",
+          "machine_id",
+          "prefix",
+          "label",
+          "created_at",
+          "last_used_at",
+          "revoked_at"
+        ],
+        "title": "HmiTokenOut",
+        "type": "object"
+      },
+      "HmiViewOut": {
+        "properties": {
+          "alarm_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alarm Text"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "faults": {
+            "items": {
+              "$ref": "#/components/schemas/HmiFaultOut"
+            },
+            "title": "Faults",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "open_incident": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HmiIncidentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "read_only": {
+            "default": true,
+            "title": "Read Only",
+            "type": "boolean"
+          },
+          "refresh_seconds": {
+            "default": 5,
+            "title": "Refresh Seconds",
+            "type": "integer"
+          },
+          "seen_before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HmiSeenBeforeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spares": {
+            "items": {
+              "$ref": "#/components/schemas/HmiSpareOut"
+            },
+            "title": "Spares",
+            "type": "array"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "state_since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Since"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name",
+          "line_name",
+          "state",
+          "state_since",
+          "last_seen",
+          "fault_code",
+          "alarm_text",
+          "faults",
+          "spares",
+          "seen_before",
+          "open_incident",
+          "notes",
+          "generated_at"
+        ],
+        "title": "HmiViewOut",
         "type": "object"
       },
       "IngestResponse": {
@@ -6675,6 +7703,146 @@
         "title": "LiveSourcePage",
         "type": "object"
       },
+      "LiveWatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "default": "manual",
+            "enum": [
+              "fault_trace",
+              "hmi",
+              "manual"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Tags",
+            "type": "array"
+          },
+          "ttl_minutes": {
+            "anyOf": [
+              {
+                "maximum": 43200.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ttl Minutes"
+          }
+        },
+        "required": [
+          "tags"
+        ],
+        "title": "LiveWatchIn",
+        "type": "object"
+      },
+      "LiveWatchList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LiveWatchOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "items"
+        ],
+        "title": "LiveWatchList",
+        "type": "object"
+      },
+      "LiveWatchOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "last_ts": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ts"
+          },
+          "last_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Value"
+          },
+          "reason": {
+            "enum": [
+              "fault_trace",
+              "hmi",
+              "manual"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "tag",
+          "reason",
+          "expires_at",
+          "created_at"
+        ],
+        "title": "LiveWatchOut",
+        "type": "object"
+      },
       "LossRef": {
         "properties": {
           "events": {
@@ -7582,6 +8750,44 @@
           "items"
         ],
         "title": "ManualPartPage",
+        "type": "object"
+      },
+      "MapReviewOut": {
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "integer"
+          },
+          "matched": {
+            "description": "Fault codes with a confirmed fault-code library entry",
+            "title": "Matched",
+            "type": "integer"
+          },
+          "proposed": {
+            "title": "Proposed",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unmatched_codes": {
+            "description": "Fault codes the library does not know yet",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmatched Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "total",
+          "proposed",
+          "confirmed",
+          "matched",
+          "unmatched_codes"
+        ],
+        "title": "MapReviewOut",
         "type": "object"
       },
       "MarkOut": {
@@ -16953,6 +18159,49 @@
         ]
       }
     },
+    "/collector/alarm-map": {
+      "get": {
+        "operationId": "collector_alarm_map_collector_alarm_map_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectorAlarmMap"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Alarm Map",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
     "/collector/events": {
       "post": {
         "operationId": "upload_events_collector_events_post",
@@ -17116,6 +18365,49 @@
         "summary": "List Sources",
         "tags": [
           "collector"
+        ]
+      }
+    },
+    "/collector/watchlist": {
+      "get": {
+        "operationId": "collector_watchlist_collector_watchlist_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveWatchList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Collector Watchlist",
+        "tags": [
+          "hmi"
         ]
       }
     },
@@ -17347,6 +18639,81 @@
         "summary": "Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/hmi/view/{machine_id}": {
+      "get": {
+        "operationId": "hmi_view_hmi_view__machine_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-hmi-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Hmi-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HmiViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hmi View",
+        "tags": [
+          "hmi"
         ]
       }
     },
@@ -19091,6 +20458,711 @@
         ]
       }
     },
+    "/machines/{machine_id}/hmi/alarm-history": {
+      "post": {
+        "operationId": "upload_alarm_history_machines__machine_id__hmi_alarm_history_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HmiHistoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Alarm History",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
+    "/machines/{machine_id}/hmi/alarm-maps": {
+      "get": {
+        "operationId": "list_alarm_map_machines__machine_id__hmi_alarm_maps_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "proposed",
+                    "confirmed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 500,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmMapPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Alarm Map",
+        "tags": [
+          "hmi"
+        ]
+      },
+      "post": {
+        "operationId": "upload_alarm_map_machines__machine_id__hmi_alarm_maps_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmMapUploadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Alarm Map",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
+    "/machines/{machine_id}/hmi/alarm-maps/confirm": {
+      "post": {
+        "operationId": "confirm_alarm_map_machines__machine_id__hmi_alarm_maps_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HmiConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HmiConfirmOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Alarm Map",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
+    "/machines/{machine_id}/hmi/alarm-maps/review": {
+      "get": {
+        "operationId": "review_alarm_map_machines__machine_id__hmi_alarm_maps_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Alarm Map",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
+    "/machines/{machine_id}/hmi/alarm-maps/{row_id}": {
+      "patch": {
+        "operationId": "set_alarm_fault_code_machines__machine_id__hmi_alarm_maps__row_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "row_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Row Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HmiFaultCodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmRowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Alarm Fault Code",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
+    "/machines/{machine_id}/hmi/settings": {
+      "get": {
+        "operationId": "get_hmi_machine_settings_machines__machine_id__hmi_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HmiSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Hmi Machine Settings",
+        "tags": [
+          "hmi"
+        ]
+      },
+      "put": {
+        "operationId": "put_hmi_machine_settings_machines__machine_id__hmi_settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HmiSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HmiSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Hmi Machine Settings",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
+    "/machines/{machine_id}/hmi/sticker.pdf": {
+      "post": {
+        "operationId": "hmi_sticker_machines__machine_id__hmi_sticker_pdf_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HmiStickerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hmi Sticker",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
+    "/machines/{machine_id}/hmi/tokens": {
+      "get": {
+        "operationId": "list_hmi_tokens_machines__machine_id__hmi_tokens_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HmiTokenList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Hmi Tokens",
+        "tags": [
+          "hmi"
+        ]
+      },
+      "post": {
+        "operationId": "create_hmi_token_machines__machine_id__hmi_tokens_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HmiTokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HmiTokenCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Hmi Token",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
+    "/machines/{machine_id}/hmi/tokens/{token_id}/revoke": {
+      "post": {
+        "operationId": "revoke_hmi_token_machines__machine_id__hmi_tokens__token_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "token_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Token Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HmiTokenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Hmi Token",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
+    "/machines/{machine_id}/hmi/view": {
+      "get": {
+        "operationId": "preview_hmi_view_machines__machine_id__hmi_view_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HmiViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Hmi View",
+        "tags": [
+          "hmi"
+        ]
+      }
+    },
     "/machines/{machine_id}/ingest": {
       "post": {
         "operationId": "ingest_into_machine_machines__machine_id__ingest_post",
@@ -19147,6 +21219,100 @@
         "summary": "Ingest Into Machine",
         "tags": [
           "machines"
+        ]
+      }
+    },
+    "/machines/{machine_id}/live-watch": {
+      "get": {
+        "operationId": "get_live_watch_machines__machine_id__live_watch_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveWatchList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Live Watch",
+        "tags": [
+          "hmi"
+        ]
+      },
+      "post": {
+        "operationId": "add_live_watch_machines__machine_id__live_watch_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveWatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveWatchList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Live Watch",
+        "tags": [
+          "hmi"
         ]
       }
     },

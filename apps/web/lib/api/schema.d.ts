@@ -422,6 +422,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collector/alarm-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collector Alarm Map */
+        get: operations["collector_alarm_map_collector_alarm_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/collector/events": {
         parameters: {
             query?: never;
@@ -465,6 +482,23 @@ export interface paths {
         };
         /** List Sources */
         get: operations["list_sources_collector_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/watchlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collector Watchlist */
+        get: operations["collector_watchlist_collector_watchlist_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -553,6 +587,23 @@ export interface paths {
         };
         /** Health */
         get: operations["health_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hmi/view/{machine_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hmi View */
+        get: operations["hmi_view_hmi_view__machine_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1069,6 +1120,179 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/hmi/alarm-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Alarm History */
+        post: operations["upload_alarm_history_machines__machine_id__hmi_alarm_history_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/hmi/alarm-maps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Alarm Map */
+        get: operations["list_alarm_map_machines__machine_id__hmi_alarm_maps_get"];
+        put?: never;
+        /** Upload Alarm Map */
+        post: operations["upload_alarm_map_machines__machine_id__hmi_alarm_maps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/hmi/alarm-maps/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Alarm Map */
+        post: operations["confirm_alarm_map_machines__machine_id__hmi_alarm_maps_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/hmi/alarm-maps/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Review Alarm Map */
+        get: operations["review_alarm_map_machines__machine_id__hmi_alarm_maps_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/hmi/alarm-maps/{row_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set Alarm Fault Code */
+        patch: operations["set_alarm_fault_code_machines__machine_id__hmi_alarm_maps__row_id__patch"];
+        trace?: never;
+    };
+    "/machines/{machine_id}/hmi/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Hmi Machine Settings */
+        get: operations["get_hmi_machine_settings_machines__machine_id__hmi_settings_get"];
+        /** Put Hmi Machine Settings */
+        put: operations["put_hmi_machine_settings_machines__machine_id__hmi_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/hmi/sticker.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hmi Sticker */
+        post: operations["hmi_sticker_machines__machine_id__hmi_sticker_pdf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/hmi/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Hmi Tokens */
+        get: operations["list_hmi_tokens_machines__machine_id__hmi_tokens_get"];
+        put?: never;
+        /** Create Hmi Token */
+        post: operations["create_hmi_token_machines__machine_id__hmi_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/hmi/tokens/{token_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke Hmi Token */
+        post: operations["revoke_hmi_token_machines__machine_id__hmi_tokens__token_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/hmi/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Hmi View */
+        get: operations["preview_hmi_view_machines__machine_id__hmi_view_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/ingest": {
         parameters: {
             query?: never;
@@ -1080,6 +1304,24 @@ export interface paths {
         put?: never;
         /** Ingest Into Machine */
         post: operations["ingest_into_machine_machines__machine_id__ingest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/live-watch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Live Watch */
+        get: operations["get_live_watch_machines__machine_id__live_watch_get"];
+        put?: never;
+        /** Add Live Watch */
+        post: operations["add_live_watch_machines__machine_id__live_watch_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2324,6 +2566,64 @@ export interface components {
             /** Tenant Id */
             tenant_id: string;
         };
+        /** AlarmMapPage */
+        AlarmMapPage: {
+            /** Items */
+            items: components["schemas"]["AlarmRowOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** AlarmMapUploadOut */
+        AlarmMapUploadOut: {
+            /** Bad Rows */
+            bad_rows: components["schemas"]["HmiBadRow"][];
+            /** Created */
+            created: number;
+            /** Format */
+            format: string;
+            review: components["schemas"]["MapReviewOut"];
+            /** Unchanged */
+            unchanged: number;
+            /** Updated */
+            updated: number;
+        };
+        /** AlarmRowOut */
+        AlarmRowOut: {
+            /** Alarm Number */
+            alarm_number: string;
+            /** Alarm Text */
+            alarm_text: string;
+            /** Bit */
+            bit: number | null;
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Fault Code */
+            fault_code: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Severity */
+            severity: number | null;
+            /** Source File */
+            source_file: string;
+            /** Source Format */
+            source_format: string;
+            /** Source Row */
+            source_row: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "confirmed";
+            /** Tag */
+            tag: string | null;
+            /** Trigger */
+            trigger: string;
+            /** Trigger Value */
+            trigger_value: string | null;
+        };
         /** AlertOut */
         AlertOut: {
             /** Body */
@@ -3042,6 +3342,35 @@ export interface components {
              * @default false
              */
             synthetic: boolean;
+        };
+        /** CollectorAlarm */
+        CollectorAlarm: {
+            /** Alarm Number */
+            alarm_number: string;
+            /** Alarm Text */
+            alarm_text: string;
+            /** Bit */
+            bit: number | null;
+            /** Fault Code */
+            fault_code: string;
+            /** Severity */
+            severity: number | null;
+            /** Tag */
+            tag: string | null;
+            /** Trigger */
+            trigger: string;
+            /** Trigger Value */
+            trigger_value: string | null;
+        };
+        /** CollectorAlarmMap */
+        CollectorAlarmMap: {
+            /** Items */
+            items: components["schemas"]["CollectorAlarm"][];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
         };
         /**
          * ConfirmIn
@@ -3780,6 +4109,264 @@ export interface components {
             role: "user" | "assistant";
             /** Text */
             text: string;
+        };
+        /** HmiBadRow */
+        HmiBadRow: {
+            /** Reason */
+            reason: string;
+            /** Row */
+            row: number;
+        };
+        /** HmiConfirmIn */
+        HmiConfirmIn: {
+            /**
+             * Ids
+             * @description Omit to confirm every proposed row
+             */
+            ids?: string[] | null;
+        };
+        /** HmiConfirmOut */
+        HmiConfirmOut: {
+            /** Confirmed */
+            confirmed: number;
+            review: components["schemas"]["MapReviewOut"];
+        };
+        /** HmiFaultCodeIn */
+        HmiFaultCodeIn: {
+            /** Fault Code */
+            fault_code: string;
+        };
+        /** HmiFaultOut */
+        HmiFaultOut: {
+            /** Code */
+            code: string;
+            /**
+             * First Checks
+             * @description Likely causes from the confirmed fault-code library, in order
+             */
+            first_checks: string[];
+            /** Manual */
+            manual: string | null;
+            /** Meaning */
+            meaning: string | null;
+            /** Page */
+            page: number | null;
+            /** Remedy */
+            remedy: string | null;
+        };
+        /** HmiHistoryOut */
+        HmiHistoryOut: {
+            /** Bad Rows */
+            bad_rows: components["schemas"]["HmiBadRow"][];
+            /** Format */
+            format: string;
+            /** Imported */
+            imported: number;
+            /** Intervals */
+            intervals: number;
+            /**
+             * Naive Times
+             * @description Times had no UTC offset and no tz was given: read as UTC
+             */
+            naive_times: boolean;
+            /** Still Active */
+            still_active: number;
+            /** Unmapped */
+            unmapped: string[];
+        };
+        /** HmiIncidentOut */
+        HmiIncidentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Qr
+             * @description QR code modules for `url`, one string of 0/1 per row
+             */
+            qr: string[] | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /**
+             * Url
+             * @description Absolute link to continue on a phone (null without a web origin)
+             */
+            url: string | null;
+        };
+        /** HmiSeenBeforeOut */
+        HmiSeenBeforeOut: {
+            /** Count */
+            count: number;
+            /** Fixes */
+            fixes: string[];
+            /** Last At */
+            last_at: string | null;
+            /** Last Minutes */
+            last_minutes: number | null;
+        };
+        /** HmiSettingsIn */
+        HmiSettingsIn: {
+            /** Auto Open Incident */
+            auto_open_incident: boolean;
+        };
+        /** HmiSettingsOut */
+        HmiSettingsOut: {
+            /** Auto Open Incident */
+            auto_open_incident: boolean;
+            /**
+             * Incidents Available
+             * @description False until brief 88's incidents are installed
+             */
+            incidents_available: boolean;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+        };
+        /** HmiSpareOut */
+        HmiSpareOut: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Lifecycle */
+            lifecycle: string | null;
+            /** Locations */
+            locations: string[];
+            /** On Shelf */
+            on_shelf: number;
+        };
+        /** HmiStickerIn */
+        HmiStickerIn: {
+            /**
+             * Web Base Url
+             * @description Web app origin as seen from the plant; default HMI_WEB_BASE_URL
+             */
+            web_base_url?: string | null;
+        };
+        /** HmiTokenCreated */
+        HmiTokenCreated: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string | null;
+            /** Last Used At */
+            last_used_at: string | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Prefix */
+            prefix: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Token
+             * @description Shown once. View-only, this machine only, revocable
+             */
+            token: string;
+            /**
+             * View Path
+             * @description Open <web origin><view_path> on the HMI
+             */
+            view_path: string;
+        };
+        /** HmiTokenIn */
+        HmiTokenIn: {
+            /** Label */
+            label?: string | null;
+        };
+        /** HmiTokenList */
+        HmiTokenList: {
+            /** Items */
+            items: components["schemas"]["HmiTokenOut"][];
+        };
+        /** HmiTokenOut */
+        HmiTokenOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string | null;
+            /** Last Used At */
+            last_used_at: string | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Prefix */
+            prefix: string;
+            /** Revoked At */
+            revoked_at: string | null;
+        };
+        /** HmiViewOut */
+        HmiViewOut: {
+            /** Alarm Text */
+            alarm_text: string | null;
+            /** Fault Code */
+            fault_code: string | null;
+            /** Faults */
+            faults: components["schemas"]["HmiFaultOut"][];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Last Seen */
+            last_seen: string | null;
+            /** Line Name */
+            line_name: string | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Notes */
+            notes: string[];
+            open_incident: components["schemas"]["HmiIncidentOut"] | null;
+            /**
+             * Read Only
+             * @default true
+             */
+            read_only: boolean;
+            /**
+             * Refresh Seconds
+             * @default 5
+             */
+            refresh_seconds: number;
+            seen_before: components["schemas"]["HmiSeenBeforeOut"] | null;
+            /** Spares */
+            spares: components["schemas"]["HmiSpareOut"][];
+            /** State */
+            state: string | null;
+            /** State Since */
+            state_since: string | null;
         };
         /** IngestResponse */
         IngestResponse: {
@@ -4645,6 +5232,52 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** LiveWatchIn */
+        LiveWatchIn: {
+            /**
+             * Reason
+             * @default manual
+             * @enum {string}
+             */
+            reason: "fault_trace" | "hmi" | "manual";
+            /** Tags */
+            tags: string[];
+            /** Ttl Minutes */
+            ttl_minutes?: number | null;
+        };
+        /** LiveWatchList */
+        LiveWatchList: {
+            /** Items */
+            items: components["schemas"]["LiveWatchOut"][];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+        };
+        /** LiveWatchOut */
+        LiveWatchOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expires At */
+            expires_at: string | null;
+            /** Last Ts */
+            last_ts?: string | null;
+            /** Last Value */
+            last_value?: number | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "fault_trace" | "hmi" | "manual";
+            /** Tag */
+            tag: string;
+            /** Unit */
+            unit?: string | null;
+        };
         /** LossRef */
         LossRef: {
             /** Events */
@@ -4957,6 +5590,25 @@ export interface components {
             items: components["schemas"]["ManualPartOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** MapReviewOut */
+        MapReviewOut: {
+            /** Confirmed */
+            confirmed: number;
+            /**
+             * Matched
+             * @description Fault codes with a confirmed fault-code library entry
+             */
+            matched: number;
+            /** Proposed */
+            proposed: number;
+            /** Total */
+            total: number;
+            /**
+             * Unmatched Codes
+             * @description Fault codes the library does not know yet
+             */
+            unmatched_codes: string[];
         };
         /** MarkOut */
         MarkOut: {
@@ -8543,6 +9195,37 @@ export interface operations {
             };
         };
     };
+    collector_alarm_map_collector_alarm_map_get: {
+        parameters: {
+            query: {
+                machine_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectorAlarmMap"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     upload_events_collector_events_post: {
         parameters: {
             query?: never;
@@ -8629,6 +9312,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveSourcePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collector_watchlist_collector_watchlist_get: {
+        parameters: {
+            query: {
+                machine_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveWatchList"];
                 };
             };
             /** @description Validation Error */
@@ -8791,6 +9505,40 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    hmi_view_hmi_view__machine_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-hmi-token"?: string | null;
+                origin?: string | null;
+            };
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HmiViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -9838,6 +10586,439 @@ export interface operations {
             };
         };
     };
+    upload_alarm_history_machines__machine_id__hmi_alarm_history_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HmiHistoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_alarm_map_machines__machine_id__hmi_alarm_maps_get: {
+        parameters: {
+            query?: {
+                status?: ("proposed" | "confirmed") | null;
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlarmMapPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_alarm_map_machines__machine_id__hmi_alarm_maps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlarmMapUploadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_alarm_map_machines__machine_id__hmi_alarm_maps_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HmiConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HmiConfirmOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_alarm_map_machines__machine_id__hmi_alarm_maps_review_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_alarm_fault_code_machines__machine_id__hmi_alarm_maps__row_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                row_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HmiFaultCodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlarmRowOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_hmi_machine_settings_machines__machine_id__hmi_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HmiSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_hmi_machine_settings_machines__machine_id__hmi_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HmiSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HmiSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hmi_sticker_machines__machine_id__hmi_sticker_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                origin?: string | null;
+            };
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HmiStickerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_hmi_tokens_machines__machine_id__hmi_tokens_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HmiTokenList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_hmi_token_machines__machine_id__hmi_tokens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HmiTokenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HmiTokenCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_hmi_token_machines__machine_id__hmi_tokens__token_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                token_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HmiTokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_hmi_view_machines__machine_id__hmi_view_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                origin?: string | null;
+            };
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HmiViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ingest_into_machine_machines__machine_id__ingest_post: {
         parameters: {
             query?: never;
@@ -9858,6 +11039,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_live_watch_machines__machine_id__live_watch_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveWatchList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_live_watch_machines__machine_id__live_watch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveWatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveWatchList"];
                 };
             };
             /** @description Validation Error */

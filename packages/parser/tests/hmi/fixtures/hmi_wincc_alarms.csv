@@ -1,0 +1,6 @@
+ID,Name,Alarm text [en-US],Class,Trigger tag,Trigger bit,Acknowledgement tag
+1,Alarm_Jam,Infeed jam at star wheel,Errors,DB_Alarms.AlarmWord1,0,
+2,Alarm_Air,Low air pressure,Errors,DB_Alarms.AlarmWord1,3,
+17,Alarm_Door,Guard door open,Warnings,DB_Alarms.AlarmWord2,0,
+,Alarm_Bad,No id here,Errors,DB_Alarms.AlarmWord2,1,
+18,Alarm_Bit,Bit out of range,Errors,DB_Alarms.AlarmWord2,99,

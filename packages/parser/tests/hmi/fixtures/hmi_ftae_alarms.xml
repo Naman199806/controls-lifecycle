@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic FactoryTalk Alarms and Events tag-based alarm export for tests. Not customer data. -->
+<AlarmDefinitions>
+  <DigitalAlarm Name="GuardDoorOpen" InputTag="[PLC1]Guard_Door_Closed" Condition="InputFalse" Severity="750"
+                Message="Guard door open"/>
+  <DigitalAlarm Name="EStop" InputTag="[PLC1]Safety_Word.3" Condition="InputTrue" Severity="1000"
+                Message="Emergency stop pressed"/>
+  <AnalogAlarm Name="TankLevelHigh" InputTag="[PLC1]Tank_Level" Severity="500" Message="Tank level high"/>
+</AlarmDefinitions>
