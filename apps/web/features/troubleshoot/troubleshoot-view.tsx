@@ -1,0 +1,360 @@
+"use client";
+import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { ErrorNotice } from "@/components/ui/error-notice";
+import { JobProgress } from "@/components/ui/job-progress";
+import {
+  Badge, Button, Card, CardHeader, CatalogNo, Input, PageHeader, Skeleton, StatusPill, cx,
+} from "@/components/ui/primitives";
+import { getLine, getMachine, getPlant } from "@/features/plants/api";
+import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { useLoad } from "@/features/plants/use-load";
+import type { JobState } from "@/lib/types";
+import { askTroubleshoot, countPendingFaultCodes, listFaultCodes, uploadFaultManual } from "./api";
+import {
+  LIKELIHOOD_LABEL, MAX_QUESTION, SAFETY_TITLE, aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime,
+  jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety, shelfLabel,
+} from "./logic";
+import type { AnswerItem, FaultJobResult, SafetyLine, TroubleshootAnswer } from "./types";
+
+const enc = encodeURIComponent;
+
+function fmtDate(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { dateStyle: "medium" });
+}
+
+/** Machine sub-navigation (Overview and Manuals are other briefs' pages). */
+function MachineTabs({ machineId }: { machineId: string }) {
+  const tab = "inline-flex h-10 items-center border-b-2 px-3 text-sm font-medium md:h-9";
+  return (
+    <nav aria-label="Machine sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+      <Link href={`/machines/${enc(machineId)}`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Overview</Link>
+      <Link href={`/machines/${enc(machineId)}/manuals`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Manuals</Link>
+      <Link href={`/machines/${enc(machineId)}/troubleshoot`} aria-current="page" className={cx(tab, "border-accent text-ink")}>Troubleshoot</Link>
+    </nav>
+  );
+}
+
+function Refs({ ids, nums }: { ids: string[]; nums: Map<string, number> }) {
+  const shown = ids.filter((id) => nums.has(id));
+  if (!shown.length) return null;
+  return (
+    <span className="ml-1 inline-flex flex-wrap gap-1 align-baseline">
+      {shown.map((id) => (
+        <a key={id} href={`#src-${nums.get(id)}`} aria-label={`Source ${nums.get(id)}`}
+          className="inline-flex min-w-6 items-center justify-center rounded bg-surface-sunken px-1 font-mono text-xs text-accent-strong hover:underline">
+          {nums.get(id)}
+        </a>
+      ))}
+    </span>
+  );
+}
+
+function SafetyBlock({ lines }: { lines: SafetyLine[] }) {
+  if (!lines.length) return null;
+  return (
+    <section aria-labelledby="safety-h" className="rounded-lg border border-danger bg-danger-soft px-4 py-3">
+      <h2 id="safety-h" className="text-sm font-semibold text-danger">Safety first</h2>
+      <ul className="mt-2 space-y-2">
+        {orderedSafety(lines).map((s) => (
+          <li key={s.key} className="text-sm text-ink">
+            <span className="font-semibold">{SAFETY_TITLE[s.key]}.</span> {s.text}
+            <span className="block text-xs text-ink-muted">Source: {s.source}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Steps({ title, items, nums, ordered }: { title: string; items: AnswerItem[]; nums: Map<string, number>; ordered?: boolean }) {
+  if (!items.length) return null;
+  const List = ordered ? "ol" : "ul";
+  return (
+    <Card className="px-4 py-3">
+      <h2 className="text-sm font-semibold text-ink">{title}</h2>
+      <List className={cx("mt-2 space-y-2 text-sm text-ink", ordered ? "list-decimal pl-5" : "")}>
+        {items.map((i, n) => <li key={n}>{i.text}<Refs ids={i.sources} nums={nums} /></li>)}
+      </List>
+    </Card>
+  );
+}
+
+function Causes({ items, nums }: { items: AnswerItem[]; nums: Map<string, number> }) {
+  if (!items.length) return null;
+  return (
+    <Card className="px-4 py-3">
+      <h2 className="text-sm font-semibold text-ink">Likely causes <span className="font-normal text-ink-muted">· most likely first</span></h2>
+      <ol className="mt-2 space-y-2">
+        {items.map((i, n) => {
+          const l = likelihoodOf(i);
+          return (
+            <li key={n} className="flex flex-col gap-1 text-sm text-ink sm:flex-row sm:items-baseline sm:gap-2">
+              <span className="shrink-0"><Badge tone={l === "high" ? "accent" : "neutral"}>{LIKELIHOOD_LABEL[l]}</Badge></span>
+              <span>{i.text}<Refs ids={i.sources} nums={nums} /></span>
+            </li>
+          );
+        })}
+      </ol>
+    </Card>
+  );
+}
+
+function PartsPanel({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
+  if (!a.parts.length) return null;
+  return (
+    <Card>
+      <CardHeader title="Parts that may be needed" subtitle="Lifecycle and shelf counts come from your data. Not a compatibility verdict." />
+      <ul className="divide-y divide-line">
+        {a.parts.map((p) => (
+          <li key={p.catalog_number} className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <CatalogNo>{p.catalog_number}</CatalogNo>
+              <div className="text-xs text-ink-muted">{[p.description, p.manufacturer].filter(Boolean).join(" · ") || "—"}</div>
+              <div className="text-xs text-ink-faint">{p.why}<Refs ids={[p.source]} nums={nums} /></div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusPill status={p.lifecycle_status} />
+              <Badge tone={p.qty_on_shelf ? "success" : p.qty_on_shelf === 0 ? "danger" : "neutral"}>{shelfLabel(p.qty_on_shelf)}</Badge>
+              {p.bins.length > 0 && <span className="font-mono text-xs text-ink-muted">Bin {p.bins.join(", ")}</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function LastTimePanel({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
+  if (!a.last_time.length) return null;
+  return (
+    <Card>
+      <CardHeader title="Last time this happened" subtitle="From this machine's work orders" />
+      <ul className="divide-y divide-line">
+        {a.last_time.map((w) => (
+          <li key={w.work_order} className="px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-muted">
+              <span className="font-mono text-ink">{w.work_order}</span>
+              <span>{fmtDate(w.opened_at)}</span>
+              {fmtDowntime(w.downtime_minutes) && <span>· {fmtDowntime(w.downtime_minutes)}</span>}
+              <Refs ids={[w.source]} nums={nums} />
+            </div>
+            <p className="mt-0.5 text-ink">{w.description ?? "No description"}</p>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function Sources({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
+  const cits = orderedCitations(a);
+  if (!cits.length) return null;
+  return (
+    <Card>
+      <CardHeader title="Sources" subtitle="Every line above cites one of these" />
+      <ol className="divide-y divide-line">
+        {cits.map((c) => (
+          <li key={c.id} id={`src-${nums.get(c.id)}`} className="scroll-mt-20 px-4 py-3">
+            <div className="flex items-baseline gap-2 text-sm">
+              <span className="font-mono text-xs text-ink-muted">{nums.get(c.id)}</span>
+              <span className="font-medium text-ink">{c.label}</span>
+            </div>
+            {c.quote && <q className="mt-1 block whitespace-pre-line font-mono text-xs text-ink-muted">{c.quote.replace(/ {2,}/g, "  ")}</q>}
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
+function AnswerView({ a }: { a: TroubleshootAnswer }) {
+  const nums = useMemo(() => citationNumbers(a), [a]);
+  if (a.refused) {
+    return (
+      <div className="space-y-4" aria-live="polite">
+        <Card className="border-danger px-4 py-3">
+          <h2 className="text-sm font-semibold text-ink">Not something I can help with</h2>
+          <p className="mt-1 text-sm text-ink">{a.refusal}</p>
+        </Card>
+        <SafetyBlock lines={a.safety} />
+      </div>
+    );
+  }
+  const note = aiNote(a);
+  return (
+    <div className="space-y-4" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="accent">{a.label}</Badge>
+        {a.fault_code && <span className="font-mono text-sm text-ink">{a.fault_code}</span>}
+      </div>
+      {note && <p className="rounded-md bg-info-soft px-3 py-2 text-sm text-info">{note}</p>}
+      <SafetyBlock lines={a.safety} />
+      {a.not_covered && (
+        <Card className="px-4 py-3">
+          <h2 className="text-sm font-semibold text-ink">Not covered by the sources on file</h2>
+          <p className="mt-1 text-sm text-ink-muted">{a.not_covered}</p>
+        </Card>
+      )}
+      <Causes items={a.causes} nums={nums} />
+      <Steps title="Check first" items={a.checks} nums={nums} ordered />
+      <Steps title="Fix steps from the manual" items={a.fix_steps} nums={nums} ordered />
+      <PartsPanel a={a} nums={nums} />
+      <LastTimePanel a={a} nums={nums} />
+      <Sources a={a} nums={nums} />
+    </div>
+  );
+}
+
+function Library({ machineId, onPick }: { machineId: string; onPick: (code: string) => void }) {
+  const lib = useLoad(() => listFaultCodes(machineId), [machineId]);
+  const pending = useLoad(() => countPendingFaultCodes(machineId), [machineId]);
+  const [job, setJob] = useState<JobState | null>(null);
+  const [up, setUp] = useState<{ result?: FaultJobResult; error?: unknown; filename?: string }>({});
+  const input = useRef<HTMLInputElement>(null);
+  const busy = job === "queued" || job === "running";
+
+  async function onFile(file: File) {
+    const problem = fileProblem(file);
+    setJob(null);
+    if (problem) { setUp({ error: new Error(problem), filename: file.name }); return; }
+    setUp({ filename: file.name });
+    try {
+      const result = await uploadFaultManual(machineId, file, { onState: setJob });
+      setUp({ result, filename: file.name }); pending.reload(); lib.reload();
+    } catch (error) { setUp({ error, filename: file.name }); }
+  }
+
+  return (
+    <Card>
+      <CardHeader title="Fault-code library"
+        subtitle="Read from the machine's manuals. A person confirms each code in Review."
+        actions={<>
+          <input ref={input} type="file" className="sr-only" aria-label="Manual PDF with alarm tables" accept=".pdf,application/pdf"
+            disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onFile(f); }} />
+          <Button size="sm" className="h-10 md:h-8" disabled={busy} onClick={() => input.current?.click()}>
+            {busy ? "Reading…" : "Read a manual"}
+          </Button>
+        </>} />
+      <div className="space-y-3 px-4 py-3">
+        {(job || up.result || up.error != null) && (
+          <div className="space-y-1" aria-live="polite">
+            {up.filename && <p className="text-xs font-medium text-ink">{up.filename}</p>}
+            <JobProgress state={job} />
+            {up.result && <ul className="text-sm text-ink">{jobSummary(up.result).map((s) => <li key={s}>{s}</li>)}</ul>}
+            {up.error != null && <ErrorNotice error={up.error} />}
+          </div>
+        )}
+        {lib.error != null ? <ErrorNotice error={lib.error} /> : !lib.data ? <Skeleton className="h-10 w-full" /> : lib.data.length === 0 ? (
+          <p className="text-sm text-ink-muted">No confirmed fault codes yet. Read a manual with an alarm table, then confirm its codes in Review.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {lib.data.map((f) => (
+              <button key={f.id} type="button" onClick={() => onPick(f.code)} title={f.meaning ?? undefined}
+                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-sm hover:border-line-strong md:h-8">
+                <span className="font-mono">{f.code}</span><span className="max-w-40 truncate text-ink-muted">{f.meaning}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {!!pending.data && (
+          <p className="text-xs text-ink-muted">
+            {pending.data} code{pending.data === 1 ? "" : "s"} waiting for review. <Link href="/review" className="font-medium text-accent-strong hover:underline">Open Review</Link>
+          </p>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+export function TroubleshootView({ machineId }: { machineId: string }) {
+  const ctx = useLoad(async () => {
+    const machine = await getMachine(machineId);
+    const line = await getLine(machine.line_id);
+    return { machine, line, plant: await getPlant(line.plant_id) };
+  }, [machineId]);
+  const lib = useLoad(() => listFaultCodes(machineId), [machineId]);
+  const [code, setCode] = useState("");
+  const [question, setQuestion] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [answer, setAnswer] = useState<TroubleshootAnswer | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
+  const problem = askProblem(code, question);
+  const picks = useMemo(() => matchCodes(lib.data ?? [], code).filter((f) => f.code !== code.trim()), [lib.data, code]);
+
+  async function ask() {
+    if (problem) return;
+    setAsking(true); setError(null); setAnswer(null);
+    try {
+      setAnswer(await askTroubleshoot(machineId, code, question));
+      requestAnimationFrame(() => answerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    } catch (e) { setError(e); } finally { setAsking(false); }
+  }
+
+  if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
+  if (!ctx.data) return <SkeletonRows rows={6} label="Loading machine" />;
+  const { machine, line, plant } = ctx.data;
+
+  return (
+    <div className="mx-auto max-w-[1400px]">
+      <Breadcrumbs items={[
+        { label: "Plants", href: "/plants" },
+        { label: plant.name, href: `/plants/${enc(plant.id)}` },
+        { label: line.name, href: `/lines/${enc(line.id)}` },
+        { label: machine.name, href: `/machines/${enc(machine.id)}` },
+        { label: "Troubleshoot" },
+      ]} />
+      <PageHeader title={machine.name} eyebrow={<>{line.name} · {plant.name}</>}
+        description="Ask about a fault code or a symptom. Answers come from this machine's manuals, fault tables, parts and work orders, and cite them. Read-only: nothing is written to the machine." />
+      <MachineTabs machineId={machine.id} />
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-4">
+          <Card className="px-4 py-3">
+            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
+              <label className="block text-sm font-medium text-ink">
+                Fault code on the screen
+                <Input value={code} onChange={(e) => setCode(e.target.value)} maxLength={40} placeholder="e.g. E-101"
+                  autoCapitalize="characters" autoCorrect="off" spellCheck={false} className="mt-1 font-mono text-base md:text-sm" />
+              </label>
+              {picks.length > 0 && (
+                <div className="flex flex-wrap gap-2" aria-label="Matching fault codes">
+                  {picks.map((f) => (
+                    <button key={f.id} type="button" onClick={() => setCode(f.code)}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-md bg-surface-sunken px-2.5 text-sm md:h-8">
+                      <span className="font-mono">{f.code}</span><span className="text-ink-muted">{f.meaning}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <label className="block text-sm font-medium text-ink">
+                What is happening? <span className="font-normal text-ink-muted">(optional with a code)</span>
+                <textarea value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={MAX_QUESTION} rows={3}
+                  placeholder="e.g. Press stopped mid-stroke, ram will not return"
+                  className="mt-1 block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-accent md:text-sm" />
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <Button type="submit" variant="primary" className="h-11 w-full sm:w-auto md:h-9" disabled={asking || problem != null}
+                  title={problem ?? undefined}>{asking ? "Looking it up…" : "Ask"}</Button>
+                <p className="text-xs text-ink-muted">AI explains and cites its sources. It never says a part is compatible, and never advises bypassing a safety device.</p>
+              </div>
+            </form>
+          </Card>
+
+          <div ref={answerRef} className="scroll-mt-4">
+            {error != null && <ErrorNotice error={error} />}
+            {asking && <div className="space-y-3" aria-busy><Skeleton className="h-24 w-full" /><Skeleton className="h-32 w-full" /><Skeleton className="h-24 w-full" /></div>}
+            {answer && <AnswerView a={answer} />}
+          </div>
+        </div>
+        <aside className="min-w-0 space-y-4">
+          <Library machineId={machine.id} onPick={(c) => { setCode(c); setAnswer(null); }} />
+        </aside>
+      </div>
+    </div>
+  );
+}
