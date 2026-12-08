@@ -70,7 +70,10 @@ def format_plan(plan: Plan, *, max_spend_usd: Optional[float], dry_run: bool = T
              f" (skipped: {plan.skipped_confirmed} already confirmed, {plan.skipped_done} done in checkpoint,"
              f" {plan.over_limit} over --limit)"]
     for (vendor, family), n in sorted(families.items()):
-        lines.append(f"  {vendor:<20} {family:<14} {n:>4}")
+        lines.append(f"  {vendor:<20} {family:<28} {n:>4}")
+    categories = Counter(i.part.category or "uncategorized" for i in plan.items)
+    if categories:
+        lines.append("By category: " + ", ".join(f"{c} {n}" for c, n in sorted(categories.items())))
     no_src = sum(1 for i in plan.items if not i.urls)
     if no_src:
         lines.append(f"  {no_src} parts have no source URL template and will be recorded as no_sources")

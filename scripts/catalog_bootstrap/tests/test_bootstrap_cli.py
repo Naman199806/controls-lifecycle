@@ -103,3 +103,20 @@ def test_existing_checkpoint_needs_resume(wiring, tmp_path):
 def test_unknown_vendor_is_a_usage_error(wiring, tmp_path):
     code, out = run(["--vendor", "Allen-Bradley", "--checkpoint", str(tmp_path / "c")], wiring)
     assert code == cli.EXIT_USAGE and "unknown vendor" in out
+
+
+def test_dry_run_for_equipment_vendors_shows_categories_and_unchecked_templates(wiring, tmp_path):
+    code, out = run(["--vendor", "fanuc", "--vendor", "atlas-copco", "--limit", "0",
+                     "--checkpoint", str(tmp_path / "c")], wiring)
+    assert code == 0, out
+    assert "FANUC" in out and "Atlas Copco" in out and "Siemens" not in out
+    assert "By category:" in out and "equipment" in out and "tool" in out
+    assert "URL templates not yet checked by hand: Atlas Copco, FANUC" in out
+    assert wiring.web.calls == [] and wiring.llm.calls == []
+
+
+def test_live_run_still_needs_the_cap_for_equipment_vendors(wiring, tmp_path):
+    code, out = run(["--vendor", "keyence", "--yes-spend", "--tenant-id", TENANT, "--user-id", USER,
+                     "--checkpoint", str(tmp_path / "c")], wiring)
+    assert code == cli.EXIT_USAGE and "--max-spend-usd" in out
+    assert wiring.web.calls == [] and wiring.llm.calls == []

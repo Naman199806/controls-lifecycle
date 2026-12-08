@@ -1,0 +1,15 @@
+vendor,model_or_catalog_number,category,family
+Zeiss,CONTURA,instrument,Bridge CMM
+Zeiss,PRISMO,instrument,Bridge CMM
+Zeiss,ACCURA,instrument,Bridge CMM
+Zeiss,XENOS,instrument,Bridge CMM
+Zeiss,SPECTRUM,instrument,Bridge CMM
+Zeiss,MICURA,instrument,Bridge CMM
+Zeiss,DuraMax,instrument,Shop-floor CMM
+Zeiss,O-INSPECT 322,instrument,Multisensor CMM
+Zeiss,O-INSPECT 543,instrument,Multisensor CMM
+Zeiss,METROTOM 1500,instrument,CT
+Zeiss,VAST XT gold,instrument,Probe
+Zeiss,VAST XXT,instrument,Probe
+Zeiss,RDS,instrument,Probe holder
+Zeiss,C99,cpu,CMM controller
