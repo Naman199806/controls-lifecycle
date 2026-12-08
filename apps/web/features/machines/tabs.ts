@@ -1,7 +1,7 @@
 /** Machine hub tabs (brief 90): one list, same order and labels on every machine sub-page. Pure: unit-tested. */
 import { cadHref } from "../parts/links";
 
-export type MachineTabKey = "overview" | "troubleshoot" | "logic" | "incidents" | "process" | "live" | "retrofit" | "parts" | "manuals";
+export type MachineTabKey = "overview" | "troubleshoot" | "logic" | "changes" | "incidents" | "process" | "live" | "retrofit" | "parts" | "manuals";
 
 export interface MachineTab { key: MachineTabKey; label: string; href: string }
 
@@ -13,6 +13,7 @@ export function machineTabs(machineId: string, lineId?: string | null): MachineT
     { key: "overview", label: "Overview", href: m },
     { key: "troubleshoot", label: "Troubleshoot", href: `${m}/troubleshoot` },
     { key: "logic", label: "PLC logic", href: `${m}/fault-trace` },
+    { key: "changes", label: "PLC changes", href: `${m}/changes` },
     // Brief 88 builds the incidents page; the tab is a link only until then.
     { key: "incidents", label: "Incidents", href: `${m}/incidents` },
     { key: "process", label: "Process", href: `${m}/process` },
@@ -33,6 +34,7 @@ export function activeMachineTab(pathname: string, machineId: string): MachineTa
   if (rest == null) return p === "/cad" ? "parts" : null;
   const seg = rest.split("/")[0];
   if (seg === "fault-trace") return "logic";
+  if (seg === "changes") return "changes";
   const keys: MachineTabKey[] = ["troubleshoot", "incidents", "process", "live", "retrofit", "manuals"];
   return keys.includes(seg as MachineTabKey) ? (seg as MachineTabKey) : null;
 }

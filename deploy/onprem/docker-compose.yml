@@ -1,0 +1,158 @@
+# On-site install (brief 101): the whole product on ONE server inside the plant network.
+# No cloud dependency: Postgres, Redis, sign-in (GoTrue, the open-source Supabase Auth server), file storage
+# (a local volume), API, worker and web all run here. The only optional outbound call is the AI provider
+# (AI_PROVIDER empty = AI off; every AI feature degrades to its rule-based / manual path).
+#
+#   cp .env.example .env    # fill in the secrets (README.md, step 2)
+#   docker compose up -d --build
+#
+# Build context is the repo root (../..). Runbook: deploy/onprem/README.md.
+name: racklore-onprem
+
+x-python-env: &python-env
+  APP_ENV: prod
+  DATABASE_URL: postgresql://racklore:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/racklore
+  REDIS_URL: redis://redis:6379/0
+  DOCUMENT_ROOT: /data/documents
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  CORS_ORIGINS: https://${SITE_HOST:?set SITE_HOST in .env}
+  SUPABASE_JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  SUPABASE_JWT_AUD: authenticated
+  # Optional AI. Leave AI_PROVIDER empty for a fully offline install.
+  AI_PROVIDER: ${AI_PROVIDER:-}
+  AI_MODEL: ${AI_MODEL:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16        # migrations need the vector extension
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: racklore
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: racklore
+    volumes: [pg-data:/var/lib/postgresql/data, ./backups:/backups]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U racklore -d racklore"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # not published: only the containers on this network reach the database
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Sign-in: GoTrue (Supabase Auth) against the same Postgres, schema "auth". Issues the HS256 JWTs the API
+  # verifies with JWT_SECRET. Email sign-up is off; the admin invites people (README.md, step 4).
+  auth:
+    image: supabase/gotrue:v2.158.1
+    restart: unless-stopped
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: https://${SITE_HOST}/auth/v1
+      GOTRUE_SITE_URL: https://${SITE_HOST}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_NAMESPACE: auth
+      DATABASE_URL: postgres://racklore:${POSTGRES_PASSWORD}@postgres:5432/racklore?search_path=auth
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: ${AUTH_AUTOCONFIRM:-false}
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9999/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+
+  # One-shot: applies db/migrations/*.sql once each (after GoTrue created the auth schema), then exits 0.
+  migrate:
+    image: pgvector/pgvector:pg16
+    entrypoint: ["sh", "/migrate/migrate.sh"]
+    environment:
+      DATABASE_URL: postgresql://racklore:${POSTGRES_PASSWORD}@postgres:5432/racklore
+      MIGRATIONS_DIR: /migrations
+      SUPABASE_SHIM: "1"        # creates the authenticated/service_role roles; keeps GoTrue's auth.users
+    volumes:
+      - ../../db/migrations:/migrations:ro
+      - ../../infra/migrate:/migrate:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      auth: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ../.., dockerfile: services/api/Dockerfile }
+    restart: unless-stopped
+    environment: *python-env
+    volumes: [documents:/data/documents]
+    depends_on:
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+  worker:
+    build: { context: ../.., dockerfile: services/worker/Dockerfile }
+    restart: unless-stopped
+    environment: *python-env
+    volumes: [documents:/data/documents]
+    depends_on:
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build:
+      context: ../../apps/web
+      dockerfile: Dockerfile
+      args:                              # NEXT_PUBLIC_* are baked in at build time (integration note:
+        NEXT_PUBLIC_INGEST_URL: https://${SITE_HOST}/api   # apps/web/Dockerfile must declare the two SUPABASE args)
+        NEXT_PUBLIC_SUPABASE_URL: https://${SITE_HOST}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY:?set ANON_KEY in .env}
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_INGEST_URL: https://${SITE_HOST}/api
+      NEXT_PUBLIC_SUPABASE_URL: https://${SITE_HOST}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
+    depends_on:
+      api: { condition: service_healthy }
+
+  # The only published ports. TLS with the plant's certificate (or Caddy's internal CA), see Caddyfile.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST}
+    ports: ["443:443", "80:80"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+    depends_on: [web, api, auth]
+
+volumes:
+  pg-data:
+  redis-data:
+  documents:
+  caddy-data:

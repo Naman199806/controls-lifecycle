@@ -55,6 +55,13 @@ modules =
     ai.features.rung_explain
     ai.features.problem_report
     ai.features.incident_summary
+    ai.features.shift_report
+    ai.features.pm_tasks
+    ai.features.sop
+    ai.features.voice
+    ai.features.rfq_parse
+    ai.features.roadmap_summary
+    ai.features.plc_diff_summary
 
 [importlinter:contract:ai-core-below-features]
 name = ai.core and ai.providers never import ai.features

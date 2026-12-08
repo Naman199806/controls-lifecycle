@@ -122,7 +122,12 @@ def test_device_sources_match_migrations():
     migs = sorted((Path(__file__).resolve().parents[3] / "db" / "migrations").glob("0*.sql"))
     latest = None
     for m in migs:
-        for block in re.findall(r"check \(source in \(([^)]*)\)\)", m.read_text()):
+        text = m.read_text()
+        # only the device table: its create-table block, then later `device_source_check` replacements
+        create = re.search(r"create table device \((.*?)\n\);", text, re.S)
+        blocks = re.findall(r"check \(source in \(([^)]*)\)\)", create.group(1)) if create else []
+        blocks += re.findall(r"device_source_check\s+check \(source in \(([^)]*)\)\)", text)
+        for block in blocks:
             latest = set(re.findall(r"'([a-z0-9_]+)'", block))
     assert latest == set(DEVICE_SOURCES)
 

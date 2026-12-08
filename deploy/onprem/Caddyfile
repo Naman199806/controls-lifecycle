@@ -1,0 +1,33 @@
+# One host name for everything, so the plant firewall needs one rule (443 in, from the plant network).
+#   /auth/v1/*  -> GoTrue sign-in        /api/*  -> API        everything else -> web
+# TLS: put the plant's certificate in ./certs (site.crt + site.key), or switch to `tls internal`
+# to let Caddy issue one from its own CA (then trust that CA on the plant PCs).
+{$SITE_HOST} {
+	tls /certs/site.crt /certs/site.key
+
+	encode gzip
+
+	handle_path /auth/v1/* {
+		reverse_proxy auth:9999
+	}
+
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

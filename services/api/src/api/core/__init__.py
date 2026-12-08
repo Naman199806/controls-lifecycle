@@ -31,6 +31,9 @@ def install(app: FastAPI, settings: Settings | None = None, rate_limit_store: Ra
             allow_headers=["*"],
             expose_headers=["X-Request-ID"],
         )
+    from .audit import AuditMiddleware, default_sink  # brief 101: mutating requests -> audit_log
+
+    app.add_middleware(AuditMiddleware, sink=default_sink())
     app.add_middleware(AccessLogMiddleware)
     app.add_middleware(RequestIdMiddleware)
     return settings

@@ -36,3 +36,5 @@ from .robots import (  # noqa: E402
 )
 from .formats.logic_trace import LogicIndex, build_logic_index  # noqa: E402
 __all__ += ["LogicIndex", "build_logic_index"]
+from .formats.logic_diff import LogicDiff, diff_logic, rung_citations  # noqa: E402
+__all__ += ["LogicDiff", "diff_logic", "rung_citations"]

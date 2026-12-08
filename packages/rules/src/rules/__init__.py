@@ -16,5 +16,7 @@ __all__ = [
     "RuleDataError", "RuleSet", "Verdict", "compare_firmware", "default_rules",
     "evaluate_replacement", "firmware_at_least", "load_rule_file", "load_rules", "parse_firmware",
     "kpi", "spc", "payback", "selection", "spare_io", "wiring", "fault_trace",
+    "shift", "reliability", "pfmea", "sop", "sourcing", "roadmap", "anonymise", "line_sim",
 ]
-from . import fault_trace, kpi, payback, selection, spare_io, spc, wiring  # noqa: E402  (names overlap with other rules modules, e.g. Citation)
+from . import (anonymise, fault_trace, kpi, line_sim, payback, pfmea, reliability, roadmap, selection, shift, sop,  # noqa: E402
+               sourcing, spare_io, spc, wiring)  # noqa: E402  (names overlap with other rules modules, e.g. Citation)
