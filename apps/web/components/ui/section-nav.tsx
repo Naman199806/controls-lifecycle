@@ -23,7 +23,7 @@ export function SectionNav({ label, sections, active, badges, className }: {
   const current = sections.find((s) => s.key === active?.section);
   return (
     <div className={cx("mb-5", className)}>
-      <nav aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line" data-primary-tabs>
+      <nav aria-label={label} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line" data-primary-tabs>
         {sections.map((s) => {
           const on = s.key === active?.section;
           const badge = badges?.[s.key];
@@ -37,7 +37,7 @@ export function SectionNav({ label, sections, active, badges, className }: {
         })}
       </nav>
       {current && current.subs.length > 0 && (
-        <nav aria-label={`${current.label} pages`} className="mt-3 flex gap-2 overflow-x-auto pb-0.5">
+        <nav aria-label={`${current.label} pages`} className="mt-3 flex gap-2 overflow-x-auto overflow-y-hidden pb-0.5">
           {current.subs.map((p) => {
             const on = p.key === active?.sub;
             const badge = badges?.[p.key];
