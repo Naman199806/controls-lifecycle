@@ -86,7 +86,7 @@ export function ContextBar() {
   return (
     <div data-shell-chrome data-context-trail={ref ? "" : undefined} className="sticky top-14 z-20 border-b border-line bg-surface/95 backdrop-blur md:top-0">
       <div className="mx-auto flex h-12 w-full max-w-[1400px] items-center gap-3 px-4 md:px-8">
-        <div className="min-w-0 flex-1 overflow-x-auto">
+        <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden">
           {ref ? (
             loading ? <span className="inline-block h-4 w-64 animate-pulse rounded bg-surface-sunken" aria-label="Loading location" />
               : trail ? <SwitcherTrail trail={trail} pathname={pathname} kind={ref.kind} /> : <PlainTrail pathname={pathname} lastLine={lastLine} />
