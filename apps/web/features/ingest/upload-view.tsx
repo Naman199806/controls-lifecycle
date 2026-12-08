@@ -7,7 +7,7 @@ import { API_CONFIGURED, ingestFile } from "@/lib/api";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
-  Button, ButtonLink, Card, CardHeader, CatalogNo, PageHeader, Stat, StatusPill, Table, Td, Th, cx,
+  Button, ButtonLink, Card, CardHeader, PageHeader, Stat, StatusPill, Table, Td, Th, cx,
 } from "@/components/ui/primitives";
 import { ingestIntoMachine, listMachineDevices } from "@/features/plants/api";
 import type { Device, JobState, Machine } from "@/lib/types";
@@ -17,6 +17,7 @@ import {
 } from "./logic";
 import { resolveMachine, TargetFields, useTargetPicker, type TargetChoice } from "./target-picker";
 import { Notice, UploadIcon } from "./ui";
+import { PartChip } from "@/components/parts/part-chip";
 
 const INGEST_URL = process.env.NEXT_PUBLIC_INGEST_URL;
 /** With a live API there is no per-device lifecycle lookup yet, so statuses are unknown. */
@@ -214,7 +215,7 @@ function ResultCard({ outcome, onAgain, doneAction }: {
             <ul className="space-y-2 md:hidden" aria-label="Devices by risk">
               {rows.map((d) => (
                 <li key={d.name} className="rounded-md border border-line px-3 py-2">
-                  <div className="flex items-center justify-between gap-2"><CatalogNo>{d.catalog_number}</CatalogNo><StatusPill status={lifecycleOf(d.catalog_number)} /></div>
+                  <div className="flex items-center justify-between gap-2"><PartChip catalog={d.catalog_number} /><StatusPill status={lifecycleOf(d.catalog_number)} /></div>
                   <p className="mt-0.5 text-xs text-ink-muted">{d.name} · {d.vendor}</p>
                 </li>
               ))}
@@ -226,7 +227,7 @@ function ResultCard({ outcome, onAgain, doneAction }: {
                   {rows.map((d) => (
                     <tr key={d.name}>
                       <Td><StatusPill status={lifecycleOf(d.catalog_number)} /></Td>
-                      <Td><CatalogNo>{d.catalog_number}</CatalogNo></Td>
+                      <Td><PartChip catalog={d.catalog_number} /></Td>
                       <Td>{d.name}</Td>
                       <Td className="text-ink-muted">{d.vendor}</Td>
                       <Td className="font-mono text-[13px] tabular-nums text-ink-muted">{d.firmware ?? "—"}</Td>

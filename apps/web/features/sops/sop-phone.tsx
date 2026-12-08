@@ -3,9 +3,10 @@
  *  lock-out steps marked, photos linked. Read-only; a not-approved version says so at the top. */
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Button, ButtonLink, Card, CatalogNo, cx } from "@/components/ui/primitives";
+import { Badge, Button, ButtonLink, Card, cx } from "@/components/ui/primitives";
 import { KIND_LABEL, STEP_LABEL, photoHref } from "./logic";
 import type { Sop } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 export function SopPhone({ sop, fullHref }: { sop: Sop; fullHref: string }) {
   const [at, setAt] = useState(-1);                 // -1: before you start
@@ -35,7 +36,7 @@ export function SopPhone({ sop, fullHref }: { sop: Sop; fullHref: string }) {
           </div>
           {sop.doc.tools.length > 0 && <div><p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Bring</p><p className="text-base">{sop.doc.tools.join(", ")}</p></div>}
           {sop.doc.parts.length > 0 && <div><p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Parts</p>
-            <ul>{sop.doc.parts.map((p, i) => <li key={i}><CatalogNo>{p.catalog}</CatalogNo> × {p.qty}</li>)}</ul></div>}
+            <ul>{sop.doc.parts.map((p, i) => <li key={i}><PartChip catalog={p.catalog} /> × {p.qty}</li>)}</ul></div>}
           {sop.doc.photo && <Link className="block text-sm text-accent-strong underline" href={photoHref(sop.doc.photo.incident_id, sop.doc.photo.event_id)}>Picture: {sop.doc.photo.caption || "open"}</Link>}
         </Card>
       ) : (

@@ -7,7 +7,7 @@ import { Copilot } from "@/features/copilot/copilot";
 import { useStoreroom } from "@/features/storeroom/use-storeroom";
 import { SparesCell } from "@/features/storeroom/spares-cell";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, ButtonLink, Card, CatalogNo, EmptyState, Input, PageHeader, Select, Skeleton, StatusPill, Td, Th, cx } from "@/components/ui/primitives";
+import { Badge, Button, ButtonLink, Card, EmptyState, Input, PageHeader, Select, Skeleton, StatusPill, Td, Th, cx } from "@/components/ui/primitives";
 import { lifecycleOf, STATUS_RANK } from "@/features/risk/lifecycle";
 import { DEMO_LIFECYCLE, LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { devicesToCsv } from "@/lib/csv";
@@ -20,6 +20,7 @@ import { CategoryLabel } from "@/features/plants/category-icon";
 import { categoryLabel, matchesCategory, toCategory, type CategoryFilter } from "@/features/plants/equipment";
 import { buildEquipmentRows, categoryOptions, filterEquipment } from "./plant-equipment";
 import { EquipmentSection, loadPlantEquipment } from "./equipment-section";
+import { PartChip } from "@/components/parts/part-chip";
 
 type Key = "status" | "name" | "catalog_number" | "series" | "firmware" | "slot" | "address" | "inhibited";
 const HEADERS: [Key, string][] = [
@@ -188,7 +189,7 @@ export function InstalledBaseView() {
                   {groupRows.map((d) => (
                     <tr key={d.name} className="hover:bg-surface-sunken">
                       <Td><StatusPill status={statusOf(d)} /></Td>
-                      <Td><CatalogNo>{d.catalog_number}</CatalogNo></Td>
+                      <Td><PartChip catalog={d.catalog_number} /></Td>
                       <Td><DeviceLink d={d} storedId={linkOf(d)} /></Td>
                       <Td className="text-ink-muted">{d.series ?? "—"}</Td>
                       <Td className="font-mono text-xs">{d.firmware ?? "—"}</Td>
@@ -206,7 +207,7 @@ export function InstalledBaseView() {
                 <li key={d.name} className="px-4 py-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <CatalogNo>{d.catalog_number}</CatalogNo>
+                      <PartChip catalog={d.catalog_number} />
                       <div><DeviceLink d={d} storedId={linkOf(d)} /></div>
                     </div>
                     <StatusPill status={statusOf(d)} />

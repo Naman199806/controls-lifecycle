@@ -1,10 +1,11 @@
 "use client";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, ButtonLink, Card, CardHeader, CatalogNo, EmptyState, Skeleton, Stat, Table, Td, Th } from "@/components/ui/primitives";
+import { Badge, ButtonLink, Card, CardHeader, EmptyState, Skeleton, Stat, Table, Td, Th } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { listDeviceWorkOrders, listMachineWorkOrders } from "./api";
 import { FAILURE_WINDOW_MONTHS, failureSummary, formatDate, formatDowntime, provenance, sortHistory, TYPE_LABELS } from "./logic";
 import type { WorkOrder } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 const TYPE_TONE = { corrective: "danger", preventive: "neutral", inspection: "info", other: "neutral" } as const;
 
@@ -75,7 +76,7 @@ function HistoryTable({ orders }: { orders: WorkOrder[] }) {
                   <p className="mt-0.5 text-xs text-ink-muted">
                     {w.failure_code && <>Failure code <span className="font-mono">{w.failure_code}</span></>}
                     {w.failure_code && w.part_ref && " · "}
-                    {w.part_ref && <>Part <CatalogNo>{w.part_ref}</CatalogNo></>}
+                    {w.part_ref && <>Part <PartChip catalog={w.part_ref} /></>}
                   </p>
                 )}
               </Td>
@@ -103,7 +104,7 @@ function HistoryCards({ orders }: { orders: WorkOrder[] }) {
             {formatDate(w.opened_at)} · Downtime {formatDowntime(w.downtime_minutes)}
             {w.failure_code && <> · <span className="font-mono">{w.failure_code}</span></>}
           </p>
-          {w.part_ref && <p className="mt-0.5 text-xs text-ink-muted">Part <CatalogNo>{w.part_ref}</CatalogNo></p>}
+          {w.part_ref && <p className="mt-0.5 text-xs text-ink-muted">Part <PartChip catalog={w.part_ref} /></p>}
           <p className="mt-1 text-xs text-ink-faint">{provenance(w)}</p>
         </li>
       ))}

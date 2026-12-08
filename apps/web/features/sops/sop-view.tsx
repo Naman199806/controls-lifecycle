@@ -4,7 +4,7 @@
  *  sign-offs and history. Drafts are editable; AI-drafted items are marked until a person changes them. */
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Button, ButtonLink, Card, CardHeader, CatalogNo, EmptyState, Field, Input, Select, cx } from "@/components/ui/primitives";
+import { Badge, Button, ButtonLink, Card, CardHeader, EmptyState, Field, Input, Select, cx } from "@/components/ui/primitives";
 import { PartAvailability } from "@/features/parts/part-availability";
 import { API_CONFIGURED } from "@/lib/api";
 import { OFFLINE_CHECK, downloadPdf, saveSop, setSopStatus } from "./api";
@@ -15,6 +15,7 @@ import {
 } from "./logic";
 import { Signoffs } from "./signoffs";
 import type { Hazard, HazardKind, Sop, SopDoc, Step } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 const HAZARD_KINDS: HazardKind[] = ["electrical", "mechanical", "pinch", "crush", "cut", "pneumatic", "hydraulic",
   "stored_energy", "thermal", "chemical", "fall", "noise", "other"];
@@ -250,7 +251,7 @@ export function SopView({ sop, onChange, plantId }: { sop: Sop; onChange: (s: So
                     <ul className="mt-1 space-y-3">
                       {doc.parts.map((p, i) => (
                         <li key={i} className="space-y-1">
-                          <p className="text-sm"><CatalogNo>{p.catalog}</CatalogNo> × {p.qty}{p.description && <span className="text-ink-muted"> · {p.description}</span>}</p>
+                          <p className="text-sm"><PartChip catalog={p.catalog} /> × {p.qty}{p.description && <span className="text-ink-muted"> · {p.description}</span>}</p>
                           <PartAvailability catalogNumber={p.catalog} plantId={plantId} from="troubleshoot" qty={p.qty} />
                         </li>
                       ))}

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import {
-  Badge, Button, ButtonLink, Card, CardHeader, CatalogNo, PageHeader, Skeleton, Stat, StatusPill,
+  Badge, Button, ButtonLink, Card, CardHeader, PageHeader, Skeleton, Stat, StatusPill,
 } from "@/components/ui/primitives";
 import { CategoryLabel } from "@/features/plants/category-icon";
 import { categoryLabel, toCategory } from "@/features/plants/equipment";
@@ -14,6 +14,7 @@ import { MorningTiles } from "./morning-tiles";
 import { TopOpportunityTile } from "@/features/proposals/top-opportunity-tile";
 import { loadDashboard, type DashboardData } from "./load-dashboard";
 import type { DeviceRow } from "./summarize";
+import { PartChip } from "@/components/parts/part-chip";
 
 export function DashboardView() {
   const { active } = useTenant();
@@ -110,7 +111,7 @@ function RiskRow({ rank, row }: { rank: number; row: DeviceRow }) {
           <Link href={href} className="font-medium text-ink after:absolute after:inset-0 hover:underline">{row.name}</Link>
         </div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
-          <CatalogNo>{row.catalogNumber}</CatalogNo>
+          <PartChip catalog={row.catalogNumber} noReserve />
           {row.vendor && <span>· {row.vendor}</span>}
         </div>
         <Link href={`/machines/${encodeURIComponent(row.machineId)}`}

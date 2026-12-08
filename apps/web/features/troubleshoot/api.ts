@@ -4,6 +4,8 @@ import { api, API_CONFIGURED, type JobCallbacks } from "@/lib/api";
 import { runJob } from "@/lib/api/jobs";
 import { MOCK_LIBRARY, mockAnswer, mockUpload } from "./mock";
 import type { FaultCode, FaultCodeList, FaultJobResult, FaultProposalPage, TroubleshootAnswer } from "./types";
+import { MOCK_BULLETIN, mockFixes } from "./fixes-mock";
+import type { BulletinAlert, Fixes } from "./fixes-types";
 
 const enc = encodeURIComponent;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -38,4 +40,17 @@ export async function uploadFaultManual(machineId: string, file: File, cb: JobCa
   const result = await runJob<FaultJobResult>(api, `/machines/${enc(machineId)}/fault-codes/manuals`, form, cb);
   if (result === null) throw new Error("This API cannot read fault codes yet.");
   return result;
+}
+
+/** The ranked fixes for a fault on a machine (brief 108): OEM entries, plant fixes, manual pages, plus SOPs and bulletins. */
+export async function getFixes(machineId: string, code: string): Promise<Fixes> {
+  const c = code.trim();
+  if (!API_CONFIGURED) { await pause(250); return mockFixes(machineId, c || null); }
+  return api.get<Fixes>(`/machines/${enc(machineId)}/fixes`, { query: { code: c || undefined } });
+}
+
+/** Acknowledge (read, will act) or dismiss (does not apply here) a bulletin alert. Nothing is written to the machine. */
+export async function decideBulletin(alertId: string, status: "acknowledged" | "dismissed"): Promise<BulletinAlert> {
+  if (!API_CONFIGURED) { await pause(150); return { ...MOCK_BULLETIN, id: alertId, status, decided_at: new Date().toISOString() }; }
+  return api.post<BulletinAlert>(`/bulletin-alerts/${enc(alertId)}/decision`, { body: { status } });
 }

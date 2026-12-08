@@ -1,9 +1,9 @@
 "use client";
 /** Machine › Parts › Parts and spares (brief 103): the machine's devices with storeroom coverage. */
-import Link from "next/link";
 import { Suspense } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, ButtonLink, CatalogNo, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
+import { Badge, ButtonLink, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
+import { PartChip } from "@/components/parts/part-chip";
 import { MachinePage } from "@/features/machines/machine-page";
 import { listMachineDevices, machineCoverage } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -38,7 +38,7 @@ function PartRows({ machineId }: { machineId: string }) {
           const s = m ? SPARE[m.match_type] : null;
           return (
             <tr key={d.id}>
-              <Td><Link href={`/devices/${encodeURIComponent(d.id)}`} className="hover:underline"><CatalogNo>{d.device.catalog_number}</CatalogNo></Link></Td>
+              <Td><PartChip catalog={d.device.catalog_number} href={`/devices/${encodeURIComponent(d.id)}`} /></Td>
               <Td>{d.device.name}</Td>
               <Td className="text-ink-muted">{d.device.vendor}</Td>
               <Td>{s ? <Badge tone={s.tone}>{s.label}</Badge> : <span className="text-ink-faint">Not checked</span>}</Td>

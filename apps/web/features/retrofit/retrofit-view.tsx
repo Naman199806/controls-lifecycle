@@ -4,7 +4,7 @@ import { Fragment, useMemo, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import {
-  Badge, Button, Card, CardHeader, CatalogNo, EmptyState, Field, Input, PageHeader, Select, Skeleton, Stat, StatusPill, Table, Td, Th, cx,
+  Badge, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, Select, Skeleton, Stat, StatusPill, Table, Td, Th, cx,
 } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant } from "@/features/plants/api";
 import { MachineTabs } from "@/features/machines/machine-tabs";
@@ -18,6 +18,7 @@ import {
 } from "./logic";
 import { scenarioFrom } from "./mock";
 import type { ChannelStatus, IoCard, PackRequest, RetrofitPack, SensorChoice, SensorOutput, SensorConnector, Wire } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 const enc = encodeURIComponent;
 
@@ -223,7 +224,7 @@ function PackResult({ pack, onExport, exporting, plantId }: { pack: RetrofitPack
                 <Fragment key={b.item}>
                 <tr>
                   <Td className="whitespace-nowrap">{bomLabel(b.item)}</Td>
-                  <Td><CatalogNo>{b.catalog_number}</CatalogNo><div className="text-xs text-ink-muted">{b.manufacturer}</div></Td>
+                  <Td><PartChip catalog={b.catalog_number} /><div className="text-xs text-ink-muted">{b.manufacturer}</div></Td>
                   <Td>
                     <div>{b.description}</div>
                     {b.note && <div className="text-xs text-ink-muted">{b.note}</div>}
@@ -251,7 +252,7 @@ function PackResult({ pack, onExport, exporting, plantId }: { pack: RetrofitPack
                 <span className="text-sm font-medium">{bomLabel(b.item)} × {b.qty}</span>
                 <StatusPill status={b.lifecycle_status} />
               </div>
-              <CatalogNo>{b.catalog_number}</CatalogNo>
+              <PartChip catalog={b.catalog_number} />
               <p className="text-sm">{b.description}</p>
               <p className="text-xs text-ink-muted">{shelfText(b)} · to buy {toBuy(b)}</p>
               {b.make_option && <Link href={b.make_option} className="inline-flex h-10 items-center text-sm font-medium text-accent-strong">Make it with the bracket generator</Link>}
@@ -442,7 +443,7 @@ export function RetrofitView({ machineId, mock }: { machineId: string; mock?: st
                 <CardHeader title="Modules not listed" subtitle="Not I/O cards, or not on file yet: their channels are not shown." />
                 <ul className="divide-y divide-line">
                   {io.data.unknown_modules.map((u) => (
-                    <li key={u.name} className="flex items-center justify-between gap-2 px-4 py-2 text-sm"><span>{u.name}</span><CatalogNo>{u.catalog_number}</CatalogNo></li>
+                    <li key={u.name} className="flex items-center justify-between gap-2 px-4 py-2 text-sm"><span>{u.name}</span><PartChip catalog={u.catalog_number} /></li>
                   ))}
                 </ul>
               </Card>
