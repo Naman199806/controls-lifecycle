@@ -1,4 +1,4 @@
--- 0044 Pilot hardening (brief 111): SSO settings, tenant export and deletion requests, line-scale indexes.
+-- 0044 Pilot hardening (brief 111): SSO settings, tenant export and deletion requests.
 -- Additive only. Read-only toward the plant: nothing here touches a PLC, MES or CMMS.
 --
 --  * tenant_sso_config: one identity provider per tenant (Microsoft Entra ID = Supabase provider 'azure',
@@ -11,8 +11,8 @@
 --    now (members cannot shorten it); the admin may cancel while pending; only the service role executes.
 --  * tenant_deletion_log: proof of deletion that outlives the tenant (no FK, no tenant data, service only).
 --  * All three request tables are audited by audit_row_change() (0035).
---  * Indexes for the line-scale budgets (tests/perf): work orders by machine and date, production runs and
---    downtime events by line and time are already indexed (0019); work orders were not.
+--  * No new indexes: on the line-scale fixture (tests/perf) every overview, troubleshoot and search query
+--    already used an existing index (EXPLAIN in the PR); the one slow path was Python in rules.kpi.
 
 -- ---- SSO ---------------------------------------------------------------------------------------------
 create table tenant_sso_config (
@@ -204,10 +204,3 @@ create trigger audit_row_change after insert or update on export_request
   for each row execute function audit_row_change();
 create trigger audit_row_change after insert or update on deletion_request
   for each row execute function audit_row_change();
-
--- ---- line-scale indexes (brief 111 perf budgets) -----------------------------------------------------
--- Troubleshoot and machine history read a machine's newest work orders; 0008 indexed machine_id alone,
--- so 50 000 work orders meant a sort per call.
-create index if not exists work_order_machine_opened_idx on work_order (machine_id, opened_at desc nulls last);
--- Line overview: open incidents of one line, newest first.
-create index if not exists incident_line_open_idx on incident (line_id, id desc) where status in ('open', 'monitoring');
