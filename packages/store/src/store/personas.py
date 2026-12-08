@@ -214,8 +214,10 @@ def set_my_lines(s: TenantSession, line_ids: Sequence[UUID], role: str = "owner"
                     t=s.tenant_id, l=lid, u=s.user_id)
     for lid in wanted:
         if lid not in have:
-            execute(s, "insert into line_owner (tenant_id, line_id, user_id, role, confirmed, created_by) "
-                       "values (:t, :l, :u, :r, false, :u)", t=s.tenant_id, l=lid, u=s.user_id, r=role)
+            # clock_timestamp(), not now(): rows inserted in one transaction keep the order they were picked in,
+            # so the first line picked stays first (and becomes the home line).
+            execute(s, "insert into line_owner (tenant_id, line_id, user_id, role, confirmed, created_by, created_at) "
+                       "values (:t, :l, :u, :r, false, :u, clock_timestamp())", t=s.tenant_id, l=lid, u=s.user_id, r=role)
     return lines_for(s)
 
 
