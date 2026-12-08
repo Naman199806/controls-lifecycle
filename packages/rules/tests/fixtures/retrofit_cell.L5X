@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Synthetic test file for brief 84 (spare I/O). Modeled on a Studio 5000 L5X export. Not from a real plant. -->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="32.01" TargetName="Capper_Cell" TargetType="Controller" ContainsContext="false" ExportDate="Mon Dec 07 10:00:00 2026" ExportOptions="NoRawData L5KData DecoratedData">
+  <Controller Use="Target" Name="Capper_Cell" ProcessorType="1756-L83E" MajorRev="32" MinorRev="11">
+    <Modules>
+      <Module Name="Local" CatalogNumber="1756-L83E" Vendor="1" ProductType="14" ProductCode="166" Major="32" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="0" Type="ICP" Upstream="false"><Bus Size="10"/></Port></Ports>
+      </Module>
+      <Module Name="DI_Slot1" CatalogNumber="1756-IB16/A" Vendor="1" ProductType="7" ProductCode="9" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="1" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="DO_Slot2" CatalogNumber="1756-OB16E/A" Vendor="1" ProductType="7" ProductCode="21" Major="3" Minor="2" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="2" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="AI_Slot3" CatalogNumber="1756-IF8/A" Vendor="1" ProductType="10" ProductCode="33" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="3" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="DI_Slot4" CatalogNumber="1756-IB16/A" Vendor="1" ProductType="7" ProductCode="9" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="4" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="DI_Slot5" CatalogNumber="1756-IB16/A" Vendor="1" ProductType="7" ProductCode="9" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="true">
+        <Ports><Port Id="1" Address="5" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="DI_Slot6" CatalogNumber="1756-IV16/A" Vendor="1" ProductType="7" ProductCode="10" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="6" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="Weigher" CatalogNumber="SYN-WEIGH-9" Vendor="1" ProductType="12" ProductCode="1" Major="1" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="7" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+    </Modules>
+    <Tags>
+      <Tag Name="Cap_Present" TagType="Alias" AliasFor="Local:1:I.Data.1" Radix="Decimal"/>
+      <Tag Name="Guard_Closed" TagType="Alias" AliasFor="Local:1:I.Data.3" Radix="Decimal"/>
+      <Tag Name="Torque_Raw" TagType="Alias" AliasFor="Local:3:I.Ch0Data" Radix="Decimal"/>
+      <Tag Name="Word4" TagType="Base" DataType="DINT" Radix="Decimal"/>
+    </Tags>
+    <Programs>
+      <Program Name="MainProgram" MainRoutineName="Main">
+        <Routines>
+          <Routine Name="Main" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N"><Text><![CDATA[XIC(Local:1:I.Data.0)XIC(Cap_Present)OTE(Local:2:O.Data.0);]]></Text></Rung>
+              <Rung Number="1" Type="N"><Text><![CDATA[MOV(Local:4:I.Data,Word4);]]></Text></Rung>
+              <Rung Number="2" Type="N"><Text><![CDATA[XIC(Local:1:I.Data.15)OTE(Local:2:O.Data.7);]]></Text></Rung>
+            </RLLContent>
+          </Routine>
+        </Routines>
+      </Program>
+    </Programs>
+    <Tasks>
+      <Task Name="MainTask" Type="CONTINUOUS" Priority="10" Watchdog="500">
+        <ScheduledPrograms><ScheduledProgram Name="MainProgram"/></ScheduledPrograms>
+      </Task>
+    </Tasks>
+  </Controller>
+</RSLogix5000Content>

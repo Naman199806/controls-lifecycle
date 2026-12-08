@@ -284,6 +284,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cad/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Parameters */
+        post: operations["check_parameters_cad_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cad/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Parts */
+        get: operations["list_parts_cad_parts_get"];
+        put?: never;
+        /** Create Part */
+        post: operations["create_part_cad_parts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cad/parts/{part_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Part */
+        get: operations["get_part_cad_parts__part_id__get"];
+        /** Update Part */
+        put: operations["update_part_cad_parts__part_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cad/parts/{part_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Part */
+        post: operations["approve_part_cad_parts__part_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cad/parts/{part_id}/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build Part */
+        post: operations["build_part_cad_parts__part_id__build_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cad/parts/{part_id}/files/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download File */
+        get: operations["download_file_cad_parts__part_id__files__kind__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cad/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest */
+        post: operations["suggest_cad_suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cad/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["list_templates_cad_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Events */
+        post: operations["upload_events_collector_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Samples */
+        post: operations["upload_samples_collector_samples_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collector/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_collector_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/copilot/ask": {
         parameters: {
             query?: never;
@@ -581,6 +770,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Line */
+        post: operations["ask_line_lines__line_id__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/ask/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Suggestions */
+        get: operations["line_suggestions_lines__line_id__ask_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/kpis": {
         parameters: {
             query?: never;
@@ -590,6 +813,23 @@ export interface paths {
         };
         /** Line Kpis */
         get: operations["line_kpis_lines__line_id__kpis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Live */
+        get: operations["line_live_lines__line_id__live_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1011,6 +1251,57 @@ export interface paths {
         get: operations["machine_report_machines__machine_id__report_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/retrofit/io": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrofit Io */
+        get: operations["retrofit_io_machines__machine_id__retrofit_io_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/retrofit/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retrofit Pack */
+        post: operations["retrofit_pack_machines__machine_id__retrofit_pack_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/retrofit/pack/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retrofit Pack Pdf */
+        post: operations["retrofit_pack_pdf_machines__machine_id__retrofit_pack_pdf_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1518,6 +1809,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/retrofit/sensors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrofit Sensors */
+        get: operations["retrofit_sensors_retrofit_sensors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/review/pending": {
         parameters: {
             query?: never;
@@ -1985,6 +2293,22 @@ export interface components {
             machine: components["schemas"]["AssetMachineOut"];
             proposal: components["schemas"]["ReviewItemOut"];
         };
+        /** ActionOut */
+        ActionOut: {
+            /** Fault Code */
+            fault_code?: string | null;
+            /** Href */
+            href: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "proposal" | "troubleshoot";
+            /** Label */
+            label: string;
+            /** Machine Id */
+            machine_id?: string | null;
+        };
         /** ActiveTenant */
         ActiveTenant: {
             /**
@@ -2108,6 +2432,108 @@ export interface components {
             items: components["schemas"]["ApiKeyOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** ApproveIn */
+        ApproveIn: {
+            /**
+             * Confirm
+             * @description The person confirms they checked the drawing and the checks
+             */
+            confirm: boolean;
+            /** Note */
+            note?: string | null;
+        };
+        /** AskDroppedOut */
+        AskDroppedOut: {
+            /**
+             * Reason
+             * @description Which fixed rule removed it
+             */
+            reason: string;
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "summary" | "evidence";
+            /**
+             * Text
+             * @description The start of the removed text
+             */
+            text: string;
+        };
+        /** AskEvidenceOut */
+        AskEvidenceOut: {
+            /**
+             * Numbers
+             * @description Each number in the line and the source it comes from
+             */
+            numbers: components["schemas"]["NumberRefOut"][];
+            /**
+             * Sources
+             * @description Citation ids; every line cites at least one
+             */
+            sources: string[];
+            /** Text */
+            text: string;
+        };
+        /** AskIn */
+        AskIn: {
+            /** Question */
+            question: string;
+        };
+        /** AskOut */
+        AskOut: {
+            /**
+             * Actions
+             * @description Turn into a proposal / open troubleshoot, from the cited sources
+             */
+            actions: components["schemas"]["ActionOut"][];
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "used" | "not_needed" | "not_configured" | "failed" | "unparsed";
+            /** Citations */
+            citations: components["schemas"]["LineCitationOut"][];
+            /**
+             * Dropped
+             * @description Model lines the fixed rules removed, with why
+             */
+            dropped: components["schemas"]["AskDroppedOut"][];
+            /** Evidence */
+            evidence: components["schemas"]["AskEvidenceOut"][];
+            /**
+             * Label
+             * @description Trust label to show with the answer
+             */
+            label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Missing
+             * @description Data sections with nothing on file, and the import for each
+             */
+            missing: components["schemas"]["MissingOut"][];
+            /** Not Covered */
+            not_covered: string | null;
+            /** Question */
+            question: string;
+            /** Refusal */
+            refusal: string | null;
+            /** Refusal Kind */
+            refusal_kind: ("safety" | "read_only" | "compatibility" | "out_of_scope") | null;
+            /** Refused */
+            refused: boolean;
+            /**
+             * Summary
+             * @description Two sentences at most; numbers only from tool results
+             */
+            summary: string | null;
+            /** Tool Calls */
+            tool_calls: string[];
         };
         /** AssetImportOut */
         AssetImportOut: {
@@ -2314,6 +2740,69 @@ export interface components {
              */
             file: string;
         };
+        /** BomLine */
+        BomLine: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Description */
+            description: string;
+            /**
+             * Item
+             * @enum {string}
+             */
+            item: "sensor" | "cable" | "bracket" | "terminal_fused" | "terminal";
+            /** Lead Time Days */
+            lead_time_days?: number | null;
+            /**
+             * Lifecycle From
+             * @enum {string}
+             */
+            lifecycle_from: "plant record" | "datasheet" | "typed";
+            /** Lifecycle Source */
+            lifecycle_source: string;
+            /** Lifecycle Status */
+            lifecycle_status: string;
+            /**
+             * Make Option
+             * @description Link to the bracket generator (brief 83)
+             */
+            make_option?: string | null;
+            /** Manufacturer */
+            manufacturer: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** On Shelf Qty */
+            on_shelf_qty: number;
+            /** Qty */
+            qty: number;
+            /** Shelf Locations */
+            shelf_locations: string[];
+            /** Source */
+            source: string;
+        };
+        /** BuildOut */
+        BuildOut: {
+            /** Bbox Mm */
+            bbox_mm: number[] | null;
+            /** Error */
+            error: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Files */
+            files: components["schemas"]["FileOut"][];
+            /** Job Id */
+            job_id: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "none" | "queued" | "ready" | "failed";
+            /** Volume Mm3 */
+            volume_mm3: number | null;
+        };
         /** CandidateIn */
         CandidateIn: {
             /** Catalog Number */
@@ -2337,6 +2826,96 @@ export interface components {
             ppk: number | null;
             /** Source */
             source: string;
+        };
+        /** CardOut */
+        CardOut: {
+            /**
+             * Address Style
+             * @enum {string}
+             */
+            address_style: "rockwell" | "plain";
+            /** Catalog Number */
+            catalog_number: string;
+            /** Channel List */
+            channel_list: components["schemas"]["ChannelOut"][];
+            /** Channels */
+            channels: number;
+            /** Description */
+            description: string;
+            /**
+             * Evidence
+             * @description tags: channel use read from the program; none: no tag data
+             * @enum {string}
+             */
+            evidence: "tags" | "none";
+            /** Free */
+            free: number;
+            /** Name */
+            name: string;
+            /** Parent */
+            parent: string | null;
+            /**
+             * Signal
+             * @enum {string}
+             */
+            signal: "DI" | "DO" | "AI" | "AO";
+            /** Slot */
+            slot: number | null;
+            /**
+             * Source
+             * @description Card datasheet (channel count and wiring type)
+             */
+            source: string;
+            /** Supply V */
+            supply_v: [
+                number,
+                number
+            ];
+            /** Used */
+            used: number;
+            /** Vendor */
+            vendor: string;
+            /** Verify */
+            verify: number;
+            /** Voltage */
+            voltage: string;
+            /**
+             * Wiring
+             * @enum {string}
+             */
+            wiring: "sinking" | "sourcing" | "sink_source" | "current" | "voltage" | "current_voltage";
+            /** Wiring Label */
+            wiring_label: string;
+        };
+        /** ChannelOut */
+        ChannelOut: {
+            /** Address */
+            address: string;
+            /** Channel */
+            channel: number;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "free" | "used" | "verify";
+            /** Used By */
+            used_by?: string[];
+        };
+        /** ChannelRef */
+        ChannelRef: {
+            /** Address */
+            address: string;
+            /** Card */
+            card: string;
+            /** Channel */
+            channel: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "free" | "used" | "verify";
         };
         /** ChartOut */
         ChartOut: {
@@ -2369,6 +2948,86 @@ export interface components {
              * @description Flags are deterministic rule results, never AI
              */
             trust_label: string;
+        };
+        /** Check */
+        Check: {
+            /** Detail */
+            detail: string;
+            /** Label */
+            label: string;
+            /** Passed */
+            passed: boolean;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "signal" | "supply" | "channel";
+            /** Source */
+            source: string;
+        };
+        /** CheckIn */
+        CheckIn: {
+            /** Parameters */
+            parameters?: {
+                [key: string]: number | string;
+            };
+            /**
+             * Template
+             * @enum {string}
+             */
+            template: "sensor_bracket" | "mounting_plate" | "sensor_clamp" | "guard_panel" | "v_block";
+        };
+        /** CheckOut */
+        CheckOut: {
+            /** Measured */
+            measured: number | null;
+            /** Message */
+            message: string;
+            /** Required */
+            required: number | null;
+            /** Rule Id */
+            rule_id: string;
+            /** Source */
+            source: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "fail";
+            /** Subject */
+            subject: string;
+            /** Title */
+            title: string;
+            /** Unit */
+            unit: string;
+        };
+        /** CheckResult */
+        CheckResult: {
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /** Checks Version */
+            checks_version: string;
+            /** Dimensions */
+            dimensions: components["schemas"]["DimensionOut"][];
+            /** Notes */
+            notes: string[];
+            /**
+             * Parameters
+             * @description Complete, normalised parameters (defaults filled)
+             */
+            parameters: {
+                [key: string]: number | string;
+            };
+            /**
+             * Passed
+             * @description True when no check failed; a failed check blocks approval
+             */
+            passed: boolean;
+            /**
+             * Template
+             * @enum {string}
+             */
+            template: "sensor_bracket" | "mounting_plate" | "sensor_clamp" | "guard_panel" | "v_block";
         };
         /** Citation */
         Citation: {
@@ -2637,6 +3296,13 @@ export interface components {
             /** Weights Version */
             weights_version: string;
         };
+        /** DimensionOut */
+        DimensionOut: {
+            /** Label */
+            label: string;
+            /** Text */
+            text: string;
+        };
         /** Driver */
         Driver: {
             /** Device Name */
@@ -2656,6 +3322,13 @@ export interface components {
             reason: string;
             /** Value */
             value: string;
+        };
+        /** DroppedOut */
+        DroppedOut: {
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
         };
         /**
          * EquipmentRiskOut
@@ -2765,6 +3438,41 @@ export interface components {
             items: components["schemas"]["EventOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** EventsIn */
+        EventsIn: {
+            /** Events */
+            events: components["schemas"]["StateEventIn"][];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "opcua" | "mqtt";
+        };
+        /** EventsOut */
+        EventsOut: {
+            /** Closed */
+            closed: number;
+            /** Ignored */
+            ignored: number;
+            /** Last Seen */
+            last_seen: string | null;
+            /** Opened */
+            opened: number;
+            /** Received */
+            received: number;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** State */
+            state: ("running" | "stopped" | "faulted" | "idle") | null;
         };
         /** EvidenceOut */
         EvidenceOut: {
@@ -2956,6 +3664,20 @@ export interface components {
             quote: string;
             /** Value */
             value: boolean | number | string;
+        };
+        /** FileOut */
+        FileOut: {
+            /** Bytes */
+            bytes: number;
+            /** Href */
+            href: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "step" | "stl" | "glb" | "pdf";
+            /** Media Type */
+            media_type: string;
         };
         /** FlagOut */
         FlagOut: {
@@ -3649,6 +4371,20 @@ export interface components {
             /** Ucl */
             ucl: number;
         };
+        /** LineCitationOut */
+        LineCitationOut: {
+            /** Href */
+            href?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "kpi" | "loss" | "event" | "events" | "flag" | "param" | "work_order" | "part" | "risk" | "proposal" | "alarm" | "machine" | "fault_code" | "manual" | "plc";
+            /** Label */
+            label: string;
+        };
         /** LineCreate */
         LineCreate: {
             /** Name */
@@ -3710,6 +4446,204 @@ export interface components {
             kind: string;
             /** Source Url */
             source_url: string;
+        };
+        /** LiveCounts */
+        LiveCounts: {
+            /** Faulted */
+            faulted: number;
+            /** Idle */
+            idle: number;
+            /** Running */
+            running: number;
+            /** Stopped */
+            stopped: number;
+            /** Unknown */
+            unknown: number;
+        };
+        /** LiveLineOut */
+        LiveLineOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            counts: components["schemas"]["LiveCounts"];
+            /**
+             * Day Start
+             * Format: date-time
+             */
+            day_start: string;
+            line: components["schemas"]["LiveRef"];
+            /**
+             * Live Connected
+             * @description False until the live store (collector upload API) is available
+             */
+            live_connected: boolean;
+            /** Machines */
+            machines: components["schemas"]["LiveMachine"][];
+            /**
+             * Refresh Seconds
+             * @description How often a client should poll
+             */
+            refresh_seconds: number;
+            /** Running Basis */
+            running_basis: string;
+        };
+        /** LiveMachine */
+        LiveMachine: {
+            /** Downtime Minutes Today */
+            downtime_minutes_today: number | null;
+            /**
+             * Duration Seconds
+             * @description Time in the current state
+             */
+            duration_seconds: number | null;
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last Seen
+             * @description Last sample or event from a collector
+             */
+            last_seen: string | null;
+            /** Name */
+            name: string;
+            /** Parameters */
+            parameters: components["schemas"]["LiveParameter"][];
+            /**
+             * Reason Code
+             * @description Stop / fault reason code (null while running)
+             */
+            reason_code: string | null;
+            /** Reason Text */
+            reason_text: string | null;
+            /**
+             * Running Pct Today
+             * @description 0..1, see running_basis; null without live data
+             */
+            running_pct_today: number | null;
+            /**
+             * Since
+             * @description When the current state started
+             */
+            since: string | null;
+            /**
+             * Source
+             * @description Collector that reported the state
+             */
+            source: ("opcua" | "mqtt") | null;
+            /**
+             * Stale
+             * @description No data for more than 5 minutes
+             */
+            stale: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "running" | "stopped" | "faulted" | "idle" | "unknown";
+            /**
+             * State Label
+             * @description State as text (the UI never relies on colour alone)
+             */
+            state_label: string;
+            /** Stops Today */
+            stops_today: number;
+        };
+        /** LiveParameter */
+        LiveParameter: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Ts */
+            last_ts: string | null;
+            /** Last Value */
+            last_value: number | null;
+            /** Lsl */
+            lsl: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @description Last SPC status (in_control, drifting, out_of_spec, insufficient_data)
+             */
+            status: string;
+            /** Unit */
+            unit: string | null;
+            /** Usl */
+            usl: number | null;
+            /**
+             * Values
+             * @description Newest values, oldest first (at most 30)
+             */
+            values: components["schemas"]["LivePoint"][];
+        };
+        /** LivePoint */
+        LivePoint: {
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Value */
+            value: number;
+        };
+        /** LiveRef */
+        LiveRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** LiveSourceOut */
+        LiveSourceOut: {
+            /** Event Count */
+            event_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "opcua" | "mqtt";
+            /** Last Seen */
+            last_seen: string | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Sample Count */
+            sample_count: number;
+            /** State */
+            state: ("running" | "stopped" | "faulted" | "idle") | null;
+            /** State Reason Code */
+            state_reason_code: string | null;
+            /** State Reason Text */
+            state_reason_text: string | null;
+            /** State Since */
+            state_since: string | null;
+            /** Tags */
+            tags: components["schemas"]["TagOut"][];
+        };
+        /** LiveSourcePage */
+        LiveSourcePage: {
+            /** Items */
+            items: components["schemas"]["LiveSourceOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** LossRef */
         LossRef: {
@@ -4072,6 +5006,15 @@ export interface components {
             /** Matches */
             matches: components["schemas"]["MatchOut"][];
         };
+        /** MaterialOut */
+        MaterialOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Processes */
+            processes: string[];
+        };
         /** MemberOut */
         MemberOut: {
             /**
@@ -4112,6 +5055,18 @@ export interface components {
             ranked: components["schemas"]["RankedOptionOut"][];
             /** Warnings */
             warnings?: string[];
+        };
+        /** MissingOut */
+        MissingOut: {
+            /**
+             * Import Hint
+             * @description Which import would answer this
+             */
+            import_hint: string;
+            /** Label */
+            label: string;
+            /** Section */
+            section: string;
         };
         /** NameplateOut */
         NameplateOut: {
@@ -4156,6 +5111,19 @@ export interface components {
             unreadable_fields: string[];
             /** Voltage */
             voltage?: string | null;
+        };
+        /** NumberRefOut */
+        NumberRefOut: {
+            /**
+             * Source
+             * @description Citation id that holds it
+             */
+            source: string;
+            /**
+             * Text
+             * @description The number as written in the evidence line
+             */
+            text: string;
         };
         /** ObservationBatch */
         ObservationBatch: {
@@ -4255,6 +5223,13 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** Option */
+        Option: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
         /** OptionsOut */
         OptionsOut: {
             /** Catalog Version */
@@ -4279,6 +5254,120 @@ export interface components {
             supply_types: string[];
             /** Synthetic Catalog */
             synthetic_catalog: boolean;
+        };
+        /** PackIn */
+        PackIn: {
+            /**
+             * Card
+             * @description I/O card (module) name on this machine
+             */
+            card: string;
+            /** Channel */
+            channel: number;
+            /** @description Or type the sensor's details in */
+            sensor?: components["schemas"]["SensorSpec"] | null;
+            /**
+             * Sensor Catalog Number
+             * @description A sensor from the spec catalog (brief 79 selection)
+             */
+            sensor_catalog_number?: string | null;
+            /**
+             * Sensor Output
+             * @description Which of its outputs to wire
+             */
+            sensor_output?: ("pnp" | "npn" | "push_pull" | "io_link" | "analog_current" | "analog_voltage" | "relay") | null;
+            /** Tag Name */
+            tag_name?: string | null;
+        };
+        /** PackOut */
+        PackOut: {
+            /** Accessories Version */
+            accessories_version: string;
+            /** Bom */
+            bom: components["schemas"]["BomLine"][];
+            /** Card */
+            card: string;
+            /** Card Catalog Number */
+            card_catalog_number: string;
+            channel: components["schemas"]["ChannelOut"];
+            /** Checks */
+            checks: components["schemas"]["Check"][];
+            /**
+             * Header
+             * @default Draft for a qualified electrician. Verify against the machine's electrical drawings.
+             */
+            header: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            plc_note: components["schemas"]["PlcNote"];
+            /**
+             * Policy Version
+             * @default retrofit-1.0.0
+             */
+            policy_version: string;
+            /**
+             * Proposal Inputs
+             * @description Summary to attach to a proposal's inputs JSON
+             */
+            proposal_inputs: {
+                [key: string]: unknown;
+            };
+            sensor: components["schemas"]["SensorSpec"];
+            /**
+             * Signal Ok
+             * @description Every check passed (output type and supply voltage)
+             */
+            signal_ok: boolean;
+            sketch: components["schemas"]["WiringSketch"];
+            /**
+             * Svg
+             * @description The wiring sketch as a standalone SVG
+             */
+            svg: string;
+            /** Synthetic Data */
+            synthetic_data: boolean;
+            /** Warnings */
+            warnings: string[];
+        };
+        /** ParamOut */
+        ParamOut: {
+            /**
+             * Choices
+             * @default []
+             */
+            choices: string[];
+            /** Default */
+            default: number | string;
+            /**
+             * Help
+             * @default
+             */
+            help: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "number" | "integer" | "choice";
+            /** Label */
+            label: string;
+            /** Max */
+            max?: number | null;
+            /** Min */
+            min?: number | null;
+            /** Name */
+            name: string;
+            /** Step */
+            step?: number | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "mm" | "deg" | "pcs" | "";
         };
         /** ParameterOut */
         ParameterOut: {
@@ -4345,6 +5434,51 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** ParameterRef */
+        ParameterRef: {
+            /**
+             * Parameter Id
+             * Format: uuid
+             */
+            parameter_id: string;
+            /** Tag */
+            tag: string;
+        };
+        /** PartCreate */
+        PartCreate: {
+            /**
+             * Ai Reasons
+             * @description Reasons the AI gave, per parameter
+             */
+            ai_reasons?: {
+                [key: string]: string;
+            };
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Model */
+            model?: string | null;
+            /**
+             * Origin
+             * @default manual
+             * @enum {string}
+             */
+            origin: "ai" | "manual";
+            /** Parameters */
+            parameters?: {
+                [key: string]: number | string;
+            };
+            /** Proposal Id */
+            proposal_id?: string | null;
+            /** Request */
+            request?: string | null;
+            /**
+             * Template
+             * @enum {string}
+             */
+            template: "sensor_bracket" | "mounting_plate" | "sensor_clamp" | "guard_panel" | "v_block";
+            /** Title */
+            title: string;
+        };
         /** PartLineOut */
         PartLineOut: {
             /** Bins */
@@ -4368,6 +5502,108 @@ export interface components {
             source: string;
             /** Why */
             why: string;
+        };
+        /** PartOut */
+        PartOut: {
+            /** Ai Reasons */
+            ai_reasons: {
+                [key: string]: string;
+            };
+            /** Approval Note */
+            approval_note: string | null;
+            /**
+             * Approve Blockers
+             * @description Why it cannot be approved yet (empty when it can)
+             */
+            approve_blockers: string[];
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            build: components["schemas"]["BuildOut"];
+            /** Can Approve */
+            can_approve: boolean;
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /** Checks Passed */
+            checks_passed: boolean;
+            /** Checks Version */
+            checks_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dimensions */
+            dimensions: components["schemas"]["DimensionOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Guard */
+            is_guard: boolean;
+            /** Label */
+            label: string;
+            /** Machine Href */
+            machine_href: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Material */
+            material: string;
+            /** Model */
+            model: string | null;
+            /** Notes */
+            notes: string[];
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "ai" | "manual";
+            /** Parameters */
+            parameters: {
+                [key: string]: number | string;
+            };
+            /** Process */
+            process: string;
+            /** Proposal Id */
+            proposal_id: string | null;
+            /** Proposal Title */
+            proposal_title: string | null;
+            /** Quantity */
+            quantity: number;
+            /** Request */
+            request: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "approved";
+            /**
+             * Template
+             * @enum {string}
+             */
+            template: "sensor_bracket" | "mounting_plate" | "sensor_clamp" | "guard_panel" | "v_block";
+            /** Template Label */
+            template_label: string;
+            /** Template Version */
+            template_version: string;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PartPage */
+        PartPage: {
+            /** Items */
+            items: components["schemas"]["PartOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** PartResult */
         PartResult: {
@@ -4412,6 +5648,15 @@ export interface components {
             source: string;
             /** Why */
             why: string[];
+        };
+        /** PartUpdate */
+        PartUpdate: {
+            /** Parameters */
+            parameters?: {
+                [key: string]: number | string;
+            };
+            /** Title */
+            title: string;
         };
         /** PaybackInputs */
         PaybackInputs: {
@@ -4536,6 +5781,21 @@ export interface components {
             items: components["schemas"]["PlantOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** PlcNote */
+        PlcNote: {
+            /** Address */
+            address: string;
+            /**
+             * Documentation Only
+             * @default true
+             * @constant
+             */
+            documentation_only: true;
+            /** Tag Name */
+            tag_name: string;
+            /** Text */
+            text: string;
         };
         /** PointOut */
         PointOut: {
@@ -4693,6 +5953,15 @@ export interface components {
             next_cursor?: string | null;
             /** Source */
             source: string;
+        };
+        /** ProposedValueOut */
+        ProposedValueOut: {
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /** Value */
+            value: number | string;
         };
         /** PublicLookupOut */
         PublicLookupOut: {
@@ -5177,6 +6446,15 @@ export interface components {
             /** Vendor */
             vendor: string;
         };
+        /** RuleOut */
+        RuleOut: {
+            /** Id */
+            id: string;
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
+        };
         /** SafetyLineOut */
         SafetyLineOut: {
             /**
@@ -5188,6 +6466,53 @@ export interface components {
             source: string;
             /** Text */
             text: string;
+        };
+        /** SampleIn */
+        SampleIn: {
+            /** Tag */
+            tag: string;
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Unit */
+            unit?: string | null;
+            /** Value */
+            value: number;
+        };
+        /** SamplesIn */
+        SamplesIn: {
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Samples */
+            samples: components["schemas"]["SampleIn"][];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "opcua" | "mqtt";
+        };
+        /** SamplesOut */
+        SamplesOut: {
+            /** Accepted */
+            accepted: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Last Seen */
+            last_seen: string | null;
+            /** Parameters */
+            parameters: components["schemas"]["ParameterRef"][];
+            /** Received */
+            received: number;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
         };
         /** ScanIn */
         ScanIn: {
@@ -5248,6 +6573,155 @@ export interface components {
             requirement: components["schemas"]["Requirement"];
             /** Synthetic Catalog */
             synthetic_catalog: boolean;
+        };
+        /** SensorChoice */
+        SensorChoice: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Category */
+            category: string;
+            /** Connector */
+            connector: string;
+            /** Description */
+            description: string;
+            /** Lifecycle Status */
+            lifecycle_status: string;
+            /** Manufacturer */
+            manufacturer: string;
+            /** Mounting */
+            mounting: string;
+            /** Outputs */
+            outputs: string[];
+            /** Supply V */
+            supply_v: [
+                number,
+                number
+            ];
+        };
+        /** SensorOptionsOut */
+        SensorOptionsOut: {
+            /** Catalog Version */
+            catalog_version: string;
+            /** Connectors */
+            connectors: string[];
+            /** Mountings */
+            mountings: string[];
+            /** Outputs */
+            outputs: string[];
+            /** Sensors */
+            sensors: components["schemas"]["SensorChoice"][];
+            /** Synthetic Catalog */
+            synthetic_catalog: boolean;
+        };
+        /**
+         * SensorSpec
+         * @description The sensor to add: from the spec catalog (brief 79) or typed in by the engineer.
+         */
+        SensorSpec: {
+            /** Catalog Number */
+            catalog_number: string;
+            /**
+             * Connector
+             * @default m12_4
+             * @enum {string}
+             */
+            connector: "m8_3" | "m8_4" | "m12_4" | "m12_5" | "cable";
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * From Catalog
+             * @default false
+             */
+            from_catalog: boolean;
+            /** Lead Time Days */
+            lead_time_days?: number | null;
+            /**
+             * Lifecycle Status
+             * @default Unknown
+             */
+            lifecycle_status: string;
+            /**
+             * Manufacturer
+             * @default
+             */
+            manufacturer: string;
+            /** Mounting */
+            mounting?: ("m8_barrel" | "m12_barrel" | "m18_barrel" | "m30_barrel" | "rectangular_small" | "rectangular_medium") | null;
+            /**
+             * Output
+             * @enum {string}
+             */
+            output: "pnp" | "npn" | "push_pull" | "io_link" | "analog_current" | "analog_voltage" | "relay";
+            /**
+             * Outputs
+             * @default []
+             */
+            outputs: ("pnp" | "npn" | "push_pull" | "io_link" | "analog_current" | "analog_voltage" | "relay")[];
+            /**
+             * Source
+             * @default Typed in by the engineer
+             */
+            source: string;
+            /**
+             * Supply V
+             * @default [
+             *       10,
+             *       30
+             *     ]
+             */
+            supply_v: [
+                number,
+                number
+            ];
+        };
+        /** SpareIoCounts */
+        SpareIoCounts: {
+            /** Cards */
+            cards: number;
+            /** Free */
+            free: number;
+            /** Used */
+            used: number;
+            /** Verify */
+            verify: number;
+        };
+        /** SpareIoOut */
+        SpareIoOut: {
+            /** Cards */
+            cards: components["schemas"]["CardOut"][];
+            counts: components["schemas"]["SpareIoCounts"];
+            /** Data Version */
+            data_version: string;
+            /** @description First verify-on-site channel that fits, when none is free */
+            first_verify: components["schemas"]["ChannelRef"] | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /**
+             * Note
+             * @default Free means no tag, alias or logic reference in the imported program. Check the terminal for an existing wire before use. Anything else is marked verify on site, never guessed free.
+             */
+            note: string;
+            /** Policy Version */
+            policy_version: string;
+            /**
+             * Source
+             * @description Where channel use was read from
+             */
+            source: string;
+            /** @description First free channel that fits the request */
+            suggested: components["schemas"]["ChannelRef"] | null;
+            /** Synthetic Data */
+            synthetic_data: boolean;
+            /** Unknown Modules */
+            unknown_modules: components["schemas"]["UnknownModule"][];
         };
         /** SpareRecommendation */
         SpareRecommendation: {
@@ -5444,6 +6918,29 @@ export interface components {
             /** Usl */
             usl: number | null;
         };
+        /** StateEventIn */
+        StateEventIn: {
+            /**
+             * Kind
+             * @default state
+             * @constant
+             */
+            kind: "state";
+            /** Reason Code */
+            reason_code?: string | null;
+            /** Reason Text */
+            reason_text?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "running" | "stopped" | "faulted" | "idle";
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+        };
         /** StatusChangeOut */
         StatusChangeOut: {
             /**
@@ -5551,6 +7048,127 @@ export interface components {
             /** Plant Id */
             plant_id?: string | null;
         };
+        /** SuggestIn */
+        SuggestIn: {
+            /**
+             * Proposal Id
+             * @description Start from an improvement proposal
+             */
+            proposal_id?: string | null;
+            /**
+             * Request
+             * @description Short request, e.g. 'bracket for an M18 prox, 40 mm standoff'
+             * @default
+             */
+            request: string;
+            /**
+             * Template
+             * @description Keep this template; the AI fills it
+             */
+            template?: ("sensor_bracket" | "mounting_plate" | "sensor_clamp" | "guard_panel" | "v_block") | null;
+        };
+        /** SuggestOut */
+        SuggestOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed";
+            /**
+             * Dropped
+             * @description Values the fixed rules removed, with why
+             */
+            dropped: components["schemas"]["DroppedOut"][];
+            /** Label */
+            label: string;
+            /** Message */
+            message: string | null;
+            /** Model */
+            model: string | null;
+            /** @description Defaults + proposed values, with the DFM checks */
+            result: components["schemas"]["CheckResult"] | null;
+            /** Template */
+            template: ("sensor_bracket" | "mounting_plate" | "sensor_clamp" | "guard_panel" | "v_block") | null;
+            /** Template Reason */
+            template_reason: string;
+            /**
+             * Values
+             * @description Values the AI proposed, each with its reason
+             */
+            values: components["schemas"]["ProposedValueOut"][];
+        };
+        /** SuggestionOut */
+        SuggestionOut: {
+            /** Question */
+            question: string;
+            /** Why */
+            why: string;
+        };
+        /** SuggestionsOut */
+        SuggestionsOut: {
+            /** Items */
+            items: components["schemas"]["SuggestionOut"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Missing */
+            missing: components["schemas"]["MissingOut"][];
+        };
+        /** TagOut */
+        TagOut: {
+            /** Tag */
+            tag: string;
+            /** Unit */
+            unit: string | null;
+        };
+        /** TemplateList */
+        TemplateList: {
+            /** Checks Version */
+            checks_version: string;
+            /**
+             * Geometry Available
+             * @description False when this server cannot build files (no cad extra)
+             */
+            geometry_available: boolean;
+            /** Items */
+            items: components["schemas"]["TemplateOut"][];
+            /** Rules */
+            rules: components["schemas"]["RuleOut"][];
+        };
+        /** TemplateOut */
+        TemplateOut: {
+            /**
+             * Family
+             * @enum {string}
+             */
+            family: "bracket" | "plate" | "clamp" | "guard" | "nest";
+            /** Is Guard */
+            is_guard: boolean;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "sensor_bracket" | "mounting_plate" | "sensor_clamp" | "guard_panel" | "v_block";
+            /** Label */
+            label: string;
+            /** Materials */
+            materials: components["schemas"]["MaterialOut"][];
+            /**
+             * Notes
+             * @description Fixed notes printed on every drawing (draft, not safety-rated, guard note)
+             */
+            notes: string[];
+            /** Params */
+            params: components["schemas"]["ParamOut"][];
+            /** Processes */
+            processes: components["schemas"]["Option"][];
+            /** Summary */
+            summary: string;
+            /** Version */
+            version: string;
+        };
         /** TenantCreate */
         TenantCreate: {
             /** Name */
@@ -5646,6 +7264,18 @@ export interface components {
             refused: boolean;
             /** Safety */
             safety: components["schemas"]["SafetyLineOut"][];
+        };
+        /** UnknownModule */
+        UnknownModule: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Name */
+            name: string;
+            /**
+             * Reason
+             * @default Not in the I/O module list (not an I/O card, or not on file yet): channels not listed.
+             */
+            reason: string;
         };
         /** UnreadOut */
         UnreadOut: {
@@ -5769,6 +7399,67 @@ export interface components {
              * @description Client-generated id; retrying with it returns the same walkdown.
              */
             id?: string | null;
+        };
+        /** Wire */
+        Wire: {
+            /** Colour */
+            colour: string;
+            /** Colour Code */
+            colour_code: string;
+            /** Destination */
+            destination: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Pin
+             * @description Connector pin; None for a flying-lead cable
+             */
+            pin: number | null;
+            /**
+             * Purpose
+             * @enum {string}
+             */
+            purpose: "Supply +" | "Supply 0 V" | "Signal" | "Not used";
+            /**
+             * Terminal
+             * @description New terminal (placeholder number); None when the core is parked
+             */
+            terminal: string | null;
+        };
+        /** WiringSketch */
+        WiringSketch: {
+            /** Address */
+            address: string;
+            /** Card Label */
+            card_label: string;
+            /** Citations */
+            citations: string[];
+            /**
+             * Fusing Note
+             * @default Take +24 V from a fused or circuit-breaker protected 24 V DC distribution point shown on the machine's drawings. The fuse terminal in the bill of materials is for when no protected point is free; size the fuse to the drawing and the sensor's current, not to this sketch.
+             */
+            fusing_note: string;
+            /**
+             * Header
+             * @default Draft for a qualified electrician. Verify against the machine's electrical drawings.
+             */
+            header: string;
+            /** Notes */
+            notes: string[];
+            /** Power Note */
+            power_note: string;
+            /** Sensor Label */
+            sensor_label: string;
+            /**
+             * Terminal Note
+             * @default Terminal numbers are placeholders: use the next free terminals shown on the machine's drawing.
+             */
+            terminal_note: string;
+            /** Wires */
+            wires: components["schemas"]["Wire"][];
         };
         /** WorkOrderOut */
         WorkOrderOut: {
@@ -6529,6 +8220,428 @@ export interface operations {
             };
         };
     };
+    check_parameters_cad_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_parts_cad_parts_get: {
+        parameters: {
+            query?: {
+                proposal_id?: string | null;
+                machine_id?: string | null;
+                status?: ("draft" | "approved") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_part_cad_parts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_part_cad_parts__part_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_part_cad_parts__part_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_part_cad_parts__part_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    build_part_cad_parts__part_id__build_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                part_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_file_cad_parts__part_id__files__kind__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                part_id: string;
+                kind: "step" | "stl" | "glb" | "pdf";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                    "application/step": unknown;
+                    "model/gltf-binary": unknown;
+                    "model/stl": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_cad_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_cad_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateList"];
+                };
+            };
+        };
+    };
+    upload_events_collector_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_samples_collector_samples_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SamplesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SamplesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_collector_sources_get: {
+        parameters: {
+            query?: {
+                machine_id?: string | null;
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveSourcePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     copilot_ask_copilot_ask_post: {
         parameters: {
             query?: never;
@@ -7078,6 +9191,72 @@ export interface operations {
             };
         };
     };
+    ask_line_lines__line_id__ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_suggestions_lines__line_id__ask_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_kpis_lines__line_id__kpis_get: {
         parameters: {
             query?: {
@@ -7100,6 +9279,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LineKpisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_live_lines__line_id__live_get: {
+        parameters: {
+            query?: {
+                /** @description Watched parameters per machine (newest data first) */
+                params?: number;
+                /** @description Start of 'today' (ISO 8601, the plant's local midnight); default 00:00 UTC */
+                day_start?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveLineOut"];
                 };
             };
             /** @description Validation Error */
@@ -8016,6 +10231,111 @@ export interface operations {
                     "application/json": unknown;
                     "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retrofit_io_machines__machine_id__retrofit_io_get: {
+        parameters: {
+            query?: {
+                /** @description DI, DO, AI or AO */
+                signal?: ("DI" | "DO" | "AI" | "AO") | null;
+                sensor_output?: ("pnp" | "npn" | "push_pull" | "io_link" | "analog_current" | "analog_voltage" | "relay") | null;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpareIoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retrofit_pack_machines__machine_id__retrofit_pack_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retrofit_pack_pdf_machines__machine_id__retrofit_pack_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */
@@ -9027,6 +11347,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    retrofit_sensors_retrofit_sensors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensorOptionsOut"];
                 };
             };
         };

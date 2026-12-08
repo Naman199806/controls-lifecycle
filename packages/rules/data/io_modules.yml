@@ -1,0 +1,43 @@
+# I/O card data for rules.spare_io and rules.wiring (brief 84). .yml: loader globs *.yaml as rule files.
+# SYNTHETIC until a real catalog import lands: channel counts follow the public catalog numbering, but
+# every `source` is a placeholder and must be replaced with the maker's datasheet before real use.
+#
+# signal:  DI | DO | AI | AO
+# wiring (IEC 61131-2 terms, what the card does with current):
+#   sinking      input sinks current to 0 V: pairs with PNP (current-sourcing) sensors
+#   sourcing     input sources current from +V: pairs with NPN (current-sinking) sensors
+#   sink_source  common terminal decides: common to 0 V for PNP sensors, to +V for NPN sensors
+#   For outputs, sourcing = switches +V to the load (PNP style), sinking = switches the load to 0 V.
+#   current | voltage | current_voltage   analog signal the channel accepts or drives
+# address: rockwell (Local:<slot>:I.Data.<n> style tags) or plain (card name + channel)
+# Bump `version` on any change.
+version: io-modules-0.1.0-synthetic
+synthetic: true
+modules:
+  # ---- Rockwell Automation: ControlLogix 1756 ----------------------------------------------------
+  - {catalog_number: 1756-IB16, vendor: Rockwell Automation, description: "16-pt 24 V DC sinking input", signal: DI, channels: 16, voltage: "24 V DC", supply_v: [10, 31.2], wiring: sinking, address: rockwell, source: "https://datasheets.example/rockwell-automation/1756-IB16.pdf"}
+  - {catalog_number: 1756-IB32, vendor: Rockwell Automation, description: "32-pt 24 V DC sinking input", signal: DI, channels: 32, voltage: "24 V DC", supply_v: [10, 31.2], wiring: sinking, address: rockwell, source: "https://datasheets.example/rockwell-automation/1756-IB32.pdf"}
+  - {catalog_number: 1756-IV16, vendor: Rockwell Automation, description: "16-pt 24 V DC sourcing input", signal: DI, channels: 16, voltage: "24 V DC", supply_v: [10, 30], wiring: sourcing, address: rockwell, source: "https://datasheets.example/rockwell-automation/1756-IV16.pdf"}
+  - {catalog_number: 1756-OB16E, vendor: Rockwell Automation, description: "16-pt 24 V DC sourcing output, electronically fused", signal: DO, channels: 16, voltage: "24 V DC", supply_v: [10, 31.2], wiring: sourcing, address: rockwell, source: "https://datasheets.example/rockwell-automation/1756-OB16E.pdf"}
+  - {catalog_number: 1756-OB32, vendor: Rockwell Automation, description: "32-pt 24 V DC sourcing output", signal: DO, channels: 32, voltage: "24 V DC", supply_v: [10, 31.2], wiring: sourcing, address: rockwell, source: "https://datasheets.example/rockwell-automation/1756-OB32.pdf"}
+  - {catalog_number: 1756-IF8, vendor: Rockwell Automation, description: "8-ch analog input, current or voltage", signal: AI, channels: 8, voltage: "24 V DC", supply_v: [24, 24], wiring: current_voltage, address: rockwell, source: "https://datasheets.example/rockwell-automation/1756-IF8.pdf"}
+  - {catalog_number: 1756-OF8, vendor: Rockwell Automation, description: "8-ch analog output, current or voltage", signal: AO, channels: 8, voltage: "24 V DC", supply_v: [24, 24], wiring: current_voltage, address: rockwell, source: "https://datasheets.example/rockwell-automation/1756-OF8.pdf"}
+  # ---- Rockwell Automation: CompactLogix 1769 / 5069, POINT I/O 1734 -----------------------------
+  - {catalog_number: 1769-IQ16, vendor: Rockwell Automation, description: "16-pt 24 V DC sink/source input", signal: DI, channels: 16, voltage: "24 V DC", supply_v: [10, 30], wiring: sink_source, address: rockwell, source: "https://datasheets.example/rockwell-automation/1769-IQ16.pdf"}
+  - {catalog_number: 1769-OB16, vendor: Rockwell Automation, description: "16-pt 24 V DC sourcing output", signal: DO, channels: 16, voltage: "24 V DC", supply_v: [20.4, 26.4], wiring: sourcing, address: rockwell, source: "https://datasheets.example/rockwell-automation/1769-OB16.pdf"}
+  - {catalog_number: 1769-IF4, vendor: Rockwell Automation, description: "4-ch analog input, current or voltage", signal: AI, channels: 4, voltage: "24 V DC", supply_v: [24, 24], wiring: current_voltage, address: rockwell, source: "https://datasheets.example/rockwell-automation/1769-IF4.pdf"}
+  - {catalog_number: 5069-IB16, vendor: Rockwell Automation, description: "16-pt 24 V DC sinking input", signal: DI, channels: 16, voltage: "24 V DC", supply_v: [10, 32], wiring: sinking, address: rockwell, source: "https://datasheets.example/rockwell-automation/5069-IB16.pdf"}
+  - {catalog_number: 5069-OB16, vendor: Rockwell Automation, description: "16-pt 24 V DC sourcing output", signal: DO, channels: 16, voltage: "24 V DC", supply_v: [10, 32], wiring: sourcing, address: rockwell, source: "https://datasheets.example/rockwell-automation/5069-OB16.pdf"}
+  - {catalog_number: 1734-IB8, vendor: Rockwell Automation, description: "8-pt 24 V DC sinking input (POINT I/O)", signal: DI, channels: 8, voltage: "24 V DC", supply_v: [10, 28.8], wiring: sinking, address: rockwell, source: "https://datasheets.example/rockwell-automation/1734-IB8.pdf"}
+  - {catalog_number: 1734-IV8, vendor: Rockwell Automation, description: "8-pt 24 V DC sourcing input (POINT I/O)", signal: DI, channels: 8, voltage: "24 V DC", supply_v: [10, 28.8], wiring: sourcing, address: rockwell, source: "https://datasheets.example/rockwell-automation/1734-IV8.pdf"}
+  - {catalog_number: 1734-OB8, vendor: Rockwell Automation, description: "8-pt 24 V DC sourcing output (POINT I/O)", signal: DO, channels: 8, voltage: "24 V DC", supply_v: [10, 28.8], wiring: sourcing, address: rockwell, source: "https://datasheets.example/rockwell-automation/1734-OB8.pdf"}
+  # ---- Siemens: S7-1500 / ET 200SP ---------------------------------------------------------------
+  - {catalog_number: 6ES7521-1BL00-0AB0, vendor: Siemens, description: "DI 32x24VDC HF (sinking, P-reading)", signal: DI, channels: 32, voltage: "24 V DC", supply_v: [20.4, 28.8], wiring: sinking, address: plain, source: "https://datasheets.example/siemens/6ES7521-1BL00-0AB0.pdf"}
+  - {catalog_number: 6ES7522-1BL01-0AB0, vendor: Siemens, description: "DQ 32x24VDC/0.5A HF (sourcing)", signal: DO, channels: 32, voltage: "24 V DC", supply_v: [20.4, 28.8], wiring: sourcing, address: plain, source: "https://datasheets.example/siemens/6ES7522-1BL01-0AB0.pdf"}
+  - {catalog_number: 6ES7531-7KF00-0AB0, vendor: Siemens, description: "AI 8xU/I/RTD/TC ST", signal: AI, channels: 8, voltage: "24 V DC", supply_v: [20.4, 28.8], wiring: current_voltage, address: plain, source: "https://datasheets.example/siemens/6ES7531-7KF00-0AB0.pdf"}
+  - {catalog_number: 6ES7131-6BF01-0BA0, vendor: Siemens, description: "ET 200SP DI 8x24VDC ST (sinking)", signal: DI, channels: 8, voltage: "24 V DC", supply_v: [20.4, 28.8], wiring: sinking, address: plain, source: "https://datasheets.example/siemens/6ES7131-6BF01-0BA0.pdf"}
+  # ---- Mitsubishi Electric: MELSEC iQ-R / Q -------------------------------------------------------
+  - {catalog_number: RX40C7, vendor: Mitsubishi Electric, description: "16-pt 24 V DC input, positive/negative common", signal: DI, channels: 16, voltage: "24 V DC", supply_v: [20.4, 28.8], wiring: sink_source, address: plain, source: "https://datasheets.example/mitsubishi-electric/RX40C7.pdf"}
+  - {catalog_number: RY40PT5P, vendor: Mitsubishi Electric, description: "16-pt transistor output, source type", signal: DO, channels: 16, voltage: "24 V DC", supply_v: [10.2, 28.8], wiring: sourcing, address: plain, source: "https://datasheets.example/mitsubishi-electric/RY40PT5P.pdf"}
+  - {catalog_number: QX40, vendor: Mitsubishi Electric, description: "16-pt 24 V DC input, positive common (NPN sensors)", signal: DI, channels: 16, voltage: "24 V DC", supply_v: [20.4, 28.8], wiring: sourcing, address: plain, source: "https://datasheets.example/mitsubishi-electric/QX40.pdf"}
+  - {catalog_number: QX80, vendor: Mitsubishi Electric, description: "16-pt 24 V DC input, negative common (PNP sensors)", signal: DI, channels: 16, voltage: "24 V DC", supply_v: [20.4, 28.8], wiring: sinking, address: plain, source: "https://datasheets.example/mitsubishi-electric/QX80.pdf"}

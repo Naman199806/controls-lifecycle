@@ -8,6 +8,7 @@ root_packages =
     jobqueue
     store
     collector
+    cad
 include_external_packages = True
 
 [importlinter:contract:layers]
@@ -16,7 +17,7 @@ type = layers
 layers =
     api | worker | collector
     ai
-    rules | jobqueue | store
+    rules | jobqueue | store | cad
     parser
 
 [importlinter:contract:libraries-stay-pure]
@@ -28,6 +29,7 @@ source_modules =
     ai
     jobqueue
     store
+    cad
 forbidden_modules =
     api
     worker
@@ -48,6 +50,8 @@ modules =
     ai.features.troubleshoot
     ai.features.proposals
     ai.features.selection
+    ai.features.line_assistant
+    ai.features.cad_params
 
 [importlinter:contract:ai-core-below-features]
 name = ai.core and ai.providers never import ai.features

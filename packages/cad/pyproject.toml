@@ -1,0 +1,26 @@
+[project]
+name = "cad"
+version = "0.1.0"
+description = "Parametric fixture and bracket templates, deterministic DFM checks, STEP/STL/GLB/PDF exporters"
+requires-python = ">=3.12"
+dependencies = ["parser"]
+
+[project.optional-dependencies]
+# Geometry (Open CASCADE via build123d) and the PDF drawing. Only the worker's `cad` extra installs these:
+# templates, parameters and DFM checks are pure Python and work without them.
+build = ["build123d>=0.8", "reportlab>=4"]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cad = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

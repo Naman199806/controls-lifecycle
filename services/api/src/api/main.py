@@ -42,6 +42,11 @@ from .routes.selection import router as selection_router
 from .routes.proposals import router as proposals_router
 from .routes.integrations import router as integrations_router
 from .routes.public_lookup import router as public_lookup_router
+from .routes.collector_ingest import router as collector_ingest_router
+from .routes.retrofit import router as retrofit_router
+from .routes.live import router as live_router
+from .routes.line_assistant import router as line_assistant_router
+from .routes.cad import router as cad_router
 
 
 def create_app() -> FastAPI:
@@ -59,6 +64,7 @@ def create_app() -> FastAPI:
         reports_router, walkdowns_router, work_orders_router, alerts_router, spares_router,
         assets_router, manuals_router, troubleshoot_router, kpis_router, process_router,
         selection_router, proposals_router, integrations_router,
+        collector_ingest_router, retrofit_router, live_router, line_assistant_router, cad_router,
     ):
         app.include_router(r)
     register_readiness(app)
