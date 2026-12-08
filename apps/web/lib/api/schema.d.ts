@@ -489,7 +489,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Machine
+         * @description Change a machine's name, criticality, downtime cost, category, oem or model (only the fields sent).
+         */
+        patch: operations["update_machine_machines__machine_id__patch"];
         trace?: never;
     };
     "/machines/{machine_id}/coverage": {
@@ -1830,6 +1834,59 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /**
+         * EquipmentRiskOut
+         * @description Risk of the whole machine as one unit (rules.score_equipment): its own lifecycle, key spare parts,
+         *     failure history and criticality. ``device_name`` is the machine name, ``catalog_number`` its model.
+         */
+        EquipmentRiskOut: {
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "low" | "medium" | "high" | "critical";
+            /** Catalog Number */
+            catalog_number: string;
+            /**
+             * Catalog Part Id
+             * @description The machine model's `equipment` catalog part
+             */
+            catalog_part_id?: string | null;
+            /** Category */
+            category: string;
+            /** Device Name */
+            device_name: string;
+            /** Factors */
+            factors: components["schemas"]["Factor"][];
+            /**
+             * Failure Downtime Minutes
+             * @default 0
+             */
+            failure_downtime_minutes: number;
+            /**
+             * Failures
+             * @description Failure work orders of the machine in the window
+             * @default 0
+             */
+            failures: number;
+            /** Key Parts */
+            key_parts?: components["schemas"]["KeyPartOut"][];
+            /** Lifecycle Source Url */
+            lifecycle_source_url?: string | null;
+            /**
+             * Lifecycle Status
+             * @description Confirmed lifecycle status of the model; unknown when none is recorded
+             */
+            lifecycle_status: string;
+            /** Model */
+            model?: string | null;
+            /** Oem */
+            oem?: string | null;
+            /** Score */
+            score: number;
+            /** Weights Version */
+            weights_version: string;
+        };
         /** EvidenceOut */
         EvidenceOut: {
             /** Excerpt */
@@ -2006,6 +2063,38 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * KeyPartOut
+         * @description A key spare part of a whole machine (a confirmed row of its OEM manual).
+         */
+        KeyPartOut: {
+            /** Catalog Number */
+            catalog_number: string;
+            /**
+             * Catalog Part Id
+             * Format: uuid
+             */
+            catalog_part_id: string;
+            /** Description */
+            description?: string | null;
+            /** Lifecycle Source Url */
+            lifecycle_source_url?: string | null;
+            /**
+             * Lifecycle Status
+             * @description Confirmed lifecycle status; unknown when none is recorded
+             */
+            lifecycle_status: string;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /**
+             * Qty On Shelf
+             * @description Usable count in the machine's plant storerooms
+             * @default 0
+             */
+            qty_on_shelf: number;
+            /** Series */
+            series?: string | null;
+        };
         /** LineCreate */
         LineCreate: {
             /** Name */
@@ -2031,18 +2120,33 @@ export interface components {
         MachineCreate: {
             /**
              * Category
-             * @description data/taxonomy/equipment.yml machine category
+             * @description Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)
              */
             category?: string | null;
             /** Criticality */
             criticality?: number | null;
             /** Downtime Cost Per Hour */
             downtime_cost_per_hour?: number | null;
+            /**
+             * Model
+             * @description The OEM's model ("GA37")
+             */
+            model?: string | null;
             /** Name */
             name: string;
+            /**
+             * Oem
+             * @description Who built the machine, full name ("Atlas Copco"). With model it finds the machine's own lifecycle.
+             */
+            oem?: string | null;
         };
         /** MachineOut */
         MachineOut: {
+            /**
+             * Category
+             * @description Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)
+             */
+            category?: string | null;
             /** Criticality */
             criticality?: number | null;
             /** Downtime Cost Per Hour */
@@ -2051,8 +2155,18 @@ export interface components {
             id: string;
             /** Line Id */
             line_id: string;
+            /**
+             * Model
+             * @description The OEM's model ("GA37")
+             */
+            model?: string | null;
             /** Name */
             name: string;
+            /**
+             * Oem
+             * @description Who built the machine, full name ("Atlas Copco"). With model it finds the machine's own lifecycle.
+             */
+            oem?: string | null;
         };
         /** MachinePage */
         MachinePage: {
@@ -2096,8 +2210,11 @@ export interface components {
              * @description When these scores were saved; null if never refreshed
              */
             computed_at: string | null;
+            /** @description The whole machine's own score; null for a PLC cell or uncategorized machine without a model, or when saved before brief 70 */
+            equipment?: components["schemas"]["EquipmentRiskOut"] | null;
             /** Failure Window Months */
             failure_window_months?: number | null;
+            /** @description Roll-up of the device (part) scores */
             machine?: components["schemas"]["MachineRisk"] | null;
             /**
              * Machine Id
@@ -2119,6 +2236,33 @@ export interface components {
             storeroom_ids?: string[];
             /** Weights Version */
             weights_version?: string | null;
+        };
+        /**
+         * MachineUpdate
+         * @description PATCH body: only the fields sent change. null clears criticality, downtime cost, oem or model.
+         */
+        MachineUpdate: {
+            /**
+             * Category
+             * @description Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)
+             */
+            category?: string | null;
+            /** Criticality */
+            criticality?: number | null;
+            /** Downtime Cost Per Hour */
+            downtime_cost_per_hour?: number | null;
+            /**
+             * Model
+             * @description The OEM's model ("GA37")
+             */
+            model?: string | null;
+            /** Name */
+            name?: string | null;
+            /**
+             * Oem
+             * @description Who built the machine, full name ("Atlas Copco"). With model it finds the machine's own lifecycle.
+             */
+            oem?: string | null;
         };
         /** ManualListOut */
         ManualListOut: {
@@ -4035,6 +4179,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_machine_machines__machine_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineUpdate"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

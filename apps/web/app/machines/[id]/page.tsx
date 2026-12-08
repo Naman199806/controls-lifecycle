@@ -20,6 +20,8 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { lifecycleOf } from "@/features/risk/lifecycle";
 import { RiskSummary } from "@/features/risk/risk-summary";
+import { MachineRiskCard, MachineRiskInline } from "@/features/risk/machine-risk-card";
+import { getOwnRisk, refreshOwnRisk, type OwnRisk } from "@/features/risk/machine-risk-api";
 import { ReplacementCheck } from "@/features/verdict/replacement-check";
 import { scoreRisk } from "@/lib/api/services";
 import type { JobState, MachineIngestResult, RiskScore } from "@/lib/types";
@@ -39,6 +41,8 @@ function MachinePageInner() {
   }, [id]);
   const devices = useLoad(() => listMachineDevices(id), [id]);
   const coverage = useLoad(() => machineCoverage(id), [id]);
+  const ownLoad = useLoad(async () => (ctx.data ? getOwnRisk(ctx.data.machine) : null), [ctx.data]);
+  const [ownFresh, setOwnFresh] = useState<{ risk?: OwnRisk; error?: unknown; busy: boolean }>({ busy: false });
   const [selected, setSelected] = useState<string | null>(null);
   const [job, setJob] = useState<JobState | null>(null);
   const [upload, setUpload] = useState<{ result?: MachineIngestResult; error?: unknown }>({});
@@ -91,6 +95,12 @@ function MachinePageInner() {
     requestAnimationFrame(() => document.getElementById("replacement-check")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
 
+  async function refreshOwn() {
+    setOwnFresh({ busy: true });
+    try { setOwnFresh({ risk: await refreshOwnRisk(machine), busy: false }); }
+    catch (error) { setOwnFresh({ error, busy: false }); }
+  }
+
   async function onFile(file: File) {
     setUpload({}); setJob(null);
     try {
@@ -118,6 +128,7 @@ function MachinePageInner() {
         description={
           <span className="flex flex-col gap-0.5">
             <span>{meta}</span>
+            <MachineRiskInline risk={ownFresh.risk ?? ownLoad.data} />
             <span className="text-xs">
               Source files: {info.sources.length ? <span className="font-mono">{info.sources.join(", ")}</span> : "none yet"}
               {" · "}Last import: <span className="tabular-nums">{fmtTime(info.lastImport)}</span>
@@ -177,6 +188,9 @@ function MachinePageInner() {
           </section>
 
           <aside className="grid items-start gap-4 lg:grid-cols-3 2xl:grid-cols-1">
+            <MachineRiskCard machine={machine} risk={ownFresh.risk ?? ownLoad.data ?? null}
+              error={ownFresh.error ?? ownLoad.error ?? null} loading={!ownLoad.data && ownLoad.error == null && !ownFresh.risk}
+              refreshing={ownFresh.busy} onRefresh={() => void refreshOwn()} />
             <Card id="replacement-check" className="scroll-mt-4">
               <CardHeader title="Replacement check" subtitle="Rule verdict for a part against the selected device." />
               <div className="px-4 py-3">

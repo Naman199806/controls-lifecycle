@@ -68,7 +68,9 @@ class MachineOut(BaseModel):
     name: str
     criticality: Optional[int] = None
     downtime_cost_per_hour: Optional[float] = None
-    category: str = Field(default="other", description=CATEGORY_DOC)
+    # Always set in responses ("other" when not categorized); no schema default so clients written before
+    # brief 70 that build MachineOut values by hand keep compiling.
+    category: Optional[str] = Field(default=None, description=CATEGORY_DOC)
     oem: Optional[str] = Field(default=None, description=OEM_DOC)
     model: Optional[str] = Field(default=None, description=MODEL_DOC)
 

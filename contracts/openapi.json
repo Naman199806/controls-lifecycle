@@ -2272,10 +2272,16 @@
       "MachineOut": {
         "properties": {
           "category": {
-            "default": "other",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)",
-            "title": "Category",
-            "type": "string"
+            "title": "Category"
           },
           "criticality": {
             "anyOf": [
