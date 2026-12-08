@@ -13,6 +13,8 @@ import { defineConfig, devices } from "@playwright/test";
  * `.next/dev`), so they can run side by side from the same apps/web checkout.
  */
 const STACK = process.env.DEMO_STACK === "1";
+/** Brief 112 live-path audit: the audit specs against a web app wired to the real API (see tests/browser/audit/README.md). */
+const LIVE = process.env.LIVE_API === "1";
 const MOCK_PORT = Number(process.env.MOCK_PORT ?? 3100);
 const ERROR_PORT = Number(process.env.ERROR_PORT ?? 3101);
 import { FAKE_API } from "./fixtures/demo-data";
@@ -36,13 +38,16 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
   },
   projects: [
-    { name: "mock", testMatch: /(demo|cross-integration|navigation|personas|floor)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
+    { name: "mock", testMatch: /(demo|cross-integration|navigation|personas|floor|audit-crawl|audit-interactions)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
     { name: "api-error", testMatch: /error-notice\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${ERROR_PORT}` } },
+    ...(LIVE
+      ? [{ name: "live", testMatch: /audit-(crawl|interactions)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: process.env.LIVE_WEB_URL ?? "http://localhost:3102" } }]
+      : []),
     ...(STACK
       ? [{ name: "stack", testMatch: /demo\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: process.env.DEMO_WEB_URL ?? "http://localhost:3000" } }]
       : []),
   ],
-  webServer: STACK
+  webServer: STACK || LIVE
     ? undefined
     : [
         {
