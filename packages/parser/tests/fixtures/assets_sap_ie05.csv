@@ -1,0 +1,5 @@
+Equipment;Description of technical object;Manufacturer;Model number;ManufSerialNo.;Functional Location;Superord. Equip.;ABC Indicator;Construct. year;Object type
+10004711;Schraubenkompressor Halle 2;KAESER KOMPRESSOREN SE;CSD 125;KA-5511;DE01-H2-UTIL;;A;2014;COMPRESSOR
+10004712;Spritzgiessmaschine 3;ENGEL AUSTRIA GMBH;victory 200;EN-3301;DE01-H2-MOLD;;A;2018;
+10004713;Temperiergeraet zu SGM 3;;;TT-9;;10004712;B;31.12.2018;
+10004714;Kuehlturm;Unbekannt GmbH;KT-500;;DE01-H2-UTIL;;C;1949;
