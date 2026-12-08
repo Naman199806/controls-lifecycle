@@ -7,6 +7,7 @@ import { Badge, PageHeader } from "@/components/ui/primitives";
 import { getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { PlantTabs } from "@/features/lines/plant-tabs";
 import { ROADMAP_USES_API, getPlantRoadmap } from "@/features/roadmap/api";
 import { PlantRollupView, PlantRoadmapExports } from "@/features/roadmap/plant-rollup-view";
 
@@ -24,6 +25,7 @@ function PlantRoadmapInner() {
       <PageHeader eyebrow={p.name} title="Obsolescence and capex roadmap · plant roll-up"
         description="The sum of each line's roadmap: its approved scenario, else its newest draft. Plan and approve on the line pages."
         actions={<>{!ROADMAP_USES_API && <Badge tone="info">Sample data</Badge>}<PlantRoadmapExports plantId={p.id} /></>} />
+      <PlantTabs plantId={p.id} />
       {roll.error != null ? <ErrorNotice error={roll.error} />
         : !roll.data ? <SkeletonRows rows={6} label="Loading roll-up" />
         : <PlantRollupView data={roll.data} />}

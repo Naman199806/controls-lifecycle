@@ -6,6 +6,7 @@ from . import (
     live, cad_parts, incidents, problem_reports, availability,
     live_watch, alarm_maps,
     shifts, pm_plans, sops, plc_versions, sourcing, roadmaps, oem, audit, line_models,
+    personas, library, migrations_plan,
 )
 from .errors import StoreError, StoreInvalidCursor, StoreInvalidTransition, StoreNotFound
 from .models import (
@@ -24,6 +25,7 @@ __all__ = [
     "live", "cad_parts", "incidents", "problem_reports", "availability",
     "live_watch", "alarm_maps",
     "shifts", "pm_plans", "sops", "plc_versions", "sourcing", "roadmaps", "oem", "audit", "line_models",
+    "personas", "library", "migrations_plan",
     "StoreError", "StoreInvalidCursor", "StoreInvalidTransition", "StoreNotFound",
     "Evidence", "EvidenceIn", "Extraction", "Line", "Machine", "Plant", "StoredDevice",
     "Storeroom", "StoredStoreroomItem", "Page",

@@ -63,6 +63,8 @@ from .routes.oem import router as oem_router
 from .routes.audit import router as audit_router
 from .routes.loto import router as loto_router
 from .routes.line_sim import router as line_sim_router
+from .routes.personas import router as personas_router
+from .routes.library import router as library_router
 
 
 def create_app() -> FastAPI:
@@ -84,6 +86,7 @@ def create_app() -> FastAPI:
         incidents_router, problem_reports_router, availability_router, fault_trace_router, hmi_router,
         shifts_router, pm_router, sops_router, voice_router, plc_versions_router, sourcing_router,
         roadmaps_router, oem_router, audit_router, loto_router, line_sim_router,
+        personas_router, library_router,
     ):
         app.include_router(r)
     register_readiness(app)

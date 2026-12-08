@@ -1,41 +1,45 @@
 "use client";
-import { useParams, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+/**
+ * Line › Performance › PMs due (brief 104). The PM plan moved to each machine (Machine › Maintenance › PM plan);
+ * the line keeps a roll-up linking down. Old links that named a machine (`?machine=`) redirect there.
+ */
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, PageHeader } from "@/components/ui/primitives";
+import { LinePmRollup } from "@/features/lines/pm-rollup";
 import { LineTabs } from "@/features/lines/line-tabs";
-import { getLine, getPlant } from "@/features/plants/api";
+import { getLine, listMachines } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
-import { pmView } from "@/features/pm/logic";
-import { PmLineView } from "@/features/pm/pm-view";
 import { API_CONFIGURED } from "@/lib/api";
 
 function LinePmInner() {
   const { id } = useParams<{ id: string }>();
-  const view = pmView(useSearchParams().get("view"));
+  const search = useSearchParams();
+  const router = useRouter();
+  const machineParam = search.get("machine");
+  useEffect(() => {
+    if (!machineParam) return;
+    const view = search.get("view");
+    router.replace(`/machines/${encodeURIComponent(machineParam)}/pm${view ? `?view=${encodeURIComponent(view)}` : ""}`);
+  }, [machineParam, search, router]);
   const ctx = useLoad(async () => {
-    const line = await getLine(id);
-    return { line, plant: await getPlant(line.plant_id) };
+    const [line, machines] = await Promise.all([getLine(id), listMachines(id)]);
+    return { line, machines };
   }, [id]);
 
+  if (machineParam) return <SkeletonRows rows={4} label="Opening the machine's PM plan" />;
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={6} label="Loading line" />;
-  const { line, plant } = ctx.data;
+  const { line, machines } = ctx.data;
   return (
     <div className="mx-auto max-w-[1400px]">
-      <Breadcrumbs items={[
-        { label: "Plants", href: "/plants" },
-        { label: plant.name, href: `/plants/${encodeURIComponent(plant.id)}` },
-        { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
-        { label: "Maintenance" },
-      ]} />
-      <PageHeader eyebrow={line.name} title="Maintenance plan"
-        description="Tune PM intervals from real failures and keep the PFMEA current. Fixed rules recommend, with the evidence; a person accepts. Read-only toward the CMMS: accepted changes leave as a CSV."
+      <PageHeader eyebrow={line.name} title="PMs due"
+        description="What is due across the line's machines. Each machine keeps its own PM plan: open it to tune intervals, review tasks and PFMEA rows."
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />
-      <PmLineView lineId={line.id} view={view} />
+      <LinePmRollup lineId={line.id} machines={machines.map((m) => ({ id: m.id, name: m.name }))} />
     </div>
   );
 }

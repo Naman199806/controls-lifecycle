@@ -1,0 +1,4 @@
+Timestamp,Tag,Value,Units
+2026-11-30 06:00:00,FL1.Filler.Temp,71.2,degC
+2026-11-30 06:01:00,FL1.Filler.Temp,71.6,degC
+2026-11-30 06:02:00,FL1.Filler.Temp,bad,degC

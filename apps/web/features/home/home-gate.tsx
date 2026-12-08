@@ -1,0 +1,34 @@
+"use client";
+/**
+ * "/" per persona (brief 104): managers get the plant scorecard here; an engineer with a home line and a
+ * maintenance technician are sent to their landing page (My line, My work); anyone else sees the risk dashboard.
+ * Never redirects while the guided tour runs (`?tour=`).
+ */
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
+import { ButtonLink } from "@/components/ui/primitives";
+import { homeRedirect, needsLinePick } from "@/features/personas/logic";
+import { usePersona } from "@/features/personas/persona-provider";
+import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PlantScorecard } from "./plant-scorecard";
+
+export function HomeGate({ dashboard }: { dashboard: ReactNode }) {
+  const { persona, homeLineId, profile } = usePersona();
+  const search = useSearchParams();
+  const router = useRouter();
+  const to = homeRedirect(persona, homeLineId, { tour: search?.has("tour") ?? false });
+  useEffect(() => { if (to) router.replace(to); }, [to, router]);
+  if (!persona || to) return <SkeletonRows rows={6} label="Opening your workspace" />;
+  if (persona === "manager") return <PlantScorecard />;
+  return (
+    <>
+      {needsLinePick(profile) && !search?.has("tour") && (
+        <div className="mx-auto mb-4 flex max-w-[1400px] flex-wrap items-center justify-between gap-3 rounded-lg border border-accent bg-accent-soft px-4 py-3">
+          <p className="text-sm text-ink"><span className="font-semibold">Start with your lines.</span> Pick the lines you own and the app opens on them.</p>
+          <ButtonLink href="/settings/lines" variant="primary">Pick my lines</ButtonLink>
+        </div>
+      )}
+      {dashboard}
+    </>
+  );
+}

@@ -33,7 +33,7 @@ export const ADD_DATA_CARDS: AddDataCard[] = [
     keywords: ["work orders", "maintenance history", "cmms"] },
   { key: "mes", title: "MES and downtime", icon: "lines", href: onLine("/kpis"),
     body: "Production counts and downtime events. They feed OEE, losses and the shift report.",
-    keywords: ["mes", "downtime", "oee", "production"], hint: "Opens Losses & KPIs on your line." },
+    keywords: ["mes", "downtime", "oee", "production"], hint: "Opens KPIs & losses on your line." },
   { key: "process", title: "Process data", icon: "plants", href: onLine(""),
     body: "Parameter readings such as torque and temperature, checked for drift against their limits.",
     keywords: ["process", "historian", "parameters", "drift", "spc"], hint: "Pick a machine, then Data › Process." },

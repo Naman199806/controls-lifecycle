@@ -24,6 +24,8 @@ const PATHS: Record<NavIcon | "menu" | "close" | "chevron" | "collapse" | "expan
   menu: "M2.5 4.5h11M2.5 8h11M2.5 11.5h11",
   close: "M4 4l8 8M12 4l-8 8",
   chevron: "M5 10l3-3 3 3",
+  work: "M2.5 5h11v8h-11zM6 5V3.5h4V5M2.5 8.5h11M7 8.5v1.5h2V8.5",
+  reports: "M3.5 2.5h9v11h-9zM5.5 10.5v-2M8 10.5v-4M10.5 10.5V9",
 };
 
 export function Icon({ name, className = "size-4" }: { name: keyof typeof PATHS; className?: string }) {

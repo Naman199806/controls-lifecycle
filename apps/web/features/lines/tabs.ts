@@ -1,36 +1,40 @@
 /**
- * Line hub map (brief 103): five sections, each with its sub-pages. Every `/lines/[id]/...` route belongs to
- * exactly one section; the active section and pill come from the URL. Pure: unit-tested in
- * features/machines/tabs.test.ts together with the machine map.
+ * Line hub map (briefs 103, 104): five sections, each with its sub-pages. Brief 104 made the hierarchy strict:
+ * a line page shows the line and roll-ups of its machines (with links down), never a machine-specific tool. PM
+ * plans, machine KPIs, incidents and LOTO records of one machine live under that machine.
+ * Every `/lines/[id]/...` route belongs to exactly one section; the active section and pill come from the URL.
+ * Pure: unit-tested in features/machines/tabs.test.ts together with the machine map.
  */
-export type LineSectionKey = "overview" | "run" | "improve" | "maintain" | "plan";
+export type LineSectionKey = "overview" | "run" | "improve" | "plan" | "engineering";
 export type LineSubKey =
-  | "live" | "shift" | "meeting"
-  | "kpis" | "improvements" | "simulate" | "ask"
-  | "maintenance" | "sops" | "skills" | "safety"
-  | "roadmap" | "sourcing" | "oem";
+  | "live" | "shift" | "meeting" | "pm"
+  | "kpis" | "story" | "improvements" | "simulate" | "ask"
+  | "roadmap" | "sourcing" | "oem"
+  | "library" | "fmea" | "doe" | "designs" | "sops" | "skills" | "safety";
 
 export interface SubPage<K extends string = string> { key: K; label: string; href: string }
 export interface Section<S extends string = string, K extends string = string> {
   key: S; label: string; href: string; description: string; subs: SubPage<K>[];
 }
 
-export const LINE_SECTION_KEYS: LineSectionKey[] = ["overview", "run", "improve", "maintain", "plan"];
+export const LINE_SECTION_KEYS: LineSectionKey[] = ["overview", "run", "improve", "plan", "engineering"];
 
-/** [key, label, url segment]. The segment is the existing route: URLs never change. */
+/** [key, label, url segment]. The segment is the existing route: URLs never change. Brief 104 addendum (Dec 8). */
 const LINE_MAP: { key: LineSectionKey; label: string; description: string; subs: [LineSubKey, string, string][] }[] = [
   { key: "overview", label: "Overview", description: "Machines, OEE today, top loss, open incidents and shift status", subs: [] },
-  { key: "run", label: "Run", description: "What is happening on the line now and this shift", subs: [
-    ["live", "Live", "live"], ["shift", "Shift report", "shift"], ["meeting", "Daily meeting", "meeting"],
+  { key: "run", label: "Run", description: "What is happening on the line now and this shift, and the PMs due", subs: [
+    ["live", "Live", "live"], ["shift", "Shift report", "shift"], ["meeting", "Daily meeting", "meeting"], ["pm", "PMs due", "pm"],
   ] },
-  { key: "improve", label: "Improve", description: "Where the line loses time and what to change", subs: [
-    ["kpis", "Losses & KPIs", "kpis"], ["improvements", "Improvements", "proposals"], ["simulate", "Simulate", "simulate"], ["ask", "Ask the line", "ask"],
-  ] },
-  { key: "maintain", label: "Maintain", description: "Keeping the line running safely", subs: [
-    ["maintenance", "Maintenance plan", "pm"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"],
+  { key: "improve", label: "Improve", description: "Where the line loses time, the story behind it and what to change", subs: [
+    ["kpis", "KPIs & losses", "kpis"], ["story", "Line story", "story"], ["improvements", "Improvements", "proposals"],
+    ["simulate", "Simulate", "simulate"], ["ask", "Ask the line", "ask"],
   ] },
   { key: "plan", label: "Plan", description: "Obsolescence, buying and what the OEMs publish", subs: [
     ["roadmap", "Roadmap", "roadmap"], ["sourcing", "Sourcing", "sourcing"], ["oem", "From the OEM", "oem"],
+  ] },
+  { key: "engineering", label: "Engineering", description: "The line's library (FMEAs, DOE, designs and fixtures), SOPs, skills and safety", subs: [
+    ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"],
+    ["designs", "Designs & fixtures", "engineering/designs"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"],
   ] },
 ];
 
@@ -57,7 +61,10 @@ export function activeLineSection(pathname: string, lineId: string): ActiveSecti
   const p = clean(pathname);
   for (const base of new Set([`/lines/${enc(lineId)}`, `/lines/${lineId}`])) {
     if (p === base) return { section: "overview", sub: null };
-    if (p.startsWith(base + "/")) return SEG_TO[p.slice(base.length + 1).split("/")[0]] ?? null;
+    if (p.startsWith(base + "/")) {
+      const parts = p.slice(base.length + 1).split("/");
+      return SEG_TO[parts.slice(0, 2).join("/")] ?? SEG_TO[parts[0]] ?? null;
+    }
   }
   return null;
 }
@@ -66,4 +73,29 @@ export function activeLineSection(pathname: string, lineId: string): ActiveSecti
 export function lineDestinations(lineId: string): { label: string; section: string; href: string }[] {
   return lineSections(lineId).flatMap((s) =>
     s.subs.length ? s.subs.map((p) => ({ label: p.label, section: s.label, href: p.href })) : [{ label: s.label, section: s.label, href: s.href }]);
+}
+
+// ---- plant hub (brief 104) -----------------------------------------------------------------
+
+export type PlantSectionKey = "overview" | "roadmap" | "sharing" | "add-data";
+
+/** Plant: Overview (line scorecards) · Roadmap roll-up · Sharing with OEMs · Add data for the plant. */
+export function plantSections(plantId: string): Section<PlantSectionKey, never>[] {
+  const p = `/plants/${enc(plantId)}`;
+  return [
+    { key: "overview", label: "Overview", description: "Every line of the plant at a glance", href: p, subs: [] },
+    { key: "roadmap", label: "Roadmap", description: "Obsolescence and capex roll-up across the lines", href: `${p}/roadmap`, subs: [] },
+    { key: "sharing", label: "Sharing", description: "What this plant shares with its OEMs", href: `${p}/sharing`, subs: [] },
+    { key: "add-data", label: "Add data", description: "Upload and import for this plant", href: `/add-data?plant=${enc(plantId)}`, subs: [] },
+  ];
+}
+
+export function activePlantSection(pathname: string, plantId: string): ActiveSection<PlantSectionKey, never> | null {
+  const p = clean(pathname);
+  for (const base of new Set([`/plants/${enc(plantId)}`, `/plants/${plantId}`])) {
+    if (p === base) return { section: "overview", sub: null };
+    const seg = p.startsWith(base + "/") ? p.slice(base.length + 1).split("/")[0] : null;
+    if (seg === "roadmap" || seg === "sharing") return { section: seg, sub: null };
+  }
+  return null;
 }

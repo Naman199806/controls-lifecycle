@@ -1,4 +1,4 @@
-# Navigation map (brief 103)
+# Navigation map (briefs 103, 104)
 
 Line first: the line is the home of almost everything. At every level there are at most six choices, and
 anything is two clicks or one search away. No URL changed; pages that left the sidebar keep their address
@@ -14,7 +14,8 @@ Source of truth (unit-tested, so this page and the app cannot drift silently):
 | Context bar (Plant ▾ › Line ▾ › Machine ▾), last line | `apps/web/components/shell/context.ts`, `context-bar.tsx` | `context.test.ts` |
 | Search everywhere (Ctrl/⌘ K) | `apps/web/features/search/` | `rank.test.ts` |
 | Add data hub cards | `apps/web/components/shell/add-data-cards.ts` | via search tests |
-| Browser walk-through | `tests/browser/specs/navigation.spec.ts` | |
+| Personas: landing, sidebar, line picker | `apps/web/features/personas/logic.ts`, `nav-items.ts` (`navGroups`, `phoneBar`) | `logic.test.ts`, `nav-items.test.ts` |
+| Browser walk-through | `tests/browser/specs/navigation.spec.ts`, `personas.spec.ts` | |
 
 ## 1. Sidebar: 4 groups, 11 items
 
@@ -55,30 +56,56 @@ On top of every page. On plant, line and machine pages it is a switcher trail:
 - Off the hierarchy it names the group and page (for example "Work › Incidents") with a "Back to your line" link.
 - Right side: the **Search** button (Ctrl K).
 
-## 3. Line hub: 5 sections
+## 3. Line hub: 5 sections (brief 104 addendum)
 
 | Section | Pages (pills) | URL |
 |---|---|---|
 | **Overview** (default) | — machines with live state, OEE today, top loss, open incidents and actions, shift status | `/lines/{id}` |
-| **Run** | Live · Shift report · Daily meeting | `live`, `shift`, `meeting` |
-| **Improve** | Losses & KPIs · Improvements · Simulate · Ask the line | `kpis`, `proposals`, `simulate`, `ask` |
-| **Maintain** | Maintenance plan · SOPs · Skills · Safety & quality | `pm`, `sops` (+ `sops/{sopId}`), `skills`, `loto` (+ `loto/*`) |
+| **Run** | Live · Shift report · Daily meeting · PMs due (roll-up; each row opens the machine's PM plan) | `live`, `shift`, `meeting`, `pm` |
+| **Improve** | KPIs & losses · Line story · Improvements · Simulate · Ask the line | `kpis`, `story`, `proposals`, `simulate`, `ask` |
 | **Plan** | Roadmap · Sourcing · From the OEM | `roadmap`, `sourcing`, `oem` |
+| **Engineering** | Library (placeholder, brief 106) · SOPs · Skills · Safety & quality | `engineering`, `sops` (+ `sops/{sopId}`), `skills`, `loto` (+ `loto/*`) |
 
 A section tab opens its first page. Page titles use the pill names; the eyebrow names the line.
 
-## 4. Machine hub: 5 sections
+## 4. Machine hub: 6 sections (brief 104 addendum)
+
+Strict hierarchy Plant › Line › Machine: anything about one machine lives on the machine.
 
 | Section | Pages (pills) | URL |
 |---|---|---|
 | **Overview** (default) | — header facts, risk, devices, robot section, open actions | `/machines/{id}` |
-| **Troubleshoot** | Ask / fault code · Incidents · PLC logic | `troubleshoot`, `incidents` (new), `fault-trace` |
-| **Data** | Process · Live · PLC changes | `process`, `/lines/{line}/live?machine={id}`, `changes` |
-| **Parts** | Parts and spares · Retrofit · Fixtures | `parts` (new), `retrofit`, `/cad?machine={id}` |
-| **Docs** | Manuals · SOPs · HMI view setup | `manuals`, `/lines/{line}/sops`, `/hmi/setup/{id}` |
+| **Performance** | OEE & downtime · Live · Process | `performance` (new), `/lines/{line}/live?machine={id}`, `process` |
+| **Maintenance & history** | History (one dated timeline) · PM plan · Work orders · Incidents · Downtime log · LOTO · PLC changes | `history`, `pm`, `work-orders`, `incidents`, `downtime`, `loto` (all new but incidents), `changes` |
+| **Troubleshoot** | Ask / fault code · PLC logic | `troubleshoot`, `fault-trace` |
+| **Parts** | Parts and spares · Retrofit · Fixtures · Quotes | `parts`, `retrofit`, `/cad?machine={id}`, `/sourcing/new?machine={id}&line={line}` |
+| **Knowledge** | Notes (placeholder, brief 106) · Manuals · SOPs · HMI view | `knowledge`, `manuals`, `/lines/{line}/sops`, `/hmi/setup/{id}` |
 
 Machine header: one primary action, **Open incident**, and **More ▾** (Upload PLC project, Export report,
-HMI view, Get quotes). The long eyebrow link chain is gone (the context bar carries plant and line).
+HMI view, Get quotes). Old line links redirect: `/lines/{id}/pm?machine=M` → `/machines/M/pm`,
+`/lines/{id}/kpis?machine=M` → `/machines/M/performance`, `/lines/{id}/loto?machine=M` → `/machines/M/loto`.
+
+Plant hub (`/plants/{id}`): Overview · Roadmap · Sharing · Add data.
+
+## 4b. Personas (brief 104)
+
+A persona shapes the app for one person: landing page, sidebar, density. It is **not** a permission; every page
+stays reachable by search and links. Default from the tenant role (owner/admin → Manager, others → Line
+engineer); switch any time in the sidebar's **Workspace** menu. Stored per member (`member_profile`, 0037).
+
+| Persona | Lands on | Sidebar | Phone bar |
+|---|---|---|---|
+| **Line engineer** | their line `/lines/{home}` (no line yet: `/` with a "Pick my lines" prompt) | Home, Lines, Incidents, Review, Alerts · Spares, Find a part, Sourcing, Fixtures · Add data · Settings | Home, Lines, Incidents, Search, More |
+| **Manager** | plant scorecard `/` (line filter, remembered) → line story `/lines/{id}/story` | Home, Lines, Incidents, Reports · Settings | Home, Lines, Incidents, Search, More |
+| **Maintenance** | My work `/my-work` | My work, Incidents · Find a part, Spares · Settings | My work, Incidents, Spares, Search, More |
+
+Manager pages show KPIs and the story behind them: no catalog numbers, PLC terms or device detail.
+
+**Line first.** The **Lines** item always opens the line picker (`/lines`): cards with plant, owner, OEE today
+and open incidents; **My lines** first, then **All lines in {plant}**. A user with one line skips the picker
+(`/lines?all=1` shows it anyway). Engineers own several lines and pick them in **Settings › My lines** (also the
+first-login prompt); new picks are *unconfirmed* until an owner/admin confirms or overrides them in
+**Settings › Team**. Home line = chosen, else the first line owned, else the first worked on.
 
 ## 5. Search everywhere (Ctrl/⌘ K)
 
@@ -123,16 +150,18 @@ open on your last line. Existing pages stay where they were; empty states point 
 | Old line tab | Now |
 |---|---|
 | Machines | Overview |
-| KPIs | Improve › Losses & KPIs |
+| KPIs | Improve › KPIs & losses (one machine: Machine › Performance) |
 | Live, Shift, Meeting | Run › Live / Shift report / Daily meeting |
 | Improvements, Simulate, Ask | Improve › Improvements / Simulate / Ask the line |
-| Maintenance, SOPs, Skills, Safety & quality | Maintain › … |
+| Maintenance (PM plan) | Machine › Maintenance & history › PM plan; the line keeps Run › PMs due |
+| SOPs, Skills, Safety & quality | Engineering › … (LOTO per machine: Machine › Maintenance & history › LOTO) |
 | Roadmap, Sourcing, From the OEM | Plan › … |
 
 | Old machine tab | Now |
 |---|---|
 | Overview | Overview |
-| Troubleshoot, Incidents, PLC logic | Troubleshoot › Ask / fault code / Incidents / PLC logic |
-| Process, Live, PLC changes | Data › … |
-| Retrofit, Parts (CAD) | Parts › Retrofit / Fixtures (and new Parts and spares) |
-| Manuals | Docs › Manuals (and SOPs, HMI view setup) |
+| Troubleshoot, PLC logic | Troubleshoot › Ask / fault code / PLC logic |
+| Incidents, PLC changes | Maintenance & history › Incidents / PLC changes |
+| Process, Live | Performance › … |
+| Retrofit, Parts (CAD) | Parts › Retrofit / Fixtures (and Parts and spares, Quotes) |
+| Manuals | Knowledge › Manuals (and Notes, SOPs, HMI view setup) |
