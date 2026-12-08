@@ -6,17 +6,24 @@ extractions point back here through ``source_document_id``.
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from ._sql import one_or_none, paged_by_id, require_visible
+from ._sql import one_or_none, paged_by_id, require_visible, rows
 from .errors import StoreInvalidInput, StoreNotFound
 from .pagination import Page
 from .session import TenantSession
 
-KINDS = ("l5x", "aml", "gxworks_csv", "storeroom", "cmms", "mes", "photo", "manual", "other")
+# Must match the CHECK constraint on document.kind (latest: db/migrations/0018). A test keeps them in sync.
+KINDS = ("l5x", "aml", "gxworks_csv", "storeroom", "cmms", "mes", "photo", "manual", "other",
+         "fanuc_ls", "abb_rapid", "robot_alarm_csv")
+# Robot exports are attached to their machine with a parsed summary (document.machine_id / metadata).
+ROBOT_KINDS = ("fanuc_ls", "abb_rapid", "robot_alarm_csv")
+MAX_METADATA_BYTES = 8 * 1024 * 1024      # same as the CHECK on document.metadata
+MAX_MACHINE_DOCUMENTS = 200
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 _COLS = "id, kind, filename, sha256, size_bytes, storage_path, status, uploaded_by, created_at"
@@ -107,3 +114,45 @@ def list_by_plant(s: TenantSession, plant_id: UUID, cursor: str | None = None,
              "join machine m on m.id = d.machine_id join line l on l.id = m.line_id "
              "where l.plant_id = :p)"]
     return paged_by_id(s, "document", _SELECT, where, {"p": plant_id}, cursor, limit, _map)
+
+
+# --- documents attached to a machine (robot programs, summaries, alarm logs; migration 0018) ----------
+
+@dataclass(frozen=True)
+class MachineDocument:
+    id: UUID
+    kind: str
+    filename: str | None
+    created_at: datetime
+    metadata: dict
+
+
+def attach_to_machine(s: TenantSession, document_id: UUID, machine_id: UUID, metadata: dict) -> None:
+    """Attach a parsed document to its machine and store its summary JSON (replaces earlier metadata)."""
+    if not isinstance(metadata, dict):
+        raise StoreInvalidInput("metadata must be a JSON object", details={"field": "metadata"})
+    payload = json.dumps(metadata, separators=(",", ":"), default=str)
+    if len(payload.encode("utf-8")) > MAX_METADATA_BYTES:
+        raise StoreInvalidInput("metadata is too large", details={"field": "metadata",
+                                                                   "limit": MAX_METADATA_BYTES})
+    require_visible(s, "machine", machine_id)
+    r = one_or_none(s, "update document set machine_id = :m, metadata = cast(:meta as jsonb) "
+                       "where id = :id returning id", m=machine_id, meta=payload, id=document_id)
+    if r is None:
+        raise StoreNotFound(f"document {document_id} not found",
+                            details={"table": "document", "id": str(document_id)})
+
+
+def list_for_machine(s: TenantSession, machine_id: UUID, kinds: tuple[str, ...] = ROBOT_KINDS,
+                     limit: int = MAX_MACHINE_DOCUMENTS) -> list[MachineDocument]:
+    """Documents attached to a machine, newest first, bounded by ``limit`` (max 200)."""
+    bad = [k for k in kinds if k not in KINDS]
+    if bad or not kinds:
+        raise StoreInvalidInput("unknown document kind", details={"field": "kinds", "kinds": bad})
+    require_visible(s, "machine", machine_id)
+    n = max(1, min(int(limit), MAX_MACHINE_DOCUMENTS))
+    found = rows(s, "select id, kind, filename, created_at, metadata from document "
+                    "where machine_id = :m and kind = any(:kinds) "
+                    "order by created_at desc, id desc limit :n", m=machine_id, kinds=list(kinds), n=n)
+    return [MachineDocument(id=r.id, kind=r.kind, filename=r.filename, created_at=r.created_at,
+                            metadata=dict(r.metadata or {})) for r in found]

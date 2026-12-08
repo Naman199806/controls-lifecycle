@@ -689,6 +689,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/robot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Machine Robot
+         * @description Robot programs, controller, I/O map and last alarms from uploaded robot exports (read-only).
+         */
+        get: operations["machine_robot_machines__machine_id__robot_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/walkdowns": {
         parameters: {
             query?: never;
@@ -2956,6 +2976,133 @@ export interface components {
             /** Weights Version */
             weights_version: string;
         };
+        /** RobotAlarmOut */
+        RobotAlarmOut: {
+            /** Code */
+            code: string;
+            /** Occurred At */
+            occurred_at: string;
+            /** Raw Severity */
+            raw_severity?: string | null;
+            /** Severity */
+            severity: string;
+            /** Text */
+            text: string;
+        };
+        /** RobotController */
+        RobotController: {
+            /** Controller Model */
+            controller_model?: string | null;
+            /** File */
+            file?: string | null;
+            /** Robot Model */
+            robot_model?: string | null;
+            /** Robot Name */
+            robot_name?: string | null;
+            /** Software Version */
+            software_version?: string | null;
+            /** Vendor */
+            vendor: string;
+        };
+        /** RobotDocumentOut */
+        RobotDocumentOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Filename */
+            filename?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+        };
+        /** RobotProgramOut */
+        RobotProgramOut: {
+            /**
+             * Calls
+             * @default []
+             */
+            calls: string[];
+            /** Comment */
+            comment?: string | null;
+            /** File */
+            file?: string | null;
+            /**
+             * Io Count
+             * @default 0
+             */
+            io_count: number;
+            /** Kind */
+            kind: string;
+            /**
+             * Line Count
+             * @default 0
+             */
+            line_count: number;
+            /** Module */
+            module?: string | null;
+            /**
+             * Motion Count
+             * @default 0
+             */
+            motion_count: number;
+            /** Name */
+            name: string;
+            /** Vendor */
+            vendor: string;
+        };
+        /** RobotSection */
+        RobotSection: {
+            /** Alarm Count */
+            alarm_count: number;
+            /** Alarms By Severity */
+            alarms_by_severity: {
+                [key: string]: number;
+            };
+            /** Called Routines */
+            called_routines: string[];
+            /** Controllers */
+            controllers: components["schemas"]["RobotController"][];
+            /** Documents */
+            documents: components["schemas"]["RobotDocumentOut"][];
+            /** Io */
+            io: components["schemas"]["RobotSignalOut"][];
+            /** Io Count */
+            io_count: number;
+            /** Last Alarms */
+            last_alarms: components["schemas"]["RobotAlarmOut"][];
+            /** Missing Routines */
+            missing_routines: string[];
+            /** Programs */
+            programs: components["schemas"]["RobotProgramOut"][];
+            /** Tools */
+            tools: string[];
+            /** Work Objects */
+            work_objects: string[];
+        };
+        /** RobotSignalOut */
+        RobotSignalOut: {
+            /** Comment */
+            comment?: string | null;
+            /** Direction */
+            direction: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /**
+             * Used By
+             * @default []
+             */
+            used_by: string[];
+            /** Vendor */
+            vendor: string;
+        };
         /** ScanIn */
         ScanIn: {
             /**
@@ -4715,6 +4862,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineRiskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_robot_machines__machine_id__robot_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RobotSection"];
                 };
             };
             /** @description Validation Error */

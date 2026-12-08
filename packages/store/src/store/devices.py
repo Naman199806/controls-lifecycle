@@ -18,9 +18,11 @@ _COLS = ("id, machine_id, name, raw_catalog_number, vendor, firmware, parent_nam
 _SELECT = f"select {_COLS} from device"
 
 # document.kind -> device.source (device.source has a narrower check constraint)
-_SOURCE_BY_DOC_KIND = {"l5x": "l5x", "aml": "aml", "gxworks_csv": "gxworks_csv", "photo": "photo"}
-# Must match the CHECK constraint on device.source (latest: db/migrations/0009). A test keeps them in sync.
-DEVICE_SOURCES = frozenset({"l5x", "aml", "gxworks_csv", "photo", "nameplate_photo", "scan", "manual"})
+_SOURCE_BY_DOC_KIND = {"l5x": "l5x", "aml": "aml", "gxworks_csv": "gxworks_csv", "photo": "photo",
+                       "fanuc_ls": "fanuc_ls", "abb_rapid": "abb_rapid"}
+# Must match the CHECK constraint on device.source (latest: db/migrations/0018). A test keeps them in sync.
+DEVICE_SOURCES = frozenset({"l5x", "aml", "gxworks_csv", "photo", "nameplate_photo", "scan", "manual",
+                            "fanuc_ls", "abb_rapid", "robot_alarm_csv"})
 
 _UPSERT = f"""
 insert into device (tenant_id, machine_id, name, raw_catalog_number, vendor, firmware,

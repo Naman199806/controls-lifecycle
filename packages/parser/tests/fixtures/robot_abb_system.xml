@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic ABB system summary for tests -->
+<SystemInfo>
+  <Controller Name="CELL4_R2" ControllerType="IRC5" SerialNumber="00-00000"/>
+  <RobotWare Version="6.15.02"/>
+  <Robot Type="IRB 6700-200/2.60"/>
+  <IODevice Name="d652" Product="DSQC 652"/>
+  <IODevice Name="PN_Internal_Device" Product="PROFINET Internal Device"/>
+</SystemInfo>

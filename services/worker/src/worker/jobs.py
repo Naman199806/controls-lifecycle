@@ -92,11 +92,21 @@ def run_job(task, kind: str, job_id: Optional[str], request_id: str, tenant_id: 
 
 
 def _parse(document_ref: str, filename: str, tenant_id: str):
-    """Parse a stored document by extension; unsupported types fail permanently."""
+    """Parse a stored document by extension; unsupported types fail permanently.
+
+    Robot exports (brief 74): .ls/.dg (FANUC), .mod/.modx/.sys/.xml (ABB), and a .csv whose header
+    is an alarm log. Robot results carry `document_kind` and `metadata()` for the machine page.
+    """
     from parser import parse_aml, parse_gxworks_csv, parse_l5x
+    from parser.robots import ROBOT_EXTENSIONS, RobotParseError, looks_like_robot_alarm_csv, parse_robot_file
 
     data = deps.documents().get(document_ref, tenant_id)
     ext = PurePath(filename).suffix.lower()
+    if ext in ROBOT_EXTENSIONS or ext == ".xml" or (ext == ".csv" and looks_like_robot_alarm_csv(data)):
+        try:
+            return parse_robot_file(filename, data)
+        except RobotParseError as exc:
+            raise PermanentJobError(str(exc), "PARSER_ROBOT_INVALID") from exc
     parsers = {".l5x": parse_l5x, ".aml": parse_aml, ".csv": parse_gxworks_csv}
     if ext not in parsers:
         raise PermanentJobError(f"unsupported file type {ext or '(none)'}", "WORKER_UNSUPPORTED_FILE_TYPE")
@@ -136,14 +146,17 @@ def ingest_into_machine(self, document_ref: str, filename: str, machine_id: str,
 
         result = _parse(document_ref, filename, tenant_id)
         data = deps.documents().get(document_ref, tenant_id)  # second read: _parse keeps its signature
-        kind = {".l5x": "l5x", ".aml": "aml", ".csv": "gxworks_csv"}.get(PurePath(filename).suffix.lower(), "other")
+        kind = getattr(result, "document_kind", None) or {".l5x": "l5x", ".aml": "aml", ".csv": "gxworks_csv"}.get(
+            PurePath(filename).suffix.lower(), "other")
         with store.tenant_session(_store_engine(), tenant_id, user_id) as s:
             doc = store_documents.create(s, kind, PurePath(filename).name, hashlib.sha256(data).hexdigest(),
                                          len(data), f"{tenant_id}/{document_ref}", user_id)
             # source=None: the store derives device.source from the document kind.
             rows = store.devices.upsert_from_ingest(s, machine_id, doc.id, result.devices)
-        return {"document_ref": document_ref, "document_id": str(doc.id), "devices_upserted": len(rows),
-                "warnings": list(result.warnings)}
+            if hasattr(result, "metadata"):  # robot program / summary / alarm log: attach to the machine
+                store_documents.attach_to_machine(s, doc.id, machine_id, result.metadata())
+        return {"document_ref": document_ref, "document_id": str(doc.id), "document_kind": kind,
+                "devices_upserted": len(rows), "warnings": list(result.warnings)}
     return run_job(self, "ingest_into_machine", job_id, request_id, tenant_id, work)
 
 
