@@ -4,6 +4,8 @@
 -e packages/jobqueue
 -e packages/store
 -e packages/cad[build]
+-e packages/integrations/copia
+-e packages/integrations/sparetech
 -e services/worker
 -e services/api
 -e services/collector
