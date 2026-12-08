@@ -1,18 +1,26 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT_DEVICE_PATH, IDLE, SEEN_KEY, devicePathFrom, keyAction, placePopover, progressLabel, readSeen, reduce,
-  routeMatches, startRequested, stepPath, writeSeen, type TourState,
+  DEFAULT_DEVICE_PATH, IDLE, SEEN_KEY, activeSteps, devicePathFrom, keyAction, placePopover, progressLabel, readSeen, reduce,
+  routeFound, routeMatches, startRequested, stepPath, writeSeen, type TourState, type TourStep,
 } from "./machine";
 import { TOUR_STEPS } from "./steps";
+import {
+  DEMO_DRIFT, DEMO_FAULT, DEMO_FIX_PART, DEMO_LINE, DEMO_MACHINES, DEMO_PLANT, DEMO_PROPOSALS_PATH, DEMO_TOP_LOSS,
+} from "../demo";
 
 const N = TOUR_STEPS.length;
 const run = (index: number, device: string | null = null): TourState => ({ status: "running", index, device });
 
-test("the tour has 6-8 steps, each with a short title, plain body, a path and a target", () => {
-  assert.ok(N >= 6 && N <= 8, `got ${N} steps`);
+const ALL = TOUR_STEPS;
+const ctx = { devicePath: null };
+const paths = (steps: TourStep[]) => steps.map((s) => stepPath(s, ctx));
+
+test("the tour has 7 core steps plus the optional proposal step, each with a short title, plain body, a path and a target", () => {
+  assert.equal(ALL.length, 8);
+  assert.equal(activeSteps(ALL, () => false).length, 7);
   const ids = new Set<string>();
-  for (const s of TOUR_STEPS) {
+  for (const s of ALL) {
     assert.ok(!ids.has(s.id), `duplicate id ${s.id}`);
     ids.add(s.id);
     assert.ok(s.title.length > 0 && s.title.length <= 40, s.title);
@@ -23,23 +31,49 @@ test("the tour has 6-8 steps, each with a short title, plain body, a path and a 
   }
 });
 
-test("steps walk dashboard -> top risk -> device -> review -> report -> walkdown in that order", () => {
-  const paths = TOUR_STEPS.map((s) => stepPath(s, { devicePath: "/devices/Local" }));
-  assert.equal(paths[0], "/");
-  assert.equal(paths[1], "/");
-  const firstDevice = paths.findIndex((p) => p.startsWith("/devices/"));
-  const review = paths.indexOf("/review");
-  const report = paths.findIndex((p) => p.startsWith("/reports/"));
-  const walk = paths.findIndex((p) => p.startsWith("/walkdown"));
-  assert.ok(firstDevice > 1 && review > firstDevice && report > review && walk > report && walk === N - 1);
-  const deviceTabs = paths.filter((p) => p.startsWith("/devices/")).map((p) => new URL(p, "http://x").searchParams.get("tab"));
-  assert.deepEqual(deviceTabs, ["lifecycle", "replacement", "migration"]);
+test("one story on the demo line: KPIs -> capper -> troubleshoot -> process -> spares -> review -> report -> proposal", () => {
+  const capper = `/machines/${DEMO_MACHINES.capper.id}`;
+  assert.deepEqual(paths(ALL), [
+    `/lines/${DEMO_LINE.id}/kpis`, capper, `${capper}/troubleshoot`, `${capper}/process`,
+    `/spares?plant=${DEMO_PLANT.id}`, "/review", `/reports/plant/${DEMO_PLANT.id}`, DEMO_PROPOSALS_PATH,
+  ]);
+  assert.match(ALL[0].body, new RegExp(DEMO_TOP_LOSS.reasonText, "i"));
+  assert.match(ALL[0].body, new RegExp(DEMO_MACHINES.capper.name));
+  assert.match(ALL[2].body, new RegExp(DEMO_FAULT.code));
+  assert.match(ALL[3].body, /Nelson/);
+  assert.match(ALL[3].body, new RegExp(DEMO_DRIFT.name, "i"));
+  assert.match(ALL[4].body, new RegExp(DEMO_FIX_PART.catalogNumber));
 });
 
-test("the AI step never claims compatibility and says a person decides", () => {
-  const review = TOUR_STEPS.find((s) => s.id === "review")!;
+test("the troubleshoot step looks up the demo fault code (read-only), no other step fills anything", () => {
+  const withFill = ALL.filter((s) => s.fill);
+  assert.deepEqual(withFill.map((s) => s.id), ["troubleshoot"]);
+  assert.equal(withFill[0].fill!.value, DEMO_FAULT.code);
+});
+
+test("the proposal step shows only when its page exists", () => {
+  const last = ALL[ALL.length - 1];
+  assert.equal(last.requires, DEMO_PROPOSALS_PATH);
+  assert.ok(ALL.slice(0, -1).every((s) => !s.requires));
+  assert.equal(activeSteps(ALL, (p) => p === DEMO_PROPOSALS_PATH).length, 8);
+  assert.deepEqual(activeSteps(ALL, () => false).map((s) => s.id), ALL.slice(0, -1).map((s) => s.id));
+  assert.match(last.body, /payback/i);
+  assert.match(last.body, /person/i);
+});
+
+test("routeFound: a page that answers below 400 exists; 404 and network errors do not", () => {
+  assert.equal(routeFound(200), true);
+  assert.equal(routeFound(307), true);
+  assert.equal(routeFound(404), false);
+  assert.equal(routeFound(500), false);
+  assert.equal(routeFound(null), false);
+});
+
+test("AI steps never claim compatibility and say a person decides", () => {
+  const review = ALL.find((s) => s.id === "review")!;
   assert.match(review.body, /person/i);
-  for (const s of TOUR_STEPS) assert.doesNotMatch(`${s.title} ${s.body}`, /AI[^.]*(compatible|safe to install)/i);
+  for (const s of ALL) assert.doesNotMatch(`${s.title} ${s.body}`, /AI[^.]*(compatible|safe to install)/i);
+  for (const s of ALL) assert.doesNotMatch(s.body, /\b(write|download|push)s? (to|into) (the )?(PLC|MES|CMMS|robot)/i);
 });
 
 test("start, next, back and exit move through the steps and stop at the ends", () => {
@@ -82,10 +116,11 @@ test("devicePathFrom accepts only same-site device links and drops the query", (
   assert.equal(devicePathFrom("/devices/"), null);
 });
 
-test("device steps use the device found on the dashboard, else the demo default", () => {
-  const lifecycle = TOUR_STEPS.find((s) => s.id === "lifecycle")!;
-  assert.equal(stepPath(lifecycle, { devicePath: "/devices/DO_Slot3" }), "/devices/DO_Slot3?tab=lifecycle");
-  assert.equal(stepPath(lifecycle, { devicePath: null }), `${DEFAULT_DEVICE_PATH}?tab=lifecycle`);
+test("stepPath uses the found device for function paths and returns fixed paths as they are", () => {
+  const dev = { ...ALL[0], path: (c: { devicePath: string | null }) => `${c.devicePath ?? DEFAULT_DEVICE_PATH}?tab=x` };
+  assert.equal(stepPath(dev, { devicePath: "/devices/DO_Slot3" }), "/devices/DO_Slot3?tab=x");
+  assert.equal(stepPath(dev, { devicePath: null }), `${DEFAULT_DEVICE_PATH}?tab=x`);
+  assert.equal(stepPath(ALL[1], { devicePath: "/devices/X" }), `/machines/${DEMO_MACHINES.capper.id}`);
 });
 
 test("routeMatches compares path (decoded, no trailing slash) and the step's query params only", () => {

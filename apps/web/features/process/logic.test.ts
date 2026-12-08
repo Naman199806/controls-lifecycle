@@ -4,7 +4,7 @@ import { counts, fileProblem, fmtNum, importSummary, nearestIndex, parseSpec, so
 import { mockProcess, seedProcessDb } from "./mock";
 import type { ProcessParameter } from "./types";
 
-const p = (o: Partial<ProcessParameter>): ProcessParameter => ({ ...seedProcessDb().series["pp-temp"].param, ...o });
+const p = (o: Partial<ProcessParameter>): ProcessParameter => ({ ...seedProcessDb().series["pp-speed"].param, ...o });
 
 test("sortParameters puts out of spec, then drifting first", () => {
   const got = sortParameters([p({ id: "a", name: "A", status: "in_control" }), p({ id: "b", name: "B", status: "drifting" }),
@@ -63,9 +63,9 @@ test("mock: the demo Cap press has one drifting / out-of-spec parameter and cite
   const ps = mockProcess.list(db, "mach-press");
   const c = counts(ps);
   assert.equal(c.total, 4);
-  const force = ps.find((x) => x.name === "Press force")!;
+  const force = ps.find((x) => x.name === "Cap torque")!;
   assert.equal(force.status, "out_of_spec");
-  assert.equal(ps.find((x) => x.name === "Platen temperature")!.status, "in_control");
+  assert.equal(ps.find((x) => x.name === "Spindle speed")!.status, "in_control");
   assert.equal(ps.find((x) => x.name === "Cycle time")!.status, "drifting");
   const chart = mockProcess.chart(db, force.id, 120);
   assert.ok(chart.downsampled && chart.points.length < chart.total_samples);
@@ -78,7 +78,7 @@ test("mock: the demo Cap press has one drifting / out-of-spec parameter and cite
 
 test("mock: manual spec re-evaluates; import adds parameters", () => {
   const db = seedProcessDb();
-  const p2 = mockProcess.setSpec(db, "pp-temp", { lsl: 179.9, usl: 180.1, target: null });
+  const p2 = mockProcess.setSpec(db, "pp-speed", { lsl: 299.9, usl: 300.1, target: null });
   assert.equal(p2.status, "out_of_spec");
   assert.equal(p2.spec_source, "manual");
   const r = mockProcess.importCsv(db, "mach-wrap", "w.csv", "ts,Film tension [N]\n2026-12-01T06:00:00Z,12\n2026-12-01T06:05:00Z,abc\nnope,1\n");
