@@ -1,16 +1,19 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import {
   Badge, Button, Card, CardHeader, CatalogNo, EmptyState, Field, Input, PageHeader, Select, Skeleton, Stat, StatusPill, Table, Td, Th, cx,
 } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
+import { readPrefill } from "@/features/parts/links";
+import { PartAvailability } from "@/features/parts/part-availability";
 import { getSelectionOptions, listSelectionPlants, matchParts, proposeRequirement } from "./api";
 import {
   FIELDS, aiStatusText, derivedResponseMs, emptyForm, fieldLabel, formFromRequirement, isEmptyRequirement, isUrl, leadTimeText,
   optionLabel, optionsFor, quotesByField, requirementFromForm, shelfText, splitChecks, type FieldMeta, type RequirementForm,
 } from "./logic";
-import { DEMO_TEXT, scenarioFrom } from "./mock";
+import { DEMO_TEXT, scenarioFrom, specRequirement } from "./mock";
 import type { Excluded, FieldProposal, PartResult, Requirement, RequirementProposal, SelectionOptions, SelectionResult, SpecCheck } from "./types";
 
 type Phase<T> = { state: "idle" } | { state: "loading" } | { state: "error"; error: unknown } | { state: "done"; data: T };
@@ -18,16 +21,33 @@ type Phase<T> = { state: "idle" } | { state: "loading" } | { state: "error"; err
 /** /select: describe a sensor or part need, confirm the fields, and see the best three that meet the spec. */
 export function SelectionView({ mock }: { mock?: string | null }) {
   const scenario = scenarioFrom(mock);
+  const q = useSearchParams();
+  const prefill = useMemo(() => readPrefill((k) => q.get(k)), [q]);
   const plants = useLoad(() => listSelectionPlants(scenario), [scenario]);
   const options = useLoad(() => getSelectionOptions(scenario), [scenario]);
   // null: not picked yet (first plant); "": no plant, catalog only.
   const [plantPicked, setPlantPicked] = useState<string | null>(null);
-  const plantValue = plantPicked ?? plants.data?.[0]?.id ?? "";
+  // ?plant= from a deep link wins over the first plant, when it is one of the plants listed.
+  const linked = prefill.plant && plants.data?.some((p) => p.id === prefill.plant) ? prefill.plant : null;
+  const plantValue = plantPicked ?? linked ?? plants.data?.[0]?.id ?? "";
   const plantId = plantValue || null;
 
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => (prefill.catalog ? `Alternative to ${prefill.catalog}` : ""));
   const [proposal, setProposal] = useState<Phase<RequirementProposal>>({ state: "idle" });
-  const [form, setForm] = useState<RequirementForm>(emptyForm);
+  // ?catalog= prefills the fields from that part's spec sheet when it is on file (a person still checks them).
+  const [form, setForm] = useState<RequirementForm>(() => {
+    const spec = prefill.catalog ? specRequirement(prefill.catalog) : null;
+    return spec ? formFromRequirement(spec) : emptyForm();
+  });
+  const [seenCatalog, setSeenCatalog] = useState(prefill.catalog);
+  if (prefill.catalog !== seenCatalog) {   // a new ?catalog= while the page is open
+    setSeenCatalog(prefill.catalog);
+    if (prefill.catalog) {
+      setText(`Alternative to ${prefill.catalog}`);
+      const spec = specRequirement(prefill.catalog);
+      if (spec) setForm(formFromRequirement(spec));
+    }
+  }
   const [result, setResult] = useState<Phase<SelectionResult>>(scenario === "loading" ? { state: "loading" } : { state: "idle" });
 
   const { requirement, errors } = useMemo(() => requirementFromForm(form), [form]);
@@ -80,6 +100,15 @@ export function SelectionView({ mock }: { mock?: string | null }) {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
+          {prefill.catalog && (
+            <Card aria-labelledby="replacing-title">
+              <CardHeader title={<span id="replacing-title">Finding an alternative to <CatalogNo>{prefill.catalog}</CatalogNo></span>}
+                subtitle={`${prefill.from ? `From ${FROM_LABEL[prefill.from]}. ` : ""}What you have of it now. A rule verdict decides whether a replacement fits.`} />
+              <div className="px-4 py-3">
+                <PartAvailability catalogNumber={prefill.catalog} plantId={plantId} from="selection" hide={["alternative"]} />
+              </div>
+            </Card>
+          )}
           <Card aria-labelledby="need-title">
             <CardHeader title={<span id="need-title">1. Describe the need</span>} subtitle="Plain words are fine: target, speed, gap, environment, wiring." />
             <div className="flex flex-col gap-3 px-4 py-3">
@@ -121,7 +150,7 @@ export function SelectionView({ mock }: { mock?: string | null }) {
           </Card>
         </div>
 
-        <Results phase={result} options={options.data} />
+        <Results phase={result} options={options.data} plantId={plantId} />
       </div>
     </div>
   );
@@ -175,7 +204,10 @@ function ReqField({ meta, value, error, options, quote, derived, onChange }: {
   );
 }
 
-function Results({ phase, options }: { phase: Phase<SelectionResult>; options: SelectionOptions | null }) {
+const FROM_LABEL = { selection: "Select a part", troubleshoot: "Troubleshoot", retrofit: "Retrofit", cad: "CAD parts", proposal: "an improvement proposal",
+  manual: "a manual's spare-parts list", device: "the device page", spares: "Spares" } as const;
+
+function Results({ phase, options, plantId }: { phase: Phase<SelectionResult>; options: SelectionOptions | null; plantId: string | null }) {
   if (phase.state === "error") return <Card className="px-4 py-3"><ErrorNotice error={phase.error} /></Card>;
   if (phase.state === "idle") {
     return (
@@ -220,17 +252,17 @@ function Results({ phase, options }: { phase: Phase<SelectionResult>; options: S
         </Card>
       ) : (
         <ol className="flex flex-col gap-4">
-          {r.best.map((p, i) => <li key={p.catalog_number}><BestCard p={p} rank={i + 1} /></li>)}
+          {r.best.map((p, i) => <li key={p.catalog_number}><BestCard p={p} rank={i + 1} plantId={r.plant_id ?? plantId} /></li>)}
         </ol>
       )}
 
-      {r.others.length > 0 && <OthersCard parts={r.others} />}
+      {r.others.length > 0 && <OthersCard parts={r.others} plantId={r.plant_id ?? plantId} />}
       {r.excluded.length > 0 && <ExcludedCard items={r.excluded} />}
     </section>
   );
 }
 
-function BestCard({ p, rank }: { p: PartResult; rank: number }) {
+function BestCard({ p, rank, plantId }: { p: PartResult; rank: number; plantId: string | null }) {
   const shelf = shelfText(p);
   const { hard, soft } = splitChecks(p.checks);
   return (
@@ -255,6 +287,7 @@ function BestCard({ p, rank }: { p: PartResult; rank: number }) {
         </dl>
       </div>
       <div className="flex flex-col gap-3 px-4 py-3">
+        <PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" />
         <div className="text-sm">
           <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Why</h3>
           <ul className="list-disc space-y-1 pl-5 text-ink">{p.why.map((w) => <li key={w}>{w}</li>)}</ul>
@@ -325,18 +358,19 @@ function SourceLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-function OthersCard({ parts }: { parts: PartResult[] }) {
+function OthersCard({ parts, plantId }: { parts: PartResult[]; plantId: string | null }) {
   return (
     <Card aria-labelledby="others-title">
       <CardHeader title={<span id="others-title">Also meet the spec</span>} subtitle="Ranked below the best three." />
       <div className="px-4 py-3">
         <div className="hidden md:block">
           <Table>
-            <thead><tr><Th>Part</Th><Th>Lifecycle</Th><Th className="text-right">On shelf</Th><Th>Lead time</Th><Th className="text-right">Fit points</Th></tr></thead>
+            <thead><tr><Th>Part</Th><Th>Lifecycle</Th><Th className="text-right">On the shelf</Th><Th>Lead time</Th><Th className="text-right">Fit points</Th></tr></thead>
             <tbody>
               {parts.map((p) => (
                 <tr key={p.catalog_number}>
-                  <Td><CatalogNo>{p.catalog_number}</CatalogNo><div className="text-xs text-ink-muted">{p.manufacturer}</div></Td>
+                  <Td><CatalogNo>{p.catalog_number}</CatalogNo><div className="text-xs text-ink-muted">{p.manufacturer}</div>
+                    <div className="mt-1.5"><PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" /></div></Td>
                   <Td><StatusPill status={p.lifecycle_status} /></Td>
                   <Td className="text-right tabular-nums">{p.on_shelf_qty}</Td>
                   <Td className="text-sm">{p.lead_time_days == null ? "Not known" : `${p.lead_time_days} days`}</Td>
@@ -351,6 +385,7 @@ function OthersCard({ parts }: { parts: PartResult[] }) {
             <li key={p.catalog_number} className="rounded-md border border-line px-3 py-2">
               <div className="flex items-center justify-between gap-2"><CatalogNo>{p.catalog_number}</CatalogNo><StatusPill status={p.lifecycle_status} /></div>
               <div className="text-xs text-ink-muted">{p.manufacturer} · {leadTimeText(p.lead_time_days)} · {p.score} / {p.max_score} points</div>
+              <div className="mt-1.5"><PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" /></div>
             </li>
           ))}
         </ul>

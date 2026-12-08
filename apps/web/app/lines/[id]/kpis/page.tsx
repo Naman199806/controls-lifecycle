@@ -7,6 +7,7 @@ import { Badge, PageHeader, Select } from "@/components/ui/primitives";
 import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { LineTabs } from "@/features/lines/line-tabs";
 import { getLineKpis } from "@/features/kpis/api";
 import { MesImportCard } from "@/features/kpis/import-card";
 import { LineKpiView } from "@/features/kpis/kpi-view";
@@ -46,6 +47,7 @@ function LineKpisInner() {
             </Select>
           </div>
         } />
+      <LineTabs lineId={line.id} />
       <div className="space-y-6">
         {kpis.error != null ? <ErrorNotice error={kpis.error} />
           : !kpis.data ? <SkeletonRows rows={6} label="Loading KPIs" />

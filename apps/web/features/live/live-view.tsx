@@ -6,6 +6,7 @@ import {
   STATE_STYLE, formatDuration, formatPct, formatValue, lastSeenText, liveDuration, sortMachines, sparkline, trendWord,
 } from "./logic";
 import type { LineLive, LiveMachine, LiveParameter, LiveState } from "./types";
+import { troubleshootHref } from "@/features/parts/links";
 
 const SOURCE: Record<string, string> = { mqtt: "MQTT", opcua: "OPC UA" };
 
@@ -50,12 +51,14 @@ function Sparkline({ p }: { p: LiveParameter }) {
   );
 }
 
-function MachineTile({ m, asOf, now }: { m: LiveMachine; asOf: string; now: number }) {
+function MachineTile({ m, asOf, now, focused }: { m: LiveMachine; asOf: string; now: number; focused?: boolean }) {
   const s = STATE_STYLE[m.state];
   const dur = liveDuration(m, asOf, now);
   const down = m.state === "stopped" || m.state === "faulted";
   return (
-    <Card className={cx("flex flex-col border-l-4 px-4 py-3", s.tile)} aria-label={`${m.name}: ${m.state_label}`}>
+    <Card id={`live-${m.id}`} data-focused={focused || undefined}
+      className={cx("flex flex-col border-l-4 px-4 py-3", s.tile, focused && "scroll-mt-24 ring-2 ring-accent ring-offset-2 ring-offset-canvas")}
+      aria-label={`${m.name}: ${m.state_label}`}>
       <div className="flex items-start justify-between gap-2">
         <Link href={m.href} className="min-w-0 truncate text-sm font-semibold text-ink hover:underline">{m.name}</Link>
         <StatePill state={m.state} label={m.state_label} />
@@ -72,6 +75,11 @@ function MachineTile({ m, asOf, now }: { m: LiveMachine; asOf: string; now: numb
               {m.reason_code && m.reason_text && <span className="ml-1 font-mono text-xs text-ink-faint">{m.reason_code}</span>}
             </p>
           ) : down ? <p className="text-sm text-ink-muted">Reason: not reported</p> : null}
+          {down && (
+            <Link href={troubleshootHref(m.id, m.reason_code)} className="inline-block text-xs font-medium text-ink underline underline-offset-2 hover:text-accent-strong">
+              Troubleshoot{m.reason_code ? ` ${m.reason_code}` : ""}
+            </Link>
+          )}
           <dl className="mt-2 grid grid-cols-3 gap-2 text-xs">
             <div><dt className="text-ink-muted">Running today</dt><dd className="font-semibold tabular-nums text-ink">{formatPct(m.running_pct_today)}</dd></div>
             <div><dt className="text-ink-muted">Stops today</dt><dd className="font-semibold tabular-nums text-ink">{m.stops_today}</dd></div>
@@ -109,7 +117,7 @@ function Counts({ data }: { data: LineLive }) {
   );
 }
 
-export function LiveLineView({ data }: { data: LineLive }) {
+export function LiveLineView({ data, focusMachine }: { data: LineLive; focusMachine?: string | null }) {
   const now = useNow();
   if (data.machines.length === 0) {
     return <EmptyState title="No machines on this line" body="Add the line's machines, then map them in the OPC UA or MQTT collector to see live status." />;
@@ -123,7 +131,7 @@ export function LiveLineView({ data }: { data: LineLive }) {
       )}
       <Counts data={data} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {sortMachines(data.machines).map((m) => <MachineTile key={m.id} m={m} asOf={data.as_of} now={now} />)}
+        {sortMachines(data.machines).map((m) => <MachineTile key={m.id} m={m} asOf={data.as_of} now={now} focused={m.id === focusMachine} />)}
       </div>
       <p className="text-xs text-ink-faint">Running today: {data.running_basis}</p>
     </div>

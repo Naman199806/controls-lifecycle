@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, Card, CardHeader, EmptyState, Field, Input, Select, Stat } from "@/components/ui/primitives";
 import { formatMinutes } from "@/features/kpis/logic";
 import { generateProposals } from "./api";
-import { counts, formatRange, groupByLoss, topOpportunity } from "./logic";
+import { counts, formatRange, groupByLoss, matchesLoss, topOpportunity } from "./logic";
 import { ProposalCard } from "./proposal-card";
 import type { GenerateResult, Proposal, ValuePerMinute } from "./types";
 
@@ -86,8 +86,8 @@ function GenerateNotice({ r, lineId }: { r: GenerateResult; lineId: string }) {
 }
 
 /** Proposals page body: tiles, the generate card, then the options grouped by the loss they attack. */
-export function ProposalsView({ lineId, items, onChange, onGenerated }: { lineId: string; items: Proposal[];
-  onChange: (p: Proposal) => void; onGenerated: () => void }) {
+export function ProposalsView({ lineId, items, onChange, onGenerated, plantId, focusLoss }: { lineId: string; items: Proposal[];
+  onChange: (p: Proposal) => void; onGenerated: () => void; plantId?: string | null; focusLoss?: string | null }) {
   const [last, setLast] = useState<GenerateResult | null>(null);
   const c = counts(items);
   const top = topOpportunity(items);
@@ -107,7 +107,9 @@ export function ProposalsView({ lineId, items, onChange, onGenerated }: { lineId
         <EmptyState title="No proposals for this line yet"
           body="Import downtime from your MES on the KPI page, then propose improvements for the top losses. Each option cites its evidence and gets an estimated payback you can edit." />
       ) : groups.map((g) => (
-        <section key={g.key} className="space-y-3" aria-labelledby={`loss-${g.key}`}>
+        <section key={g.key} id={`loss-group-${g.key}`} data-focused={matchesLoss(g.key, focusLoss) || undefined}
+          className={matchesLoss(g.key, focusLoss) ? "scroll-mt-24 space-y-3 rounded-lg ring-2 ring-accent ring-offset-4 ring-offset-canvas" : "space-y-3"}
+          aria-labelledby={`loss-${g.key}`}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id={`loss-${g.key}`} className="text-sm font-semibold text-ink">
               Loss: {g.label}
@@ -118,7 +120,7 @@ export function ProposalsView({ lineId, items, onChange, onGenerated }: { lineId
             </span>
           </div>
           <div className="space-y-3">
-            {g.items.map((p) => <ProposalCard key={p.id} proposal={p} onChange={onChange} />)}
+            {g.items.map((p) => <ProposalCard key={p.id} proposal={p} onChange={onChange} plantId={plantId} />)}
           </div>
         </section>
       ))}

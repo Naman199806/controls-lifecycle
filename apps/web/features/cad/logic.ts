@@ -95,3 +95,8 @@ export function partStatus(p: CadPart): { label: string; tone: PartTone } {
 export const FILE_LABELS: Record<string, string> = {
   step: "STEP (CAD)", stl: "STL (print / mesh)", pdf: "PDF drawing", glb: "GLB (3D preview)",
 };
+
+/** `/cad?machine=<id>` (the machine hub's "Parts (CAD)" tab): only that machine's parts. */
+export function forMachine<T extends { machine_id: string | null }>(items: T[], machineId: string | null): T[] {
+  return machineId ? items.filter((p) => p.machine_id === machineId) : items;
+}

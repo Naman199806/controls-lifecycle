@@ -1,20 +1,23 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
-  Badge, Button, Card, CardHeader, CatalogNo, Input, PageHeader, Skeleton, StatusPill, cx,
+  Badge, Button, Card, CardHeader, CatalogNo, Input, PageHeader, Skeleton, cx,
 } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { MachineTabs } from "@/features/machines/machine-tabs";
+import { PartAvailability } from "@/features/parts/part-availability";
 import type { JobState } from "@/lib/types";
 import { askTroubleshoot, countPendingFaultCodes, listFaultCodes, uploadFaultManual } from "./api";
 import {
   LIKELIHOOD_LABEL, MAX_QUESTION, SAFETY_TITLE, aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime,
-  jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety, shelfLabel,
+  jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety,
 } from "./logic";
 import type { AnswerItem, FaultJobResult, SafetyLine, TroubleshootAnswer } from "./types";
 
@@ -24,18 +27,6 @@ function fmtDate(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { dateStyle: "medium" });
-}
-
-/** Machine sub-navigation (Overview and Manuals are other briefs' pages). */
-function MachineTabs({ machineId }: { machineId: string }) {
-  const tab = "inline-flex h-10 items-center border-b-2 px-3 text-sm font-medium md:h-9";
-  return (
-    <nav aria-label="Machine sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
-      <Link href={`/machines/${enc(machineId)}`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Overview</Link>
-      <Link href={`/machines/${enc(machineId)}/manuals`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Manuals</Link>
-      <Link href={`/machines/${enc(machineId)}/troubleshoot`} aria-current="page" className={cx(tab, "border-accent text-ink")}>Troubleshoot</Link>
-    </nav>
-  );
 }
 
 function Refs({ ids, nums }: { ids: string[]; nums: Map<string, number> }) {
@@ -103,24 +94,20 @@ function Causes({ items, nums }: { items: AnswerItem[]; nums: Map<string, number
   );
 }
 
-function PartsPanel({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
+function PartsPanel({ a, nums, plantId }: { a: TroubleshootAnswer; nums: Map<string, number>; plantId: string }) {
   if (!a.parts.length) return null;
   return (
     <Card>
       <CardHeader title="Parts that may be needed" subtitle="Lifecycle and shelf counts come from your data. Not a compatibility verdict." />
       <ul className="divide-y divide-line">
         {a.parts.map((p) => (
-          <li key={p.catalog_number} className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <li key={p.catalog_number} className="space-y-2 px-4 py-3">
             <div className="min-w-0">
               <CatalogNo>{p.catalog_number}</CatalogNo>
               <div className="text-xs text-ink-muted">{[p.description, p.manufacturer].filter(Boolean).join(" · ") || "—"}</div>
               <div className="text-xs text-ink-faint">{p.why}<Refs ids={[p.source]} nums={nums} /></div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusPill status={p.lifecycle_status} />
-              <Badge tone={p.qty_on_shelf ? "success" : p.qty_on_shelf === 0 ? "danger" : "neutral"}>{shelfLabel(p.qty_on_shelf)}</Badge>
-              {p.bins.length > 0 && <span className="font-mono text-xs text-ink-muted">Bin {p.bins.join(", ")}</span>}
-            </div>
+            <PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="troubleshoot" />
           </li>
         ))}
       </ul>
@@ -171,7 +158,7 @@ function Sources({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number>
   );
 }
 
-function AnswerView({ a }: { a: TroubleshootAnswer }) {
+function AnswerView({ a, plantId }: { a: TroubleshootAnswer; plantId: string }) {
   const nums = useMemo(() => citationNumbers(a), [a]);
   if (a.refused) {
     return (
@@ -202,7 +189,7 @@ function AnswerView({ a }: { a: TroubleshootAnswer }) {
       <Causes items={a.causes} nums={nums} />
       <Steps title="Check first" items={a.checks} nums={nums} ordered />
       <Steps title="Fix steps from the manual" items={a.fix_steps} nums={nums} ordered />
-      <PartsPanel a={a} nums={nums} />
+      <PartsPanel a={a} nums={nums} plantId={plantId} />
       <LastTimePanel a={a} nums={nums} />
       <Sources a={a} nums={nums} />
     </div>
@@ -277,7 +264,13 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
     return { machine, line, plant: await getPlant(line.plant_id) };
   }, [machineId]);
   const lib = useLoad(() => listFaultCodes(machineId), [machineId]);
-  const [code, setCode] = useState("");
+  const codeParam = useSearchParams().get("code");
+  const [code, setCode] = useState(() => (codeParam ?? "").trim().slice(0, 40));
+  const [seenCode, setSeenCode] = useState(codeParam);
+  if (codeParam !== seenCode) {   // a new ?code= while the page is open (adjusting state during render, not in an effect)
+    setSeenCode(codeParam);
+    if (codeParam) setCode(codeParam.trim().slice(0, 40));
+  }
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
   const [answer, setAnswer] = useState<TroubleshootAnswer | null>(null);
@@ -310,7 +303,7 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
       ]} />
       <PageHeader title={machine.name} eyebrow={<>{line.name} · {plant.name}</>}
         description="Ask about a fault code or a symptom. Answers come from this machine's manuals, fault tables, parts and work orders, and cite them. Read-only: nothing is written to the machine." />
-      <MachineTabs machineId={machine.id} />
+      <MachineTabs machineId={machine.id} lineId={line.id} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4">
@@ -348,7 +341,7 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
           <div ref={answerRef} className="scroll-mt-4">
             {error != null && <ErrorNotice error={error} />}
             {asking && <div className="space-y-3" aria-busy><Skeleton className="h-24 w-full" /><Skeleton className="h-32 w-full" /><Skeleton className="h-24 w-full" /></div>}
-            {answer && <AnswerView a={answer} />}
+            {answer && <AnswerView a={answer} plantId={plant.id} />}
           </div>
         </div>
         <aside className="min-w-0 space-y-4">
