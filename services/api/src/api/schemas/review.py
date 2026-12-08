@@ -10,19 +10,21 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-ReviewKind = Literal["lifecycle", "asset", "manual_part", "other"]
-KindFilter = Literal["all", "lifecycle", "asset", "manual_part"]
+ReviewKind = Literal["lifecycle", "asset", "manual_part", "fault_code", "other"]
+KindFilter = Literal["all", "lifecycle", "asset", "manual_part", "fault_code"]
 
 # (source_kind, target_table) of each kind a person can confirm in the review queue.
 KIND_PAIRS: dict[str, tuple[str, str]] = {
     "lifecycle": ("web_page", "lifecycle_record"),
     "asset": ("asset_register", "machine"),
     "manual_part": ("manual_pdf", "machine_spare_part"),
+    "fault_code": ("manual_pdf", "fault_code"),
 }
 _PAIR_KIND = {pair: kind for kind, pair in KIND_PAIRS.items()}
 
 AI_LABEL = "AI suggestion · needs review"
 RULE_LABEL = "Read from parts table · needs review"
+FAULT_RULE_LABEL = "Read from fault table · needs review"
 
 
 class EvidenceOut(BaseModel):
@@ -34,7 +36,7 @@ class EvidenceOut(BaseModel):
 
 class ReviewItemOut(BaseModel):
     id: str
-    kind: ReviewKind = Field(description="lifecycle, asset or manual_part; other kinds cannot be confirmed here")
+    kind: ReviewKind = Field(description="lifecycle, asset, manual_part or fault_code; other kinds cannot be confirmed here")
     source_kind: str
     target_table: str
     target_id: Optional[str] = None
@@ -61,6 +63,7 @@ class ReviewCounts(BaseModel):
     lifecycle: int = 0
     asset: int = 0
     manual_part: int = 0
+    fault_code: int = 0
 
 
 class ReviewPage(BaseModel):
@@ -142,6 +145,15 @@ def verification_reasons(x) -> list[str]:
         if not quote or not pn or _squash(pn) not in _squash(quote):
             out.append("no quoted line from the manual names the part number")
         return out
+    if kind == "fault_code":
+        out = []
+        if not str(p.get("code") or "").strip():
+            out.append("no fault code")
+        if not p.get("page"):
+            out.append("no manual page on file")
+        if not _text_quote(x):
+            out.append("no quoted line from the manual")
+        return out
     return [f"confirm is not supported for {x.source_kind} -> {x.target_table}"]
 
 
@@ -153,6 +165,7 @@ REQUIRED = {
     "lifecycle": ("manufacturer", "catalog_number", "lifecycle_status", "source_url"),
     "asset": ("machine_id", "manufacturer"),
     "manual_part": ("machine_id", "part_number", "manufacturer"),
+    "fault_code": ("machine_id", "code", "page"),
 }
 _CORRECTABLE = {"asset": ("manufacturer", "model", "category"), "manual_part": ("manufacturer",)}
 
@@ -176,10 +189,11 @@ def correctable(kind: str) -> tuple[str, ...]:
 def review_item_out(x) -> ReviewItemOut:
     p = dict(x.payload or {})
     kind = kind_of(x)
-    origin = "rule" if kind == "manual_part" and p.get("origin") != "ai" else "ai"
+    origin = "rule" if kind in ("manual_part", "fault_code") and p.get("origin") != "ai" else "ai"
+    rule_label = FAULT_RULE_LABEL if kind == "fault_code" else RULE_LABEL
     return ReviewItemOut(
         id=str(x.id), kind=kind, source_kind=x.source_kind, target_table=x.target_table, target_id=_s(x.target_id),
-        status=x.status, origin=origin, label=RULE_LABEL if origin == "rule" else AI_LABEL,
+        status=x.status, origin=origin, label=rule_label if origin == "rule" else AI_LABEL,
         confidence=float(x.confidence), model=x.model, payload=p,
         evidence=[EvidenceOut(id=str(e.id), kind=e.kind, locator=dict(e.locator), excerpt=e.excerpt)
                   for e in x.evidence],

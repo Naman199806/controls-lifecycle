@@ -1,24 +1,26 @@
 /** Pure helpers for the review queue (no React, no network) so they can be unit tested. */
 import type { ReviewItem } from "../../lib/types";
 
-export type ReviewKind = "lifecycle" | "asset" | "manual_part" | "other";
-export type KindFilter = "all" | "lifecycle" | "asset" | "manual_part";
+export type ReviewKind = "lifecycle" | "asset" | "manual_part" | "fault_code" | "other";
+export type KindFilter = "all" | "lifecycle" | "asset" | "manual_part" | "fault_code";
 
 export const KIND_FILTERS: { key: KindFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "lifecycle", label: "Lifecycle" },
   { key: "asset", label: "Assets" },
   { key: "manual_part", label: "Manual parts" },
+  { key: "fault_code", label: "Fault codes" },
 ];
 
 export const KIND_LABEL: Record<ReviewKind, string> = {
-  lifecycle: "Lifecycle", asset: "Asset", manual_part: "Manual part", other: "Other",
+  lifecycle: "Lifecycle", asset: "Asset", manual_part: "Manual part", fault_code: "Fault code", other: "Other",
 };
 
 const PAIRS: Record<string, ReviewKind> = {
   "web_page/lifecycle_record": "lifecycle",
   "asset_register/machine": "asset",
   "manual_pdf/machine_spare_part": "manual_part",
+  "manual_pdf/fault_code": "fault_code",
 };
 
 /** The API sends `kind`; older responses are mapped from (source_kind, target_table). */
@@ -46,6 +48,8 @@ type Payload = {
   source_url?: string;
   supporting_quote?: string;
   reasons?: string[];
+  code?: string | null;
+  meaning?: string | null;
 };
 
 export function payloadOf(item: ReviewItem): Payload {
@@ -80,6 +84,7 @@ export function itemTitle(item: ReviewItem): string {
     case "lifecycle": return p.catalog_number ?? item.id;
     case "asset": return p.external_id ?? item.id;
     case "manual_part": return p.part_number ?? item.id;
+    case "fault_code": return p.code ?? item.id;
     default: return item.id;
   }
 }
@@ -96,6 +101,10 @@ export function itemSubtitle(item: ReviewItem): string | null {
     case "manual_part": {
       const page = p.page ? `page ${p.page}` : null;
       return [p.description, page].filter(Boolean).join(" · ") || null;
+    }
+    case "fault_code": {
+      const page = p.page ? `page ${p.page}` : null;
+      return [p.meaning, page].filter(Boolean).join(" · ") || null;
     }
     default: return `${item.source_kind} → ${item.target_table}`;
   }
@@ -160,6 +169,7 @@ export function quoteTerms(item: ReviewItem): string[] {
   const kind = kindOf(item);
   if (kind === "asset") return [p.external_id, p.model?.replace(/\s+/g, "")].filter((t): t is string => !!t?.trim());
   if (kind === "manual_part") return [p.part_number].filter((t): t is string => !!t?.trim());
+  if (kind === "fault_code") return [p.code].filter((t): t is string => !!t?.trim());
   const terms: string[] = [];
   if (p.catalog_number) terms.push(p.catalog_number);
   if (p.lifecycle_status) terms.push(p.lifecycle_status.replace(/_/g, " "));

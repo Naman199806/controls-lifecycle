@@ -457,6 +457,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/kpis/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Mes Export */
+        post: operations["import_mes_export_kpis_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpis/imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Mes Import */
+        get: operations["get_mes_import_kpis_imports__import_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpis/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Mes Export */
+        post: operations["preview_mes_export_kpis_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpis/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kpi Summary
+         * @description Dashboard tiles: OEE this week across every line with counts, and the single biggest loss.
+         */
+        get: operations["kpi_summary_kpis_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Kpis */
+        get: operations["line_kpis_lines__line_id__kpis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/machines": {
         parameters: {
             query?: never;
@@ -529,6 +617,125 @@ export interface paths {
         get: operations["list_devices_machines__machine_id__devices_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/fault-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Fault Codes */
+        get: operations["list_fault_codes_machines__machine_id__fault_codes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/fault-codes/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extract Fault Codes */
+        post: operations["extract_fault_codes_machines__machine_id__fault_codes_extract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/fault-codes/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lookup Fault Code */
+        get: operations["lookup_fault_code_machines__machine_id__fault_codes_lookup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/fault-codes/manuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Fault Manual */
+        post: operations["upload_fault_manual_machines__machine_id__fault_codes_manuals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/fault-codes/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Fault Proposals */
+        get: operations["list_fault_proposals_machines__machine_id__fault_codes_proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/fault-codes/proposals/{extraction_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Fault Code */
+        post: operations["confirm_fault_code_machines__machine_id__fault_codes_proposals__extraction_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/fault-codes/proposals/{extraction_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Fault Code */
+        post: operations["reject_fault_code_machines__machine_id__fault_codes_proposals__extraction_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -638,6 +845,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/process/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Process Events */
+        get: operations["list_process_events_machines__machine_id__process_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/process/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Process Data */
+        post: operations["import_process_data_machines__machine_id__process_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/process/parameters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Process Parameters */
+        get: operations["list_process_parameters_machines__machine_id__process_parameters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/process/specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Spec Limits */
+        post: operations["import_spec_limits_machines__machine_id__process_specs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/report": {
         parameters: {
             query?: never;
@@ -703,6 +978,23 @@ export interface paths {
         get: operations["machine_robot_machines__machine_id__robot_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/troubleshoot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Troubleshoot Machine */
+        post: operations["troubleshoot_machine_machines__machine_id__troubleshoot_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -909,6 +1201,91 @@ export interface paths {
         put?: never;
         /** Create Storeroom */
         post: operations["create_storeroom_plants__plant_id__storerooms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/process/parameters/{parameter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Process Parameter */
+        get: operations["get_process_parameter_process_parameters__parameter_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/process/parameters/{parameter_id}/baseline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Process Baseline */
+        put: operations["set_process_baseline_process_parameters__parameter_id__baseline_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/process/parameters/{parameter_id}/chart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Process Chart */
+        get: operations["get_process_chart_process_parameters__parameter_id__chart_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/process/parameters/{parameter_id}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain Process Drift */
+        post: operations["explain_process_drift_process_parameters__parameter_id__explain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/process/parameters/{parameter_id}/spec": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Process Spec */
+        put: operations["set_process_spec_process_parameters__parameter_id__spec_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1415,6 +1792,18 @@ export interface components {
             /** Unread Count */
             unread_count: number;
         };
+        /** AnswerItem */
+        AnswerItem: {
+            /** Likelihood */
+            likelihood?: ("high" | "medium" | "low") | null;
+            /**
+             * Sources
+             * @description Citation ids; every claim cites at least one
+             */
+            sources: string[];
+            /** Text */
+            text: string;
+        };
         /** ApiKeyCreate */
         ApiKeyCreate: {
             /** Name */
@@ -1641,6 +2030,22 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** BaselineIn */
+        BaselineIn: {
+            /** End */
+            end?: string | null;
+            /** Start */
+            start?: string | null;
+        };
+        /** BaselineOut */
+        BaselineOut: {
+            /** End Ts */
+            end_ts: string | null;
+            /** N */
+            n: number;
+            /** Start Ts */
+            start_ts: string | null;
+        };
         /** Body_replace_storeroom_items_storerooms__storeroom_id__items_put */
         Body_replace_storeroom_items_storerooms__storeroom_id__items_put: {
             /**
@@ -1660,6 +2065,51 @@ export interface components {
             /** Series */
             series?: string | null;
         };
+        /** CapabilityOut */
+        CapabilityOut: {
+            /** Cp */
+            cp: number | null;
+            /** Cpk */
+            cpk: number | null;
+            /** Pp */
+            pp: number | null;
+            /** Ppk */
+            ppk: number | null;
+            /** Source */
+            source: string;
+        };
+        /** ChartOut */
+        ChartOut: {
+            baseline: components["schemas"]["BaselineOut"] | null;
+            capability: components["schemas"]["CapabilityOut"] | null;
+            /** Downsampled */
+            downsampled: boolean;
+            /** Flags */
+            flags: components["schemas"]["FlagOut"][];
+            /** Flags Truncated */
+            flags_truncated: number;
+            limits: components["schemas"]["LimitsOut"] | null;
+            /** Note */
+            note: string;
+            parameter: components["schemas"]["ParameterOut"];
+            /** Points */
+            points: components["schemas"]["PointOut"][];
+            spec: components["schemas"]["SpecOut"] | null;
+            /** Spec Events */
+            spec_events: components["schemas"]["SpecEventOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "in_control" | "drifting" | "out_of_spec" | "insufficient_data";
+            /** Total Samples */
+            total_samples: number;
+            /**
+             * Trust Label
+             * @description Flags are deterministic rule results, never AI
+             */
+            trust_label: string;
+        };
         /** Citation */
         Citation: {
             /** Rule Id */
@@ -1673,6 +2123,24 @@ export interface components {
              * @default false
              */
             synthetic: boolean;
+        };
+        /** CitationOut */
+        CitationOut: {
+            /** Document Id */
+            document_id?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "fault_code" | "machine" | "part" | "work_order" | "plc";
+            /** Label */
+            label: string;
+            /** Page */
+            page?: number | null;
+            /** Quote */
+            quote?: string | null;
         };
         /**
          * ConfirmIn
@@ -1709,7 +2177,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "lifecycle" | "asset" | "manual_part" | "other";
+            kind: "lifecycle" | "asset" | "manual_part" | "fault_code" | "other";
             /** Lifecycle Record Id */
             lifecycle_record_id?: string | null;
             /**
@@ -1940,6 +2408,62 @@ export interface components {
             /** Weights Version */
             weights_version: string;
         };
+        /** EventOut */
+        EventOut: {
+            /**
+             * Citation
+             * @description The published rule or the spec limit this event comes from
+             */
+            citation: string;
+            /** Direction */
+            direction: string | null;
+            /**
+             * End Ts
+             * Format: date-time
+             */
+            end_ts: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "spc_rule" | "out_of_spec";
+            /** Limit Value */
+            limit_value: number | null;
+            /**
+             * Parameter Id
+             * Format: uuid
+             */
+            parameter_id: string;
+            /** Parameter Name */
+            parameter_name: string;
+            /** Peak */
+            peak: number | null;
+            /** Rule Id */
+            rule_id: string;
+            /** Sample Count */
+            sample_count: number;
+            /**
+             * Start Ts
+             * Format: date-time
+             */
+            start_ts: string;
+            /** Title */
+            title: string;
+            /** Unit */
+            unit: string | null;
+        };
+        /** EventPage */
+        EventPage: {
+            /** Items */
+            items: components["schemas"]["EventOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** EvidenceOut */
         EvidenceOut: {
             /** Excerpt */
@@ -1953,6 +2477,31 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** ExplainOut */
+        ExplainOut: {
+            /** Available */
+            available: boolean;
+            /** Citations */
+            citations?: string[];
+            /** Label */
+            label: string;
+            /**
+             * Reason
+             * @description Why no note was produced
+             */
+            reason?: string | null;
+            /** Text */
+            text?: string | null;
+        };
+        /** ExtractIn */
+        ExtractIn: {
+            /**
+             * Document Id
+             * Format: uuid
+             * @description A manual already uploaded for this tenant (e.g. for its parts list)
+             */
+            document_id: string;
+        };
         /** Factor */
         Factor: {
             /** Name */
@@ -1961,6 +2510,140 @@ export interface components {
             points: number;
             /** Reason */
             reason: string;
+        };
+        /** FaultCodeList */
+        FaultCodeList: {
+            /** Items */
+            items: components["schemas"]["FaultCodeOut"][];
+        };
+        /** FaultCodeOut */
+        FaultCodeOut: {
+            /** Causes */
+            causes: string[];
+            /**
+             * Code
+             * @description As printed in the manual
+             */
+            code: string;
+            /** Document Id */
+            document_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Line */
+            line: number | null;
+            /**
+             * Manual
+             * @description Manual file name
+             */
+            manual: string | null;
+            /** Meaning */
+            meaning: string | null;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "rule" | "ai";
+            /** Page */
+            page: number;
+            /**
+             * Quote
+             * @description The exact line(s) of the manual this row came from
+             */
+            quote: string;
+            /** Remedy */
+            remedy: string | null;
+            /**
+             * Shared By Model
+             * @description True when the row came from another machine of the same model
+             */
+            shared_by_model: boolean;
+        };
+        /** FaultProposalOut */
+        FaultProposalOut: {
+            /** Causes */
+            causes: string[];
+            /** Code */
+            code: string;
+            /** Confidence */
+            confidence: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Document Id */
+            document_id: string | null;
+            /**
+             * Fault Code Id
+             * @description Set when confirmed
+             */
+            fault_code_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Line */
+            line: number | null;
+            /** Meaning */
+            meaning: string | null;
+            /** Model */
+            model: string | null;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "rule" | "ai";
+            /** Page */
+            page: number;
+            /** Quote */
+            quote: string | null;
+            /** Remedy */
+            remedy: string | null;
+            /** Review Reason */
+            review_reason?: string | null;
+            /** Reviewed At */
+            reviewed_at?: string | null;
+            /** Status */
+            status: string;
+        };
+        /** FaultProposalPage */
+        FaultProposalPage: {
+            /** Items */
+            items: components["schemas"]["FaultProposalOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** FlagOut */
+        FlagOut: {
+            /** Description */
+            description: string;
+            /** Direction */
+            direction: string;
+            /** End Index */
+            end_index: number;
+            /**
+             * End Ts
+             * Format: date-time
+             */
+            end_ts: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Sample Count */
+            sample_count: number;
+            /** Source */
+            source: string;
+            /** Start Index */
+            start_index: number;
+            /**
+             * Start Ts
+             * Format: date-time
+             */
+            start_ts: string;
+            /** Title */
+            title: string;
         };
         /** FormatOut */
         FormatOut: {
@@ -1986,35 +2669,6 @@ export interface components {
             role: "user" | "assistant";
             /** Text */
             text: string;
-        };
-        /** ImportOut */
-        ImportOut: {
-            /** Created At */
-            created_at?: string | null;
-            /** Filename */
-            filename: string;
-            /**
-             * Format
-             * @enum {string}
-             */
-            format: "maximo" | "sap_pm" | "fiix" | "generic";
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Imported Rows */
-            imported_rows: number;
-            /** Matched Rows */
-            matched_rows: number;
-            /** Rejected */
-            rejected: components["schemas"]["RejectedRowOut"][];
-            /** Rejected Rows */
-            rejected_rows: number;
-            /** Total Rows */
-            total_rows: number;
-            /** Unmatched Rows */
-            unmatched_rows: number;
         };
         /** IngestResponse */
         IngestResponse: {
@@ -2148,10 +2802,412 @@ export interface components {
             /** Series */
             series?: string | null;
         };
+        /** KpiChange */
+        KpiChange: {
+            /** Availability Points */
+            availability_points: number | null;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down" | "flat" | "unknown";
+            /** Oee Points */
+            oee_points: number | null;
+            /** Performance Points */
+            performance_points: number | null;
+            /** Quality Points */
+            quality_points: number | null;
+        };
+        /** KpiDataCounts */
+        KpiDataCounts: {
+            /** Events */
+            events: number;
+            /** Runs */
+            runs: number;
+        };
+        /** KpiImportOut */
+        KpiImportOut: {
+            /** Created At */
+            created_at?: string | null;
+            /**
+             * File Type
+             * @enum {string}
+             */
+            file_type: "csv" | "xlsx";
+            /** Filename */
+            filename: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Imported Rows */
+            imported_rows: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "downtime" | "production";
+            /** Matched Rows */
+            matched_rows: number;
+            /** Rejected */
+            rejected: components["schemas"]["KpiRejectedRow"][];
+            /** Rejected Rows */
+            rejected_rows: number;
+            /** Total Rows */
+            total_rows: number;
+            /** Unmatched */
+            unmatched: components["schemas"]["KpiUnmatchedRow"][];
+            /** Unmatched Rows */
+            unmatched_rows: number;
+        };
+        /** KpiInputs */
+        KpiInputs: {
+            /** Good Count */
+            good_count: number;
+            /** Ideal Output Minutes */
+            ideal_output_minutes: number;
+            /** Period Minutes */
+            period_minutes: number;
+            /** Periods */
+            periods: number;
+            /** Planned Downtime Minutes */
+            planned_downtime_minutes: number;
+            /** Planned Production Minutes */
+            planned_production_minutes: number;
+            /** Run Minutes */
+            run_minutes: number;
+            /** Scrap Count */
+            scrap_count: number;
+            /** Total Count */
+            total_count: number;
+            /** Unplanned Downtime Minutes */
+            unplanned_downtime_minutes: number;
+        };
+        /** KpiLineSummary */
+        KpiLineSummary: {
+            /** Availability */
+            availability: number | null;
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Oee */
+            oee: number | null;
+            /** Performance */
+            performance: number | null;
+            /** Quality */
+            quality: number | null;
+        };
+        /** KpiLoss */
+        KpiLoss: {
+            /** Cumulative Share */
+            cumulative_share: number;
+            /** Events */
+            events: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Machine Href
+             * @description Machine page; its lifecycle and spares risk live there
+             */
+            machine_href: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Reason Code */
+            reason_code: string | null;
+            /** Reason Text */
+            reason_text: string | null;
+            /**
+             * Risk Score
+             * @description The machine's last saved risk score, if any
+             */
+            risk_score?: number | null;
+            /** Share */
+            share: number;
+        };
+        /** KpiOee */
+        KpiOee: {
+            /** Availability */
+            availability: number | null;
+            /**
+             * Formula
+             * @description Each KPI's formula with this period's numbers filled in
+             */
+            formula: {
+                [key: string]: string;
+            };
+            inputs: components["schemas"]["KpiInputs"];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Oee */
+            oee: number | null;
+            /** Performance */
+            performance: number | null;
+            /** Quality */
+            quality: number | null;
+            /**
+             * Source
+             * @description Where the definitions come from (rule source)
+             */
+            source: string;
+            /** Warnings */
+            warnings: string[];
+        };
+        /** KpiPreviewOut */
+        KpiPreviewOut: {
+            /**
+             * Column Map
+             * @description field -> header used (or suggested)
+             */
+            column_map: {
+                [key: string]: string;
+            };
+            /** Day First */
+            day_first: boolean | null;
+            /**
+             * Detected Kind
+             * @description Kind detected from the headers; null means pick one
+             */
+            detected_kind: ("downtime" | "production") | null;
+            /**
+             * Fields
+             * @description Fields a column mapping may set for this kind
+             */
+            fields: string[];
+            /**
+             * File Type
+             * @enum {string}
+             */
+            file_type: "csv" | "xlsx";
+            /** Headers */
+            headers: string[];
+            /** Kind */
+            kind: ("downtime" | "production") | null;
+            /**
+             * Message
+             * @description Why the file cannot be imported as is
+             */
+            message?: string | null;
+            /**
+             * Needs Mapping
+             * @description True when a kind or column mapping must be set before importing
+             */
+            needs_mapping: boolean;
+            /** Rejected */
+            rejected: components["schemas"]["KpiRejectedRow"][];
+            /**
+             * Rows
+             * @description First 20 data rows as read, with row_number
+             */
+            rows: {
+                [key: string]: string | number;
+            }[];
+            /** Total Rows */
+            total_rows: number;
+            /** Valid Rows */
+            valid_rows: number;
+        };
+        /** KpiRef */
+        KpiRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** KpiRejectedRow */
+        KpiRejectedRow: {
+            /** Reason */
+            reason: string;
+            /** Row */
+            row: number;
+        };
+        /** KpiReliability */
+        KpiReliability: {
+            /** Basis Minutes */
+            basis_minutes: number;
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Failures */
+            failures: number;
+            /** Formula */
+            formula: {
+                [key: string]: string;
+            };
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Mtbf Minutes */
+            mtbf_minutes: number | null;
+            /** Mttr Minutes */
+            mttr_minutes: number | null;
+            /** Planned Minutes */
+            planned_minutes: number;
+        };
+        /** KpiSummaryOut */
+        KpiSummaryOut: {
+            change: components["schemas"]["KpiChange"];
+            current: components["schemas"]["KpiOee"];
+            /** Has Data */
+            has_data: boolean;
+            /** Lines */
+            lines: components["schemas"]["KpiLineSummary"][];
+            previous: components["schemas"]["KpiOee"];
+            /** Source */
+            source: string;
+            top_loss: components["schemas"]["KpiTopLoss"] | null;
+            window: components["schemas"]["KpiWindow"];
+        };
+        /** KpiTopLoss */
+        KpiTopLoss: {
+            /** Cumulative Share */
+            cumulative_share: number;
+            /** Events */
+            events: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Line Id */
+            line_id: string | null;
+            /** Line Name */
+            line_name: string | null;
+            /**
+             * Machine Href
+             * @description Machine page; its lifecycle and spares risk live there
+             */
+            machine_href: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Reason Code */
+            reason_code: string | null;
+            /** Reason Text */
+            reason_text: string | null;
+            /**
+             * Risk Score
+             * @description The machine's last saved risk score, if any
+             */
+            risk_score?: number | null;
+            /** Share */
+            share: number;
+        };
+        /** KpiUnmatchedRow */
+        KpiUnmatchedRow: {
+            /** Line Ref */
+            line_ref: string | null;
+            /** Machine Ref */
+            machine_ref: string | null;
+            /** Reason */
+            reason: string;
+            /** Row */
+            row: number;
+        };
+        /** KpiWindow */
+        KpiWindow: {
+            /** Days */
+            days: number;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** LastTimeOut */
+        LastTimeOut: {
+            /** Closed At */
+            closed_at: string | null;
+            /** Description */
+            description: string | null;
+            /** Downtime Minutes */
+            downtime_minutes: number | null;
+            /** Failure Code */
+            failure_code: string | null;
+            /** Opened At */
+            opened_at: string | null;
+            /** Source */
+            source: string;
+            /** Work Order */
+            work_order: string;
+        };
+        /** LimitsOut */
+        LimitsOut: {
+            /** Center */
+            center: number;
+            /** Lcl */
+            lcl: number;
+            /** Method */
+            method: string;
+            /** Sigma */
+            sigma: number;
+            /** Source */
+            source: string;
+            /** Ucl */
+            ucl: number;
+        };
         /** LineCreate */
         LineCreate: {
             /** Name */
             name: string;
+        };
+        /** LineKpisOut */
+        LineKpisOut: {
+            /**
+             * By Machine
+             * @description Only when counts are reported per machine
+             */
+            by_machine: components["schemas"]["KpiOee"][];
+            /** By Shift */
+            by_shift: components["schemas"]["KpiOee"][];
+            change: components["schemas"]["KpiChange"];
+            current: components["schemas"]["KpiOee"];
+            data: components["schemas"]["KpiDataCounts"];
+            line: components["schemas"]["KpiRef"];
+            /** Pareto Machine */
+            pareto_machine: components["schemas"]["KpiLoss"][];
+            /** Pareto Reason */
+            pareto_reason: components["schemas"]["KpiLoss"][];
+            /** Planned Downtime Minutes */
+            planned_downtime_minutes: number;
+            previous: components["schemas"]["KpiOee"];
+            previous_window: components["schemas"]["KpiWindow"];
+            /** Reliability */
+            reliability: components["schemas"]["KpiReliability"][];
+            /** Source */
+            source: string;
+            /** Top Losses */
+            top_losses: components["schemas"]["KpiLoss"][];
+            /**
+             * Trend
+             * @description OEE per day in the window
+             */
+            trend: components["schemas"]["KpiOee"][];
+            window: components["schemas"]["KpiWindow"];
         };
         /** LineOut */
         LineOut: {
@@ -2671,6 +3727,95 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** ParameterOut */
+        ParameterOut: {
+            /** Baseline End */
+            baseline_end: string | null;
+            /** Baseline Start */
+            baseline_start: string | null;
+            /** Center */
+            center: number | null;
+            /** Cpk */
+            cpk: number | null;
+            /** Evaluated At */
+            evaluated_at: string | null;
+            /** Event Count */
+            event_count: number;
+            /** First Ts */
+            first_ts: string | null;
+            /** Flag Count */
+            flag_count: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Ts */
+            last_ts: string | null;
+            /** Last Value */
+            last_value: number | null;
+            /** Lcl */
+            lcl: number | null;
+            /** Lsl */
+            lsl: number | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Name */
+            name: string;
+            /** Sample Count */
+            sample_count: number;
+            /** Spec Note */
+            spec_note: string | null;
+            /** Spec Source */
+            spec_source: ("csv" | "manual") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "in_control" | "drifting" | "out_of_spec" | "insufficient_data";
+            /** Target */
+            target: number | null;
+            /** Ucl */
+            ucl: number | null;
+            /** Unit */
+            unit: string | null;
+            /** Usl */
+            usl: number | null;
+        };
+        /** ParameterPage */
+        ParameterPage: {
+            /** Items */
+            items: components["schemas"]["ParameterOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** PartLineOut */
+        PartLineOut: {
+            /** Bins */
+            bins: string[];
+            /** Catalog Number */
+            catalog_number: string;
+            /** Description */
+            description: string | null;
+            /** Lifecycle Source Url */
+            lifecycle_source_url: string | null;
+            /** Lifecycle Status */
+            lifecycle_status: string;
+            /** Manufacturer */
+            manufacturer: string | null;
+            /**
+             * Qty On Shelf
+             * @description Usable count in the plant's storerooms; null when none checked
+             */
+            qty_on_shelf: number | null;
+            /** Source */
+            source: string;
+            /** Why */
+            why: string;
+        };
         /** PlannedRowOut */
         PlannedRowOut: {
             /** Category */
@@ -2724,6 +3869,18 @@ export interface components {
             items: components["schemas"]["PlantOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** PointOut */
+        PointOut: {
+            /** Flagged */
+            flagged: boolean;
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Value */
+            value: number;
         };
         /** PreferencesIn */
         PreferencesIn: {
@@ -2813,10 +3970,24 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** RejectIn */
+        RejectIn: {
+            /** Reason */
+            reason: string;
+        };
         /** RejectManualPartIn */
         RejectManualPartIn: {
             /** Reason */
             reason: string;
+        };
+        /** RejectedCellOut */
+        RejectedCellOut: {
+            /** Column */
+            column: string;
+            /** Reason */
+            reason: string;
+            /** Row */
+            row: number;
         };
         /** RejectedRowOut */
         RejectedRowOut: {
@@ -2837,6 +4008,11 @@ export interface components {
              * @default 0
              */
             asset: number;
+            /**
+             * Fault Code
+             * @default 0
+             */
+            fault_code: number;
             /**
              * Lifecycle
              * @default 0
@@ -2860,10 +4036,10 @@ export interface components {
             id: string;
             /**
              * Kind
-             * @description lifecycle, asset or manual_part; other kinds cannot be confirmed here
+             * @description lifecycle, asset, manual_part or fault_code; other kinds cannot be confirmed here
              * @enum {string}
              */
-            kind: "lifecycle" | "asset" | "manual_part" | "other";
+            kind: "lifecycle" | "asset" | "manual_part" | "fault_code" | "other";
             /**
              * Label
              * @description Trust label to show next to the proposal
@@ -3103,6 +4279,18 @@ export interface components {
             /** Vendor */
             vendor: string;
         };
+        /** SafetyLineOut */
+        SafetyLineOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "loto" | "guards" | "high_voltage" | "stored_energy" | "read_only";
+            /** Source */
+            source: string;
+            /** Text */
+            text: string;
+        };
         /** ScanIn */
         ScanIn: {
             /**
@@ -3204,6 +4392,61 @@ export interface components {
             /** Target */
             target: number;
         };
+        /** SpecEventOut */
+        SpecEventOut: {
+            /**
+             * End Ts
+             * Format: date-time
+             */
+            end_ts: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "above_usl" | "below_lsl";
+            /** Limit */
+            limit: number;
+            /** Peak */
+            peak: number;
+            /** Sample Count */
+            sample_count: number;
+            /** Source */
+            source: string;
+            /**
+             * Start Ts
+             * Format: date-time
+             */
+            start_ts: string;
+        };
+        /** SpecImportOut */
+        SpecImportOut: {
+            /** Applied */
+            applied: components["schemas"]["ParameterOut"][];
+            /** Rejected */
+            rejected: components["schemas"]["RejectedRowOut"][];
+        };
+        /** SpecIn */
+        SpecIn: {
+            /** Lsl */
+            lsl?: number | null;
+            /** Note */
+            note?: string | null;
+            /** Target */
+            target?: number | null;
+            /** Unit */
+            unit?: string | null;
+            /** Usl */
+            usl?: number | null;
+        };
+        /** SpecOut */
+        SpecOut: {
+            /** Lsl */
+            lsl: number | null;
+            /** Target */
+            target: number | null;
+            /** Usl */
+            usl: number | null;
+        };
         /** StoredDeviceOut */
         StoredDeviceOut: {
             /** Category */
@@ -3303,6 +4546,74 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "admin" | "member";
+        };
+        /** TroubleshootIn */
+        TroubleshootIn: {
+            /** Fault Code */
+            fault_code?: string | null;
+            /** Question */
+            question?: string | null;
+        };
+        /** TroubleshootOut */
+        TroubleshootOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "used" | "not_needed" | "failed" | "unparsed" | "not_configured";
+            /**
+             * Causes
+             * @description Likely causes, most likely first
+             */
+            causes: components["schemas"]["AnswerItem"][];
+            /**
+             * Checks
+             * @description Checks to do first
+             */
+            checks: components["schemas"]["AnswerItem"][];
+            /** Citations */
+            citations: components["schemas"]["CitationOut"][];
+            /** Fault Code */
+            fault_code: string | null;
+            /**
+             * Fix Steps
+             * @description Fix steps from the manual
+             */
+            fix_steps: components["schemas"]["AnswerItem"][];
+            /**
+             * Label
+             * @description Trust label to show with the answer
+             * @default AI explanation · cites its sources · a person decides
+             */
+            label: string;
+            /**
+             * Last Time
+             * @description Similar past work orders: what fixed it last time
+             */
+            last_time: components["schemas"]["LastTimeOut"][];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Not Covered
+             * @description Set when the sources on file do not cover the question
+             */
+            not_covered: string | null;
+            /**
+             * Parts
+             * @description Parts that may be needed, with lifecycle and spares on the shelf
+             */
+            parts: components["schemas"]["PartLineOut"][];
+            /** Question */
+            question: string;
+            /** Refusal */
+            refusal: string | null;
+            /** Refused */
+            refused: boolean;
+            /** Safety */
+            safety: components["schemas"]["SafetyLineOut"][];
         };
         /** UnreadOut */
         UnreadOut: {
@@ -3455,6 +4766,60 @@ export interface components {
             items: components["schemas"]["WorkOrderOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** ImportOut */
+        api__routes__process__ImportOut: {
+            /** Filename */
+            filename: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Imported Samples */
+            imported_samples: number;
+            /**
+             * Layout
+             * @enum {string}
+             */
+            layout: "wide" | "long";
+            /** Parameters */
+            parameters: components["schemas"]["ParameterOut"][];
+            /** Rejected */
+            rejected: components["schemas"]["RejectedCellOut"][];
+            /** Rejected Rows */
+            rejected_rows: number;
+            /** Total Rows */
+            total_rows: number;
+        };
+        /** ImportOut */
+        api__routes__work_orders__ImportOut: {
+            /** Created At */
+            created_at?: string | null;
+            /** Filename */
+            filename: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "maximo" | "sap_pm" | "fiix" | "generic";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Imported Rows */
+            imported_rows: number;
+            /** Matched Rows */
+            matched_rows: number;
+            /** Rejected */
+            rejected: components["schemas"]["RejectedRowOut"][];
+            /** Rejected Rows */
+            rejected_rows: number;
+            /** Total Rows */
+            total_rows: number;
+            /** Unmatched Rows */
+            unmatched_rows: number;
         };
         /** MatchIn */
         api__routes__work_orders__MatchIn: {
@@ -4332,6 +5697,145 @@ export interface operations {
             };
         };
     };
+    import_mes_export_kpis_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiImportOut"];
+                };
+            };
+        };
+    };
+    get_mes_import_kpis_imports__import_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_mes_export_kpis_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPreviewOut"];
+                };
+            };
+        };
+    };
+    kpi_summary_kpis_summary_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                /** @description Window end (ISO 8601, UTC); default now */
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_kpis_lines__line_id__kpis_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                /** @description Window end (ISO 8601, UTC); default now */
+                end?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineKpisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_machines_lines__line_id__machines_get: {
         parameters: {
             query?: {
@@ -4521,6 +6025,244 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DevicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fault_codes_machines__machine_id__fault_codes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultCodeList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extract_fault_codes_machines__machine_id__fault_codes_extract_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtractIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lookup_fault_code_machines__machine_id__fault_codes_lookup_get: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultCodeList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_fault_manual_machines__machine_id__fault_codes_manuals_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fault_proposals_machines__machine_id__fault_codes_proposals_get: {
+        parameters: {
+            query?: {
+                status?: ("proposed" | "confirmed" | "rejected") | null;
+                document_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultProposalPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_fault_code_machines__machine_id__fault_codes_proposals__extraction_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                extraction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultCodeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_fault_code_machines__machine_id__fault_codes_proposals__extraction_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                extraction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultProposalOut"];
                 };
             };
             /** @description Validation Error */
@@ -4772,6 +6514,137 @@ export interface operations {
             };
         };
     };
+    list_process_events_machines__machine_id__process_events_get: {
+        parameters: {
+            query?: {
+                parameter_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_process_data_machines__machine_id__process_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__routes__process__ImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_process_parameters_machines__machine_id__process_parameters_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParameterPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_spec_limits_machines__machine_id__process_specs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpecImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     machine_report_machines__machine_id__report_get: {
         parameters: {
             query?: {
@@ -4893,6 +6766,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RobotSection"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    troubleshoot_machine_machines__machine_id__troubleshoot_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TroubleshootIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TroubleshootOut"];
                 };
             };
             /** @description Validation Error */
@@ -5374,6 +7282,171 @@ export interface operations {
             };
         };
     };
+    get_process_parameter_process_parameters__parameter_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parameter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParameterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_process_baseline_process_parameters__parameter_id__baseline_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parameter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BaselineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParameterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_process_chart_process_parameters__parameter_id__chart_get: {
+        parameters: {
+            query?: {
+                max_points?: number;
+            };
+            header?: never;
+            path: {
+                parameter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_process_drift_process_parameters__parameter_id__explain_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parameter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplainOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_process_spec_process_parameters__parameter_id__spec_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parameter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpecIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParameterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ready_ready_get: {
         parameters: {
             query?: never;
@@ -5397,7 +7470,7 @@ export interface operations {
     list_pending_review_pending_get: {
         parameters: {
             query?: {
-                kind?: "all" | "lifecycle" | "asset" | "manual_part";
+                kind?: "all" | "lifecycle" | "asset" | "manual_part" | "fault_code";
                 cursor?: string | null;
                 limit?: number;
             };
@@ -6013,7 +8086,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportOut"];
+                    "application/json": components["schemas"]["api__routes__work_orders__ImportOut"];
                 };
             };
             /** @description Large file: imported by a background job */
@@ -6053,7 +8126,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportOut"];
+                    "application/json": components["schemas"]["api__routes__work_orders__ImportOut"];
                 };
             };
             /** @description Validation Error */

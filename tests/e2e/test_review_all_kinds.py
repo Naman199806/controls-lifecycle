@@ -65,7 +65,7 @@ def test_unified_review_in_memory(monkeypatch):
     life, asset, manual = ex.add(TENANT_A), ex.add_asset(TENANT_A), ex.add_manual(TENANT_A, manufacturer=None)
     bad_manual = ex.add_manual(TENANT_A, quote="3   a line that names another part")
     page = client.get("/review/pending").json()
-    assert page["counts"] == {"all": 4, "lifecycle": 1, "asset": 1, "manual_part": 2}
+    assert page["counts"] == {"all": 4, "lifecycle": 1, "asset": 1, "manual_part": 2, "fault_code": 0}
     assert {i["label"] for i in page["items"]} == {"AI suggestion · needs review"}
     assert [i["id"] for i in client.get("/review/pending", params={"kind": "asset"}).json()["items"]] == [
         str(asset.id)]
@@ -94,7 +94,7 @@ def test_unified_review_in_memory(monkeypatch):
     assert assets.machines[asset.payload["machine_id"]]["oem"] == "Atlas Copco"
     assert ("Rockwell Automation", "1756-IB16") in cat.parts
     assert client.get("/review/pending").json() == {
-        "items": [], "next_cursor": None, "counts": {"all": 0, "lifecycle": 0, "asset": 0, "manual_part": 0}}
+        "items": [], "next_cursor": None, "counts": {"all": 0, "lifecycle": 0, "asset": 0, "manual_part": 0, "fault_code": 0}}
 
 
 # --------------------------------------------------------------------------- scenario 2: real Postgres

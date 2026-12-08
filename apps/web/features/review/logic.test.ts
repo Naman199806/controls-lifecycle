@@ -110,7 +110,7 @@ const ruleRow = all.find((x) => x.kind === "manual_part" && x.origin === "rule")
 
 test("filter chips cover every kind with plain labels", () => {
   assert.deepEqual(KIND_FILTERS.map((k) => [k.key, k.label]), [
-    ["all", "All"], ["lifecycle", "Lifecycle"], ["asset", "Assets"], ["manual_part", "Manual parts"]]);
+    ["all", "All"], ["lifecycle", "Lifecycle"], ["asset", "Assets"], ["manual_part", "Manual parts"], ["fault_code", "Fault codes"]]);
 });
 
 test("kindOf falls back to source and target when the API sends no kind", () => {

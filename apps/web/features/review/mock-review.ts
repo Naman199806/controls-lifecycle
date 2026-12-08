@@ -97,7 +97,7 @@ export function seedReview(): ReviewItem[] {
 }
 
 export type MockReviewDb = { items: ReviewItem[] };
-export type MockCounts = { all: number; lifecycle: number; asset: number; manual_part: number };
+export type MockCounts = { all: number; lifecycle: number; asset: number; manual_part: number; fault_code: number };
 
 const invalid = (msg: string) => new ApiError("STORE_INVALID_TRANSITION", msg, 409, null);
 const reviewable = (x: ReviewItem) => kindOf(x) !== "other";
@@ -106,10 +106,10 @@ export const mockReview = {
   pending: (db: MockReviewDb, kind: KindFilter = "all") =>
     db.items.filter((x) => x.status === "proposed" && reviewable(x) && (kind === "all" || kindOf(x) === kind)),
   counts(db: MockReviewDb): MockCounts {
-    const out = { all: 0, lifecycle: 0, asset: 0, manual_part: 0 };
+    const out = { all: 0, lifecycle: 0, asset: 0, manual_part: 0, fault_code: 0 };
     for (const x of mockReview.pending(db)) {
       out.all += 1;
-      out[kindOf(x) as "lifecycle" | "asset" | "manual_part"] += 1;
+      out[kindOf(x) as "lifecycle" | "asset" | "manual_part" | "fault_code"] += 1;
     }
     return out;
   },

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -32,7 +33,7 @@ function LinePageInner() {
     <div className="mx-auto max-w-[1400px]">
       <Breadcrumbs items={[{ label: "Plants", href: "/plants" }, { label: plant.name, href: `/plants/${encodeURIComponent(plant.id)}` }, { label: line.name }]} />
       <PageHeader title={line.name} eyebrow={plant.name} description="Machines on this line with their worst lifecycle status and spare coverage."
-        actions={<LifecycleSourceNote />} />
+        actions={<span className="flex items-center gap-3"><Link className="text-sm font-medium underline underline-offset-2 hover:text-ink" href={`/lines/${encodeURIComponent(line.id)}/kpis`}>KPIs</Link><LifecycleSourceNote /></span>} />
       <div className="space-y-6">
         {machines.data && (
           <HierarchyStats statuses={addCounts(rows.map((m) => m.statuses))} items={[
