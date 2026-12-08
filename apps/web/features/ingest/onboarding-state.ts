@@ -3,7 +3,10 @@
  * Pure: storage is passed in, and every access is wrapped so a blocked storage never throws.
  */
 
-export type OnboardingStep = 1 | 2 | 3;
+export type OnboardingStep = 1 | 2 | 3 | 4;
+
+/** Which of the step-3 cards the first data came from (shown on the report step). */
+export type DataSourceId = "assets" | "plc" | "manual";
 
 export interface OnboardingState {
   step: OnboardingStep;
@@ -15,24 +18,27 @@ export interface OnboardingState {
   lineId: string | null;
   /** Machine created by the step-3 upload; Finish opens it. */
   machineId: string | null;
+  /** Set when the user picks a data card in step 3; the report step reads it. */
+  firstSource: DataSourceId | null;
 }
 
 export const ONBOARDING_KEY = "cl.onboarding.v1";
 
 export const INITIAL_ONBOARDING: OnboardingState = {
-  step: 1, companyName: "", tenantId: null, plantName: "", lineName: "", plantId: null, lineId: null, machineId: null,
+  step: 1, companyName: "", tenantId: null, plantName: "", lineName: "", plantId: null, lineId: null, machineId: null, firstSource: null,
 };
 
 export const STEP_LABELS: Record<OnboardingStep, string> = {
   1: "Company",
   2: "Plant and line",
-  3: "Add data",
+  3: "Add your first data",
+  4: "Your first report",
 };
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 function isStep(n: unknown): n is OnboardingStep {
-  return n === 1 || n === 2 || n === 3;
+  return n === 1 || n === 2 || n === 3 || n === 4;
 }
 
 const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : fallback);
@@ -52,6 +58,7 @@ export function loadOnboarding(store: Store | null | undefined): OnboardingState
       plantId: idOrNull(o.plantId),
       lineId: idOrNull(o.lineId),
       machineId: idOrNull(o.machineId),
+      firstSource: o.firstSource === "assets" || o.firstSource === "plc" || o.firstSource === "manual" ? o.firstSource : null,
     };
   } catch {
     return INITIAL_ONBOARDING;

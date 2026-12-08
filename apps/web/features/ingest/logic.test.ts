@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { MOCK_RESULT } from "../../lib/mock";
 import { ACCEPT_ATTR, demoLifecycleOf, fileProblem, machineNameFromFile, summarize } from "./logic";
 import {
-  clearOnboarding, finishHref, INITIAL_ONBOARDING, loadOnboarding, ONBOARDING_KEY, saveOnboarding,
+  clearOnboarding, finishHref, INITIAL_ONBOARDING, loadOnboarding, ONBOARDING_KEY, saveOnboarding, STEP_LABELS,
 } from "./onboarding-state";
 
 function memStore() {
@@ -69,4 +69,15 @@ test("onboarding state tolerates bad JSON, bad fields and throwing storage", () 
 test("finish lands on the imported machine, else /plants", () => {
   assert.equal(finishHref({ machineId: "mach-7" }), "/machines/mach-7");
   assert.equal(finishHref({ machineId: null }), "/plants");
+});
+
+test("onboarding has a fourth step, Your first report, that survives a refresh", () => {
+  const store = memStore();
+  assert.equal(STEP_LABELS[3], "Add your first data");
+  assert.equal(STEP_LABELS[4], "Your first report");
+  const s = { ...INITIAL_ONBOARDING, step: 4 as const, plantId: "p1", firstSource: "assets" as const };
+  saveOnboarding(store, s);
+  assert.deepEqual(loadOnboarding(store), s);
+  store.raw.set(ONBOARDING_KEY, JSON.stringify({ ...s, firstSource: "fax" }));
+  assert.equal(loadOnboarding(store).firstSource, null);
 });

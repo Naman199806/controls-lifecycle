@@ -145,14 +145,61 @@ def reject(s: TenantSession, extraction_id: UUID, reviewer: UUID,
     return _review(s, extraction_id, reviewer, "rejected", None, reason)
 
 
+Kind = tuple[str, str]   # (source_kind, target_table)
+
+
+def _check_kinds(kinds: Iterable[Kind]) -> list[Kind]:
+    out = []
+    for k in kinds:
+        if not (isinstance(k, tuple) and len(k) == 2 and all(isinstance(v, str) and v for v in k)):
+            raise StoreInvalidInput("each kind is a (source_kind, target_table) pair", details={"kind": str(k)})
+        out.append(k)
+    return sorted(set(out))
+
+
+def _pending_list_name(kinds: list[Kind] | None) -> str:
+    """Cursor name: a cursor is valid only for the same set of kinds it was issued for."""
+    if kinds is None:
+        return "extraction_pending"
+    return "extraction_pending:" + ",".join(f"{sk}/{tt}" for sk, tt in sorted(set(kinds)))
+
+
+def _kinds_where(kinds: list[Kind]) -> tuple[str, dict[str, str]]:
+    params: dict[str, str] = {}
+    parts = []
+    for i, (sk, tt) in enumerate(kinds):
+        params[f"k_sk{i}"], params[f"k_tt{i}"] = sk, tt
+        parts.append(f"(source_kind = :k_sk{i} and target_table = :k_tt{i})")
+    return "(" + " or ".join(parts) + ")", params
+
+
 def list_pending(s: TenantSession, cursor: str | None = None, limit: int | None = None,
-                 only: tuple[str, str] | None = None) -> Page[Extraction]:
-    """Pending proposals, newest last. ``only=(source_kind, target_table)`` narrows to one kind."""
+                 only: Kind | None = None, kinds: Iterable[Kind] | None = None) -> Page[Extraction]:
+    """Pending proposals, oldest first (keyset on id), with their evidence.
+
+    ``kinds`` narrows to some (source_kind, target_table) pairs; ``only`` is the one-pair form. A cursor
+    only continues the list it came from: one issued for other kinds is refused (StoreInvalidCursor).
+    """
+    if only is not None and kinds is not None:
+        raise StoreInvalidInput("give only or kinds, not both")
+    picked = _check_kinds([only] if only is not None else kinds) if (only or kinds is not None) else None
+    if picked is not None and not picked:
+        raise StoreInvalidInput("kinds must name at least one (source_kind, target_table) pair")
     where, params = ["status = 'proposed'"], {}
-    if only is not None:
-        where += ["source_kind = :only_sk", "target_table = :only_tt"]
-        params = {"only_sk": only[0], "only_tt": only[1]}
-    page = paged_by_id(s, "extraction_pending", _SELECT, where, params, cursor, limit, _map)
+    if picked:
+        clause, params = _kinds_where(picked)
+        where.append(clause)
+    page = paged_by_id(s, _pending_list_name(picked), _SELECT, where, params, cursor, limit, _map)
     ev = _evidence_for(s, [x.id for x in page.items])
     return Page(items=[replace(x, evidence=ev[x.id]) for x in page.items], next_cursor=page.next_cursor)
 
+
+def count_pending(s: TenantSession, kinds: Iterable[Kind]) -> dict[Kind, int]:
+    """Pending proposals per (source_kind, target_table) among ``kinds``; kinds with none are left out."""
+    picked = _check_kinds(kinds)
+    if not picked:
+        return {}
+    clause, params = _kinds_where(picked)
+    got = rows(s, "select source_kind, target_table, count(*) as n from extraction "
+                  f"where status = 'proposed' and {clause} group by source_kind, target_table", **params)
+    return {(r.source_kind, r.target_table): int(r.n) for r in got}

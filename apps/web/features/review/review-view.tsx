@@ -1,17 +1,20 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CatalogNo, cx, EmptyState, PageHeader, Skeleton, StatusPill } from "@/components/ui/primitives";
+import { Badge, Button, Card, CatalogNo, cx, EmptyState, Input, PageHeader, Skeleton, StatusPill } from "@/components/ui/primitives";
 import { Notice } from "@/features/tenants/settings-ui";
 import type { ReviewItem } from "@/lib/types";
 import { confirmProposal, listPending, rejectProposal } from "./api";
 import {
-  ageLabel, confidenceLabel, confirmBlock, highlightSegments, isTypingTarget, moveSelection, nextAfterRemoval, payloadOf,
-  quoteTerms, removeOptimistic, safeHttpUrl, sourceDomain, sourceUrl, supportingQuote,
+  KIND_FILTERS, KIND_LABEL, ageLabel, assetEvidence, confidenceLabel, confirmBlock, highlightSegments, isTypingTarget, itemSubtitle,
+  itemTitle, kindOf, manualEvidence, moveSelection, nextAfterRemoval, payloadOf, quoteTerms, removeOptimistic, safeHttpUrl,
+  sourceDomain, sourceUrl, supportingQuote, type KindFilter, type ReviewKind,
 } from "./logic";
 
 const BAR = { high: "bg-success", medium: "bg-accent", low: "bg-danger" } as const;
-const AI_LABEL = "AI suggestion · needs review";
+type Counts = Record<KindFilter, number>;
+const NO_COUNTS: Counts = { all: 0, lifecycle: 0, asset: 0, manual_part: 0 };
 
 function ConfidenceBar({ value, wide = false }: { value: number; wide?: boolean }) {
   const { pct, level } = confidenceLabel(value);
@@ -33,12 +36,12 @@ function SourceLink({ item }: { item: ReviewItem }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" className="break-all text-info underline underline-offset-2 hover:text-ink">{raw}</a>;
 }
 
-function Quote({ item }: { item: ReviewItem }) {
-  const q = supportingQuote(item);
-  if (!q) return <p className="text-sm text-ink-muted">No supporting quote was captured.</p>;
+function Quote({ text, terms, mono = false, empty }: { text: string | null; terms: string[]; mono?: boolean; empty: string }) {
+  if (!text) return <p className="text-sm text-ink-muted">{empty}</p>;
   return (
-    <blockquote className="rounded-md border-l-4 border-accent bg-surface-sunken px-3 py-2 text-sm leading-relaxed text-ink">
-      {highlightSegments(q, quoteTerms(item)).map((s, i) => s.hit
+    <blockquote className={cx("whitespace-pre-wrap break-words rounded-md border-l-4 border-accent bg-surface-sunken px-3 py-2 leading-relaxed text-ink",
+      mono ? "font-mono text-xs" : "text-sm")}>
+      {highlightSegments(text, terms).map((s, i) => s.hit
         ? <mark key={i} className="rounded-sm bg-accent-soft px-0.5 font-semibold text-accent-strong">{s.text}</mark>
         : <span key={i}>{s.text}</span>)}
     </blockquote>
@@ -49,25 +52,67 @@ function Kbd({ children }: { children: string }) {
   return <kbd className="rounded border border-line-strong bg-surface px-1.5 font-mono text-[11px] text-ink">{children}</kbd>;
 }
 
+function KindChips({ kind, counts, onChange }: { kind: KindFilter; counts: Counts; onChange: (k: KindFilter) => void }) {
+  return (
+    <div role="group" aria-label="Filter proposals by kind" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      {KIND_FILTERS.map((f) => {
+        const on = f.key === kind;
+        return (
+          <button key={f.key} type="button" aria-pressed={on} onClick={() => onChange(f.key)}
+            className={cx("inline-flex h-10 shrink-0 items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors md:h-8",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+              on ? "border-accent bg-accent-soft text-accent-strong" : "border-line bg-surface text-ink hover:bg-surface-sunken")}>
+            {f.label}
+            <span className={cx("rounded px-1.5 text-xs tabular-nums", on ? "bg-surface text-accent-strong" : "bg-surface-sunken text-ink-muted")}>
+              {counts[f.key]}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function listHint(item: ReviewItem): string {
+  switch (kindOf(item)) {
+    case "lifecycle": return sourceDomain(item) ?? "no source";
+    case "asset": {
+      const e = assetEvidence(item);
+      return e.row ? `row ${e.row}${e.file ? ` · ${e.file}` : ""}` : "no row on file";
+    }
+    case "manual_part": {
+      const e = manualEvidence(item);
+      return e.page ? `manual page ${e.page}` : "no page on file";
+    }
+    default: return "";
+  }
+}
+
 function ListItem({ item, selected, now, onSelect }: { item: ReviewItem; selected: boolean; now: number; onSelect: () => void }) {
   const p = payloadOf(item);
-  const domain = sourceDomain(item);
+  const kind = kindOf(item);
+  const sub = kind === "lifecycle" ? null : itemSubtitle(item);
   return (
     <li>
       <button type="button" onClick={onSelect} aria-current={selected ? "true" : undefined}
         className={cx("block w-full border-l-2 px-4 py-3 text-left transition-colors",
           selected ? "border-accent bg-accent-soft/60" : "border-transparent hover:bg-surface-sunken")}>
         <div className="flex items-center justify-between gap-2">
-          <CatalogNo>{p.catalog_number ?? item.id}</CatalogNo>
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{KIND_LABEL[kind]}</span>
+            <span className="truncate"><CatalogNo>{itemTitle(item)}</CatalogNo></span>
+          </span>
           <span className="shrink-0 text-xs tabular-nums text-ink-faint" title={item.created_at ?? ""}>{ageLabel(item.created_at ?? "", now)}</span>
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <StatusPill status={p.lifecycle_status} />
+          {kind === "lifecycle" && <StatusPill status={p.lifecycle_status} />}
+          {sub && <span className="min-w-0 truncate text-sm text-ink">{sub}</span>}
           {!item.verified && <Badge tone="danger">Failed verification</Badge>}
+          {item.verified && !!item.missing_fields?.length && <Badge tone="info">Needs {item.missing_fields.join(", ")}</Badge>}
         </div>
         <div className="mt-2 flex items-center justify-between gap-2">
           <ConfidenceBar value={item.confidence} />
-          <span className="min-w-0 truncate text-xs text-ink-muted">{domain ?? "no source"}</span>
+          <span className="min-w-0 truncate text-xs text-ink-muted">{listHint(item)}</span>
         </div>
       </button>
     </li>
@@ -83,74 +128,172 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Detail({ item, busy, rejectRef, onConfirm, onReject, onBack }: {
-  item: ReviewItem; busy: boolean; rejectRef: React.RefObject<HTMLTextAreaElement | null>;
-  onConfirm: () => void; onReject: (reason: string) => void; onBack: () => void;
-}) {
-  const p = payloadOf(item);
-  const block = confirmBlock(item);
-  const [reason, setReason] = useState("");
+function Values({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
-    <article aria-label={`Proposal ${p.catalog_number ?? item.id}`} className="space-y-5 px-4 py-4 md:px-5">
-      <Button variant="ghost" onClick={onBack} className="-ml-2 h-10 md:hidden">← Back to queue</Button>
-      <header className="space-y-2">
-        <Badge tone="accent">{AI_LABEL}</Badge>
-        <div>
-          <div className="text-lg font-semibold"><CatalogNo><span className="text-lg">{p.catalog_number ?? item.id}</span></CatalogNo></div>
-          {p.manufacturer && <p className="text-sm text-ink-muted">{p.manufacturer}</p>}
+    <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-4 gap-y-1.5 text-sm">
+      {rows.map(([k, v]) => (
+        <div key={k} className="contents">
+          <dt className="text-ink-muted">{k}</dt>
+          <dd className="min-w-0 break-words text-ink">{v ?? <span className="text-ink-faint">Not given</span>}</dd>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-          <span className="text-ink-muted">Proposed status</span>
-          <StatusPill status={p.lifecycle_status} />
-          {p.status_date && <span className="text-xs text-ink-muted">since {p.status_date}</span>}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="text-ink-muted">Confidence</span><ConfidenceBar value={item.confidence} wide />
-          {item.model && <span className="text-xs text-ink-faint">model: {item.model}</span>}
-        </div>
-      </header>
+      ))}
+    </dl>
+  );
+}
 
-      <Section title="Verification">
-        {item.verified ? (
-          <Notice tone="success">
-            <span className="font-medium">Verified.</span> The quote was found word for word on the page, the catalog number sits next to it, and the status matches.
-          </Notice>
-        ) : (
-          <Notice tone="danger">
-            <p className="font-medium">Failed verification. It can only be rejected.</p>
-            {!!p.reasons?.length && <ul className="mt-1 list-disc pl-5">{p.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
-          </Notice>
-        )}
-      </Section>
+const VERIFIED_TEXT: Record<ReviewKind, string> = {
+  lifecycle: "The quote was found word for word on the page, the catalog number sits next to it, and the status matches.",
+  asset: "The register row is on file and the category is in the equipment taxonomy. The values are the AI's reading of that row.",
+  manual_part: "The quoted line from the manual names this part number, and the page is on file.",
+  other: "",
+};
 
+const CONFIRM_TEXT: Record<ReviewKind, string> = {
+  lifecycle: "Adds this status and its source to the catalog. It does not change anything in the plant.",
+  asset: "Sets the machine's manufacturer, model and category. Nothing is written back to the CMMS.",
+  manual_part: "Adds this part to the machine's spare-parts list. It is not a compatibility verdict.",
+  other: "",
+};
+
+function Verification({ item }: { item: ReviewItem }) {
+  const reasons = item.reasons?.length ? item.reasons : payloadOf(item).reasons ?? [];
+  return (
+    <Section title="Verification">
+      {item.verified ? (
+        <Notice tone="success"><span className="font-medium">Checked.</span> {VERIFIED_TEXT[kindOf(item)]}</Notice>
+      ) : (
+        <Notice tone="danger">
+          <p className="font-medium">Failed verification. It can only be rejected.</p>
+          {!!reasons.length && <ul className="mt-1 list-disc pl-5">{reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
+        </Notice>
+      )}
+    </Section>
+  );
+}
+
+function LifecycleEvidence({ item }: { item: ReviewItem }) {
+  const p = payloadOf(item);
+  return (
+    <>
       <Section title="Supporting quote from the source">
-        <Quote item={item} />
+        <Quote text={supportingQuote(item)} terms={quoteTerms(item)} empty="No supporting quote was captured." />
       </Section>
-
       <Section title="Source">
         <p className="text-sm"><SourceLink item={item} /></p>
       </Section>
-
       {!!p.successor_catalog_numbers?.length && (
         <Section title="Successors named by the source">
           <p className="flex flex-wrap gap-2">{p.successor_catalog_numbers.map((s) => <CatalogNo key={s}>{s}</CatalogNo>)}</p>
           <p className="text-xs text-ink-muted">Recorded as &quot;needs migration&quot;. This is not a compatibility verdict; run the replacement check before installing.</p>
         </Section>
       )}
+    </>
+  );
+}
+
+function AssetEvidence({ item }: { item: ReviewItem }) {
+  const p = payloadOf(item);
+  const e = assetEvidence(item);
+  return (
+    <>
+      <Section title="Proposed values">
+        <Values rows={[["Manufacturer", p.manufacturer], ["Model", p.model ? <CatalogNo>{p.model}</CatalogNo> : null],
+          ["Category", p.category ? p.category.replace(/_/g, " ") : null]]} />
+      </Section>
+      <Section title="Asset register row">
+        <p className="text-xs text-ink-muted">{e.file ?? "Imported register"}{e.row ? <> · row <span className="tabular-nums">{e.row}</span></> : null}</p>
+        <Quote text={e.text} terms={quoteTerms(item)} mono empty="No row text was kept for this proposal." />
+      </Section>
+      {(p.notes || !!p.warnings?.length) && (
+        <Section title="AI notes">
+          {p.notes && <p className="text-sm text-ink">{p.notes}</p>}
+          {!!p.warnings?.length && <ul className="list-disc pl-5 text-sm text-ink-muted">{p.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
+        </Section>
+      )}
+    </>
+  );
+}
+
+function ManualEvidence({ item }: { item: ReviewItem }) {
+  const p = payloadOf(item);
+  const e = manualEvidence(item);
+  return (
+    <>
+      <Section title="Part row">
+        <Values rows={[["Part number", p.part_number ? <CatalogNo>{p.part_number}</CatalogNo> : null], ["Description", p.description],
+          ["Quantity", p.quantity != null ? <span className="tabular-nums">{p.quantity}</span> : null], ["Manufacturer", p.manufacturer]]} />
+      </Section>
+      <Section title="Quoted line from the manual">
+        <p className="text-xs text-ink-muted">
+          {e.page ? <>Page <span className="tabular-nums">{e.page}</span></> : "Page not on file"}
+          {e.line ? <>, line <span className="tabular-nums">{e.line}</span></> : null}
+          {e.machineId && <> · <Link href={`/machines/${encodeURIComponent(e.machineId)}/manuals`} className="text-info underline underline-offset-2 hover:text-ink">Open the machine&apos;s manuals</Link></>}
+        </p>
+        <Quote text={e.quote} terms={quoteTerms(item)} mono empty="No quoted line was kept for this row." />
+      </Section>
+    </>
+  );
+}
+
+function Detail({ item, busy, fix, onFix, rejectRef, onConfirm, onReject, onBack }: {
+  item: ReviewItem; busy: boolean; fix: string; onFix: (v: string) => void; rejectRef: React.RefObject<HTMLTextAreaElement | null>;
+  onConfirm: () => void; onReject: (reason: string) => void; onBack: () => void;
+}) {
+  const p = payloadOf(item);
+  const kind = kindOf(item);
+  const block = confirmBlock(item, { manufacturer: fix });
+  const [reason, setReason] = useState("");
+  const needsManufacturer = item.verified && item.status === "proposed" && !!item.missing_fields?.includes("manufacturer");
+  const sub = itemSubtitle(item);
+  return (
+    <article aria-label={`${KIND_LABEL[kind]} proposal ${itemTitle(item)}`} className="space-y-5 px-4 py-4 md:px-5">
+      <Button variant="ghost" onClick={onBack} className="-ml-2 h-10 md:hidden">← Back to queue</Button>
+      <header className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={item.origin === "rule" ? "info" : "accent"}>{item.label || "AI suggestion · needs review"}</Badge>
+          <Badge tone="neutral">{KIND_LABEL[kind]}</Badge>
+        </div>
+        <div>
+          <div className="text-lg font-semibold"><CatalogNo><span className="text-lg">{itemTitle(item)}</span></CatalogNo></div>
+          {sub && <p className="text-sm text-ink-muted">{sub}</p>}
+        </div>
+        {kind === "lifecycle" && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+            <span className="text-ink-muted">Proposed status</span>
+            <StatusPill status={p.lifecycle_status} />
+            {p.status_date && <span className="text-xs text-ink-muted">since {p.status_date}</span>}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span className="text-ink-muted">Confidence</span><ConfidenceBar value={item.confidence} wide />
+          {item.model && <span className="text-xs text-ink-faint">model: {item.model}</span>}
+        </div>
+      </header>
+
+      <Verification item={item} />
+      {kind === "lifecycle" && <LifecycleEvidence item={item} />}
+      {kind === "asset" && <AssetEvidence item={item} />}
+      {kind === "manual_part" && <ManualEvidence item={item} />}
 
       <section className="space-y-4 border-t border-line pt-4">
+        {needsManufacturer && (
+          <div className="space-y-1.5">
+            <label htmlFor="confirm-manufacturer" className="block text-xs font-medium text-ink">Manufacturer (required: the source does not name it)</label>
+            <Input id="confirm-manufacturer" value={fix} maxLength={120} onChange={(e) => onFix(e.target.value)}
+              placeholder="Full vendor name, for example Rockwell Automation" className="w-full md:max-w-sm" />
+          </div>
+        )}
         <div className="space-y-1.5">
-          <span title={block ?? "Add this lifecycle status, with its source, to the shared catalog"} className="inline-block">
+          <span title={block ?? CONFIRM_TEXT[kind]} className="inline-block">
             <Button variant="primary" disabled={busy || !!block} onClick={onConfirm} className="h-10 min-w-32">Confirm</Button>
           </span>
-          {block
-            ? <p className="text-xs text-ink-muted">{block}</p>
-            : <p className="text-xs text-ink-muted">Adds this status and its source to the catalog. It does not change anything in the plant.</p>}
+          <p className="text-xs text-ink-muted">{block ?? CONFIRM_TEXT[kind]}</p>
         </div>
         <form className="space-y-1.5" onSubmit={(e) => { e.preventDefault(); if (reason.trim()) onReject(reason.trim()); }}>
           <label htmlFor="reject-reason" className="block text-xs font-medium text-ink">Reason for rejecting (required)</label>
           <textarea id="reject-reason" ref={rejectRef} value={reason} maxLength={1000} rows={2}
-            onChange={(e) => setReason(e.target.value)} placeholder="Quote does not match the catalog number"
+            onChange={(e) => setReason(e.target.value)}
+            placeholder={kind === "lifecycle" ? "Quote does not match the catalog number" : kind === "asset" ? "Wrong manufacturer for this asset" : "Not a spare part for this machine"}
             className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none" />
           <Button type="submit" variant="danger" disabled={busy || !reason.trim()} className="h-10">Reject</Button>
         </form>
@@ -175,8 +318,17 @@ function QueueSkeleton() {
   );
 }
 
+const EMPTY: Record<KindFilter, { title: string; body: string }> = {
+  all: { title: "Nothing to review", body: "AI suggestions land here with their evidence: lifecycle facts with the vendor page and quote, asset details with the register row, and manual spare parts with the page and line. Confirm one to apply it, or reject it with a reason. AI only proposes; a person decides." },
+  lifecycle: { title: "No lifecycle facts to review", body: "When lifecycle research reads a vendor page, each finding (for example \"1756-L61 is discontinued\") lands here with the page link and the exact quote it relied on." },
+  asset: { title: "No asset suggestions to review", body: "When an asset register import has rows the fixed rules could not resolve, the AI's reading of each row (manufacturer, model, category) lands here with the row text." },
+  manual_part: { title: "No manual parts to review", body: "When an OEM manual is read for a machine, each spare-part row lands here with the page and the quoted line it came from." },
+};
+
 export function ReviewView() {
+  const [kind, setKind] = useState<KindFilter>("all");
   const [items, setItems] = useState<ReviewItem[] | null>(null);
+  const [counts, setCounts] = useState<Counts>(NO_COUNTS);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [actionError, setActionError] = useState<unknown>(null);
@@ -184,26 +336,36 @@ export function ReviewView() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [fix, setFix] = useState<{ id: string; manufacturer: string }>({ id: "", manufacturer: "" });
   const [now, setNow] = useState(0);
   const rejectRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     let live = true;
-    listPending().then((p) => { if (live) { setNow(Date.now()); setItems(p.items); setCursor(p.next_cursor ?? null); } }, (e) => { if (live) setLoadError(e); });
+    listPending(undefined, kind).then((p) => {
+      if (!live) return;
+      setNow(Date.now()); setItems(p.items); setCursor(p.next_cursor ?? null); setLoadError(null);
+      if (p.counts) setCounts({ ...NO_COUNTS, ...p.counts });
+    }, (e) => { if (live) setLoadError(e); });
     return () => { live = false; };
-  }, []);
+  }, [kind]);
+
+  function changeKind(k: KindFilter) {
+    if (k === kind) return;
+    setItems(null); setSelectedId(null); setMobileOpen(false); setNotice(null); setActionError(null); setKind(k);
+  }
 
   async function loadMore() {
     if (!cursor) return;
     try {
-      const p = await listPending(cursor);
+      const p = await listPending(cursor, kind);
       setItems((cur) => [...(cur ?? []), ...p.items.filter((x) => !cur?.some((c) => c.id === x.id))]);
       setCursor(p.next_cursor ?? null);
     } catch (e) { setLoadError(e); }
   }
 
   const selected = items?.find((x) => x.id === selectedId) ?? items?.[0] ?? null;
-  const label = (x: ReviewItem) => `${payloadOf(x).catalog_number ?? x.id}`;
+  const manufacturer = selected && fix.id === selected.id ? fix.manufacturer : "";
 
   /** Remove the item now and move to the next one; put it back if the server says no. */
   async function decide(item: ReviewItem, action: () => Promise<unknown>, done: string) {
@@ -213,6 +375,8 @@ export function ReviewView() {
     setBusyId(item.id); setActionError(null); setNotice(null);
     try {
       await action();
+      const k = kindOf(item);
+      setCounts((c) => ({ ...c, all: Math.max(0, c.all - 1), ...(k !== "other" ? { [k]: Math.max(0, c[k] - 1) } : {}) }));
       setNotice(done);
     } catch (e) {
       setItems((cur) => rollback(cur ?? []));
@@ -223,8 +387,15 @@ export function ReviewView() {
     }
   }
 
-  const confirm = (x: ReviewItem) => decide(x, () => confirmProposal(x.id), `Confirmed ${label(x)}. Added to the catalog with its source.`);
-  const reject = (x: ReviewItem, reason: string) => decide(x, () => rejectProposal(x.id, reason), `Rejected ${label(x)}.`);
+  const DONE: Record<ReviewKind, string> = {
+    lifecycle: "Added to the catalog with its source.",
+    asset: "Applied to the machine.",
+    manual_part: "Added to the machine's spare-parts list.",
+    other: "",
+  };
+  const confirm = (x: ReviewItem, m: string) =>
+    decide(x, () => confirmProposal(x.id, { manufacturer: m }), `Confirmed ${itemTitle(x)}. ${DONE[kindOf(x)]}`);
+  const reject = (x: ReviewItem, reason: string) => decide(x, () => rejectProposal(x.id, reason), `Rejected ${itemTitle(x)}.`);
 
   // Keyboard: j/k move, c confirm, r jump to the reject reason. Read the latest state through a ref.
   const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -237,9 +408,9 @@ export function ReviewView() {
       if (key === "j" || key === "k") {
         e.preventDefault();
         setSelectedId(moveSelection(ids, selected?.id ?? null, key === "j" ? 1 : -1));
-      } else if (key === "c" && selected && !confirmBlock(selected) && busyId !== selected.id) {
+      } else if (key === "c" && selected && !confirmBlock(selected, { manufacturer }) && busyId !== selected.id) {
         e.preventDefault();
-        void confirm(selected);
+        void confirm(selected, manufacturer);
       } else if (key === "r" && selected) {
         e.preventDefault();
         setMobileOpen(true);
@@ -263,13 +434,14 @@ export function ReviewView() {
   return (
     <div className="mx-auto max-w-[1400px] space-y-4">
       <PageHeader title="Review queue"
-        description="Lifecycle facts the research assistant found on vendor pages. Nothing reaches the catalog until a person confirms it."
-        actions={items && items.length > 0 ? <Badge tone="neutral"><span className="tabular-nums">{items.length}</span>&nbsp;waiting</Badge> : undefined} />
+        description="Suggestions waiting for a person: lifecycle facts from vendor pages, asset details from register imports, and spare parts read from manuals. Nothing is applied until someone confirms it."
+        actions={counts.all > 0 ? <Badge tone="neutral"><span className="tabular-nums">{counts.all}</span>&nbsp;waiting</Badge> : undefined} />
+      <KindChips kind={kind} counts={counts} onChange={changeKind} />
       {notice && <Notice tone="success">{notice}</Notice>}
       {actionError != null && <ErrorNotice error={actionError} />}
       {loadError != null ? <ErrorNotice error={loadError} /> : !items ? <QueueSkeleton /> : items.length === 0 ? (
-        <EmptyState title="Nothing to review"
-          body={<>When lifecycle research reads a vendor page, each finding (for example &quot;1756-L61 is discontinued&quot;) lands here with the page link and the exact quote it relied on. Confirm it to record the status in the catalog, or reject it with a reason. AI only proposes; a person decides.</>} />
+        <EmptyState title={EMPTY[kind].title} body={EMPTY[kind].body}
+          action={kind !== "all" && counts.all > 0 ? <Button onClick={() => changeKind("all")}>Show all kinds</Button> : undefined} />
       ) : (
         <div className="grid items-start gap-4 md:grid-cols-[minmax(300px,380px)_1fr]">
           <div className="space-y-2">
@@ -294,7 +466,8 @@ export function ReviewView() {
             <Card className={cx("md:sticky md:top-4 md:block",
               mobileOpen ? "fixed inset-0 z-40 overflow-y-auto rounded-none border-0 md:static md:rounded-lg md:border" : "hidden")}>
               <Detail key={selected.id} item={selected} busy={busyId === selected.id} rejectRef={rejectRef}
-                onBack={() => setMobileOpen(false)} onConfirm={() => confirm(selected)} onReject={(r) => reject(selected, r)} />
+                fix={manufacturer} onFix={(v) => setFix({ id: selected.id, manufacturer: v })}
+                onBack={() => setMobileOpen(false)} onConfirm={() => confirm(selected, manufacturer)} onReject={(r) => reject(selected, r)} />
             </Card>
           )}
         </div>

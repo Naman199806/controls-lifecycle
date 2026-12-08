@@ -993,6 +993,49 @@
         "title": "Citation",
         "type": "object"
       },
+      "ConfirmIn": {
+        "description": "Optional corrections by the person confirming. Asset proposals take manufacturer, model and category;\nmanual part rows take manufacturer (required when the manual does not name it). Lifecycle takes none.",
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "title": "ConfirmIn",
+        "type": "object"
+      },
       "ConfirmManualPartIn": {
         "properties": {
           "manufacturer": {
@@ -1014,6 +1057,18 @@
       },
       "ConfirmOut": {
         "properties": {
+          "catalog_part_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "manual_part: the catalog part recorded",
+            "title": "Catalog Part Id"
+          },
           "confirmed_by": {
             "title": "Confirmed By",
             "type": "string"
@@ -1021,13 +1076,49 @@
           "item": {
             "$ref": "#/components/schemas/ReviewItemOut"
           },
-          "lifecycle_record_id": {
-            "title": "Lifecycle Record Id",
+          "kind": {
+            "enum": [
+              "lifecycle",
+              "asset",
+              "manual_part",
+              "other"
+            ],
+            "title": "Kind",
             "type": "string"
           },
+          "lifecycle_record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle Record Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "asset and manual_part: the machine",
+            "title": "Machine Id"
+          },
           "source_url": {
-            "title": "Source Url",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
           },
           "successor_link_ids": {
             "default": [],
@@ -1036,12 +1127,17 @@
             },
             "title": "Successor Link Ids",
             "type": "array"
+          },
+          "target_id": {
+            "description": "The row the proposal was applied to",
+            "title": "Target Id",
+            "type": "string"
           }
         },
         "required": [
           "item",
-          "lifecycle_record_id",
-          "source_url",
+          "kind",
+          "target_id",
           "confirmed_by"
         ],
         "title": "ConfirmOut",
@@ -1506,6 +1602,133 @@
         "title": "Driver",
         "type": "object"
       },
+      "EquipmentRiskOut": {
+        "description": "Risk of the whole machine as one unit (rules.score_equipment): its own lifecycle, key spare parts,\nfailure history and criticality. ``device_name`` is the machine name, ``catalog_number`` its model.",
+        "properties": {
+          "band": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "catalog_part_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The machine model's `equipment` catalog part",
+            "title": "Catalog Part Id"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "device_name": {
+            "title": "Device Name",
+            "type": "string"
+          },
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/Factor"
+            },
+            "title": "Factors",
+            "type": "array"
+          },
+          "failure_downtime_minutes": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Failure Downtime Minutes",
+            "type": "integer"
+          },
+          "failures": {
+            "default": 0,
+            "description": "Failure work orders of the machine in the window",
+            "minimum": 0.0,
+            "title": "Failures",
+            "type": "integer"
+          },
+          "key_parts": {
+            "items": {
+              "$ref": "#/components/schemas/KeyPartOut"
+            },
+            "title": "Key Parts",
+            "type": "array"
+          },
+          "lifecycle_source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle Source Url"
+          },
+          "lifecycle_status": {
+            "description": "Confirmed lifecycle status of the model; unknown when none is recorded",
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "oem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oem"
+          },
+          "score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "integer"
+          },
+          "weights_version": {
+            "title": "Weights Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_name",
+          "catalog_number",
+          "score",
+          "band",
+          "factors",
+          "weights_version",
+          "category",
+          "lifecycle_status"
+        ],
+        "title": "EquipmentRiskOut",
+        "type": "object"
+      },
       "EvidenceOut": {
         "properties": {
           "excerpt": {
@@ -1921,6 +2144,83 @@
         "title": "JobStatus",
         "type": "object"
       },
+      "KeyPartOut": {
+        "description": "A key spare part of a whole machine (a confirmed row of its OEM manual).",
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "catalog_part_id": {
+            "format": "uuid",
+            "title": "Catalog Part Id",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "lifecycle_source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle Source Url"
+          },
+          "lifecycle_status": {
+            "description": "Confirmed lifecycle status; unknown when none is recorded",
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "qty_on_shelf": {
+            "default": 0,
+            "description": "Usable count in the machine's plant storerooms",
+            "minimum": 0.0,
+            "title": "Qty On Shelf",
+            "type": "integer"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          }
+        },
+        "required": [
+          "catalog_part_id",
+          "catalog_number",
+          "lifecycle_status"
+        ],
+        "title": "KeyPartOut",
+        "type": "object"
+      },
       "LineCreate": {
         "properties": {
           "name": {
@@ -1998,7 +2298,7 @@
                 "type": "null"
               }
             ],
-            "description": "data/taxonomy/equipment.yml machine category",
+            "description": "Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)",
             "title": "Category"
           },
           "criticality": {
@@ -2026,11 +2326,37 @@
             ],
             "title": "Downtime Cost Per Hour"
           },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The OEM's model (\"GA37\")",
+            "title": "Model"
+          },
           "name": {
             "maxLength": 200,
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "oem": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who built the machine, full name (\"Atlas Copco\"). With model it finds the machine's own lifecycle.",
+            "title": "Oem"
           }
         },
         "required": [
@@ -2041,6 +2367,18 @@
       },
       "MachineOut": {
         "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)",
+            "title": "Category"
+          },
           "criticality": {
             "anyOf": [
               {
@@ -2071,9 +2409,33 @@
             "title": "Line Id",
             "type": "string"
           },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The OEM's model (\"GA37\")",
+            "title": "Model"
+          },
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "oem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who built the machine, full name (\"Atlas Copco\"). With model it finds the machine's own lifecycle.",
+            "title": "Oem"
           }
         },
         "required": [
@@ -2198,6 +2560,17 @@
             "description": "When these scores were saved; null if never refreshed",
             "title": "Computed At"
           },
+          "equipment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentRiskOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The whole machine's own score; null for a PLC cell or uncategorized machine without a model, or when saved before brief 70"
+          },
           "failure_window_months": {
             "anyOf": [
               {
@@ -2217,7 +2590,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Roll-up of the device (part) scores"
           },
           "machine_id": {
             "format": "uuid",
@@ -2263,6 +2637,90 @@
           "computed_at"
         ],
         "title": "MachineRiskOut",
+        "type": "object"
+      },
+      "MachineUpdate": {
+        "description": "PATCH body: only the fields sent change. null clears criticality, downtime cost, oem or model.",
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)",
+            "title": "Category"
+          },
+          "criticality": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criticality"
+          },
+          "downtime_cost_per_hour": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Cost Per Hour"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The OEM's model (\"GA37\")",
+            "title": "Model"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "oem": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who built the machine, full name (\"Atlas Copco\"). With model it finds the machine's own lifecycle.",
+            "title": "Oem"
+          }
+        },
+        "title": "MachineUpdate",
         "type": "object"
       },
       "ManualListOut": {
@@ -3842,6 +4300,32 @@
         "title": "RejectedRowOut",
         "type": "object"
       },
+      "ReviewCounts": {
+        "properties": {
+          "all": {
+            "default": 0,
+            "title": "All",
+            "type": "integer"
+          },
+          "asset": {
+            "default": 0,
+            "title": "Asset",
+            "type": "integer"
+          },
+          "lifecycle": {
+            "default": 0,
+            "title": "Lifecycle",
+            "type": "integer"
+          },
+          "manual_part": {
+            "default": 0,
+            "title": "Manual Part",
+            "type": "integer"
+          }
+        },
+        "title": "ReviewCounts",
+        "type": "object"
+      },
       "ReviewItemOut": {
         "properties": {
           "confidence": {
@@ -3871,6 +4355,30 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "description": "lifecycle, asset or manual_part; other kinds cannot be confirmed here",
+            "enum": [
+              "lifecycle",
+              "asset",
+              "manual_part",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "Trust label to show next to the proposal",
+            "title": "Label",
+            "type": "string"
+          },
+          "missing_fields": {
+            "description": "Required fields the proposal lacks; confirm must supply them",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Fields",
+            "type": "array"
+          },
           "model": {
             "anyOf": [
               {
@@ -3882,10 +4390,27 @@
             ],
             "title": "Model"
           },
+          "origin": {
+            "description": "ai: proposed by a model; rule: read by fixed rules",
+            "enum": [
+              "ai",
+              "rule"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
           "payload": {
             "additionalProperties": true,
             "title": "Payload",
             "type": "object"
+          },
+          "reasons": {
+            "description": "Why the deterministic checks failed",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
           },
           "review_reason": {
             "anyOf": [
@@ -3952,9 +4477,12 @@
         },
         "required": [
           "id",
+          "kind",
           "source_kind",
           "target_table",
           "status",
+          "origin",
+          "label",
           "confidence",
           "payload",
           "evidence",
@@ -3965,6 +4493,10 @@
       },
       "ReviewPage": {
         "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/ReviewCounts",
+            "description": "Pending proposals per kind, whatever the filter"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ReviewItemOut"
@@ -6874,6 +7406,58 @@
         "tags": [
           "machines"
         ]
+      },
+      "patch": {
+        "description": "Change a machine's name, criticality, downtime cost, category, oem or model (only the fields sent).",
+        "operationId": "update_machine_machines__machine_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Machine",
+        "tags": [
+          "machines"
+        ]
       }
     },
     "/machines/{machine_id}/coverage": {
@@ -8441,6 +9025,22 @@
         "parameters": [
           {
             "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "lifecycle",
+                "asset",
+                "manual_part"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "cursor",
             "required": false,
             "schema": {
@@ -8554,6 +9154,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfirmIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

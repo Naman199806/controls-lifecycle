@@ -11,6 +11,8 @@ from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import store
+from parser import normalize_catalog_number
+from store.risk_scores import EquipmentPart, KeyPartRow
 from work_orders_fake import FakeWorkOrders
 
 T0 = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
@@ -32,10 +34,29 @@ class FakeCatalog:
 
     def __init__(self):
         self.parts: dict[tuple[str, str, str | None], UUID] = {}
+        self.categories: dict[UUID, str] = {}
+        self.names: dict[UUID, tuple[str, str, str | None]] = {}
         self.records: list[FakeLifecycle] = []
+
+    def part(self, vendor, catalog_number, category=None) -> UUID:
+        """A catalog part by vendor + catalog number (normalized), created if missing."""
+        base, series = normalize_catalog_number(catalog_number)
+        pid = self.parts.setdefault((vendor.casefold(), base, series), uuid4())
+        self.names[pid] = (vendor, base, series)
+        if category and pid not in self.categories:
+            self.categories[pid] = category
+        return pid
+
+    def equipment(self, vendor, model, status, source_url, checked_on=date(2026, 6, 1)) -> FakeLifecycle:
+        """A whole machine model (category equipment) with a lifecycle record."""
+        pid = self.part(vendor, model, "equipment")
+        rec = FakeLifecycle(uuid4(), pid, status, source_url, checked_on)
+        self.records.append(rec)
+        return rec
 
     def record(self, vendor, base, series, status, source_url, checked_on=date(2026, 6, 1)) -> FakeLifecycle:
         part = self.parts.setdefault((vendor.casefold(), base, series), uuid4())
+        self.names.setdefault(part, (vendor, base, series))
         rec = FakeLifecycle(uuid4(), part, status, source_url, checked_on)
         self.records.append(rec)
         return rec
@@ -53,6 +74,9 @@ class FakeRiskScores:
         self.db, self.catalog = db, catalog
         self.rows: list[SimpleNamespace] = []
         self.tick = 0
+        self.manual_parts: dict[str, list[UUID]] = {}   # machine id -> confirmed catalog part ids
+        self.descriptions: dict[UUID, str | None] = {}
+        self.work_orders = None                          # set by install_fake_risk
 
     def _machine(self, s, machine_id):
         return self.db.get(s, "machine", machine_id)   # StoreNotFound across tenants
@@ -89,6 +113,39 @@ class FakeRiskScores:
         return out
 
 
+    def equipment_part(self, s, oem, model):
+        if not (oem or "").strip() or not (model or "").strip():
+            return None
+        base, series = normalize_catalog_number(model.strip())
+        pid = self.catalog.parts.get((oem.strip().casefold(), base, series))
+        if pid is None or self.catalog.categories.get(pid) != "equipment":
+            return None
+        vendor, b, ser = self.catalog.names[pid]
+        return EquipmentPart(id=pid, manufacturer=vendor, model=b, series=ser)
+
+    def confirm_manual_part(self, machine_id, vendor, catalog_number, description=None, category="consumable"):
+        pid = self.catalog.part(vendor, catalog_number, category)
+        self.manual_parts.setdefault(str(machine_id), [])
+        if pid not in self.manual_parts[str(machine_id)]:
+            self.manual_parts[str(machine_id)].append(pid)
+        self.descriptions[pid] = description
+        return pid
+
+    def key_parts(self, s, machine_id):
+        self._machine(s, machine_id)
+        out = []
+        for pid in self.manual_parts.get(str(machine_id), []):
+            vendor, base, series = self.catalog.names[pid]
+            out.append(KeyPartRow(catalog_part_id=pid, manufacturer=vendor, catalog_number=base, series=series,
+                                  description=self.descriptions.get(pid)))
+        return sorted(out, key=lambda k: (k.catalog_number, k.series or "", str(k.catalog_part_id)))
+
+    def machine_history(self, s, machine_id):
+        self._machine(s, machine_id)
+        return [o for o in sorted(self.work_orders.orders, key=lambda o: (o.opened_at, str(o.id)))
+                if o.tenant == s.tenant_id and str(o.machine_id) == str(machine_id)]
+
+
 class FakeWorkOrdersWithHistory(FakeWorkOrders):
     def history_for_devices(self, s, device_ids):
         out = {d: [] for d in device_ids}
@@ -103,6 +160,7 @@ def install_fake_risk(monkeypatch, db):
     cat = FakeCatalog()
     risk = FakeRiskScores(db, cat)
     wo = FakeWorkOrdersWithHistory(db)
+    risk.work_orders = wo
     monkeypatch.setattr(store.catalog, "latest_lifecycle", cat.latest_lifecycle)
     monkeypatch.setattr(store, "risk_scores", risk, raising=False)
     monkeypatch.setattr(store, "work_orders", wo, raising=False)

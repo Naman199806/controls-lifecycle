@@ -73,7 +73,11 @@
     });
   }
 
-  /* ---- Hero console: scan the rack, light the modules, tick in the risk list ---------------- */
+  /* ---- Hero console: two scenes on one loop ------------------------------------------------
+   * Scene "rack": scan the chassis, light the modules, tick in the risk list.
+   * Scene "assets": read a plant asset list and give each machine its status pill.
+   * The static HTML is the final state of both; the scene buttons switch by hand (also when paused
+   * or under reduced motion, where nothing moves on its own). */
   var consoleEl = document.querySelector(".console");
   if (!consoleEl) return;
   var chassis = consoleEl.querySelector(".chassis");
@@ -83,21 +87,32 @@
   var scoreNum = consoleEl.querySelector(".score-num");
   var scoreFill = consoleEl.querySelector(".score-fill");
   var scanLabel = consoleEl.querySelector(".scan-label");
+  var assetRows = Array.prototype.slice.call(consoleEl.querySelectorAll(".asset-row"));
+  var assetSummary = consoleEl.querySelector(".asset-summary");
+  var assetLabel = consoleEl.querySelector(".asset-label");
+  var sceneSwitch = consoleEl.querySelector(".scene-switch");
+  var sceneButtons = Array.prototype.slice.call(sceneSwitch.querySelectorAll("button[data-scene]"));
   var toggle = consoleEl.querySelector(".console-toggle");
   var toggleLabel = toggle.querySelector(".sr-only");
 
   var SCORE = 79;
-  var CYCLE = 11000;      // one full loop, ms
+  // Scene "rack" runs from 0 to SCENE_B, scene "assets" from SCENE_B to CYCLE (ms).
+  var SCENE_B = 7600;
+  var CYCLE = 15200;
   var SCAN_START = 500;
   var SCAN_END = 2900;
   var ROWS_AT = [3000, 3450, 3900];
   var COUNT_START = 3000;
   var COUNT_END = 4500;
+  var PILLS_AT = [900, 1400, 1900, 2400, 2900];  // after SCENE_B
+  var CHECK_FROM = 400;
+  var SUMMARY_AT = 3400;
+  var SCENES = { rack: [0, SCENE_B], assets: [SCENE_B, CYCLE] };
 
   var elapsed = 0, last = 0, raf = 0;
   var visible = false, paused = false;
   var slotCenters = [], chassisWidth = 0;
-  var shown = { slots: -1, rows: -1, score: -1, scanning: null };
+  var shown = { slots: -1, rows: -1, score: -1, scanning: null, scene: null, pills: -1, current: -2, summary: null };
 
   function measure() {
     chassisWidth = chassis.clientWidth;
@@ -106,8 +121,7 @@
 
   function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
 
-  // Render the state at time t (ms into the cycle). Only touches the DOM when something changes.
-  function render(t) {
+  function renderRack(t) {
     var scanning = t >= SCAN_START && t < SCAN_END;
     var x = scanning ? ((t - SCAN_START) / (SCAN_END - SCAN_START)) * chassisWidth : (t >= SCAN_END ? chassisWidth : 0);
     if (scanning) scanline.style.transform = "translateX(" + x.toFixed(1) + "px)";
@@ -141,6 +155,48 @@
     }
   }
 
+  // tb: ms into the assets scene (negative means it has not started: every pill pending).
+  function renderAssets(tb) {
+    var pills = PILLS_AT.filter(function (at) { return tb >= at; }).length;
+    var current = tb >= CHECK_FROM && pills < assetRows.length ? pills : -1;
+    if (pills !== shown.pills || current !== shown.current) {
+      assetRows.forEach(function (r, i) {
+        r.classList.toggle("is-pending", i >= pills);
+        r.classList.toggle("is-current", i === current);
+      });
+      assetLabel.textContent = pills < assetRows.length ? "Reading the list" : "5 machines read";
+      shown.pills = pills;
+      shown.current = current;
+    }
+    var summary = tb >= SUMMARY_AT;
+    if (summary !== shown.summary) {
+      assetSummary.classList.toggle("is-pending", !summary);
+      shown.summary = summary;
+    }
+  }
+
+  function setScene(scene) {
+    if (scene === shown.scene) return;
+    consoleEl.setAttribute("data-scene", scene);
+    sceneButtons.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-scene") === scene ? "true" : "false");
+    });
+    shown.scene = scene;
+  }
+
+  // Render the state at time t (ms into the cycle). Only touches the DOM when something changes.
+  function render(t) {
+    if (t < SCENE_B) {
+      setScene("rack");
+      renderRack(t);
+      renderAssets(-1);
+    } else {
+      setScene("assets");
+      renderRack(SCENE_B - 1);
+      renderAssets(t - SCENE_B);
+    }
+  }
+
   function frame(now) {
     elapsed = (elapsed + Math.min(now - last, 64)) % CYCLE;
     last = now;
@@ -161,11 +217,27 @@
     }
   }
 
-  function showFinal() {
+  // Show one scene in its final state (reduced motion, or a scene chosen while paused).
+  function showFinal(scene) {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     measure();
-    render(CYCLE - 1);
+    elapsed = SCENES[scene][1] - 1;
+    render(elapsed);
   }
+
+  sceneSwitch.hidden = false;
+  sceneButtons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var scene = b.getAttribute("data-scene");
+      if (running()) {
+        elapsed = SCENES[scene][0];
+        render(elapsed);
+      } else {
+        showFinal(scene);
+        update();
+      }
+    });
+  });
 
   var watcher = null;
   function start() {
@@ -196,8 +268,8 @@
   document.addEventListener("visibilitychange", update);
   window.addEventListener("resize", function () { if (raf) measure(); });
   reduceQuery.addEventListener("change", function () {
-    if (reduceQuery.matches) { toggle.hidden = true; showFinal(); } else { start(); }
+    if (reduceQuery.matches) { toggle.hidden = true; showFinal(shown.scene || "rack"); } else { start(); }
   });
 
-  if (!reduceQuery.matches) start();
+  if (reduceQuery.matches) showFinal("rack"); else start();
 })();

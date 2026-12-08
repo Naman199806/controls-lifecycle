@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from parser import match_installed_base
 
 from ..db import tenant_db
@@ -15,6 +15,7 @@ from ..schemas.machines import (
     MachineCreate,
     MachineOut,
     MachinePage,
+    MachineUpdate,
     StoredDeviceOut,
     device_out,
     machine_out,
@@ -43,11 +44,24 @@ def create_machine(line_id: UUID, body: MachineCreate, principal=Depends(require
 
     with tenant_db(principal) as s:
         lines.get(s, line_id)  # 404 for a missing or other-tenant line
-        extra = {"category": body.category} if body.category else {}
+        extra = {k: v for k, v in (("category", body.category), ("oem", body.oem), ("model", body.model)) if v}
         return machine_out(machines.create(
             s, line_id, body.name, criticality=body.criticality,
             downtime_cost_per_hour=body.downtime_cost_per_hour, **extra,
         ))
+
+
+@router.patch("/machines/{machine_id}", response_model=MachineOut)
+def update_machine(machine_id: UUID, body: MachineUpdate, principal=Depends(require("plant:write"))) -> MachineOut:
+    """Change a machine's name, criticality, downtime cost, category, oem or model (only the fields sent)."""
+    from store import machines
+
+    try:
+        changes = body.changes()
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    with tenant_db(principal) as s:
+        return machine_out(machines.update(s, machine_id, **changes))
 
 
 @router.get("/lines/{line_id}/machines", response_model=MachinePage)

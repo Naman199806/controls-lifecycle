@@ -108,10 +108,32 @@ class Lines(_Repo):
         return self.db.page(self.db.visible(s, "line", **where), cursor, limit)
 
 
+def _opt(v):
+    v = None if v is None else str(v).strip()
+    return v or None
+
+
 class Machines(_Repo):
-    def create(self, s, line_id, name, *, criticality=None, downtime_cost_per_hour=None):
+    """Mirrors store.machines: category is a taxonomy key (default 'other'), oem/model trimmed text."""
+
+    def create(self, s, line_id, name, *, criticality=None, downtime_cost_per_hour=None, category=None,
+               oem=None, model=None):
+        from store.machines import normalize_category
+        cat = "other" if category is None else normalize_category(category)
         return self.db.insert(s, "machine", line_id=line_id, name=name, criticality=criticality,
-                              downtime_cost_per_hour=downtime_cost_per_hour)
+                              downtime_cost_per_hour=downtime_cost_per_hour, category=cat, oem=_opt(oem),
+                              model=_opt(model))
+
+    def update(self, s, id_, **fields):
+        from store.machines import normalize_category
+        row = self.db.get(s, "machine", id_)
+        if "category" in fields:
+            fields["category"] = normalize_category(fields["category"])
+        for k in ("oem", "model"):
+            if k in fields:
+                fields[k] = _opt(fields[k])
+        row.data.update(fields)
+        return row
 
     def get(self, s, id_):
         return self.db.get(s, "machine", id_)
