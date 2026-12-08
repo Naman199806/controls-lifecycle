@@ -23,6 +23,7 @@ import { RiskSummary } from "@/features/risk/risk-summary";
 import { MachineRiskCard, MachineRiskInline } from "@/features/risk/machine-risk-card";
 import { getOwnRisk, refreshOwnRisk, type OwnRisk } from "@/features/risk/machine-risk-api";
 import { ReplacementCheck } from "@/features/verdict/replacement-check";
+import { RobotSection } from "@/features/robots/robot-section";
 import { scoreRisk } from "@/lib/api/services";
 import type { JobState, MachineIngestResult, RiskScore } from "@/lib/types";
 
@@ -124,7 +125,7 @@ function MachinePageInner() {
       ]} />
       <PageHeader
         title={machine.name}
-        eyebrow={<span className="flex flex-wrap items-center gap-2"><CategoryLabel category={categoryOf(machine)} /><span>{line.name} · {plant.name}</span><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/manuals`}>Manuals</Link></span>}
+        eyebrow={<span className="flex flex-wrap items-center gap-2"><CategoryLabel category={categoryOf(machine)} /><span>{line.name} · {plant.name}</span><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/manuals`}>Manuals</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/troubleshoot`}>Troubleshoot</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/process`}>Process</Link></span>}
         description={
           <span className="flex flex-col gap-0.5">
             <span>{meta}</span>
@@ -188,9 +189,12 @@ function MachinePageInner() {
           </section>
 
           <aside className="grid items-start gap-4 lg:grid-cols-3 2xl:grid-cols-1">
-            <MachineRiskCard machine={machine} risk={ownFresh.risk ?? ownLoad.data ?? null}
-              error={ownFresh.error ?? ownLoad.error ?? null} loading={!ownLoad.data && ownLoad.error == null && !ownFresh.risk}
-              refreshing={ownFresh.busy} onRefresh={() => void refreshOwn()} />
+            <div id="risk" className="scroll-mt-4">
+              <MachineRiskCard machine={machine} risk={ownFresh.risk ?? ownLoad.data ?? null}
+                error={ownFresh.error ?? ownLoad.error ?? null} loading={!ownLoad.data && ownLoad.error == null && !ownFresh.risk}
+                refreshing={ownFresh.busy} onRefresh={() => void refreshOwn()} />
+            </div>
+            <RobotSection machine={machine} onImported={() => { devices.reload(); coverage.reload(); }} />
             <Card id="replacement-check" className="scroll-mt-4">
               <CardHeader title="Replacement check" subtitle="Rule verdict for a part against the selected device." />
               <div className="px-4 py-3">

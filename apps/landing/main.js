@@ -73,10 +73,12 @@
     });
   }
 
-  /* ---- Hero console: two scenes on one loop ------------------------------------------------
+  /* ---- Hero console: three scenes on one loop ----------------------------------------------
    * Scene "rack": scan the chassis, light the modules, tick in the risk list.
    * Scene "assets": read a plant asset list and give each machine its status pill.
-   * The static HTML is the final state of both; the scene buttons switch by hand (also when paused
+   * Scene "kpi": rank a line's downtime causes (Pareto), then propose a fix for the top one with
+   * its cost and payback (an AI suggestion that needs review; the payback is fixed arithmetic).
+   * The static HTML is the final state of all three; the scene buttons switch by hand (also when paused
    * or under reduced motion, where nothing moves on its own). */
   var consoleEl = document.querySelector(".console");
   if (!consoleEl) return;
@@ -90,15 +92,19 @@
   var assetRows = Array.prototype.slice.call(consoleEl.querySelectorAll(".asset-row"));
   var assetSummary = consoleEl.querySelector(".asset-summary");
   var assetLabel = consoleEl.querySelector(".asset-label");
+  var pareto = consoleEl.querySelector(".pareto");
+  var paretoRows = Array.prototype.slice.call(consoleEl.querySelectorAll(".pareto-row"));
+  var fixCard = consoleEl.querySelector(".fix");
   var sceneSwitch = consoleEl.querySelector(".scene-switch");
   var sceneButtons = Array.prototype.slice.call(sceneSwitch.querySelectorAll("button[data-scene]"));
   var toggle = consoleEl.querySelector(".console-toggle");
   var toggleLabel = toggle.querySelector(".sr-only");
 
   var SCORE = 79;
-  // Scene "rack" runs from 0 to SCENE_B, scene "assets" from SCENE_B to CYCLE (ms).
+  // Scene "rack" runs from 0 to SCENE_B, "assets" from SCENE_B to SCENE_C, "kpi" from SCENE_C to CYCLE (ms).
   var SCENE_B = 7600;
-  var CYCLE = 15200;
+  var SCENE_C = 15200;
+  var CYCLE = 22800;
   var SCAN_START = 500;
   var SCAN_END = 2900;
   var ROWS_AT = [3000, 3450, 3900];
@@ -107,12 +113,15 @@
   var PILLS_AT = [900, 1400, 1900, 2400, 2900];  // after SCENE_B
   var CHECK_FROM = 400;
   var SUMMARY_AT = 3400;
-  var SCENES = { rack: [0, SCENE_B], assets: [SCENE_B, CYCLE] };
+  var BARS_AT = [400, 750, 1100, 1450, 1800];  // after SCENE_C
+  var RANKED_AT = 2400;
+  var FIX_AT = 3000;
+  var SCENES = { rack: [0, SCENE_B], assets: [SCENE_B, SCENE_C], kpi: [SCENE_C, CYCLE] };
 
   var elapsed = 0, last = 0, raf = 0;
   var visible = false, paused = false;
   var slotCenters = [], chassisWidth = 0;
-  var shown = { slots: -1, rows: -1, score: -1, scanning: null, scene: null, pills: -1, current: -2, summary: null };
+  var shown = { slots: -1, rows: -1, score: -1, scanning: null, scene: null, pills: -1, current: -2, summary: null, bars: -1, ranked: null, fix: null };
 
   function measure() {
     chassisWidth = chassis.clientWidth;
@@ -175,6 +184,25 @@
     }
   }
 
+  // tk: ms into the kpi scene (negative means it has not started: bars empty, no fix shown).
+  function renderKpi(tk) {
+    var bars = BARS_AT.filter(function (at) { return tk >= at; }).length;
+    if (bars !== shown.bars) {
+      paretoRows.forEach(function (r, i) { r.classList.toggle("is-pending", i >= bars); });
+      shown.bars = bars;
+    }
+    var ranked = tk >= RANKED_AT;
+    if (ranked !== shown.ranked) {
+      pareto.classList.toggle("is-ranking", !ranked);
+      shown.ranked = ranked;
+    }
+    var fix = tk >= FIX_AT;
+    if (fix !== shown.fix) {
+      fixCard.classList.toggle("is-pending", !fix);
+      shown.fix = fix;
+    }
+  }
+
   function setScene(scene) {
     if (scene === shown.scene) return;
     consoleEl.setAttribute("data-scene", scene);
@@ -190,10 +218,17 @@
       setScene("rack");
       renderRack(t);
       renderAssets(-1);
-    } else {
+      renderKpi(-1);
+    } else if (t < SCENE_C) {
       setScene("assets");
       renderRack(SCENE_B - 1);
       renderAssets(t - SCENE_B);
+      renderKpi(-1);
+    } else {
+      setScene("kpi");
+      renderRack(SCENE_B - 1);
+      renderAssets(SCENE_C - SCENE_B);
+      renderKpi(t - SCENE_C);
     }
   }
 

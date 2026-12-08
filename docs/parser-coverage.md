@@ -54,6 +54,43 @@ Tests: `packages/parser/tests/robustness/`. Run with `pytest packages/parser`.
 | Tab-delimited with quoted commas | `test_tab_delimited_export_with_quoted_commas` | Parsed |
 | Unterminated quote past csv's field limit, NUL in path | `test_unreadable_sources_raise_gx_parse_error` | `GXParseError` (was: `csv.Error` / `ValueError`) |
 
+## Robots: FANUC, ABB and alarm logs (`parser.robots`, brief 74)
+
+Text exports only, uploaded through `POST /machines/{id}/ingest`. Nothing connects to a robot.
+Tests: `packages/parser/tests/robots/`. Fixtures: `packages/parser/tests/fixtures/robot_*` (synthetic).
+
+| File | Extension / detection | What is read | Output |
+|---|---|---|---|
+| FANUC program (ASCII export) | `.ls` (`/PROG` header) | Program name, `/ATTR` COMMENT, `!` comments, numbered `/MN` lines, J/L/C/A motion count (continuation lines counted once), `CALL`/`RUN` targets, DI/DO/RI/RO/GI/GO/AI/AO/UI/UO/SI/SO/WI/WO with inline comments and direction, `UFRAME_NUM`/`UTOOL_NUM` | `RobotProgramSummary`, no devices |
+| FANUC controller summary | `.dg` (SUMMARY.DG / VERSION.DG style `Key: value` lines) | Controller, robot model, software version, robot name, F number, I/O boards | Controller `Device` (`is_controller`, firmware = software version) + one `Device` per I/O board, vendor "FANUC" |
+| ABB RAPID module | `.mod`, `.modx`, `.sys` (`MODULE` header) | PROC / FUNC / TRAP routines, calls (statements that are not RAPID instructions or keywords), I/O from SetDO/Set/Reset/PulseDO/WaitDI/SetGO/... and DInput()/DOutput()/..., `tooldata` and `wobjdata` declarations | `RobotProgramSummary`, no devices |
+| ABB system summary | `.xml` (defusedxml) | `Controller(Name, ControllerType, SerialNumber)`, `RobotWare(Version)`, `Robot(Type)`, `IODevice(Name, Product)` (attributes or element text) | Controller `Device` + I/O devices, vendor "ABB" |
+| Robot alarm log | `.csv` whose header has a code + time (+ text or severity) column | Code, text, time (ISO, `Y/m/d`, `d.m.Y`, `d-Mon-y`, `m/d/Y`; or separate Date + Time), severity | `alarms` JSON on the document, newest first, with counts and top codes |
+
+Storage: the parsed summary is saved as `document.metadata` and the document is attached to the machine
+(`document.machine_id`, migration 0018). Alarm logs are stored the same way (a JSON doc attached to the
+machine) rather than as work orders: they are events, not maintenance actions, and troubleshooting/KPIs
+can read `metadata.alarms` directly.
+
+Alarm severity is a fixed keyword map (no AI): FANUC SYSTEM/ABORT/SERVO/STOP/PAUSE and ABB "Error" are
+`fault`; FANUC WARN and ABB "Warning" are `warning`; ABB "Information" is `info`; anything else `unknown`.
+Times without a zone are read as UTC (warning on the upload).
+
+| Variant | Covered by | Result |
+|---|---|---|
+| CRLF line endings, text or bytes | `test_ls_accepts_text_and_crlf` | Parsed |
+| Missing `/END` (truncated export) | `test_ls_missing_end_warns_but_parses` | Parsed with a warning |
+| Compiled `.TP`, NUL bytes, empty, plain text | `test_ls_rejects_*` | `RobotParseError` (`PARSER_ROBOT_INVALID`) |
+| Summary with no controller model | `test_summary_without_model_has_no_controller_device` | Facts kept, no controller device, warning |
+| RAPID `IF ... THEN` blocks, optional args (`\MaxTime:=3`), `PulseDO\PLength` | `test_module_io_tools_and_work_objects` | Signals found |
+| RAPID comments (`! SetDO ...`) and module-level data | `test_sys_module_and_comment_lines_ignored` | Ignored |
+| XML entity declarations, other XML | `test_system_summary_rejects_*` | `RobotParseError` |
+| FANUC alarm history (comma, `Date/Time`, SERVO/STOP/WARN) | `robot_alarms_fanuc.csv` | Parsed; unreadable times reported as bad rows |
+| ABB event log (semicolon, `Date` + `Time`, `d.m.Y`) | `robot_alarms_abb.csv` | Parsed |
+| GX Works CSV uploaded as `.csv` | `test_detection` | Still routed to the GX parser |
+| Over 5 MB text or 20,000 alarm rows | `test_too_large`, `test_row_limit` | `RobotParseError` with `details.limit` |
+| Random bytes / token soup for every extension | `test_garbage_only_raises_typed_error` (hypothesis) | Only `RobotParseError` escapes |
+
 ## Malformed input (all three formats)
 
 - `test_robust_fuzz.py` (always runs, fixed seed): truncated, byte-flipped and span-deleted copies of every
@@ -79,3 +116,10 @@ Tests: `packages/parser/tests/robustness/`. Run with `pytest packages/parser`.
 - **AML subnet membership** is not recorded: a device's IO system is not in `Device`, only its IP.
 - **hypothesis is not a parser dependency yet**, so CI skips `test_robust_hypothesis.py` until it is added
   (see the PR's integration notes). The seeded fuzz in `test_robust_fuzz.py` always runs.
+- **Robots: one file per upload.** A FANUC/ABB backup folder is many files; each program, summary or
+  alarm log is uploaded on its own. Zipped backups and binary formats (`.TP`, `.VR`, image backups) are not read.
+- **Robots: summary formats are synthetic.** The `.dg` key names and the ABB system XML shape are modeled
+  on documented fields, not sampled from real controllers. A real SUMMARY.DG and a RobotStudio backup
+  would make these stronger. I/O signals are read from the programs; ABB `EIO.cfg` is not parsed yet.
+- **Robots: indirect I/O** (`DO[R[1]]`, RAPID signals held in variables, `CallByVar`, late binding `%"x"%`)
+  is not resolved.

@@ -60,7 +60,7 @@ def _check_confirmable(x, corrections: Optional[ConfirmIn]) -> str:
         raise _not_confirmable(x, f"proposal is {x.status}, not proposed", **{"from": x.status})
     if kind == "other":
         raise _not_confirmable(x, f"confirm is not supported for {x.source_kind} -> {x.target_table}; "
-                                  "only lifecycle, asset and manual part proposals are confirmed here",
+                                  "only lifecycle, asset, manual part and fault code proposals are confirmed here",
                                source_kind=x.source_kind, target_table=x.target_table)
     reasons = verification_reasons(x)
     if reasons:
@@ -117,6 +117,8 @@ def confirm(extraction_id: UUID, body: Optional[ConfirmIn] = None,
         return _confirm_lifecycle(principal, x, reviewer)
     if kind == "asset":
         return _confirm_asset(principal, x, reviewer, body or ConfirmIn())
+    if kind == "fault_code":
+        return _confirm_fault_code(principal, x, reviewer)
     return _confirm_manual_part(principal, x, reviewer, body or ConfirmIn())
 
 
@@ -169,6 +171,17 @@ def _confirm_manual_part(principal, x, reviewer: UUID, body: ConfirmIn) -> Confi
     return ConfirmOut(item=review_item_out(done), kind="manual_part", target_id=str(out.catalog_part_id),
                       machine_id=str(machine_id), catalog_part_id=str(out.catalog_part_id),
                       confirmed_by=str(reviewer))
+
+
+def _confirm_fault_code(principal, x, reviewer: UUID) -> ConfirmOut:
+    """Writes the fault-code library row and confirms the extraction in one transaction."""
+    from store import extractions, fault_codes
+
+    with tenant_db(principal) as s:
+        row = fault_codes.confirm(s, x.id, reviewer)
+        done = extractions.get(s, x.id)
+    return ConfirmOut(item=review_item_out(done), kind="fault_code", target_id=str(row.id),
+                      machine_id=str(x.payload["machine_id"]), confirmed_by=str(reviewer))
 
 
 @router.post("/review/{extraction_id}/reject", response_model=ReviewItemOut)

@@ -1,0 +1,8 @@
+Start Time,End Time,Machine,Line,Reason Code,Reason,Category
+2026-11-30 06:40,2026-11-30 07:05,Filler PLC cell,Filler line 1,JAM,Bottle jam at infeed,Unplanned
+2026-11-30 09:00,2026-11-30 09:30,Filler PLC cell,Filler line 1,CIP,Clean in place,Planned
+2026-11-30 10:15,2026-11-30 10:27,CAP-PRESS-01,Filler line 1,E-STOP,Emergency stop,Unplanned
+2026-11-30 11:00,2026-11-30 10:50,Filler PLC cell,Filler line 1,JAM,Bottle jam at infeed,Unplanned
+,2026-11-30 12:00,Filler PLC cell,Filler line 1,JAM,Bottle jam,Unplanned
+2026-11-30 13:00,2026-11-30 13:20,Bakery oven,Line 9,MAT,No material,Unplanned
+2026-11-30 14:00,2026-11-30 14:10,Palletizing robot,,FLT,Gripper fault,sometimes

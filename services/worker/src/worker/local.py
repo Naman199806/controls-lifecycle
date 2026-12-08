@@ -13,14 +13,15 @@ from __future__ import annotations
 
 from typing import Any
 
-from worker import jobs, jobs_alerts, jobs_lifecycle, jobs_manuals
+from worker import jobs, jobs_alerts, jobs_lifecycle, jobs_manuals, jobs_troubleshoot
 
 TASKS = {"refresh_lifecycle_into_review": jobs_lifecycle.refresh_lifecycle_into_review,
          "ingest_file": jobs.ingest_file, "ingest_into_machine": jobs.ingest_into_machine,
          "extract_nameplate": jobs.extract_nameplate,
          "refresh_lifecycle": jobs.refresh_lifecycle, "import_work_orders": jobs.import_work_orders,
          "scan_alerts": jobs_alerts.scan_alerts, "send_alert_digest": jobs_alerts.send_alert_digest,
-         "import_assets": jobs.import_assets, "extract_manual_parts": jobs_manuals.extract_manual_parts}
+         "import_assets": jobs.import_assets, "extract_manual_parts": jobs_manuals.extract_manual_parts,
+         "extract_fault_codes": jobs_troubleshoot.extract_fault_codes}
 
 
 def dispatch(kind: str, kwargs: dict[str, Any]) -> None:

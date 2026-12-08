@@ -14,7 +14,7 @@ import {
 
 const BAR = { high: "bg-success", medium: "bg-accent", low: "bg-danger" } as const;
 type Counts = Record<KindFilter, number>;
-const NO_COUNTS: Counts = { all: 0, lifecycle: 0, asset: 0, manual_part: 0 };
+const NO_COUNTS: Counts = { all: 0, lifecycle: 0, asset: 0, manual_part: 0, fault_code: 0 };
 
 function ConfidenceBar({ value, wide = false }: { value: number; wide?: boolean }) {
   const { pct, level } = confidenceLabel(value);
@@ -145,6 +145,7 @@ const VERIFIED_TEXT: Record<ReviewKind, string> = {
   lifecycle: "The quote was found word for word on the page, the catalog number sits next to it, and the status matches.",
   asset: "The register row is on file and the category is in the equipment taxonomy. The values are the AI's reading of that row.",
   manual_part: "The quoted line from the manual names this part number, and the page is on file.",
+  fault_code: "The fault code, its manual page and the quoted line are on file.",
   other: "",
 };
 
@@ -152,6 +153,7 @@ const CONFIRM_TEXT: Record<ReviewKind, string> = {
   lifecycle: "Adds this status and its source to the catalog. It does not change anything in the plant.",
   asset: "Sets the machine's manufacturer, model and category. Nothing is written back to the CMMS.",
   manual_part: "Adds this part to the machine's spare-parts list. It is not a compatibility verdict.",
+  fault_code: "Adds this code to the machine's fault-code library used by troubleshooting.",
   other: "",
 };
 
@@ -273,7 +275,7 @@ function Detail({ item, busy, fix, onFix, rejectRef, onConfirm, onReject, onBack
       <Verification item={item} />
       {kind === "lifecycle" && <LifecycleEvidence item={item} />}
       {kind === "asset" && <AssetEvidence item={item} />}
-      {kind === "manual_part" && <ManualEvidence item={item} />}
+      {(kind === "manual_part" || kind === "fault_code") && <ManualEvidence item={item} />}
 
       <section className="space-y-4 border-t border-line pt-4">
         {needsManufacturer && (
@@ -323,6 +325,7 @@ const EMPTY: Record<KindFilter, { title: string; body: string }> = {
   lifecycle: { title: "No lifecycle facts to review", body: "When lifecycle research reads a vendor page, each finding (for example \"1756-L61 is discontinued\") lands here with the page link and the exact quote it relied on." },
   asset: { title: "No asset suggestions to review", body: "When an asset register import has rows the fixed rules could not resolve, the AI's reading of each row (manufacturer, model, category) lands here with the row text." },
   manual_part: { title: "No manual parts to review", body: "When an OEM manual is read for a machine, each spare-part row lands here with the page and the quoted line it came from." },
+  fault_code: { title: "No fault codes to review", body: "When a manual's alarm or fault table is read, each code lands here with its meaning, the page and the quoted line." },
 };
 
 export function ReviewView() {
@@ -391,6 +394,7 @@ export function ReviewView() {
     lifecycle: "Added to the catalog with its source.",
     asset: "Applied to the machine.",
     manual_part: "Added to the machine's spare-parts list.",
+    fault_code: "Added to the machine's fault-code library.",
     other: "",
   };
   const confirm = (x: ReviewItem, m: string) =>

@@ -365,7 +365,7 @@ def test_pending_all_kinds_with_kind_field_and_counts(api):
     assert (kinds[str(seeded.life.id)], kinds[str(seeded.asset.id)], kinds[str(seeded.manual.id)]) == (
         "lifecycle", "asset", "manual_part")
     assert str(seeded.other.id) not in kinds          # not reviewable here
-    assert body["counts"] == {"all": 4, "lifecycle": 1, "asset": 1, "manual_part": 2}
+    assert body["counts"] == {"all": 4, "lifecycle": 1, "asset": 1, "manual_part": 2, "fault_code": 0}
     assert api.client.get("/review/pending", params={"kind": "all"}).json()["counts"] == body["counts"]
 
 
@@ -531,9 +531,43 @@ def test_tenant_isolation_for_asset_and_manual_proposals(api):
     seeded = _seed_all(api)
     api.who.current = principal(tenant=TENANT_B, user=USER_B, scopes=SCOPES)
     body = api.client.get("/review/pending").json()
-    assert body["items"] == [] and body["counts"] == {"all": 0, "lifecycle": 0, "asset": 0, "manual_part": 0}
+    assert body["items"] == [] and body["counts"] == {"all": 0, "lifecycle": 0, "asset": 0, "manual_part": 0, "fault_code": 0}
     for x in (seeded.asset, seeded.manual):
         assert api.client.get(f"/review/{x.id}").status_code == 404
         assert api.client.post(f"/review/{x.id}/confirm").status_code == 404
         assert api.client.post(f"/review/{x.id}/reject", json={"reason": "no"}).status_code == 404
     assert api.assets.calls == [] and api.cat.parts == {}
+
+
+FAULT_QUOTE = "E-104   Servo overcurrent   Check motor cable and drive fuse"
+
+
+def _add_fault(ex, tenant, *, code="E-104", page=12, quote=FAULT_QUOTE, origin="rule"):
+    p = {"machine_id": str(uuid4()), "origin": origin, "code": code, "code_key": code, "meaning": "Servo overcurrent",
+         "causes": ["motor cable"], "remedy": "Check motor cable and drive fuse", "page": page, "line": 3,
+         "line_end": 3}
+    ev = [Evidence(uuid4(), "text_span", {"document_id": str(uuid4()), "page": page, "line": 3}, quote)] if quote else []
+    return ex._put(tenant, "manual_pdf", "fault_code", p, ev)
+
+
+def test_fault_code_proposals_are_listed_and_confirmed_through_the_fault_code_store(api, monkeypatch):
+    x = _add_fault(api.ex, TENANT_A)
+    bad = _add_fault(api.ex, TENANT_A, quote=None)
+    page = api.client.get("/review/pending", params={"kind": "fault_code"}).json()
+    assert page["counts"]["fault_code"] == 2
+    item = next(i for i in page["items"] if i["id"] == str(x.id))
+    assert item["kind"] == "fault_code" and item["origin"] == "rule"
+    assert item["label"] == "Read from fault table · needs review" and item["verified"] is True
+    calls = []
+
+    def fake_confirm(s, extraction_id, reviewer):
+        calls.append(extraction_id)
+        api.ex.confirm(s, extraction_id, reviewer)
+        return SimpleNamespace(id=uuid4())
+
+    monkeypatch.setattr(store, "fault_codes", SimpleNamespace(confirm=fake_confirm))
+    r = api.client.post(f"/review/{x.id}/confirm")
+    assert r.status_code == 200, r.text
+    assert r.json()["kind"] == "fault_code" and r.json()["item"]["status"] == "confirmed" and calls == [x.id]
+    r = api.client.post(f"/review/{bad.id}/confirm")
+    assert r.status_code == 409 and calls == [x.id]  # no quoted line: can only be rejected

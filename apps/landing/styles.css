@@ -289,16 +289,19 @@ button { font: inherit; color: inherit; }
 .risk-note { grid-column: 1 / -1; font-size: 0.75rem; color: var(--d-faint); }
 .risk-row.is-hidden { opacity: 0; transform: translateY(8px); }
 
-/* Console scenes (brief 68): PLC rack, then a plant asset list. Both sit in one grid cell, so the
+/* Console scenes (briefs 68, 76): PLC rack, a plant asset list, then line losses. All sit in one grid cell, so the
    console keeps the height of the taller scene and switching never shifts the layout. Without JS only
    the rack shows; with JS the script sets data-scene and cycles, or the scene buttons switch by hand. */
 .console-stage { display: grid; }
 .scene { grid-area: 1 / 1; transition: opacity 320ms var(--ease), visibility 0s linear 0s; }
-html:not(.js) .scene-assets, html:not(.js) .title-assets { display: none; }
-.js .console[data-scene="rack"] .scene-assets,
-.js .console[data-scene="assets"] .scene-rack { opacity: 0; visibility: hidden; transition: opacity 320ms var(--ease), visibility 0s linear 320ms; }
-.js .console[data-scene="rack"] .title-assets,
-.js .console[data-scene="assets"] .title-rack { display: none; }
+html:not(.js) .scene-assets, html:not(.js) .title-assets,
+html:not(.js) .scene-kpi, html:not(.js) .title-kpi { display: none; }
+.js .console:not([data-scene="rack"]) .scene-rack,
+.js .console:not([data-scene="assets"]) .scene-assets,
+.js .console:not([data-scene="kpi"]) .scene-kpi { opacity: 0; visibility: hidden; transition: opacity 320ms var(--ease), visibility 0s linear 320ms; }
+.js .console:not([data-scene="rack"]) .title-rack,
+.js .console:not([data-scene="assets"]) .title-assets,
+.js .console:not([data-scene="kpi"]) .title-kpi { display: none; }
 
 .scene-switch { display: flex; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--d-line); background: var(--d-bg-2); }
 .scene-switch[hidden] { display: none; }
@@ -520,3 +523,54 @@ body.dark { min-height: 100vh; }
 @media (max-width: 639px) { .sources li { grid-template-columns: 1fr; gap: 2px; } }
 .grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
 @media (max-width: 639px) { .timelines { padding: 20px; } .tl li { overflow-wrap: anywhere; } }
+
+/* ---- Hero scene 3 (brief 76): downtime Pareto turning into a proposed fix with payback ------------ */
+.scene-kpi { display: flex; flex-direction: column; gap: 14px; }
+.pareto { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pareto-row { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr) 4.5rem; align-items: center; gap: 12px; min-height: 30px; padding: 2px 8px; border: 1px solid transparent; border-radius: 6px; font-size: 0.8125rem; transition: border-color 260ms var(--ease), background-color 260ms var(--ease); }
+.pareto-cause { color: var(--d-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pareto-bar { height: 10px; border-radius: 3px; background: rgb(255 255 255 / 0.04); overflow: hidden; }
+.pareto-bar i { display: block; height: 100%; width: 100%; border-radius: 3px; background: #2f4a6b; transform-origin: left; transform: scaleX(var(--w, 1)); transition: transform 560ms var(--ease); }
+.pareto-min { font-family: var(--font-mono); font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--d-ink); text-align: right; transition: opacity 260ms var(--ease); }
+.w-100 { --w: 1; } .w-59 { --w: 0.59; } .w-45 { --w: 0.45; } .w-24 { --w: 0.24; } .w-17 { --w: 0.17; }
+.pareto-row:first-child { border-color: rgb(232 137 12 / 0.45); background: rgb(232 137 12 / 0.06); }
+.pareto-row:first-child .pareto-cause { color: var(--d-ink); font-weight: 600; }
+.pareto-row:first-child .pareto-bar i { background: var(--color-accent); }
+.pareto-row.is-pending .pareto-bar i { transform: scaleX(0); }
+.pareto-row.is-pending .pareto-min { opacity: 0; }
+.pareto.is-ranking .pareto-row:first-child { border-color: transparent; background: transparent; }
+.pareto.is-ranking .pareto-row:first-child .pareto-cause { color: var(--d-muted); font-weight: 400; }
+.pareto.is-ranking .pareto-row:first-child .pareto-bar i { background: #2f4a6b; }
+
+.fix { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--d-line-strong); border-radius: 8px; background: var(--d-panel-2); transition: opacity 320ms var(--ease), transform 320ms var(--ease); }
+.fix.is-pending { opacity: 0; transform: translateY(8px); }
+.fix-head { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.fix-tag, .fix-soon { font-size: 0.6875rem; font-weight: 600; line-height: 1; padding: 4px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.fix-tag { color: var(--st-eol-d); border-color: rgb(242 166 64 / 0.4); background: #2a1e0f; }
+.fix-soon { color: var(--d-muted); border-color: var(--d-line-strong); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.fix-title { margin: 0; display: flex; gap: 8px; align-items: flex-start; color: var(--d-ink); font-weight: 600; font-size: 0.875rem; line-height: 1.4; }
+.fix-title .icon { flex: none; width: 18px; height: 18px; color: var(--color-accent); margin-top: 1px; }
+.fix-nums { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fix-nums div { display: grid; gap: 2px; min-width: 0; }
+.fix-nums dt { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--d-faint); }
+.fix-nums dd { margin: 0; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--d-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fix-payback dd { color: var(--st-active-d); font-weight: 600; }
+.fix-note { margin: 0; font-size: 0.75rem; color: var(--d-faint); }
+@media (max-width: 479px) {
+  .pareto-row { grid-template-columns: minmax(0, 1fr) 4rem; gap: 4px 10px; padding: 4px 8px; }
+  .pareto-bar { grid-column: 1 / -1; grid-row: 2; }
+  .fix-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scene-switch { gap: 4px; padding: 8px 12px; }
+  .scene-switch button { white-space: nowrap; padding: 0 10px; }
+  .scene-switch .icon { display: none; }
+}
+
+/* ---- Capabilities (brief 76) ------------------------------------------------------------------ */
+.caps { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+@media (min-width: 1024px) { .caps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cap { position: relative; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-xl); padding: 24px; display: grid; align-content: start; gap: 12px; box-shadow: var(--shadow-card); transition: border-color var(--t-med) var(--ease), transform var(--t-med) var(--ease); }
+.cap:hover { border-color: var(--color-line-strong); transform: translateY(-2px); }
+.cap p { color: var(--color-ink-muted); font-size: 0.9375rem; }
+.cap.is-soon { background: var(--color-surface-sunken); border-style: dashed; box-shadow: none; }
+.cap.is-soon .card-icon { background: var(--color-surface); color: var(--color-ink-muted); }
+.soon { position: absolute; top: 24px; right: 24px; font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-ink-muted); border: 1px solid var(--color-line-strong); background: var(--color-surface); padding: 4px 8px; border-radius: 999px; white-space: nowrap; }

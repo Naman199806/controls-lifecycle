@@ -45,6 +45,7 @@ modules =
     ai.features.migration
     ai.features.asset_normalize
     ai.features.manual_parts
+    ai.features.troubleshoot
 
 [importlinter:contract:ai-core-below-features]
 name = ai.core and ai.providers never import ai.features

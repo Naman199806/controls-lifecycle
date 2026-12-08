@@ -1,0 +1,5 @@
+Begin;Duration (min);Equipment;Stop code;Description;Planned
+01.12.2026 06:10;15;Filler PLC cell;JAM;Bottle jam;N
+01.12.2026 08:00;30;Filler PLC cell;CHG;Changeover;Y
+01.12.2026 09:45;7,5;Palletizing robot;FLT;Gripper fault;N
+13.12.2026 10:00;abc;Palletizing robot;FLT;Gripper fault;N

@@ -32,6 +32,8 @@ function MachineTabs({ machineId }: { machineId: string }) {
     <nav aria-label="Machine sections" className="mb-5 flex gap-1 border-b border-line">
       <Link href={`/machines/${enc(machineId)}`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Overview</Link>
       <Link href={`/machines/${enc(machineId)}/manuals`} aria-current="page" className={cx(tab, "border-accent text-ink")}>Manuals</Link>
+      <Link href={`/machines/${enc(machineId)}/troubleshoot`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Troubleshoot</Link>
+      <Link href={`/machines/${enc(machineId)}/process`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Process</Link>
     </nav>
   );
 }

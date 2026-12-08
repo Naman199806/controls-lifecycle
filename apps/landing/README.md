@@ -7,7 +7,7 @@ no third-party requests. Separate from the product app in `apps/web`.
 - `styles.css`: color tokens copied from `apps/web/app/globals.css` (a test keeps them in sync),
   plus landing-only dark surfaces.
 - `main.js`: progressive enhancement only (sticky header, section reveal, product tour tabs, the hero
-  console animation with two scenes (PLC rack, plant asset list), scene buttons and pause, offscreen and reduced-motion handling). With it blocked the page still
+  console animation with three scenes (PLC rack, plant asset list, line losses turning into a fix with payback), scene buttons and pause, offscreen and reduced-motion handling). With it blocked the page still
   works and the hero shows its final static state. CSP allows `script-src 'self'` only.
 - `fonts/`: Space Grotesk, Inter and JetBrains Mono variable fonts, self-hosted and subset to Latin
   basics (OFL licences in `fonts/`). Re-subset with fontTools `pyftsubset` if you need more glyphs.

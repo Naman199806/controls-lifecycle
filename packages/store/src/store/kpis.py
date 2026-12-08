@@ -1,0 +1,258 @@
+"""MES import repository: downtime events and production counts, read-only copies of MES exports.
+
+Rows are matched to the tenant's machines (name or external id) and lines (name) with the
+deterministic `parser.mes.MesMatcher`. Each row keeps its provenance (import -> file name; row in
+that file). A re-import of the same export updates rows by their natural key (refs + start) instead
+of duplicating them. KPIs themselves are computed by `rules.kpi` from what this module reads.
+"""
+from __future__ import annotations
+
+import json
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any, Optional
+from uuid import UUID
+
+from parser.mes import LineRef, MachineRef, MesMatcher, MesResult, import_mes
+
+from ._sql import execute, one_or_none, require_visible, rows
+from .errors import StoreNotFound
+from .session import TenantSession
+from .walkdowns import uuid7
+
+MAX_CANDIDATES = 20_000      # machines / lines loaded for matching in one import
+MAX_REJECTED_STORED = 500    # rejected rows kept on the import record
+MAX_UNMATCHED_STORED = 200   # unmatched references kept on the import record
+MAX_READ = 50_000            # rows read for one KPI window
+
+
+@dataclass(frozen=True)
+class MesImport:
+    id: UUID
+    filename: str
+    kind: str
+    file_type: str
+    total_rows: int
+    imported_rows: int
+    rejected_rows: int
+    matched_rows: int
+    rejected: list[dict[str, Any]] = field(default_factory=list)
+    unmatched: list[dict[str, Any]] = field(default_factory=list)
+    column_map: dict[str, str] = field(default_factory=dict)
+    created_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class StoredRun:
+    id: UUID
+    line_id: UUID | None
+    machine_id: UUID | None
+    line_ref: str | None
+    machine_ref: str | None
+    shift: str | None
+    started_at: datetime
+    ended_at: datetime
+    good: int
+    scrap: int
+    ideal_cycle_seconds: float
+    source_file: str | None
+    source_row: int | None
+
+
+@dataclass(frozen=True)
+class StoredEvent:
+    id: UUID
+    line_id: UUID | None
+    machine_id: UUID | None
+    machine_name: str | None
+    line_ref: str | None
+    machine_ref: str | None
+    started_at: datetime
+    ended_at: datetime
+    reason_code: str | None
+    reason_text: str | None
+    planned: bool
+    source_file: str | None
+    source_row: int | None
+    match_method: str | None
+
+
+def _json(v: Any, default: Any) -> Any:
+    if isinstance(v, (list, dict)):
+        return v
+    return json.loads(v) if v else default
+
+
+def _map_import(r) -> MesImport:
+    return MesImport(id=r.id, filename=r.filename, kind=r.kind, file_type=r.file_type, total_rows=r.total_rows,
+                     imported_rows=r.imported_rows, rejected_rows=r.rejected_rows, matched_rows=r.matched_rows,
+                     rejected=_json(r.rejected, []), unmatched=_json(r.unmatched, []),
+                     column_map=_json(r.column_map, {}), created_at=r.created_at)
+
+
+# ---- import -------------------------------------------------------------------------------
+
+def match_candidates(s: TenantSession) -> tuple[list[MachineRef], list[LineRef]]:
+    """Every machine and line of the tenant (RLS), bounded, for the matcher."""
+    ms = rows(s, "select id, name, external_id, line_id from machine order by id limit :n", n=MAX_CANDIDATES)
+    ls = rows(s, "select id, name from line order by id limit :n", n=MAX_CANDIDATES)
+    return ([MachineRef(id=str(r.id), name=r.name, external_id=r.external_id, line_id=str(r.line_id)) for r in ms],
+            [LineRef(id=str(r.id), name=r.name) for r in ls])
+
+
+_UPSERT_EVENT = """
+insert into downtime_event (id, tenant_id, import_id, line_id, machine_id, line_ref, machine_ref, natural_key,
+                            started_at, ended_at, reason_code, reason_text, planned, source_row, match_method,
+                            match_reason)
+values (:id, :t, :imp, :l, :m, :lref, :mref, :key, :start, :end, :code, :text, :planned, :row, :method, :reason)
+on conflict (tenant_id, natural_key) do update set
+  import_id = excluded.import_id, line_id = excluded.line_id, machine_id = excluded.machine_id,
+  ended_at = excluded.ended_at, reason_code = excluded.reason_code, reason_text = excluded.reason_text,
+  planned = excluded.planned, source_row = excluded.source_row, match_method = excluded.match_method,
+  match_reason = excluded.match_reason
+"""
+
+_UPSERT_RUN = """
+insert into production_run (id, tenant_id, import_id, line_id, machine_id, line_ref, machine_ref, natural_key,
+                            shift, started_at, ended_at, good_count, scrap_count, ideal_cycle_seconds, source_row,
+                            match_method, match_reason)
+values (:id, :t, :imp, :l, :m, :lref, :mref, :key, :shift, :start, :end, :good, :scrap, :ideal, :row, :method,
+        :reason)
+on conflict (tenant_id, natural_key) do update set
+  import_id = excluded.import_id, line_id = excluded.line_id, machine_id = excluded.machine_id,
+  shift = excluded.shift, ended_at = excluded.ended_at, good_count = excluded.good_count,
+  scrap_count = excluded.scrap_count, ideal_cycle_seconds = excluded.ideal_cycle_seconds,
+  source_row = excluded.source_row, match_method = excluded.match_method, match_reason = excluded.match_reason
+"""
+
+
+def save_import(s: TenantSession, filename: str, result: MesResult) -> MesImport:
+    """Match a parsed export against the tenant's machines and lines and store it with provenance.
+    Unmatched rows are stored too (no line or machine) and listed on the import for review."""
+    machines, lines = match_candidates(s)
+    matcher = MesMatcher(machines, lines)
+    imp_id = uuid7()
+    rejected = [{"row": r.row_number, "reason": r.reason} for r in result.rejected[:MAX_REJECTED_STORED]]
+    execute(s, "insert into mes_import (id, tenant_id, filename, kind, file_type, column_map, total_rows, "
+               "imported_rows, rejected_rows, rejected, imported_by) values (:id, :t, :f, :k, :ft, "
+               "cast(:cm as jsonb), :tot, :imp, :rej, cast(:rejected as jsonb), :u)",
+            id=imp_id, t=s.tenant_id, f=filename[:255], k=result.kind, ft=result.file_type,
+            cm=json.dumps(result.column_map), tot=result.total_rows, imp=result.valid_rows,
+            rej=len(result.rejected), rejected=json.dumps(rejected), u=s.user_id)
+    matched = 0
+    unmatched: list[dict[str, Any]] = []
+    items = result.events if result.kind == "downtime" else result.runs
+    for item in items:
+        m = matcher.match(item.machine_ref, item.line_ref)
+        if m.matched:
+            matched += 1
+        elif len(unmatched) < MAX_UNMATCHED_STORED:
+            unmatched.append({"row": item.source_row, "machine_ref": item.machine_ref,
+                              "line_ref": item.line_ref, "reason": m.reason})
+        common = dict(id=uuid7(), t=s.tenant_id, imp=imp_id, l=m.line_id, m=m.machine_id, lref=item.line_ref,
+                      mref=item.machine_ref, start=item.start, end=item.end, row=item.source_row,
+                      method=m.method, reason=m.reason)
+        if result.kind == "downtime":
+            key = f"{item.machine_ref or ''}|{item.line_ref or ''}|{item.start.isoformat()}"
+            execute(s, _UPSERT_EVENT, key=key, code=item.reason_code, text=item.reason_text,
+                    planned=item.planned, **common)
+        else:
+            key = f"{item.line_ref or ''}|{item.machine_ref or ''}|{item.start.isoformat()}"
+            execute(s, _UPSERT_RUN, key=key, shift=item.shift, good=item.good, scrap=item.scrap,
+                    ideal=item.ideal_cycle_seconds, **common)
+    execute(s, "update mes_import set matched_rows = :n, unmatched = cast(:u as jsonb) where id = :id",
+            n=matched, u=json.dumps(unmatched), id=imp_id)
+    return get_import(s, imp_id)
+
+
+def import_file(s: TenantSession, data: bytes, filename: str, *, kind: Optional[str] = None,
+                column_map: Optional[dict[str, str]] = None, day_first: Optional[bool] = None) -> MesImport:
+    """Parse + match + store. Parse errors (MesParseError) propagate before anything is written."""
+    result = import_mes(data, kind=kind, column_map=column_map, day_first=day_first)
+    return save_import(s, filename, result)
+
+
+def get_import(s: TenantSession, import_id: UUID) -> MesImport:
+    r = one_or_none(s, "select id, filename, kind, file_type, column_map, total_rows, imported_rows, "
+                       "rejected_rows, matched_rows, rejected, unmatched, created_at from mes_import "
+                       "where id = :id", id=import_id)
+    if r is None:
+        raise StoreNotFound(f"MES import {import_id} not found", details={"table": "mes_import", "id": str(import_id)})
+    return _map_import(r)
+
+
+# ---- read ---------------------------------------------------------------------------------
+
+_RUN_COLS = ("r.id, r.line_id, r.machine_id, r.line_ref, r.machine_ref, r.shift, r.started_at, r.ended_at, "
+             "r.good_count, r.scrap_count, r.ideal_cycle_seconds, i.filename as source_file, r.source_row")
+_RUN_FROM = "from production_run r left join mes_import i on i.id = r.import_id"
+_EV_COLS = ("e.id, e.line_id, e.machine_id, m.name as machine_name, e.line_ref, e.machine_ref, e.started_at, "
+            "e.ended_at, e.reason_code, e.reason_text, e.planned, i.filename as source_file, e.source_row, "
+            "e.match_method")
+_EV_FROM = ("from downtime_event e left join mes_import i on i.id = e.import_id "
+            "left join machine m on m.id = e.machine_id")
+
+
+def _run(r) -> StoredRun:
+    return StoredRun(id=r.id, line_id=r.line_id, machine_id=r.machine_id, line_ref=r.line_ref,
+                     machine_ref=r.machine_ref, shift=r.shift, started_at=r.started_at, ended_at=r.ended_at,
+                     good=r.good_count, scrap=r.scrap_count, ideal_cycle_seconds=float(r.ideal_cycle_seconds),
+                     source_file=r.source_file, source_row=r.source_row)
+
+
+def _event(r) -> StoredEvent:
+    return StoredEvent(id=r.id, line_id=r.line_id, machine_id=r.machine_id, machine_name=r.machine_name,
+                       line_ref=r.line_ref, machine_ref=r.machine_ref, started_at=r.started_at, ended_at=r.ended_at,
+                       reason_code=r.reason_code, reason_text=r.reason_text, planned=r.planned,
+                       source_file=r.source_file, source_row=r.source_row, match_method=r.match_method)
+
+
+def runs_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[StoredRun]:
+    """Production rows of a line (line-level and per machine) starting in [start, end), oldest first."""
+    require_visible(s, "line", line_id)
+    got = rows(s, f"select {_RUN_COLS} {_RUN_FROM} where r.line_id = :l and r.started_at >= :a "
+                  "and r.started_at < :b order by r.started_at, r.id limit :n",
+               l=line_id, a=start, b=end, n=MAX_READ)
+    return [_run(r) for r in got]
+
+
+def events_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[StoredEvent]:
+    """Stops of a line or its machines overlapping [start, end), oldest first."""
+    require_visible(s, "line", line_id)
+    got = rows(s, f"select {_EV_COLS} {_EV_FROM} where e.line_id = :l and e.ended_at > :a and e.started_at < :b "
+                  "order by e.started_at, e.id limit :n", l=line_id, a=start, b=end, n=MAX_READ)
+    return [_event(r) for r in got]
+
+
+def runs_between(s: TenantSession, start: datetime, end: datetime) -> list[StoredRun]:
+    """Every matched production row of the tenant starting in [start, end) (bounded)."""
+    got = rows(s, f"select {_RUN_COLS} {_RUN_FROM} where r.line_id is not null and r.started_at >= :a "
+                  "and r.started_at < :b order by r.started_at, r.id limit :n", a=start, b=end, n=MAX_READ)
+    return [_run(r) for r in got]
+
+
+def events_between(s: TenantSession, start: datetime, end: datetime) -> list[StoredEvent]:
+    """Every matched stop of the tenant overlapping [start, end) (bounded)."""
+    got = rows(s, f"select {_EV_COLS} {_EV_FROM} where e.line_id is not null and e.ended_at > :a "
+                  "and e.started_at < :b order by e.started_at, e.id limit :n", a=start, b=end, n=MAX_READ)
+    return [_event(r) for r in got]
+
+
+def line_names(s: TenantSession, ids: Sequence[UUID]) -> dict[UUID, str]:
+    if not ids:
+        return {}
+    return {r.id: r.name for r in rows(s, "select id, name from line where id = any(:ids)", ids=list(ids))}
+
+
+def machine_names(s: TenantSession, ids: Sequence[UUID]) -> dict[UUID, str]:
+    if not ids:
+        return {}
+    return {r.id: r.name for r in rows(s, "select id, name from machine where id = any(:ids)", ids=list(ids))}
+
+
+__all__ = [
+    "MAX_READ", "MesImport", "StoredEvent", "StoredRun", "events_between", "events_for_line", "get_import",
+    "import_file", "line_names", "machine_names", "match_candidates", "runs_between", "runs_for_line",
+    "save_import",
+]
