@@ -176,3 +176,24 @@ Taxonomy `data/taxonomy/equipment.yml` + migration 0015 merged first (applied to
 | 90 | Cross-integration pass: part availability everywhere, machine/line hubs, deep links | none |
 | 91 | Lineside HMI integration: alarm maps, alarm reading, auto incidents, HMI view, QR | 0027 |
 | 92 | Fault-to-logic trace: PLC cross-reference with live rung values | none |
+
+## Line-first (founder decision, Dec 8)
+Every module works for one line by default; plants are a roll-up of lines.
+
+## Wave 20 (start after the Dec 10 reset)
+| # | Brief | Migration |
+|---|---|---|
+| 93 | Shift handover and daily meeting autopilot | 0028 |
+| 94 | PM optimiser + PFMEA link | 0029 |
+| 95 | SOPs, one-point lessons, skills matrix | 0030 |
+| 97 | PLC change tracking (+ collector alarm wiring) | 0031 |
+| 101 | Compliance pack: audit trail, LOTO, IATF/ISO evidence, on-site | 0035 |
+
+## Wave 21
+| # | Brief | Migration |
+|---|---|---|
+| 96 | Hands-free voice on the floor | none |
+| 98 | Parts sourcing: RFQ and quote comparison | 0032 |
+| 99 | Obsolescence and capex roadmap | 0033 |
+| 100 | OEM and integrator portal | 0034 |
+| 102 | Simulate proposals before spending | 0036 |
