@@ -16,7 +16,7 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
           const done = n < current;
           const here = n === current;
           return (
-            <li key={label} className="flex min-w-0 flex-1 items-center gap-2" aria-current={here ? "step" : undefined}>
+            <li key={label} className={cx("flex min-w-0 items-center gap-2", here ? "flex-none sm:flex-1" : "flex-1")} aria-current={here ? "step" : undefined}>
               <span
                 className={cx(
                   "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums",
@@ -28,7 +28,8 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
                 {done ? <CheckIcon /> : n}
                 <span className="sr-only">{done ? " (done)" : here ? " (current)" : ""}</span>
               </span>
-              <span className={cx("truncate text-xs sm:text-sm", here ? "font-semibold text-ink" : "text-ink-muted")}>{label}</span>
+              {/* Below sm only the current step is named, so four steps fit at 390px; the rest keep a screen-reader label. */}
+              <span className={cx("truncate text-xs sm:text-sm", here ? "font-semibold text-ink" : "sr-only text-ink-muted sm:not-sr-only")}>{label}</span>
               {n < steps.length && <span aria-hidden className={cx("h-px flex-1", done ? "bg-success" : "bg-line-strong")} />}
             </li>
           );

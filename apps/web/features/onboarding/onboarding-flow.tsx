@@ -1,18 +1,19 @@
 "use client";
-/** First-run wizard: company, then plant + line, then the first file or nameplate photo. */
+/** First-run wizard: company, plant + line, first data (asset list, PLC project or OEM manual), first report. */
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Button, ButtonLink, Card, Field, Input, cx } from "@/components/ui/primitives";
+import { Button, Card, Field, Input, cx } from "@/components/ui/primitives";
 import { createTenant } from "@/features/tenants/api";
 import { useTenant } from "@/features/tenants/tenant-provider";
 import { createLine, createPlant } from "@/features/plants/api";
 import {
   clearOnboarding, finishHref, INITIAL_ONBOARDING, loadOnboarding, saveOnboarding, STEP_LABELS,
   type OnboardingState, type OnboardingStep,
-} from "./onboarding-state";
-import { UploadView } from "./upload-view";
-import { CameraIcon, Stepper, UploadIcon } from "./ui";
+} from "@/features/ingest/onboarding-state";
+import { Stepper } from "@/features/ingest/ui";
+import { DataSourceStep } from "./data-source-step";
+import { FirstReportStep } from "./first-report-step";
 
 function session(): Storage | null {
   try { return typeof window !== "undefined" ? window.sessionStorage : null; } catch { return null; }
@@ -25,7 +26,6 @@ export function OnboardingFlow() {
   const [hydrated, setHydrated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [mode, setMode] = useState<"file" | "photo">("file");
   // Latest state for async handlers; saved synchronously because switching tenant remounts this page.
   const latest = useRef(state);
 
@@ -45,7 +45,11 @@ export function OnboardingFlow() {
     setState(next);
     setError(null);
   }
-  const go = (step: OnboardingStep) => update({ step });
+  const go = (step: OnboardingStep) => {
+    update({ step });
+    // A new step starts at its heading, not wherever the last step was scrolled to.
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  };
 
   function finish(href = finishHref(state)) {
     clearOnboarding(session());
@@ -90,12 +94,12 @@ export function OnboardingFlow() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header>
-        <p className="text-xs font-medium text-ink-muted">Welcome to Racklore · about 3 minutes</p>
+        <p className="text-xs font-medium text-ink-muted">Welcome to Racklore · about 10 minutes</p>
         <h1 className="mt-1 text-xl font-semibold tracking-tight text-ink">Set up your workspace</h1>
-        <p className="mt-1 text-sm text-ink-muted">Three short steps to your first risk list. You can skip any step and come back later.</p>
+        <p className="mt-1 text-sm text-ink-muted">Four short steps from sign-up to a cited risk report. You can skip any step and come back later.</p>
       </header>
 
-      <Stepper steps={[STEP_LABELS[1], STEP_LABELS[2], STEP_LABELS[3]]} current={step} />
+      <Stepper steps={[STEP_LABELS[1], STEP_LABELS[2], STEP_LABELS[3], STEP_LABELS[4]]} current={step} />
 
       <div className={cx(!hydrated && "opacity-0")} aria-busy={!hydrated}>
         {step === 1 && (
@@ -147,44 +151,26 @@ export function OnboardingFlow() {
 
         {step === 3 && (
           <div className="space-y-4">
-            <Card className="px-4 py-4 sm:px-6 sm:py-5">
-              <h2 className="text-base font-semibold text-ink">Add your first data</h2>
-              <p className="mt-1 text-sm text-ink-muted">Upload a PLC project file for a whole rack at once, or photograph one nameplate on the floor.</p>
-              <div role="radiogroup" aria-label="How to add data" className="mt-4 grid gap-2 sm:grid-cols-2">
-                <ModeCard selected={mode === "file"} onSelect={() => setMode("file")} icon={<UploadIcon className="size-5" />}
-                  title="Upload a PLC project file" body="L5X, AML or GX Works CSV. Best on a laptop." />
-                <ModeCard selected={mode === "photo"} onSelect={() => setMode("photo")} icon={<CameraIcon className="size-5" />}
-                  title="Take a nameplate photo" body="AI reads the label, you check it. Best on a phone." />
-              </div>
-            </Card>
-
-            {mode === "file" ? (
-              <UploadView
-                embedded
-                initialTarget={{ plantId: state.plantId ?? "", lineId: state.lineId ?? "", machineId: state.lineId ? "__new" : "" }}
-                onImported={(o) => update({ machineId: o.machine?.id ?? null })}
-                doneAction={(o) => (
-                  <Button variant="primary" className="h-10" onClick={() => finish(finishHref({ machineId: o.machine?.id ?? null }))}>
-                    {o.machine ? "Finish and open machine" : "Finish"}
-                  </Button>
-                )}
-              />
-            ) : (
-              <Card className="space-y-3 px-4 py-4 sm:px-6">
-                <p className="text-sm text-ink-muted">Capture opens the camera on your phone. Fields the AI reads are marked for review before anything is saved.</p>
-                <ButtonLink
-                  href={state.plantId && state.lineId ? `/capture?plant=${encodeURIComponent(state.plantId)}&line=${encodeURIComponent(state.lineId)}` : "/capture"}
-                  variant="primary" className="h-11 w-full sm:w-auto"
-                  onClick={() => clearOnboarding(session())}
-                >
-                  Open nameplate capture
-                </ButtonLink>
-              </Card>
-            )}
-
+            <DataSourceStep
+              plantId={state.plantId} lineId={state.lineId} source={state.firstSource}
+              onSource={(firstSource) => update({ firstSource })}
+              onImported={(machineId) => update({ machineId })}
+              onReport={() => go(4)}
+            />
             <StepActions
               back={<Button variant="ghost" className="h-11" onClick={() => go(2)}>Back</Button>}
-              skip={<Button variant="ghost" className="h-11" onClick={() => finish()}>{state.machineId ? "Finish" : "Skip for now"}</Button>}
+              skip={<Button variant="ghost" className="h-11" onClick={() => finish()}>Skip for now</Button>}
+              primary={<Button className="h-11 w-full sm:w-auto" onClick={() => go(4)}>See your first report</Button>}
+            />
+          </div>
+        )}
+
+        {step === 4 && (
+          <div className="space-y-4">
+            <FirstReportStep plantId={state.plantId} onAddData={() => go(3)} onFinish={(href) => finish(href)} />
+            <StepActions
+              back={<Button variant="ghost" className="h-11" onClick={() => go(3)}>Back</Button>}
+              primary={<Button className="h-11 w-full sm:w-auto" onClick={() => finish()}>Finish setup</Button>}
             />
           </div>
         )}
@@ -205,21 +191,3 @@ function StepActions({ back, primary, skip }: { back?: React.ReactNode; primary?
   );
 }
 
-function ModeCard({ selected, onSelect, icon, title, body }:
-  { selected: boolean; onSelect: () => void; icon: React.ReactNode; title: string; body: string }) {
-  return (
-    <button
-      type="button" role="radio" aria-checked={selected} onClick={onSelect}
-      className={cx(
-        "flex min-h-16 items-start gap-3 rounded-lg border px-3 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-        selected ? "border-accent bg-accent-soft" : "border-line-strong bg-surface hover:bg-surface-sunken",
-      )}
-    >
-      <span className={cx("mt-0.5 shrink-0", selected ? "text-accent-strong" : "text-ink-muted")}>{icon}</span>
-      <span>
-        <span className="block text-sm font-semibold text-ink">{title}</span>
-        <span className="mt-0.5 block text-xs text-ink-muted">{body}</span>
-      </span>
-    </button>
-  );
-}
