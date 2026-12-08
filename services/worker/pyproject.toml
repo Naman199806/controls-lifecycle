@@ -16,6 +16,8 @@ dependencies = [
 [project.optional-dependencies]
 otel = ["opentelemetry-sdk>=1.25", "opentelemetry-exporter-otlp-proto-http>=1.25", "opentelemetry-instrumentation-fastapi>=0.46b0", "opentelemetry-instrumentation-sqlalchemy>=0.46b0", "opentelemetry-instrumentation-celery>=0.46b0"]
 sentry = ["sentry-sdk>=2"]
+# build_cad_part (brief 83): parametric parts via build123d / Open CASCADE. pip install -e ../../packages/cad first.
+cad = ["cad[build]"]
 dev = ["pytest>=8", "pillow>=10", "reportlab>=4"]
 
 [build-system]
