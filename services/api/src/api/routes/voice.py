@@ -57,7 +57,7 @@ class VoiceIn(BaseModel):
     use_ai: bool = Field(default=True, description="Let a model propose an intent when the fixed rules miss")
 
 
-class MachineRefOut(BaseModel):
+class VoiceMachineRefOut(BaseModel):
     id: str
     name: str
     href: str
@@ -86,7 +86,7 @@ class ApiCallOut(BaseModel):
     label: str
 
 
-class ConfirmOut(BaseModel):
+class VoiceConfirmOut(BaseModel):
     title: str
     lines: list[str] = Field(description="What will be saved, one fact per line")
     readback: str = Field(description="Shown and read aloud before saving")
@@ -96,13 +96,13 @@ class ConfirmOut(BaseModel):
     calls: list[ApiCallOut] = Field(description="Sent in order by the client after the person confirms")
 
 
-class SafetyOut(BaseModel):
+class VoiceSafetyOut(BaseModel):
     key: str
     text: str
     source: str
 
 
-class LinkOut(BaseModel):
+class VoiceLinkOut(BaseModel):
     label: str
     href: str
 
@@ -115,16 +115,16 @@ class VoiceOut(BaseModel):
     transcript: str
     intent: Literal["ask_fault", "current_fault", "ask_stock", "log_event", "handover", "open_incident", "unknown"]
     status: Status
-    machine: Optional[MachineRefOut]
+    machine: Optional[VoiceMachineRefOut]
     slots: SlotsOut
     say: str = Field(description="The reply as text")
     speak: str = Field(description="The reply for speech synthesis: numbers digit by digit")
     answer: list[AnswerLineOut]
-    confirm: Optional[ConfirmOut]
-    candidates: list[MachineRefOut] = Field(description="Machines to pick from when the name was ambiguous")
+    confirm: Optional[VoiceConfirmOut]
+    candidates: list[VoiceMachineRefOut] = Field(description="Machines to pick from when the name was ambiguous")
     refusal_kind: Optional[RefusalKind]
-    safety: list[SafetyOut]
-    links: list[LinkOut]
+    safety: list[VoiceSafetyOut]
+    links: list[VoiceLinkOut]
     source: Literal["rules", "ai"]
     ai_status: Literal["not_needed", "used", "not_configured", "failed", "unparsed"]
     label: str
@@ -226,8 +226,8 @@ def get_voice_llm():
 
 # ---- building the reply (pure given the data) ---------------------------------------------------
 
-def _mref(mid: str, name: str) -> MachineRefOut:
-    return MachineRefOut(id=mid, name=name, href=f"/machines/{quote(mid)}")
+def _mref(mid: str, name: str) -> VoiceMachineRefOut:
+    return VoiceMachineRefOut(id=mid, name=name, href=f"/machines/{quote(mid)}")
 
 
 def _minutes(since: Optional[datetime], now: datetime) -> Optional[int]:
@@ -330,7 +330,7 @@ def _event_body(intent: Any) -> dict[str, Any]:
     return body
 
 
-def confirm_card(intent: Any, incident: Optional[Any], lang: str) -> ConfirmOut:
+def confirm_card(intent: Any, incident: Optional[Any], lang: str) -> VoiceConfirmOut:
     """The read-back and the exact calls to the existing incident endpoints. Nothing is sent from here."""
     from ai.features.voice import say, speakable
 
@@ -372,7 +372,7 @@ def confirm_card(intent: Any, incident: Optional[Any], lang: str) -> ConfirmOut:
     readback = " ".join(x.strip() for x in lines)
     hint = say("confirm_hint", lang)
     title = calls[-1].label
-    return ConfirmOut(title=title, lines=lines, readback=readback, speak=speakable(readback + " " + hint, lang),
+    return VoiceConfirmOut(title=title, lines=lines, readback=readback, speak=speakable(readback + " " + hint, lang),
                       hint=hint, incident_id=incident_id, calls=calls)
 
 
@@ -428,9 +428,9 @@ def voice(line_id: UUID, body: VoiceIn, principal=Depends(require("plant:read"))
             raise HTTPException(403, "That machine is not on this line")
 
     def reply(intent: Any, status: Status, said: str, *, answer: Sequence[AnswerLineOut] = (),
-              confirm: Optional[ConfirmOut] = None, refusal: Optional[RefusalKind] = None,
-              safety: Sequence[SafetyOut] = (), links: Sequence[LinkOut] = (),
-              candidates: Sequence[MachineRefOut] = (), ai_status: str = "not_needed") -> VoiceOut:
+              confirm: Optional[VoiceConfirmOut] = None, refusal: Optional[RefusalKind] = None,
+              safety: Sequence[VoiceSafetyOut] = (), links: Sequence[VoiceLinkOut] = (),
+              candidates: Sequence[VoiceMachineRefOut] = (), ai_status: str = "not_needed") -> VoiceOut:
         machine = _mref(intent.machine_id, intent.machine_name) if intent.machine_id and status != "refused" else None
         src = getattr(intent, "source", "rules")
         speak = confirm.speak if confirm is not None else speakable(said, lang)
@@ -454,7 +454,7 @@ def voice(line_id: UUID, body: VoiceIn, principal=Depends(require("plant:read"))
         said = say("refuse_" + kind, lang)
         src = GUARD_SOURCE
         log.info("voice_refused", extra={"refusal": kind})
-        safety = [SafetyOut(key="guards", text=say("guards", lang), source=src)] if kind == "safety" else []
+        safety = [VoiceSafetyOut(key="guards", text=say("guards", lang), source=src)] if kind == "safety" else []
         return reply(stub, "refused", said, refusal=kind, safety=safety)
 
     # 2. Fixed rules; the model only when they did not understand.
@@ -495,12 +495,12 @@ def voice(line_id: UUID, body: VoiceIn, principal=Depends(require("plant:read"))
         return reply(intent, "clarify", said, candidates=cands, ai_status=ai_status)
 
     note = loto(lang)
-    loto_out = SafetyOut(key=note.key, text=note.text, source=note.source)
+    loto_out = VoiceSafetyOut(key=note.key, text=note.text, source=note.source)
 
     # 5. Reads: answered now, from the existing data.
     if intent.kind == "ask_fault":
         lines, said = answer_fault(intent, data.fault(UUID(intent.machine_id), intent.fault_code), lang)
-        links = [LinkOut(label="Open troubleshoot",
+        links = [VoiceLinkOut(label="Open troubleshoot",
                          href=f"/machines/{quote(intent.machine_id)}/troubleshoot?code={quote(intent.fault_code)}")]
         return reply(intent, "answer", said + " " + note.text, answer=lines, safety=[loto_out], links=links,
                      ai_status=ai_status)
@@ -509,12 +509,12 @@ def voice(line_id: UUID, body: VoiceIn, principal=Depends(require("plant:read"))
         states = data.live(ids)
         lines, said = answer_live([(m.id, m.name) for m in inside], states, intent.machine_id, line.name, lang,
                                   datetime.now(timezone.utc))
-        links = [LinkOut(label="Open live view", href=f"/lines/{quote(str(line.id))}/live")]
+        links = [VoiceLinkOut(label="Open live view", href=f"/lines/{quote(str(line.id))}/live")]
         return reply(intent, "answer", said, answer=lines, links=links, ai_status=ai_status)
     if intent.kind == "ask_stock":
         part = data.stock(intent.catalog_number, line.plant_id)
         lines, said = answer_stock(part, intent.catalog_number, lang)
-        links = [LinkOut(label="Open spares", href=f"/spares?q={quote(intent.catalog_number)}")]
+        links = [VoiceLinkOut(label="Open spares", href=f"/spares?q={quote(intent.catalog_number)}")]
         return reply(intent, "answer", said, answer=lines, links=links, ai_status=ai_status)
 
     # 6. Writes: a confirm card; the client sends the calls after the person confirms.
@@ -524,7 +524,7 @@ def voice(line_id: UUID, body: VoiceIn, principal=Depends(require("plant:read"))
     incident = None if intent.kind == "open_incident" else data.open_incident(UUID(intent.machine_id))
     card = confirm_card(intent, incident, lang)
     safety = [loto_out] if intent.kind == "log_event" and intent.event_kind in ("action", "part_used") else []
-    links = [LinkOut(label="Open incident", href=f"/incidents/{quote(str(incident.id))}")] if incident else []
+    links = [VoiceLinkOut(label="Open incident", href=f"/incidents/{quote(str(incident.id))}")] if incident else []
     if intent.source == "ai":
         card = card.model_copy(update={"lines": [say("ai_parsed", lang), *card.lines]})
     return reply(intent, "confirm", card.readback, confirm=card, safety=safety, links=links, ai_status=ai_status)
@@ -532,3 +532,9 @@ def voice(line_id: UUID, body: VoiceIn, principal=Depends(require("plant:read"))
 
 __all__ = ["StoreVoiceData", "VoiceOut", "answer_fault", "answer_live", "answer_stock", "confirm_card",
            "get_voice_data", "get_voice_llm", "router"]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+ConfirmOut = VoiceConfirmOut
+LinkOut = VoiceLinkOut
+MachineRefOut = VoiceMachineRefOut
+SafetyOut = VoiceSafetyOut

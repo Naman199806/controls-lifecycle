@@ -19,6 +19,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/select", label: "Select a part", icon: "devices" },
   { href: "/cad", label: "Fixtures and brackets", icon: "spares" },
   { href: "/incidents", label: "Incidents", icon: "workorders" },
+  { href: "/voice", label: "Voice", icon: "devices" },
+  { href: "/sourcing", label: "Sourcing", icon: "spares" },
   { href: "/review", label: "Review", icon: "review", badge: "review" },
   { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts" },
   { href: "/capture", label: "Capture", icon: "capture" },

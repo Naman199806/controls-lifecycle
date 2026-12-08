@@ -174,7 +174,7 @@ class InviteIn(BaseModel):
     days: int = Field(14, ge=1, le=90)
 
 
-class InviteOut(BaseModel):
+class OemInviteOut(BaseModel):
     id: UUID
     role: str
     label: Optional[str] = None
@@ -183,14 +183,14 @@ class InviteOut(BaseModel):
     used: bool
 
 
-class InviteCreated(BaseModel):
-    invite: InviteOut
+class OemInviteCreated(BaseModel):
+    invite: OemInviteOut
     code: str = Field(description="Shown once. Only its hash is stored.")
     signup_path: str
 
 
 class InviteList(BaseModel):
-    items: list[InviteOut]
+    items: list[OemInviteOut]
 
 
 class ProductIn(BaseModel):
@@ -231,7 +231,7 @@ class VersionIn(BaseModel):
     title: Optional[str] = Field(None, max_length=300)
 
 
-class VersionOut(BaseModel):
+class OemVersionOut(BaseModel):
     version: int
     body: dict[str, Any]
     notes: Optional[str] = None
@@ -254,7 +254,7 @@ class PublicationOut(BaseModel):
     updated_at: datetime
     source_label: str = Field(description="Trust label: 'Published by <OEM>' (outranks AI extraction)")
     body: Optional[dict[str, Any]] = None
-    versions: list[VersionOut] = []
+    versions: list[OemVersionOut] = []
 
 
 class PublicationPage(BaseModel):
@@ -383,12 +383,12 @@ def _pub_out(p, *, with_versions: bool = True) -> PublicationOut:
         title=p.title, status=p.status, severity=p.severity, current_version=p.current_version,
         published_at=p.published_at, created_at=p.created_at, updated_at=p.updated_at,
         source_label=f"Published by {p.oem_name}", body=p.body,
-        versions=[VersionOut(version=v.version, body=v.body, notes=v.notes, created_at=v.created_at)
+        versions=[OemVersionOut(version=v.version, body=v.body, notes=v.notes, created_at=v.created_at)
                   for v in p.versions] if with_versions else [])
 
 
-def _invite_out(i) -> InviteOut:
-    return InviteOut(id=i.id, role=i.role, label=i.label, expires_at=i.expires_at, created_at=i.created_at,
+def _invite_out(i) -> OemInviteOut:
+    return OemInviteOut(id=i.id, role=i.role, label=i.label, expires_at=i.expires_at, created_at=i.created_at,
                      used=i.used_at is not None)
 
 
@@ -440,15 +440,15 @@ def list_oem_invites(org_id: UUID, caller: OemCaller = Depends(oem_user(OEM_READ
         return InviteList(items=[_invite_out(i) for i in store_oem.list_invites(s, org_id)])
 
 
-@router.post("/oem/orgs/{org_id}/invites", response_model=InviteCreated, status_code=201)
+@router.post("/oem/orgs/{org_id}/invites", response_model=OemInviteCreated, status_code=201)
 def create_oem_invite(org_id: UUID, body: InviteIn,
-                      caller: OemCaller = Depends(oem_user(OEM_WRITE))) -> InviteCreated:
+                      caller: OemCaller = Depends(oem_user(OEM_WRITE))) -> OemInviteCreated:
     from store import oem as store_oem
 
     with _svc_db() as s:
         inv, code = store_oem.create_member_invite(s, org_id, UUID(caller.user_id), body.role, label=body.label,
                                                    days=body.days)
-    return InviteCreated(invite=_invite_out(inv), code=code, signup_path=SIGNUP_PATH)
+    return OemInviteCreated(invite=_invite_out(inv), code=code, signup_path=SIGNUP_PATH)
 
 
 # ---- products and publications -----------------------------------------------------------------------------
@@ -657,3 +657,8 @@ def line_oem_fault_codes(line_id: UUID, machine_id: UUID, code: Optional[str] = 
                         origin="oem", rank=f.rank, source_label=f"Published by {f.oem_name}", oem_name=f.oem_name,
                         model=f.model, publication_id=f.publication_id, publication_title=f.publication_title,
                         version=f.version) for f in got])
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+InviteCreated = OemInviteCreated
+InviteOut = OemInviteOut
+VersionOut = OemVersionOut

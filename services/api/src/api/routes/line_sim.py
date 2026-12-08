@@ -62,7 +62,7 @@ class LineModelOut(BaseModel):
     source: str = LINE_SIM_SOURCE
 
 
-class BuildIn(BaseModel):
+class SimBuildIn(BaseModel):
     days: int = Field(default=DEFAULT_DAYS, ge=1, le=MAX_DAYS, description="Data window length in days")
     end: Optional[datetime] = Field(default=None, description="Window end (UTC); default now")
     expected_version: Optional[int] = Field(default=None, description="Version being replaced; empty for the first")
@@ -267,7 +267,7 @@ def get_line_model(line_id: UUID, days: int = Query(default=DEFAULT_DAYS, ge=1, 
 
 
 @router.post("/lines/{line_id}/sim-model/build", response_model=LineModelOut)
-def build_line_model(line_id: UUID, body: BuildIn, principal=Depends(require("plant:write"))) -> LineModelOut:
+def build_line_model(line_id: UUID, body: SimBuildIn, principal=Depends(require("plant:write"))) -> LineModelOut:
     from rules.line_sim import model_version
 
     start, stop = _window(body.end, body.days)
@@ -404,3 +404,6 @@ def apply_run_to_proposal(run_id: UUID, principal=Depends(require("plant:write")
 
 __all__ = ["CalibrateOut", "LineModelOut", "SimRunOut", "SimulateIn", "build_from_data", "changes_for_proposal",
            "router", "run_out"]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+BuildIn = SimBuildIn

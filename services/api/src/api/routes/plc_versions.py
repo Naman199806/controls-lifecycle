@@ -110,7 +110,7 @@ def fault_rate(at: datetime, events: Sequence[Any], *, previous_at: Optional[dat
 
 # ---- schemas --------------------------------------------------------------------------------------
 
-class VersionOut(BaseModel):
+class PlcVersionOut(BaseModel):
     id: UUID
     machine_id: UUID
     document_id: Optional[UUID] = None
@@ -125,7 +125,7 @@ class VersionOut(BaseModel):
 
 
 class VersionPage(BaseModel):
-    items: list[VersionOut]
+    items: list[PlcVersionOut]
     next_cursor: Optional[str] = None
 
 
@@ -134,8 +134,8 @@ class ChangeHead(BaseModel):
     counts: dict[str, int]
 
 
-class ImportOut(BaseModel):
-    version: VersionOut
+class PlcImportOut(BaseModel):
+    version: PlcVersionOut
     created: bool
     previous_version_id: Optional[UUID] = None
     change: Optional[ChangeHead] = None
@@ -147,7 +147,7 @@ class SyncOut(BaseModel):
     added: int
     existing: int
     skipped: int
-    versions: list[VersionOut]
+    versions: list[PlcVersionOut]
 
 
 class NoteIn(BaseModel):
@@ -203,7 +203,7 @@ class StructureChangeOut(BaseModel):
     change: str
 
 
-class LinkOut(BaseModel):
+class PlcLinkOut(BaseModel):
     id: UUID
     change_id: UUID
     incident_id: Optional[UUID] = None
@@ -215,8 +215,8 @@ class LinkOut(BaseModel):
 class DiffOut(BaseModel):
     change_id: UUID
     machine_id: UUID
-    from_version: VersionOut
-    to_version: VersionOut
+    from_version: PlcVersionOut
+    to_version: PlcVersionOut
     counts: dict[str, int]
     noise: dict[str, int]
     truncated: bool = False
@@ -227,7 +227,7 @@ class DiffOut(BaseModel):
     alarms: list[AlarmChangeOut]
     structure: list[StructureChangeOut]
     warnings: list[str] = Field(default_factory=list)
-    links: list[LinkOut] = Field(default_factory=list)
+    links: list[PlcLinkOut] = Field(default_factory=list)
     read_only_note: str = READ_ONLY_NOTE
 
 
@@ -239,13 +239,13 @@ class AttachIn(BaseModel):
 
 
 class AttachOut(BaseModel):
-    link: LinkOut
+    link: PlcLinkOut
     created: bool
     incident_event_added: bool = False
     url: str
 
 
-class SummaryOut(BaseModel):
+class PlcSummaryOut(BaseModel):
     change_id: UUID
     label: str
     ai_status: str
@@ -266,7 +266,7 @@ class FaultEventOut(BaseModel):
     reason_text: Optional[str] = None
 
 
-class IncidentOut(BaseModel):
+class PlcIncidentOut(BaseModel):
     id: UUID
     machine_id: Optional[UUID] = None
     title: str
@@ -275,7 +275,7 @@ class IncidentOut(BaseModel):
     started_at: datetime
 
 
-class TimelineVersion(VersionOut):
+class TimelineVersion(PlcVersionOut):
     machine_name: str
     previous_version_id: Optional[UUID] = None
     change_id: Optional[UUID] = None
@@ -283,13 +283,13 @@ class TimelineVersion(VersionOut):
     fault_rate: Optional[FaultRate] = None
 
 
-class RuleOut(BaseModel):
+class PlcRuleOut(BaseModel):
     key: str = FR_RULE_KEY
     text: str = FR_RULE_TEXT
     source: str = FR_RULE_SOURCE
 
 
-class MachineRefOut(BaseModel):
+class PlcMachineRefOut(BaseModel):
     id: UUID
     name: str
 
@@ -298,14 +298,14 @@ class TimelineOut(BaseModel):
     scope: Literal["machine", "line"]
     line_id: Optional[UUID] = None
     machine_id: Optional[UUID] = None
-    machines: list[MachineRefOut]
+    machines: list[PlcMachineRefOut]
     start: datetime
     end: datetime
     versions: list[TimelineVersion]
     events: list[FaultEventOut]
-    incidents: list[IncidentOut]
+    incidents: list[PlcIncidentOut]
     flagged: list[UUID] = Field(default_factory=list, description="Versions after which the fault rate rose")
-    rule: RuleOut = Field(default_factory=RuleOut)
+    rule: PlcRuleOut = Field(default_factory=PlcRuleOut)
     read_only_note: str = READ_ONLY_NOTE
 
 
@@ -352,15 +352,15 @@ def _repo():
     return plc_versions
 
 
-def _v(v: Any) -> VersionOut:
-    return VersionOut(id=v.id, machine_id=v.machine_id, document_id=v.document_id, sha256=v.sha256,
+def _v(v: Any) -> PlcVersionOut:
+    return PlcVersionOut(id=v.id, machine_id=v.machine_id, document_id=v.document_id, sha256=v.sha256,
                       filename=v.filename, controller_name=v.controller_name, source=v.source, note=v.note,
                       counts={k: int(x) for k, x in (v.counts or {}).items() if isinstance(x, (int, float))},
                       imported_by=v.imported_by, imported_at=v.imported_at)
 
 
-def _link(x: Any) -> LinkOut:
-    return LinkOut(id=x.id, change_id=x.change_id, incident_id=x.incident_id, problem_report_id=x.problem_report_id,
+def _link(x: Any) -> PlcLinkOut:
+    return PlcLinkOut(id=x.id, change_id=x.change_id, incident_id=x.incident_id, problem_report_id=x.problem_report_id,
                    note=x.note, created_at=x.created_at)
 
 
@@ -423,7 +423,7 @@ def _diff_out(change: Any, a: Any, b: Any, links: list, include_noise: bool) -> 
 
 
 def _record(s: Any, principal: Any, writer: Callable, reader: Callable, machine_id: UUID, data: bytes,
-            filename: str, *, source: str, note: Optional[str], ix: Any) -> ImportOut:
+            filename: str, *, source: str, note: Optional[str], ix: Any) -> PlcImportOut:
     import store
 
     repo = _repo()
@@ -449,7 +449,7 @@ def _record(s: Any, principal: Any, writer: Callable, reader: Callable, machine_
         msg = "New version imported." + (" Compared with the previous version." if change else "")
     else:
         msg = "This exact file is already a version of this machine; nothing new was added."
-    return ImportOut(version=_v(res.version), created=res.created,
+    return PlcImportOut(version=_v(res.version), created=res.created,
                      previous_version_id=res.previous.id if res.previous else None,
                      change=ChangeHead(id=change.id, counts=change.summary.get("counts", {})) if change else None,
                      message=msg)
@@ -494,11 +494,11 @@ def _timeline(s: Any, machines: list, *, scope: str, start: datetime, end: datet
     events = [FaultEventOut(id=e.id, machine_id=e.machine_id, started_at=e.started_at, ended_at=e.ended_at,
                             minutes=round(e.minutes, 1), reason_code=e.reason_code, reason_text=e.reason_text)
               for e in events_all if start <= _utc(e.started_at) < end]
-    incidents = [IncidentOut(id=i.id, machine_id=i.machine_id, title=i.title, status=i.status,
+    incidents = [PlcIncidentOut(id=i.id, machine_id=i.machine_id, title=i.title, status=i.status,
                              fault_code=i.fault_code, started_at=i.started_at)
                  for i in repo.incidents_between(s, ids, start, end)]
     return TimelineOut(scope=scope, line_id=line_id, machine_id=machine_id,  # type: ignore[arg-type]
-                       machines=[MachineRefOut(id=m.id, name=m.name) for m in machines], start=start, end=end,
+                       machines=[PlcMachineRefOut(id=m.id, name=m.name) for m in machines], start=start, end=end,
                        versions=out, events=events, incidents=incidents,
                        flagged=[v.id for v in out if v.fault_rate and v.fault_rate.status == "rose"])
 
@@ -517,12 +517,12 @@ async def list_plc_versions(machine_id: UUID, cursor: Optional[str] = None,
     return await run_in_threadpool(run)
 
 
-@router.post("/machines/{machine_id}/plc-versions", status_code=201, response_model=ImportOut)
+@router.post("/machines/{machine_id}/plc-versions", status_code=201, response_model=PlcImportOut)
 async def import_plc_version(machine_id: UUID, request: Request,
                              source: Literal["upload", "collector"] = Query(
                                  default="upload", description="collector: a folder-watcher re-upload"),
                              principal=Depends(require("plant:write")),
-                             writer=Depends(get_program_writer), reader=Depends(get_program_reader)) -> ImportOut:
+                             writer=Depends(get_program_writer), reader=Depends(get_program_reader)) -> PlcImportOut:
     _need(principal, "plant:write")
     filename, data, fields = await read_upload(request, MAX_PROGRAM_BYTES, fields=("note",))
     note = (fields.get("note") or "").strip() or None
@@ -549,7 +549,7 @@ async def sync_plc_versions(machine_id: UUID, principal=Depends(require("plant:w
     def run():
         repo = _repo()
         added = existing = skipped = 0
-        out: list[VersionOut] = []
+        out: list[PlcVersionOut] = []
         with tenant_db(principal) as s:
             store.machines.get(s, machine_id)
             docs = [d for d in store.documents.list_by_machine(s, machine_id, limit=MAX_SYNC_DOCUMENTS).items
@@ -584,8 +584,8 @@ async def sync_plc_versions(machine_id: UUID, principal=Depends(require("plant:w
     return await run_in_threadpool(run)
 
 
-@router.patch("/plc-versions/{version_id}", response_model=VersionOut)
-async def set_plc_version_note(version_id: UUID, body: NoteIn, principal=Depends(require("plant:write"))) -> VersionOut:
+@router.patch("/plc-versions/{version_id}", response_model=PlcVersionOut)
+async def set_plc_version_note(version_id: UUID, body: NoteIn, principal=Depends(require("plant:write"))) -> PlcVersionOut:
     _need(principal, "plant:write")
     def run():
         with tenant_db(principal) as s:
@@ -677,9 +677,9 @@ async def attach_plc_change(change_id: UUID, body: AttachIn, principal=Depends(r
     return out
 
 
-@router.post("/plc-changes/{change_id}/summary", response_model=SummaryOut)
+@router.post("/plc-changes/{change_id}/summary", response_model=PlcSummaryOut)
 async def summarise_plc_change(change_id: UUID, principal=Depends(require("ai:use")),
-                               llm=Depends(get_summary_llm)) -> SummaryOut:
+                               llm=Depends(get_summary_llm)) -> PlcSummaryOut:
     from ai.features.plc_diff_summary import summarise_diff
 
     _need(principal, "ai:use", "plant:read")
@@ -691,7 +691,7 @@ async def summarise_plc_change(change_id: UUID, principal=Depends(require("ai:us
     started = time.monotonic()
     out = await run_in_threadpool(summarise_diff, llm, c.summary or {})
     _log_usage(principal, out, int((time.monotonic() - started) * 1000))
-    return SummaryOut(change_id=c.id, label=out.label, ai_status=out.ai_status, summary=out.summary,
+    return PlcSummaryOut(change_id=c.id, label=out.label, ai_status=out.ai_status, summary=out.summary,
                       highlights=out.highlights, citations=out.citations, read_only_note=out.read_only_note,
                       dropped=out.dropped)
 
@@ -741,5 +741,14 @@ async def line_plc_timeline(line_id: UUID,
     return await run_in_threadpool(run)
 
 
-__all__ = ["AttachOut", "DiffOut", "FaultRate", "ImportOut", "SummaryOut", "TimelineOut", "VersionOut", "fault_rate",
+__all__ = ["AttachOut", "DiffOut", "FaultRate", "PlcImportOut", "PlcSummaryOut", "TimelineOut", "PlcVersionOut", "fault_rate",
            "get_program_reader", "get_program_writer", "get_summary_llm", "router"]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+ImportOut = PlcImportOut
+IncidentOut = PlcIncidentOut
+LinkOut = PlcLinkOut
+MachineRefOut = PlcMachineRefOut
+RuleOut = PlcRuleOut
+SummaryOut = PlcSummaryOut
+VersionOut = PlcVersionOut

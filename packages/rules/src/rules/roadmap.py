@@ -126,7 +126,7 @@ class ScenarioIn(_Frozen):
 
 # ---- outputs --------------------------------------------------------------------------------------
 
-class VerdictOut(_Frozen):
+class RoadmapRuleVerdictOut(_Frozen):
     result: str
     reasons: list[str]
     rule_ids: list[str]
@@ -144,7 +144,7 @@ class PartPlan(_Frozen):
     lifecycle_status: str
     lifecycle_source: Optional[str]
     successor: Optional[SuccessorOption]
-    verdict: Optional[VerdictOut]
+    verdict: Optional[RoadmapRuleVerdictOut]
     price: Optional[PriceFact]
     risk_before: int
     risk_after: int
@@ -322,10 +322,10 @@ def _rule_successor(d: Device, rules: RuleSet) -> Optional[SuccessorOption]:
     return None
 
 
-def _verdict(d: Device, succ: SuccessorOption, ctx: Context, rules: RuleSet) -> VerdictOut:
+def _verdict(d: Device, succ: SuccessorOption, ctx: Context, rules: RuleSet) -> RoadmapRuleVerdictOut:
     v: Verdict = evaluate_replacement(
         d, CandidatePart(catalog_number=succ.catalog_number, vendor=succ.vendor or d.vendor), ctx, rules=rules)
-    return VerdictOut(result=v.result, reasons=list(v.reasons), rule_ids=list(v.rule_ids),
+    return RoadmapRuleVerdictOut(result=v.result, reasons=list(v.reasons), rule_ids=list(v.rule_ids),
                       citations=[c.model_dump() for c in v.citations])
 
 
@@ -604,4 +604,7 @@ def rollup(lines: Sequence[tuple[str, str, Plan]]) -> Rollup:
 __all__ = ["AT_RISK", "CALCULATOR_VERSION", "CUTOVER_HOURS", "CUTOVER_SOURCE", "ROADMAP_SOURCE", "CompareRow",
            "Package", "PackageEstimate", "Packages", "PartIn", "PartPlan", "Plan", "PriceFact", "RiskPoint",
            "RoadmapInputError", "Rollup", "RollupLine", "RollupPackage", "RollupYear", "ScenarioIn", "Scheduled",
-           "SuccessorOption", "Unscheduled", "VerdictOut", "YearPlan", "build_packages", "compare", "plan", "rollup"]
+           "SuccessorOption", "Unscheduled", "RoadmapRuleVerdictOut", "YearPlan", "build_packages", "compare", "plan", "rollup"]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+VerdictOut = RoadmapRuleVerdictOut

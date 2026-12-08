@@ -69,7 +69,7 @@ CSV_COLUMNS = ("recommendation_id", "line", "machine", "cmms_task_id", "task", "
 
 # ---- schemas ------------------------------------------------------------------------------
 
-class Citation(BaseModel):
+class PmCitation(BaseModel):
     document_id: Optional[str] = None
     page: Optional[int] = None
     line: Optional[int] = None
@@ -90,7 +90,7 @@ class TaskOut(BaseModel):
     source: Literal["cmms", "csv", "manual_ai", "person"]
     external_id: Optional[str]
     status: TaskStatus
-    citation: Optional[Citation]
+    citation: Optional[PmCitation]
     last_done_at: Optional[datetime]
     review_reason: Optional[str]
     reviewed_at: Optional[datetime]
@@ -148,7 +148,7 @@ class ManualSuggestIn(BaseModel):
     document_id: UUID
 
 
-class DroppedOut(BaseModel):
+class PmDroppedOut(BaseModel):
     reason: str
     page: Optional[int] = None
     title: Optional[str] = None
@@ -160,7 +160,7 @@ class ManualSuggestOut(BaseModel):
     model: Optional[str] = None
     label: str = AI_LABEL
     suggested: list[TaskOut]
-    dropped: list[DroppedOut]
+    dropped: list[PmDroppedOut]
     assumptions: list[str]
 
 
@@ -217,7 +217,7 @@ class AnalyseOut(BaseModel):
     note: str = NOT_APPLIED
 
 
-class DecisionIn(BaseModel):
+class PmDecisionIn(BaseModel):
     accept: bool
     reason: Optional[str] = Field(default=None, max_length=1000)
 
@@ -380,7 +380,7 @@ def task_out(t: Any) -> TaskOut:
                    kind=t.kind, interval_days=t.interval_days, interval_hours=t.interval_hours,
                    failure_mode=t.failure_mode, fault_codes=list(t.fault_codes), source=t.source,
                    external_id=t.external_id, status=t.status,
-                   citation=Citation.model_validate(t.citation) if t.citation else None, last_done_at=t.last_done_at,
+                   citation=PmCitation.model_validate(t.citation) if t.citation else None, last_done_at=t.last_done_at,
                    review_reason=t.review_reason, reviewed_at=t.reviewed_at,
                    label=AI_LABEL if t.source == "manual_ai" and t.status == "suggested" else None,
                    created_at=t.created_at)
@@ -685,7 +685,7 @@ def manual_suggestions(machine_id: UUID, body: ManualSuggestIn, principal=Depend
             for x in out.suggestions]
     return ManualSuggestOut(ai_status="ok" if out.failed_chunks == 0 or made else "failed", model=out.model,
                             suggested=[task_out(t) for t in made],
-                            dropped=[DroppedOut(reason=d.reason, page=d.page, title=d.title) for d in out.dropped],
+                            dropped=[PmDroppedOut(reason=d.reason, page=d.page, title=d.title) for d in out.dropped],
                             assumptions=list(out.assumptions))
 
 
@@ -743,7 +743,7 @@ def list_line_recommendations(line_id: UUID, status: Optional[RecStatus] = None,
 
 
 @router.post("/pm/recommendations/{rec_id}/decision", response_model=RecommendationOut)
-def decide_recommendation(rec_id: UUID, body: DecisionIn,
+def decide_recommendation(rec_id: UUID, body: PmDecisionIn,
                           principal=Depends(require("plant:write"))) -> RecommendationOut:
     with tenant_db(principal) as s:
         r = _repo().decide(s, rec_id, accept=body.accept, reason=body.reason)
@@ -922,3 +922,8 @@ def export_pfmea(line_id: UUID, principal=Depends(require("plant:read"))) -> Res
     wb.save(buf)
     return Response(buf.getvalue(), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="pfmea-{line_id}.xlsx"'})
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+Citation = PmCitation
+DecisionIn = PmDecisionIn
+DroppedOut = PmDroppedOut

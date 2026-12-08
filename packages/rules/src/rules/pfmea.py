@@ -106,15 +106,15 @@ class RowScore(_M):
     complete: bool
 
 
-class Issue(_M):
+class PfmeaIssue(_M):
     code: str
     field: str
     message: str
 
 
-class CheckResult(_M):
+class PfmeaCheckResult(_M):
     ok: bool
-    issues: list[Issue]
+    issues: list[PfmeaIssue]
 
 
 class OccurrenceBasis(_M):
@@ -250,28 +250,28 @@ def severity_from_incident(incident_severity: int) -> int:
     return SEVERITY_FROM_INCIDENT[incident_severity]
 
 
-def check_row(row: PfmeaRow) -> CheckResult:
+def check_row(row: PfmeaRow) -> PfmeaCheckResult:
     """Whether a row may be approved: core fields set, a High row has an action or a justification, every
     open action has an owner and a due date."""
-    issues: list[Issue] = []
+    issues: list[PfmeaIssue] = []
     for f in ("process_step", "failure_mode", "effect", "cause"):
         if not getattr(row, f).strip():
-            issues.append(Issue(code="missing_field", field=f, message=f"{f.replace('_', ' ').capitalize()} is empty"))
+            issues.append(PfmeaIssue(code="missing_field", field=f, message=f"{f.replace('_', ' ').capitalize()} is empty"))
     for f in ("severity", "occurrence", "detection"):
         if getattr(row, f) is None:
-            issues.append(Issue(code="missing_field", field=f, message=f"Set the {f} rating (1-10)"))
+            issues.append(PfmeaIssue(code="missing_field", field=f, message=f"Set the {f} rating (1-10)"))
     sc = score_row(row)
     if sc.action_priority == "H" and not row.actions and not row.justification.strip():
-        issues.append(Issue(code="high_priority_without_action", field="actions",
+        issues.append(PfmeaIssue(code="high_priority_without_action", field="actions",
                             message="Action priority High: add an action or record why none is needed"))
     for i, a in enumerate(row.actions):
         if a.status != "open":
             continue
         if not a.owner.strip():
-            issues.append(Issue(code="action_without_owner", field=f"actions[{i}]", message=f"'{a.text}' has no owner"))
+            issues.append(PfmeaIssue(code="action_without_owner", field=f"actions[{i}]", message=f"'{a.text}' has no owner"))
         if not a.due_on:
-            issues.append(Issue(code="action_without_due", field=f"actions[{i}]", message=f"'{a.text}' has no due date"))
-    return CheckResult(ok=not issues, issues=issues)
+            issues.append(PfmeaIssue(code="action_without_due", field=f"actions[{i}]", message=f"'{a.text}' has no due date"))
+    return PfmeaCheckResult(ok=not issues, issues=issues)
 
 
 def propose_rows(modes: Sequence[FailureModeData]) -> list[ProposedRow]:
@@ -317,8 +317,12 @@ def xlsx_rows(rows: Sequence[PfmeaRow]) -> list[list[object]]:
 
 __all__ = [
     "AP", "COLUMNS", "DETECTION_BY_CONTROL", "MIN_WINDOW_DAYS_FOR_OCCURRENCE", "OCCURRENCE_SCALE", "POLICY_VERSION",
-    "SEVERITY_FROM_INCIDENT", "SOURCE", "CheckResult", "Control", "DetectionBasis", "FailureModeData", "Issue",
+    "SEVERITY_FROM_INCIDENT", "SOURCE", "PfmeaCheckResult", "Control", "DetectionBasis", "FailureModeData", "PfmeaIssue",
     "OccurrenceBasis", "PfmeaInputError", "PfmeaRow", "ProposedRow", "RowAction", "RowBasis", "RowScore",
     "action_priority", "check_row", "detection_from_controls", "occurrence_from_data", "propose_rows", "rpn",
     "score_row", "severity_from_incident", "xlsx_rows",
 ]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+CheckResult = PfmeaCheckResult
+Issue = PfmeaIssue

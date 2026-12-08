@@ -357,11 +357,11 @@ def successor_parts(s: TenantSession, part_ids: list[UUID]) -> dict[UUID, list[S
 # ---- plant roll-up -------------------------------------------------------------------------------
 
 def plant_lines(s: TenantSession, plant_id: UUID) -> list[PlantLine]:
-    """Every line of a plant (oldest first) with its chosen scenario: the newest approved one, else the newest."""
+    """Every line of a plant (by name) with its chosen scenario: the newest approved one, else the newest."""
     require_visible(s, "plant", plant_id)
     got = rows(s, "select l.id as line_id, l.name as line_name, r.id as roadmap_id, "
                   "(select count(*) from roadmap_scenario c where c.roadmap_id = r.id) as n "
-                  "from line l left join roadmap r on r.line_id = l.id where l.plant_id = :p order by l.id limit :lim",
+                  "from line l left join roadmap r on r.line_id = l.id where l.plant_id = :p order by l.name, l.id limit :lim",
                p=plant_id, lim=MAX_PLANT_LINES)
     out: list[PlantLine] = []
     for r in got:

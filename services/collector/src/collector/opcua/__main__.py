@@ -21,7 +21,7 @@ from collector.errors import CollectorError
 from collector.opcua.collector import OpcuaCollector
 from collector.opcua.config import LiveConfig, load_opcua_config
 from collector.opcua.readonly import ReadOnlySession
-from collector.opcua.run import _session_factory, run_collector
+from collector.opcua.run import _session_factory, load_live_config, run_collector
 
 
 def _api_key(cfg: LiveConfig, key_file: Optional[Path]) -> str:
@@ -74,13 +74,13 @@ async def _browse(cfg: LiveConfig, node: str) -> int:
         await session.disconnect()
 
 
-async def _run(cfg: LiveConfig, key: str) -> int:
+async def _run(cfg: LiveConfig, key: str, alarms=None) -> int:
     from collector.upload import http_client
 
     stop = asyncio.Event()
     http = http_client(cfg.api_url, key, proxy=cfg.proxy)
     try:
-        await run_collector(cfg, http=http, stop=stop, password=cfg.opcua.password())
+        await run_collector(cfg, http=http, stop=stop, password=cfg.opcua.password(), alarms=alarms)
     except asyncio.CancelledError:
         stop.set()
     finally:
@@ -98,13 +98,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     logging.getLogger("asyncua").setLevel(logging.WARNING)
     try:
-        cfg = load_opcua_config(args.config)
+        cfg, alarms = load_live_config(args.config)
         if args.command == "check":
             return asyncio.run(_check(cfg))
         if args.command == "browse":
             return asyncio.run(_browse(cfg, args.node))
         key = _api_key(cfg, args.key_file)
-        return asyncio.run(_run(cfg, key))
+        return asyncio.run(_run(cfg, key, alarms))
     except CollectorError as e:
         print(f"error [{e.code}]: {e.message}", file=sys.stderr)
         return 2

@@ -113,7 +113,7 @@ class TileOut(BaseModel):
     source: str
 
 
-class FactOut(BaseModel):
+class ShiftFactOut(BaseModel):
     id: str
     label: str = Field(description="Short reference used by the narrative, e.g. F3")
     text: str
@@ -123,7 +123,7 @@ class FactOut(BaseModel):
 class SectionOut(BaseModel):
     key: str
     title: str
-    facts: list[FactOut]
+    facts: list[ShiftFactOut]
 
 
 class NarrativeLineOut(BaseModel):
@@ -142,7 +142,7 @@ class NarrativeOut(BaseModel):
     model: Optional[str] = None
 
 
-class SafetyOut(BaseModel):
+class ShiftSafetyOut(BaseModel):
     events: Optional[int] = None
     notes: Optional[str] = None
 
@@ -173,7 +173,7 @@ class ShiftReportOut(BaseModel):
     sections: list[SectionOut]
     narrative: NarrativeOut
     lead_notes: Optional[str]
-    safety: SafetyOut
+    safety: ShiftSafetyOut
     edits: list[EditOut]
     built_at: datetime
     signed_name: Optional[str]
@@ -213,7 +213,7 @@ class ShiftOverviewOut(BaseModel):
     reports: list[ReportListItem]
 
 
-class BuildIn(BaseModel):
+class ShiftBuildIn(BaseModel):
     shift: Literal["last", "current"] = "last"
     start: Optional[datetime] = Field(default=None, description="Start of a specific shift window (UTC)")
 
@@ -595,7 +595,7 @@ def report_out(r: Any, principal: Any) -> ShiftReportOut:
         for f in s_["facts"]:
             n += 1
             labels[f["id"]] = f"F{n}"
-            out.append(FactOut(id=f["id"], label=f"F{n}", text=f["text"], href=f.get("href")))
+            out.append(ShiftFactOut(id=f["id"], label=f"F{n}", text=f["text"], href=f.get("href")))
         sections.append(SectionOut(key=s_["key"], title=s_["title"], facts=out))
     nar = r.narrative or {}
     origin = nar.get("origin", "none")
@@ -620,7 +620,7 @@ def report_out(r: Any, principal: Any) -> ShiftReportOut:
         id=r.id, href=f"/lines/{r.line_id}/shift?report={r.id}", line=RefOut(id=r.line_id, name=r.line_name),
         shift_name=r.shift_name, shift_day=r.shift_day, start_at=r.start_at, end_at=r.end_at, status=r.status,
         tiles=tiles, numbers=sec.get("numbers", {}), sections=sections, narrative=narrative, lead_notes=r.lead_notes,
-        safety=SafetyOut(events=r.safety.get("events"), notes=r.safety.get("notes")),
+        safety=ShiftSafetyOut(events=r.safety.get("events"), notes=r.safety.get("notes")),
         edits=[EditOut(**{k: e.get(k) for k in ("at", "by", "by_name", "field")}) for e in r.edits],
         built_at=r.built_at, signed_name=r.signed_name, signed_at=r.signed_at,
         acknowledged_name=r.acknowledged_name, acknowledged_at=r.acknowledged_at,
@@ -725,7 +725,7 @@ def list_shift_reports(line_id: UUID, cursor: Optional[str] = None, limit: int =
 
 
 @router.post("/lines/{line_id}/shift-reports", response_model=ShiftReportOut, status_code=201)
-def build_shift_report(line_id: UUID, body: BuildIn, now: Optional[str] = Query(default=None),
+def build_shift_report(line_id: UUID, body: ShiftBuildIn, now: Optional[str] = Query(default=None),
                        principal=Depends(require("plant:write")), llm=Depends(get_shift_llm)) -> ShiftReportOut:
     from rules import shift as rs
 
@@ -908,3 +908,8 @@ def update_meeting_action(action_id: UUID, body: MeetingActionPatch,
 
 
 __all__ = ["build_due_report", "build_report", "get_shift_llm", "report_out", "router"]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+BuildIn = ShiftBuildIn
+FactOut = ShiftFactOut
+SafetyOut = ShiftSafetyOut

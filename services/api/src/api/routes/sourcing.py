@@ -284,16 +284,16 @@ class QuoteCreate(QuoteFields):
     supplier_id: UUID
 
 
-class ConfirmIn(QuoteFields):
+class SourcingConfirmIn(QuoteFields):
     rfq_line_id: Optional[UUID] = Field(default=None, description="Move the quote to another line of the RFQ")
 
 
-class ExtractIn(BaseModel):
+class SourcingExtractIn(BaseModel):
     supplier_id: UUID
     text: str = Field(min_length=1, max_length=60_000, description="The supplier's reply, pasted or from a file")
 
 
-class DroppedOut(BaseModel):
+class SourcingDroppedOut(BaseModel):
     field: str
     value: str
     reason: str
@@ -307,10 +307,10 @@ class ExtractOut(BaseModel):
     truncated: bool
     quotes: list[QuoteOut] = Field(description="Saved as 'extracted': the buyer confirms each before it compares")
     unmatched: int = Field(description="Quoted parts that match no line of this RFQ (not saved)")
-    dropped: list[DroppedOut]
+    dropped: list[SourcingDroppedOut]
 
 
-class DecisionIn(BaseModel):
+class SourcingDecisionIn(BaseModel):
     rfq_line_id: UUID
     quote_id: UUID
     reason: str = Field(min_length=1, max_length=2000)
@@ -653,7 +653,7 @@ def _fields(body: QuoteFields) -> dict[str, Any]:
 
 
 @router.post("/sourcing/rfqs/{rfq_id}/quotes/extract", response_model=ExtractOut, status_code=201)
-def extract_quotes(rfq_id: UUID, body: ExtractIn, principal=Depends(require("ai:use")),
+def extract_quotes(rfq_id: UUID, body: SourcingExtractIn, principal=Depends(require("ai:use")),
                    llm=Depends(get_sourcing_llm)) -> ExtractOut:
     from ai.features.rfq_parse import AI_LABEL, RequestedLine, parse_quote
 
@@ -687,7 +687,7 @@ def extract_quotes(rfq_id: UUID, body: ExtractIn, principal=Depends(require("ai:
     return ExtractOut(ai_status=got.ai_status, message=got.message, model=got.model, label=got.label,
                       truncated=got.truncated, quotes=[_quote_out(q, with_text=False) for q in saved],
                       unmatched=unmatched,
-                      dropped=[DroppedOut(field=d.field, value=d.value, reason=d.reason) for d in got.dropped])
+                      dropped=[SourcingDroppedOut(field=d.field, value=d.value, reason=d.reason) for d in got.dropped])
 
 
 @router.post("/sourcing/rfqs/{rfq_id}/quotes", response_model=QuoteOut, status_code=201)
@@ -700,7 +700,7 @@ def add_quote(rfq_id: UUID, body: QuoteCreate, principal=Depends(require("plant:
 
 
 @router.post("/sourcing/quotes/{quote_id}/confirm", response_model=QuoteOut)
-def confirm_quote(quote_id: UUID, body: ConfirmIn, principal=Depends(require("plant:write"))) -> QuoteOut:
+def confirm_quote(quote_id: UUID, body: SourcingConfirmIn, principal=Depends(require("plant:write"))) -> QuoteOut:
     with tenant_db(principal) as s:
         q = _repo().confirm_quote(s, quote_id, _fields(body), rfq_line_id=body.rfq_line_id)
     return _quote_out(q, with_text=True)
@@ -716,7 +716,7 @@ def withdraw_quote(quote_id: UUID, principal=Depends(require("plant:write"))) ->
 # ---- routes: decisions and on order -------------------------------------------------------------------
 
 @router.post("/sourcing/rfqs/{rfq_id}/decisions", response_model=RfqOut, status_code=201)
-def decide(rfq_id: UUID, body: DecisionIn, principal=Depends(require("plant:write"))) -> RfqOut:
+def decide(rfq_id: UUID, body: SourcingDecisionIn, principal=Depends(require("plant:write"))) -> RfqOut:
     repo = _repo()
     today = _today()
     with tenant_db(principal) as s:
@@ -760,3 +760,9 @@ def on_order(body: OnOrderIn, principal=Depends(require("plant:read"))) -> OnOrd
 
 
 __all__ = ["get_sourcing_llm", "render_message", "rfq_out", "rfq_ref", "router"]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+ConfirmIn = SourcingConfirmIn
+DecisionIn = SourcingDecisionIn
+DroppedOut = SourcingDroppedOut
+ExtractIn = SourcingExtractIn

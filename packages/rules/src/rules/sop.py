@@ -149,16 +149,16 @@ def writes_controller(text: str) -> bool:
 
 # ---- the check ------------------------------------------------------------------------------------
 
-class Issue(_M):
+class SopRuleIssue(_M):
     code: str
     message: str
     field: Optional[str] = None
     blocking: bool = True
 
 
-class CheckResult(_M):
+class SopRuleCheckResult(_M):
     ready: bool
-    issues: list[Issue]
+    issues: list[SopRuleIssue]
     policy_version: str = POLICY_VERSION
     source: str = SOURCE
 
@@ -167,12 +167,12 @@ def _blank(v: Optional[str]) -> bool:
     return not (v or "").strip()
 
 
-def check_sop(doc: SopDoc) -> CheckResult:
+def check_sop(doc: SopDoc) -> SopRuleCheckResult:
     """Whether the SOP / OPL may go to review and be approved, with every reason it may not."""
-    issues: list[Issue] = []
+    issues: list[SopRuleIssue] = []
 
     def add(code: str, message: str, field: Optional[str] = None, blocking: bool = True) -> None:
-        issues.append(Issue(code=code, message=message, field=field, blocking=blocking))
+        issues.append(SopRuleIssue(code=code, message=message, field=field, blocking=blocking))
 
     if not any(not _blank(h.text) for h in doc.hazards):
         add("no_hazards", "List the hazards of this task before it can be approved", "hazards")
@@ -230,7 +230,7 @@ def check_sop(doc: SopDoc) -> CheckResult:
         if writes_controller(text):
             add("writes_controller", "This system is read-only toward the plant: a procedure here never writes or "
                                      f"forces anything in a controller (\"{text[:60]}\")", where)
-    return CheckResult(ready=not any(i.blocking for i in issues), issues=issues)
+    return SopRuleCheckResult(ready=not any(i.blocking for i in issues), issues=issues)
 
 
 def layout() -> dict:
@@ -421,8 +421,12 @@ def skills_matrix(skills: Sequence[SkillDef], people: Sequence[PersonRef], level
 
 __all__ = [
     "FIX_LEVEL", "HAZARD_KINDS", "LEVELS", "MAX_OPL_STEPS", "POLICY_VERSION", "SOURCE", "STEP_KINDS", "STEP_LABELS",
-    "Cell", "CheckResult", "FaultRef", "Gap", "Hazard", "Issue", "LevelRef", "MachineRef", "Matrix", "PartLine",
+    "Cell", "SopRuleCheckResult", "FaultRef", "Gap", "Hazard", "SopRuleIssue", "LevelRef", "MachineRef", "Matrix", "PartLine",
     "PersonRef", "PhotoRef", "Proposal", "SkillDef", "SkillEvidence", "SopDoc", "SopInputError", "Step",
     "bypasses_safety", "check_sop", "code_key", "derive_skills", "empty_doc", "layout", "propose_level",
     "skills_matrix", "writes_controller",
 ]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+CheckResult = SopRuleCheckResult
+Issue = SopRuleIssue

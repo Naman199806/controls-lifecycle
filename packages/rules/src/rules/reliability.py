@@ -111,7 +111,7 @@ class WeibullFit(_M):
     message: str
 
 
-class Evidence(_M):
+class ReliabilityEvidence(_M):
     kind: Literal["failure_interval", "failure", "weibull", "mtbf", "drift", "pm_done", "task"]
     ref: str = Field(default="", max_length=100)
     label: str = Field(max_length=300)
@@ -129,7 +129,7 @@ class Recommendation(_M):
     rule: str
     reasons: list[str]
     assumptions: list[str]
-    evidence: list[Evidence]
+    evidence: list[ReliabilityEvidence]
     stats: ReliabilityStats
     fit: WeibullFit
     policy_version: str = POLICY_VERSION
@@ -244,25 +244,25 @@ def _assumptions(target: float) -> list[str]:
 
 
 def _evidence(failures: Sequence[FailureRecord], st: ReliabilityStats, fit: WeibullFit,
-              drift_events: int, pm_done: int) -> list[Evidence]:
-    ev: list[Evidence] = []
+              drift_events: int, pm_done: int) -> list[ReliabilityEvidence]:
+    ev: list[ReliabilityEvidence] = []
     inside = sorted(failures, key=lambda f: f.at)
     for f in inside[-20:]:
-        ev.append(Evidence(kind="failure", ref=f"{f.source}:{f.ref}",
+        ev.append(ReliabilityEvidence(kind="failure", ref=f"{f.source}:{f.ref}",
                            label=(f"{f.at:%Y-%m-%d} {f.label}".strip())[:300]))
     for a, b in list(zip(inside, inside[1:]))[-20:]:
-        ev.append(Evidence(kind="failure_interval", ref=f"{a.source}:{a.ref}",
+        ev.append(ReliabilityEvidence(kind="failure_interval", ref=f"{a.source}:{a.ref}",
                            label=f"{_days(a.at, b.at):.1f} days between {a.at:%Y-%m-%d} and {b.at:%Y-%m-%d}"))
     if st.mtbf_hours is not None:
         mttr = f", MTTR {st.mttr_minutes:.0f} min" if st.mttr_minutes is not None else ""
-        ev.append(Evidence(kind="mtbf", label=f"MTBF {st.mtbf_hours:.0f} h over {st.window_days:.0f} days{mttr}"))
+        ev.append(ReliabilityEvidence(kind="mtbf", label=f"MTBF {st.mtbf_hours:.0f} h over {st.window_days:.0f} days{mttr}"))
     if fit.status == "ok":
-        ev.append(Evidence(kind="weibull", label=f"Weibull shape {fit.beta:.2f}, scale {fit.eta_days:.1f} days "
+        ev.append(ReliabilityEvidence(kind="weibull", label=f"Weibull shape {fit.beta:.2f}, scale {fit.eta_days:.1f} days "
                                                  f"(R² {fit.r_squared:.2f}, n={fit.n})"))
     if drift_events:
-        ev.append(Evidence(kind="drift", label=f"{drift_events} process drift event(s) on this machine in the window"))
+        ev.append(ReliabilityEvidence(kind="drift", label=f"{drift_events} process drift event(s) on this machine in the window"))
     if pm_done:
-        ev.append(Evidence(kind="pm_done", label=f"{pm_done} preventive work order(s) done in the window"))
+        ev.append(ReliabilityEvidence(kind="pm_done", label=f"{pm_done} preventive work order(s) done in the window"))
     return ev
 
 
@@ -279,7 +279,7 @@ def recommend_for_task(task: PmTaskRef, failures: Sequence[FailureRecord], *, wi
     mine = [f for f in failures if task_covers(task, f) and window_start <= f.at <= window_end]
     st = reliability_stats(mine, window_start, window_end)
     fit = weibull_fit(st.intervals_days)
-    ev = [Evidence(kind="task", ref=task.id, label=f"{task.title} ({task.kind}, every "
+    ev = [ReliabilityEvidence(kind="task", ref=task.id, label=f"{task.title} ({task.kind}, every "
                                                    f"{task.interval_days or '?'} days)")]
     ev += _evidence(mine, st, fit, drift_events, pm_done)
     cur = task.interval_days
@@ -378,7 +378,10 @@ def infer_interval_days(done_at: Sequence[datetime], *, min_points: int = 3) -> 
 __all__ = [
     "DEFAULT_TARGET_RELIABILITY", "EARLY_LIFE_MAX_BETA", "HARD_TIME_KINDS", "MAX_EXTEND_FACTOR", "MIN_FAILURES_FOR_ADD",
     "MIN_FAILURES_FOR_MTBF", "MIN_INTERVALS_FOR_SHAPE", "POLICY_VERSION", "RULES", "SOURCE", "TASK_KINDS",
-    "WEAR_OUT_MIN_BETA", "Evidence", "FailureRecord", "PmTaskRef", "Recommendation", "ReliabilityInputError",
+    "WEAR_OUT_MIN_BETA", "ReliabilityEvidence", "FailureRecord", "PmTaskRef", "Recommendation", "ReliabilityInputError",
     "ReliabilityStats", "WeibullFit", "infer_interval_days", "interval_at_reliability", "recommend_for_machine",
     "recommend_for_task", "reliability_stats", "task_covers", "weibull_fit",
 ]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+Evidence = ReliabilityEvidence

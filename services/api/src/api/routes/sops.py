@@ -61,19 +61,19 @@ class DraftItemOut(BaseModel):
     cites: list[str]
 
 
-class DroppedOut(BaseModel):
+class SopDroppedOut(BaseModel):
     path: str
     reason: str
 
 
-class DraftMetaOut(BaseModel):
+class SopDraftMetaOut(BaseModel):
     ai_status: Literal["ok", "not_configured", "failed", "no_evidence", "skipped"]
     message: Optional[str] = None
     model: Optional[str] = None
     label: str = ""
     items: dict[str, DraftItemOut] = Field(default_factory=dict,
                                            description="Per path ('steps[2]'): AI or the record, and the cited facts")
-    dropped: list[DroppedOut] = Field(default_factory=list, description="AI lines the rules removed, with why")
+    dropped: list[SopDroppedOut] = Field(default_factory=list, description="AI lines the rules removed, with why")
 
 
 class HistoryOut(BaseModel):
@@ -97,7 +97,7 @@ class SopOut(BaseModel):
     title: str
     doc: SopDoc
     check: CheckResult = Field(description="rules.sop.check_sop: whether it may go to review and be approved")
-    draft: DraftMetaOut
+    draft: SopDraftMetaOut
     source_incident_id: Optional[UUID]
     source_report_id: Optional[UUID]
     version: int
@@ -116,7 +116,7 @@ class SopList(BaseModel):
     next_cursor: Optional[str] = None
 
 
-class CreateIn(BaseModel):
+class SopCreateIn(BaseModel):
     kind: Kind = "sop"
     title: str = Field(min_length=1, max_length=300)
     machine_id: Optional[UUID] = None
@@ -129,19 +129,19 @@ class FromSourceIn(BaseModel):
     title: Optional[str] = Field(default=None, max_length=300)
 
 
-class UpdateIn(BaseModel):
+class SopUpdateIn(BaseModel):
     title: Optional[str] = Field(default=None, max_length=300)
     doc: dict[str, Any]
     machine_id: Optional[UUID] = None
     fault_code: Optional[str] = Field(default=None, max_length=100)
 
 
-class StatusIn(BaseModel):
+class SopStatusIn(BaseModel):
     status: Status
     reason: Optional[str] = Field(default=None, max_length=1000)
 
 
-class LayoutOut(BaseModel):
+class SopLayoutOut(BaseModel):
     step_kinds: list[dict[str, str]]
     hazard_kinds: list[str]
     levels: list[dict[str, Any]]
@@ -202,7 +202,7 @@ class PersonPatch(BaseModel):
     active: Optional[bool] = None
 
 
-class PersonOut(BaseModel):
+class SopPersonOut(BaseModel):
     id: UUID
     line_id: UUID
     name: str
@@ -257,7 +257,7 @@ class MatrixOut(BaseModel):
     line_id: UUID
     line_name: str
     skills: list[SkillOut]
-    people: list[PersonOut]
+    people: list[SopPersonOut]
     shifts: list[str]
     cells: list[CellOut]
     gaps: list[GapOut]
@@ -340,7 +340,7 @@ def sop_out(x: Any, history: Optional[list[Any]] = None) -> SopOut:
     return SopOut(
         id=x.id, line_id=x.line_id, line_name=x.line_name, machine_id=x.machine_id, machine_name=x.machine_name,
         fault_code=x.fault_code, kind=x.kind, status=x.status, title=x.title, doc=doc, check=check_sop(doc),
-        draft=DraftMetaOut.model_validate(meta), source_incident_id=x.source_incident_id,
+        draft=SopDraftMetaOut.model_validate(meta), source_incident_id=x.source_incident_id,
         source_report_id=x.source_report_id, version=x.version, approved_by=x.approved_by, approved_at=x.approved_at,
         created_at=x.created_at, updated_at=x.updated_at, href=_href(x), phone_href=f"{_href(x)}?view=phone",
         pdf_path=f"/sops/{x.id}/export.pdf",
@@ -486,9 +486,9 @@ def _with_machine_name(inc: Any, name: str) -> Any:
 
 # ---- routes: SOPs -------------------------------------------------------------------------------
 
-@router.get("/sops/layout", response_model=LayoutOut)
-def sop_layout(principal=Depends(require("plant:read"))) -> LayoutOut:
-    return LayoutOut.model_validate(layout())
+@router.get("/sops/layout", response_model=SopLayoutOut)
+def sop_layout(principal=Depends(require("plant:read"))) -> SopLayoutOut:
+    return SopLayoutOut.model_validate(layout())
 
 
 @router.get("/lines/{line_id}/sops", response_model=SopList)
@@ -503,7 +503,7 @@ def list_line_sops(line_id: UUID, kind: Optional[Kind] = None, status: Optional[
 
 
 @router.post("/lines/{line_id}/sops", response_model=SopOut, status_code=201)
-def create_line_sop(line_id: UUID, body: CreateIn, principal=Depends(require("plant:write"))) -> SopOut:
+def create_line_sop(line_id: UUID, body: SopCreateIn, principal=Depends(require("plant:write"))) -> SopOut:
     with tenant_db(principal) as s:
         x = _repo().create(s, _repo().SopIn(line_id=line_id, kind=body.kind, title=body.title,
                                             machine_id=body.machine_id, fault_code=body.fault_code,
@@ -540,7 +540,7 @@ def get_sop(sop_id: UUID, principal=Depends(require("plant:read"))) -> SopOut:
 
 
 @router.put("/sops/{sop_id}", response_model=SopOut)
-def update_sop(sop_id: UUID, body: UpdateIn, principal=Depends(require("plant:write"))) -> SopOut:
+def update_sop(sop_id: UUID, body: SopUpdateIn, principal=Depends(require("plant:write"))) -> SopOut:
     with tenant_db(principal) as s:
         cur = _repo().get(s, sop_id)
         try:
@@ -559,7 +559,7 @@ def update_sop(sop_id: UUID, body: UpdateIn, principal=Depends(require("plant:wr
 
 
 @router.post("/sops/{sop_id}/status", response_model=SopOut)
-def set_sop_status(sop_id: UUID, body: StatusIn, principal=Depends(require("plant:write"))) -> SopOut:
+def set_sop_status(sop_id: UUID, body: SopStatusIn, principal=Depends(require("plant:write"))) -> SopOut:
     if body.status == "approved" and not principal.has_scope("review:write"):
         raise HTTPException(403, "Missing scope: review:write")
     reason = (body.reason or "").strip() or None
@@ -721,8 +721,8 @@ def export_sop_pdf(sop_id: UUID, version: Optional[int] = Query(default=None, ge
 
 # ---- skills matrix ------------------------------------------------------------------------------
 
-def _person_out(p: Any) -> PersonOut:
-    return PersonOut(id=p.id, line_id=p.line_id, name=p.name, shift=p.shift, role=p.role, active=p.active)
+def _person_out(p: Any) -> SopPersonOut:
+    return SopPersonOut(id=p.id, line_id=p.line_id, name=p.name, shift=p.shift, role=p.role, active=p.active)
 
 
 def _skill_keys(machine_id: Optional[UUID], fault_code: Optional[str]) -> list[str]:
@@ -836,15 +836,15 @@ def line_skills(line_id: UUID, principal=Depends(require("plant:read"))) -> Matr
     return out
 
 
-@router.post("/lines/{line_id}/people", response_model=PersonOut, status_code=201)
-def add_line_person(line_id: UUID, body: PersonIn, principal=Depends(require("plant:write"))) -> PersonOut:
+@router.post("/lines/{line_id}/people", response_model=SopPersonOut, status_code=201)
+def add_line_person(line_id: UUID, body: PersonIn, principal=Depends(require("plant:write"))) -> SopPersonOut:
     with tenant_db(principal) as s:
         p = _repo().add_person(s, line_id, body.name, shift=body.shift, role=body.role)
     return _person_out(p)
 
 
-@router.patch("/skill-people/{person_id}", response_model=PersonOut)
-def update_line_person(person_id: UUID, body: PersonPatch, principal=Depends(require("plant:write"))) -> PersonOut:
+@router.patch("/skill-people/{person_id}", response_model=SopPersonOut)
+def update_line_person(person_id: UUID, body: PersonPatch, principal=Depends(require("plant:write"))) -> SopPersonOut:
     fields: dict[str, Any] = {k: getattr(body, k) for k in body.model_fields_set}
     with tenant_db(principal) as s:
         p = _repo().update_person(s, person_id, **fields)
@@ -879,3 +879,12 @@ def confirm_skill_level(line_id: UUID, body: LevelIn, principal=Depends(require(
 
 
 __all__ = ["MatrixOut", "SopOut", "get_sop_llm", "render_sop_pdf", "router", "sop_out"]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+CreateIn = SopCreateIn
+DraftMetaOut = SopDraftMetaOut
+DroppedOut = SopDroppedOut
+LayoutOut = SopLayoutOut
+PersonOut = SopPersonOut
+StatusIn = SopStatusIn
+UpdateIn = SopUpdateIn

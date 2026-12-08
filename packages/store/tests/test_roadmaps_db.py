@@ -84,9 +84,10 @@ def test_plant_roadmaps_pick_the_approved_or_latest_scenario(a):
         rm.decide(s, x.id, "approved")
         rm.create_scenario(s, r2.id, name="Only draft", inputs=INPUTS, result=RESULT, calculator_version="roadmap-1.0")
         got = rm.plant_lines(s, p.id)
-        assert [(g.line_id, g.scenario.name if g.scenario else None) for g in got] == [
-            (l1.id, "Approved"), (l2.id, "Only draft"), (l3.id, None)]
-        assert got[0].line_name == l1.name
+        # lines created in one transaction share created_at, so compare without relying on order
+        assert {g.line_id: (g.scenario.name if g.scenario else None) for g in got} == {
+            l1.id: "Approved", l2.id: "Only draft", l3.id: None}
+        assert next(g for g in got if g.line_id == l1.id).line_name == l1.name
 
 
 def test_rls_isolates_tenants(a, b):

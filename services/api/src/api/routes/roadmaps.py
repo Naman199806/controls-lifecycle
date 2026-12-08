@@ -209,7 +209,7 @@ class ApprovalOut(BaseModel):
     decided_at: datetime
 
 
-class FactOut(BaseModel):
+class RoadmapFactOut(BaseModel):
     id: str
     label: str
     value: str
@@ -227,7 +227,7 @@ class ScenarioOut(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     summary: Optional[str]
     summary_model: Optional[str]
-    summary_cites: list[FactOut]
+    summary_cites: list[RoadmapFactOut]
     summary_label: str = SUMMARY_LABEL
     approvals: Optional[list[ApprovalOut]] = None
     created_at: datetime
@@ -254,15 +254,15 @@ class CompareOut(BaseModel):
     scenarios: list[ScenarioOut]
 
 
-class DecisionIn(BaseModel):
+class RoadmapDecisionIn(BaseModel):
     decision: Decision
     note: Optional[str] = Field(default=None, max_length=1000)
 
 
-class SummaryOut(BaseModel):
+class RoadmapSummaryOut(BaseModel):
     ai_status: Literal["ok", "not_configured", "failed"]
     message: Optional[str]
-    facts: list[FactOut]
+    facts: list[RoadmapFactOut]
     scenario: ScenarioOut
 
 
@@ -334,7 +334,7 @@ def scenario_out(sc: Any, *, plan_: Optional[Plan] = None, warnings: Sequence[st
         id=sc.id, line_id=sc.line_id, name=sc.name, status=sc.status, inputs=ScenarioIn.model_validate(sc.inputs),
         plan=shown, calculator_version=sc.calculator_version, stale=shown != stored, warnings=list(warnings),
         summary=sc.summary, summary_model=sc.summary_model,
-        summary_cites=[FactOut(**c) for c in sc.summary_cites], created_at=sc.created_at, updated_at=sc.updated_at,
+        summary_cites=[RoadmapFactOut(**c) for c in sc.summary_cites], created_at=sc.created_at, updated_at=sc.updated_at,
         approvals=None if approvals is None else [ApprovalOut(decision=a.decision, note=a.note, decided_by=a.decided_by,
                                                               decided_at=a.decided_at) for a in approvals])
 
@@ -493,7 +493,7 @@ def delete_scenario(scenario_id: UUID, principal=Depends(require("plant:write"))
 
 
 @router.post("/roadmap-scenarios/{scenario_id}/decision", response_model=ScenarioOut)
-def decide_scenario(scenario_id: UUID, body: DecisionIn, principal=Depends(require("plant:write"))) -> ScenarioOut:
+def decide_scenario(scenario_id: UUID, body: RoadmapDecisionIn, principal=Depends(require("plant:write"))) -> ScenarioOut:
     _need(principal, "plant:write")
     note = (body.note or "").strip() or None
     if body.decision in ("rejected", "withdrawn") and not note:
@@ -507,7 +507,7 @@ def _money(v: Optional[float]) -> str:
     return "not known" if v is None else f"{v:,.0f}"
 
 
-def summary_facts(p: Plan, scope: str) -> list[FactOut]:
+def summary_facts(p: Plan, scope: str) -> list[RoadmapFactOut]:
     """The numbers the AI may cite, straight from the plan. Pure."""
     out: list[tuple[str, str]] = [
         ("Scope", scope),
@@ -524,11 +524,11 @@ def summary_facts(p: Plan, scope: str) -> list[FactOut]:
     out += [(f"Budget cap {y.year}", _money(y.budget)) for y in p.years]
     for s in p.scheduled[:5]:
         out.append((f"Package in {s.year}: {s.label}", f"up to {_money(s.cost.high)}, removes {s.risk_reduction} risk points"))
-    return [FactOut(id=f"F{i}", label=label, value=value) for i, (label, value) in enumerate(out, start=1)]
+    return [RoadmapFactOut(id=f"F{i}", label=label, value=value) for i, (label, value) in enumerate(out, start=1)]
 
 
-@router.post("/roadmap-scenarios/{scenario_id}/summary", response_model=SummaryOut)
-def summarize_scenario(scenario_id: UUID, principal=Depends(require("ai:use")), llm=Depends(get_roadmap_llm)) -> SummaryOut:
+@router.post("/roadmap-scenarios/{scenario_id}/summary", response_model=RoadmapSummaryOut)
+def summarize_scenario(scenario_id: UUID, principal=Depends(require("ai:use")), llm=Depends(get_roadmap_llm)) -> RoadmapSummaryOut:
     from ai.features.roadmap_summary import Fact, summarize
 
     _need(principal, "ai:use", "plant:write")
@@ -547,7 +547,7 @@ def summarize_scenario(scenario_id: UUID, principal=Depends(require("ai:use")), 
         else:
             sc = _repo().get_scenario(s, scenario_id)
         out = scenario_out(sc, approvals=_repo().approvals(s, scenario_id))
-    return SummaryOut(ai_status=res.ai_status, message=res.message, facts=facts, scenario=out)
+    return RoadmapSummaryOut(ai_status=res.ai_status, message=res.message, facts=facts, scenario=out)
 
 
 def _line_name(s: Any, line_id: UUID) -> str:
@@ -816,3 +816,8 @@ def export_plant_roadmap(plant_id: UUID, format: Format = Query(default="pdf"), 
 
 __all__ = ["LineFacts", "get_parts_loader", "get_roadmap_clock", "get_roadmap_llm", "get_this_year",
            "load_line_parts", "render_pdf", "render_xlsx", "router", "scenario_out", "summary_facts"]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+DecisionIn = RoadmapDecisionIn
+FactOut = RoadmapFactOut
+SummaryOut = RoadmapSummaryOut

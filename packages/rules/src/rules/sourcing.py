@@ -70,7 +70,7 @@ class _M(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Requirement(_M):
+class SourcingRuleRequirement(_M):
     """What the RFQ line asks for."""
     catalog_number: str = Field(min_length=1, max_length=100)
     manufacturer: Optional[str] = Field(default=None, max_length=200)
@@ -130,7 +130,7 @@ class QuoteResult(_M):
 
 
 class Comparison(_M):
-    requirement: Requirement
+    requirement: SourcingRuleRequirement
     quotes: list[QuoteResult]
     cheapest_acceptable: Optional[str] = Field(description="quote id")
     fastest_acceptable: Optional[str] = Field(description="quote id")
@@ -214,7 +214,7 @@ def _money(v: Decimal) -> Decimal:
     return v.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-def _quote_flags(req: Requirement, q: Quote, today: date, others: list[Decimal], authorized: bool) -> list[Flag]:
+def _quote_flags(req: SourcingRuleRequirement, q: Quote, today: date, others: list[Decimal], authorized: bool) -> list[Flag]:
     out: list[Flag] = []
     cur = (q.currency or req.currency).upper()
     if not q.confirmed:
@@ -271,7 +271,7 @@ def _quote_flags(req: Requirement, q: Quote, today: date, others: list[Decimal],
     return out
 
 
-def compare_quotes(req: Requirement, quotes: Sequence[Quote], *, today: date) -> Comparison:
+def compare_quotes(req: SourcingRuleRequirement, quotes: Sequence[Quote], *, today: date) -> Comparison:
     """Flags per quote and the cheapest / fastest acceptable quote. ``today`` is passed in (no clock here)."""
     if len(quotes) > MAX_QUOTES:
         raise SourcingInputError(f"at most {MAX_QUOTES} quotes per line", field="quotes")
@@ -320,5 +320,8 @@ def check_decision(comparison: Comparison, quote_id: str) -> QuoteResult:
 
 
 __all__ = ["CONDITIONS", "NOTICE", "POLICY_VERSION", "RULES", "SUPPLIER_KINDS", "Comparison", "Condition", "Flag",
-           "Policy", "Quote", "QuoteResult", "Requirement", "RuleInfo", "SourcingInputError", "SupplierKind",
+           "Policy", "Quote", "QuoteResult", "SourcingRuleRequirement", "RuleInfo", "SourcingInputError", "SupplierKind",
            "check_decision", "compare_quotes", "is_authorized", "policy"]
+
+# Old names kept as aliases: the classes were renamed so OpenAPI schema names stay unique.
+Requirement = SourcingRuleRequirement

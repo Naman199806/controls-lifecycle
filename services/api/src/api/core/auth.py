@@ -35,6 +35,7 @@ DEV_USER_ID = "dev-user"
 ROUTE_SCOPES = frozenset({
     "ingest:write", "jobs:read", "inventory:write", "ai:use", "rules:read",
     "plant:read", "plant:write", "review:read", "review:write", "metrics:read",
+    "oem:read", "oem:write",  # OEM portal users (brief 100); never granted to API keys
 })
 DEV_SCOPES = frozenset({"read", *ROUTE_SCOPES, "admin"})
 LEEWAY_SECONDS = 5
