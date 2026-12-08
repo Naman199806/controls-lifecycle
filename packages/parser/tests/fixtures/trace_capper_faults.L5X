@@ -1,0 +1,141 @@
+<?xml version="1.0"?>
+<!-- Synthetic test file for brief 92 (fault-to-logic trace). Modeled on a Studio 5000 L5X export. Not from a real plant. -->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="33.01" TargetName="Capper_Cell" TargetType="Controller" ContainsContext="false" ExportDate="Tue Dec 08 10:00:00 2026" ExportOptions="NoRawData L5KData DecoratedData">
+  <Controller Use="Target" Name="Capper_Cell" ProcessorType="1756-L83E" MajorRev="33" MinorRev="11">
+    <Modules>
+      <Module Name="Local" CatalogNumber="1756-L83E" Vendor="1" ProductType="14" ProductCode="166" Major="33" Minor="11" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="0" Type="ICP" Upstream="false"><Bus Size="10"/></Port></Ports>
+      </Module>
+      <Module Name="DI_Slot1" CatalogNumber="1756-IB16/A" Vendor="1" ProductType="7" ProductCode="9" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Description><![CDATA[Capper inputs]]></Description>
+        <Ports><Port Id="1" Address="1" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="DO_Slot2" CatalogNumber="1756-OB16E/A" Vendor="1" ProductType="7" ProductCode="21" Major="3" Minor="2" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="2" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+      <Module Name="AI_Slot3" CatalogNumber="1756-IF8/A" Vendor="1" ProductType="10" ProductCode="33" Major="3" Minor="1" ParentModule="Local" ParentModPortId="1" Inhibited="false">
+        <Ports><Port Id="1" Address="3" Type="ICP" Upstream="true"/></Ports>
+      </Module>
+    </Modules>
+    <Tags>
+      <Tag Name="Capper_Running" TagType="Alias" AliasFor="Local:1:I.Data.2" Radix="Decimal">
+        <Description><![CDATA[Capper motor running aux contact]]></Description>
+      </Tag>
+      <Tag Name="Cap_Present" TagType="Alias" AliasFor="Cap_Eye" Radix="Decimal">
+        <Description><![CDATA[Cap present (alias of photo eye)]]></Description>
+      </Tag>
+      <Tag Name="Cap_Eye" TagType="Alias" AliasFor="Local:1:I.Data.5" Radix="Decimal">
+        <Description><![CDATA[Photo eye PE-101 cap chute]]></Description>
+      </Tag>
+      <Tag Name="Guard_Closed" TagType="Alias" AliasFor="Local:1:I.Data.3" Radix="Decimal">
+        <Description><![CDATA[Guard door closed switch]]></Description>
+      </Tag>
+      <Tag Name="Reset_PB" TagType="Alias" AliasFor="Local:1:I.Data.7" Radix="Decimal">
+        <Description><![CDATA[Fault reset pushbutton]]></Description>
+      </Tag>
+      <Tag Name="Torque_Raw" TagType="Alias" AliasFor="Local:3:I.Ch0Data" Radix="Decimal">
+        <Description><![CDATA[Capper spindle torque]]></Description>
+      </Tag>
+      <Tag Name="Air_Pressure" TagType="Alias" AliasFor="Local:3:I.Ch1Data" Radix="Decimal">
+        <Description><![CDATA[Main air pressure]]></Description>
+      </Tag>
+      <Tag Name="Beacon" TagType="Alias" AliasFor="Local:2:O.Data.0" Radix="Decimal">
+        <Description><![CDATA[Fault beacon]]></Description>
+      </Tag>
+      <Tag Name="Jam_Tmr" TagType="Base" DataType="TIMER">
+        <Description><![CDATA[Capper jam timer]]></Description>
+        <Data Format="Decorated">
+          <Structure DataType="TIMER">
+            <DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="3000"/>
+            <DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="0"/>
+            <DataValueMember Name="EN" DataType="BOOL" Value="0"/>
+            <DataValueMember Name="TT" DataType="BOOL" Value="0"/>
+            <DataValueMember Name="DN" DataType="BOOL" Value="0"/>
+          </Structure>
+        </Data>
+      </Tag>
+      <Tag Name="Jam_ONS" TagType="Base" DataType="BOOL" Radix="Decimal"/>
+      <Tag Name="Flt_Capper_Jam" TagType="Base" DataType="BOOL" Radix="Decimal">
+        <Description><![CDATA[E-104 Capper jam]]></Description>
+      </Tag>
+      <Tag Name="Flt_Overtorque" TagType="Base" DataType="BOOL" Radix="Decimal">
+        <Description><![CDATA[Capper overtorque]]></Description>
+      </Tag>
+      <Tag Name="Torque_Limit" TagType="Base" DataType="REAL" Radix="Float"/>
+      <Tag Name="Flt_Guard" TagType="Base" DataType="BOOL" Radix="Decimal">
+        <Description><![CDATA[Guard door open, alarm E-200]]></Description>
+      </Tag>
+      <Tag Name="Flt_Guard_Latched" TagType="Base" DataType="BOOL" Radix="Decimal">
+        <Description><![CDATA[E-200 guard open (latched for HMI)]]></Description>
+      </Tag>
+      <Tag Name="Alarm" TagType="Base" DataType="BOOL" Dimensions="32" Radix="Decimal">
+        <Description><![CDATA[HMI alarm bits]]></Description>
+      </Tag>
+      <Tag Name="Alarm_Word" TagType="Base" DataType="DINT" Radix="Decimal"/>
+      <Tag Name="Flt_LowAir" TagType="Base" DataType="BOOL" Radix="Decimal">
+        <Description><![CDATA[E-300 Low air pressure]]></Description>
+      </Tag>
+      <Tag Name="Air_Min" TagType="Base" DataType="REAL" Radix="Float"/>
+      <Tag Name="Hmi_Jam_Lamp" TagType="Base" DataType="BOOL" Radix="Decimal"/>
+    </Tags>
+    <Programs>
+      <Program Name="MainProgram" MainRoutineName="Faults">
+        <Routines>
+          <Routine Name="Faults" Type="RLL">
+            <RLLContent>
+              <Rung Number="0" Type="N">
+                <Comment><![CDATA[Jam timer: capper running with no cap at the chute for 3 s]]></Comment>
+                <Text><![CDATA[XIC(Capper_Running)XIO(Cap_Present)TON(Jam_Tmr,?,?);]]></Text>
+              </Rung>
+              <Rung Number="1" Type="N">
+                <Comment><![CDATA[E-104 Capper jam]]></Comment>
+                <Text><![CDATA[XIC(Jam_Tmr.DN)ONS(Jam_ONS)OTL(Flt_Capper_Jam);]]></Text>
+              </Rung>
+              <Rung Number="2" Type="N">
+                <Text><![CDATA[XIC(Reset_PB)OTU(Flt_Capper_Jam);]]></Text>
+              </Rung>
+              <Rung Number="3" Type="N">
+                <Comment><![CDATA[Overtorque]]></Comment>
+                <Text><![CDATA[GRT(Torque_Raw,Torque_Limit)OTE(Flt_Overtorque);]]></Text>
+              </Rung>
+              <Rung Number="4" Type="N">
+                <Text><![CDATA[[XIC(Flt_Capper_Jam),XIC(Flt_Overtorque)]OTE(Beacon);]]></Text>
+              </Rung>
+              <Rung Number="5" Type="N">
+                <Text><![CDATA[XIC(Flt_Capper_Jam)OTE(Alarm[12]);]]></Text>
+              </Rung>
+              <Rung Number="6" Type="N">
+                <Text><![CDATA[XIO(Guard_Closed)OTE(Flt_Guard);]]></Text>
+              </Rung>
+              <Rung Number="7" Type="N">
+                <Text><![CDATA[XIC(Flt_Guard)OTL(Flt_Guard_Latched);]]></Text>
+              </Rung>
+              <Rung Number="8" Type="N">
+                <Comment><![CDATA[Clear the HMI alarm word at first scan]]></Comment>
+                <Text><![CDATA[XIC(S:FS)CLR(Alarm_Word);]]></Text>
+              </Rung>
+              <Rung Number="9" Type="N">
+                <Text><![CDATA[XIC(Flt_Capper_Jam)MOV(104,Alarm_Word);]]></Text>
+              </Rung>
+            </RLLContent>
+          </Routine>
+          <Routine Name="Hmi" Type="ST">
+            <STContent>
+              <Line Number="0"><![CDATA[(* HMI lamps *)]]></Line>
+              <Line Number="1"><![CDATA[Hmi_Jam_Lamp := Flt_Capper_Jam AND NOT Reset_PB;]]></Line>
+              <Line Number="2"><![CDATA[Flt_LowAir := Air_Pressure < Air_Min; // E-300]]></Line>
+              <Line Number="3"><![CDATA[IF Reset_PB THEN]]></Line>
+              <Line Number="4"><![CDATA[    Flt_LowAir := 0;]]></Line>
+              <Line Number="5"><![CDATA[END_IF;]]></Line>
+            </STContent>
+          </Routine>
+        </Routines>
+      </Program>
+    </Programs>
+    <Tasks>
+      <Task Name="MainTask" Type="CONTINUOUS" Priority="10" Watchdog="500">
+        <ScheduledPrograms><ScheduledProgram Name="MainProgram"/></ScheduledPrograms>
+      </Task>
+    </Tasks>
+  </Controller>
+</RSLogix5000Content>
