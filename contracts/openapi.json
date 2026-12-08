@@ -993,6 +993,49 @@
         "title": "Citation",
         "type": "object"
       },
+      "ConfirmIn": {
+        "description": "Optional corrections by the person confirming. Asset proposals take manufacturer, model and category;\nmanual part rows take manufacturer (required when the manual does not name it). Lifecycle takes none.",
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "title": "ConfirmIn",
+        "type": "object"
+      },
       "ConfirmManualPartIn": {
         "properties": {
           "manufacturer": {
@@ -1014,6 +1057,18 @@
       },
       "ConfirmOut": {
         "properties": {
+          "catalog_part_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "manual_part: the catalog part recorded",
+            "title": "Catalog Part Id"
+          },
           "confirmed_by": {
             "title": "Confirmed By",
             "type": "string"
@@ -1021,13 +1076,49 @@
           "item": {
             "$ref": "#/components/schemas/ReviewItemOut"
           },
-          "lifecycle_record_id": {
-            "title": "Lifecycle Record Id",
+          "kind": {
+            "enum": [
+              "lifecycle",
+              "asset",
+              "manual_part",
+              "other"
+            ],
+            "title": "Kind",
             "type": "string"
           },
+          "lifecycle_record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle Record Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "asset and manual_part: the machine",
+            "title": "Machine Id"
+          },
           "source_url": {
-            "title": "Source Url",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
           },
           "successor_link_ids": {
             "default": [],
@@ -1036,12 +1127,17 @@
             },
             "title": "Successor Link Ids",
             "type": "array"
+          },
+          "target_id": {
+            "description": "The row the proposal was applied to",
+            "title": "Target Id",
+            "type": "string"
           }
         },
         "required": [
           "item",
-          "lifecycle_record_id",
-          "source_url",
+          "kind",
+          "target_id",
           "confirmed_by"
         ],
         "title": "ConfirmOut",
@@ -3842,6 +3938,32 @@
         "title": "RejectedRowOut",
         "type": "object"
       },
+      "ReviewCounts": {
+        "properties": {
+          "all": {
+            "default": 0,
+            "title": "All",
+            "type": "integer"
+          },
+          "asset": {
+            "default": 0,
+            "title": "Asset",
+            "type": "integer"
+          },
+          "lifecycle": {
+            "default": 0,
+            "title": "Lifecycle",
+            "type": "integer"
+          },
+          "manual_part": {
+            "default": 0,
+            "title": "Manual Part",
+            "type": "integer"
+          }
+        },
+        "title": "ReviewCounts",
+        "type": "object"
+      },
       "ReviewItemOut": {
         "properties": {
           "confidence": {
@@ -3871,6 +3993,30 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "description": "lifecycle, asset or manual_part; other kinds cannot be confirmed here",
+            "enum": [
+              "lifecycle",
+              "asset",
+              "manual_part",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "Trust label to show next to the proposal",
+            "title": "Label",
+            "type": "string"
+          },
+          "missing_fields": {
+            "description": "Required fields the proposal lacks; confirm must supply them",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Fields",
+            "type": "array"
+          },
           "model": {
             "anyOf": [
               {
@@ -3882,10 +4028,27 @@
             ],
             "title": "Model"
           },
+          "origin": {
+            "description": "ai: proposed by a model; rule: read by fixed rules",
+            "enum": [
+              "ai",
+              "rule"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
           "payload": {
             "additionalProperties": true,
             "title": "Payload",
             "type": "object"
+          },
+          "reasons": {
+            "description": "Why the deterministic checks failed",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
           },
           "review_reason": {
             "anyOf": [
@@ -3952,9 +4115,12 @@
         },
         "required": [
           "id",
+          "kind",
           "source_kind",
           "target_table",
           "status",
+          "origin",
+          "label",
           "confidence",
           "payload",
           "evidence",
@@ -3965,6 +4131,10 @@
       },
       "ReviewPage": {
         "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/ReviewCounts",
+            "description": "Pending proposals per kind, whatever the filter"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ReviewItemOut"
@@ -8441,6 +8611,22 @@
         "parameters": [
           {
             "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "lifecycle",
+                "asset",
+                "manual_part"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "cursor",
             "required": false,
             "schema": {
@@ -8554,6 +8740,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ConfirmIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

@@ -1650,6 +1650,19 @@ export interface components {
              */
             synthetic: boolean;
         };
+        /**
+         * ConfirmIn
+         * @description Optional corrections by the person confirming. Asset proposals take manufacturer, model and category;
+         *     manual part rows take manufacturer (required when the manual does not name it). Lifecycle takes none.
+         */
+        ConfirmIn: {
+            /** Category */
+            category?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Model */
+            model?: string | null;
+        };
         /** ConfirmManualPartIn */
         ConfirmManualPartIn: {
             /**
@@ -1660,18 +1673,38 @@ export interface components {
         };
         /** ConfirmOut */
         ConfirmOut: {
+            /**
+             * Catalog Part Id
+             * @description manual_part: the catalog part recorded
+             */
+            catalog_part_id?: string | null;
             /** Confirmed By */
             confirmed_by: string;
             item: components["schemas"]["ReviewItemOut"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "lifecycle" | "asset" | "manual_part" | "other";
             /** Lifecycle Record Id */
-            lifecycle_record_id: string;
+            lifecycle_record_id?: string | null;
+            /**
+             * Machine Id
+             * @description asset and manual_part: the machine
+             */
+            machine_id?: string | null;
             /** Source Url */
-            source_url: string;
+            source_url?: string | null;
             /**
              * Successor Link Ids
              * @default []
              */
             successor_link_ids: string[];
+            /**
+             * Target Id
+             * @description The row the proposal was applied to
+             */
+            target_id: string;
         };
         /** ControllerOut */
         ControllerOut: {
@@ -2628,6 +2661,29 @@ export interface components {
             /** Row */
             row: number;
         };
+        /** ReviewCounts */
+        ReviewCounts: {
+            /**
+             * All
+             * @default 0
+             */
+            all: number;
+            /**
+             * Asset
+             * @default 0
+             */
+            asset: number;
+            /**
+             * Lifecycle
+             * @default 0
+             */
+            lifecycle: number;
+            /**
+             * Manual Part
+             * @default 0
+             */
+            manual_part: number;
+        };
         /** ReviewItemOut */
         ReviewItemOut: {
             /** Confidence */
@@ -2638,12 +2694,39 @@ export interface components {
             evidence: components["schemas"]["EvidenceOut"][];
             /** Id */
             id: string;
+            /**
+             * Kind
+             * @description lifecycle, asset or manual_part; other kinds cannot be confirmed here
+             * @enum {string}
+             */
+            kind: "lifecycle" | "asset" | "manual_part" | "other";
+            /**
+             * Label
+             * @description Trust label to show next to the proposal
+             */
+            label: string;
+            /**
+             * Missing Fields
+             * @description Required fields the proposal lacks; confirm must supply them
+             */
+            missing_fields?: string[];
             /** Model */
             model?: string | null;
+            /**
+             * Origin
+             * @description ai: proposed by a model; rule: read by fixed rules
+             * @enum {string}
+             */
+            origin: "ai" | "rule";
             /** Payload */
             payload: {
                 [key: string]: unknown;
             };
+            /**
+             * Reasons
+             * @description Why the deterministic checks failed
+             */
+            reasons?: string[];
             /** Review Reason */
             review_reason?: string | null;
             /** Reviewed At */
@@ -2666,6 +2749,8 @@ export interface components {
         };
         /** ReviewPage */
         ReviewPage: {
+            /** @description Pending proposals per kind, whatever the filter */
+            counts?: components["schemas"]["ReviewCounts"];
             /** Items */
             items: components["schemas"]["ReviewItemOut"][];
             /** Next Cursor */
@@ -4955,6 +5040,7 @@ export interface operations {
     list_pending_review_pending_get: {
         parameters: {
             query?: {
+                kind?: "all" | "lifecycle" | "asset" | "manual_part";
                 cursor?: string | null;
                 limit?: number;
             };
@@ -5024,7 +5110,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

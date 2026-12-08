@@ -1,8 +1,44 @@
 /** Pure helpers for the review queue (no React, no network) so they can be unit tested. */
 import type { ReviewItem } from "../../lib/types";
 
+export type ReviewKind = "lifecycle" | "asset" | "manual_part" | "other";
+export type KindFilter = "all" | "lifecycle" | "asset" | "manual_part";
+
+export const KIND_FILTERS: { key: KindFilter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "lifecycle", label: "Lifecycle" },
+  { key: "asset", label: "Assets" },
+  { key: "manual_part", label: "Manual parts" },
+];
+
+export const KIND_LABEL: Record<ReviewKind, string> = {
+  lifecycle: "Lifecycle", asset: "Asset", manual_part: "Manual part", other: "Other",
+};
+
+const PAIRS: Record<string, ReviewKind> = {
+  "web_page/lifecycle_record": "lifecycle",
+  "asset_register/machine": "asset",
+  "manual_pdf/machine_spare_part": "manual_part",
+};
+
+/** The API sends `kind`; older responses are mapped from (source_kind, target_table). */
+export function kindOf(item: ReviewItem): ReviewKind {
+  return (item.kind as ReviewKind | undefined) ?? PAIRS[`${item.source_kind}/${item.target_table}`] ?? "other";
+}
+
 type Payload = {
-  manufacturer?: string;
+  manufacturer?: string | null;
+  model?: string | null;
+  category?: string | null;
+  external_id?: string;
+  machine_id?: string;
+  part_number?: string;
+  description?: string | null;
+  quantity?: number | null;
+  page?: number | null;
+  line?: number | null;
+  warnings?: string[];
+  notes?: string | null;
   catalog_number?: string;
   lifecycle_status?: string;
   status_date?: string;
@@ -16,14 +52,80 @@ export function payloadOf(item: ReviewItem): Payload {
   return (item.payload ?? {}) as Payload;
 }
 
-/** Confirm is only for verified proposals still waiting for a decision; the API enforces the same gate. */
-export function confirmBlock(item: ReviewItem): string | null {
+export type Corrections = { manufacturer?: string };
+
+/** Required fields still empty after the reviewer's corrections (the API checks the same list). */
+export function missingAfter(item: ReviewItem, fix: Corrections = {}): string[] {
+  return (item.missing_fields ?? []).filter((f) => !(f === "manufacturer" && fix.manufacturer?.trim()));
+}
+
+/** Confirm is only for verified, complete proposals still waiting for a decision; the API enforces the same gate. */
+export function confirmBlock(item: ReviewItem, fix: Corrections = {}): string | null {
   if (item.status !== "proposed") return `This proposal is already ${item.status}.`;
+  if (kindOf(item) === "other") return "This kind of proposal is reviewed on its own page. It can only be rejected here.";
   if (!item.verified) {
-    const reasons = payloadOf(item).reasons ?? [];
+    const reasons = item.reasons?.length ? item.reasons : payloadOf(item).reasons ?? [];
     return `Failed verification${reasons.length ? `: ${reasons.join("; ")}` : ""}. It can only be rejected.`;
   }
+  const missing = missingAfter(item, fix);
+  if (missing.includes("manufacturer") && missing.length === 1) return "Name the manufacturer before confirming: the source does not.";
+  if (missing.length) return `Missing ${missing.map((f) => f.replace(/_/g, " ")).join(", ")}. It can only be rejected.`;
   return null;
+}
+
+/** Short name of what is proposed: catalog number, asset id or part number. */
+export function itemTitle(item: ReviewItem): string {
+  const p = payloadOf(item);
+  switch (kindOf(item)) {
+    case "lifecycle": return p.catalog_number ?? item.id;
+    case "asset": return p.external_id ?? item.id;
+    case "manual_part": return p.part_number ?? item.id;
+    default: return item.id;
+  }
+}
+
+/** One line under the title: the proposed values or the manual's description and page. */
+export function itemSubtitle(item: ReviewItem): string | null {
+  const p = payloadOf(item);
+  switch (kindOf(item)) {
+    case "lifecycle": return p.manufacturer ?? null;
+    case "asset": {
+      const what = [p.manufacturer, p.model].filter(Boolean).join(" ") || "Manufacturer unknown";
+      return p.category ? `${what} · ${p.category.replace(/_/g, " ")}` : what;
+    }
+    case "manual_part": {
+      const page = p.page ? `page ${p.page}` : null;
+      return [p.description, page].filter(Boolean).join(" · ") || null;
+    }
+    default: return `${item.source_kind} → ${item.target_table}`;
+  }
+}
+
+const textSpan = (item: ReviewItem) => item.evidence.find((e) => e.kind === "text_span" && e.excerpt);
+
+/** The asset register row the proposal read: file, 1-based row and the row text. */
+export function assetEvidence(item: ReviewItem): { file: string | null; row: number | null; text: string | null } {
+  const e = textSpan(item);
+  const loc = (e?.locator ?? {}) as { file?: unknown; row?: unknown };
+  return {
+    file: typeof loc.file === "string" ? loc.file : null,
+    row: typeof loc.row === "number" ? loc.row : null,
+    text: e?.excerpt ?? null,
+  };
+}
+
+/** The manual page and the exact line the part row came from. */
+export function manualEvidence(item: ReviewItem): { page: number | null; line: number | null; quote: string | null; documentId: string | null; machineId: string | null } {
+  const p = payloadOf(item);
+  const e = textSpan(item);
+  const loc = (e?.locator ?? {}) as { page?: unknown; line?: unknown; document_id?: unknown };
+  return {
+    page: typeof loc.page === "number" ? loc.page : p.page ?? null,
+    line: typeof loc.line === "number" ? loc.line : p.line ?? null,
+    quote: e?.excerpt ?? null,
+    documentId: typeof loc.document_id === "string" ? loc.document_id : null,
+    machineId: p.machine_id ?? null,
+  };
 }
 
 export function canReject(item: ReviewItem): boolean {
@@ -52,9 +154,12 @@ export function supportingQuote(item: ReviewItem): string | null {
   return payloadOf(item).supporting_quote ?? item.evidence.find((e) => e.kind === "text_span" && e.excerpt)?.excerpt ?? null;
 }
 
-/** Words in the quote that back the proposal: the catalog number and the lifecycle status. */
+/** Words in the evidence that back the proposal (catalog number and status; asset id and model; part number). */
 export function quoteTerms(item: ReviewItem): string[] {
   const p = payloadOf(item);
+  const kind = kindOf(item);
+  if (kind === "asset") return [p.external_id, p.model?.replace(/\s+/g, "")].filter((t): t is string => !!t?.trim());
+  if (kind === "manual_part") return [p.part_number].filter((t): t is string => !!t?.trim());
   const terms: string[] = [];
   if (p.catalog_number) terms.push(p.catalog_number);
   if (p.lifecycle_status) terms.push(p.lifecycle_status.replace(/_/g, " "));
