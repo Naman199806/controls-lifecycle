@@ -60,8 +60,8 @@ def test_l5x_to_storeroom_to_risk(client):
     m = body["machine"]
     assert m["device_count"] == len(raw) and sum(m["counts"].values()) == len(raw)
     assert m["max_score"] == max(s["score"] for s in body["scores"])
-    assert m["weights_version"] == "risk-1.0.0"
-    assert all(s["weights_version"] == "risk-1.0.0" for s in body["scores"])
+    assert m["weights_version"] == "risk-1.1.0"
+    assert all(s["weights_version"] == "risk-1.1.0" for s in body["scores"])
     assert len(m["top_drivers"]) <= 5
 
     again = client.post("/risk/devices", json=payload)

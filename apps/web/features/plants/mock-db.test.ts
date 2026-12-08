@@ -63,3 +63,18 @@ test("blank names are rejected", () => {
   const db = seedDb();
   assert.throws(() => mockOps.createPlant(db, { name: "  " }), /name/i);
 });
+
+test("seed looks like a whole plant: PLC cells next to a compressor, robot, CNC, torque tool and instrument", async () => {
+  const { categoryOf, assetLifecycle } = await import("./equipment");
+  const db = seedDb();
+  const cats = db.machines.map(categoryOf);
+  for (const c of ["plc_cell", "compressor", "robot_cell", "cnc_machine", "power_tools", "test_measurement"] as const) {
+    assert.ok(cats.includes(c), c);
+  }
+  const vendors = db.machines.map((m) => assetLifecycle(m, true)?.manufacturer).filter(Boolean);
+  assert.ok(vendors.includes("Atlas Copco") && vendors.includes("Haas Automation") && vendors.includes("Mitutoyo"));
+  // equipment without a PLC project still has no devices: its own lifecycle carries its status
+  const air = mockOps.getMachine(db, "mach-air")!;
+  assert.equal(mockOps.listDevices(db, air.id).length, 0);
+  assert.ok(assetLifecycle(air, true));
+});

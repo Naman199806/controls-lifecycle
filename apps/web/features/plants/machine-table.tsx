@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { EmptyState, StatusPill, Table, Td, Th } from "@/components/ui/primitives";
-import type { MachineSummary } from "./rollup";
+import { CatalogNo, EmptyState, StatusPill, Table, Td, Th } from "@/components/ui/primitives";
+import { CategoryLabel } from "./category-icon";
+import { byRisk, type MachineSummary } from "./rollup";
+
 
 function machineMeta(m: MachineSummary["machine"]): string {
   const parts = [m.criticality != null ? `Criticality ${m.criticality}` : "Criticality not set"];
@@ -24,11 +26,26 @@ function Worst({ s }: { s: MachineSummary }) {
   return s.worst ? <StatusPill status={s.worst} /> : <span className="text-ink-faint">No devices</span>;
 }
 
+/** Manufacturer + model of a whole machine (it is a catalog part of its own). */
+function Model({ s }: { s: MachineSummary }) {
+  if (!s.asset) return null;
+  return (
+    <span className="text-xs text-ink-muted">
+      {s.asset.manufacturer ? `${s.asset.manufacturer} ` : ""}<CatalogNo>{s.asset.model}</CatalogNo>
+    </span>
+  );
+}
+
+function Devices({ s }: { s: MachineSummary }) {
+  return s.devices === 0 && s.asset ? <span className="text-ink-faint">Whole machine</span> : <>{s.devices}</>;
+}
+
 /** Machines with device counts, worst lifecycle status and spare coverage. Table at md+, cards below. */
-export function MachineTable({ rows, lineName, empty }: {
+export function MachineTable({ rows: input, lineName, empty }: {
   rows: MachineSummary[]; lineName?: (lineId: string) => string | undefined; empty: { title: string; body: string };
 }) {
-  if (rows.length === 0) return <EmptyState title={empty.title} body={empty.body} />;
+  if (input.length === 0) return <EmptyState title={empty.title} body={empty.body} />;
+  const rows = [...input].sort(byRisk);
   const href = (id: string) => `/machines/${encodeURIComponent(id)}`;
   return (
     <>
@@ -37,6 +54,7 @@ export function MachineTable({ rows, lineName, empty }: {
           <thead>
             <tr>
               <Th>Machine</Th>
+              <Th>Category</Th>
               {lineName && <Th>Line</Th>}
               <Th className="text-right">Devices</Th>
               <Th>Worst status</Th>
@@ -50,8 +68,12 @@ export function MachineTable({ rows, lineName, empty }: {
                   <Link className="font-medium text-ink hover:text-accent-strong hover:underline" href={href(s.machine.id)}>{s.machine.name}</Link>
                   <div className="text-xs text-ink-muted">{machineMeta(s.machine)}</div>
                 </Td>
+                <Td>
+                  {s.category ? <CategoryLabel category={s.category} className="text-ink" /> : <span className="text-ink-faint">—</span>}
+                  <div><Model s={s} /></div>
+                </Td>
                 {lineName && <Td className="text-ink-muted">{lineName(s.machine.line_id) ?? "—"}</Td>}
-                <Td className="text-right tabular-nums">{s.devices}</Td>
+                <Td className="text-right tabular-nums"><Devices s={s} /></Td>
                 <Td><Worst s={s} /></Td>
                 <Td><Coverage s={s} /></Td>
               </tr>
@@ -66,12 +88,14 @@ export function MachineTable({ rows, lineName, empty }: {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="truncate font-medium text-ink">{s.machine.name}</div>
+                  <CategoryLabel category={s.category} className="mt-0.5" />
                   <div className="text-xs text-ink-muted">{lineName ? `${lineName(s.machine.line_id) ?? "—"} · ` : ""}{machineMeta(s.machine)}</div>
+                  <Model s={s} />
                 </div>
                 <Worst s={s} />
               </div>
               <div className="mt-2 flex justify-between text-xs">
-                <span className="tabular-nums text-ink-muted">{s.devices} devices</span>
+                <span className="tabular-nums text-ink-muted">{s.devices === 0 && s.asset ? "Whole machine" : `${s.devices} devices`}</span>
                 <Coverage s={s} />
               </div>
             </Link>

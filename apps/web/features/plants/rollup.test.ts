@@ -42,5 +42,17 @@ test("plant summary lists its machines for linking, worst status first", () => {
   const c = summarizeMachine(empty, [], [], true);
   const p = summarizePlant({ id: "p", name: "Akron", site_code: null, created_at: "2026-01-01T00:00:00Z" }, 1, [c, a, b]);
   assert.deepEqual(p.machineLinks.map((x) => x.id), ["m1", "m2", "m3"]);
-  assert.deepEqual(p.machineLinks[0], { id: "m1", name: "Filler", devices: 1, worst: "discontinued" });
+  assert.deepEqual(p.machineLinks[0], { id: "m1", name: "Filler", devices: 1, worst: "discontinued", category: null });
+});
+
+test("a whole machine with a model counts its own lifecycle, even with no PLC devices", () => {
+  const air = { ...machine, id: "m4", name: "Main air compressor", category: "compressor", oem: "Atlas Copco", model: "GA37" } as Machine;
+  const s = summarizeMachine(air, [], [], true);
+  assert.equal(s.devices, 0);
+  assert.equal(s.category, "compressor");
+  assert.equal(s.asset?.model, "GA37");
+  assert.ok(s.worst);
+  assert.equal(Object.values(s.statuses).reduce((a, b) => a + b, 0), 1);
+  const p = summarizePlant({ id: "p", name: "Akron", site_code: null, created_at: "2026-01-01T00:00:00Z" }, 1, [s]);
+  assert.equal(p.machineLinks[0].category, "compressor");
 });
