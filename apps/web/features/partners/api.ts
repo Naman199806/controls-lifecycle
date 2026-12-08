@@ -67,6 +67,12 @@ export async function partFacts(storeroomItemId: string): Promise<PartnerFact[]>
   return (await api.get<{ items: PartnerFact[] }>(`/storeroom-items/${enc(storeroomItemId)}/partner-facts`)).items;
 }
 
+/** SPARETECH values for a catalog number (spares and risk views): GET /partner-facts?catalog_number=. */
+export async function catalogFacts(catalogNumber: string): Promise<PartnerFact[]> {
+  if (!API_CONFIGURED) return mockPartners.factsForCatalog(mock(), catalogNumber);
+  return (await api.get<{ items: PartnerFact[] }>("/partner-facts", { query: { catalog_number: catalogNumber } })).items;
+}
+
 /** Machines a person can map a Copia object to. */
 export async function machineOptions(): Promise<MachineOption[]> {
   if (!API_CONFIGURED) return MACHINES;

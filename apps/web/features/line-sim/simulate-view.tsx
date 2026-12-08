@@ -46,7 +46,7 @@ function RunList({ runs, selected, onSelect }: { runs: SimRun[]; selected: strin
       <ul className="divide-y divide-line">
         {runs.map((r) => (
           <li key={r.id}>
-            <button type="button" onClick={() => r.result && onSelect(r.id)} disabled={!r.result}
+            <button type="button" onClick={() => r.result && onSelect(r.id)} disabled={!r.result} aria-pressed={selected === r.id}
               className={`flex w-full flex-col items-start gap-0.5 px-4 py-2 text-left text-sm disabled:cursor-default ${selected === r.id ? "bg-accent-soft" : "hover:bg-surface-sunken"}`}>
               <span className="font-medium text-ink">{runTitle(r)}</span>
               <span className="text-xs text-ink-muted tabular-nums">

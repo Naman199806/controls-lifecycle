@@ -15,12 +15,13 @@ import { MachineTabs } from "@/features/machines/machine-tabs";
 import { OpenIncidentLink } from "@/features/incidents/open-incident-link";
 import { ConfirmedKnowledge } from "@/features/problem-reports/confirmed-knowledge";
 import { PartAvailability } from "@/features/parts/part-availability";
+import { CopiaRungLink } from "@/features/partners/view-in-copia";
 import type { JobState } from "@/lib/types";
 import { FixesPanel } from "./fixes-panel";
 import { askTroubleshoot, countPendingFaultCodes, listFaultCodes, uploadFaultManual } from "./api";
 import {
   LIKELIHOOD_LABEL, MAX_QUESTION, SAFETY_TITLE, aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime,
-  jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety,
+  jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety, prefillCode,
 } from "./logic";
 import type { AnswerItem, FaultJobResult, SafetyLine, TroubleshootAnswer } from "./types";
 import { PartChip } from "@/components/parts/part-chip";
@@ -153,6 +154,7 @@ function Sources({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number>
             <div className="flex items-baseline gap-2 text-sm">
               <span className="font-mono text-xs text-ink-muted">{nums.get(c.id)}</span>
               <span className="font-medium text-ink">{c.label}</span>
+              {c.kind === "plc" && <CopiaRungLink machineId={a.machine_id} />}
             </div>
             {c.quote && <q className="mt-1 block whitespace-pre-line font-mono text-xs text-ink-muted">{c.quote.replace(/ {2,}/g, "  ")}</q>}
           </li>
@@ -268,13 +270,14 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
     return { machine, line, plant: await getPlant(line.plant_id) };
   }, [machineId]);
   const lib = useLoad(() => listFaultCodes(machineId), [machineId]);
-  const codeParam = useSearchParams().get("code");
-  const [code, setCode] = useState(() => (codeParam ?? "").trim().slice(0, 40));
+  const search = useSearchParams();
+  const codeParam = prefillCode({ code: search.get("code"), fault: search.get("fault") });
+  const [code, setCode] = useState(codeParam);
   const [seenCode, setSeenCode] = useState(codeParam);
-  const [fixCode, setFixCode] = useState(() => (codeParam ?? "").trim().slice(0, 40));
-  if (codeParam !== seenCode) {   // a new ?code= while the page is open (adjusting state during render, not in an effect)
+  const [fixCode, setFixCode] = useState(codeParam);
+  if (codeParam !== seenCode) {   // a new ?code= or ?fault= while the page is open (adjusting state during render, not in an effect)
     setSeenCode(codeParam);
-    if (codeParam) { setCode(codeParam.trim().slice(0, 40)); setFixCode(codeParam.trim().slice(0, 40)); }
+    if (codeParam) { setCode(codeParam); setFixCode(codeParam); }
   }
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);

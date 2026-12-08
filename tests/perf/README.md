@@ -32,7 +32,7 @@ PERF_DATABASE_URL=postgresql://postgres:@127.0.0.1:<port>/perf python -m pytest 
 
 Without `PERF_DATABASE_URL` the tests skip. Never point it at a real database: it creates a tenant.
 
-## CI job (to add to `.github/workflows/ci.yml`; that file is lead-owned)
+## CI job (`perf` in `.github/workflows/ci.yml`, added in brief 112)
 
 ```yaml
   perf:

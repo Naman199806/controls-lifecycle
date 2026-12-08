@@ -8,6 +8,8 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SectionNav } from "@/components/ui/section-nav";
+import { machineHubLinks } from "./hub-links";
+import { HubLinks } from "./hub-links-view";
 import { activeMachineSection, badgeText, machineSections, type MachineSectionKey, type MachineSubKey } from "./tabs";
 
 export type MachineTabCounts = Partial<Record<MachineSectionKey | MachineSubKey, number | null>>;
@@ -35,5 +37,9 @@ export function MachineTabs({ machineId, lineId, counts }: { machineId: string; 
   }, [machineId]);
   const shown: MachineTabCounts = { ...(loaded?.id === machineId ? loaded.counts : {}), ...counts };
   const badges = Object.fromEntries(Object.entries(shown).map(([k, n]) => [k, badgeText(n)]));
-  return <SectionNav label="Machine sections" sections={machineSections(machineId, lineId)} active={active} badges={badges} />;
+  const overview = active?.section === "overview";
+  const nav = <SectionNav label="Machine sections" sections={machineSections(machineId, lineId)} active={active} badges={badges} className={overview ? "mb-3" : undefined} />;
+  if (!overview) return nav;
+  // The machine overview also links to the line's onboarding, the floor app and QR labels (briefs 107, 110).
+  return <>{nav}<div className="mb-5"><HubLinks label="Machine shortcuts" links={machineHubLinks(machineId, lineId)} /></div></>;
 }

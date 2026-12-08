@@ -3,7 +3,11 @@
  * Swap these for `components["schemas"][...]` from lib/api/schema.d.ts once main.py registers the
  * router and contracts/openapi.json is regenerated (see the PR's integration notes).
  */
-export type AlertKind = "lifecycle_change" | "spare_zero" | "risk_threshold";
+/**
+ * `service_bulletin` (brief 108) is not stored in the alert table: those are bulletin matches from
+ * GET /bulletin-alerts, mapped into the inbox by `bulletinAlert` (id prefixed "bulletin:").
+ */
+export type AlertKind = "lifecycle_change" | "spare_zero" | "risk_threshold" | "service_bulletin";
 
 export interface Alert {
   id: string;
@@ -22,6 +26,8 @@ export interface Alert {
   source_note: string | null;
   created_at: string;
   read: boolean;
+  /** Service bulletins only: the fault code the bulletin fixes (for the troubleshoot link). */
+  fault_code?: string | null;
 }
 
 export interface AlertPage {

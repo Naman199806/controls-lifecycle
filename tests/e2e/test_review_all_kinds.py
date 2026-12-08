@@ -153,7 +153,7 @@ def test_unified_review_real_postgres(engine, monkeypatch):  # noqa: F811
     who.current = principal(tenant=ta, user=ua, scopes=SCOPES)
 
     page = client.get("/review/pending").json()
-    assert page["counts"] == {"all": 4, "lifecycle": 1, "asset": 2, "manual_part": 1}
+    assert page["counts"] == {"all": 4, "lifecycle": 1, "asset": 2, "manual_part": 1, "fault_code": 0}
     assets_ = client.get("/review/pending", params={"kind": "asset", "limit": 1}).json()
     assert len(assets_["items"]) == 1 and assets_["next_cursor"]
     rest = client.get("/review/pending", params={"kind": "asset", "limit": 1, "cursor": assets_["next_cursor"]})

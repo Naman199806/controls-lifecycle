@@ -20,6 +20,12 @@ export function fileProblem(f: { name: string; size: number }): string | null {
   return null;
 }
 
+/** The code to prefill from the URL: `?code=` (search, parts, fault trace) or `?fault=` (alerts, floor). */
+export function prefillCode(q: { code: string | null; fault: string | null }): string {
+  const raw = q.code?.trim() ? q.code : (q.fault ?? "");
+  return raw.trim().slice(0, MAX_CODE);
+}
+
 /** Same key the parser uses: 'E-101' == 'e 101'; 'AL.016' == 'AL16'. */
 export function normalizeCode(raw: string): string {
   return raw.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/(?<!\d)0+(?=\d)/g, "");

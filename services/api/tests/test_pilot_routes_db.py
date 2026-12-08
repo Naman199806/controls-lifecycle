@@ -213,3 +213,38 @@ def test_health_xlsx_has_every_section(client, line):
     c, _ = client
     wb = load_workbook(io.BytesIO(c.get(f"/lines/{line['line']}/health", params={"format": "xlsx"}).content))
     assert wb.sheetnames == ["Summary", "Obsolete parts", "Repeat faults", "PM gaps", "Knowledge gaps", "Method"]
+
+
+def test_confirmed_result_fills_the_plan_criterion_and_a_referral_cobrands(engine, client, line, tenants):
+    """Briefs 107 + 115: the tracker's confirmed result becomes evidence on the line's active pilot plan;
+    a plant referred by its integrator gets a co-branded line health report."""
+    from store import plans, tenant_session
+
+    c, _ = client
+    lid = line["line"]
+    got = c.get(f"/lines/{lid}/pilot")
+    p = got.json() if got.status_code == 200 else c.post(f"/lines/{lid}/pilot", json={"cost_per_hour": 30000}).json()
+    tid, uid = tenants[0]
+    with tenant_session(engine, tid, uid) as s:
+        plan = plans.create_plan(s, plant_id=uuid.UUID(line["plant"]), line_id=uuid.UUID(lid), kind="pilot", lines=1,
+                                 start_date=date(2027, 1, 4), end_date=date(2027, 2, 2), amount=0, currency="USD",
+                                 calculator_version="test")
+        plans.set_criteria(s, plan.id, [("discontinued_no_spare", 1.0), ("stop_hours_avoided", 4.0)])
+        plans.set_status(s, plan.id, "active")
+    res = c.post(f"/pilots/{p['id']}/results", json={"kind": "stop_avoided", "value": 6, "unit": "hours",
+                                                     "summary": "Avoided a 6-hour stop"}).json()
+    assert c.post(f"/pilot-results/{res['id']}/confirm").status_code == 200
+    with tenant_session(engine, tid, uid) as s:
+        crit = {x.criterion: x for x in plans.criteria(s, plan.id)}
+    hours = crit["stop_hours_avoided"]
+    assert hours.observed == 6.0 and hours.met is None
+    assert [(e["text"], e["ref"]) for e in hours.evidence] == [
+        ("Pilot tracker, confirmed result: Avoided a 6-hour stop", f"pilot_result:{res['id']}")]
+    assert crit["discontinued_no_spare"].evidence == []
+
+    plain = c.get(f"/lines/{lid}/health", params={"format": "pdf"}).content
+    assert b"Prepared with" not in plain
+    with tenant_session(engine, tid, uid) as s:
+        plans.set_referral(s, uuid.UUID(line["plant"]), integrator="Northwind Controls")
+    co = c.get(f"/lines/{lid}/health", params={"format": "pdf"}).content
+    assert b"Prepared with Northwind Controls, your system integrator, and Racklore" in co

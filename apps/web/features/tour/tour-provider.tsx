@@ -49,7 +49,26 @@ export function TourProvider({ children }: { children: ReactNode }) {
     if (a.type === "exit") markSeen();
     dispatchRaw(a);
   }, []);
-  const start = useCallback(() => dispatch({ type: "start" }), [dispatch]);
+  // When the tour ends, focus goes back to what started it, if that is still on the page (brief 112:
+  // focus fell to <body>). Taken at start, since the overlay remounts and moves focus on each step.
+  const opener = useRef<HTMLElement | null>(null);
+  const start = useCallback(() => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dispatch({ type: "start" });
+  }, [dispatch]);
+  const running = state.status === "running";
+  useEffect(() => {
+    if (running || !opener.current) return;
+    const el = opener.current;
+    opener.current = null;
+    // Next keeps a left route mounted but hidden, so "connected" is not enough: it must be visible.
+    if (el.isConnected && el !== document.body && el.checkVisibility()) { el.focus({ preventScroll: true }); return; }
+    // The tour moved to other pages: land on this page's heading instead of <body>.
+    const heading = document.querySelector<HTMLElement>("main h1") ?? document.querySelector<HTMLElement>("main");
+    if (!heading) return;
+    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }, [running]);
   const api = useMemo(() => ({ start, running: state.status === "running", seen }), [start, state.status, seen]);
 
   return (

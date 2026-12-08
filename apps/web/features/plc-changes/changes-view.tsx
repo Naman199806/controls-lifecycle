@@ -24,6 +24,8 @@ import {
 import { scenarioFrom, type MockScenario } from "./mock";
 import type { AttachResult, DiffSummary, ImportResult, PlcDiff, PlcVersion, RungChange, Timeline } from "./types";
 import { MachineTabs } from "@/features/machines/machine-tabs";
+import { mayComeFromCopia } from "@/features/partners/logic";
+import { ViewInCopia } from "@/features/partners/view-in-copia";
 
 const enc = encodeURIComponent;
 type Phase<T> = { state: "idle" } | { state: "loading" } | { state: "error"; error: unknown } | { state: "done"; data: T };
@@ -220,6 +222,7 @@ function VersionsCard({ versions, timeline, numbers, selected, onCompare, onSave
                     {when(v.imported_at)} · {SOURCE_LABEL[v.source]} · {v.controller_name ?? "controller"} ·{" "}
                     <span className="font-mono" title={v.sha256}>#{shortHash(v.sha256)}</span>
                   </p>
+                  {mayComeFromCopia(v) && <ViewInCopia versionId={v.id} />}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {fr && <Badge tone={RATE_TONE[fr.status]}>{RATE_LABEL[fr.status]}</Badge>}

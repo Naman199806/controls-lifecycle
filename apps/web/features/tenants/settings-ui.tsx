@@ -11,11 +11,22 @@ export function Dialog({ open, title, description, onClose, children, footer }: 
   open: boolean; title: ReactNode; description?: ReactNode; onClose: () => void; children?: ReactNode; footer?: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
+    if (!open) {
+      if (d.open) d.close();
+      return;
+    }
+    // Most callers unmount the dialog instead of closing it, which skips the browser's own focus
+    // return: give focus back to the opener ourselves (brief 112, focus lost after closing). The
+    // opener is taken only when the dialog really opens, so a re-run of this effect keeps it.
+    if (!d.open) {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      d.showModal();
+    }
+    return () => { if (opener.current?.isConnected) opener.current.focus(); };
   }, [open]);
   return (
     <dialog ref={ref} onClose={onClose} onCancel={(e) => { e.preventDefault(); onClose(); }}

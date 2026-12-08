@@ -3,12 +3,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
-import { Badge, Button, Card, cx, EmptyState, Field, Input, Select } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, cx, EmptyState, Field, Input, Select } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { ConfirmDialog, Dialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
 import type { JobState } from "@/lib/types";
 import { confirmLink, connectPartner, disconnectPartner, listLinks, listPartners, machineOptions, rejectLink, runPartnerSync } from "./api";
-import { agoLabel, connectBody, countRows, emptyForm, isConnected, linkBadge, shortRev, sortForReview, statusBadge, validateConnect, type ConnectForm, type KeyMode } from "./logic";
+import { agoLabel, connectBody, countRows, emptyForm, isConnected, linkBadge, partnerReviewTargets, shortRev, sortForReview, statusBadge, validateConnect, type ConnectForm, type KeyMode } from "./logic";
 import type { Connection, MachineOption, PartnerInfo, PartnerLink } from "./types";
 
 const READ_ONLY = "Read-only: we only read from Copia and SPARETECH. Nothing is ever written back, confirmed or rejected in their systems.";
@@ -215,6 +215,26 @@ function ReviewList({ c }: { c: Connection }) {
           </ul>
         )}
     </div>
+  );
+}
+
+/**
+ * Partner proposals on /review: Copia name matches and SPARETECH conflicts waiting for a person, with the same
+ * confirm / reject as Settings > Integrations > Partners. Renders nothing when no partner has anything waiting.
+ */
+export function PartnerReviewPanel() {
+  const { data } = useLoad(() => listPartners(), []);
+  const targets = partnerReviewTargets(data?.items ?? []);
+  if (!targets.length) return null;
+  return (
+    <Card aria-labelledby="partner-review-title">
+      <CardHeader title={<span id="partner-review-title">Partner proposals</span>}
+        subtitle="Copia objects matched to machines by name, and SPARETECH parts that disagree with your storeroom. Nothing is applied until someone confirms it."
+        actions={<Link href="/settings/integrations/partners" className="text-sm text-accent-strong underline-offset-2 hover:underline">Partner settings</Link>} />
+      <div className="space-y-3 p-4">
+        {targets.map((c) => <ReviewList key={c.id} c={c} />)}
+      </div>
+    </Card>
   );
 }
 

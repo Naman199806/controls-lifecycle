@@ -222,6 +222,28 @@ jobs:
       - run: pip install -r tests/e2e/requirements.txt
       - run: pytest -q tests/e2e
 
+  perf:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e packages/store -e packages/cad -e packages/integrations/copia -e packages/integrations/sparetech -e "services/api[dev]" -e services/worker
+      - run: python -m pytest tests/perf -q
+        env:
+          PERF_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      - if: always()
+        run: cat tests/perf/out/results.json >> "$GITHUB_STEP_SUMMARY" || true
+
   web:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest

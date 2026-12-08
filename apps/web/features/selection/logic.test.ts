@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   FIELDS, derivedResponseMs, emptyForm, formFromRequirement, isEmptyRequirement, leadTimeText, optionLabel, quotesByField,
-  requirementFromForm, scorePercent, shelfText, splitChecks,
+  optionsFor, requirementFromForm, scorePercent, shelfText, splitChecks,
 } from "./logic";
 import { DEMO_TEXT, mockMatch, mockPropose, scenarioFrom } from "./mock";
 
@@ -88,4 +88,10 @@ test("mock match without a plant and with nothing stated", () => {
   assert.throws(() => mockMatch({}, null));
   assert.equal(scenarioFrom("error"), "error");
   assert.equal(scenarioFrom("weird"), "data");
+});
+
+test("optionsFor drops repeats (the live API lists a sensing type once per catalog family)", () => {
+  const opts = { sensing: ["inductive", "capacitive", "inductive", "ultrasonic", "capacitive"] } as unknown as Parameters<typeof optionsFor>[0];
+  assert.deepEqual(optionsFor(opts, "sensing"), ["inductive", "capacitive", "ultrasonic"]);
+  assert.deepEqual(optionsFor(null, "sensing"), []);
 });

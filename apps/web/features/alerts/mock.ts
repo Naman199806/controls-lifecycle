@@ -3,7 +3,8 @@
  * `?mock=empty|error|loading` on /alerts shows the other list states in mock mode (screenshots, demos).
  */
 import { ApiError } from "../../lib/api/client";
-import { markLocally } from "./logic";
+import { MOCK_BULLETIN } from "../troubleshoot/fixes-mock";
+import { bulletinAlert, markLocally, mergeAlerts } from "./logic";
 import type { Alert, AlertKind, AlertPreferences, MarkResult } from "./types";
 
 export type MockScenario = "data" | "empty" | "error" | "loading";
@@ -53,7 +54,15 @@ export function seedAlerts(now: Date = new Date()): Alert[] {
 
 export interface MockAlertDb { alerts: Alert[]; prefs: AlertPreferences }
 
-export const newMockDb = (now?: Date): MockAlertDb => ({ alerts: seedAlerts(now), prefs: { digest_opt_out: false, updated_at: null } });
+/** The demo service bulletin (brief 108) as GET /bulletin-alerts returns it, raised 8 hours ago. */
+export function seedBulletins(now: Date = new Date()): Alert[] {
+  const created = new Date(now.getTime() - 8 * 3_600_000).toISOString();
+  return [bulletinAlert({ ...MOCK_BULLETIN, created_at: created })];
+}
+
+export const newMockDb = (now?: Date): MockAlertDb => ({
+  alerts: mergeAlerts(seedAlerts(now), seedBulletins(now)), prefs: { digest_opt_out: false, updated_at: null },
+});
 
 const unread = (db: MockAlertDb) => db.alerts.filter((a) => !a.read).length;
 

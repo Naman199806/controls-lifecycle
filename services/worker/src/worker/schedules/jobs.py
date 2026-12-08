@@ -134,6 +134,50 @@ def to_stops(events: Sequence[Any]):
                  reason_text=e.reason_text, ref=f"{e.source_file} row {e.source_row}") for e in events]
 
 
+MAX_CONNECTION_PAGES = 20
+
+
+def connections_down(s: Any, *, now: datetime, store_module: Any = None) -> list[Any]:
+    """Live connections (brief 113) that are on and down, the same rule as GET /connections/{id}/health: the
+    collector reported down, or no mapped signal sent anything within ``rules.signals.STALE_AFTER``. ``since`` is
+    the latest "down" event (collector) or the last value seen (silence), so one outage is one alert."""
+    from rules import signals as sg
+    from worker.schedules.content import ConnectionDown
+
+    st = store_module
+    if st is None:
+        import store.connections as st
+    out: list[Any] = []
+    cursor = None
+    for _ in range(MAX_CONNECTION_PAGES):
+        page = st.list_connections(s, cursor=cursor, limit=200)
+        for c in page.items:
+            if c.status != "on":
+                continue
+            health = c.health or {}
+            if health.get("collector") == "down":
+                downs = [e.at for e in st.list_events(s, c.id, limit=20) if e.kind == "down"]
+                err = health.get("error")
+                reason = f"the collector reports: {err}" if err else "the collector reports it is down"
+                out.append(ConnectionDown(id=c.id, line_id=c.line_id, line_name=c.line_name,
+                                          endpoint_label=c.endpoint_label, since=max(downs) if downs else None,
+                                          reason=reason))
+                continue
+            last = {str(i): r.last_seen for i, r in enumerate(st.get_map(s, c.id)) if r.last_seen is not None}
+            h = sg.assess_health(last_seen=last, timestamps={}, clock_drift_seconds=None, now=now)
+            if h.status == "down":
+                mins = int(sg.STALE_AFTER.total_seconds() // 60)
+                since = h.last_seen or c.last_seen
+                reason = (f"nothing arrived from the plant for over {mins} min" if since
+                          else "nothing has arrived from the plant since it was turned on")
+                out.append(ConnectionDown(id=c.id, line_id=c.line_id, line_name=c.line_name,
+                                          endpoint_label=c.endpoint_label, since=since, reason=reason))
+        cursor = page.next_cursor
+        if not cursor:
+            break
+    return out
+
+
 class StoreFacts:
     """``run.Facts`` over the store readers, each call in its own tenant session (RLS)."""
 
@@ -194,6 +238,10 @@ class StoreFacts:
         with self._s() as s:
             return n.bulletins(s, since)
 
+    def connections_down(self):
+        with self._s() as s:
+            return connections_down(s, now=now())
+
 
 # ---- jobs ---------------------------------------------------------------------------------------------------
 
@@ -234,5 +282,5 @@ def notifications_tick() -> dict:
     return tick_all(_store_engine())
 
 
-__all__ = ["StoreFacts", "StoreOemRepo", "StoreRepo", "app_url", "notifications_tick", "now", "platform_email_config",
+__all__ = ["StoreFacts", "StoreOemRepo", "StoreRepo", "app_url", "connections_down", "notifications_tick", "now", "platform_email_config",
            "set_clock", "tick_all", "to_periods", "to_stops"]

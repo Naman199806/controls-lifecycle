@@ -83,17 +83,13 @@ export async function listLines(plantId: string): Promise<Line[]> {
 
 export async function getLine(id: string): Promise<Line> {
   if (!API_CONFIGURED) return withDb((db) => mockOps.getLine(db, id) ?? notFound("Line"));
-  try {
-    return await api.get<Line>(`/lines/${enc(id)}`);
-  } catch (e) {
-    if (!isMissingRoute(e)) throw e;
-    // Contract v3 has no GET /lines/{id}: find it through the plants (fine at plant scale).
-    for (const p of await listPlants()) {
-      const hit = (await listLines(p.id)).find((l) => l.id === id);
-      if (hit) return hit;
-    }
-    return notFound("Line");
+  // The contract has no GET /lines/{id}: asking for it first logged a 404 on every line and machine
+  // page (brief 112 live audit). Find the line through the plants instead (fine at plant scale).
+  for (const p of await listPlants()) {
+    const hit = (await listLines(p.id)).find((l) => l.id === id);
+    if (hit) return hit;
   }
+  return notFound("Line");
 }
 
 export async function createLine(plantId: string, body: { name: string }): Promise<Line> {
@@ -101,15 +97,11 @@ export async function createLine(plantId: string, body: { name: string }): Promi
   return api.post<Line>(`/plants/${enc(plantId)}/lines`, { body });
 }
 
-/** The v3 contract has POST but no GET for storerooms yet; a 404 means "none listed". */
+/** The contract has POST but no GET for storerooms yet: asking anyway logged a 405 on every spares
+ *  page (brief 112 live audit), so none are listed until the API adds the route. */
 export async function listStorerooms(plantId: string): Promise<Storeroom[]> {
   if (!API_CONFIGURED) return withDb((db) => [...mockOps.listStorerooms(db, plantId)]);
-  try {
-    return await all<Storeroom>(`/plants/${enc(plantId)}/storerooms`);
-  } catch (e) {
-    if (isMissingRoute(e)) return [];
-    throw e;
-  }
+  return [];
 }
 
 export async function createStoreroom(plantId: string, body: { name: string }): Promise<Storeroom> {
@@ -161,8 +153,11 @@ export async function ingestIntoMachine(machineId: string, file: File, cb: JobCa
   return r;
 }
 
-export async function machineCoverage(machineId: string): Promise<Match[]> {
+export async function machineCoverage(machineId: string, storeroomId?: string): Promise<Match[]> {
   if (!API_CONFIGURED) return withDb((db) => mockOps.coverage(db, machineId).matches);
-  const r = await api.get<{ matches: Match[] }>(`/machines/${enc(machineId)}/coverage`);
+  // The API needs a storeroom_id; without one it answers 422 (brief 112 live audit). No storeroom
+  // known means nothing on the shelf to match yet.
+  if (!storeroomId) return [];
+  const r = await api.get<{ matches: Match[] }>(`/machines/${enc(machineId)}/coverage`, { query: { storeroom_id: storeroomId } });
   return r.matches;
 }

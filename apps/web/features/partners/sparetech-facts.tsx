@@ -1,15 +1,17 @@
 "use client";
 /**
  * SPARETECH's values for one storeroom part, each with its citation. For the spares and risk views:
- * <SparetechFacts storeroomItemId={item.id} />. A source, never a verdict: our own rules still decide
+ * <SparetechFacts storeroomItemId={item.id} /> or, where only the part is known, <SparetechFacts catalogNumber={...} />. A source, never a verdict: our own rules still decide
  * lifecycle and compatibility. Renders nothing when SPARETECH has no confirmed or rule-matched data.
  */
 import { useLoad } from "@/features/plants/use-load";
-import { partFacts } from "./api";
+import { catalogFacts, partFacts } from "./api";
 import { safeUrl } from "./logic";
 
-export function SparetechFacts({ storeroomItemId }: { storeroomItemId: string }) {
-  const { data } = useLoad(() => partFacts(storeroomItemId), [storeroomItemId]);
+export function SparetechFacts({ storeroomItemId, catalogNumber }: { storeroomItemId?: string; catalogNumber?: string }) {
+  const { data } = useLoad(
+    () => (storeroomItemId ? partFacts(storeroomItemId) : catalogNumber ? catalogFacts(catalogNumber) : Promise.resolve([])),
+    [storeroomItemId, catalogNumber]);
   if (!data?.length) return null;
   return (
     <div className="space-y-2">

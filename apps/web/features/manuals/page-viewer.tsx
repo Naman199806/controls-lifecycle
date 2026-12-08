@@ -16,6 +16,11 @@ export function PageViewer({ machineId, part, filename, onClose }:
   const marked = useRef<HTMLLIElement>(null);
   useEffect(() => { marked.current?.scrollIntoView({ block: "nearest" }); }, [hit]);
   const closeBtn = useRef<HTMLButtonElement>(null);
+  // Closing the drawer gives focus back to the citation that opened it.
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    return () => { if (opener?.isConnected) opener.focus(); };
+  }, []);
   useEffect(() => {
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };

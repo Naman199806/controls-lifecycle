@@ -59,7 +59,7 @@ function DashboardBody({ data, tenantKey }: { data: DashboardData; tenantKey: st
           hint={lcHint ?? split(s.machineDiscontinued, s.discontinued)} />
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>
           <CardHeader title="Top risks" subtitle="Machines and parts, highest rule-based risk score first"
             actions={<ButtonLink href="/installed-base" size="sm" variant="ghost">View all</ButtonLink>} />

@@ -212,7 +212,7 @@ export default function DesignGallery() {
             <p className="mt-1 text-xs text-ink-muted">Same catalog number and series. Source: <a className="underline hover:text-ink" href="#trust">Rule MOCK-CAT-000</a></p>
           </Card>
           <Card className="px-4 py-3">
-            <div className="flex items-center gap-2"><Badge tone="accent">AI suggestion · needs review</Badge><span className="text-xs text-ink-muted">Confidence 81%</span></div>
+            <div className="flex flex-wrap items-center gap-2"><Badge tone="accent">AI suggestion · needs review</Badge><span className="text-xs text-ink-muted">Confidence 81%</span></div>
             <p className="mt-1 text-sm">Proposed status <StatusPill status="end_of_life" /> for <CatalogNo>6ES7 315-2AH14-0AB0</CatalogNo></p>
             <p className="mt-1 text-xs text-ink-muted">Source: <a className="underline hover:text-ink" href="#trust">example.com/pm/6es7315</a></p>
           </Card>

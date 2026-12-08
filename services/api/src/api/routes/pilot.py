@@ -10,10 +10,13 @@ GET    /pilots                            pilots of the tenant (cursor paged)
 PATCH  /pilots/{id}                       cost of downtime and its source, goals, start date, status
 POST   /pilots/{id}/baseline              capture the baseline again (90 days before the start date)
 GET    /lines/{id}/review-queue           matches that need a person (machines, parts), biggest impact first
-GET    /lines/{id}/health                 line health report: ?format=json | pdf | xlsx
+GET    /lines/{id}/health                 line health report: ?format=json | pdf | xlsx (PDF / XLSX co-branded
+                                          with the plant's system integrator when it was referred, brief 115)
 GET    /pilots/{id}/tracker               baseline vs now, results (confirmed or waiting)
 POST   /pilots/{id}/results               record a result (waits for a person to confirm)
-POST   /pilot-results/{id}/confirm        a person confirms it (review:write); only then it counts
+POST   /pilot-results/{id}/confirm        a person confirms it (review:write); only then it counts, and it
+                                          becomes evidence on the matching criterion of the line's active
+                                          pilot plan (brief 115); the plan's criterion is still confirmed by a person
 DELETE /pilot-results/{id}                withdraw a result nobody confirmed
 GET    /pilots/{id}/report.pdf            one-page pilot report for the plant manager
 
@@ -56,6 +59,57 @@ def _store():
     from store import pilot
 
     return pilot
+
+
+def _plans():
+    from store import plans
+
+    return plans
+
+
+# A confirmed tracker result (kind, unit) is evidence for this pilot-plan success criterion (rules.pricing.CRITERIA).
+RESULT_CRITERIA: dict[tuple[str, str], str] = {
+    ("parts_found", "parts"): "discontinued_no_spare",
+    ("stop_avoided", "hours"): "stop_hours_avoided",
+}
+MAX_PLANS = 500
+
+
+def _integrator(s: Any, plant_id: UUID) -> Optional[str]:
+    """The plant's system integrator when it was referred (brief 115), for the co-branded line health report."""
+    ref = _plans().get_referral(s, plant_id)
+    return ref.integrator if ref is not None else None
+
+
+def _line_pilot_plans(s: Any, line_id: UUID) -> list[Any]:
+    import store
+
+    plant_id = store.lines.get(s, line_id).plant_id
+    out, cursor = [], None
+    while len(out) < MAX_PLANS:
+        page = _plans().list_plans(s, plant_id=plant_id, cursor=cursor, limit=200)
+        out += [p for p in page.items if p.kind == "pilot" and p.status == "active" and p.line_id == line_id]
+        cursor = page.next_cursor
+        if not cursor:
+            break
+    return out
+
+
+def _post_to_plan(s: Any, pilot_id: UUID, result: Any) -> None:
+    """Brief 107's tracker fills in brief 115's success criteria: a confirmed result is added as evidence to the
+    matching criterion of the line's active pilot plan, with the total of the confirmed results of that kind as
+    the observed value. Whether the criterion is met stays a person's call on the plan page."""
+    key = RESULT_CRITERIA.get((result.kind, result.unit))
+    if key is None:
+        return
+    st = _store()
+    p = st.get_pilot(s, pilot_id)
+    total = sum(r.value for r in st.list_results(s, pilot_id, confirmed_only=True)
+                if (r.kind, r.unit) == (result.kind, result.unit))
+    for plan in _line_pilot_plans(s, p.line_id):
+        if any(c.criterion == key for c in _plans().criteria(s, plan.id)):
+            _plans().add_evidence(s, plan.id, key, text=f"Pilot tracker, confirmed result: {result.summary}",
+                                  value=float(total), ref=f"pilot_result:{result.id}")
 
 
 # ---- schemas --------------------------------------------------------------------------------
@@ -473,14 +527,17 @@ def line_health(line_id: UUID, format: Literal["json", "pdf", "xlsx"] = "json", 
             g = gather_line(s, line_id, as_of=today)
         except LineTooLarge as exc:
             raise HTTPException(413, str(exc)) from None
+        integrator = _integrator(s, g.ctx.plant_id) if format != "json" else None
     report = lh.line_health(g.inputs)
     pdf_name = health_filename(g.ctx.plant, g.ctx.line, today, "pdf")
     xlsx_name = health_filename(g.ctx.plant, g.ctx.line, today, "xlsx")
     if format == "pdf":
-        body = render_health_pdf(report, plant=g.ctx.plant, company=namer(principal), labels=g.labels)
+        body = render_health_pdf(report, plant=g.ctx.plant, company=namer(principal), labels=g.labels,
+                                 integrator=integrator)
         return Response(body, media_type=PDF, headers={"Content-Disposition": f'attachment; filename="{pdf_name}"'})
     if format == "xlsx":
-        body = render_health_xlsx(report, plant=g.ctx.plant, company=namer(principal), labels=g.labels)
+        body = render_health_xlsx(report, plant=g.ctx.plant, company=namer(principal), labels=g.labels,
+                                  integrator=integrator)
         return Response(body, media_type=XLSX, headers={"Content-Disposition": f'attachment; filename="{xlsx_name}"'})
     cited = sorted(_cited(report))[:MAX_LABELS]
     return LineHealthOut(line_id=g.ctx.line_id, plant=g.ctx.plant, **report.to_dict(),
@@ -533,6 +590,7 @@ def add_result(pilot_id: UUID, body: ResultIn, principal=Depends(require("plant:
 def confirm_result(result_id: UUID, principal=Depends(require("review:write"))) -> ResultOut:
     with tenant_db(principal) as s:
         r = _store().confirm_result(s, result_id)
+        _post_to_plan(s, r.pilot_id, r)
     return _result_out(r)
 
 

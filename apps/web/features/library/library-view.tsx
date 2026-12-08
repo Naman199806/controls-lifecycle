@@ -63,7 +63,7 @@ export function LibraryView({ ctx, kinds, title = "Documents" }: { ctx: LineCtx;
             body="Upload maintenance documents, drawings, designs, fixtures, FMEAs and DOE reports for this line. Each upload starts at revision A."
             action={<Button variant="primary" onClick={() => setAdding(true)}>Upload file</Button>} />
         ) : (
-          <div className={cx("grid gap-4", open && "xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")}>
+          <div className={cx("grid grid-cols-1 gap-4", open && "xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")}>
             <ItemTable items={list.data} open={open} onOpen={setOpen} />
             {open && <ItemPanel key={open} id={open} onClose={() => setOpen(null)} onChanged={list.reload} />}
           </div>
