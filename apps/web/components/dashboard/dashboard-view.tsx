@@ -4,6 +4,8 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import {
   Badge, Button, ButtonLink, Card, CardHeader, CatalogNo, PageHeader, Skeleton, Stat, StatusPill,
 } from "@/components/ui/primitives";
+import { CategoryLabel } from "@/features/plants/category-icon";
+import { categoryLabel, toCategory } from "@/features/plants/equipment";
 import { useLoad } from "@/features/plants/use-load";
 import { useTenant } from "@/features/tenants/tenant-provider";
 import { TakeTourButton } from "@/features/tour";
@@ -24,7 +26,7 @@ export function DashboardView() {
       />
       {error ? <DashboardError error={error} onRetry={reload} />
         : !data ? <DashboardSkeleton />
-        : data.summary.devices === 0 ? <FirstRunCard pendingReview={data.pendingReview} />
+        : data.summary.devices === 0 && data.summary.machinesScored === 0 ? <FirstRunCard pendingReview={data.pendingReview} />
         : <DashboardBody data={data} />}
     </div>
   );
@@ -34,25 +36,32 @@ function DashboardBody({ data }: { data: DashboardData }) {
   const s = data.summary;
   const lc = (n: number) => (data.lifecycleKnown ? n : "—");
   const lcHint = data.lifecycleKnown ? undefined : "Lifecycle data not available yet";
+  const eol = s.endOfLife + s.machineEndOfLife;
+  const disc = s.discontinued + s.machineDiscontinued;
+  const split = (machines: number, parts: number) => `${plural(machines, "machine")} · ${plural(parts, "part")}`;
   return (
     <div className="space-y-4">
-      <div data-tour="risk-tiles" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Devices tracked" value={s.devices}
-          hint={`${s.machines} machine${s.machines === 1 ? "" : "s"} in ${data.plants} plant${data.plants === 1 ? "" : "s"}${data.truncated ? " (first 40 machines)" : ""}`} />
-        <Stat label="End of Life" value={lc(s.endOfLife)} tone={s.endOfLife && data.lifecycleKnown ? "accent" : undefined} hint={lcHint ?? "Plan a migration"} />
-        <Stat label="Discontinued" value={lc(s.discontinued)} tone={s.discontinued && data.lifecycleKnown ? "danger" : undefined} hint={lcHint ?? "No longer sold by the vendor"} />
-        <Stat label="No spare on shelf" value={s.noSpare} tone={s.noSpare ? "danger" : undefined} hint="Nothing matching in the storeroom" />
+      <div data-tour="risk-tiles" className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+        <Stat label="Machines" value={s.machines}
+          hint={`${s.machinesScored} scored as a whole · ${plural(data.plants, "plant")}${data.truncated ? " (first 40 read)" : ""}`} />
+        <Stat label="Parts tracked" value={s.devices} hint="Modules, drives and devices in machines" />
+        <Stat label="End of Life" value={lc(eol)} tone={eol && data.lifecycleKnown ? "accent" : undefined}
+          hint={lcHint ?? split(s.machineEndOfLife, s.endOfLife)} />
+        <Stat label="Discontinued" value={lc(disc)} tone={disc && data.lifecycleKnown ? "danger" : undefined}
+          hint={lcHint ?? split(s.machineDiscontinued, s.discontinued)} />
+        <Stat label="Parts with no spare" value={s.noSpare} tone={s.noSpare ? "danger" : undefined} hint="Nothing matching in the storeroom" />
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>
-          <CardHeader title="Top risks" subtitle="Highest rule-based risk score first"
+          <CardHeader title="Top risks" subtitle="Machines and parts, highest rule-based risk score first"
             actions={<ButtonLink href="/installed-base" size="sm" variant="ghost">View all</ButtonLink>} />
           <ol className="divide-y divide-line">
-            {s.top.map((r, i) => <RiskRow key={`${r.machineId}/${r.name}`} rank={i + 1} row={r} />)}
+            {s.top.map((r, i) => <RiskRow key={`${r.kind ?? "part"}/${r.machineId}/${r.name}`} rank={i + 1} row={r} />)}
           </ol>
           <p className="border-t border-line px-4 py-2 text-xs text-ink-faint">
-            Rule verdict: deterministic risk score from lifecycle, spares, criticality and downtime cost.
+            Rule verdict: deterministic risk score from lifecycle, spares, failure history, criticality and downtime cost.
+            A machine is scored as a whole from its model&apos;s lifecycle and its key spare parts.
             {data.sample && " Lifecycle statuses here are sample data, not vendor records."}
           </p>
         </Card>
@@ -75,13 +84,25 @@ function DashboardBody({ data }: { data: DashboardData }) {
   );
 }
 
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+function KindBadge({ row }: { row: DeviceRow }) {
+  return row.kind === "machine" ? <Badge tone="info">Machine</Badge> : <Badge>Part</Badge>;
+}
+
 function RiskRow({ rank, row }: { rank: number; row: DeviceRow }) {
+  if (row.kind === "machine") return <MachineRiskRow rank={rank} row={row} />;
   const href = `/devices/${encodeURIComponent(row.name)}`;
   return (
     <li data-tour={rank === 1 ? "top-risk" : undefined} className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-sunken/60 md:flex-nowrap">
       <span aria-hidden className="w-4 shrink-0 text-xs font-medium text-ink-faint tabular-nums">{rank}</span>
       <div className="min-w-0 flex-1 basis-40">
-        <Link href={href} className="font-medium text-ink after:absolute after:inset-0 hover:underline">{row.name}</Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <KindBadge row={row} />
+          <Link href={href} className="font-medium text-ink after:absolute after:inset-0 hover:underline">{row.name}</Link>
+        </div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
           <CatalogNo>{row.catalogNumber}</CatalogNo>
           {row.vendor && <span>· {row.vendor}</span>}
@@ -99,6 +120,37 @@ function RiskRow({ rank, row }: { rank: number; row: DeviceRow }) {
       </div>
       <Link href={`/machines/${encodeURIComponent(row.machineId)}`}
         className="relative z-10 hidden w-36 truncate text-sm text-ink-muted hover:text-ink hover:underline md:block">{row.machineName}</Link>
+      <span className="hidden w-14 shrink-0 text-right md:block"><RiskScore score={row.score} /></span>
+    </li>
+  );
+}
+
+/** A whole machine (compressor, robot, CNC...) scored as one unit. Links to its machine page. */
+function MachineRiskRow({ rank, row }: { rank: number; row: DeviceRow }) {
+  const href = `/machines/${encodeURIComponent(row.machineId)}`;
+  const model = [row.vendor, row.catalogNumber].filter(Boolean).join(" ");
+  const cat = toCategory(row.category);
+  return (
+    <li data-tour={rank === 1 ? "top-risk" : undefined} className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-sunken/60 md:flex-nowrap">
+      <span aria-hidden className="w-4 shrink-0 text-xs font-medium text-ink-faint tabular-nums">{rank}</span>
+      <div className="min-w-0 flex-1 basis-40">
+        <div className="flex flex-wrap items-center gap-2">
+          <KindBadge row={row} />
+          <Link href={href} className="font-medium text-ink after:absolute after:inset-0 hover:underline">{row.name}</Link>
+        </div>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-muted">
+          {model ? <span>{model}</span> : <span>Model not set</span>}
+        </div>
+      </div>
+      <div className="flex w-full flex-wrap items-center gap-2 pl-8 md:w-auto md:flex-nowrap md:pl-0">
+        <StatusPill status={row.lifecycle} />
+        <span className="ml-auto text-right md:hidden">
+          <RiskScore score={row.score} />
+        </span>
+      </div>
+      <span className="hidden w-36 overflow-hidden md:block" title={cat ? categoryLabel(cat) : undefined}>
+        <CategoryLabel category={cat} className="max-w-full [&>span:last-child]:truncate" />
+      </span>
       <span className="hidden w-14 shrink-0 text-right md:block"><RiskScore score={row.score} /></span>
     </li>
   );

@@ -4,8 +4,10 @@ One row per refresh: ``score`` is the machine roll-up (worst device score) and `
 every device score with its factors, the weights version and the inputs used (as JSON). The store
 never computes a score: ``rules`` does, in the API. Reads return the newest row for a machine.
 
-Also two reads the refresh needs: the storerooms of a machine's plant, and the catalog part each
-device maps to (so ``store.catalog.latest_lifecycle`` can find its confirmed lifecycle record).
+Also the reads the refresh needs: the storerooms of a machine's plant, the catalog part each
+device maps to (so ``store.catalog.latest_lifecycle`` can find its confirmed lifecycle record), and for
+the whole machine (brief 70): its own ``equipment`` catalog part (oem + model), its key spare parts
+(confirmed rows of its OEM manuals) and its work orders.
 """
 from __future__ import annotations
 
@@ -25,6 +27,8 @@ from .session import TenantSession
 MAX_STOREROOMS = 20          # storerooms considered for one machine's plant
 MAX_COMPONENTS_BYTES = 8 * 1024 * 1024
 MAX_SCORE = 100
+MAX_KEY_PARTS = 500          # key spare parts read for one machine
+MAX_MACHINE_ORDERS = 10_000  # work orders read for one machine
 
 
 @dataclass(frozen=True)
@@ -116,4 +120,82 @@ def resolve_parts(s: TenantSession, devices: Sequence[Any]) -> dict[UUID, UUID]:
     return out
 
 
-__all__ = ["MAX_STOREROOMS", "SavedRisk", "latest", "plant_storeroom_ids", "resolve_parts", "save"]
+# ---- the whole machine (brief 70) ---------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class EquipmentPart:
+    """The catalog part (category ``equipment``) of a machine's oem + model."""
+    id: UUID
+    manufacturer: str
+    model: str
+    series: str | None
+
+
+def equipment_part(s: TenantSession, oem: str | None, model: str | None) -> EquipmentPart | None:
+    """The ``equipment`` catalog part for a machine's oem + model, or None.
+
+    Manufacturer compared case-insensitively, model by its normalized base and series (the same
+    normalization ``catalog.ensure_equipment`` stored it with). Parts of any other category never match.
+    """
+    o, m = (oem or "").strip(), (model or "").strip()
+    if not o or not m:
+        return None
+    base, series = normalize_catalog_number(m)
+    if not base:
+        return None
+    r = one_or_none(
+        s, "select p.id, p.catalog_number, p.series, mf.name as manufacturer from catalog_part p "
+           "join manufacturer mf on mf.id = p.manufacturer_id "
+           "where lower(mf.name) = lower(:o) and p.catalog_number = :b and p.series is not distinct from :ser "
+           "and p.category = 'equipment' order by p.created_at, p.id limit 1",
+        o=o, b=base, ser=series)
+    if r is None:
+        return None
+    return EquipmentPart(id=r.id, manufacturer=r.manufacturer, model=r.catalog_number, series=r.series)
+
+
+@dataclass(frozen=True)
+class KeyPartRow:
+    """A confirmed spare part from the machine's OEM manuals (one row per catalog part)."""
+    catalog_part_id: UUID
+    manufacturer: str | None
+    catalog_number: str
+    series: str | None
+    description: str | None
+
+
+_KEY_PARTS_SQL = """
+select distinct on (cp.id) cp.id, mf.name as manufacturer, cp.catalog_number, cp.series,
+       coalesce(nullif(x.payload->>'description', ''), cp.description) as description
+from extraction x
+join catalog_part cp on cp.id = x.target_id
+left join manufacturer mf on mf.id = cp.manufacturer_id
+where x.source_kind = 'manual_pdf' and x.target_table = 'machine_spare_part' and x.status = 'confirmed'
+  and x.payload->>'machine_id' = :m
+order by cp.id, x.created_at, x.id
+limit :n
+"""
+
+
+def key_parts(s: TenantSession, machine_id: UUID) -> list[KeyPartRow]:
+    """The machine's key spare parts: confirmed manual rows, once per catalog part, by catalog number."""
+    require_visible(s, "machine", machine_id)
+    got = rows(s, _KEY_PARTS_SQL, m=str(machine_id), n=MAX_KEY_PARTS)
+    out = [KeyPartRow(catalog_part_id=r.id, manufacturer=r.manufacturer, catalog_number=r.catalog_number,
+                      series=r.series, description=r.description) for r in got]
+    return sorted(out, key=lambda k: (k.catalog_number, k.series or "", str(k.catalog_part_id)))
+
+
+def machine_history(s: TenantSession, machine_id: UUID) -> list[Any]:
+    """Every work order matched to the machine (``work_orders.StoredWorkOrder``), oldest first, bounded."""
+    from .work_orders import _COLS as WO_COLS, _FROM as WO_FROM, _map as wo_map
+
+    require_visible(s, "machine", machine_id)
+    got = rows(s, f"select {WO_COLS} {WO_FROM} where w.machine_id = :m and w.opened_at is not null "
+                  "order by w.opened_at, w.id limit :n", m=machine_id, n=MAX_MACHINE_ORDERS)
+    return [wo_map(r) for r in got]
+
+
+__all__ = ["EquipmentPart", "KeyPartRow", "MAX_KEY_PARTS", "MAX_STOREROOMS", "SavedRisk", "equipment_part",
+           "key_parts", "latest", "machine_history", "plant_storeroom_ids", "resolve_parts", "save"]
