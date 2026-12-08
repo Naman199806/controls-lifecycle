@@ -173,3 +173,4 @@ Taxonomy `data/taxonomy/equipment.yml` + migration 0015 merged first (applied to
 |---|---|---|
 | 88 | Incident timeline: live shared troubleshooting record, handovers, summary, action items | 0025 |
 | 89 | Problem solving: 3D/8D reports, 5-Why, fishbone, learning loop | 0026 |
+| 90 | Cross-integration pass: part availability everywhere, machine/line hubs, deep links | none |
