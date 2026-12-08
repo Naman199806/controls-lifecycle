@@ -1,0 +1,19 @@
+import { AuditExportCard, DeletionCard, ExportCard, SsoCard } from "./cards";
+
+/** Settings > Security (brief 111): what a plant's IT / OT security team asks for before a pilot. */
+export default function SecuritySettingsPage() {
+  return (
+    <div className="space-y-4">
+      <SsoCard />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ExportCard />
+        <AuditExportCard />
+      </div>
+      <DeletionCard />
+      <p className="text-xs text-ink-muted">
+        Read-only toward your plant: nothing here, or anywhere in the product, writes to a PLC, MES or CMMS. The security
+        pack for your IT / OT review is in docs/security.
+      </p>
+    </div>
+  );
+}
