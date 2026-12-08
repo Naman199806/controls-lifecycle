@@ -1,9 +1,11 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AUTH_ENABLED } from "@/lib/auth/config";
 import { supabaseBrowser } from "@/lib/auth/browser-client";
 import { safeNext } from "@/lib/auth/paths";
+import { discoverSso, ssoLookupEmail, ssoView, type SsoView } from "@/lib/auth/sso";
+import { api } from "@/lib/api";
 import { Button, ButtonLink, Card, Field, Input } from "@/components/ui/primitives";
 import { Wordmark } from "@/components/shell/wordmark";
 
@@ -19,6 +21,21 @@ function LoginForm() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(params.get("error"));
+  const [sso, setSso] = useState<{ email: string; view: SsoView } | null>(null);
+  const lookup = ssoLookupEmail(email);
+
+  // Does this address's domain sign in through SSO? Asked 500 ms after typing stops (and on blur);
+  // a failed lookup leaves email sign-in as it is.
+  useEffect(() => {
+    if (!AUTH_ENABLED || !lookup || sso?.email === lookup) return;
+    let live = true;
+    const t = setTimeout(async () => {
+      const d = await discoverSso(lookup, `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`, (path, o) => api.get(path, o));
+      if (live) setSso({ email: lookup, view: ssoView(d) });
+    }, 500);
+    return () => { live = false; clearTimeout(t); };
+  }, [lookup, next, sso?.email]);
+  const view: SsoView = sso && sso.email === lookup ? sso.view : { mode: "email" };
 
   if (!AUTH_ENABLED) {
     return (
@@ -36,6 +53,7 @@ function LoginForm() {
 
   async function magicLink(e: React.FormEvent) {
     e.preventDefault();
+    if (view.mode === "sso-only") { window.location.assign(view.url); return; }
     setBusy(true);
     setError(null);
     const { error } = await supabaseBrowser()!.auth.signInWithOtp({ email, options: { emailRedirectTo: callback() } });
@@ -61,15 +79,27 @@ function LoginForm() {
             <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
               placeholder="you@plant.example" autoComplete="email" />
           </Field>
-          <Button type="submit" variant="primary" disabled={busy} className="w-full">
-            {busy ? "Sending…" : "Email me a sign-in link"}
-          </Button>
+          {view.mode === "sso-only" ? (
+            <>
+              <ButtonLink href={view.url} variant="primary" className="w-full">{view.label}</ButtonLink>
+              <p className="text-xs text-ink-muted">Your organization requires single sign-on for this address.</p>
+            </>
+          ) : (
+            <Button type="submit" variant="primary" disabled={busy} className="w-full">
+              {busy ? "Sending…" : "Email me a sign-in link"}
+            </Button>
+          )}
         </form>
       )}
-      <div className="flex items-center gap-3 text-xs text-ink-faint">
-        <span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" />
-      </div>
-      <Button onClick={google} className="w-full">Continue with Google</Button>
+      {view.mode !== "sso-only" && (
+        <>
+          <div className="flex items-center gap-3 text-xs text-ink-faint">
+            <span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" />
+          </div>
+          {view.mode === "sso-optional" && <ButtonLink href={view.url} className="w-full">{view.label}</ButtonLink>}
+          <Button onClick={google} className="w-full">Continue with Google</Button>
+        </>
+      )}
     </div>
   );
 }

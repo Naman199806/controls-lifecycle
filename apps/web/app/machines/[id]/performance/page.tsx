@@ -8,7 +8,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 export default function MachinePerformancePage() {
   return (
     <Suspense fallback={<SkeletonRows rows={5} />}>
-      <MachinePage title="OEE & downtime" description="How this machine runs: OEE, downtime by reason and MTBF / MTTR from the line's MES exports.">
+      <MachinePage title="OEE & downtime" description="How this machine runs: OEE, downtime by reason and MTBF / MTTR from this line's live connection or MES exports.">
         {({ machine, line }) => <MachinePerformanceView machine={machine} line={line} />}
       </MachinePage>
     </Suspense>

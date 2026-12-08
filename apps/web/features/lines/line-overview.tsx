@@ -14,6 +14,8 @@ import { getLineLive } from "@/features/live/api";
 import type { LiveState } from "@/features/live/types";
 import { useLoad } from "@/features/plants/use-load";
 import { getShiftOverview } from "@/features/shift/api";
+import { lineHubLinks } from "@/features/machines/hub-links";
+import { HubLinks } from "@/features/machines/hub-links-view";
 import { lineSections } from "./tabs";
 
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 1000) / 10}%`);
@@ -56,6 +58,7 @@ export function LineOverview({ lineId, lineName, machines }: { lineId: string; l
   const report = shift.data?.last_report;
   return (
     <section aria-label="Line overview" className="space-y-3">
+      <HubLinks label="Line shortcuts" links={lineHubLinks(lineId)} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile label="OEE today" href={href.kpis} loading={!kpis.data && kpis.error == null}
           hint={kpis.error != null ? "Not available" : kpis.data ? `Availability ${pct(kpis.data.current.availability)}` : null}>

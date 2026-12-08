@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime, jobSummary, likelihoodOf, matchCodes, normalizeCode,
-  orderedCitations, orderedSafety, shelfLabel,
+  orderedCitations, orderedSafety, prefillCode, shelfLabel,
 } from "./logic";
 import { MOCK_LIBRARY, mockAnswer } from "./mock";
 
@@ -75,4 +75,12 @@ test("small labels", () => {
     ai_rows: 0, duplicates: 2, ai_status: "not_configured" }),
   ["Read 1 page, 1 alarm table.", "1 code from tables, 0 AI suggestions waiting in Review.", "2 already read before.",
     "AI is not set up: only the tables were read."]);
+});
+
+test("prefillCode takes ?code=, else ?fault=, trimmed and capped", () => {
+  assert.equal(prefillCode({ code: " E-415 ", fault: "X" }), "E-415");
+  assert.equal(prefillCode({ code: null, fault: " F 12 " }), "F 12");
+  assert.equal(prefillCode({ code: "  ", fault: "F12" }), "F12");
+  assert.equal(prefillCode({ code: null, fault: null }), "");
+  assert.equal(prefillCode({ code: null, fault: "x".repeat(60) }).length, 40);
 });

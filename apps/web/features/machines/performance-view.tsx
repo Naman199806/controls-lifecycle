@@ -28,7 +28,7 @@ export function MachinePerformanceView({ machine, line }: { machine: Machine; li
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-ink-muted">{windowText(kpis.data.window)} · from {line.name}&apos;s MES exports, read-only</p>
+        <p className="text-xs text-ink-muted">{windowText(kpis.data.window)} · from this line&apos;s live connection or MES exports, read-only</p>
         <label className="flex items-center gap-2 text-sm text-ink-muted">Period
           <Select className="h-10 w-36" value={days} onChange={(e) => setDays(Number(e.target.value))}>
             <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option>
@@ -37,8 +37,11 @@ export function MachinePerformanceView({ machine, line }: { machine: Machine; li
       </div>
       {empty ? (
         <EmptyState title="No KPI data for this machine yet"
-          body="Import the line's downtime log and production counts (Add data › MES and downtime). Rows that name this machine show here."
-          action={<Link className="text-sm text-accent-strong hover:underline" href={`/lines/${encodeURIComponent(line.id)}/kpis`}>Open the line&apos;s Losses &amp; KPIs</Link>} />
+          body="Connect this line's MES or PLC (Settings › Integrations), or import a file with its downtime log and production counts. Rows that name this machine show here."
+          action={<>
+            <Link className="text-sm text-accent-strong hover:underline" href="/settings/integrations">Connect this line&apos;s MES or PLC (Settings › Integrations)</Link>
+            <Link className="text-sm text-accent-strong hover:underline" href={`/lines/${encodeURIComponent(line.id)}/kpis`}>Or import a file on the line&apos;s Losses &amp; KPIs</Link>
+          </>} />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
