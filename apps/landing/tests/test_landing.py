@@ -15,7 +15,7 @@ import pytest
 
 SITE = Path(__file__).resolve().parents[1]
 ROOT = SITE.parents[1]
-PAGES = ["index.html", "thanks.html", "404.html"]
+PAGES = ["index.html", "thanks.html", "404.html", "pricing.html", "security.html", "integrators.html"]
 
 
 class Collector(HTMLParser):
