@@ -23,6 +23,7 @@ on:
         type: boolean
         default: true
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "**/Dockerfile"
       - "**/Dockerfile.dockerignore"
@@ -44,6 +45,7 @@ permissions:
 jobs:
   # Ungated: needs no secrets, proves every image builds and reports its size.
   docker-build:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

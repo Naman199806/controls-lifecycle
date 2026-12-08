@@ -5,6 +5,7 @@
 !packages/ai
 !packages/jobqueue
 !packages/store
+!packages/integrations
 !services/api
 **/tests
 **/__pycache__

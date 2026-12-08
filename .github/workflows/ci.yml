@@ -1,12 +1,20 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
+  # PR runs test the merge result, so a push to main does not rerun everything. Docs and briefs do not run CI.
+  # Draft PRs (agents' working PRs) are skipped; the integration PR runs the full suite once per wave.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["tasks/**", "docs/**", "**/*.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   parser:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -20,6 +28,7 @@ jobs:
       - run: pytest -q
 
   cad:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -33,6 +42,7 @@ jobs:
       - run: pytest -q
 
   api:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -48,6 +58,7 @@ jobs:
       - run: pytest -q
 
   integrations:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +69,7 @@ jobs:
       - run: pytest -q packages/integrations/copia/tests && pytest -q packages/integrations/sparetech/tests
 
   ai:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -72,6 +84,7 @@ jobs:
       - run: pytest -q
 
   rules:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -86,6 +99,7 @@ jobs:
       - run: pytest -q
 
   db:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -96,6 +110,7 @@ jobs:
       - run: pytest -q db/tests
 
   jobqueue:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -109,6 +124,7 @@ jobs:
       - run: pytest -q
 
   store:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -123,6 +139,7 @@ jobs:
       - run: pytest -q -rs   # Postgres RLS tests run via testcontainers (Docker is available on runners)
 
   collector:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -137,6 +154,7 @@ jobs:
       - run: pytest -q
 
   worker:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -151,6 +169,7 @@ jobs:
       - run: pytest -q
 
   contracts:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -170,6 +189,7 @@ jobs:
         working-directory: apps/web
 
   boundaries:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -180,6 +200,7 @@ jobs:
       - run: lint-imports
 
   security:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -191,6 +212,7 @@ jobs:
       - run: pytest -q tests/security
 
   e2e:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -201,6 +223,7 @@ jobs:
       - run: pytest -q tests/e2e
 
   web:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     defaults:
       run:
