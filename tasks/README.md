@@ -197,3 +197,9 @@ Every module works for one line by default; plants are a roll-up of lines.
 | 99 | Obsolescence and capex roadmap | 0033 |
 | 100 | OEM and integrator portal | 0034 |
 | 102 | Simulate proposals before spending | 0036 |
+
+## Wave 22 (founder feedback, Dec 8)
+| # | Brief | Migration |
+|---|---|---|
+| 104 | Role workspaces (engineer / manager / maintenance) + strict Plant › Line › Machine hierarchy | 0037 |
+| 105 | Migration center: guided, read-only move from any CMMS/MES/SQL/spreadsheets + playbook | 0038 |
