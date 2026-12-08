@@ -55,7 +55,7 @@ test.describe("guided demo tour", () => {
     await card(page).getByRole("button", { name: "Next" }).click();
     await expectStep(page, 6, "AI suggestions need a person", /\/review$/);
     // The spotlight sits on the AI proposal (labelled "AI suggestion · needs review"), not on a fallback.
-    const proposal = page.locator('article[aria-label^="Proposal"]').filter({ hasText: "AI suggestion · needs review" }).first();
+    const proposal = page.locator('article[aria-label*=" proposal "]').filter({ hasText: "AI suggestion · needs review" }).first();
     await expect.poll(async () => {
       const [a, b] = [await proposal.boundingBox(), await spot.boundingBox()];
       return !!a && !!b && Math.abs(b.y - (a.y - 6)) < 2 && Math.abs(b.height - (a.height + 12)) < 2;

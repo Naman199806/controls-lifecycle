@@ -140,3 +140,12 @@ Taxonomy `data/taxonomy/equipment.yml` + migration 0015 merged first (applied to
 | 70 | Equipment risk end to end |
 | 71 | Guided pilot flow: sign-up to first report |
 | 72 | Pilot kit v2 for every asset |
+
+## Wave 16: the AI line engineer, part 1
+| # | Brief | Migration |
+|---|---|---|
+| 73 | Troubleshooting v1 (fault codes + machine assistant) | 0017 |
+| 74 | Robot program and alarm import (FANUC, ABB) | 0018 |
+| 75 | MES and downtime import + line KPIs | 0019 |
+| 76 | Landing page: the AI line engineer | none |
+| 77 | Process parameters and drift (SPC) | 0020 |

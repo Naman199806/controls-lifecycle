@@ -111,14 +111,14 @@ def _fixed_xlsx(data: bytes) -> bytes:
     """openpyxl stamps 'now' into docProps/core.xml and the zip entries: pin both."""
     src = zipfile.ZipFile(io.BytesIO(data))
     out = io.BytesIO()
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as dst:  # stored: deflate output differs between zlib builds
         for info in src.infolist():
             body = src.read(info.filename)
             if info.filename == "docProps/core.xml":
                 body = re.sub(rb"(<dcterms:(?:created|modified)[^>]*>)[^<]*(</dcterms:)",
                               rb"\g<1>" + FIXED_STAMP.encode() + rb"\g<2>", body)
             fixed = zipfile.ZipInfo(info.filename, date_time=FIXED_ZIP_TIME)
-            fixed.compress_type = zipfile.ZIP_DEFLATED
+            fixed.compress_type = zipfile.ZIP_STORED
             fixed.external_attr = info.external_attr
             dst.writestr(fixed, body)
     return out.getvalue()
@@ -129,12 +129,14 @@ def write_sample(out_dir: Path) -> list[Path]:
     plant = report.cover.plant_name
     pdf_name = report_filename(plant, None, REPORT_DATE, "pdf")
     xlsx_name = report_filename(plant, None, REPORT_DATE, "xlsx")
-    old = rl_config.invariant
-    rl_config.invariant = 1  # no timestamp or random id in the PDF
+    old = rl_config.invariant, rl_config.pageCompression
+    # No timestamp or random id, and no deflate: zlib and zlib-ng compress differently, so a
+    # compressed PDF is not byte-identical across machines.
+    rl_config.invariant, rl_config.pageCompression = 1, 0
     try:
         pdf = render_pdf(report, paper="a4")
     finally:
-        rl_config.invariant = old
+        rl_config.invariant, rl_config.pageCompression = old
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = [out_dir / pdf_name, out_dir / xlsx_name, out_dir / "README.md"]
     paths[0].write_bytes(pdf)

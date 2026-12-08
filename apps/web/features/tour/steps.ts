@@ -49,7 +49,7 @@ export const TOUR_STEPS: TourStep[] = [
     title: "AI suggestions need a person",
     body: "AI reads vendor pages and proposes lifecycle facts with a quote and a confidence. Nothing counts until a person confirms it here.",
     path: "/review",
-    target: ['article[aria-label^="Proposal"]', 'ul[aria-label="Proposals waiting for review"]', "main h1"],
+    target: ['article[aria-label*=" proposal "]', 'ul[aria-label="Proposals waiting for review"]', "main h1"],
   },
   {
     id: "report",
