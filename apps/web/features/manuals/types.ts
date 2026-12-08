@@ -1,0 +1,66 @@
+/** Shapes of the manuals API (services/api/src/api/routes/manuals.py).
+ *  Hand-mirrored until api.main registers the router and contracts/openapi.json carries them
+ *  (see PR integration notes); then these become aliases of the generated schema types. */
+
+export type ManualPartStatus = "proposed" | "confirmed" | "rejected";
+export type ManualPartOrigin = "rule" | "ai";
+
+export interface Manual {
+  document_id: string;
+  filename: string | null;
+  size_bytes: number | null;
+  created_at: string;
+  proposed: number;
+  confirmed: number;
+  rejected: number;
+}
+
+export interface ManualPart {
+  id: string;
+  status: ManualPartStatus | string;
+  origin: ManualPartOrigin;
+  label: string;
+  part_number: string;
+  catalog_number: string | null;
+  series: string | null;
+  description: string | null;
+  quantity: number | null;
+  manufacturer: string | null;
+  document_id: string | null;
+  page: number;
+  line: number | null;
+  quote: string | null;
+  confidence: number;
+  model: string | null;
+  catalog_part_id: string | null;
+  reviewed_at?: string | null;
+  review_reason?: string | null;
+  created_at?: string | null;
+}
+
+export interface ManualPartPage { items: ManualPart[]; next_cursor: string | null }
+export interface ManualList { items: Manual[] }
+
+export interface ManualPageText { document_id: string; page: number; page_count: number; lines: string[] }
+
+/** The extract_manual_parts job result (worker/jobs_manuals.py). */
+export interface ManualJobResult {
+  document_id: string;
+  machine_id: string;
+  filename: string;
+  pages_read: number;
+  page_count: number;
+  truncated: boolean;
+  active_content: string[];
+  tables: number;
+  rule_rows: number;
+  ai_rows: number;
+  duplicates: number;
+  candidates: number;
+  candidates_truncated: boolean;
+  ai_status: "used" | "not_needed" | "not_configured" | "failed";
+  ai_calls: number;
+  ai_dropped: number;
+  ai_skipped_lines: number;
+  model: string | null;
+}
