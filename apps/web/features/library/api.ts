@@ -283,7 +283,9 @@ export async function getKnowledge(machineId: string): Promise<Knowledge> {
     await pause(120);
     const k = demo().knowledge;
     if (k.machine_id !== machineId) {
-      return { ...structuredClone(k), machine_id: machineId, machine_name: "", suggestions: [], documents: [],
+      const m = encodeURIComponent(machineId);
+      const links = { ...k.links, manuals: `/machines/${m}/manuals`, process: `/machines/${m}/process`, incidents: `/machines/${m}/incidents` };
+      return { ...structuredClone(k), machine_id: machineId, machine_name: "", suggestions: [], documents: [], links,
         sections: k.sections.map((s) => ({ ...s, body: "", version: 0, edited_at: null, edited_by: null, note: null })) };
     }
     return structuredClone(k);

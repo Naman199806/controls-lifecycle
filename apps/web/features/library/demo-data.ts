@@ -1730,7 +1730,7 @@ export const DEMO_KNOWLEDGE: Knowledge = {
      "kind": "report",
      "id": "pr-capjam",
      "label": "8D: Cap press jams on E-415",
-     "href": "/problem-reports/pr-capjam"
+     "href": "/incidents/inc-capjam/report"
     }
    ],
    "status": "proposed",
@@ -1749,7 +1749,7 @@ export const DEMO_KNOWLEDGE: Knowledge = {
      "kind": "report",
      "id": "pr-capjam",
      "label": "8D: Cap press jams on E-415",
-     "href": "/problem-reports/pr-capjam"
+     "href": "/incidents/inc-capjam/report"
     }
    ],
    "status": "proposed",
@@ -1847,7 +1847,7 @@ export const DEMO_KNOWLEDGE: Knowledge = {
  ],
  "links": {
   "manuals": "/machines/mach-press/manuals",
-  "sops": "/machines/mach-press/sops",
+  "sops": "/lines/line-a1/sops",
   "process": "/machines/mach-press/process",
   "incidents": "/machines/mach-press/incidents"
  },
@@ -1874,7 +1874,7 @@ export const DEMO_SUGGEST: SuggestOut = {
      "kind": "report",
      "id": "pr-capjam",
      "label": "8D: Cap press jams on E-415",
-     "href": "/problem-reports/pr-capjam"
+     "href": "/incidents/inc-capjam/report"
     }
    ],
    "status": "proposed",
@@ -1893,7 +1893,7 @@ export const DEMO_SUGGEST: SuggestOut = {
      "kind": "report",
      "id": "pr-capjam",
      "label": "8D: Cap press jams on E-415",
-     "href": "/problem-reports/pr-capjam"
+     "href": "/incidents/inc-capjam/report"
     }
    ],
    "status": "proposed",
