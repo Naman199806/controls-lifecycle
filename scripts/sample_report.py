@@ -119,7 +119,8 @@ def _fixed_xlsx(data: bytes) -> bytes:
                               rb"\g<1>" + FIXED_STAMP.encode() + rb"\g<2>", body)
             fixed = zipfile.ZipInfo(info.filename, date_time=FIXED_ZIP_TIME)
             fixed.compress_type = zipfile.ZIP_STORED
-            fixed.external_attr = info.external_attr
+            fixed.external_attr = 0o600 << 16  # same on every OS and Python version
+            fixed.create_system = 3
             dst.writestr(fixed, body)
     return out.getvalue()
 

@@ -81,5 +81,16 @@ def test_committed_sample_matches_the_script(tmp_path):
     sample_report.main(["--out", str(tmp_path)])
     fresh = {f.name for f in tmp_path.iterdir()}
     assert fresh <= {f.name for f in committed.iterdir()}
-    for name in (n for n in fresh if n.endswith((".pdf", ".xlsx"))):  # README line endings vary by checkout
+    for name in (n for n in fresh if n.endswith(".pdf")):  # README line endings vary by checkout
         assert (committed / name).read_bytes() == (tmp_path / name).read_bytes(), name
+    # openpyxl's XML bytes depend on the Python version and on whether lxml is installed,
+    # so the workbook is compared cell by cell instead.
+    for name in (n for n in fresh if n.endswith(".xlsx")):
+        assert _cells(committed / name) == _cells(tmp_path / name), name
+
+
+def _cells(path):
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path)
+    return {ws.title: [[c.value for c in row] for row in ws.iter_rows()] for ws in wb.worksheets}
