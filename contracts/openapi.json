@@ -4697,6 +4697,373 @@
         "title": "RiskScore",
         "type": "object"
       },
+      "RobotAlarmOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "occurred_at": {
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "raw_severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Severity"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "text",
+          "occurred_at",
+          "severity"
+        ],
+        "title": "RobotAlarmOut",
+        "type": "object"
+      },
+      "RobotController": {
+        "properties": {
+          "controller_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controller Model"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "robot_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robot Model"
+          },
+          "robot_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robot Name"
+          },
+          "software_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Software Version"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendor"
+        ],
+        "title": "RobotController",
+        "type": "object"
+      },
+      "RobotDocumentOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "created_at"
+        ],
+        "title": "RobotDocumentOut",
+        "type": "object"
+      },
+      "RobotProgramOut": {
+        "properties": {
+          "calls": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Calls",
+            "type": "array"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "io_count": {
+            "default": 0,
+            "title": "Io Count",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_count": {
+            "default": 0,
+            "title": "Line Count",
+            "type": "integer"
+          },
+          "module": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module"
+          },
+          "motion_count": {
+            "default": 0,
+            "title": "Motion Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendor",
+          "name",
+          "kind"
+        ],
+        "title": "RobotProgramOut",
+        "type": "object"
+      },
+      "RobotSection": {
+        "properties": {
+          "alarm_count": {
+            "title": "Alarm Count",
+            "type": "integer"
+          },
+          "alarms_by_severity": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Alarms By Severity",
+            "type": "object"
+          },
+          "called_routines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Called Routines",
+            "type": "array"
+          },
+          "controllers": {
+            "items": {
+              "$ref": "#/components/schemas/RobotController"
+            },
+            "title": "Controllers",
+            "type": "array"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/RobotDocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "io": {
+            "items": {
+              "$ref": "#/components/schemas/RobotSignalOut"
+            },
+            "title": "Io",
+            "type": "array"
+          },
+          "io_count": {
+            "title": "Io Count",
+            "type": "integer"
+          },
+          "last_alarms": {
+            "items": {
+              "$ref": "#/components/schemas/RobotAlarmOut"
+            },
+            "title": "Last Alarms",
+            "type": "array"
+          },
+          "missing_routines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Routines",
+            "type": "array"
+          },
+          "programs": {
+            "items": {
+              "$ref": "#/components/schemas/RobotProgramOut"
+            },
+            "title": "Programs",
+            "type": "array"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tools",
+            "type": "array"
+          },
+          "work_objects": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Work Objects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "controllers",
+          "programs",
+          "io",
+          "io_count",
+          "called_routines",
+          "missing_routines",
+          "tools",
+          "work_objects",
+          "last_alarms",
+          "alarm_count",
+          "alarms_by_severity",
+          "documents"
+        ],
+        "title": "RobotSection",
+        "type": "object"
+      },
+      "RobotSignalOut": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "used_by": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Used By",
+            "type": "array"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendor",
+          "name",
+          "kind",
+          "direction"
+        ],
+        "title": "RobotSignalOut",
+        "type": "object"
+      },
       "ScanIn": {
         "properties": {
           "risk_threshold": {
@@ -8229,6 +8596,50 @@
         "summary": "Refresh Machine Risk",
         "tags": [
           "risk"
+        ]
+      }
+    },
+    "/machines/{machine_id}/robot": {
+      "get": {
+        "description": "Robot programs, controller, I/O map and last alarms from uploaded robot exports (read-only).",
+        "operationId": "machine_robot_machines__machine_id__robot_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RobotSection"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Robot",
+        "tags": [
+          "machines"
         ]
       }
     },

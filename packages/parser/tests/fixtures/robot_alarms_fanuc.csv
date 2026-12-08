@@ -1,0 +1,6 @@
+Date/Time,Code,Severity,Message
+2026-11-30 08:12:03,SRVO-062,SERVO,BZAL alarm (Group:1 Axis:2)
+2026-11-30 08:15:40,MOTN-017,STOP,Limit error (G:1^2 A:1 Hex)
+2026-12-01 14:02:11,INTP-105,WARN,Run request failed
+not a date,PRIO-001,WARN,bad row
+2026-12-02 06:30:00,SRVO-062,SERVO,BZAL alarm (Group:1 Axis:2)
