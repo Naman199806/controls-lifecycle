@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Racklore: find the obsolete equipment and parts in your plant before they fail</title>
-  <meta name="description" content="Racklore reads your asset list, PLC projects and OEM manuals, shows the lifecycle status of every machine and spare part with its source, and helps maintenance and controls teams plan replacements before a discontinued part stops a line.">
+  <title>Racklore: the AI line engineer for your plant</title>
+  <meta name="description" content="Racklore is the AI line engineer for your plant: it knows every machine and part from your asset list, PLC projects and OEM manuals, troubleshoots faults with your manuals, tracks line KPIs, and proposes what to fix next with the cost and the payback. Read-only, every fact cited.">
   <meta name="theme-color" content="#0a0f16">
-  <meta property="og:title" content="Racklore: find the obsolete equipment and parts in your plant before they fail">
-  <meta property="og:description" content="Read-only lifecycle risk for every machine and spare part in the plant, any vendor. Every fact cited. AI proposes, a person confirms.">
+  <meta property="og:title" content="Racklore: the AI line engineer for your plant">
+  <meta property="og:description" content="Knows every machine and part, troubleshoots with your manuals, tracks line KPIs and proposes fixes with cost and payback. Read-only, every fact cited. AI proposes, a person confirms.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/space-grotesk-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,6 +38,10 @@
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></symbol>
     <symbol id="i-factory" viewBox="0 0 24 24"><path d="M3 21V10l5 3V10l5 3V10l5 3V4h3v17H3Z"/><path d="M7 17h2M12 17h2"/></symbol>
+    <symbol id="i-pareto" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20V6M10 20v-9M14 20v-5M18 20v-3"/><path d="M6 5c4 1 8 3 12 9"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-robot" viewBox="0 0 24 24"><path d="M4 21h8"/><path d="M8 21v-4l4-6"/><circle cx="12" cy="11" r="1.6"/><path d="m13.2 10 5.3-4.5"/><path d="m18.5 5.5 1.8 2.3M18.5 5.5l-2.6-1"/></symbol>
     <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></symbol>
   </svg>
 
@@ -49,6 +53,7 @@
         <span>Racklore</span>
       </a>
       <nav class="site-nav" aria-label="Sections">
+        <a href="#capabilities">What it does</a>
         <a href="#how">How it works</a>
         <a href="#tour">Product</a>
         <a href="#trust">Trust</a>
@@ -63,24 +68,25 @@
     <section class="hero dark" id="top" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Lifecycle risk for maintenance and controls teams</p>
-          <h1 id="hero-title">Find the obsolete equipment and parts in your plant <span class="hl">before they fail.</span></h1>
-          <p class="lede">Racklore reads your asset list, PLC projects and OEM manuals and shows the lifecycle status of every machine and spare part, with the source of each fact. Plan replacements on your schedule, not during a breakdown.</p>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>For maintenance, controls and process teams</p>
+          <h1 id="hero-title">The AI line engineer <span class="hl">for your plant.</span></h1>
+          <p class="lede">Racklore knows every machine and part, troubleshoots faults with your manuals, tracks your line&#8217;s KPIs, and tells you what to fix or automate next, with the cost and the payback.</p>
           <div class="actions">
             <a class="btn btn-primary btn-lg" href="#waitlist">Join the waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             <a class="btn btn-ghost-dark btn-lg" href="#how">See how it works</a>
           </div>
           <ul class="hero-points" aria-label="At a glance">
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Read-only, never touches a machine</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Every status shows its source</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Every fact shows its source</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>A person approves every change</li>
           </ul>
         </div>
 
         <figure class="console" aria-labelledby="console-cap" data-scene="rack">
-          <figcaption id="console-cap" class="sr-only">Illustration with demo data, in two scenes. First, Racklore scans a ControlLogix chassis: 1756-L61 is Discontinued with no spare, 1756-OB16E is Active Mature with a spare in another series, 1756-ENBT is End of Life, and the top risk score is 79 out of 100. Second, it reads a plant asset list and gives each machine a status: the Atlas Copco GA37 compressor is Active Mature, the FANUC R-2000iC robot and the Haas Automation VF-2 CNC machine are Active, a torque tool is Discontinued and a pressure gauge is waiting for review.</figcaption>
+          <figcaption id="console-cap" class="sr-only">Illustration with demo data, in three scenes. First, Racklore scans a ControlLogix chassis: 1756-L61 is Discontinued with no spare, 1756-OB16E is Active Mature with a spare in another series, 1756-ENBT is End of Life, and the top risk score is 79 out of 100. Second, it reads a plant asset list and gives each machine a status: the Atlas Copco GA37 compressor is Active Mature, the FANUC R-2000iC robot and the Haas Automation VF-2 CNC machine are Active, a torque tool is Discontinued and a pressure gauge is waiting for review. Third, it ranks a line&#8217;s downtime over 30 days, largest cause first: labeler infeed jams 312 minutes, torque tool faults at station 4 184 minutes, changeovers 141, low air pressure 76 and other causes 52. It then proposes a fix for the top cause, a photo-eye and guide rail at the labeler infeed, as an AI suggestion that needs review: 12,000 dollars, about 130 minutes recovered a month at 40 dollars a minute, a payback of 2.3 months from the fixed calculator. Proposals are coming soon.</figcaption>
           <div class="console-bar">
             <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="console-title"><span class="title-rack">Filler PLC cell <span class="sep">/</span> Local chassis</span><span class="title-assets">Akron Assembly <span class="sep">/</span> Assets</span></span>
+            <span class="console-title"><span class="title-rack">Filler PLC cell <span class="sep">/</span> Local chassis</span><span class="title-assets">Akron Assembly <span class="sep">/</span> Assets</span><span class="title-kpi">Line 2 <span class="sep">/</span> Top losses</span></span>
             <span class="chip-demo">Demo data</span>
             <button class="console-toggle" type="button" aria-pressed="false" hidden>
               <svg class="icon i-pause" aria-hidden="true"><use href="#i-pause"/></svg>
@@ -91,6 +97,7 @@
           <div class="scene-switch" role="group" aria-label="Preview scene" hidden>
             <button type="button" data-scene="rack" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>PLC rack</button>
             <button type="button" data-scene="assets" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg>Plant assets</button>
+            <button type="button" data-scene="kpi" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-pareto"/></svg>Line losses</button>
           </div>
           <div class="console-stage">
           <div class="console-body scene scene-rack" aria-hidden="true">
@@ -141,6 +148,27 @@
             </ol>
             <p class="asset-summary"><span><b>1</b> Discontinued</span><span><b>1</b> Active Mature</span><span><b>1</b> AI suggestion to review</span></p>
           </div>
+          <div class="console-body scene scene-kpi" aria-hidden="true">
+            <div class="assets-head"><span class="mono">line-2-downtime.csv</span><span class="scan-state"><span class="scan-dot"></span><span class="kpi-label">Downtime, last 30 days</span></span></div>
+            <ol class="pareto">
+              <li class="pareto-row"><span class="pareto-cause">Labeler infeed jams</span><span class="pareto-bar"><i class="w-100"></i></span><span class="pareto-min">312 min</span></li>
+              <li class="pareto-row"><span class="pareto-cause">Torque tool faults, station 4</span><span class="pareto-bar"><i class="w-59"></i></span><span class="pareto-min">184 min</span></li>
+              <li class="pareto-row"><span class="pareto-cause">Changeovers</span><span class="pareto-bar"><i class="w-45"></i></span><span class="pareto-min">141 min</span></li>
+              <li class="pareto-row"><span class="pareto-cause">Low air pressure</span><span class="pareto-bar"><i class="w-24"></i></span><span class="pareto-min">76 min</span></li>
+              <li class="pareto-row"><span class="pareto-cause">Other</span><span class="pareto-bar"><i class="w-17"></i></span><span class="pareto-min">52 min</span></li>
+            </ol>
+            <div class="fix" data-cost="12000" data-recovered="130" data-per-min="40" data-payback="2.3">
+              <div class="fix-head"><span class="fix-tag">AI suggestion · needs review</span><span class="fix-soon">Coming soon</span></div>
+              <p class="fix-title"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>Add a photo-eye and guide rail at the labeler infeed</p>
+              <dl class="fix-nums">
+                <div><dt>Cost</dt><dd>$12,000</dd></div>
+                <div><dt>Recovered</dt><dd>130 min/month</dd></div>
+                <div><dt>At</dt><dd>$40/min</dd></div>
+                <div class="fix-payback"><dt>Payback</dt><dd>2.3 months</dd></div>
+              </dl>
+              <p class="fix-note">Payback from the fixed calculator, on your inputs. A person approves the fix.</p>
+            </div>
+          </div><!-- /scene-kpi -->
           </div>
         </figure>
       </div>
@@ -153,6 +181,51 @@
           <li><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span><span class="fs-label">Parts lists</span>OEM manuals</span></li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><span class="fs-label">Plant access</span>Read-only</span></li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg><span><span class="fs-label">Evidence</span>Every fact cited</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Capabilities (brief 76) -->
+    <section class="section" id="capabilities" aria-labelledby="cap-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">What it does</p>
+          <h2 id="cap-title">One engineer that knows the whole line.</h2>
+          <p class="section-lede">Racklore works from the files and exports your plant already has. The last two cards are coming soon.</p>
+        </div>
+        <ul class="caps">
+          <li class="cap reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg></span>
+            <h3>Every asset and part</h3>
+            <p>Every machine, module and spare part from your asset list, PLC projects and OEM manuals, with its lifecycle status, its source and the spares on your shelf.</p>
+          </li>
+          <li class="cap reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg></span>
+            <h3>Troubleshooting with your manuals and history</h3>
+            <p>Describe a fault and get likely causes and checks from your OEM manuals and past work orders, each with the page or record it came from.</p>
+          </li>
+          <li class="cap reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-robot"/></svg></span>
+            <h3>PLC, robot and MES data</h3>
+            <p>Reads PLC projects, robot programs and MES exports to see how the line is built and how it runs. Read-only: it works from exports and never writes to a controller.</p>
+          </li>
+          <li class="cap reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-pareto"/></svg></span>
+            <h3>Line KPIs and top losses</h3>
+            <p>OEE per line and shift from your MES and downtime exports, with the formula and inputs shown, and downtime ranked by cause so the biggest loss is at the top.</p>
+          </li>
+          <li class="cap is-soon reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg></span>
+            <span class="soon">Coming soon</span>
+            <h3>Improvement and automation proposals with ROI</h3>
+            <p>For a top loss, a proposed fix or automation with its cost, the time it recovers and the payback, worked out by a fixed calculator on your inputs. A person approves it.</p>
+          </li>
+          <li class="cap is-soon reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+            <span class="soon">Coming soon</span>
+            <h3>Parts and sensor sourcing</h3>
+            <p>Where to buy a spare part or the sensor a proposal needs, with the vendor source for each option. Your engineers choose what to order.</p>
+          </li>
         </ul>
       </div>
     </section>
@@ -336,7 +409,7 @@
           <div class="card reveal">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
             <h3>Read-only</h3>
-            <p>Racklore never connects to a machine, PLC, HMI, MES or CMMS and has no way to write to one. It reads files your teams already export.</p>
+            <p>Racklore reads files your teams already export and has no way to write to a machine, PLC, robot, HMI, MES or CMMS. It needs no path into the control network, so it works for air-gapped plants too.</p>
           </div>
           <div class="card reveal">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg></span>
@@ -345,13 +418,13 @@
           </div>
           <div class="card reveal">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg></span>
-            <h3>AI proposes, a person confirms</h3>
-            <p>AI output is labelled <span class="tag">AI suggestion · needs review</span> and nothing reaches your catalog until a person confirms it. AI never decides whether a part is compatible or safe to install.</p>
+            <h3>AI proposes, people approve</h3>
+            <p>AI output is labelled <span class="tag">AI suggestion · needs review</span> and nothing reaches your catalog or plan until a person approves it. AI never decides whether a part is compatible or safe to install.</p>
           </div>
           <div class="card reveal">
-            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-offline"/></svg></span>
-            <h3>Works for air-gapped plants</h3>
-            <p>No path into the control network is needed. Export on an engineering workstation and upload from any machine with internet access. The optional collector opens no inbound ports.</p>
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg></span>
+            <h3>Fixed calculators for money numbers</h3>
+            <p>Cost, downtime cost and payback come from fixed calculators on inputs you can see and change. AI can propose a fix; it never invents the numbers behind it.</p>
           </div>
         </div>
       </div>
@@ -394,8 +467,8 @@
         </div>
         <div class="faq">
           <details>
-            <summary>Does Racklore connect to our PLCs or control network?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-            <p>No. Racklore works from files your teams export: asset lists, PLC projects and manuals. It never connects to a machine, PLC, HMI, MES or CMMS and cannot write to them. If you use the collector, it watches a folder, opens files read-only, listens on no ports and only makes outbound HTTPS calls to Racklore.</p>
+            <summary>Does it connect to our PLCs or MES?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Not today. Racklore works from exports your teams already make: asset lists, PLC projects, robot programs, MES and downtime exports, and manuals. A read-only connector that pulls the same data on a schedule is planned for later; it will read only and never write to a PLC, robot or MES. If you use the collector, it watches a folder, opens files read-only, listens on no ports and only makes outbound HTTPS calls to Racklore.</p>
           </details>
           <details>
             <summary>How do you handle security and our data?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
@@ -501,13 +574,14 @@
         <span>Racklore</span>
       </a>
       <nav class="footer-nav" aria-label="Footer">
+        <a href="#capabilities">What it does</a>
         <a href="#how">How it works</a>
         <a href="#tour">Product</a>
         <a href="#trust">Trust</a>
         <a href="#faq">FAQ</a>
         <a href="#waitlist">Waitlist</a>
       </nav>
-      <p class="footer-fine">© 2026 Racklore · Read-only lifecycle risk for plant equipment · No tracking, no cookies</p>
+      <p class="footer-fine">© 2026 Racklore · The AI line engineer for your plant · Read-only · No tracking, no cookies</p>
     </div>
   </footer>
 </body>
