@@ -1,5 +1,5 @@
 /*
- * racklore.ai landing page (brief 62). Control-room dark hero and bands, calm light content sections,
+ * racklore.ai landing page (briefs 62 and 68). Control-room dark hero and bands, calm light content sections,
  * one amber accent, lifecycle colours for meaning. Design system notes: design-system/.
  * Color tokens in the first :root block are copied from apps/web/app/globals.css (a test keeps them in sync).
  */
@@ -201,7 +201,7 @@ button { font: inherit; color: inherit; }
 @media (min-width: 1024px) { .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; } }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--d-muted); border: 1px solid var(--d-line-strong); padding: 6px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.02); }
 .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 3px rgb(232 137 12 / 0.2); }
-.hero h1 { margin-top: 24px; font-size: clamp(2.5rem, 1.4rem + 4.6vw, 4.25rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.02; max-width: 15ch; }
+.hero h1 { margin-top: 24px; font-size: clamp(2.25rem, 1.3rem + 3.4vw, 3.625rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; max-width: 17ch; }
 .hero .hl { color: var(--color-accent); }
 .lede { margin-top: 22px; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem); line-height: 1.6; color: var(--d-muted); max-width: 54ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
@@ -289,8 +289,56 @@ button { font: inherit; color: inherit; }
 .risk-note { grid-column: 1 / -1; font-size: 0.75rem; color: var(--d-faint); }
 .risk-row.is-hidden { opacity: 0; transform: translateY(8px); }
 
+/* Console scenes (brief 68): PLC rack, then a plant asset list. Both sit in one grid cell, so the
+   console keeps the height of the taller scene and switching never shifts the layout. Without JS only
+   the rack shows; with JS the script sets data-scene and cycles, or the scene buttons switch by hand. */
+.console-stage { display: grid; }
+.scene { grid-area: 1 / 1; transition: opacity 320ms var(--ease), visibility 0s linear 0s; }
+html:not(.js) .scene-assets, html:not(.js) .title-assets { display: none; }
+.js .console[data-scene="rack"] .scene-assets,
+.js .console[data-scene="assets"] .scene-rack { opacity: 0; visibility: hidden; transition: opacity 320ms var(--ease), visibility 0s linear 320ms; }
+.js .console[data-scene="rack"] .title-assets,
+.js .console[data-scene="assets"] .title-rack { display: none; }
+
+.scene-switch { display: flex; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--d-line); background: var(--d-bg-2); }
+.scene-switch[hidden] { display: none; }
+.scene-switch button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--d-muted); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.scene-switch button:hover { color: var(--d-ink); background: rgb(255 255 255 / 0.04); }
+.scene-switch button[aria-pressed="true"] { color: var(--d-ink); background: var(--d-panel-2); border-color: var(--d-line-strong); }
+.scene-switch button[aria-pressed="true"] .icon { color: var(--color-accent); }
+.scene-switch .icon { width: 16px; height: 16px; }
+
+.scene-assets { display: flex; flex-direction: column; }
+.asset-summary { margin-top: auto; }
+.assets-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--d-faint); }
+.asset-cols { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 12px; padding: 0 12px; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--d-faint); margin-bottom: -12px; }
+.asset-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.asset-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; border: 1px solid var(--d-line); border-radius: 8px; background: rgb(255 255 255 / 0.015); font-size: 0.8125rem; transition: border-color 260ms var(--ease), background-color 260ms var(--ease); }
+.asset-id { color: var(--d-muted); font-size: 0.75rem; }
+.asset-name { display: grid; min-width: 0; }
+.asset-name b { color: var(--d-ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asset-name small { color: var(--d-faint); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asset-status { position: relative; display: grid; justify-items: end; min-width: 104px; }
+.asset-status .pill { transition: opacity 260ms var(--ease), transform 260ms var(--ease); }
+.asset-row.is-pending .pill { opacity: 0; transform: translateX(6px); }
+.asset-row.is-pending .asset-status::before { content: "Checking"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-family: var(--font-mono); font-size: 0.6875rem; color: var(--d-faint); }
+.asset-row.is-current { border-color: rgb(232 137 12 / 0.55); background: rgb(232 137 12 / 0.06); }
+.asset-row.is-current .asset-status::before { color: var(--color-accent); }
+.pill-review { color: var(--d-muted); border-color: var(--d-line-strong); background: var(--d-panel-2); }
+.asset-summary { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 10px 12px; border: 1px solid var(--d-line); border-radius: 8px; background: var(--d-panel-2); font-size: 0.8125rem; color: var(--d-muted); transition: opacity 320ms var(--ease); }
+.asset-summary b { color: var(--d-ink); font-family: var(--font-mono); font-variant-numeric: tabular-nums; margin-right: 2px; }
+.asset-summary.is-pending { opacity: 0; }
+@media (max-width: 479px) {
+  .asset-cols { display: none; }
+  .asset-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+  .asset-id { grid-column: 1 / -1; font-size: 0.6875rem; color: var(--d-faint); }
+  .asset-status { min-width: 92px; }
+}
+
 /* Facts strip */
-.facts-strip { list-style: none; margin: 72px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border-top: 1px solid var(--d-line); }
+.facts-strip { list-style: none; margin: 72px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border-top: 1px solid var(--d-line); }
+@media (min-width: 768px) and (max-width: 1239px) { .facts-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1240px) { .facts-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .facts-strip li { display: flex; gap: 12px; align-items: flex-start; padding: 24px 20px 28px 0; color: var(--d-ink); font-size: 0.9375rem; font-weight: 500; }
 .facts-strip .icon { color: var(--color-accent); margin-top: 2px; }
 .fs-label { display: block; font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--d-faint); font-weight: 400; margin-bottom: 4px; }
