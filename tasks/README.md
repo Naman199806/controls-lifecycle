@@ -131,3 +131,12 @@ Taxonomy `data/taxonomy/equipment.yml` + migration 0015 merged first (applied to
 | 65 | All-equipment catalog and risk | none |
 | 66 | OEM manual and spare-parts-list reader | none |
 | 67 | Catalog bootstrap for every equipment vendor | none |
+
+## Wave 15 (started 2026-12-07)
+| # | Brief |
+|---|---|
+| 68 | Landing page: every asset |
+| 69 | Unified review queue (lifecycle, assets, manual parts) |
+| 70 | Equipment risk end to end |
+| 71 | Guided pilot flow: sign-up to first report |
+| 72 | Pilot kit v2 for every asset |
