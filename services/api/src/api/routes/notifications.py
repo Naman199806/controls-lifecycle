@@ -86,7 +86,7 @@ class PrefsIn(BaseModel):
     tz: str = Field(default="UTC", min_length=1, max_length=64)
 
 
-class ChannelOut(BaseModel):
+class NotifyChannelOut(BaseModel):
     channel: SettingsChannel
     enabled: bool
     configured: bool
@@ -96,7 +96,7 @@ class ChannelOut(BaseModel):
 
 
 class ChannelList(BaseModel):
-    items: list[ChannelOut]
+    items: list[NotifyChannelOut]
 
 
 class ChannelIn(BaseModel):
@@ -166,8 +166,8 @@ def delivery_out(d) -> DeliveryOut:
                        sent_at=d.sent_at, read_at=d.read_at)
 
 
-def channel_out(c) -> ChannelOut:
-    return ChannelOut(channel=c.channel, enabled=c.enabled, configured=bool(c.config), config=c.config,
+def channel_out(c) -> NotifyChannelOut:
+    return NotifyChannelOut(channel=c.channel, enabled=c.enabled, configured=bool(c.config), config=c.config,
                       updated_at=c.updated_at)
 
 
@@ -227,8 +227,8 @@ def list_channels(principal=Depends(require("plant:write"))) -> ChannelList:
         return ChannelList(items=[channel_out(c) for c in store.notifications.get_channels(s)])
 
 
-@router.put("/notifications/channels/{channel}", response_model=ChannelOut)
-def set_channel(channel: SettingsChannel, body: ChannelIn, principal=Depends(require("plant:write"))) -> ChannelOut:
+@router.put("/notifications/channels/{channel}", response_model=NotifyChannelOut)
+def set_channel(channel: SettingsChannel, body: ChannelIn, principal=Depends(require("plant:write"))) -> NotifyChannelOut:
     with tenant_db(principal) as s:
         return channel_out(store.notifications.set_channel(s, channel, body.config, enabled=body.enabled))
 
@@ -254,3 +254,6 @@ def list_deliveries(cursor: Optional[str] = None, limit: int = Query(50, ge=1, l
 def retry_delivery(delivery_id: UUID, principal=Depends(require("plant:write"))) -> DeliveryOut:
     with tenant_db(principal) as s:
         return delivery_out(store.notifications.request_retry(s, delivery_id))
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+ChannelOut = NotifyChannelOut

@@ -10,6 +10,8 @@ const ITEMS = [
   { href: "/settings/company", label: "Company", hint: "Name and ID" },
   { href: "/settings/integrations", label: "Integrations", hint: "MaintainX, Fiix" },
   { href: "/settings/audit", label: "Audit trail", hint: "Who did what, when" },
+  { href: "/settings/notifications", label: "Notifications", hint: "Reports and alerts" },
+  { href: "/settings/security", label: "Security", hint: "SSO, export, deletion" },
 ] as const;
 
 /** Settings sub-nav: a vertical list on desktop, a scrollable tab row on phones. */

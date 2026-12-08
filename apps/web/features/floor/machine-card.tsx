@@ -3,7 +3,8 @@
  *  work, and what was logged (including entries still waiting to send). Works from the saved copy offline. */
 import { useEffect, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { CatalogNo, Skeleton } from "@/components/ui/primitives";
+import { Skeleton } from "@/components/ui/primitives";
+import { PartChip } from "@/components/parts/part-chip";
 import { useLoad } from "@/features/plants/use-load";
 import { isMockMode, loadCard } from "./api";
 import { cacheAgeLabel, durationLabel, minutesBetween } from "./logic";
@@ -109,7 +110,7 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
               {card.open_faults.map((f) => (
                 <li key={f.id} className="py-2">
                   <p className="text-base font-semibold text-ink">{f.title}</p>
-                  <p className="text-sm text-ink-muted">{f.fault_code ? <><CatalogNo>{f.fault_code}</CatalogNo> · </> : null}{f.status} · since {when(f.started_at)}</p>
+                  <p className="text-sm text-ink-muted">{f.fault_code ? <><span className="font-mono">{f.fault_code}</span> · </> : null}{f.status} · since {when(f.started_at)}</p>
                 </li>
               ))}
             </ul>
@@ -134,7 +135,7 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
             <ul className="divide-y divide-line">
               {card.spares.map((p) => (
                 <li key={`${p.catalog_number}-${p.series ?? ""}`} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                  <span><CatalogNo>{p.raw_catalog_number}</CatalogNo> <span className="text-sm text-ink-muted">· {p.installed} fitted</span></span>
+                  <span><PartChip catalog={p.raw_catalog_number} noReserve /> <span className="text-sm text-ink-muted">· {p.installed} fitted</span></span>
                   <PartBadge spare={p} />
                 </li>
               ))}

@@ -139,7 +139,7 @@ class PilotPatch(BaseModel):
     status: Optional[Literal["active", "closed"]] = None
 
 
-class CardOut(BaseModel):
+class PilotCardOut(BaseModel):
     key: CardKey
     label: str
     done: bool
@@ -160,13 +160,13 @@ class OnboardingOut(BaseModel):
     cost_per_hour: float
     cost_source: str
     cost_is_default: bool
-    cards: list[CardOut]
+    cards: list[PilotCardOut]
     done: int
     missing: list[CardKey]
     ready_for_report: bool
 
 
-class ReviewItemOut(BaseModel):
+class PilotReviewItemOut(BaseModel):
     kind: Literal["machine", "part"]
     ref: str
     label: str
@@ -181,7 +181,7 @@ class ReviewItemOut(BaseModel):
 class ReviewQueueOut(BaseModel):
     line_id: UUID
     cost_per_hour: float
-    items: list[ReviewItemOut]
+    items: list[PilotReviewItemOut]
 
 
 class ObsoletePartOut(BaseModel):
@@ -383,7 +383,7 @@ def onboarding(line_id: UUID, principal=Depends(require("plant:read"))) -> Onboa
     cards = []
     for k in lh.INPUTS:
         n, detail = _detail(k, c)
-        cards.append(CardOut(key=k, label=lh.INPUT_LABELS[k], done=k in have, count=n, detail=detail, **CARDS[k]))
+        cards.append(PilotCardOut(key=k, label=lh.INPUT_LABELS[k], done=k in have, count=n, detail=detail, **CARDS[k]))
     return OnboardingOut(
         line_id=ctx.line_id, line=ctx.line, plant_id=ctx.plant_id, plant=ctx.plant, machines=c.machines,
         pilot=_pilot_out(ctx.pilot) if ctx.pilot else None, cost_per_hour=ctx.cost_per_hour,
@@ -446,7 +446,7 @@ def review_queue(line_id: UUID, principal=Depends(require("plant:read")),
         ctx = line_context(s, line_id)
         items = _store().review_queue(s, ctx.line_id, since=since)
     rate = ctx.cost_per_hour
-    out = [ReviewItemOut(kind=i.kind, ref=i.ref, label=i.label, detail=i.detail, count=i.count,
+    out = [PilotReviewItemOut(kind=i.kind, ref=i.ref, label=i.label, detail=i.detail, count=i.count,
                          impact_hours=round(i.impact_minutes / 60.0, 2),
                          impact_cost=int(round(i.impact_minutes / 60.0 * rate)), machine_id=i.machine_id,
                          target=i.target) for i in items]
@@ -563,3 +563,7 @@ def pilot_report(pilot_id: UUID, principal=Depends(require("plant:read")),
 
 
 __all__ = ["get_pilot_today", "router"]
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+CardOut = PilotCardOut
+ReviewItemOut = PilotReviewItemOut

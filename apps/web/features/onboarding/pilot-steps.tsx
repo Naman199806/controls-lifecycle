@@ -1,11 +1,12 @@
 "use client";
 /** The five /onboard steps (brief 107). Numbers come from the API (rules.line_health); nothing here computes a
  *  verdict. The headline is one of the rules' fixed sentences, never written by an AI. */
+import { PartChip } from "@/components/parts/part-chip";
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import {
-  Badge, Button, Card, CardHeader, CatalogNo, EmptyState, Field, Input, Select, Stat, StatusPill, Table, Td, Th,
+  Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select, Stat, StatusPill, Table, Td, Th,
 } from "@/components/ui/primitives";
 import type { Machine } from "@/lib/types";
 import { download, healthPath, pilotPdfPath, uploadCardFile } from "./pilot-api";
@@ -192,7 +193,7 @@ export function ReportStep({ h, o }: { h: LineHealth; o: Onboarding }) {
               {h.obsolete.rows.map((r) => (
                 <tr key={r.device_id}>
                   <Td><StatusPill status={r.lifecycle_status} /></Td>
-                  <Td><CatalogNo>{r.catalog_number}</CatalogNo><span className="block text-xs text-ink-muted md:hidden">{r.machine} / {r.device_name}</span></Td>
+                  <Td><PartChip catalog={r.catalog_number} /><span className="block text-xs text-ink-muted md:hidden">{r.machine} / {r.device_name}</span></Td>
                   <Td className="hidden md:table-cell">{r.machine} / {r.device_name}</Td>
                   <Td>{r.spares_on_shelf == null ? "Not checked" : r.spares_on_shelf === 0 ? <Badge tone="danger">No spare</Badge> : `${r.spares_on_shelf} on shelf`}</Td>
                   <Td className="hidden break-all text-xs text-ink-muted lg:table-cell">{r.lifecycle_source ?? "Not researched"}</Td>

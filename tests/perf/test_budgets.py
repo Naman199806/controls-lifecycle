@@ -78,9 +78,7 @@ def test_fixture_is_line_scale(fx):
 
 @pytest.mark.parametrize("name, path", [
     ("kpis_today", "/lines/{line}/kpis?days=1"),
-    pytest.param("kpis_week", "/lines/{line}/kpis?days=7", marks=pytest.mark.xfail(
-        strict=False, reason="KPI tab, not the overview: ~900 ms, in rules.kpi.oee (O(periods x stops)), not SQL. "
-                             "Fix: tests/perf/proposed/rules-kpi-index-stops.patch (rules is not owned by brief 111)")),
+    ("kpis_week", "/lines/{line}/kpis?days=7"),
     ("live", "/lines/{line}/live"),
     ("machines", "/lines/{line}/machines?limit=50"),
     ("open_incidents", "/incidents?line_id={line}&status=open,monitoring&limit=50"),

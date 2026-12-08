@@ -57,7 +57,7 @@ def _s(v: Any) -> Optional[str]:
 
 # ---- schemas --------------------------------------------------------------------------------
 
-class TagOut(BaseModel):
+class FloorTagOut(BaseModel):
     id: str
     machine_id: str
     machine_name: str
@@ -69,7 +69,7 @@ class TagOut(BaseModel):
 
 
 class TagList(BaseModel):
-    items: list[TagOut]
+    items: list[FloorTagOut]
 
 
 class LabelsIn(BaseModel):
@@ -170,7 +170,7 @@ class FloorLogOut(BaseModel):
     created_at: datetime
 
 
-class CardOut(BaseModel):
+class FloorCardOut(BaseModel):
     machine: FloorMachineOut
     open_faults: list[FaultOut]
     fixes: list[FixOut]
@@ -198,7 +198,7 @@ class SyncIn(BaseModel):
     logs: list[FloorLogIn] = Field(max_length=MAX_BATCH)
 
 
-class SyncOut(BaseModel):
+class FloorSyncOut(BaseModel):
     accepted: list[FloorLogOut]
     duplicates: list[str]
     conflicts: list[FloorLogOut]
@@ -225,8 +225,8 @@ class PhotoOut(BaseModel):
 
 # ---- mappers --------------------------------------------------------------------------------
 
-def tag_out(t: Any) -> TagOut:
-    return TagOut(id=str(t.id), machine_id=str(t.machine_id), machine_name=t.machine_name, token=t.token,
+def tag_out(t: Any) -> FloorTagOut:
+    return FloorTagOut(id=str(t.id), machine_id=str(t.machine_id), machine_name=t.machine_name, token=t.token,
                   printed_at=t.printed_at, revoked=t.revoked, revoked_at=t.revoked_at, created_at=t.created_at)
 
 
@@ -242,9 +242,9 @@ def log_out(x: Any) -> FloorLogOut:
         created_at=x.created_at)
 
 
-def card_out(c: Any) -> CardOut:
+def card_out(c: Any) -> FloorCardOut:
     m = c.machine
-    return CardOut(
+    return FloorCardOut(
         machine=FloorMachineOut(id=str(m.id), name=m.name, line_id=str(m.line_id), line_name=m.line_name,
                                 plant_id=str(m.plant_id), plant_name=m.plant_name),
         open_faults=[FaultOut(id=str(f.id), title=f.title, status=f.status, severity=f.severity,
@@ -375,14 +375,14 @@ def line_tags(line_id: UUID, principal=Depends(require("plant:read"))) -> TagLis
         return TagList(items=[tag_out(t) for t in _repo().list_for_line(s, line_id)])
 
 
-@router.post("/floor/tags/{tag_id}/revoke", response_model=TagOut)
-def revoke_tag(tag_id: UUID, principal=Depends(require("plant:write"))) -> TagOut:
+@router.post("/floor/tags/{tag_id}/revoke", response_model=FloorTagOut)
+def revoke_tag(tag_id: UUID, principal=Depends(require("plant:write"))) -> FloorTagOut:
     with tenant_db(principal) as s:
         return tag_out(_repo().revoke(s, tag_id))
 
 
-@router.post("/machines/{machine_id}/floor/tag/reissue", response_model=TagOut)
-def reissue_tag(machine_id: UUID, principal=Depends(require("plant:write"))) -> TagOut:
+@router.post("/machines/{machine_id}/floor/tag/reissue", response_model=FloorTagOut)
+def reissue_tag(machine_id: UUID, principal=Depends(require("plant:write"))) -> FloorTagOut:
     with tenant_db(principal) as s:
         return tag_out(_repo().reissue(s, machine_id))
 
@@ -399,8 +399,8 @@ def resolve_token(token: str, principal=Depends(require("plant:read"))) -> Resol
 
 # ---- card and logs --------------------------------------------------------------------------
 
-@router.get("/machines/{machine_id}/floor/card", response_model=CardOut)
-def machine_card(machine_id: UUID, principal=Depends(require("plant:read"))) -> CardOut:
+@router.get("/machines/{machine_id}/floor/card", response_model=FloorCardOut)
+def machine_card(machine_id: UUID, principal=Depends(require("plant:read"))) -> FloorCardOut:
     with tenant_db(principal) as s:
         return card_out(_repo().card(s, machine_id))
 
@@ -437,8 +437,8 @@ async def upload_photo(request: Request, principal=Depends(require("plant:write"
     return PhotoOut(photo_ref=ref, media_type=media)
 
 
-@router.post("/floor/sync", response_model=SyncOut)
-def sync_logs(body: SyncIn, principal=Depends(require("plant:write"))) -> SyncOut:
+@router.post("/floor/sync", response_model=FloorSyncOut)
+def sync_logs(body: SyncIn, principal=Depends(require("plant:write"))) -> FloorSyncOut:
     """Logs from the phone's queue. Same entry again: `duplicates`. Same client_id with other content: kept as a
     second entry in `conflicts` (conflict_of names the first), never overwritten."""
     repo = _repo()
@@ -457,7 +457,7 @@ def sync_logs(body: SyncIn, principal=Depends(require("plant:write"))) -> SyncOu
             tag_id=x.tag_id))
     with tenant_db(principal) as s:
         r = repo.record_logs(s, batch)
-    return SyncOut(accepted=[log_out(x) for x in r.accepted], duplicates=[str(x) for x in r.duplicates],
+    return FloorSyncOut(accepted=[log_out(x) for x in r.accepted], duplicates=[str(x) for x in r.duplicates],
                    conflicts=[log_out(x) for x in r.conflicts])
 
 
@@ -505,3 +505,8 @@ def stock_decision(log_id: UUID, body: StockDecisionIn, principal=Depends(requir
 
 __all__ = ["LABELS_PER_PAGE", "LabelCell", "card_out", "layout_labels", "log_out", "render_labels_pdf", "router",
            "scan_url", "tag_out"]
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+CardOut = FloorCardOut
+SyncOut = FloorSyncOut
+TagOut = FloorTagOut

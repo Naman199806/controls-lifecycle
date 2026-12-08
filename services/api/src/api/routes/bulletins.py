@@ -96,13 +96,13 @@ class ImportErrorOut(BaseModel):
     message: str
 
 
-class ImportOut(BaseModel):
+class BulletinImportOut(BaseModel):
     created: int
     items: list[BulletinOut]
     errors: list[ImportErrorOut] = Field(description="Every bad row; when any, nothing was imported")
 
 
-class AlertOut(BaseModel):
+class BulletinAlertOut(BaseModel):
     id: UUID
     machine_id: UUID
     machine_name: str
@@ -117,12 +117,12 @@ class AlertOut(BaseModel):
     bulletin: BulletinOut
 
 
-class AlertPage(BaseModel):
-    items: list[AlertOut]
+class BulletinAlertPage(BaseModel):
+    items: list[BulletinAlertOut]
     next_cursor: Optional[str] = None
 
 
-class DecisionIn(BaseModel):
+class BulletinDecisionIn(BaseModel):
     status: Literal["acknowledged", "dismissed"]
 
 
@@ -166,7 +166,7 @@ class FixesOut(BaseModel):
     items: list[RankedFixOut]
     counts: dict[str, int]
     sops: list[FixSopOut]
-    bulletins: list[AlertOut]
+    bulletins: list[BulletinAlertOut]
     policy_version: str
     source: str = Field(description="The cited ranking policy")
     label: str = RANK_LABEL
@@ -181,8 +181,8 @@ def bulletin_out(b: Any) -> BulletinOut:
                        fault_codes=list(b.fault_codes), alert_text=b.alert_text, created_at=b.created_at)
 
 
-def alert_out(m: Any) -> AlertOut:
-    return AlertOut(id=m.id, machine_id=m.machine_id, machine_name=m.machine_name, line_id=m.line_id,
+def alert_out(m: Any) -> BulletinAlertOut:
+    return BulletinAlertOut(id=m.id, machine_id=m.machine_id, machine_name=m.machine_name, line_id=m.line_id,
                     matched_on=m.matched_on, catalog_number=m.catalog_number, device_id=m.device_id,
                     alert_text=m.alert_text, status=m.status, decided_at=m.decided_at, created_at=m.created_at,
                     bulletin=bulletin_out(m.bulletin))
@@ -334,14 +334,14 @@ def create_bulletin(body: BulletinIn, principal=Depends(require("plant:write")))
         return bulletin_out(sb.create(s, _to_store(body), source="manual"))
 
 
-@router.post("/bulletins/import", response_model=ImportOut)
-def import_bulletins(body: ImportIn, principal=Depends(require("plant:write"))) -> ImportOut:
+@router.post("/bulletins/import", response_model=BulletinImportOut)
+def import_bulletins(body: ImportIn, principal=Depends(require("plant:write"))) -> BulletinImportOut:
     import store.bulletins as sb
 
     rows = body.rows if body.rows is not None else sb.parse_csv(body.csv or "")
     with tenant_db(principal) as s:
         got = sb.import_rows(s, rows)
-    return ImportOut(created=len(got.created), items=[bulletin_out(b) for b in got.created],
+    return BulletinImportOut(created=len(got.created), items=[bulletin_out(b) for b in got.created],
                      errors=[ImportErrorOut(row=r, message=m) for r, m in got.errors])
 
 
@@ -355,33 +355,33 @@ def match_now(principal=Depends(require("plant:write"))) -> MatchRunOut:
                        alerts_created=len(run.created))
 
 
-@router.get("/bulletin-alerts", response_model=AlertPage)
+@router.get("/bulletin-alerts", response_model=BulletinAlertPage)
 def list_alerts(status: Optional[AlertStatus] = "open", cursor: Optional[str] = None,
-                limit: int = Query(default=50, ge=1, le=500), principal=Depends(require("plant:read"))) -> AlertPage:
+                limit: int = Query(default=50, ge=1, le=500), principal=Depends(require("plant:read"))) -> BulletinAlertPage:
     import store.bulletins as sb
 
     with tenant_db(principal) as s:
         page = sb.list_matches(s, status=status, cursor=cursor, limit=limit)
-    return AlertPage(items=[alert_out(m) for m in page.items], next_cursor=page.next_cursor)
+    return BulletinAlertPage(items=[alert_out(m) for m in page.items], next_cursor=page.next_cursor)
 
 
-@router.post("/bulletin-alerts/{match_id}/decision", response_model=AlertOut)
-def decide_alert(match_id: UUID, body: DecisionIn, principal=Depends(require("plant:write"))) -> AlertOut:
+@router.post("/bulletin-alerts/{match_id}/decision", response_model=BulletinAlertOut)
+def decide_alert(match_id: UUID, body: BulletinDecisionIn, principal=Depends(require("plant:write"))) -> BulletinAlertOut:
     import store.bulletins as sb
 
     with tenant_db(principal) as s:
         return alert_out(sb.decide(s, match_id, body.status))
 
 
-@router.get("/machines/{machine_id}/bulletins", response_model=AlertPage)
+@router.get("/machines/{machine_id}/bulletins", response_model=BulletinAlertPage)
 def machine_bulletins(machine_id: UUID, status: Optional[AlertStatus] = "open",
                       fault_code: Optional[str] = Query(default=None, max_length=40),
-                      principal=Depends(require("plant:read"))) -> AlertPage:
+                      principal=Depends(require("plant:read"))) -> BulletinAlertPage:
     import store.bulletins as sb
 
     with tenant_db(principal) as s:
         got = sb.for_machine(s, machine_id, status=status, fault_code=fault_code)
-    return AlertPage(items=[alert_out(m) for m in got])
+    return BulletinAlertPage(items=[alert_out(m) for m in got])
 
 
 @router.get("/machines/{machine_id}/fixes", response_model=FixesOut)
@@ -396,3 +396,9 @@ def machine_fixes(machine_id: UUID, code: Optional[str] = Query(default=None, ma
 
 __all__ = ["FixInputs", "FixesOut", "RANK_LABEL", "alert_out", "bulletin_out", "fixes_out", "get_fix_loader",
            "load_fix_inputs", "router"]
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+AlertOut = BulletinAlertOut
+AlertPage = BulletinAlertPage
+DecisionIn = BulletinDecisionIn
+ImportOut = BulletinImportOut
