@@ -6,8 +6,8 @@ import {
 } from "react";
 import { Button, cx } from "@/components/ui/primitives";
 import {
-  IDLE, keyAction, placePopover, progressLabel, readSeen, reduce, routeMatches, startRequested, stepPath, writeSeen,
-  type Placement, type Rect, type TourAction, type TourStep,
+  IDLE, activeSteps, keyAction, placePopover, progressLabel, readSeen, reduce, routeFound, routeMatches, startRequested, stepPath,
+  writeSeen, type Placement, type Rect, type TourAction, type TourStep,
 } from "./machine";
 import { TOUR_STEPS } from "./steps";
 
@@ -39,8 +39,9 @@ function markSeen() {
  * client-side navigation between the pages it walks through. Starts from `?tour=1` or `useTour().start()`.
  */
 export function TourProvider({ children }: { children: ReactNode }) {
+  const steps = useAvailableSteps();
   const [state, dispatchRaw] = useReducer(
-    (s: typeof IDLE, a: TourAction) => reduce(s, a, TOUR_STEPS.length), IDLE,
+    (s: typeof IDLE, a: TourAction) => reduce(s, a, steps.length), IDLE,
   );
   const seen = useSyncExternalStore(subscribeSeen, () => readSeen(storage()), () => true);
 
@@ -57,12 +58,40 @@ export function TourProvider({ children }: { children: ReactNode }) {
       <Suspense fallback={null}><StartFromQuery onStart={start} /></Suspense>
       {state.status === "running" && (
         <Suspense fallback={null}>
-          <TourOverlay index={state.index} device={state.device} dispatch={dispatch}
+          <TourOverlay steps={steps} index={Math.min(state.index, steps.length - 1)} device={state.device} dispatch={dispatch}
             onFinish={() => { markSeen(); dispatchRaw({ type: "next" }); }} />
         </Suspense>
       )}
     </TourContext.Provider>
   );
+}
+
+const OPTIONAL_ROUTES = [...new Set(TOUR_STEPS.flatMap((s) => (s.requires ? [s.requires] : [])))];
+const CORE_STEPS = activeSteps(TOUR_STEPS, () => false);
+
+/** Core steps at once; an optional step joins when a HEAD request finds its page (e.g. proposals, brief 78). */
+function useAvailableSteps(): TourStep[] {
+  const [found, setFound] = useState<ReadonlySet<string>>(() => new Set());
+  useEffect(() => {
+    if (!OPTIONAL_ROUTES.length) return;
+    let cancelled = false;
+    const probe = (path: string) => fetch(path, { method: "HEAD", cache: "no-store" })
+      .then((r) => (routeFound(r.status) ? path : null), () => null);
+    void Promise.all(OPTIONAL_ROUTES.map(probe)).then((hits) => {
+      if (!cancelled) setFound(new Set(hits.filter((h): h is string => h != null)));
+    });
+    return () => { cancelled = true; };
+  }, []);
+  return useMemo(() => (found.size ? activeSteps(TOUR_STEPS, (p) => found.has(p)) : CORE_STEPS), [found]);
+}
+
+/** Read-only demo lookup: type into a React-controlled field and submit its form, as a person would. */
+function fillAndSubmit(field: HTMLInputElement | HTMLTextAreaElement, value: string) {
+  const proto = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(field, value);
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  // Let React re-render with the new value (it enables the submit button) before submitting.
+  requestAnimationFrame(() => field.form?.requestSubmit());
 }
 
 function StartFromQuery({ onStart }: { onStart: () => void }) {
@@ -113,14 +142,14 @@ const PAD = 6;
 const FIND_TIMEOUT_MS = 8000;
 const FALLBACK_AFTER_MS = 2500;
 
-function TourOverlay({ index, device, dispatch, onFinish }: {
-  index: number; device: string | null; dispatch: (a: TourAction) => void; onFinish: () => void;
+function TourOverlay({ steps, index, device, dispatch, onFinish }: {
+  steps: TourStep[]; index: number; device: string | null; dispatch: (a: TourAction) => void; onFinish: () => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams().toString();
-  const step = TOUR_STEPS[index];
-  const total = TOUR_STEPS.length;
+  const step = steps[index];
+  const total = steps.length;
   const last = index === total - 1;
   const path = stepPath(step, { devicePath: device });
   const here = routeMatches(path, { pathname, search });
@@ -143,8 +172,14 @@ function TourOverlay({ index, device, dispatch, onFinish }: {
     if (!here) return;
     let cancelled = false;
     const started = Date.now();
+    let filled = !step.fill;
     const look = () => {
       if (cancelled) return;
+      if (!filled && step.fill) {
+        const field = Array.from(document.querySelectorAll<HTMLInputElement>(step.fill.field)).find(visible);
+        if (field) { fillAndSubmit(field, step.fill.value); filled = true; }
+        else if (Date.now() - started < FIND_TIMEOUT_MS) { timer = window.setTimeout(look, 120); return; }
+      }
       const el = findTarget(step, Date.now() - started > FALLBACK_AFTER_MS);
       if (!el && Date.now() - started < FIND_TIMEOUT_MS) { timer = window.setTimeout(look, 120); return; }
       if (el) {
@@ -249,7 +284,7 @@ function TourOverlay({ index, device, dispatch, onFinish }: {
         <p id={bodyId} className="mt-1 text-sm text-ink-muted">{ready ? step.body : "Loading this page…"}</p>
         <div className="mt-3 flex items-center gap-2">
           <ol aria-hidden className="mr-auto flex gap-1">
-            {TOUR_STEPS.map((s, i) => (
+            {steps.map((s, i) => (
               <li key={s.id} className={cx("h-1.5 w-1.5 rounded-full", i === index ? "bg-accent" : i < index ? "bg-ink-faint" : "bg-line-strong")} />
             ))}
           </ol>

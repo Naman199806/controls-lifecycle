@@ -35,7 +35,7 @@ test("summary helpers", () => {
   assert.equal(faultCount(SAMPLE_ROBOT), 9);
   assert.equal(alarmSummary(SAMPLE_ROBOT), "9 faults, 5 warnings");
   assert.equal(alarmSummary(EMPTY_SECTION), "none");
-  assert.equal(latestAlarm(SAMPLE_ROBOT)?.code, "SRVO-062");
+  assert.equal(latestAlarm(SAMPLE_ROBOT)?.code, "INTP-105");
   assert.equal(latestAlarm(EMPTY_SECTION), null);
   assert.ok(isEmpty(EMPTY_SECTION) && !isEmpty(SAMPLE_ROBOT));
   assert.equal(kindLabel("trap"), "Trap");

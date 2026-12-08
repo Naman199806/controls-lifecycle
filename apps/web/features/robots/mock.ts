@@ -1,5 +1,7 @@
-/** Synthetic robot section for mock mode (no API): a FANUC palletizing cell. Not customer data. */
+/** Synthetic robot section for mock mode (no API): the FANUC palletizing cell on the shared demo line (../demo).
+ *  Its "infeed empty" alarms line up with the capper jams. Not customer data. */
 import type { Machine } from "@/lib/types";
+import { DEMO_ROBOT_STARVED } from "../demo";
 import { EMPTY_SECTION } from "./logic";
 import type { RobotSection } from "./types";
 
@@ -22,8 +24,7 @@ export const SAMPLE_ROBOT: RobotSection = {
   missing_routines: ["CHECK_CASE"],
   tools: [], work_objects: [],
   last_alarms: [
-    { code: "SRVO-062", text: "BZAL alarm (Group:1 Axis:2)", occurred_at: "2026-12-02T06:30:00Z", severity: "fault", raw_severity: "SERVO" },
-    { code: "INTP-105", text: "Run request failed", occurred_at: "2026-12-01T14:02:11Z", severity: "warning", raw_severity: "WARN" },
+    ...DEMO_ROBOT_STARVED.map((a) => ({ ...a, severity: "warning", raw_severity: "WARN" })),
     { code: "MOTN-017", text: "Limit error (G:1^2 A:1 Hex)", occurred_at: "2026-11-30T08:15:40Z", severity: "fault", raw_severity: "STOP" },
   ],
   alarm_count: 14,

@@ -1,7 +1,8 @@
-/** Offline Process tab: synthetic historian data for the demo "Cap press" (one drifting parameter), same
- *  shapes as the API. DEMO ONLY: the small SPC here imitates rules.spc so mock mode has something to show;
+/** Offline Process tab: synthetic historian data for the demo "Cap press" (the capper on the shared demo line,
+ *  ../demo: cap torque drifts up on the night it jams), same shapes as the API. DEMO ONLY: the small SPC here imitates rules.spc so mock mode has something to show;
  *  with an API configured every status and flag comes from the server's rules.spc. */
 import { ApiError } from "../../lib/api/client";
+import { DEMO_DRIFT, DEMO_MACHINES } from "../demo";
 import { RULE_LABEL } from "./logic";
 import type {
   ChartFlag, ChartSpecEvent, EventPage, ProcessChart, ProcessEvent, ProcessImportResult, ProcessParameter, ProcessStatus,
@@ -20,7 +21,8 @@ const CAP_SOURCE = "ISO 22514-2 / AIAG Statistical Process Control (SPC) referen
 interface Series { param: ProcessParameter; ts: string[]; values: number[] }
 export interface MockProcessDb { series: Record<string, Series>; byMachine: Record<string, string[]> }
 
-const T0 = Date.UTC(2026, 11, 1, 6, 0);
+const T0 = Date.parse(DEMO_DRIFT.start);
+const CAPPER = DEMO_MACHINES.capper.id;
 /** Deterministic noise in [-1, 1] (a small LCG), so the demo looks like sensor data and never changes. */
 function noise(seed: number): (i: number) => number {
   const vals: number[] = [];
@@ -39,24 +41,26 @@ function blank(id: string, machineId: string, name: string, unit: string | null)
 
 function gen(n: number, f: (i: number) => number): { ts: string[]; values: number[] } {
   const ts: string[] = [], values: number[] = [];
-  for (let i = 0; i < n; i++) { ts.push(new Date(T0 + i * 5 * 60_000).toISOString()); values.push(Number(f(i).toFixed(3))); }
+  for (let i = 0; i < n; i++) { ts.push(new Date(T0 + i * DEMO_DRIFT.intervalMinutes * 60_000).toISOString()); values.push(Number(f(i).toFixed(3))); }
   return { ts, values };
 }
 
 export function seedProcessDb(seeds: [number, number, number, number] = [3, 6, 10, 12]): MockProcessDb {
   const db: MockProcessDb = { series: {}, byMachine: {} };
   const add = (id: string, name: string, unit: string, spec: Partial<SpecInput>, data: { ts: string[]; values: number[] }) => {
-    const param = { ...blank(id, "mach-press", name, unit), lsl: spec.lsl ?? null, usl: spec.usl ?? null, target: spec.target ?? null,
+    const param = { ...blank(id, CAPPER, name, unit), lsl: spec.lsl ?? null, usl: spec.usl ?? null, target: spec.target ?? null,
       spec_source: spec.lsl != null || spec.usl != null ? "csv" as const : null, spec_note: spec.lsl != null || spec.usl != null ? "spec file row 2" : null };
     db.series[id] = { param, ...data };
-    (db.byMachine["mach-press"] ??= []).push(id);
+    (db.byMachine[CAPPER] ??= []).push(id);
     evaluate(db, id);
   };
   const [a, b, c, d] = seeds.map(noise);
-  add("pp-force", "Press force", "kN", { lsl: 44, usl: 52, target: 48 }, gen(288, (i) => 48 + 0.45 * a(i) + (i >= 190 ? 0.045 * (i - 190) : 0)));
-  add("pp-temp", "Platen temperature", "degC", { lsl: 175, usl: 185, target: 180 }, gen(288, (i) => 180 + 0.9 * b(i)));
-  add("pp-hold", "Hold time", "s", { lsl: 1.8, usl: 2.2, target: 2 }, gen(288, (i) => 2 + 0.04 * c(i)));
-  add("pp-cycle", "Cycle time", "s", { usl: 14 }, gen(288, (i) => 12 + 0.2 * d(i) + (i === 231 ? 1.3 : 0)));
+  const D = DEMO_DRIFT, n = D.samples;
+  add(D.parameterId, D.name, D.unit, { lsl: D.lsl, usl: D.usl, target: D.target },
+    gen(n, (i) => D.target + D.noise * a(i) + (i >= D.driftFrom ? D.slopePerSample * (i - D.driftFrom) : 0)));
+  add("pp-speed", "Spindle speed", "rpm", { lsl: 280, usl: 320, target: 300 }, gen(n, (i) => 300 + 2.5 * b(i)));
+  add("pp-hold", "Chuck dwell", "s", { lsl: 0.3, usl: 0.5, target: 0.4 }, gen(n, (i) => 0.4 + 0.01 * c(i)));
+  add("pp-cycle", "Cycle time", "s", { usl: 14 }, gen(n, (i) => 12 + 0.2 * d(i) + (i === 231 ? 1.3 : 0)));
   return db;
 }
 

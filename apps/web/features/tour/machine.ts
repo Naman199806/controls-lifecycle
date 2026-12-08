@@ -19,6 +19,13 @@ export interface TourStep {
   target: string[];
   /** When set, the highlighted element's first device link becomes the tour's device. */
   capturesDevice?: boolean;
+  /** The step shows only when this page exists (a feature another brief is still building). */
+  requires?: string;
+  /**
+   * A read-only lookup the step runs once its page is open: type `value` into the first visible `field` and
+   * submit that field's form (for example, asking Troubleshoot about a fault code). Never used to save anything.
+   */
+  fill?: { field: string; value: string };
 }
 
 export interface TourState {
@@ -66,6 +73,16 @@ export function devicePathFrom(href: string | null | undefined): string | null {
   if (!href) return null;
   const path = href.split(/[?#]/)[0];
   return /^\/devices\/[^/]+$/.test(path) ? path : null;
+}
+
+/** The steps to show: optional steps only when the page they need exists. */
+export function activeSteps(steps: TourStep[], exists: (path: string) => boolean): TourStep[] {
+  return steps.filter((s) => !s.requires || exists(s.requires));
+}
+
+/** A probed page exists when it answers below 400; a 404 or a failed request means it does not. */
+export function routeFound(status: number | null | undefined): boolean {
+  return status != null && status >= 200 && status < 400;
 }
 
 export function stepPath(step: TourStep, ctx: TourContext): string {

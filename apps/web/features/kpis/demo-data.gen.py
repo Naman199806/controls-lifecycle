@@ -27,8 +27,15 @@ for d in range(14):
     if d % 2 == 0: st("mach-press", 11, 20, 14 + d % 3 * 4, "TRQ", "Cap torque fault")
     if d % 3 == 0: st("mach-robot", 16, 5, 25 - (d % 2) * 8, "GRP", "Gripper vacuum lost")
     if d % 4 == 1: st("mach-filler", 18, 40, 22, "MAT", "Waiting for preforms")
-    st("mach-press", 23, 0, 6 + d % 2 * 3, "JAM", "Cap feeder jam")
+    st("mach-press", 23, 0, 12 + d % 3 * 4, "CAPJAM", "Cap jam")
+# The drift night of the shared demo story (apps/web/features/demo/line.ts DEMO_DRIFT_NIGHT_JAMS): cap torque
+# runs out of spec and the capper jams twice; the palletizing robot is starved both times.
+for s0, mins in ((datetime(2026, 12, 2, 1, 35, tzinfo=UTC), 35), (datetime(2026, 12, 2, 4, 50, tzinfo=UTC), 48)):
+    stops.append(Stop(LINE, "mach-press", s0, s0 + timedelta(minutes=mins), False, "CAPJAM", "Cap jam", "demo"))
 start = END - timedelta(days=7)
+iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+capper_jams = sorted(({"start": iso(x.start), "minutes": round((x.end - x.start).total_seconds() / 60)}
+  for x in stops if x.machine_id == "mach-press" and x.reason_code == "CAPJAM" and x.start >= start), key=lambda j: j["start"])
 rep = line_report(periods, stops, start=start, end=END, line_id=LINE)
 risk = {"mach-filler": 78, "mach-press": 41, "mach-robot": 63}
 o = r._oee_out
@@ -58,7 +65,9 @@ out = ("/** Demo line KPIs for offline (mock) mode. GENERATED from rules.kpi wit
        "import type { KpiSummary, LineKpis } from \"./types\";\n\n"
        f"export const DEMO_LINE_ID = \"{LINE}\";\n\n"
        f"export const DEMO_LINE_KPIS: LineKpis = {json.dumps(line, indent=1)};\n\n"
-       f"export const DEMO_SUMMARY: KpiSummary = {json.dumps(summary, indent=1)};\n")
+       f"export const DEMO_SUMMARY: KpiSummary = {json.dumps(summary, indent=1)};\n\n"
+       "/** The capper's \"Cap jam\" stops in this window (UTC), so the shared demo story (features/demo) lines up with them. */\n"
+       f"export const DEMO_CAPPER_JAMS: {{ start: string; minutes: number }}[] = {json.dumps(capper_jams, indent=1)};\n")
 open("apps/web/features/kpis/demo-data.ts", "w", encoding="utf-8", newline="\n").write(out)
 c = rep.current
 print(round(c.oee,3), round(c.availability,3), round(c.performance,3), round(c.quality,3), rep.change.oee_points, [ (p.label,p.minutes) for p in rep.top_losses])
