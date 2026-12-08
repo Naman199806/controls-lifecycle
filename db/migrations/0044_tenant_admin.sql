@@ -181,7 +181,7 @@ create trigger deletion_request_guard before insert or update on deletion_reques
 -- tenant data beyond the id, the name and the row counts that were removed. Members never see it.
 create table tenant_deletion_log (
   id                   uuid primary key,
-  tenant_id            uuid not null,                                -- no FK: the tenant is gone
+  deleted_tenant_id    uuid not null,                                -- no FK and not a tenant table: the tenant is gone
   tenant_name          text not null check (char_length(tenant_name) <= 200),
   deletion_request_id  uuid not null,
   requested_by         uuid,
@@ -189,7 +189,7 @@ create table tenant_deletion_log (
   executed_at          timestamptz not null default now(),
   row_counts           jsonb not null default '{}'::jsonb check (jsonb_typeof(row_counts) = 'object')
 );
-create index tenant_deletion_log_tenant_idx on tenant_deletion_log (tenant_id);
+create index tenant_deletion_log_tenant_idx on tenant_deletion_log (deleted_tenant_id);
 alter table tenant_deletion_log enable row level security;   -- no policies: service role only
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'authenticated') then

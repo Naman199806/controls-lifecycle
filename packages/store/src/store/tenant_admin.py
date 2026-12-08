@@ -411,7 +411,7 @@ def execute_deletion(s: ServiceSession, request_id: UUID, now: datetime | None =
     log_id = _uuid7()
     counts = delete_tenant(s, r.tenant_id, confirm_name=t.name)
     one_or_none(s, """
-        insert into tenant_deletion_log (id, tenant_id, tenant_name, deletion_request_id, requested_by,
+        insert into tenant_deletion_log (id, deleted_tenant_id, tenant_name, deletion_request_id, requested_by,
                                          requested_at, row_counts)
         values (:i, :t, :n, :d, :u, :ra, cast(:c as jsonb)) returning id""",
                 i=log_id, t=r.tenant_id, n=t.name[:200], d=request_id, u=r.requested_by, ra=r.requested_at,
@@ -422,8 +422,9 @@ def execute_deletion(s: ServiceSession, request_id: UUID, now: datetime | None =
 def deletion_log(s: ServiceSession, tenant_id: UUID | str) -> list[dict[str, Any]]:
     """Service role: the proof-of-deletion rows for a tenant id (it outlives the tenant)."""
     return [dict(r._mapping) for r in rows(
-        s, "select id, tenant_id, tenant_name, deletion_request_id, requested_by, requested_at, executed_at, "
-           "row_counts from tenant_deletion_log where tenant_id = :t order by executed_at", t=UUID(str(tenant_id)))]
+        s, "select id, deleted_tenant_id as tenant_id, tenant_name, deletion_request_id, requested_by, requested_at, "
+           "executed_at, row_counts from tenant_deletion_log where deleted_tenant_id = :t order by executed_at",
+        t=UUID(str(tenant_id)))]
 
 
 __all__ = [
