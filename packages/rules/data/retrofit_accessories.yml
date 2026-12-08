@@ -1,0 +1,19 @@
+# Accessories a retrofit pack lists next to the sensor (brief 84): cable, terminals, bracket.
+# SYNTHETIC catalog numbers: replace with the plant's standard parts. Bump `version` on any change.
+version: retrofit-accessories-0.1.0-synthetic
+synthetic: true
+cables:            # by sensor connector; one cable per sensor
+  m12_4: {catalog_number: SYN-CBL-M12A4-5M, manufacturer: Generic, description: "Cable M12 A-coded 4-pin female, straight, PUR, 5 m, open end", lifecycle_status: Active, source: "https://datasheets.example/generic/SYN-CBL-M12A4-5M.pdf"}
+  m12_5: {catalog_number: SYN-CBL-M12A5-5M, manufacturer: Generic, description: "Cable M12 A-coded 5-pin female, straight, PUR, 5 m, open end", lifecycle_status: Active, source: "https://datasheets.example/generic/SYN-CBL-M12A5-5M.pdf"}
+  m8_3: {catalog_number: SYN-CBL-M8-3-5M, manufacturer: Generic, description: "Cable M8 3-pin female, straight, PUR, 5 m, open end", lifecycle_status: Active, source: "https://datasheets.example/generic/SYN-CBL-M8-3-5M.pdf"}
+  m8_4: {catalog_number: SYN-CBL-M8-4-5M, manufacturer: Generic, description: "Cable M8 4-pin female, straight, PUR, 5 m, open end", lifecycle_status: Active, source: "https://datasheets.example/generic/SYN-CBL-M8-4-5M.pdf"}
+terminals:
+  feed_through: {catalog_number: SYN-TB-2.5, manufacturer: Generic, description: "Feed-through terminal block, 2.5 mm², DIN rail", lifecycle_status: Active, source: "https://datasheets.example/generic/SYN-TB-2.5.pdf"}
+  fused: {catalog_number: SYN-TB-FUSE-5x20, manufacturer: Generic, description: "Fuse terminal block for 5x20 mm fuse, DIN rail, with LED", lifecycle_status: Active, source: "https://datasheets.example/generic/SYN-TB-FUSE-5x20.pdf"}
+brackets:          # by sensor mounting; cad_template names the brief 83 generator template when it exists
+  m8_barrel: {catalog_number: SYN-BRK-M8, manufacturer: Generic, description: "Mounting bracket for M8 barrel sensor, stainless", lifecycle_status: Active, cad_template: l_bracket, cad_size: M8, source: "https://datasheets.example/generic/SYN-BRK-M8.pdf"}
+  m12_barrel: {catalog_number: SYN-BRK-M12, manufacturer: Generic, description: "Mounting bracket for M12 barrel sensor, stainless", lifecycle_status: Active, cad_template: l_bracket, cad_size: M12, source: "https://datasheets.example/generic/SYN-BRK-M12.pdf"}
+  m18_barrel: {catalog_number: SYN-BRK-M18, manufacturer: Generic, description: "Mounting bracket for M18 barrel sensor, stainless", lifecycle_status: Active, cad_template: l_bracket, cad_size: M18, source: "https://datasheets.example/generic/SYN-BRK-M18.pdf"}
+  m30_barrel: {catalog_number: SYN-BRK-M30, manufacturer: Generic, description: "Mounting bracket for M30 barrel sensor, stainless", lifecycle_status: Active, cad_template: l_bracket, cad_size: M30, source: "https://datasheets.example/generic/SYN-BRK-M30.pdf"}
+  rectangular_small: {catalog_number: SYN-BRK-RECT-S, manufacturer: Generic, description: "Mounting bracket for small rectangular sensor, stainless", lifecycle_status: Active, cad_template: mounting_plate, source: "https://datasheets.example/generic/SYN-BRK-RECT-S.pdf"}
+  rectangular_medium: {catalog_number: SYN-BRK-RECT-M, manufacturer: Generic, description: "Mounting bracket for medium rectangular sensor, stainless", lifecycle_status: Active, cad_template: mounting_plate, source: "https://datasheets.example/generic/SYN-BRK-RECT-M.pdf"}
