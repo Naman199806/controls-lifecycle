@@ -121,3 +121,13 @@ Wave 12 (after UI review): 52 risk report export, 53 work-order import, 54 catal
 | 59 | Collector Windows installer | none |
 | 60 | Guided demo tour | none |
 | 61 | Spares recommendations | none |
+
+## Wave 14: pilot-readiness + every asset in the plant (started 2026-12-07)
+Taxonomy `data/taxonomy/equipment.yml` + migration 0015 merged first (applied to staging).
+| # | Brief | Migration |
+|---|---|---|
+| 63 | Zero-cost staging deployment (inline jobs, Supabase Storage, free API host) | none |
+| 64 | Asset register import (Maximo, SAP PM, Fiix, CSV) + AI normalisation | 0016 if needed |
+| 65 | All-equipment catalog and risk | none |
+| 66 | OEM manual and spare-parts-list reader | none |
+| 67 | Catalog bootstrap for every equipment vendor | none |

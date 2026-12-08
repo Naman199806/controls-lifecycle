@@ -1,0 +1,50 @@
+# Racklore equipment taxonomy (v1). Source of truth for machine categories and catalog part categories.
+# Must match the CHECK constraints in db/migrations/0015_all_equipment.sql. Add a category: new migration + this file.
+version: 1
+machine_categories:
+  # controls and automation
+  plc_cell: PLC / controls cell
+  robot_cell: Robot cell
+  vision_system: Vision system
+  motion_drive: Motor, drive or servo system
+  # process and utilities
+  compressor: Air compressor or dryer
+  pump: Pump
+  hydraulic_unit: Hydraulic power unit
+  pneumatics: Pneumatic system
+  hvac_chiller: HVAC, chiller or cooling tower
+  boiler: Boiler or steam system
+  electrical_distribution: Switchgear, MCC or UPS
+  # production machines
+  cnc_machine: CNC machine tool
+  servo_press: Press
+  injection_molding: Injection molding machine
+  ultrasonic_welder: Ultrasonic welder
+  welding: Welding equipment
+  powder_coating: Painting or powder coating
+  packaging: Packaging machine
+  conveyor: Conveyor
+  material_handling: Material handling or lifting
+  # tools and instruments
+  power_tools: Industrial power tools and fastening
+  test_measurement: Test, measurement or precision instrument
+  lab_instrument: Lab instrument
+  other: Other
+part_categories:
+  cpu: Controller / CPU
+  io: I/O module
+  comms: Communication module
+  drive: Drive or servo amplifier
+  motor: Motor
+  hmi: HMI / operator panel
+  power: Power supply
+  safety: Safety device
+  sensor: Sensor
+  pneumatic: Pneumatic component
+  hydraulic: Hydraulic component
+  mechanical: Mechanical part (bearing, gear, seal)
+  consumable: Consumable or wear part
+  tool: Tool or tool head
+  instrument: Instrument or gauge
+  equipment: Whole machine or unit
+  other: Other
