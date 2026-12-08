@@ -271,7 +271,7 @@ class ChannelRef(BaseModel):
     status: Status
 
 
-class Counts(BaseModel):
+class SpareIoCounts(BaseModel):
     cards: int
     free: int
     used: int
@@ -287,7 +287,7 @@ class SpareIoReport(BaseModel):
     unknown_modules: list[UnknownModule]
     suggested: Optional[ChannelRef] = Field(description="First free channel that fits the request")
     first_verify: Optional[ChannelRef] = Field(description="First verify-on-site channel that fits, when none is free")
-    counts: Counts
+    counts: SpareIoCounts
     note: str = NOTE
 
 
@@ -387,13 +387,13 @@ def find_spare_io(cards: Iterable[Card], usage: Optional[IoUsage], catalog: Opti
         source=usage.source if usage is not None else "No program with tag data on file",
         cards=out, unknown_modules=unknown, suggested=suggested,
         first_verify=first_verify if suggested is None else None,
-        counts=Counts(cards=len(out), free=sum(c.free for c in out), used=sum(c.used for c in out),
+        counts=SpareIoCounts(cards=len(out), free=sum(c.free for c in out), used=sum(c.used for c in out),
                       verify=sum(c.verify for c in out)))
 
 
 __all__ = [
     "MODULE_FILE", "NOTE", "POLICY_SOURCE", "POLICY_VERSION", "WIRING_LABELS", "Card", "CardOut", "ChannelOut",
-    "ChannelRef", "ChannelUse", "Counts", "IoUsage", "ModuleCatalog", "ModuleSpec", "SpareIoReport",
+    "ChannelRef", "ChannelUse", "SpareIoCounts", "IoUsage", "ModuleCatalog", "ModuleSpec", "SpareIoReport",
     "UnknownModule", "WordAccess", "address_for", "cards_from_devices", "channel_of", "default_module_catalog",
     "find_spare_io", "load_module_catalog", "output_fits", "usage_from_logic",
 ]

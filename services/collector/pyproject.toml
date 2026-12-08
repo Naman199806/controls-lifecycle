@@ -12,7 +12,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "respx>=0.21", "amqtt>=0.11"]   # amqtt: in-process test broker
+opcua = ["asyncua>=1.1"]
+dev = ["pytest>=8", "respx>=0.21", "amqtt>=0.11", "asyncua>=1.1"]   # amqtt: in-process test broker
 windows = ["pywin32>=306; sys_platform == 'win32'", "keyring>=24", "pyinstaller>=6"]
 
 [project.scripts]

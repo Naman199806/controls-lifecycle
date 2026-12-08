@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from worker import jobs, jobs_alerts, jobs_lifecycle, jobs_cmms, jobs_manuals, jobs_troubleshoot
+from worker import jobs, jobs_alerts, jobs_cad, jobs_lifecycle, jobs_cmms, jobs_manuals, jobs_troubleshoot
 
 TASKS = {"refresh_lifecycle_into_review": jobs_lifecycle.refresh_lifecycle_into_review,
          "ingest_file": jobs.ingest_file, "ingest_into_machine": jobs.ingest_into_machine,
@@ -22,7 +22,8 @@ TASKS = {"refresh_lifecycle_into_review": jobs_lifecycle.refresh_lifecycle_into_
          "scan_alerts": jobs_alerts.scan_alerts, "send_alert_digest": jobs_alerts.send_alert_digest,
          "import_assets": jobs.import_assets, "extract_manual_parts": jobs_manuals.extract_manual_parts,
          "extract_fault_codes": jobs_troubleshoot.extract_fault_codes,
-         "sync_cmms": jobs_cmms.sync_cmms}
+         "sync_cmms": jobs_cmms.sync_cmms,
+         "build_cad_part": jobs_cad.build_cad_part}
 
 
 def dispatch(kind: str, kwargs: dict[str, Any]) -> None:

@@ -60,6 +60,55 @@
         "title": "AcceptOut",
         "type": "object"
       },
+      "ActionOut": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "proposal",
+              "troubleshoot"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "href"
+        ],
+        "title": "ActionOut",
+        "type": "object"
+      },
       "ActiveTenant": {
         "properties": {
           "role": {
@@ -429,6 +478,255 @@
           "items"
         ],
         "title": "ApiKeyPage",
+        "type": "object"
+      },
+      "ApproveIn": {
+        "properties": {
+          "confirm": {
+            "description": "The person confirms they checked the drawing and the checks",
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "ApproveIn",
+        "type": "object"
+      },
+      "AskDroppedOut": {
+        "properties": {
+          "reason": {
+            "description": "Which fixed rule removed it",
+            "title": "Reason",
+            "type": "string"
+          },
+          "section": {
+            "enum": [
+              "summary",
+              "evidence"
+            ],
+            "title": "Section",
+            "type": "string"
+          },
+          "text": {
+            "description": "The start of the removed text",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "section",
+          "reason",
+          "text"
+        ],
+        "title": "AskDroppedOut",
+        "type": "object"
+      },
+      "AskEvidenceOut": {
+        "properties": {
+          "numbers": {
+            "description": "Each number in the line and the source it comes from",
+            "items": {
+              "$ref": "#/components/schemas/NumberRefOut"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "sources": {
+            "description": "Citation ids; every line cites at least one",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "sources",
+          "numbers"
+        ],
+        "title": "AskEvidenceOut",
+        "type": "object"
+      },
+      "AskIn": {
+        "properties": {
+          "question": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AskIn",
+        "type": "object"
+      },
+      "AskOut": {
+        "properties": {
+          "actions": {
+            "description": "Turn into a proposal / open troubleshoot, from the cited sources",
+            "items": {
+              "$ref": "#/components/schemas/ActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "ai_status": {
+            "enum": [
+              "used",
+              "not_needed",
+              "not_configured",
+              "failed",
+              "unparsed"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/LineCitationOut"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "dropped": {
+            "description": "Model lines the fixed rules removed, with why",
+            "items": {
+              "$ref": "#/components/schemas/AskDroppedOut"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/AskEvidenceOut"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "label": {
+            "description": "Trust label to show with the answer",
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "missing": {
+            "description": "Data sections with nothing on file, and the import for each",
+            "items": {
+              "$ref": "#/components/schemas/MissingOut"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "not_covered": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Covered"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "refusal_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "safety",
+                  "read_only",
+                  "compatibility",
+                  "out_of_scope"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal Kind"
+          },
+          "refused": {
+            "title": "Refused",
+            "type": "boolean"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Two sentences at most; numbers only from tool results",
+            "title": "Summary"
+          },
+          "tool_calls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tool Calls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "question",
+          "refused",
+          "refusal_kind",
+          "refusal",
+          "summary",
+          "evidence",
+          "citations",
+          "missing",
+          "not_covered",
+          "actions",
+          "ai_status",
+          "dropped",
+          "tool_calls",
+          "label"
+        ],
+        "title": "AskOut",
         "type": "object"
       },
       "AssetImportOut": {
@@ -1028,6 +1326,202 @@
         "title": "Body_replace_storeroom_items_storerooms__storeroom_id__items_put",
         "type": "object"
       },
+      "BomLine": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "item": {
+            "enum": [
+              "sensor",
+              "cable",
+              "bracket",
+              "terminal_fused",
+              "terminal"
+            ],
+            "title": "Item",
+            "type": "string"
+          },
+          "lead_time_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Time Days"
+          },
+          "lifecycle_from": {
+            "enum": [
+              "plant record",
+              "datasheet",
+              "typed"
+            ],
+            "title": "Lifecycle From",
+            "type": "string"
+          },
+          "lifecycle_source": {
+            "title": "Lifecycle Source",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "make_option": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Link to the bracket generator (brief 83)",
+            "title": "Make Option"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "on_shelf_qty": {
+            "title": "On Shelf Qty",
+            "type": "integer"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "shelf_locations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shelf Locations",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "catalog_number",
+          "manufacturer",
+          "description",
+          "qty",
+          "on_shelf_qty",
+          "shelf_locations",
+          "lifecycle_status",
+          "lifecycle_from",
+          "lifecycle_source",
+          "source"
+        ],
+        "title": "BomLine",
+        "type": "object"
+      },
+      "BuildOut": {
+        "properties": {
+          "bbox_mm": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox Mm"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "state": {
+            "enum": [
+              "none",
+              "queued",
+              "ready",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "volume_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Mm3"
+          }
+        },
+        "required": [
+          "state",
+          "job_id",
+          "error_code",
+          "error",
+          "files",
+          "volume_mm3",
+          "bbox_mm"
+        ],
+        "title": "BuildOut",
+        "type": "object"
+      },
       "CandidateIn": {
         "additionalProperties": false,
         "properties": {
@@ -1134,6 +1628,233 @@
           "source"
         ],
         "title": "CapabilityOut",
+        "type": "object"
+      },
+      "CardOut": {
+        "properties": {
+          "address_style": {
+            "enum": [
+              "rockwell",
+              "plain"
+            ],
+            "title": "Address Style",
+            "type": "string"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "channel_list": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelOut"
+            },
+            "title": "Channel List",
+            "type": "array"
+          },
+          "channels": {
+            "title": "Channels",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "evidence": {
+            "description": "tags: channel use read from the program; none: no tag data",
+            "enum": [
+              "tags",
+              "none"
+            ],
+            "title": "Evidence",
+            "type": "string"
+          },
+          "free": {
+            "title": "Free",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent"
+          },
+          "signal": {
+            "enum": [
+              "DI",
+              "DO",
+              "AI",
+              "AO"
+            ],
+            "title": "Signal",
+            "type": "string"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot"
+          },
+          "source": {
+            "description": "Card datasheet (channel count and wiring type)",
+            "title": "Source",
+            "type": "string"
+          },
+          "supply_v": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Supply V",
+            "type": "array"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          },
+          "verify": {
+            "title": "Verify",
+            "type": "integer"
+          },
+          "voltage": {
+            "title": "Voltage",
+            "type": "string"
+          },
+          "wiring": {
+            "enum": [
+              "sinking",
+              "sourcing",
+              "sink_source",
+              "current",
+              "voltage",
+              "current_voltage"
+            ],
+            "title": "Wiring",
+            "type": "string"
+          },
+          "wiring_label": {
+            "title": "Wiring Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "catalog_number",
+          "vendor",
+          "description",
+          "parent",
+          "slot",
+          "signal",
+          "channels",
+          "voltage",
+          "supply_v",
+          "wiring",
+          "wiring_label",
+          "address_style",
+          "evidence",
+          "used",
+          "free",
+          "verify",
+          "channel_list",
+          "source"
+        ],
+        "title": "CardOut",
+        "type": "object"
+      },
+      "ChannelOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "free",
+              "used",
+              "verify"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "used_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Used By",
+            "type": "array"
+          }
+        },
+        "required": [
+          "channel",
+          "address",
+          "status",
+          "reason"
+        ],
+        "title": "ChannelOut",
+        "type": "object"
+      },
+      "ChannelRef": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "card": {
+            "title": "Card",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "free",
+              "used",
+              "verify"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "card",
+          "channel",
+          "address",
+          "status"
+        ],
+        "title": "ChannelRef",
         "type": "object"
       },
       "ChartOut": {
@@ -1251,6 +1972,226 @@
           "spec_events"
         ],
         "title": "ChartOut",
+        "type": "object"
+      },
+      "Check": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "rule": {
+            "enum": [
+              "signal",
+              "supply",
+              "channel"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "label",
+          "passed",
+          "detail",
+          "source"
+        ],
+        "title": "Check",
+        "type": "object"
+      },
+      "CheckIn": {
+        "properties": {
+          "parameters": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Parameters",
+            "type": "object"
+          },
+          "template": {
+            "enum": [
+              "sensor_bracket",
+              "mounting_plate",
+              "sensor_clamp",
+              "guard_panel",
+              "v_block"
+            ],
+            "title": "Template",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template"
+        ],
+        "title": "CheckIn",
+        "type": "object"
+      },
+      "CheckOut": {
+        "properties": {
+          "measured": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "title",
+          "subject",
+          "status",
+          "measured",
+          "required",
+          "unit",
+          "message",
+          "source"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "CheckResult": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "checks_version": {
+            "title": "Checks Version",
+            "type": "string"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionOut"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Complete, normalised parameters (defaults filled)",
+            "title": "Parameters",
+            "type": "object"
+          },
+          "passed": {
+            "description": "True when no check failed; a failed check blocks approval",
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "template": {
+            "enum": [
+              "sensor_bracket",
+              "mounting_plate",
+              "sensor_clamp",
+              "guard_panel",
+              "v_block"
+            ],
+            "title": "Template",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template",
+          "parameters",
+          "checks",
+          "passed",
+          "checks_version",
+          "notes",
+          "dimensions"
+        ],
+        "title": "CheckResult",
         "type": "object"
       },
       "Citation": {
@@ -1985,6 +2926,24 @@
         "title": "DeviceRiskOut",
         "type": "object"
       },
+      "DimensionOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "text"
+        ],
+        "title": "DimensionOut",
+        "type": "object"
+      },
       "Driver": {
         "properties": {
           "device_name": {
@@ -2034,6 +2993,24 @@
           "reason"
         ],
         "title": "DroppedField",
+        "type": "object"
+      },
+      "DroppedOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "reason"
+        ],
+        "title": "DroppedOut",
         "type": "object"
       },
       "EquipmentRiskOut": {
@@ -2303,6 +3280,103 @@
           "items"
         ],
         "title": "EventPage",
+        "type": "object"
+      },
+      "EventsIn": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/StateEventIn"
+            },
+            "maxItems": 5000,
+            "title": "Events",
+            "type": "array"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "opcua",
+              "mqtt"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "machine_id",
+          "events"
+        ],
+        "title": "EventsIn",
+        "type": "object"
+      },
+      "EventsOut": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "ignored": {
+            "title": "Ignored",
+            "type": "integer"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "opened": {
+            "title": "Opened",
+            "type": "integer"
+          },
+          "received": {
+            "title": "Received",
+            "type": "integer"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "running",
+                  "stopped",
+                  "faulted",
+                  "idle"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "required": [
+          "source_id",
+          "received",
+          "opened",
+          "closed",
+          "ignored",
+          "state",
+          "last_seen"
+        ],
+        "title": "EventsOut",
         "type": "object"
       },
       "EvidenceOut": {
@@ -2862,6 +3936,40 @@
           "origin"
         ],
         "title": "FieldProposal",
+        "type": "object"
+      },
+      "FileOut": {
+        "properties": {
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "step",
+              "stl",
+              "glb",
+              "pdf"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "bytes",
+          "media_type",
+          "href"
+        ],
+        "title": "FileOut",
         "type": "object"
       },
       "FlagOut": {
@@ -4799,6 +5907,57 @@
         "title": "LimitsOut",
         "type": "object"
       },
+      "LineCitationOut": {
+        "properties": {
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "kpi",
+              "loss",
+              "event",
+              "events",
+              "flag",
+              "param",
+              "work_order",
+              "part",
+              "risk",
+              "proposal",
+              "alarm",
+              "machine",
+              "fault_code",
+              "manual",
+              "plc"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "title": "LineCitationOut",
+        "type": "object"
+      },
       "LineCreate": {
         "properties": {
           "name": {
@@ -4984,6 +6143,536 @@
           "source_url"
         ],
         "title": "LinkOut",
+        "type": "object"
+      },
+      "LiveCounts": {
+        "properties": {
+          "faulted": {
+            "title": "Faulted",
+            "type": "integer"
+          },
+          "idle": {
+            "title": "Idle",
+            "type": "integer"
+          },
+          "running": {
+            "title": "Running",
+            "type": "integer"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "integer"
+          },
+          "unknown": {
+            "title": "Unknown",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "running",
+          "stopped",
+          "faulted",
+          "idle",
+          "unknown"
+        ],
+        "title": "LiveCounts",
+        "type": "object"
+      },
+      "LiveLineOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/LiveCounts"
+          },
+          "day_start": {
+            "format": "date-time",
+            "title": "Day Start",
+            "type": "string"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LiveRef"
+          },
+          "live_connected": {
+            "description": "False until the live store (collector upload API) is available",
+            "title": "Live Connected",
+            "type": "boolean"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/LiveMachine"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "refresh_seconds": {
+            "description": "How often a client should poll",
+            "title": "Refresh Seconds",
+            "type": "integer"
+          },
+          "running_basis": {
+            "title": "Running Basis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "as_of",
+          "day_start",
+          "refresh_seconds",
+          "live_connected",
+          "counts",
+          "running_basis",
+          "machines"
+        ],
+        "title": "LiveLineOut",
+        "type": "object"
+      },
+      "LiveMachine": {
+        "properties": {
+          "downtime_minutes_today": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Minutes Today"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time in the current state",
+            "title": "Duration Seconds"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last sample or event from a collector",
+            "title": "Last Seen"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/LiveParameter"
+            },
+            "title": "Parameters",
+            "type": "array"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stop / fault reason code (null while running)",
+            "title": "Reason Code"
+          },
+          "reason_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Text"
+          },
+          "running_pct_today": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0..1, see running_basis; null without live data",
+            "title": "Running Pct Today"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the current state started",
+            "title": "Since"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "opcua",
+                  "mqtt"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Collector that reported the state",
+            "title": "Source"
+          },
+          "stale": {
+            "description": "No data for more than 5 minutes",
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "stopped",
+              "faulted",
+              "idle",
+              "unknown"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "state_label": {
+            "description": "State as text (the UI never relies on colour alone)",
+            "title": "State Label",
+            "type": "string"
+          },
+          "stops_today": {
+            "title": "Stops Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "href",
+          "state",
+          "state_label",
+          "since",
+          "duration_seconds",
+          "reason_code",
+          "reason_text",
+          "source",
+          "last_seen",
+          "stale",
+          "running_pct_today",
+          "downtime_minutes_today",
+          "stops_today",
+          "parameters"
+        ],
+        "title": "LiveMachine",
+        "type": "object"
+      },
+      "LiveParameter": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_ts": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ts"
+          },
+          "last_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Value"
+          },
+          "lsl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lsl"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "description": "Last SPC status (in_control, drifting, out_of_spec, insufficient_data)",
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "usl": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usl"
+          },
+          "values": {
+            "description": "Newest values, oldest first (at most 30)",
+            "items": {
+              "$ref": "#/components/schemas/LivePoint"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "unit",
+          "status",
+          "lsl",
+          "usl",
+          "last_value",
+          "last_ts",
+          "values"
+        ],
+        "title": "LiveParameter",
+        "type": "object"
+      },
+      "LivePoint": {
+        "properties": {
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ts",
+          "value"
+        ],
+        "title": "LivePoint",
+        "type": "object"
+      },
+      "LiveRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "LiveRef",
+        "type": "object"
+      },
+      "LiveSourceOut": {
+        "properties": {
+          "event_count": {
+            "title": "Event Count",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "opcua",
+              "mqtt"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "sample_count": {
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "running",
+                  "stopped",
+                  "faulted",
+                  "idle"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "state_reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Reason Code"
+          },
+          "state_reason_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Reason Text"
+          },
+          "state_since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Since"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/TagOut"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "machine_id",
+          "tags",
+          "last_seen",
+          "sample_count",
+          "event_count",
+          "state",
+          "state_since",
+          "state_reason_code",
+          "state_reason_text"
+        ],
+        "title": "LiveSourceOut",
+        "type": "object"
+      },
+      "LiveSourcePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LiveSourceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "LiveSourcePage",
         "type": "object"
       },
       "LossRef": {
@@ -6054,6 +7743,32 @@
         "title": "MatchResponse",
         "type": "object"
       },
+      "MaterialOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "processes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Processes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "processes"
+        ],
+        "title": "MaterialOut",
+        "type": "object"
+      },
       "MemberOut": {
         "properties": {
           "role": {
@@ -6181,6 +7896,30 @@
           "plan_markdown"
         ],
         "title": "MigrationPlanResponse",
+        "type": "object"
+      },
+      "MissingOut": {
+        "properties": {
+          "import_hint": {
+            "description": "Which import would answer this",
+            "title": "Import Hint",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          }
+        },
+        "required": [
+          "section",
+          "label",
+          "import_hint"
+        ],
+        "title": "MissingOut",
         "type": "object"
       },
       "NameplateOut": {
@@ -6343,6 +8082,26 @@
           }
         },
         "title": "NameplateOut",
+        "type": "object"
+      },
+      "NumberRefOut": {
+        "properties": {
+          "source": {
+            "description": "Citation id that holds it",
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "description": "The number as written in the evidence line",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "NumberRefOut",
         "type": "object"
       },
       "ObservationBatch": {
@@ -6682,6 +8441,24 @@
         "title": "ObservationPage",
         "type": "object"
       },
+      "Option": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "Option",
+        "type": "object"
+      },
       "OptionsOut": {
         "properties": {
           "catalog_version": {
@@ -6764,6 +8541,295 @@
           "supply_types"
         ],
         "title": "OptionsOut",
+        "type": "object"
+      },
+      "PackIn": {
+        "additionalProperties": false,
+        "properties": {
+          "card": {
+            "description": "I/O card (module) name on this machine",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Card",
+            "type": "string"
+          },
+          "channel": {
+            "maximum": 255.0,
+            "minimum": 0.0,
+            "title": "Channel",
+            "type": "integer"
+          },
+          "sensor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SensorSpec"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Or type the sensor's details in"
+          },
+          "sensor_catalog_number": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A sensor from the spec catalog (brief 79 selection)",
+            "title": "Sensor Catalog Number"
+          },
+          "sensor_output": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pnp",
+                  "npn",
+                  "push_pull",
+                  "io_link",
+                  "analog_current",
+                  "analog_voltage",
+                  "relay"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which of its outputs to wire",
+            "title": "Sensor Output"
+          },
+          "tag_name": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag Name"
+          }
+        },
+        "required": [
+          "card",
+          "channel"
+        ],
+        "title": "PackIn",
+        "type": "object"
+      },
+      "PackOut": {
+        "properties": {
+          "accessories_version": {
+            "title": "Accessories Version",
+            "type": "string"
+          },
+          "bom": {
+            "items": {
+              "$ref": "#/components/schemas/BomLine"
+            },
+            "title": "Bom",
+            "type": "array"
+          },
+          "card": {
+            "title": "Card",
+            "type": "string"
+          },
+          "card_catalog_number": {
+            "title": "Card Catalog Number",
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelOut"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "header": {
+            "default": "Draft for a qualified electrician. Verify against the machine's electrical drawings.",
+            "title": "Header",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "plc_note": {
+            "$ref": "#/components/schemas/PlcNote"
+          },
+          "policy_version": {
+            "default": "retrofit-1.0.0",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "proposal_inputs": {
+            "additionalProperties": true,
+            "description": "Summary to attach to a proposal's inputs JSON",
+            "title": "Proposal Inputs",
+            "type": "object"
+          },
+          "sensor": {
+            "$ref": "#/components/schemas/SensorSpec"
+          },
+          "signal_ok": {
+            "description": "Every check passed (output type and supply voltage)",
+            "title": "Signal Ok",
+            "type": "boolean"
+          },
+          "sketch": {
+            "$ref": "#/components/schemas/WiringSketch"
+          },
+          "svg": {
+            "description": "The wiring sketch as a standalone SVG",
+            "title": "Svg",
+            "type": "string"
+          },
+          "synthetic_data": {
+            "title": "Synthetic Data",
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "card",
+          "card_catalog_number",
+          "channel",
+          "sensor",
+          "checks",
+          "signal_ok",
+          "sketch",
+          "bom",
+          "plc_note",
+          "warnings",
+          "accessories_version",
+          "synthetic_data",
+          "machine_id",
+          "machine_name",
+          "svg",
+          "proposal_inputs"
+        ],
+        "title": "PackOut",
+        "type": "object"
+      },
+      "ParamOut": {
+        "properties": {
+          "choices": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Default"
+          },
+          "help": {
+            "default": "",
+            "title": "Help",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "number",
+              "integer",
+              "choice"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
+          "unit": {
+            "enum": [
+              "mm",
+              "deg",
+              "pcs",
+              ""
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "kind",
+          "default",
+          "unit"
+        ],
+        "title": "ParamOut",
         "type": "object"
       },
       "ParameterOut": {
@@ -7045,6 +9111,134 @@
         "title": "ParameterPage",
         "type": "object"
       },
+      "ParameterRef": {
+        "properties": {
+          "parameter_id": {
+            "format": "uuid",
+            "title": "Parameter Id",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "parameter_id"
+        ],
+        "title": "ParameterRef",
+        "type": "object"
+      },
+      "PartCreate": {
+        "properties": {
+          "ai_reasons": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Reasons the AI gave, per parameter",
+            "title": "Ai Reasons",
+            "type": "object"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "origin": {
+            "default": "manual",
+            "enum": [
+              "ai",
+              "manual"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Parameters",
+            "type": "object"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request"
+          },
+          "template": {
+            "enum": [
+              "sensor_bracket",
+              "mounting_plate",
+              "sensor_clamp",
+              "guard_panel",
+              "v_block"
+            ],
+            "title": "Template",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "template"
+        ],
+        "title": "PartCreate",
+        "type": "object"
+      },
       "PartLineOut": {
         "properties": {
           "bins": {
@@ -7128,6 +9322,331 @@
           "source"
         ],
         "title": "PartLineOut",
+        "type": "object"
+      },
+      "PartOut": {
+        "properties": {
+          "ai_reasons": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Ai Reasons",
+            "type": "object"
+          },
+          "approval_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Note"
+          },
+          "approve_blockers": {
+            "description": "Why it cannot be approved yet (empty when it can)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Approve Blockers",
+            "type": "array"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "build": {
+            "$ref": "#/components/schemas/BuildOut"
+          },
+          "can_approve": {
+            "title": "Can Approve",
+            "type": "boolean"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "checks_passed": {
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
+          "checks_version": {
+            "title": "Checks Version",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionOut"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_guard": {
+            "title": "Is Guard",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Href"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "material": {
+            "title": "Material",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "origin": {
+            "enum": [
+              "ai",
+              "manual"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Parameters",
+            "type": "object"
+          },
+          "process": {
+            "title": "Process",
+            "type": "string"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "proposal_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Title"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "template": {
+            "enum": [
+              "sensor_bracket",
+              "mounting_plate",
+              "sensor_clamp",
+              "guard_panel",
+              "v_block"
+            ],
+            "title": "Template",
+            "type": "string"
+          },
+          "template_label": {
+            "title": "Template Label",
+            "type": "string"
+          },
+          "template_version": {
+            "title": "Template Version",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "template",
+          "template_label",
+          "template_version",
+          "is_guard",
+          "parameters",
+          "quantity",
+          "process",
+          "material",
+          "checks",
+          "checks_passed",
+          "checks_version",
+          "notes",
+          "dimensions",
+          "status",
+          "origin",
+          "label",
+          "request",
+          "ai_reasons",
+          "model",
+          "proposal_id",
+          "proposal_title",
+          "machine_id",
+          "machine_name",
+          "machine_href",
+          "build",
+          "can_approve",
+          "approve_blockers",
+          "approved_by",
+          "approved_at",
+          "approval_note",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PartOut",
+        "type": "object"
+      },
+      "PartPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PartOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PartPage",
         "type": "object"
       },
       "PartResult": {
@@ -7257,6 +9776,38 @@
           "source"
         ],
         "title": "PartResult",
+        "type": "object"
+      },
+      "PartUpdate": {
+        "properties": {
+          "parameters": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Parameters",
+            "type": "object"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "PartUpdate",
         "type": "object"
       },
       "PaybackInputs": {
@@ -7642,6 +10193,35 @@
           "items"
         ],
         "title": "PlantPage",
+        "type": "object"
+      },
+      "PlcNote": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "documentation_only": {
+            "const": true,
+            "default": true,
+            "title": "Documentation Only",
+            "type": "boolean"
+          },
+          "tag_name": {
+            "title": "Tag Name",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag_name",
+          "address",
+          "text"
+        ],
+        "title": "PlcNote",
         "type": "object"
       },
       "PointOut": {
@@ -8040,6 +10620,39 @@
           "source"
         ],
         "title": "ProposalPage",
+        "type": "object"
+      },
+      "ProposedValueOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "reason"
+        ],
+        "title": "ProposedValueOut",
         "type": "object"
       },
       "PublicLookupOut": {
@@ -9519,6 +12132,29 @@
         "title": "RobotSignalOut",
         "type": "object"
       },
+      "RuleOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "source"
+        ],
+        "title": "RuleOut",
+        "type": "object"
+      },
       "SafetyLineOut": {
         "properties": {
           "key": {
@@ -9547,6 +12183,127 @@
           "source"
         ],
         "title": "SafetyLineOut",
+        "type": "object"
+      },
+      "SampleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "tag": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tag",
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "tag",
+          "ts",
+          "value"
+        ],
+        "title": "SampleIn",
+        "type": "object"
+      },
+      "SamplesIn": {
+        "properties": {
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/SampleIn"
+            },
+            "maxItems": 5000,
+            "title": "Samples",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "opcua",
+              "mqtt"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "machine_id",
+          "samples"
+        ],
+        "title": "SamplesIn",
+        "type": "object"
+      },
+      "SamplesOut": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "duplicates": {
+            "title": "Duplicates",
+            "type": "integer"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/ParameterRef"
+            },
+            "title": "Parameters",
+            "type": "array"
+          },
+          "received": {
+            "title": "Received",
+            "type": "integer"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "received",
+          "accepted",
+          "duplicates",
+          "parameters",
+          "last_seen"
+        ],
+        "title": "SamplesOut",
         "type": "object"
       },
       "ScanIn": {
@@ -9706,6 +12463,376 @@
           "counts"
         ],
         "title": "SelectionMatchOut",
+        "type": "object"
+      },
+      "SensorChoice": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "connector": {
+            "title": "Connector",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "mounting": {
+            "title": "Mounting",
+            "type": "string"
+          },
+          "outputs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Outputs",
+            "type": "array"
+          },
+          "supply_v": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Supply V",
+            "type": "array"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "manufacturer",
+          "description",
+          "category",
+          "outputs",
+          "connector",
+          "mounting",
+          "supply_v",
+          "lifecycle_status"
+        ],
+        "title": "SensorChoice",
+        "type": "object"
+      },
+      "SensorOptionsOut": {
+        "properties": {
+          "catalog_version": {
+            "title": "Catalog Version",
+            "type": "string"
+          },
+          "connectors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Connectors",
+            "type": "array"
+          },
+          "mountings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Mountings",
+            "type": "array"
+          },
+          "outputs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Outputs",
+            "type": "array"
+          },
+          "sensors": {
+            "items": {
+              "$ref": "#/components/schemas/SensorChoice"
+            },
+            "title": "Sensors",
+            "type": "array"
+          },
+          "synthetic_catalog": {
+            "title": "Synthetic Catalog",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "catalog_version",
+          "synthetic_catalog",
+          "sensors",
+          "outputs",
+          "connectors",
+          "mountings"
+        ],
+        "title": "SensorOptionsOut",
+        "type": "object"
+      },
+      "SensorSpec": {
+        "additionalProperties": false,
+        "description": "The sensor to add: from the spec catalog (brief 79) or typed in by the engineer.",
+        "properties": {
+          "catalog_number": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "connector": {
+            "default": "m12_4",
+            "enum": [
+              "m8_3",
+              "m8_4",
+              "m12_4",
+              "m12_5",
+              "cable"
+            ],
+            "title": "Connector",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Description",
+            "type": "string"
+          },
+          "from_catalog": {
+            "default": false,
+            "title": "From Catalog",
+            "type": "boolean"
+          },
+          "lead_time_days": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Time Days"
+          },
+          "lifecycle_status": {
+            "default": "Unknown",
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "manufacturer": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "mounting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "m8_barrel",
+                  "m12_barrel",
+                  "m18_barrel",
+                  "m30_barrel",
+                  "rectangular_small",
+                  "rectangular_medium"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mounting"
+          },
+          "output": {
+            "enum": [
+              "pnp",
+              "npn",
+              "push_pull",
+              "io_link",
+              "analog_current",
+              "analog_voltage",
+              "relay"
+            ],
+            "title": "Output",
+            "type": "string"
+          },
+          "outputs": {
+            "default": [],
+            "items": {
+              "enum": [
+                "pnp",
+                "npn",
+                "push_pull",
+                "io_link",
+                "analog_current",
+                "analog_voltage",
+                "relay"
+              ],
+              "type": "string"
+            },
+            "title": "Outputs",
+            "type": "array"
+          },
+          "source": {
+            "default": "Typed in by the engineer",
+            "maxLength": 500,
+            "title": "Source",
+            "type": "string"
+          },
+          "supply_v": {
+            "default": [
+              10.0,
+              30.0
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Supply V",
+            "type": "array"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "output"
+        ],
+        "title": "SensorSpec",
+        "type": "object"
+      },
+      "SpareIoCounts": {
+        "properties": {
+          "cards": {
+            "title": "Cards",
+            "type": "integer"
+          },
+          "free": {
+            "title": "Free",
+            "type": "integer"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          },
+          "verify": {
+            "title": "Verify",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cards",
+          "free",
+          "used",
+          "verify"
+        ],
+        "title": "SpareIoCounts",
+        "type": "object"
+      },
+      "SpareIoOut": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/CardOut"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/SpareIoCounts"
+          },
+          "data_version": {
+            "title": "Data Version",
+            "type": "string"
+          },
+          "first_verify": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First verify-on-site channel that fits, when none is free"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "note": {
+            "default": "Free means no tag, alias or logic reference in the imported program. Check the terminal for an existing wire before use. Anything else is marked verify on site, never guessed free.",
+            "title": "Note",
+            "type": "string"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "source": {
+            "description": "Where channel use was read from",
+            "title": "Source",
+            "type": "string"
+          },
+          "suggested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First free channel that fits the request"
+          },
+          "synthetic_data": {
+            "title": "Synthetic Data",
+            "type": "boolean"
+          },
+          "unknown_modules": {
+            "items": {
+              "$ref": "#/components/schemas/UnknownModule"
+            },
+            "title": "Unknown Modules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "policy_version",
+          "data_version",
+          "synthetic_data",
+          "source",
+          "cards",
+          "unknown_modules",
+          "suggested",
+          "first_verify",
+          "counts",
+          "machine_id",
+          "machine_name"
+        ],
+        "title": "SpareIoOut",
         "type": "object"
       },
       "SpareRecommendation": {
@@ -10220,6 +13347,62 @@
         "title": "SpecOut",
         "type": "object"
       },
+      "StateEventIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "state",
+            "default": "state",
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "reason_text": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Text"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "stopped",
+              "faulted",
+              "idle"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "ts"
+        ],
+        "title": "StateEventIn",
+        "type": "object"
+      },
       "StatusChangeOut": {
         "properties": {
           "changed_at": {
@@ -10620,6 +13803,345 @@
         "title": "StoreroomOut",
         "type": "object"
       },
+      "SuggestIn": {
+        "properties": {
+          "proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Start from an improvement proposal",
+            "title": "Proposal Id"
+          },
+          "request": {
+            "default": "",
+            "description": "Short request, e.g. 'bracket for an M18 prox, 40 mm standoff'",
+            "maxLength": 2000,
+            "title": "Request",
+            "type": "string"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sensor_bracket",
+                  "mounting_plate",
+                  "sensor_clamp",
+                  "guard_panel",
+                  "v_block"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keep this template; the AI fills it",
+            "title": "Template"
+          }
+        },
+        "title": "SuggestIn",
+        "type": "object"
+      },
+      "SuggestOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "dropped": {
+            "description": "Values the fixed rules removed, with why",
+            "items": {
+              "$ref": "#/components/schemas/DroppedOut"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults + proposed values, with the DFM checks"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sensor_bracket",
+                  "mounting_plate",
+                  "sensor_clamp",
+                  "guard_panel",
+                  "v_block"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template"
+          },
+          "template_reason": {
+            "title": "Template Reason",
+            "type": "string"
+          },
+          "values": {
+            "description": "Values the AI proposed, each with its reason",
+            "items": {
+              "$ref": "#/components/schemas/ProposedValueOut"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ai_status",
+          "message",
+          "label",
+          "model",
+          "template",
+          "template_reason",
+          "values",
+          "dropped",
+          "result"
+        ],
+        "title": "SuggestOut",
+        "type": "object"
+      },
+      "SuggestionOut": {
+        "properties": {
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "why"
+        ],
+        "title": "SuggestionOut",
+        "type": "object"
+      },
+      "SuggestionsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingOut"
+            },
+            "title": "Missing",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "items",
+          "missing"
+        ],
+        "title": "SuggestionsOut",
+        "type": "object"
+      },
+      "TagOut": {
+        "properties": {
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "tag",
+          "unit"
+        ],
+        "title": "TagOut",
+        "type": "object"
+      },
+      "TemplateList": {
+        "properties": {
+          "checks_version": {
+            "title": "Checks Version",
+            "type": "string"
+          },
+          "geometry_available": {
+            "description": "False when this server cannot build files (no cad extra)",
+            "title": "Geometry Available",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "checks_version",
+          "rules",
+          "geometry_available"
+        ],
+        "title": "TemplateList",
+        "type": "object"
+      },
+      "TemplateOut": {
+        "properties": {
+          "family": {
+            "enum": [
+              "bracket",
+              "plate",
+              "clamp",
+              "guard",
+              "nest"
+            ],
+            "title": "Family",
+            "type": "string"
+          },
+          "is_guard": {
+            "title": "Is Guard",
+            "type": "boolean"
+          },
+          "key": {
+            "enum": [
+              "sensor_bracket",
+              "mounting_plate",
+              "sensor_clamp",
+              "guard_panel",
+              "v_block"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialOut"
+            },
+            "title": "Materials",
+            "type": "array"
+          },
+          "notes": {
+            "description": "Fixed notes printed on every drawing (draft, not safety-rated, guard note)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "params": {
+            "items": {
+              "$ref": "#/components/schemas/ParamOut"
+            },
+            "title": "Params",
+            "type": "array"
+          },
+          "processes": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "title": "Processes",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "summary",
+          "family",
+          "version",
+          "is_guard",
+          "notes",
+          "params",
+          "processes",
+          "materials"
+        ],
+        "title": "TemplateOut",
+        "type": "object"
+      },
       "TenantCreate": {
         "properties": {
           "name": {
@@ -10878,6 +14400,29 @@
           "ai_status"
         ],
         "title": "TroubleshootOut",
+        "type": "object"
+      },
+      "UnknownModule": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "default": "Not in the I/O module list (not an I/O card, or not on file yet): channels not listed.",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "catalog_number"
+        ],
+        "title": "UnknownModule",
         "type": "object"
       },
       "UnreadOut": {
@@ -11232,6 +14777,138 @@
           }
         },
         "title": "WalkdownStart",
+        "type": "object"
+      },
+      "Wire": {
+        "properties": {
+          "colour": {
+            "title": "Colour",
+            "type": "string"
+          },
+          "colour_code": {
+            "title": "Colour Code",
+            "type": "string"
+          },
+          "destination": {
+            "title": "Destination",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Connector pin; None for a flying-lead cable",
+            "title": "Pin"
+          },
+          "purpose": {
+            "enum": [
+              "Supply +",
+              "Supply 0 V",
+              "Signal",
+              "Not used"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "terminal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New terminal (placeholder number); None when the core is parked",
+            "title": "Terminal"
+          }
+        },
+        "required": [
+          "pin",
+          "colour",
+          "colour_code",
+          "purpose",
+          "terminal",
+          "destination"
+        ],
+        "title": "Wire",
+        "type": "object"
+      },
+      "WiringSketch": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "card_label": {
+            "title": "Card Label",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "fusing_note": {
+            "default": "Take +24 V from a fused or circuit-breaker protected 24 V DC distribution point shown on the machine's drawings. The fuse terminal in the bill of materials is for when no protected point is free; size the fuse to the drawing and the sensor's current, not to this sketch.",
+            "title": "Fusing Note",
+            "type": "string"
+          },
+          "header": {
+            "default": "Draft for a qualified electrician. Verify against the machine's electrical drawings.",
+            "title": "Header",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "power_note": {
+            "title": "Power Note",
+            "type": "string"
+          },
+          "sensor_label": {
+            "title": "Sensor Label",
+            "type": "string"
+          },
+          "terminal_note": {
+            "default": "Terminal numbers are placeholders: use the next free terminals shown on the machine's drawing.",
+            "title": "Terminal Note",
+            "type": "string"
+          },
+          "wires": {
+            "items": {
+              "$ref": "#/components/schemas/Wire"
+            },
+            "title": "Wires",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sensor_label",
+          "card_label",
+          "address",
+          "wires",
+          "power_note",
+          "notes",
+          "citations"
+        ],
+        "title": "WiringSketch",
         "type": "object"
       },
       "WorkOrderOut": {
@@ -12756,6 +16433,692 @@
         ]
       }
     },
+    "/cad/check": {
+      "post": {
+        "operationId": "check_parameters_cad_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Parameters",
+        "tags": [
+          "cad"
+        ]
+      }
+    },
+    "/cad/parts": {
+      "get": {
+        "operationId": "list_parts_cad_parts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "proposal_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Proposal Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "approved"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Parts",
+        "tags": [
+          "cad"
+        ]
+      },
+      "post": {
+        "operationId": "create_part_cad_parts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Part",
+        "tags": [
+          "cad"
+        ]
+      }
+    },
+    "/cad/parts/{part_id}": {
+      "get": {
+        "operationId": "get_part_cad_parts__part_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Part Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Part",
+        "tags": [
+          "cad"
+        ]
+      },
+      "put": {
+        "operationId": "update_part_cad_parts__part_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Part Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Part",
+        "tags": [
+          "cad"
+        ]
+      }
+    },
+    "/cad/parts/{part_id}/approve": {
+      "post": {
+        "operationId": "approve_part_cad_parts__part_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Part Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Part",
+        "tags": [
+          "cad"
+        ]
+      }
+    },
+    "/cad/parts/{part_id}/build": {
+      "post": {
+        "operationId": "build_part_cad_parts__part_id__build_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Part Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Build Part",
+        "tags": [
+          "cad"
+        ]
+      }
+    },
+    "/cad/parts/{part_id}/files/{kind}": {
+      "get": {
+        "operationId": "download_file_cad_parts__part_id__files__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Part Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "step",
+                "stl",
+                "glb",
+                "pdf"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/step": {},
+              "model/gltf-binary": {},
+              "model/stl": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download File",
+        "tags": [
+          "cad"
+        ]
+      }
+    },
+    "/cad/suggest": {
+      "post": {
+        "operationId": "suggest_cad_suggest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suggest",
+        "tags": [
+          "cad"
+        ]
+      }
+    },
+    "/cad/templates": {
+      "get": {
+        "operationId": "list_templates_cad_templates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Templates",
+        "tags": [
+          "cad"
+        ]
+      }
+    },
+    "/collector/events": {
+      "post": {
+        "operationId": "upload_events_collector_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Events",
+        "tags": [
+          "collector"
+        ]
+      }
+    },
+    "/collector/samples": {
+      "post": {
+        "operationId": "upload_samples_collector_samples_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SamplesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SamplesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Samples",
+        "tags": [
+          "collector"
+        ]
+      }
+    },
+    "/collector/sources": {
+      "get": {
+        "operationId": "list_sources_collector_sources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 500,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveSourcePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Sources",
+        "tags": [
+          "collector"
+        ]
+      }
+    },
     "/copilot/ask": {
       "post": {
         "operationId": "copilot_ask_copilot_ask_post",
@@ -13542,6 +17905,102 @@
         ]
       }
     },
+    "/lines/{line_id}/ask": {
+      "post": {
+        "operationId": "ask_line_lines__line_id__ask_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask Line",
+        "tags": [
+          "line-assistant"
+        ]
+      }
+    },
+    "/lines/{line_id}/ask/suggestions": {
+      "get": {
+        "operationId": "line_suggestions_lines__line_id__ask_suggestions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Suggestions",
+        "tags": [
+          "line-assistant"
+        ]
+      }
+    },
     "/lines/{line_id}/kpis": {
       "get": {
         "operationId": "line_kpis_lines__line_id__kpis_get",
@@ -13612,6 +18071,81 @@
         "summary": "Line Kpis",
         "tags": [
           "kpis"
+        ]
+      }
+    },
+    "/lines/{line_id}/live": {
+      "get": {
+        "operationId": "line_live_lines__line_id__live_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Watched parameters per machine (newest data first)",
+            "in": "query",
+            "name": "params",
+            "required": false,
+            "schema": {
+              "default": 4,
+              "description": "Watched parameters per machine (newest data first)",
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Params",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Start of 'today' (ISO 8601, the plant's local midnight); default 00:00 UTC",
+            "in": "query",
+            "name": "day_start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of 'today' (ISO 8601, the plant's local midnight); default 00:00 UTC",
+              "title": "Day Start"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveLineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Live",
+        "tags": [
+          "live"
         ]
       }
     },
@@ -15342,6 +19876,200 @@
         ]
       }
     },
+    "/machines/{machine_id}/retrofit/io": {
+      "get": {
+        "operationId": "retrofit_io_machines__machine_id__retrofit_io_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "DI, DO, AI or AO",
+            "in": "query",
+            "name": "signal",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "DI",
+                    "DO",
+                    "AI",
+                    "AO"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "DI, DO, AI or AO",
+              "title": "Signal"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sensor_output",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pnp",
+                    "npn",
+                    "push_pull",
+                    "io_link",
+                    "analog_current",
+                    "analog_voltage",
+                    "relay"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sensor Output"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpareIoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retrofit Io",
+        "tags": [
+          "retrofit"
+        ]
+      }
+    },
+    "/machines/{machine_id}/retrofit/pack": {
+      "post": {
+        "operationId": "retrofit_pack_machines__machine_id__retrofit_pack_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retrofit Pack",
+        "tags": [
+          "retrofit"
+        ]
+      }
+    },
+    "/machines/{machine_id}/retrofit/pack/pdf": {
+      "post": {
+        "operationId": "retrofit_pack_pdf_machines__machine_id__retrofit_pack_pdf_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retrofit Pack Pdf",
+        "tags": [
+          "retrofit"
+        ]
+      }
+    },
     "/machines/{machine_id}/risk": {
       "get": {
         "operationId": "get_machine_risk_machines__machine_id__risk_get",
@@ -16873,6 +21601,27 @@
         "summary": "Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/retrofit/sensors": {
+      "get": {
+        "operationId": "retrofit_sensors_retrofit_sensors_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensorOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Retrofit Sensors",
+        "tags": [
+          "retrofit"
         ]
       }
     },

@@ -52,7 +52,7 @@ class NumberRefOut(BaseModel):
     source: str = Field(description="Citation id that holds it")
 
 
-class EvidenceOut(BaseModel):
+class AskEvidenceOut(BaseModel):
     text: str
     sources: list[str] = Field(description="Citation ids; every line cites at least one")
     numbers: list[NumberRefOut] = Field(description="Each number in the line and the source it comes from")
@@ -83,7 +83,7 @@ class ActionOut(BaseModel):
     fault_code: Optional[str] = None
 
 
-class DroppedOut(BaseModel):
+class AskDroppedOut(BaseModel):
     section: Literal["summary", "evidence"]
     reason: str = Field(description="Which fixed rule removed it")
     text: str = Field(description="The start of the removed text")
@@ -96,13 +96,13 @@ class AskOut(BaseModel):
     refusal_kind: Optional[Literal["safety", "read_only", "compatibility", "out_of_scope"]]
     refusal: Optional[str]
     summary: Optional[str] = Field(description="Two sentences at most; numbers only from tool results")
-    evidence: list[EvidenceOut]
+    evidence: list[AskEvidenceOut]
     citations: list[LineCitationOut]
     missing: list[MissingOut] = Field(description="Data sections with nothing on file, and the import for each")
     not_covered: Optional[str]
     actions: list[ActionOut] = Field(description="Turn into a proposal / open troubleshoot, from the cited sources")
     ai_status: Literal["used", "not_needed", "not_configured", "failed", "unparsed"]
-    dropped: list[DroppedOut] = Field(description="Model lines the fixed rules removed, with why")
+    dropped: list[AskDroppedOut] = Field(description="Model lines the fixed rules removed, with why")
     tool_calls: list[str]
     label: str = Field(description="Trust label to show with the answer")
 

@@ -82,6 +82,7 @@ export function ProposalCard({ proposal, onChange }: { proposal: Proposal; onCha
           <div>
             <div className="text-xs font-medium text-ink-muted">What to do</div>
             <p className="text-ink">{p.what}</p>
+            <Link className="mt-1 inline-block text-xs font-medium text-ink underline underline-offset-2" href={`/cad/new?proposal=${encodeURIComponent(p.id)}&proposal_title=${encodeURIComponent(p.title)}&request=${encodeURIComponent(p.what)}`}>Make a part for this</Link>
           </div>
           <div>
             <div className="text-xs font-medium text-ink-muted">Why</div>

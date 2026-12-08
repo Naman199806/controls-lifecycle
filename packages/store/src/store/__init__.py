@@ -3,6 +3,7 @@ from . import (
     api_keys, catalog, devices, documents, extractions, lines, llm_call_log, machines, plants, storeroom,
     tenants, walkdowns, work_orders, alerts, risk_scores, assets, manual_parts,
     fault_codes, kpis, process_params, proposals, integrations,
+    live, cad_parts,
 )
 from .errors import StoreError, StoreInvalidCursor, StoreInvalidTransition, StoreNotFound
 from .models import (
@@ -18,6 +19,7 @@ __all__ = [
     "api_keys", "catalog", "devices", "documents", "extractions", "lines", "llm_call_log", "machines",
     "plants", "storeroom", "tenants", "walkdowns", "work_orders", "alerts", "risk_scores", "assets", "manual_parts",
     "fault_codes", "kpis", "process_params", "proposals", "integrations",
+    "live", "cad_parts",
     "StoreError", "StoreInvalidCursor", "StoreInvalidTransition", "StoreNotFound",
     "Evidence", "EvidenceIn", "Extraction", "Line", "Machine", "Plant", "StoredDevice",
     "Storeroom", "StoredStoreroomItem", "Page",

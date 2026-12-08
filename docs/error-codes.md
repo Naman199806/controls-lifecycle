@@ -43,4 +43,14 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `PARSER_CMMS_INVALID_RESPONSE` | CMMS answer is not JSON or not the shape we read | `CmmsInvalidResponse` (`parser.cmms`) | 422 | no | API version; compare with the field table in docs/integrations/cmms.md |
 | `PARSER_CMMS_LIMIT` | More pages or records than one sync reads (`details.max_pages`, `details.max_items`) | `CmmsLimitError` (`parser.cmms`) | 422 | no | Very large CMMS: raise the limit deliberately or sync per site |
 | `PARSER_CMMS_WRITE_REFUSED` | A request that could change the CMMS was about to be sent and was refused (connectors are read-only) | `CmmsWriteRefused` (`parser.cmms`) | 422 | no | A bug: only GET and Fiix `FindRequest` may be sent |
+| `COLLECTOR_OPCUA_UNAVAILABLE` | OPC UA server unreachable or the session dropped | `collector.opcua.readonly` | n/a (collector) | yes | Endpoint URL, network path from the collector PC, read-only user; the collector retries with backoff |
+| `COLLECTOR_MQTT_PAYLOAD_INVALID` | MQTT message could not be decoded (bad JSON or Sparkplug B protobuf) | `collector.mqtt.errors` | n/a (collector) | no | Topic map and payload format (plain JSON vs Sparkplug B) |
+| `COLLECTOR_MQTT_READ_ONLY` | Something tried to publish or send a Sparkplug command; refused (collector is subscribe-only) | `collector.mqtt.errors` | n/a (collector) | no | A bug: the collector never publishes NCMD/DCMD or data |
+| `RULES_RETROFIT_INVALID` | Retrofit request is invalid (card, channel or sensor does not fit) | `RetrofitInputError` (`rules.wiring`) | 422 | no | Pick a free channel of the right type; check sensor output (PNP/NPN) and voltage |
+| `CAD_ERROR` | Generic CAD error base | `CadError` (`cad.errors`) | 500 | no | Find the specific subclass |
+| `CAD_TEMPLATE_UNKNOWN` | No such fixture/bracket template | `cad.errors` | 422 | no | Use a template id from `GET /cad/templates` |
+| `CAD_PARAMS_INVALID` | Template parameters out of range or failing a DFM check (`details.errors`) | `cad.errors` | 422 | no | Fix the listed parameters |
+| `CAD_BUILD_UNAVAILABLE` | Geometry kernel (build123d) not installed on the worker | `cad.errors` | 500 | no | Install the worker's `cad` extra |
+| `CAD_BUILD_FAILED` | Geometry build or export failed | `cad.errors` | 500 | no | Parameters near a limit; see the job error detail |
+| `CAD_TEMPLATE_CHANGED` | Template version changed since the part was drafted; rebuild needed | `jobs_cad` (job-level) | 409 | no | Re-open the part and rebuild with the current template |
 | `JOBS_INLINE_BUSY` | Inline job pool (JOBS_MODE=inline) is full; the job was not run | `api.core.inline_jobs` (job-level failure) | 503 | yes | Retry later, or raise `JOBS_INLINE_*` limits; use the Celery worker for heavy load |

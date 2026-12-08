@@ -3,6 +3,7 @@
 -e packages/ai
 -e packages/jobqueue
 -e packages/store
+-e packages/cad[build]
 -e services/worker
 -e services/api
 -e services/collector
@@ -10,3 +11,5 @@ pytest>=8
 httpx>=0.27
 boto3>=1.34
 moto[s3]>=5
+amqtt>=0.11
+asyncua>=1.1
