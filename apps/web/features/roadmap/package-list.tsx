@@ -3,10 +3,11 @@
  *  successors and rule verdicts, where the cost comes from, and a form to enter an estimate. */
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, CatalogNo, Field, Input, StatusPill, cx } from "@/components/ui/primitives";
+import { Badge, Button, Field, Input, StatusPill, cx } from "@/components/ui/primitives";
 import { setEstimate } from "./api";
 import { KIND_LABEL, VERDICT_TEXT, formatMoney, formatRange, placeOf, verdictTone } from "./logic";
 import type { Estimate, LineRoadmap, Package, Plan, Range } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 function Place({ plan, pkg }: { plan: Plan | null; pkg: Package }) {
   const at = placeOf(plan, pkg.key);
@@ -94,7 +95,7 @@ function Parts({ pkg }: { pkg: Package }) {
         <li key={`${p.device_name}-${p.catalog_number}`} className="grid gap-2 px-3 py-2 text-sm md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <CatalogNo>{p.catalog_number}</CatalogNo>
+              <PartChip catalog={p.catalog_number} alternate={p.successor?.catalog_number ?? null} />
               <StatusPill status={p.lifecycle_status} />
             </div>
             <div className="text-xs text-ink-muted">{p.device_name}{p.slot != null ? ` · slot ${p.slot}` : ""}{p.is_controller ? " · controller" : ""}
@@ -104,7 +105,7 @@ function Parts({ pkg }: { pkg: Package }) {
             {p.successor ? (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-ink-muted">Successor</span><CatalogNo>{p.successor.catalog_number}</CatalogNo>
+                  <span className="text-xs text-ink-muted">Successor</span><PartChip catalog={p.successor.catalog_number} />
                   <Badge>{KIND_LABEL[p.successor.kind]}</Badge>
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs">

@@ -1,7 +1,8 @@
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, ButtonLink, Card, CardHeader, CatalogNo, EmptyState, Skeleton, StatusPill, cx } from "@/components/ui/primitives";
+import { Badge, ButtonLink, Card, CardHeader, EmptyState, Skeleton, StatusPill, cx } from "@/components/ui/primitives";
 import { sortFacts, type LifecycleFact } from "./lifecycle-facts";
 import { AiLabel, AiBlock } from "./trust";
+import { PartChip } from "@/components/parts/part-chip";
 
 const fmt = (d?: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) : null);
 
@@ -25,7 +26,7 @@ function FactBody({ f }: { f: LifecycleFact }) {
         {f.effective_date && <span className="text-xs text-ink-muted">since {fmt(f.effective_date)}</span>}
       </div>
       {f.successors && f.successors.length > 0 && (
-        <p className="mt-1.5 text-sm">Successor: {f.successors.map((s, i) => <span key={s}>{i > 0 && ", "}<CatalogNo>{s}</CatalogNo></span>)}</p>
+        <p className="mt-1.5 text-sm">Successor: {f.successors.map((s, i) => <span key={s}>{i > 0 && ", "}<PartChip catalog={s} /></span>)}</p>
       )}
       {f.note && <p className="mt-1 text-sm text-ink-muted">{f.note}</p>}
       <Source f={f} />

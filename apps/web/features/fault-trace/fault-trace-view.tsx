@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import {
-  Badge, Button, ButtonLink, Card, CardHeader, CatalogNo, EmptyState, Field, Input, PageHeader, Skeleton, Stat, StatusPill, cx,
+  Badge, Button, ButtonLink, Card, CardHeader, EmptyState, Field, Input, PageHeader, Skeleton, Stat, StatusPill, cx,
 } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -22,6 +22,7 @@ import { scenarioFrom } from "./mock";
 import { ConditionList, RungView } from "./rung-view";
 import type { Explanation, FaultTrace, PartAvailability, WatchResult } from "./types";
 import { MachineTabs } from "@/features/machines/machine-tabs";
+import { PartChip } from "@/components/parts/part-chip";
 
 const enc = encodeURIComponent;
 
@@ -105,7 +106,7 @@ function PartsPanel({ trace, machineId, avail }: { trace: FaultTrace; machineId:
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold">{p.module}{p.slot != null && <span className="font-normal text-ink-muted"> · slot {p.slot}</span>}</p>
-                  {p.catalog_number && <p><CatalogNo>{p.catalog_number}</CatalogNo>{p.vendor && <span className="text-xs text-ink-muted"> · {p.vendor}</span>}</p>}
+                  {p.catalog_number && <p><PartChip catalog={p.catalog_number} />{p.vendor && <span className="text-xs text-ink-muted"> · {p.vendor}</span>}</p>}
                 </div>
                 <Badge tone={EFFECT_TONE[p.effect]}>{EFFECT_LABEL[p.effect]}</Badge>
               </div>

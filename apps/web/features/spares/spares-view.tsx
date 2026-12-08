@@ -3,7 +3,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import {
-  Badge, Button, ButtonLink, Card, CardHeader, CatalogNo, EmptyState, Field, Input, PageHeader, Select, Skeleton, Stat,
+  Badge, Button, ButtonLink, Card, CardHeader, EmptyState, Field, Input, PageHeader, Select, Skeleton, Stat,
   StatusPill, Table, Td, Th, cx,
 } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
@@ -17,6 +17,7 @@ import {
 } from "./logic";
 import { scenarioFrom } from "./mock";
 import type { LifecycleFilter, SpareFilters, SpareRecommendation, SparesRecommendations } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 /** /spares: which spares to buy first for a plant, how many, and why. Quantities are a rule verdict. */
 export function SparesView({ mock, plant: plantParam }: { mock?: string | null; plant?: string | null }) {
@@ -195,7 +196,7 @@ export function SparesView({ mock, plant: plantParam }: { mock?: string | null; 
                         <tr key={r.catalog_number} className={cx(rowOpen && "bg-surface-sunken/50")}>
                           <Td><PriorityBadge r={r} /></Td>
                           <Td className="min-w-[220px]">
-                            <CatalogNo>{r.catalog_number}</CatalogNo>
+                            <PartChip catalog={r.catalog_number} noReserve />
                             <div className="text-xs text-ink-muted">{r.description ?? "No description"} · {r.vendor || "Vendor not given"}</div>
                           </Td>
                           <Td><StatusPill status={r.lifecycle_status} /></Td>
@@ -290,7 +291,7 @@ function SpareCard({ r, plantId, open, onToggle }: { r: SpareRecommendation; pla
         <PriorityBadge r={r} />
         <StatusPill status={r.lifecycle_status} />
       </div>
-      <div className="mt-1.5"><CatalogNo>{r.catalog_number}</CatalogNo></div>
+      <div className="mt-1.5"><PartChip catalog={r.catalog_number} noReserve /></div>
       <div className="text-xs text-ink-muted">{r.description ?? "No description"} · {r.vendor || "Vendor not given"}</div>
       <dl className="mt-2 grid grid-cols-4 gap-2 text-center">
         {([["Installed", r.installed_qty], ["On the shelf", r.on_shelf], ["Target", r.target_qty], ["Short", r.shortfall]] as const).map(([k, v]) => (

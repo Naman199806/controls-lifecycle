@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
-  Badge, Button, ButtonLink, Card, CardHeader, CatalogNo, Input, PageHeader, Skeleton, cx,
+  Badge, Button, ButtonLink, Card, CardHeader, Input, PageHeader, Skeleton, cx,
 } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -16,12 +16,14 @@ import { OpenIncidentLink } from "@/features/incidents/open-incident-link";
 import { ConfirmedKnowledge } from "@/features/problem-reports/confirmed-knowledge";
 import { PartAvailability } from "@/features/parts/part-availability";
 import type { JobState } from "@/lib/types";
+import { FixesPanel } from "./fixes-panel";
 import { askTroubleshoot, countPendingFaultCodes, listFaultCodes, uploadFaultManual } from "./api";
 import {
   LIKELIHOOD_LABEL, MAX_QUESTION, SAFETY_TITLE, aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime,
   jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety,
 } from "./logic";
 import type { AnswerItem, FaultJobResult, SafetyLine, TroubleshootAnswer } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 const enc = encodeURIComponent;
 
@@ -105,7 +107,7 @@ function PartsPanel({ a, nums, plantId }: { a: TroubleshootAnswer; nums: Map<str
         {a.parts.map((p) => (
           <li key={p.catalog_number} className="space-y-2 px-4 py-3">
             <div className="min-w-0">
-              <CatalogNo>{p.catalog_number}</CatalogNo>
+              <PartChip catalog={p.catalog_number} plantId={plantId} />
               <div className="text-xs text-ink-muted">{[p.description, p.manufacturer].filter(Boolean).join(" · ") || "—"}</div>
               <div className="text-xs text-ink-faint">{p.why}<Refs ids={[p.source]} nums={nums} /></div>
             </div>
@@ -269,9 +271,10 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
   const codeParam = useSearchParams().get("code");
   const [code, setCode] = useState(() => (codeParam ?? "").trim().slice(0, 40));
   const [seenCode, setSeenCode] = useState(codeParam);
+  const [fixCode, setFixCode] = useState(() => (codeParam ?? "").trim().slice(0, 40));
   if (codeParam !== seenCode) {   // a new ?code= while the page is open (adjusting state during render, not in an effect)
     setSeenCode(codeParam);
-    if (codeParam) setCode(codeParam.trim().slice(0, 40));
+    if (codeParam) { setCode(codeParam.trim().slice(0, 40)); setFixCode(codeParam.trim().slice(0, 40)); }
   }
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
@@ -283,7 +286,7 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
 
   async function ask() {
     if (problem) return;
-    setAsking(true); setError(null); setAnswer(null);
+    setAsking(true); setError(null); setAnswer(null); setFixCode(code.trim());
     try {
       setAnswer(await askTroubleshoot(machineId, code, question));
       requestAnimationFrame(() => answerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -341,6 +344,8 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
               </div>
             </form>
           </Card>
+
+          {fixCode && <FixesPanel machineId={machine.id} code={fixCode} />}
 
           <div ref={answerRef} className="scroll-mt-4">
             {error != null && <ErrorNotice error={error} />}

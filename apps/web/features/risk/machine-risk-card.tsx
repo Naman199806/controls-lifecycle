@@ -1,10 +1,11 @@
 "use client";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CardHeader, CatalogNo, Skeleton, StatusPill } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, Skeleton, StatusPill } from "@/components/ui/primitives";
 import type { Machine } from "@/lib/types";
 import { hasOwnScore, ownLifecycle, type EquipmentRisk } from "./machine-risk";
 import type { OwnRisk } from "./machine-risk-api";
 import { BandBadge } from "./risk-summary";
+import { PartChip } from "@/components/parts/part-chip";
 
 const FACTOR_LABEL: Record<string, string> = {
   lifecycle: "Model lifecycle", key_parts: "Key spare parts", downtime_cost: "Downtime cost",
@@ -103,7 +104,7 @@ function MachineRiskBody({ eq, sample, computedAt }: { eq: EquipmentRisk; sample
           <ul className="divide-y divide-line rounded-md border border-line">
             {parts.map((p) => (
               <li key={p.catalog_part_id} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2">
-                <CatalogNo>{p.catalog_number}</CatalogNo>
+                <PartChip catalog={p.catalog_number} />
                 {p.description && <span className="text-xs text-ink-muted">{p.description}</span>}
                 <span className="ml-auto flex items-center gap-2">
                   <StatusPill status={p.lifecycle_status} />

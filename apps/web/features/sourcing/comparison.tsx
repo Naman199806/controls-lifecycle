@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CatalogNo, Field, Input, Table, Td, Th, cx } from "@/components/ui/primitives";
+import { Badge, Button, Card, Field, Input, Table, Td, Th, cx } from "@/components/ui/primitives";
 import { API_CONFIGURED } from "@/lib/api";
 import { OFFLINE_RULES, confirmQuote, decide, setDecisionStatus, withdrawQuote } from "./api";
 import {
@@ -14,6 +14,7 @@ import {
 } from "./logic";
 import { QuoteFieldInputs } from "./quotes-in";
 import type { Quote, QuoteFields, QuoteResult, Rfq, RfqLine } from "./types";
+import { PartChip } from "@/components/parts/part-chip";
 
 type Open = { kind: "confirm" | "choose"; quoteId: string } | null;
 
@@ -71,7 +72,7 @@ export function LineComparison({ rfq, line, onChanged }: { rfq: Rfq; line: RfqLi
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line px-4 py-3">
         <div>
           <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
-            <CatalogNo>{line.catalog_number}</CatalogNo>
+            <PartChip catalog={line.catalog_number} />
             <span className="tabular-nums">× {line.quantity}</span>
             {line.safety_part && <Badge tone="danger">Safety part</Badge>}
           </h3>

@@ -3,10 +3,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { askCopilot, checkReplacement, isAiNotConfigured } from "@/lib/api";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CatalogNo, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { Badge, Button, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
 import type { CandidateIn, CopilotAnswer, Device, StoreroomItem, Verdict } from "@/lib/types";
 import { successorsFor } from "@/features/migration/mock-migration";
 import { AiBlock, AiLabel, CitationList, RuleVerdictBadge } from "./trust";
+import { PartChip } from "@/components/parts/part-chip";
 
 export interface Candidate { input: CandidateIn; kind: "like_for_like" | "successor" }
 
@@ -47,7 +48,7 @@ function CandidateCard({ device, candidate, controllerFirmware, devices, items }
     <Card className="flex flex-col">
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line px-4 py-3">
         <div className="min-w-0">
-          <div className="text-base"><CatalogNo>{c.catalog_number}</CatalogNo></div>
+          <div className="text-base"><PartChip catalog={c.catalog_number} noReserve /></div>
           <div className="mt-0.5 text-xs text-ink-muted">
             {candidate.kind === "like_for_like" ? "Like-for-like" : "Listed successor"}
             {c.series ? ` · Series ${c.series}` : ""}{c.firmware ? ` · FW ${c.firmware}` : ""}

@@ -13,6 +13,7 @@ import type { Device } from "@/lib/types";
 import { deviceObservations } from "./api";
 import { seenDifference, type SeenDifference } from "./logic";
 import { SourceTag } from "./ui";
+import { PartChip } from "@/components/parts/part-chip";
 
 const when = (iso: string) => {
   const d = new Date(iso);
@@ -24,7 +25,7 @@ export function SeenComparison({ plc, diff }: { plc: Pick<Device, "raw_catalog_n
     <div className="grid grid-cols-2 gap-2">
       <div className="rounded-md bg-surface-sunken px-3 py-2">
         <SourceTag kind="plc" />
-        <p className="mt-0.5"><CatalogNo>{plc.raw_catalog_number}</CatalogNo></p>
+        <p className="mt-0.5"><PartChip catalog={plc.raw_catalog_number} /></p>
       </div>
       <div className="rounded-md border border-info/30 bg-info-soft px-3 py-2">
         <SourceTag kind="walkdown" />
