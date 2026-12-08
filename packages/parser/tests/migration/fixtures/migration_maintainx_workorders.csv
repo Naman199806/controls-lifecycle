@@ -1,0 +1,3 @@
+Work Order ID,Title,Asset,Created At,Completed At,Category,Downtime (min)
+MX-10,Jam on infeed,Infeed conveyor,2026-11-02 08:00,2026-11-02 08:40,Corrective,40
+MX-11,Lube capper,Capper press,2026-11-03 09:00,2026-11-03 09:20,Preventive,0

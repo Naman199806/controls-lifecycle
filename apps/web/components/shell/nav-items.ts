@@ -38,7 +38,7 @@ export const NAV_GROUPS: NavGroup[] = [
   ] },
   { label: "Data", items: [
     { href: "/add-data", label: "Add data", icon: "upload",
-      also: ["/upload", "/import", "/capture", "/walkdown", "/work-orders"] },
+      also: ["/upload", "/import", "/capture", "/walkdown", "/work-orders", "/migrate"] },
   ] },
   { label: "Admin", items: [
     { href: "/settings/team", label: "Settings", icon: "settings", also: ["/settings"] },

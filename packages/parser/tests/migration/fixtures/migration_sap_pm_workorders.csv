@@ -1,0 +1,4 @@
+Order;Order Type;Description;Equipment;Functional Location;Created on;Actual finish;Material;Damage code;Breakdown duration
+5000001;PM01;Antriebsfehler Umrichter;FL1-FILL;SY01-L1;14.11.2026;14.11.2026;1756-ENBT;D017;2,5
+5000002;PM02;Inspektion Schaltschrank;FL1-CAP;SY01-L1;20.11.2026;20.11.2026;;;0
+5000003;PM01;Kartentausch;GHOST-99;SY01-L9;31.13.2026;;;D002;1

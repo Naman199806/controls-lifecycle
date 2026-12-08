@@ -3619,6 +3619,211 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/migration/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Migration Projects */
+        get: operations["list_migration_projects_migration_projects_get"];
+        put?: never;
+        /** Create Migration Project */
+        post: operations["create_migration_project_migration_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Migration Progress */
+        get: operations["get_migration_progress_migration_projects__project_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/projects/{project_id}/cutover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Migration Cutover */
+        put: operations["set_migration_cutover_migration_projects__project_id__cutover_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/projects/{project_id}/detect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Detect Migration Mapping */
+        post: operations["detect_migration_mapping_migration_projects__project_id__detect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/projects/{project_id}/dry-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Migration Dry Run */
+        post: operations["migration_dry_run_migration_projects__project_id__dry_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/projects/{project_id}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Migration Import */
+        post: operations["migration_import_migration_projects__project_id__import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/projects/{project_id}/phase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Migration Phase */
+        put: operations["set_migration_phase_migration_projects__project_id__phase_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/projects/{project_id}/resync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Migration Resync */
+        post: operations["migration_resync_migration_projects__project_id__resync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/projects/{project_id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Migration Steps */
+        get: operations["list_migration_steps_migration_projects__project_id__steps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Migration Sources */
+        get: operations["list_migration_sources_migration_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Migration Templates */
+        get: operations["list_migration_templates_migration_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/migration/templates/{source}/{entity}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Migration Template */
+        put: operations["save_migration_template_migration_templates__source___entity__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nameplate": {
         parameters: {
             query?: never;
@@ -12196,6 +12401,156 @@ export interface components {
              */
             notice: string;
         };
+        /** MigrationCutoverIn */
+        MigrationCutoverIn: {
+            /** Move First */
+            move_first?: string[];
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Sign Off
+             * @default false
+             */
+            sign_off: boolean;
+            /** Stays In Source */
+            stays_in_source?: string[];
+        };
+        /** MigrationDryRunOut */
+        MigrationDryRunOut: {
+            /** Column Map */
+            column_map: {
+                [key: string]: string;
+            };
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Duplicates */
+            duplicates: {
+                [key: string]: unknown;
+            }[];
+            /** Entity */
+            entity: string;
+            /** Format */
+            format: string;
+            /** Importable */
+            importable: boolean;
+            /** Rejected */
+            rejected: {
+                [key: string]: unknown;
+            }[];
+            /** Total Rows */
+            total_rows: number;
+            /** Unmatched */
+            unmatched: {
+                [key: string]: unknown;
+            }[];
+            /** Valid Rows */
+            valid_rows: number;
+            /** Warnings */
+            warnings: string[];
+            /** Will Create */
+            will_create: number;
+            /** Will Update */
+            will_update: number;
+            /** Written */
+            written: boolean;
+        };
+        /** MigrationDryRunStepOut */
+        MigrationDryRunStepOut: {
+            report: components["schemas"]["MigrationDryRunOut"];
+            step: components["schemas"]["MigrationStepOut"];
+        };
+        /** MigrationImportStepOut */
+        MigrationImportStepOut: {
+            /**
+             * Import Id
+             * Format: uuid
+             */
+            import_id: string;
+            /**
+             * Import Kind
+             * @enum {string}
+             */
+            import_kind: "assets" | "work_orders" | "kpis";
+            report: components["schemas"]["MigrationDryRunOut"];
+            /** Review Hint */
+            review_hint: string;
+            step: components["schemas"]["MigrationStepOut"];
+        };
+        /** MigrationIssueOut */
+        MigrationIssueOut: {
+            /** Count */
+            count: number;
+            /** Entity */
+            entity: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rejected_rows" | "duplicates" | "unmatched_machines" | "missing_in_racklore";
+            /** Step Id */
+            step_id: string;
+            /** Step Kind */
+            step_kind: string;
+        };
+        /** MigrationMappingOut */
+        MigrationMappingOut: {
+            /** Column Map */
+            column_map: {
+                [key: string]: string;
+            };
+            /** Entities */
+            entities: string[];
+            /** Entity */
+            entity: string;
+            /** Fields */
+            fields: string[];
+            /** Headers */
+            headers: string[];
+            /** Importable */
+            importable: boolean;
+            /** Importer Format */
+            importer_format: string;
+            /** Matched By */
+            matched_by: {
+                [key: string]: "importer_profile" | "source_profile" | "synonym" | "template";
+            };
+            /** Missing */
+            missing: string[][];
+            /** Source */
+            source: string;
+            /** Template Version */
+            template_version?: number | null;
+            /** Unmapped Headers */
+            unmapped_headers: string[];
+        };
+        /** MigrationPhaseIn */
+        MigrationPhaseIn: {
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "discover" | "line_pilot" | "parallel_run" | "expand" | "cutover";
+        };
+        /** MigrationPhaseOut */
+        MigrationPhaseOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "discover" | "line_pilot" | "parallel_run" | "expand" | "cutover";
+            /** Label */
+            label: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "current" | "next" | "later";
+        };
         /** MigrationPlanRequest */
         MigrationPlanRequest: {
             /** Candidates */
@@ -12219,6 +12574,248 @@ export interface components {
             ranked: components["schemas"]["RankedOptionOut"][];
             /** Warnings */
             warnings?: string[];
+        };
+        /** MigrationProgressOut */
+        MigrationProgressOut: {
+            /** Counts */
+            counts: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Latest Steps */
+            latest_steps: components["schemas"]["MigrationStepOut"][];
+            /** Open Issues */
+            open_issues: components["schemas"]["MigrationIssueOut"][];
+            /** Phases */
+            phases: components["schemas"]["MigrationPhaseOut"][];
+            project: components["schemas"]["MigrationProjectOut"];
+            /** Resync How */
+            resync_how: string;
+            /** Steps Done */
+            steps_done: {
+                [key: string]: number;
+            };
+        };
+        /** MigrationProjectIn */
+        MigrationProjectIn: {
+            /** Line Id */
+            line_id?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+            /**
+             * Scope
+             * @default line
+             * @enum {string}
+             */
+            scope: "line" | "plant";
+            /** Source */
+            source: string;
+        };
+        /** MigrationProjectOut */
+        MigrationProjectOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Cutover */
+            cutover: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Line Id */
+            line_id: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "discover" | "line_pilot" | "parallel_run" | "expand" | "cutover";
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "line" | "plant";
+            /** Source */
+            source: string;
+            /** Source Label */
+            source_label: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** MigrationProjectPage */
+        MigrationProjectPage: {
+            /** Items */
+            items: components["schemas"]["MigrationProjectOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** MigrationReconciliationOut */
+        MigrationReconciliationOut: {
+            /** Entity */
+            entity: string;
+            /** In Sync */
+            in_sync: boolean;
+            /** Matched */
+            matched: number;
+            /** Missing */
+            missing: {
+                [key: string]: unknown;
+            }[];
+            /** Only In Ours */
+            only_in_ours: number | null;
+            /** Ours Count */
+            ours_count: number | null;
+            /** Recent Days */
+            recent_days: number;
+            /** Recent Missing */
+            recent_missing: {
+                [key: string]: unknown;
+            }[];
+            /** Source Count */
+            source_count: number;
+        };
+        /** MigrationResyncOut */
+        MigrationResyncOut: {
+            after: components["schemas"]["MigrationReconciliationOut"];
+            before: components["schemas"]["MigrationReconciliationOut"];
+            /**
+             * Import Id
+             * Format: uuid
+             */
+            import_id: string;
+            step: components["schemas"]["MigrationStepOut"];
+        };
+        /** MigrationSourceList */
+        MigrationSourceList: {
+            /** Items */
+            items: components["schemas"]["MigrationSourceOut"][];
+        };
+        /** MigrationSourceOut */
+        MigrationSourceOut: {
+            /** Api Sync */
+            api_sync?: string | null;
+            /** Doc */
+            doc: string;
+            /** Entities */
+            entities: string[];
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "cmms" | "spreadsheet" | "sql" | "mes" | "historian" | "projects" | "manuals";
+            /** Handoff */
+            handoff?: string | null;
+            /** How */
+            how: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Methods */
+            methods: ("file_export" | "read_only_api" | "read_only_sql" | "folder")[];
+            /** Never */
+            never: string;
+            /** Takes */
+            takes: string;
+        };
+        /** MigrationStepOut */
+        MigrationStepOut: {
+            /** Counts */
+            counts: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Entity */
+            entity: string | null;
+            /** Filename */
+            filename: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "map" | "dry_run" | "import" | "resync" | "phase" | "cutover";
+            /** Report */
+            report: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done" | "warning" | "failed";
+        };
+        /** MigrationStepPage */
+        MigrationStepPage: {
+            /** Items */
+            items: components["schemas"]["MigrationStepOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** MigrationTemplateIn */
+        MigrationTemplateIn: {
+            /** Column Map */
+            column_map: {
+                [key: string]: string;
+            };
+            /** Project Id */
+            project_id?: string | null;
+        };
+        /** MigrationTemplateList */
+        MigrationTemplateList: {
+            /** Items */
+            items: components["schemas"]["MigrationTemplateOut"][];
+        };
+        /** MigrationTemplateOut */
+        MigrationTemplateOut: {
+            /** Column Map */
+            column_map: {
+                [key: string]: string;
+            };
+            /** Entity */
+            entity: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Source */
+            source: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
         };
         /** MissingOut */
         MissingOut: {
@@ -27751,6 +28348,417 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MigrationPlanResponse"];
+                };
+            };
+        };
+    };
+    list_migration_projects_migration_projects_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationProjectPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_migration_project_migration_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MigrationProjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_migration_progress_migration_projects__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationProgressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_migration_cutover_migration_projects__project_id__cutover_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MigrationCutoverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detect_migration_mapping_migration_projects__project_id__detect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationMappingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    migration_dry_run_migration_projects__project_id__dry_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationDryRunStepOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    migration_import_migration_projects__project_id__import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationImportStepOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_migration_phase_migration_projects__project_id__phase_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MigrationPhaseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    migration_resync_migration_projects__project_id__resync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationResyncOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_migration_steps_migration_projects__project_id__steps_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationStepPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_migration_sources_migration_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationSourceList"];
+                };
+            };
+        };
+    };
+    list_migration_templates_migration_templates_get: {
+        parameters: {
+            query?: {
+                source?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationTemplateList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_migration_template_migration_templates__source___entity__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+                entity: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MigrationTemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MigrationTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
