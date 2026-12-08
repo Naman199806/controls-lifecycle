@@ -157,4 +157,4 @@ Taxonomy `data/taxonomy/equipment.yml` + migration 0015 merged first (applied to
 | 79 | Part and sensor selection assistant | none |
 | 80 | Public part lookup | none |
 | 81 | MaintainX and Fiix connectors (read-only) | 0022 |
-| (5th slot) | Leftovers from wave 16 | - |
+| 82 | Demo story: the AI line engineer end to end (tour v2) | none |
