@@ -1,4 +1,4 @@
-"""Static checks for the racklore.ai landing page (briefs 58, 62 and 68).
+"""Static checks for the racklore.ai landing page (briefs 58, 62, 68 and 76).
 
 The site is plain HTML + CSS + one small same-origin script, no build step, so these tests read the files directly.
 Run: pytest apps/landing
@@ -77,13 +77,14 @@ def test_pages_have_lang_title_viewport(page):
 
 def test_index_has_every_section(index):
     ids = {a.get("id") for _, a in index.tags if a.get("id")}
-    for section in ["problem", "how", "tour", "trust", "who", "faq", "waitlist"]:
+    for section in ["capabilities", "problem", "how", "tour", "trust", "who", "faq", "waitlist"]:
         assert section in ids, section
 
 
 def test_hero_promise(index):
-    h1 = visible_text(index)
-    assert "obsolete" in h1 and "before they fail" in h1
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    h1 = re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S).group(1))
+    assert h1 == "The AI line engineer for your plant."
 
 
 def test_how_it_works_has_three_steps(index):
@@ -295,14 +296,11 @@ def test_no_emoji_icons():
 
 # --- brief 68: every asset in the plant ----------------------------------------------------------
 
-def test_hero_covers_every_machine_and_part(index):
+def test_page_still_covers_every_machine_and_part(index):
     text = visible_text(index)
-    assert "Find the obsolete equipment and parts in your plant before they fail." in text
-    for phrase in ["asset list", "PLC projects", "OEM manuals", "every machine and spare part", "source of each fact"]:
+    for phrase in ["asset list", "PLC projects", "OEM manuals", "every machine and part", "spare part"]:
         assert phrase in text, phrase
     html = (SITE / "index.html").read_text(encoding="utf-8")
-    title = re.search(r"<title>([^<]+)</title>", html).group(1)
-    assert "equipment" in title.lower()
     assert "PLC project files" not in re.search(r'name="description" content="([^"]+)"', html).group(1)
 
 
@@ -316,8 +314,8 @@ def test_hero_has_a_plant_asset_scene_in_its_final_static_state(index):
     assert "is-pending" not in html  # every pill shown without JS
     # The scene buttons let people switch by hand; they appear only when the script runs.
     scene_buttons = [a for t, a in index.tags if t == "button" and a.get("data-scene")]
-    assert [b["data-scene"] for b in scene_buttons] == ["rack", "assets"]
-    assert [b.get("aria-pressed") for b in scene_buttons] == ["true", "false"]
+    assert [b["data-scene"] for b in scene_buttons] == ["rack", "assets", "kpi"]
+    assert [b.get("aria-pressed") for b in scene_buttons] == ["true", "false", "false"]
     assert "hidden" in index.find("div", **{"class": "scene-switch", "role": "group"})[0]
     caption = (SITE / "index.html").read_text(encoding="utf-8").split('id="console-cap"')[1].split("</figcaption>")[0]
     assert "asset" in caption and "Atlas Copco GA37" in caption
@@ -349,3 +347,99 @@ def test_tour_images_for_asset_import_and_manuals_exist(index):
         imgs = [a for a in index.find("img") if a.get("src") == f"img/{name}.webp"]
         assert len(imgs) == 1, name
         assert (SITE / "img" / f"{name}-sm.webp").is_file()
+
+
+# --- brief 76: the AI line engineer ----------------------------------------------------------------
+
+def test_title_and_subhead_say_line_engineer(index):
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    title = re.search(r"<title>([^<]+)</title>", html).group(1)
+    assert "AI line engineer" in title
+    lede = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html.split('class="lede"')[1].split("</p>")[0]))
+    for phrase in ["every machine and part", "troubleshoots faults with your manuals", "KPIs",
+                   "what to fix or automate next", "the cost and the payback"]:
+        assert phrase in lede, phrase
+
+
+def capability_cards() -> list[str]:
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    section = html.split('id="capabilities"')[1].split("</section>")[0]
+    return [re.sub(r"\s+", " ", c) for c in re.findall(r'<li class="cap[^"]*".*?</li>', section, re.S)]
+
+
+def test_capabilities_has_six_cards_in_order():
+    cards = capability_cards()
+    assert len(cards) == 6
+    heads = [re.sub(r"<[^>]+>", "", re.search(r"<h3>(.*?)</h3>", c).group(1)) for c in cards]
+    assert heads == [
+        "Every asset and part",
+        "Troubleshooting with your manuals and history",
+        "PLC, robot and MES data",
+        "Line KPIs and top losses",
+        "Improvement and automation proposals with ROI",
+        "Parts and sensor sourcing",
+    ]
+    assert "lifecycle" in cards[0].lower() and "spares" in cards[0].lower()
+
+
+def test_only_the_last_two_capabilities_are_coming_soon():
+    cards = capability_cards()
+    soon = ["Coming soon" in c for c in cards]
+    assert soon == [False, False, False, False, True, True]
+    for c in cards[4:]:
+        assert 'class="cap is-soon reveal"' in c
+
+
+def test_capabilities_card_for_plant_data_is_read_only_exports():
+    text = re.sub(r"<[^>]+>", " ", capability_cards()[2]).lower()
+    assert "read-only" in text and "export" in text
+
+
+def test_hero_has_a_kpi_scene_pareto_to_fix_with_payback(index):
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    scene = html.split('class="console-body scene scene-kpi"')[1].split("<!-- /scene-kpi -->")[0]
+    bars = re.findall(r'<li class="pareto-row"', scene)
+    assert len(bars) == 5
+    minutes = [int(m) for m in re.findall(r'<span class="pareto-min">(\d+) min</span>', scene)]
+    assert len(minutes) == 5 and minutes == sorted(minutes, reverse=True)  # a Pareto: largest first
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", scene))
+    assert "AI suggestion · needs review" in text
+    assert "Payback" in text and "fixed calculator" in text.lower()
+    assert "Coming soon" in text  # proposals are not shipped yet, the scene says so
+    # The demo payback is arithmetic on the numbers shown: cost / (minutes recovered x cost per minute).
+    cost = int(re.search(r'data-cost="(\d+)"', scene).group(1))
+    rec = int(re.search(r'data-recovered="(\d+)"', scene).group(1))
+    per_min = int(re.search(r'data-per-min="(\d+)"', scene).group(1))
+    months = float(re.search(r'data-payback="([\d.]+)"', scene).group(1))
+    assert round(cost / (rec * per_min), 1) == months
+    assert f"{months} months" in text
+    caption = html.split('id="console-cap"')[1].split("</figcaption>")[0]
+    assert "three scenes" in caption and "downtime" in caption and "payback" in caption
+    assert "html:not(.js) .scene-kpi" in (SITE / "styles.css").read_text(encoding="utf-8")
+
+
+def test_scene_cycle_has_three_scenes():
+    js = (SITE / "main.js").read_text(encoding="utf-8")
+    assert "SCENE_C" in js and "kpi:" in js
+    assert "renderKpi" in js
+
+
+def test_trust_keeps_four_promises_and_adds_calculators(index):
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    trust = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.split('id="trust"')[1].split("</section>")[0])).lower()
+    for promise in ["read-only", "every fact cited", "a person", "fixed calculators", "ai suggestion · needs review"]:
+        assert promise in trust, promise
+
+
+def test_faq_answers_plc_and_mes_connection(index):
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    item = html.split("Does it connect to our PLCs or MES?")[1].split("</details>")[0]
+    answer = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", item)).lower()
+    assert "export" in answer and "today" in answer
+    assert "read-only connector" in answer and "later" in answer
+
+
+def test_waitlist_unchanged(index):
+    assert len(index.find("form", name="waitlist")) == 1
+    text = visible_text(index)
+    assert "Join the waitlist" in text
