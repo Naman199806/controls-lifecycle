@@ -34,3 +34,5 @@ from .robots import (  # noqa: E402
     ROBOT_EXTENSIONS, AlarmResult, RobotParseError, RobotProgramSummary, RobotResult, looks_like_robot_alarm_csv,
     parse_abb_rapid, parse_abb_system, parse_fanuc_ls, parse_fanuc_summary, parse_robot_alarm_csv, parse_robot_file,
 )
+from .formats.logic_trace import LogicIndex, build_logic_index  # noqa: E402
+__all__ += ["LogicIndex", "build_logic_index"]

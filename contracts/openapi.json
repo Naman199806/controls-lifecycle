@@ -60,6 +60,51 @@
         "title": "AcceptOut",
         "type": "object"
       },
+      "AccessRef": {
+        "properties": {
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "operand": {
+            "title": "Operand",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "citation",
+          "role",
+          "operand"
+        ],
+        "title": "AccessRef",
+        "type": "object"
+      },
       "ActionIn": {
         "properties": {
           "due_on": {
@@ -2349,6 +2394,92 @@
         "title": "Citation",
         "type": "object"
       },
+      "ConditionView": {
+        "properties": {
+          "effect": {
+            "default": "unknown",
+            "enum": [
+              "causing",
+              "blocking",
+              "stale",
+              "unknown"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "instr_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instr Id"
+          },
+          "kind": {
+            "enum": [
+              "contact",
+              "timer_bit",
+              "one_shot",
+              "compare"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mnemonic": {
+            "title": "Mnemonic",
+            "type": "string"
+          },
+          "negated": {
+            "default": false,
+            "title": "Negated",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "operands": {
+            "items": {
+              "$ref": "#/components/schemas/OperandView"
+            },
+            "title": "Operands",
+            "type": "array"
+          },
+          "passes": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passes"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mnemonic",
+          "kind",
+          "operands",
+          "text"
+        ],
+        "title": "ConditionView",
+        "type": "object"
+      },
       "ConfirmIn": {
         "description": "Optional corrections by the person confirming. Asset proposals take manufacturer, model and category;\nmanual part rows take manufacturer (required when the manual does not name it). Lifecycle takes none.",
         "properties": {
@@ -3990,54 +4121,6 @@
         "title": "Excluded",
         "type": "object"
       },
-      "ExplainOut": {
-        "properties": {
-          "available": {
-            "title": "Available",
-            "type": "boolean"
-          },
-          "citations": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Citations",
-            "type": "array"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why no note was produced",
-            "title": "Reason"
-          },
-          "text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Text"
-          }
-        },
-        "required": [
-          "available",
-          "label"
-        ],
-        "title": "ExplainOut",
-        "type": "object"
-      },
       "ExtractIn": {
         "properties": {
           "document_id": {
@@ -4411,6 +4494,187 @@
           "items"
         ],
         "title": "FaultProposalPage",
+        "type": "object"
+      },
+      "FaultTraceOut": {
+        "properties": {
+          "alarm_map_available": {
+            "title": "Alarm Map Available",
+            "type": "boolean"
+          },
+          "controller": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controller"
+          },
+          "fault_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Active"
+          },
+          "fault_code": {
+            "title": "Fault Code",
+            "type": "string"
+          },
+          "formats": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "live": {
+            "$ref": "#/components/schemas/LiveSummary"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/TagMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "part_links": {
+            "items": {
+              "$ref": "#/components/schemas/PartLink"
+            },
+            "title": "Part Links",
+            "type": "array"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PartRef"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "policy_version": {
+            "default": "fault-trace-1.0.0",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "read_only_note": {
+            "default": "Read-only: values come from the collector's read-only subscription. Nothing here writes to the PLC.",
+            "title": "Read Only Note",
+            "type": "string"
+          },
+          "readers": {
+            "items": {
+              "$ref": "#/components/schemas/AccessRef"
+            },
+            "title": "Readers",
+            "type": "array"
+          },
+          "resetters": {
+            "items": {
+              "$ref": "#/components/schemas/RungTrace"
+            },
+            "title": "Resetters",
+            "type": "array"
+          },
+          "setters": {
+            "items": {
+              "$ref": "#/components/schemas/RungTrace"
+            },
+            "title": "Setters",
+            "type": "array"
+          },
+          "snapshot": {
+            "additionalProperties": true,
+            "description": "Compact copy to attach to an incident timeline event",
+            "title": "Snapshot",
+            "type": "object"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "ambiguous",
+              "no_match",
+              "logic_not_imported"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "tag_view": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperandView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upstream": {
+            "items": {
+              "$ref": "#/components/schemas/RungTrace"
+            },
+            "title": "Upstream",
+            "type": "array"
+          },
+          "watch_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Watch Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fault_code",
+          "status",
+          "live",
+          "machine_id",
+          "machine_name",
+          "formats",
+          "alarm_map_available",
+          "part_links",
+          "snapshot"
+        ],
+        "title": "FaultTraceOut",
         "type": "object"
       },
       "FieldProposal": {
@@ -8392,6 +8656,45 @@
         "title": "LiveSourcePage",
         "type": "object"
       },
+      "LiveSummary": {
+        "properties": {
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "current": {
+            "default": 0,
+            "title": "Current",
+            "type": "integer"
+          },
+          "evaluated_at": {
+            "format": "date-time",
+            "title": "Evaluated At",
+            "type": "string"
+          },
+          "missing": {
+            "default": 0,
+            "title": "Missing",
+            "type": "integer"
+          },
+          "stale": {
+            "default": 0,
+            "title": "Stale",
+            "type": "integer"
+          },
+          "stale_after_s": {
+            "default": 30,
+            "title": "Stale After S",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "connected",
+          "evaluated_at"
+        ],
+        "title": "LiveSummary",
+        "type": "object"
+      },
       "LossRef": {
         "properties": {
           "events": {
@@ -9801,6 +10104,85 @@
         "title": "NameplateOut",
         "type": "object"
       },
+      "NodeView": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "enum": [
+              "instr",
+              "branch"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "legs": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/NodeView"
+              },
+              "type": "array"
+            },
+            "title": "Legs",
+            "type": "array"
+          },
+          "mnemonic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mnemonic"
+          },
+          "operands": {
+            "items": {
+              "$ref": "#/components/schemas/OperandView"
+            },
+            "title": "Operands",
+            "type": "array"
+          },
+          "passes": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passes"
+          },
+          "role": {
+            "default": "other",
+            "enum": [
+              "condition",
+              "target",
+              "output",
+              "other",
+              "branch"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "NodeView",
+        "type": "object"
+      },
       "NumberRefOut": {
         "properties": {
           "source": {
@@ -10156,6 +10538,203 @@
           "items"
         ],
         "title": "ObservationPage",
+        "type": "object"
+      },
+      "OperandView": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "alias_chain": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alias Chain",
+            "type": "array"
+          },
+          "catalog_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "data_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Type"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "freshness": {
+            "default": "not_live",
+            "enum": [
+              "current",
+              "stale",
+              "missing",
+              "not_live",
+              "literal"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "literal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Literal"
+          },
+          "member": {
+            "default": "",
+            "title": "Member",
+            "type": "string"
+          },
+          "member_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Note"
+          },
+          "module": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module"
+          },
+          "module_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Description"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot"
+          },
+          "system": {
+            "default": false,
+            "title": "System",
+            "type": "boolean"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "value_ts": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Ts"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "OperandView",
         "type": "object"
       },
       "Option": {
@@ -11205,6 +11784,59 @@
         "title": "PartLineOut",
         "type": "object"
       },
+      "PartLink": {
+        "properties": {
+          "catalog_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The machine's device record, for the device page",
+            "title": "Device Id"
+          },
+          "effect": {
+            "title": "Effect",
+            "type": "string"
+          },
+          "module": {
+            "title": "Module",
+            "type": "string"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "module",
+          "effect"
+        ],
+        "title": "PartLink",
+        "type": "object"
+      },
       "PartPage": {
         "properties": {
           "items": {
@@ -11230,6 +11862,88 @@
           "items"
         ],
         "title": "PartPage",
+        "type": "object"
+      },
+      "PartRef": {
+        "properties": {
+          "addresses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Addresses",
+            "type": "array"
+          },
+          "catalog_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "effect": {
+            "default": "unknown",
+            "enum": [
+              "causing",
+              "blocking",
+              "stale",
+              "unknown"
+            ],
+            "title": "Effect",
+            "type": "string"
+          },
+          "module": {
+            "title": "Module",
+            "type": "string"
+          },
+          "module_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Description"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "module"
+        ],
+        "title": "PartRef",
         "type": "object"
       },
       "PartResult": {
@@ -14435,6 +15149,138 @@
         "title": "RuleOut",
         "type": "object"
       },
+      "RungTrace": {
+        "properties": {
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/ConditionView"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "depth": {
+            "default": 0,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "energized": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energized"
+          },
+          "evaluable": {
+            "default": true,
+            "title": "Evaluable",
+            "type": "boolean"
+          },
+          "feeds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For upstream rungs: the condition operand this drives",
+            "title": "Feeds"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "kind": {
+            "enum": [
+              "rung",
+              "line"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "operand": {
+            "title": "Operand",
+            "type": "string"
+          },
+          "program": {
+            "title": "Program",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "routine": {
+            "title": "Routine",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tree": {
+            "items": {
+              "$ref": "#/components/schemas/NodeView"
+            },
+            "title": "Tree",
+            "type": "array"
+          }
+        },
+        "required": [
+          "citation",
+          "program",
+          "routine",
+          "kind",
+          "number",
+          "text",
+          "role",
+          "operand"
+        ],
+        "title": "RungTrace",
+        "type": "object"
+      },
       "SafetyLineOut": {
         "properties": {
           "key": {
@@ -14463,6 +15309,29 @@
           "source"
         ],
         "title": "SafetyLineOut",
+        "type": "object"
+      },
+      "SafetyOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text",
+          "source"
+        ],
+        "title": "SafetyOut",
         "type": "object"
       },
       "SampleIn": {
@@ -16404,6 +17273,61 @@
         "title": "SummaryPage",
         "type": "object"
       },
+      "TagMatch": {
+        "properties": {
+          "also": {
+            "description": "Other ways the same tag matched",
+            "items": {
+              "type": "string"
+            },
+            "title": "Also",
+            "type": "array"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation"
+          },
+          "evidence": {
+            "title": "Evidence",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "alarm_map",
+              "tag_description",
+              "rung_comment",
+              "tag_name",
+              "fault_text",
+              "array_index"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "method",
+          "evidence",
+          "rank"
+        ],
+        "title": "TagMatch",
+        "type": "object"
+      },
       "TagOut": {
         "properties": {
           "tag": {
@@ -16671,6 +17595,34 @@
           "href"
         ],
         "title": "TopOpportunityOut",
+        "type": "object"
+      },
+      "TraceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "TraceIn",
         "type": "object"
       },
       "TroubleshootIn": {
@@ -17250,6 +18202,60 @@
           }
         },
         "title": "WalkdownStart",
+        "type": "object"
+      },
+      "WatchOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "default": "fault_trace",
+            "title": "Reason",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "ttl_minutes": {
+            "default": 60,
+            "title": "Ttl Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "available",
+          "tags",
+          "message"
+        ],
+        "title": "WatchOut",
         "type": "object"
       },
       "Why": {
@@ -18189,6 +19195,86 @@
         "title": "SuggestOut",
         "type": "object"
       },
+      "api__routes__fault_trace__ExplainOut": {
+        "properties": {
+          "ai_status": {
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "dropped": {
+            "title": "Dropped",
+            "type": "integer"
+          },
+          "fault_code": {
+            "title": "Fault Code",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "right_now": {
+            "title": "Right Now",
+            "type": "string"
+          },
+          "safety": {
+            "items": {
+              "$ref": "#/components/schemas/SafetyOut"
+            },
+            "title": "Safety",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          }
+        },
+        "required": [
+          "machine_id",
+          "fault_code",
+          "tag",
+          "label",
+          "ai_status",
+          "summary",
+          "right_now",
+          "checks",
+          "citations",
+          "safety",
+          "dropped"
+        ],
+        "title": "ExplainOut",
+        "type": "object"
+      },
       "api__routes__incidents__ActionOut": {
         "properties": {
           "created_at": {
@@ -19040,6 +20126,54 @@
           "citation"
         ],
         "title": "EventOut",
+        "type": "object"
+      },
+      "api__routes__process__ExplainOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no note was produced",
+            "title": "Reason"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "available",
+          "label"
+        ],
+        "title": "ExplainOut",
         "type": "object"
       },
       "api__routes__process__ImportOut": {
@@ -24312,6 +25446,187 @@
         ]
       }
     },
+    "/machines/{machine_id}/fault-trace": {
+      "get": {
+        "operationId": "fault_trace_machines__machine_id__fault_trace_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Fault code as the HMI shows it",
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "description": "Fault code as the HMI shows it",
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pick one tag when the code is ambiguous",
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pick one tag when the code is ambiguous",
+              "title": "Tag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultTraceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fault Trace",
+        "tags": [
+          "fault-trace"
+        ]
+      }
+    },
+    "/machines/{machine_id}/fault-trace/explain": {
+      "post": {
+        "operationId": "fault_trace_explain_machines__machine_id__fault_trace_explain_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__fault_trace__ExplainOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fault Trace Explain",
+        "tags": [
+          "fault-trace"
+        ]
+      }
+    },
+    "/machines/{machine_id}/fault-trace/watch": {
+      "post": {
+        "operationId": "fault_trace_watch_machines__machine_id__fault_trace_watch_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fault Trace Watch",
+        "tags": [
+          "fault-trace"
+        ]
+      }
+    },
     "/machines/{machine_id}/ingest": {
       "post": {
         "operationId": "ingest_into_machine_machines__machine_id__ingest_post",
@@ -26856,7 +28171,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ExplainOut"
+                  "$ref": "#/components/schemas/api__routes__process__ExplainOut"
                 }
               }
             },

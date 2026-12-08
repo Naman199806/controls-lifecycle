@@ -76,7 +76,7 @@ def parse_l5x(source: str | Path | bytes) -> L5XResult:
         raise L5XParseError(f"Refused unsafe XML: {exc}") from exc
     except ET.ParseError as exc:  # type: ignore[attr-defined]
         raise L5XParseError(f"Not valid XML: {exc}") from exc
-    except (OSError, ValueError) as exc:  # missing file, bad path (NUL byte, too long)
+    except (OSError, ValueError, LookupError) as exc:  # missing file, bad path, unknown encoding declaration
         raise L5XParseError(f"Cannot read L5X file: {exc}") from exc
 
     if root.tag != "RSLogix5000Content":

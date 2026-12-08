@@ -15,6 +15,6 @@ __all__ = [
     "CandidatePart", "Citation", "Context", "DATA_DIR", "Firmware", "FirmwareParseError",
     "RuleDataError", "RuleSet", "Verdict", "compare_firmware", "default_rules",
     "evaluate_replacement", "firmware_at_least", "load_rule_file", "load_rules", "parse_firmware",
-    "kpi", "spc", "payback", "selection", "spare_io", "wiring",
+    "kpi", "spc", "payback", "selection", "spare_io", "wiring", "fault_trace",
 ]
-from . import kpi, payback, selection, spare_io, spc, wiring  # noqa: E402  (names overlap with other rules modules, e.g. Citation)
+from . import fault_trace, kpi, payback, selection, spare_io, spc, wiring  # noqa: E402  (names overlap with other rules modules, e.g. Citation)

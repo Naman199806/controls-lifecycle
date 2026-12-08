@@ -52,6 +52,7 @@ modules =
     ai.features.selection
     ai.features.line_assistant
     ai.features.cad_params
+    ai.features.rung_explain
     ai.features.problem_report
     ai.features.incident_summary
 
