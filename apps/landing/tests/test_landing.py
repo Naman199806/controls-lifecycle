@@ -1,4 +1,4 @@
-"""Static checks for the racklore.ai landing page (briefs 58 and 62).
+"""Static checks for the racklore.ai landing page (briefs 58, 62 and 68).
 
 The site is plain HTML + CSS + one small same-origin script, no build step, so these tests read the files directly.
 Run: pytest apps/landing
@@ -88,7 +88,7 @@ def test_hero_promise(index):
 
 def test_how_it_works_has_three_steps(index):
     text = visible_text(index)
-    for step in ["Upload a PLC project", "See the risk", "Plan migrations"]:
+    for step in ["Import your asset list", "See risk for every machine and part", "Plan replacements and spares"]:
         assert step in text
 
 
@@ -96,7 +96,7 @@ def test_faq_covers_security_air_gap_vendors(index):
     text = visible_text(index).lower()
     assert "air-gapped" in text
     assert "security" in text
-    assert "which vendors" in text
+    assert "which equipment and vendors" in text
 
 
 # --- waitlist form -----------------------------------------------------------
@@ -276,18 +276,76 @@ def test_reduced_motion_and_offscreen_pause_are_handled():
 
 def test_product_tour_tabs_are_wired(index):
     tabs = index.find("button", role="tab")
-    names = ["dashboard", "device", "review", "report", "walkdown"]
+    names = ["dashboard", "assets", "manuals", "device", "review", "report", "walkdown"]
     assert [t["id"] for t in tabs] == [f"tab-{n}" for n in names]
-    assert [t.get("aria-selected") for t in tabs] == ["true"] + ["false"] * 4
+    assert [t.get("aria-selected") for t in tabs] == ["true"] + ["false"] * (len(names) - 1)
     for tab in tabs:
         panel = index.find("div", id=tab["aria-controls"])
         assert len(panel) == 1 and panel[0].get("role") == "tabpanel"
         assert panel[0].get("aria-labelledby") == tab["id"]
     text = visible_text(index)
-    for label in ["Risk dashboard", "Device page", "Review queue", "Reports", "Walkdown"]:
+    for label in ["Risk dashboard", "Asset import", "Manuals", "Device page", "Review queue", "Reports", "Walkdown"]:
         assert label in text
 
 
 def test_no_emoji_icons():
     html = (SITE / "index.html").read_text(encoding="utf-8")
     assert not re.search("[🌀-🫿☀-➿]", html)
+
+
+# --- brief 68: every asset in the plant ----------------------------------------------------------
+
+def test_hero_covers_every_machine_and_part(index):
+    text = visible_text(index)
+    assert "Find the obsolete equipment and parts in your plant before they fail." in text
+    for phrase in ["asset list", "PLC projects", "OEM manuals", "every machine and spare part", "source of each fact"]:
+        assert phrase in text, phrase
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    title = re.search(r"<title>([^<]+)</title>", html).group(1)
+    assert "equipment" in title.lower()
+    assert "PLC project files" not in re.search(r'name="description" content="([^"]+)"', html).group(1)
+
+
+def test_hero_has_a_plant_asset_scene_in_its_final_static_state(index):
+    text = visible_text(index)
+    for machine in ["Atlas Copco", "GA37", "FANUC", "R-2000iC", "Haas", "VF-2", "Torque tool", "gauge"]:
+        assert machine in text, machine
+    rows = index.find("li", **{"class": "asset-row"})
+    assert len(rows) == 5
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    assert "is-pending" not in html  # every pill shown without JS
+    # The scene buttons let people switch by hand; they appear only when the script runs.
+    scene_buttons = [a for t, a in index.tags if t == "button" and a.get("data-scene")]
+    assert [b["data-scene"] for b in scene_buttons] == ["rack", "assets"]
+    assert [b.get("aria-pressed") for b in scene_buttons] == ["true", "false"]
+    assert "hidden" in index.find("div", **{"class": "scene-switch", "role": "group"})[0]
+    caption = (SITE / "index.html").read_text(encoding="utf-8").split('id="console-cap"')[1].split("</figcaption>")[0]
+    assert "asset" in caption and "Atlas Copco GA37" in caption
+
+
+def test_scene_cycle_respects_reduced_motion_and_pause():
+    js = (SITE / "main.js").read_text(encoding="utf-8")
+    assert "SCENE_B" in js and "data-scene" in js
+    css = (SITE / "styles.css").read_text(encoding="utf-8")
+    assert "html:not(.js) .scene-assets" in css  # without JS only the rack scene shows, no overlap
+
+
+def test_facts_strip_lists_every_source(index):
+    strip = (SITE / "index.html").read_text(encoding="utf-8").split('class="facts-strip"')[1].split("</ul>")[0]
+    text = re.sub(r"<[^>]+>", " ", strip)
+    text = re.sub(r"\s+", " ", text)
+    for fact in ["Any vendor", "IBM Maximo", "SAP PM", "Fiix", "PLC projects", "OEM manuals", "Read-only", "Every fact cited"]:
+        assert fact in text, fact
+
+
+def test_faq_covers_equipment_and_no_plc_files(index):
+    text = visible_text(index)
+    assert "Which equipment and vendors?" in text
+    assert "We have no PLC files. Can we still use it?" in text
+
+
+def test_tour_images_for_asset_import_and_manuals_exist(index):
+    for name in ["tour-assets", "tour-manuals"]:
+        imgs = [a for a in index.find("img") if a.get("src") == f"img/{name}.webp"]
+        assert len(imgs) == 1, name
+        assert (SITE / "img" / f"{name}-sm.webp").is_file()
