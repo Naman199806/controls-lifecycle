@@ -1,4 +1,5 @@
-"""Precision/recall of lifecycle status + successor extraction on a synthetic labelled set.
+"""Precision/recall of lifecycle status + successor extraction on a synthetic labelled set,
+overall and per equipment category (taxonomy part category).
 
     python -m scripts.catalog_bootstrap.evaluate          # scripted FakeLLM replies (free, offline)
     python -m scripts.catalog_bootstrap.evaluate --live   # the configured model reads the same fake pages
@@ -38,6 +39,7 @@ class EvalCase:
     label_successors: tuple[str, ...]
     fake_reply: Optional[dict]
     note: str = ""
+    category: str = ""
 
 
 def load_cases(path: Path = EVAL_FILE) -> list[EvalCase]:
@@ -45,7 +47,8 @@ def load_cases(path: Path = EVAL_FILE) -> list[EvalCase]:
     return [EvalCase(c["id"], c["vendor"], c["catalog_number"], c["url"], c["page"],
                      c["label"]["status"],
                      tuple(normalize_catalog_number(s)[0] for s in c["label"]["successors"]),
-                     c.get("fake_reply"), c.get("note", "")) for c in raw["cases"]]
+                     c.get("fake_reply"), c.get("note", ""), c.get("category", ""))
+            for c in raw["cases"]]
 
 
 @dataclass
@@ -80,6 +83,7 @@ class Score:
 @dataclass
 class Row:
     case_id: str
+    category: str
     label_status: Optional[str]
     predicted_status: Optional[str]
     predicted_successors: list[str]
@@ -92,14 +96,20 @@ class Report:
     rows: list[Row] = field(default_factory=list)
     status: Score = field(default_factory=Score)
     successors: Score = field(default_factory=Score)
+    by_category: dict[str, Score] = field(default_factory=dict)  # status score per category
 
     def text(self) -> str:
-        out = [f"{'case':<5} {'label':<14} {'predicted':<14} ok  successors"]
+        out = [f"{'case':<5} {'category':<11} {'label':<14} {'predicted':<14} ok  successors"]
         for r in self.rows:
-            out.append(f"{r.case_id:<5} {str(r.label_status):<14} {str(r.predicted_status):<14} "
-                       f"{'y' if r.correct else 'n':<3} {', '.join(r.predicted_successors) or '-'}")
+            out.append(f"{r.case_id:<5} {r.category or '-':<11} {str(r.label_status):<14} "
+                       f"{str(r.predicted_status):<14} {'y' if r.correct else 'n':<3} "
+                       f"{', '.join(r.predicted_successors) or '-'}")
         for name, s in (("status", self.status), ("successors", self.successors)):
             out.append(f"{name}: precision {s.precision:.2f} recall {s.recall:.2f} "
+                       f"(tp {s.tp}, fp {s.fp}, fn {s.fn})")
+        out.append("status by category:")
+        for cat, s in sorted(self.by_category.items()):
+            out.append(f"  {cat:<11} precision {s.precision:.2f} recall {s.recall:.2f} "
                        f"(tp {s.tp}, fp {s.fp}, fn {s.fn})")
         return "\n".join(out)
 
@@ -125,8 +135,10 @@ def run_eval(cases: list[EvalCase], llm_for: Callable[[EvalCase], LLMClient]) ->
         status = p.lifecycle_status if p.verified else None
         succ = sorted(set(p.successor_catalog_numbers)) if p.verified else []
         report.status.add_status(status, case.label_status)
+        report.by_category.setdefault(case.category or "uncategorized", Score()).add_status(
+            status, case.label_status)
         report.successors.add_sets(set(succ), set(case.label_successors))
-        report.rows.append(Row(case.case_id, case.label_status, status, succ, list(p.reasons),
+        report.rows.append(Row(case.case_id, case.category, case.label_status, status, succ, list(p.reasons),
                                status == case.label_status and set(succ) == set(case.label_successors)))
     return report
 

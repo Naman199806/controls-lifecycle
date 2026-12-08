@@ -1,0 +1,32 @@
+vendor,model_or_catalog_number,category,family
+Yaskawa Electric,GP7,equipment,Motoman GP
+Yaskawa Electric,GP8,equipment,Motoman GP
+Yaskawa Electric,GP12,equipment,Motoman GP
+Yaskawa Electric,GP25,equipment,Motoman GP
+Yaskawa Electric,GP50,equipment,Motoman GP
+Yaskawa Electric,GP88,equipment,Motoman GP
+Yaskawa Electric,GP180,equipment,Motoman GP
+Yaskawa Electric,GP225,equipment,Motoman GP
+Yaskawa Electric,AR1440,equipment,Motoman AR
+Yaskawa Electric,AR2010,equipment,Motoman AR
+Yaskawa Electric,HC10DTP,equipment,Motoman HC
+Yaskawa Electric,HC20DTP,equipment,Motoman HC
+Yaskawa Electric,MH12,equipment,Motoman MH
+Yaskawa Electric,MH24,equipment,Motoman MH
+Yaskawa Electric,MH50 II,equipment,Motoman MH
+Yaskawa Electric,YRC1000,cpu,Robot controller
+Yaskawa Electric,DX200,cpu,Robot controller
+Yaskawa Electric,DX100,cpu,Robot controller
+Yaskawa Electric,GA800,drive,AC drive
+Yaskawa Electric,GA500,drive,AC drive
+Yaskawa Electric,A1000,drive,AC drive
+Yaskawa Electric,V1000,drive,AC drive
+Yaskawa Electric,J1000,drive,AC drive
+Yaskawa Electric,U1000,drive,AC drive
+Yaskawa Electric,P1000,drive,AC drive
+Yaskawa Electric,CIMR-AU4A0018FAA,drive,AC drive
+Yaskawa Electric,CIMR-VU4A0005BAA,drive,AC drive
+Yaskawa Electric,SGD7S-2R8A00A,drive,Sigma-7
+Yaskawa Electric,SGD7S-5R5A00A,drive,Sigma-7
+Yaskawa Electric,SGDV-2R8A01A,drive,Sigma-5
+Yaskawa Electric,SGM7J-04AFC6S,motor,Sigma-7

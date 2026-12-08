@@ -1,5 +1,5 @@
 {
- "_comment": "Synthetic labelled pages for the lifecycle research gate. fake_reply is what FakeLLM returns in tests; with --live the real model answers instead. Labels are what the page states.",
+ "_comment": "Synthetic labelled pages for the lifecycle research gate: PLC modules (c..) and other equipment (e..). Pages and statements are invented for testing and say nothing true about real products. fake_reply is what FakeLLM returns in tests; with --live the real model answers instead. Labels are what the page states; category is the taxonomy part category used for per-category scores.",
  "cases": [
   {
    "id": "c01",
@@ -23,7 +23,8 @@
     "supporting_quote": "The 1756-L61 ControlLogix controller is discontinued as of 2017-06-30.",
     "confidence": 0.9
    },
-   "note": "clean discontinued notice with successor"
+   "note": "clean discontinued notice with successor",
+   "category": "cpu"
   },
   {
    "id": "c02",
@@ -43,7 +44,8 @@
     "supporting_quote": "Lifecycle status: Active.",
     "confidence": 0.9
    },
-   "note": "active part"
+   "note": "active part",
+   "category": "cpu"
   },
   {
    "id": "c03",
@@ -67,7 +69,8 @@
     "supporting_quote": "Lifecycle: End of life since 2023-10-01.",
     "confidence": 0.9
    },
-   "note": "Siemens end of life with successor"
+   "note": "Siemens end of life with successor",
+   "category": "cpu"
   },
   {
    "id": "c04",
@@ -91,7 +94,8 @@
     "supporting_quote": "Notice: production discontinued in 2019.",
     "confidence": 0.9
    },
-   "note": "Mitsubishi discontinued with replacement"
+   "note": "Mitsubishi discontinued with replacement",
+   "category": "cpu"
   },
   {
    "id": "c05",
@@ -111,7 +115,8 @@
     "supporting_quote": "The 1769-L33ER is Active Mature.",
     "confidence": 0.9
    },
-   "note": "active mature"
+   "note": "active mature",
+   "category": "cpu"
   },
   {
    "id": "c06",
@@ -135,7 +140,8 @@
     "supporting_quote": "The 1756-ENBT was retired in 2018.",
     "confidence": 0.9
    },
-   "note": "model paraphrases the quote: rejected (recall miss, no false positive)"
+   "note": "model paraphrases the quote: rejected (recall miss, no false positive)",
+   "category": "comms"
   },
   {
    "id": "c07",
@@ -155,7 +161,8 @@
     "supporting_quote": "The 1756-IB16 is Active.",
     "confidence": 0.9
    },
-   "note": "model status contradicts its own quote: rejected"
+   "note": "model status contradicts its own quote: rejected",
+   "category": "io"
   },
   {
    "id": "c08",
@@ -175,7 +182,8 @@
     "supporting_quote": "The 1756-OB32 module has been discontinued.",
     "confidence": 0.9
    },
-   "note": "statement is about another part, far from this catalog number: rejected"
+   "note": "statement is about another part, far from this catalog number: rejected",
+   "category": "io"
   },
   {
    "id": "c09",
@@ -190,7 +198,8 @@
    "fake_reply": {
     "status": null
    },
-   "note": "page says nothing about lifecycle"
+   "note": "page says nothing about lifecycle",
+   "category": "hmi"
   },
   {
    "id": "c10",
@@ -215,7 +224,8 @@
     "supporting_quote": "SIMATIC S7-1200 CPU 1214C 6ES7214-1AE30-0XB0 is discontinued.",
     "confidence": 0.9
    },
-   "note": "model invents a second successor: dropped, status kept"
+   "note": "model invents a second successor: dropped, status kept",
+   "category": "cpu"
   },
   {
    "id": "c11",
@@ -237,7 +247,8 @@
     "supporting_quote": "Sales of the FX2N-32MR ended.",
     "confidence": 0.9
    },
-   "note": "wording outside the keyword list: rejected (known recall gap)"
+   "note": "wording outside the keyword list: rejected (known recall gap)",
+   "category": "cpu"
   },
   {
    "id": "c12",
@@ -257,7 +268,432 @@
     "supporting_quote": "PanelView 550 2711-K5A2 is discontinued.",
     "confidence": 0.9
    },
-   "note": "model cites a page that was not fetched: rejected"
+   "note": "model cites a page that was not fetched: rejected",
+   "category": "hmi"
+  },
+  {
+   "id": "e01",
+   "vendor": "Atlas Copco",
+   "catalog_number": "GA 37 VSD+",
+   "category": "equipment",
+   "url": "https://vendor.example/lifecycle/e01",
+   "page": "Compressor news. The GA 37 VSD+ compressor was discontinued in 2023. Its successor is the GA 37 VSDs.",
+   "label": {
+    "status": "discontinued",
+    "successors": [
+     "GA 37 VSDs"
+    ]
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [
+     "GA 37 VSDs"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e01",
+    "supporting_quote": "The GA 37 VSD+ compressor was discontinued in 2023.",
+    "confidence": 0.9
+   },
+   "note": "compressor with spaces in the model name; seed form GA37VSD+ must still match"
+  },
+  {
+   "id": "e02",
+   "vendor": "FANUC",
+   "catalog_number": "R-2000iB/165F",
+   "category": "equipment",
+   "url": "https://vendor.example/lifecycle/e02",
+   "page": "Robot lifecycle. End of sale for the R-2000iB/165F robot: 2019-03-31. Successor model: R-2000iC/165F.",
+   "label": {
+    "status": "end_of_life",
+    "successors": [
+     "R-2000iC/165F"
+    ]
+   },
+   "fake_reply": {
+    "status": "end_of_life",
+    "status_date": "2019-03-31",
+    "end_of_sale_date": "2019-03-31",
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [
+     "R-2000iC/165F"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e02",
+    "supporting_quote": "End of sale for the R-2000iB/165F robot: 2019-03-31.",
+    "confidence": 0.9
+   },
+   "note": "robot end of sale with date and successor"
+  },
+  {
+   "id": "e03",
+   "vendor": "KUKA",
+   "catalog_number": "KR C2",
+   "category": "cpu",
+   "url": "https://vendor.example/lifecycle/e03",
+   "page": "Controller support. The KR C2 controller reached end of service on 31.12.2021. Upgrade path: KR C4.",
+   "label": {
+    "status": "end_of_life",
+    "successors": [
+     "KR C4"
+    ]
+   },
+   "fake_reply": {
+    "status": "end_of_life",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": "2021-12-31",
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [
+     "KR C4"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e03",
+    "supporting_quote": "The KR C2 controller reached end of service on 31.12.2021.",
+    "confidence": 0.9
+   },
+   "note": "end of service, dotted European date"
+  },
+  {
+   "id": "e04",
+   "vendor": "Keyence",
+   "catalog_number": "IV3-500CA",
+   "category": "sensor",
+   "url": "https://vendor.example/lifecycle/e04",
+   "page": "IV3-500CA AI vision sensor. Lifecycle status: Active.",
+   "label": {
+    "status": "active",
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "active",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/e04",
+    "supporting_quote": "Lifecycle status: Active.",
+    "confidence": 0.9
+   },
+   "note": "active vision sensor"
+  },
+  {
+   "id": "e05",
+   "vendor": "SICK",
+   "catalog_number": "S3000 Standard",
+   "category": "safety",
+   "url": "https://vendor.example/lifecycle/e05",
+   "page": "Safety laser scanners. Last time buy for the S3000 Standard safety laser scanner closes on 2025-06-30. Recommended replacement: microScan3 Core.",
+   "label": {
+    "status": "end_of_life",
+    "successors": [
+     "microScan3 Core"
+    ]
+   },
+   "fake_reply": {
+    "status": "end_of_life",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": "2025-06-30",
+    "successor_catalog_numbers": [
+     "microScan3 Core"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e05",
+    "supporting_quote": "Last time buy for the S3000 Standard safety laser scanner closes on 2025-06-30.",
+    "confidence": 0.9
+   },
+   "note": "last time buy maps to end_of_life"
+  },
+  {
+   "id": "e06",
+   "vendor": "Festo",
+   "catalog_number": "DSNU-25-100-PPV-A",
+   "category": "pneumatic",
+   "url": "https://vendor.example/lifecycle/e06",
+   "page": "Product discontinuation: DSNU-25-100-PPV-A round cylinder. Alternative: DSNU-25-100-PPS-A.",
+   "label": {
+    "status": "discontinued",
+    "successors": [
+     "DSNU-25-100-PPS-A"
+    ]
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [
+     "DSNU-25-100-PPS-A"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e06",
+    "supporting_quote": "Product discontinuation: DSNU-25-100-PPV-A round cylinder.",
+    "confidence": 0.9
+   },
+   "note": "pneumatic cylinder discontinuation"
+  },
+  {
+   "id": "e07",
+   "vendor": "Danfoss",
+   "catalog_number": "VLT 5000",
+   "category": "drive",
+   "url": "https://vendor.example/lifecycle/e07",
+   "page": "Drive range. The VLT 5000 series is no longer available. Replacement product: VLT AutomationDrive FC 302.",
+   "label": {
+    "status": "discontinued",
+    "successors": [
+     "FC 302"
+    ]
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [
+     "FC 302"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e07",
+    "supporting_quote": "The VLT 5000 series is no longer available.",
+    "confidence": 0.9
+   },
+   "note": "no longer available wording"
+  },
+  {
+   "id": "e08",
+   "vendor": "Mitutoyo",
+   "catalog_number": "SJ-210",
+   "category": "instrument",
+   "url": "https://vendor.example/lifecycle/e08",
+   "page": "SJ-210 Surftest portable surface roughness tester. Lifecycle status: Active.",
+   "label": {
+    "status": "active",
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "active",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/e08",
+    "supporting_quote": "SJ-210 Surftest portable surface roughness tester.",
+    "confidence": 0.9
+   },
+   "note": "model quotes a sentence without the status word: rejected (recall miss)"
+  },
+  {
+   "id": "e09",
+   "vendor": "Desoutter",
+   "catalog_number": "CVIC II",
+   "category": "tool",
+   "url": "https://vendor.example/lifecycle/e09",
+   "page": "Controllers. The CVIC II controller range was retired in favour of CVI3.",
+   "label": {
+    "status": "discontinued",
+    "successors": [
+     "CVI3"
+    ]
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [
+     "CVI3"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e09",
+    "supporting_quote": "CVIC II controllers are obsolete.",
+    "confidence": 0.9
+   },
+   "note": "paraphrased quote: rejected"
+  },
+  {
+   "id": "e10",
+   "vendor": "Haas Automation",
+   "catalog_number": "VF-2",
+   "category": "equipment",
+   "url": "https://vendor.example/lifecycle/e10",
+   "page": "VF-2 vertical machining center. 30 x 16 x 20 in travels, 8100 rpm spindle.",
+   "label": {
+    "status": null,
+    "successors": []
+   },
+   "fake_reply": {
+    "status": null,
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/e10",
+    "supporting_quote": "",
+    "confidence": 0.9
+   },
+   "note": "page says nothing about lifecycle"
+  },
+  {
+   "id": "e11",
+   "vendor": "Parker Hannifin",
+   "catalog_number": "PV046",
+   "category": "hydraulic",
+   "url": "https://vendor.example/lifecycle/e11",
+   "page": "Axial piston pumps. The PV046 pump is discontinued.",
+   "label": {
+    "status": "discontinued",
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": "2030-12-31",
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/e11",
+    "supporting_quote": "The PV046 pump is discontinued.",
+    "confidence": 0.9
+   },
+   "note": "invented end of service date dropped, status kept"
+  },
+  {
+   "id": "e12",
+   "vendor": "Yaskawa Electric",
+   "catalog_number": "V1000",
+   "category": "drive",
+   "url": "https://vendor.example/lifecycle/e12",
+   "page": "Drives. V1000 end of sale: 2024-03-31. Successor: GA500.",
+   "label": {
+    "status": "end_of_life",
+    "successors": [
+     "GA500"
+    ]
+   },
+   "fake_reply": {
+    "status": "active",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [
+     "GA500"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e12",
+    "supporting_quote": "V1000 end of sale: 2024-03-31.",
+    "confidence": 0.9
+   },
+   "note": "model status contradicts its quote: rejected"
+  },
+  {
+   "id": "e13",
+   "vendor": "Cognex",
+   "catalog_number": "IS5600",
+   "category": "sensor",
+   "url": "https://vendor.example/lifecycle/e13",
+   "page": "IS5600 vision system overview. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. Accessories and mounting kits are listed below. The IS5100 is discontinued.",
+   "label": {
+    "status": null,
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/e13",
+    "supporting_quote": "The IS5100 is discontinued.",
+    "confidence": 0.9
+   },
+   "note": "statement is about another model far from this one: rejected"
+  },
+  {
+   "id": "e14",
+   "vendor": "Yamazaki Mazak",
+   "catalog_number": "QUICK TURN 250MY",
+   "category": "equipment",
+   "url": "https://vendor.example/lifecycle/e14",
+   "page": "Production of the QUICK TURN 250MY ended in 2020; see QUICK TURN 250MSY.",
+   "label": {
+    "status": "discontinued",
+    "successors": [
+     "QUICK TURN 250MSY"
+    ]
+   },
+   "fake_reply": {
+    "status": "discontinued",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [
+     "QUICK TURN 250MSY"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e14",
+    "supporting_quote": "Production of the QUICK TURN 250MY ended in 2020; see QUICK TURN 250MSY.",
+    "confidence": 0.9
+   },
+   "note": "wording outside the keyword list: rejected (known recall gap)"
+  },
+  {
+   "id": "e15",
+   "vendor": "Ingersoll Rand",
+   "catalog_number": "UP6-15",
+   "category": "equipment",
+   "url": "https://vendor.example/lifecycle/e15",
+   "page": "UP6-15 rotary screw compressor - end of life. Replaced by the R11n.",
+   "label": {
+    "status": "end_of_life",
+    "successors": [
+     "R11n"
+    ]
+   },
+   "fake_reply": {
+    "status": "end_of_life",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [
+     "R11n"
+    ],
+    "source_url": "https://vendor.example/lifecycle/e15",
+    "supporting_quote": "UP6-15 rotary screw compressor - end of life.",
+    "confidence": 0.9
+   },
+   "note": "compressor end of life"
+  },
+  {
+   "id": "e16",
+   "vendor": "Fluke",
+   "catalog_number": "87V",
+   "category": "instrument",
+   "url": "https://vendor.example/lifecycle/e16",
+   "page": "Fluke 87V industrial multimeter. Product status: active.",
+   "label": {
+    "status": "active",
+    "successors": []
+   },
+   "fake_reply": {
+    "status": "active",
+    "status_date": null,
+    "end_of_sale_date": null,
+    "end_of_service_date": null,
+    "last_time_buy_date": null,
+    "successor_catalog_numbers": [],
+    "source_url": "https://vendor.example/lifecycle/e16",
+    "supporting_quote": "Product status: active.",
+    "confidence": 0.9
+   },
+   "note": "active instrument"
   }
  ]
 }

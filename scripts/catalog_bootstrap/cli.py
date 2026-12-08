@@ -21,8 +21,8 @@ from scripts.catalog_bootstrap import runner
 from scripts.catalog_bootstrap.budget import Budget, BudgetedLLM, BudgetExceeded
 from scripts.catalog_bootstrap.checkpoint import Checkpoint
 from scripts.catalog_bootstrap.fetching import PoliteFetcher
-from scripts.catalog_bootstrap.seeds import SEED_DIR, SeedError, SeedPart, load_seeds, resolve_vendors
-from scripts.catalog_bootstrap.sources import SOURCES_FILE, load_sources
+from scripts.catalog_bootstrap.seeds import SEED_DIR, VENDORS, SeedError, SeedPart, load_seeds, resolve_vendors
+from scripts.catalog_bootstrap.sources import SOURCES_FILE, load_sources, unverified_vendors
 
 DEFAULT_CHECKPOINT = Path(".data") / "catalog_bootstrap" / "checkpoint.jsonl"
 EXIT_USAGE = 2
@@ -43,8 +43,8 @@ def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m scripts.catalog_bootstrap", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--vendor", action="append",
-                    help="Rockwell Automation | Siemens | Mitsubishi Electric (or rockwell/siemens/mitsubishi); "
-                         "repeat for several; default all")
+                    help=f"full vendor name ({', '.join(VENDORS)}) or a short name such as rockwell, "
+                         "fanuc, atlas-copco, sew; repeat for several; default all")
     ap.add_argument("--limit", type=int, default=25, help="max parts this run (default 25; 0 = no limit)")
     ap.add_argument("--max-spend-usd", type=float,
                     help="hard cap on model spend for the whole checkpointed batch, earlier runs included")
@@ -166,6 +166,10 @@ def main(argv: Optional[list[str]] = None, wiring: Optional[Wiring] = None, out:
     if price is None:
         print(f"Model {model or '(none set)'} has no price in the table: set --model or AI_PRICE_TABLE.",
               file=out)
+    unchecked = unverified_vendors(sources, sorted({i.part.vendor for i in plan.items}))
+    if unchecked:
+        print(f"URL templates not yet checked by hand: {', '.join(unchecked)} "
+              "(see docs/runbooks/catalog-bootstrap.md before spending)", file=out)
     if confirmed_lookup is None:
         print("No database: parts already confirmed in the catalog were not checked.", file=out)
     if not args.yes_spend:

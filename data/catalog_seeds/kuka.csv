@@ -1,0 +1,18 @@
+vendor,model_or_catalog_number,category,family
+KUKA,KR 210 R2700-2,equipment,KR QUANTEC
+KUKA,KR 120 R2500 pro,equipment,KR QUANTEC
+KUKA,KR 300 R2500 ultra,equipment,KR QUANTEC
+KUKA,KR 6 R900 sixx,equipment,KR AGILUS
+KUKA,KR 10 R1100 sixx,equipment,KR AGILUS
+KUKA,KR 6 R700-2,equipment,KR AGILUS
+KUKA,KR 16 R2010-2,equipment,KR CYBERTECH
+KUKA,KR 30 R2100,equipment,KR IONTEC
+KUKA,KR 60-3,equipment,KR 60
+KUKA,KR 500 R2830,equipment,KR FORTEC
+KUKA,KR 1000 titan,equipment,KR 1000 titan
+KUKA,LBR iiwa 14 R820,equipment,LBR iiwa
+KUKA,LBR iiwa 7 R800,equipment,LBR iiwa
+KUKA,KR C5,cpu,Robot controller
+KUKA,KR C4,cpu,Robot controller
+KUKA,KR C2,cpu,Robot controller
+KUKA,smartPAD-2,hmi,Teach pendant

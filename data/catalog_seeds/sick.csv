@@ -1,0 +1,19 @@
+vendor,model_or_catalog_number,category,family
+SICK,WTB4-3P2161,sensor,W4 photoelectric
+SICK,WL12-3P2431,sensor,W12 photoelectric
+SICK,WTB27-3P2611,sensor,W27 photoelectric
+SICK,IME12-04BPSZC0K,sensor,IME inductive
+SICK,IME18-08BPSZC0K,sensor,IME inductive
+SICK,UM30-213113,sensor,UM30 ultrasonic
+SICK,DT35-B15251,sensor,DT35 distance
+SICK,DT50-P1113,sensor,DT50 distance
+SICK,DL100-21AA2101,sensor,DL100 distance
+SICK,OD2-P50W10U2,sensor,OD displacement
+SICK,CLV620,sensor,CLV barcode scanner
+SICK,Lector642,sensor,Lector code reader
+SICK,Inspector P621,sensor,Inspector vision
+SICK,MLG-2,sensor,MLG-2 light grid
+SICK,S3000 Standard,safety,S3000 safety scanner
+SICK,microScan3 Core,safety,microScan3 safety scanner
+SICK,deTec4 Core,safety,deTec4 safety light curtain
+SICK,C4000 Standard,safety,C4000 safety light curtain

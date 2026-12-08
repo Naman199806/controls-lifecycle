@@ -1,0 +1,19 @@
+vendor,model_or_catalog_number,category,family
+SMC,CQ2B32-50D,pneumatic,CQ2 compact cylinder
+SMC,CQ2B50-25DZ,pneumatic,CQ2 compact cylinder
+SMC,CDQ2B32-20DZ,pneumatic,CQ2 compact cylinder
+SMC,MGPM20-50Z,pneumatic,MGP guided cylinder
+SMC,CY3B25-300,pneumatic,CY3 rodless cylinder
+SMC,MXQ16-50,pneumatic,MXQ slide table
+SMC,CDJ2B16-50Z-B,pneumatic,CJ2 air cylinder
+SMC,SY5120-5DZ-01,pneumatic,SY solenoid valve
+SMC,SY3120-5LZD-M5,pneumatic,SY solenoid valve
+SMC,VQ2101-5,pneumatic,VQ solenoid valve
+SMC,AW20-02BG-A,pneumatic,AW filter regulator
+SMC,AR20-02,pneumatic,AR regulator
+SMC,AF30-03,pneumatic,AF filter
+SMC,IR2000-02,pneumatic,IR precision regulator
+SMC,ITV2050-312L,pneumatic,ITV electro-pneumatic regulator
+SMC,ZSE30AF-01-N-L,sensor,ZSE30A pressure switch
+SMC,PFM710-01-C,sensor,PFM flow switch
+SMC,EX260-SEN1,comms,EX260 fieldbus
