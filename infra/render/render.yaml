@@ -1,0 +1,60 @@
+# Render Blueprint for free-tier staging: ONE web service (API + inline jobs).
+# In Render: New > Blueprint > this repo, and set "Blueprint Path" to infra/render/render.yaml.
+# Values marked `sync: false` are secrets: Render asks for them in its dashboard when the
+# Blueprint is created. Never put a value for them in this file. See docs/runbooks/deploy-free.md.
+services:
+  - type: web
+    name: controls-lifecycle-api-staging
+    runtime: docker
+    plan: free
+    region: virginia             # pick the region closest to the Supabase project
+    dockerContext: .
+    dockerfilePath: ./infra/render/Dockerfile
+    healthCheckPath: /ready
+    autoDeploy: false            # deploys run from the manual GitHub workflow (deploy hook)
+    envVars:
+      # --- plain settings (not secret) ---
+      - key: APP_ENV
+        value: staging
+      - key: LOG_LEVEL
+        value: INFO
+      - key: JOBS_MODE
+        value: inline            # no Redis, no worker: jobs run in the API process
+      - key: JOBS_INLINE_WORKERS
+        value: "2"
+      - key: JOBS_INLINE_MAX_PENDING
+        value: "16"
+      - key: DOCUMENT_STORE
+        value: s3                # Supabase Storage through its S3 endpoint
+      - key: S3_BUCKET
+        value: documents
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      - key: S3_SSE
+        value: none              # Supabase encrypts at rest; its S3 endpoint takes no SSE header
+      - key: RATE_LIMIT_PER_MIN
+        value: "120"
+      # --- per-project values, typed in the Render dashboard ---
+      - key: S3_ENDPOINT_URL     # https://<project-ref>.storage.supabase.co/storage/v1/s3
+        sync: false
+      - key: S3_REGION           # the Supabase project's region, e.g. us-east-1
+        sync: false
+      - key: SUPABASE_JWKS_URL   # https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json
+        sync: false
+      - key: SUPABASE_JWT_ISS    # https://<project-ref>.supabase.co/auth/v1
+        sync: false
+      - key: CORS_ORIGINS        # the Netlify site URL, e.g. https://<site>.netlify.app
+        sync: false
+      # --- secrets, typed in the Render dashboard only ---
+      - key: DATABASE_URL        # Supabase session pooler connection string
+        sync: false
+      - key: S3_ACCESS_KEY_ID    # Supabase Storage S3 access key
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET # only if the project still uses the legacy HS256 secret
+        sync: false
+      - key: API_KEYS_JSON       # optional: SHA-256 hashes of collector keys, never the keys
+        sync: false
+      - key: ANTHROPIC_API_KEY   # optional: AI features degrade cleanly without it
+        sync: false

@@ -1,0 +1,4 @@
+Code,Name,Make,Model,Serial Number,Location,Parent Asset,Asset Category,Priority,Year Installed
+FX-100,Packaging line 1 case packer,Bosch,CUT 120,BP-1,Packaging hall,,Packaging,high,2017
+FX-101,Vision inspection camera,Keyence,CV-X480,KY-55,,FX-100,,medium,2017
+FX-102,Shrink wrapper,,,,Packaging hall,,,low,2017

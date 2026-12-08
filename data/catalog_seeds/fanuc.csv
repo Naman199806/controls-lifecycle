@@ -1,0 +1,24 @@
+vendor,model_or_catalog_number,category,family
+FANUC,R-2000iC/165F,equipment,R-2000
+FANUC,R-2000iC/210F,equipment,R-2000
+FANUC,R-2000iC/125L,equipment,R-2000
+FANUC,R-2000iB/165F,equipment,R-2000
+FANUC,M-10iA/12,equipment,M-10
+FANUC,M-10iD/12,equipment,M-10
+FANUC,M-20iA,equipment,M-20
+FANUC,M-20iD/25,equipment,M-20
+FANUC,M-710iC/50,equipment,M-710
+FANUC,M-410iC/185,equipment,M-410
+FANUC,M-900iB/700,equipment,M-900
+FANUC,LR Mate 200iD,equipment,LR Mate
+FANUC,LR Mate 200iD/7L,equipment,LR Mate
+FANUC,LR Mate 200iC,equipment,LR Mate
+FANUC,CRX-10iA,equipment,CRX
+FANUC,CRX-10iA/L,equipment,CRX
+FANUC,CRX-20iA/L,equipment,CRX
+FANUC,ARC Mate 100iC,equipment,ARC Mate
+FANUC,ARC Mate 120iC,equipment,ARC Mate
+FANUC,SR-6iA,equipment,SCARA
+FANUC,R-30iB Plus,cpu,Robot controller
+FANUC,R-30iA,cpu,Robot controller
+FANUC,R-J3iB,cpu,Robot controller

@@ -1,4 +1,4 @@
-"""Deterministic, explainable risk scoring per device and per machine.
+"""Deterministic, explainable risk scoring per device, per whole machine and per machine roll-up.
 
 Every point in a score is a factor with a reason; the factors always sum to the score.
 Weights come from a versioned YAML file (data/risk_weights.yml) and each score records
@@ -60,6 +60,26 @@ class MachineRisk(BaseModel):
     weights_version: str
 
 
+class KeyPartWeights(BaseModel):
+    """Points per key spare part of a whole machine, by vendor availability and shelf stock."""
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    unavailable_no_stock: int = 10  # end of life / discontinued and none on the shelf
+    no_stock: int = 5               # still sold (or status unknown) but none on the shelf
+    unavailable_in_stock: int = 3   # end of life / discontinued, at least one on the shelf
+    ok: int = 0
+
+
+class EquipmentWeights(BaseModel):
+    """Weights for whole machines (compressors, robots, CNC, tools, instruments): brief 65."""
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    lifecycle: dict[str, int] = Field(default_factory=lambda: {
+        "active": 0, "active_mature": 10, "end_of_life": 30, "discontinued": 45, "unknown": 15})
+    key_part: KeyPartWeights = Field(default_factory=KeyPartWeights)
+    key_parts_max: int = 30
+
+
 class RiskWeights(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -78,6 +98,7 @@ class RiskWeights(BaseModel):
     failure_downtime: list[dict[str, float]] = Field(default_factory=lambda: [
         {"min_minutes": 1440, "points": 10}, {"min_minutes": 480, "points": 5},
         {"min_minutes": 0, "points": 0}])
+    equipment: EquipmentWeights = Field(default_factory=EquipmentWeights)
 
 
 FAILURE_WINDOW_MONTHS = 24
@@ -142,6 +163,7 @@ def load_risk_weights(path: Path = WEIGHTS_FILE) -> RiskWeights:
     missing += [k for k in ("exact", "series_mismatch", "no_spare", "exact_zero_qty") if k not in weights.spares]
     missing += [str(c) for c in range(1, 6) if c not in weights.criticality_multiplier]
     missing += [b for b in BANDS if b not in weights.bands]
+    missing += [f"equipment.lifecycle.{k}" for k in LIFECYCLE_STATUSES if k not in weights.equipment.lifecycle]
     if missing:
         raise RuleDataError(f"risk weights missing keys: {missing}")
     return weights
@@ -211,6 +233,20 @@ def score_device(
         factors.append(Factor(name="firmware_age", points=pts,
                               reason=f"installed firmware {device.firmware or '?'} is {firmware_age_years:g} years old"))
 
+    _cost_and_failures(factors, w, downtime_cost_per_hour, failure_history)
+    _criticality_and_cap(factors, w, machine_criticality)
+
+    if device.inhibited:
+        factors.append(Factor(name="inhibited", points=0,
+                              reason="module is inhibited in the project (info only; may be unused)"))
+
+    score = sum(f.points for f in factors)
+    return RiskScore(device_name=device.name, catalog_number=device.catalog_number, score=score,
+                     band=band_for(score, w), factors=factors, weights_version=w.version)
+
+
+def _cost_and_failures(factors: list[Factor], w: RiskWeights, downtime_cost_per_hour: Optional[float],
+                       failure_history: Optional[FailureHistory]) -> None:
     if downtime_cost_per_hour is not None:
         if downtime_cost_per_hour < 0:
             raise ValueError("downtime_cost_per_hour must be >= 0")
@@ -229,21 +265,107 @@ def score_device(
                               reason=f"{h.downtime_minutes / 60:g} h of failure downtime in the last {months} "
                                      f"months ({_cited(h)})"))
 
+
+def _criticality_and_cap(factors: list[Factor], w: RiskWeights, machine_criticality: int) -> None:
     subtotal = sum(f.points for f in factors)
     mult = w.criticality_multiplier[machine_criticality]
     adjusted = int(round(subtotal * mult))
     factors.append(Factor(name="criticality", points=adjusted - subtotal,
                           reason=f"machine criticality {machine_criticality}/5 multiplies {subtotal} by {mult:g}"))
-
     if adjusted > MAX_SCORE:
         factors.append(Factor(name="cap", points=MAX_SCORE - adjusted, reason=f"score capped at {MAX_SCORE}"))
 
-    if device.inhibited:
-        factors.append(Factor(name="inhibited", points=0,
-                              reason="module is inhibited in the project (info only; may be unused)"))
 
+def _status(value: Optional[str]) -> str:
+    status = (value or "unknown").strip().lower().replace(" ", "_")
+    if status not in LIFECYCLE_STATUSES:
+        raise ValueError(f"unknown lifecycle status {value!r}; expected one of {list(LIFECYCLE_STATUSES)}")
+    return status
+
+
+_UNAVAILABLE = {"end_of_life", "discontinued"}
+
+
+class KeyPart(BaseModel):
+    """A key spare part of a whole machine (filter, valve, controller board, gripper...).
+
+    `lifecycle_status` and `lifecycle_source` come from the catalog's confirmed lifecycle record for the
+    part (None if not researched); `qty_on_shelf` is the usable storeroom count.
+    """
+    model_config = ConfigDict(frozen=True)
+
+    catalog_number: str = Field(min_length=1)
+    description: Optional[str] = None
+    lifecycle_status: Optional[str] = None
+    lifecycle_source: Optional[str] = None
+    qty_on_shelf: int = Field(default=0, ge=0)
+
+
+def _key_parts_factor(parts: Iterable[KeyPart], w: EquipmentWeights) -> Factor:
+    parts = list(parts)
+    if not parts:
+        return Factor(name="key_parts", points=0, reason="no key spare parts listed for this machine")
+    scored: list[tuple[int, KeyPart, str]] = []
+    for p in parts:
+        st = _status(p.lifecycle_status)
+        gone, stocked = st in _UNAVAILABLE, p.qty_on_shelf > 0
+        kp = w.key_part
+        points = (kp.unavailable_in_stock if stocked else kp.unavailable_no_stock) if gone else (
+            kp.ok if stocked else kp.no_stock)
+        scored.append((points, p, st))
+    total = sum(x[0] for x in scored)
+    at_risk = sorted((x for x in scored if x[0] > 0), key=lambda x: (-x[0], x[1].catalog_number))
+    if not at_risk:
+        return Factor(name="key_parts", points=0,
+                      reason=f"all {len(parts)} key spare part(s) available and on the shelf")
+    shown = []
+    for points, p, st in at_risk[:MAX_CITED]:
+        state = f"{st.replace('_', ' ')}, {p.qty_on_shelf} on shelf"
+        src = p.lifecycle_source or "storeroom count"
+        shown.append(f"{p.catalog_number} ({state}; source: {src})")
+    more = len(at_risk) - len(shown)
+    capped = min(total, w.key_parts_max)
+    cap_note = f", capped at {w.key_parts_max}" if total > w.key_parts_max else ""
+    return Factor(name="key_parts", points=capped,
+                  reason=f"{len(at_risk)} of {len(parts)} key spare part(s) at risk{cap_note}: "
+                         + "; ".join(shown) + (f"; and {more} more" if more > 0 else ""))
+
+
+def score_equipment(
+    machine_name: str,
+    model: str,
+    lifecycle_status: Optional[str],
+    *,
+    lifecycle_source: Optional[str] = None,
+    key_parts: Iterable[KeyPart] = (),
+    machine_criticality: int = 3,
+    downtime_cost_per_hour: Optional[float] = None,
+    failure_history: Optional[FailureHistory] = None,
+    weights: Optional[RiskWeights] = None,
+) -> RiskScore:
+    """Score a whole machine 0-100 (a compressor, robot, CNC, torque tool, instrument...).
+
+    Factors: the machine model's own lifecycle status (a catalog part of category ``equipment``, cited by
+    its source URL), its key spare parts (vendor availability + shelf stock), downtime cost, failure
+    history and criticality. Same input, same output. A planning signal only: it never says a part or
+    machine is compatible or safe to install.
+    """
+    w = weights or default_risk_weights()
+    if machine_criticality not in w.criticality_multiplier:
+        raise ValueError(f"machine_criticality must be 1-5, got {machine_criticality!r}")
+    eq = w.equipment
+    status = _status(lifecycle_status)
+    if status == "unknown":
+        why = "machine model lifecycle status not known"
+    else:
+        why = f"machine model {model} lifecycle status is {status.replace('_', ' ')}"
+    why += f" (source: {lifecycle_source})" if lifecycle_source else " (no source recorded)"
+    factors = [Factor(name="lifecycle", points=eq.lifecycle[status], reason=why),
+               _key_parts_factor(key_parts, eq)]
+    _cost_and_failures(factors, w, downtime_cost_per_hour, failure_history)
+    _criticality_and_cap(factors, w, machine_criticality)
     score = sum(f.points for f in factors)
-    return RiskScore(device_name=device.name, catalog_number=device.catalog_number, score=score,
+    return RiskScore(device_name=machine_name, catalog_number=model, score=score,
                      band=band_for(score, w), factors=factors, weights_version=w.version)
 
 
@@ -278,6 +400,7 @@ def score_machine(device_scores: Iterable[RiskScore]) -> MachineRisk:
 
 __all__ = [
     "FAILURE_WINDOW_MONTHS", "FailureHistory", "failure_history",
-    "Band", "Driver", "Factor", "MachineRisk", "RiskScore", "RiskWeights", "WEIGHTS_FILE",
-    "band_for", "default_risk_weights", "load_risk_weights", "score_device", "score_machine",
+    "Band", "Driver", "EquipmentWeights", "Factor", "KeyPart", "KeyPartWeights", "MachineRisk", "RiskScore",
+    "RiskWeights", "WEIGHTS_FILE", "band_for", "default_risk_weights", "load_risk_weights", "score_device",
+    "score_equipment", "score_machine",
 ]

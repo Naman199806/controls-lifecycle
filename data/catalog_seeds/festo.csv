@@ -1,0 +1,19 @@
+vendor,model_or_catalog_number,category,family
+Festo,DSBC-32-100-PPVA-N3,pneumatic,DSBC standard cylinder
+Festo,DSBC-50-200-PPVA-N3,pneumatic,DSBC standard cylinder
+Festo,DSNU-25-100-PPV-A,pneumatic,DSNU round cylinder
+Festo,DSNU-16-50-P-A,pneumatic,DSNU round cylinder
+Festo,ADN-25-20-A-P-A,pneumatic,ADN compact cylinder
+Festo,ADVU-32-25-P-A,pneumatic,ADVU compact cylinder
+Festo,DGC-25-500-KF-PPV-A,pneumatic,DGC linear drive
+Festo,DFM-25-50-P-A-GF,pneumatic,DFM guided drive
+Festo,VUVG-L14-M52-MT-G18-1R8L,pneumatic,VUVG valve
+Festo,MFH-5-1/4,pneumatic,Tiger Classic valve
+Festo,MS4-LR-1/4-D6-AS,pneumatic,MS4 service unit
+Festo,MS6-LFR-1/2-D7-ERV-AS,pneumatic,MS6 service unit
+Festo,HGPT-25-A-B,pneumatic,HGPT gripper
+Festo,DHPS-20-A,pneumatic,DHPS gripper
+Festo,CPX-FB13,comms,CPX terminal
+Festo,VTUG-10,pneumatic,VTUG valve terminal
+Festo,CPV10,pneumatic,CPV valve terminal
+Festo,SDBT-MSX,sensor,SDBT proximity sensor

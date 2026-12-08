@@ -1,0 +1,21 @@
+vendor,model_or_catalog_number,category,family
+Keyence,IV3-500CA,sensor,IV3 vision sensor
+Keyence,IV3-G500CA,sensor,IV3 vision sensor
+Keyence,IV2-G500CA,sensor,IV2 vision sensor
+Keyence,IV-HG500MA,sensor,IV-H vision sensor
+Keyence,CV-X420A,sensor,CV-X vision system
+Keyence,CV-X450F,sensor,CV-X vision system
+Keyence,XG-8000,sensor,XG vision system
+Keyence,LR-ZB250CP,sensor,LR-Z laser sensor
+Keyence,LR-ZB100N,sensor,LR-Z laser sensor
+Keyence,LR-TB5000,sensor,LR-T laser sensor
+Keyence,LR-W500,sensor,LR-W full-spectrum sensor
+Keyence,PZ-G51N,sensor,PZ-G photoelectric
+Keyence,FS-N11N,sensor,FS-N fiber amplifier
+Keyence,FS-N41N,sensor,FS-N fiber amplifier
+Keyence,GT2-H12,sensor,GT2 contact sensor
+Keyence,IL-100,sensor,IL laser displacement
+Keyence,IL-1000,sensor,IL laser displacement
+Keyence,LV-N11N,sensor,LV-N laser amplifier
+Keyence,SR-1000,sensor,SR code reader
+Keyence,SR-X300,sensor,SR-X code reader

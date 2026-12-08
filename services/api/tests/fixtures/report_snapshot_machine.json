@@ -211,9 +211,9 @@
       "Bands: low from 0, medium from 25, high from 50, critical from 75.",
       "Lifecycle status shows its source and the date it was checked. A device with no checked record reads Unknown and still adds points: unknown is not treated as safe.",
       "Replacement candidates are documented successors. Each one shows only the rules engine verdict and the rule it cites; anything a rule does not cover reads Needs review. Verify the cited source before ordering or installing a part.",
-      "Weights version risk-1.0.0. The same inputs always give the same scores."
+      "Weights version risk-1.1.0. The same inputs always give the same scores."
     ],
-    "weights_version": "risk-1.0.0"
+    "weights_version": "risk-1.1.0"
   },
   "sources": [
     {
@@ -262,7 +262,7 @@
       "checked_on": null,
       "kind": "weights",
       "note": "Risk weights file (rules/data/risk_weights.yml)",
-      "reference": "risk-1.0.0",
+      "reference": "risk-1.1.0",
       "url": null
     }
   ],

@@ -1,0 +1,20 @@
+vendor,model_or_catalog_number,category,family
+ABB,IRB 120,equipment,IRB small
+ABB,IRB 140,equipment,IRB small
+ABB,IRB 1100,equipment,IRB small
+ABB,IRB 1200,equipment,IRB small
+ABB,IRB 1600,equipment,IRB medium
+ABB,IRB 2400,equipment,IRB medium
+ABB,IRB 2600,equipment,IRB medium
+ABB,IRB 4600,equipment,IRB medium
+ABB,IRB 6620,equipment,IRB large
+ABB,IRB 6640,equipment,IRB large
+ABB,IRB 6700,equipment,IRB large
+ABB,IRB 6700-235/2.65,equipment,IRB large
+ABB,IRB 7600,equipment,IRB large
+ABB,IRB 910SC,equipment,SCARA
+ABB,IRB 360,equipment,FlexPicker
+ABB,IRB 14000,equipment,YuMi
+ABB,IRC5,cpu,Robot controller
+ABB,OmniCore C30,cpu,Robot controller
+ABB,S4C+,cpu,Robot controller

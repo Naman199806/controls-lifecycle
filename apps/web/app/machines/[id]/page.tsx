@@ -8,6 +8,9 @@ import { Button, Card, CardHeader, EmptyState, PageHeader, Stat } from "@/compon
 import { getLine, getMachine, getPlant, ingestIntoMachine, listMachineDevices, machineCoverage } from "@/features/plants/api";
 import { summarizeCoverage } from "@/features/plants/coverage";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
+import { CategoryLabel } from "@/features/plants/category-icon";
+import { categoryOf } from "@/features/plants/equipment";
+import Link from "next/link";
 import { ExportReportButton } from "@/features/reports/export-report-button";
 import { DeviceFilters } from "@/features/plants/device-filters";
 import { buildRows, filterRows, importInfo, NO_FILTER, rowStats, sortRows, vendorsOf, type RowFilter } from "@/features/plants/device-rows";
@@ -111,7 +114,7 @@ function MachinePageInner() {
       ]} />
       <PageHeader
         title={machine.name}
-        eyebrow={<>{line.name} · {plant.name}</>}
+        eyebrow={<span className="flex flex-wrap items-center gap-2"><CategoryLabel category={categoryOf(machine)} /><span>{line.name} · {plant.name}</span><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/manuals`}>Manuals</Link></span>}
         description={
           <span className="flex flex-col gap-0.5">
             <span>{meta}</span>

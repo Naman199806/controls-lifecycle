@@ -1,4 +1,13 @@
-# Demo deploy: the web app in mock mode (no API or Supabase env set -> sample data, no login).
+# Netlify builds the web app from apps/web (set as the site's Base directory).
+#
+# Two modes, chosen by env vars set in the Netlify UI (Site configuration > Environment variables),
+# never in this file:
+#   - mock demo (none of the vars set): sample data, no login.
+#   - real staging: NEXT_PUBLIC_INGEST_URL = the Render API URL,
+#     NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY = the Supabase project -> real sign-in.
+# NEXT_PUBLIC_* values are baked into the build, so redeploy after changing them.
+# Use a second Netlify site (same repo, no env vars) to keep the mock demo online.
+# See docs/runbooks/deploy-free.md.
 [build]
   command = "npm run build"
   publish = ".next"

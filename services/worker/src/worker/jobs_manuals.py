@@ -1,0 +1,134 @@
+"""extract_manual_parts: OEM manual PDF -> part rows in the review queue (brief 66).
+
+Rules first (parser.documents reads parts tables), the AI only for the lines the rules left
+(ai.features.manual_parts), and every row becomes an ``extraction`` proposal with its page and
+exact quoted line as evidence. Nothing is added to a machine's spare-parts list here: a person
+confirms each row through the API. An AI outage or missing provider never fails the job: the
+rule rows are still queued and the result says why the AI did not run.
+"""
+from __future__ import annotations
+
+import hashlib
+import logging
+from pathlib import PurePath
+from typing import Any, Optional
+from uuid import UUID
+
+from jobqueue.errors import PermanentJobError
+
+from worker import deps, logs
+from worker.app import app
+from worker.jobs import _store_engine, run_job
+from worker.jobs_lifecycle import _ModelRecorder
+
+KIND = "extract_manual_parts"
+SOURCE_KIND = "manual_pdf"
+TARGET_TABLE = "machine_spare_part"
+RULE_CONFIDENCE = 0.95
+
+
+def _log_usage(llm: _ModelRecorder, tenant_id: str) -> Optional[float]:
+    """One llm_call_log row (usage and cost only, never prompt text). Best effort."""
+    import store
+    from ai.features.manual_parts import FEATURE
+
+    cost = llm.cost_usd()
+    try:
+        with store.service_session(_store_engine()) as s:
+            store.llm_call_log.record(
+                s, tenant_id=tenant_id, feature=FEATURE, model=llm.model or "unknown",
+                input_tokens=llm.input_tokens, output_tokens=llm.output_tokens,
+                latency_ms=llm.latency_ms, cost_usd=cost or 0.0)
+    except Exception as exc:  # noqa: BLE001 - usage logging never fails the job
+        logs.log_event("llm_call_log_failed", logging.WARNING, error_class=type(exc).__name__)
+    return cost
+
+
+def _payload(row: Any, machine_id: str) -> dict[str, Any]:
+    return {"machine_id": machine_id, "origin": row.origin, "part_number": row.part_number,
+            "catalog_number": row.catalog_number, "series": row.series, "description": row.description,
+            "quantity": row.quantity, "manufacturer": row.manufacturer, "page": row.page, "line": row.line}
+
+
+def _run_ai(doc, extraction, known: set, hint: Optional[str], tenant_id: str) -> tuple[list, dict]:
+    """AI proposals for the rule leftovers, plus a summary. Never raises for provider trouble."""
+    info: dict[str, Any] = {"ai_status": "not_needed", "ai_calls": 0, "ai_dropped": 0, "ai_skipped_lines": 0,
+                            "model": None, "cost_usd": None}
+    if not extraction.candidates:
+        return [], info
+    from ai.core.config import ProviderConfigError
+    from ai.features.manual_parts import propose_manual_parts
+
+    try:
+        llm = _ModelRecorder(deps.llm())
+    except ProviderConfigError:
+        info["ai_status"] = "not_configured"
+        return [], info
+    try:
+        out = propose_manual_parts(llm, doc.pages, extraction.candidates, known=known, hint=hint)
+    except Exception as exc:  # noqa: BLE001 - provider outage degrades the AI step only
+        logs.log_event("manual_parts_ai_failed", logging.WARNING, error_class=type(exc).__name__)
+        info.update(ai_status="failed", ai_calls=llm.calls)
+        if llm.calls:
+            info["cost_usd"] = _log_usage(llm, tenant_id)
+        return [], info
+    info.update(ai_status="used", ai_calls=out.calls, ai_dropped=len(out.dropped),
+                ai_skipped_lines=out.skipped_lines, ai_failed_chunks=out.failed_chunks, model=llm.model)
+    if llm.calls:
+        info["cost_usd"] = _log_usage(llm, tenant_id)
+    return out.proposals, info
+
+
+def extract(document_ref: str, filename: str, machine_id: str, user_id: str, tenant_id: str,
+            hint: Optional[str] = None) -> dict:
+    import store
+    import store.manual_parts as manual_parts
+    from parser.documents import ManualPdfError, extract_parts, read_pdf
+
+    data = deps.documents().get(document_ref, tenant_id)
+    try:
+        doc = read_pdf(data)
+    except ManualPdfError as exc:
+        raise PermanentJobError(str(exc), exc.code) from None
+    table = extract_parts(doc.pages)
+    mid = UUID(machine_id)
+
+    with store.tenant_session(_store_engine(), tenant_id, user_id) as s:
+        try:
+            store.machines.get(s, mid)  # the machine may have been deleted since upload
+        except store.StoreNotFound:
+            raise PermanentJobError("machine not found", "STORE_NOT_FOUND") from None
+        d = store.documents.create(s, "manual", PurePath(filename).name, hashlib.sha256(data).hexdigest(),
+                                   len(data), document_ref)
+        already = manual_parts.existing_keys(s, mid, d.id)
+
+    ai_rows, info = _run_ai(doc, table, {r.key() for r in table.rows} | already, hint, tenant_id)
+
+    queued = {"rule": 0, "ai": 0}
+    duplicates = 0
+    with store.tenant_session(_store_engine(), tenant_id, user_id) as s:
+        for row in [*table.rows, *ai_rows]:
+            if (row.catalog_number, row.series, row.page) in already:
+                duplicates += 1
+                continue
+            store.extractions.propose(
+                s, source_kind=SOURCE_KIND, target_table=TARGET_TABLE, source_document_id=d.id,
+                payload=_payload(row, machine_id),
+                confidence=RULE_CONFIDENCE if row.origin == "rule" else row.confidence,
+                model=None if row.origin == "rule" else info["model"],
+                evidence=[store.EvidenceIn("text_span", {"document_id": str(d.id), "page": row.page,
+                                                         "line": row.line}, row.quote)])
+            queued[row.origin] += 1
+    return {"document_id": str(d.id), "machine_id": machine_id, "filename": PurePath(filename).name,
+            "pages_read": len(doc.pages), "page_count": doc.page_count, "truncated": doc.truncated,
+            "active_content": list(doc.active_content), "tables": len(table.tables),
+            "rule_rows": queued["rule"], "ai_rows": queued["ai"], "duplicates": duplicates,
+            "candidates": len(table.candidates), "candidates_truncated": table.candidates_truncated, **info}
+
+
+@app.task(bind=True, name=f"worker.{KIND}", acks_late=True)
+def extract_manual_parts(self, document_ref: str, filename: str, machine_id: str, user_id: str,
+                         request_id: str, tenant_id: str, job_id: Optional[str] = None,
+                         hint: Optional[str] = None) -> dict:
+    return run_job(self, KIND, job_id, request_id, tenant_id,
+                   lambda: extract(document_ref, filename, machine_id, user_id, tenant_id, hint))

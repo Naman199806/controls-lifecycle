@@ -1,21 +1,32 @@
-"""Run jobs in-process instead of through Redis: for tests and single-process dev only.
+"""Run jobs in-process instead of through Redis.
 
     from jobqueue import set_dispatcher
     from worker.local import dispatch
-    set_dispatcher(dispatch)
+    set_dispatcher(dispatch)          # tests/dev: needs Celery eager mode
+
+``run_inline`` is the runner the API's ``JOBS_MODE=inline`` loads by name
+(``JOBS_INLINE_RUNNER=worker.local:run_inline``) for single-instance staging: it runs the job
+synchronously in the calling thread with ``Task.apply``, so no broker and no eager setting are
+needed. Retries happen in the same thread (Celery's eager retry, no countdown) up to MAX_RETRIES.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from worker import jobs, jobs_alerts, jobs_lifecycle
+from worker import jobs, jobs_alerts, jobs_lifecycle, jobs_manuals
 
 TASKS = {"refresh_lifecycle_into_review": jobs_lifecycle.refresh_lifecycle_into_review,
          "ingest_file": jobs.ingest_file, "ingest_into_machine": jobs.ingest_into_machine,
          "extract_nameplate": jobs.extract_nameplate,
          "refresh_lifecycle": jobs.refresh_lifecycle, "import_work_orders": jobs.import_work_orders,
-         "scan_alerts": jobs_alerts.scan_alerts, "send_alert_digest": jobs_alerts.send_alert_digest}
+         "scan_alerts": jobs_alerts.scan_alerts, "send_alert_digest": jobs_alerts.send_alert_digest,
+         "import_assets": jobs.import_assets, "extract_manual_parts": jobs_manuals.extract_manual_parts}
 
 
 def dispatch(kind: str, kwargs: dict[str, Any]) -> None:
     TASKS[kind].apply_async(kwargs=kwargs)
+
+
+def run_inline(kind: str, kwargs: dict[str, Any]) -> None:
+    """Run one job now, in this thread. Job failures land in the job status, never raise here."""
+    TASKS[kind].apply(kwargs=kwargs, throw=False)

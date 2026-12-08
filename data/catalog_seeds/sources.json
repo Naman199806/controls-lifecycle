@@ -1,17 +1,230 @@
 {
-  "_comment": "Where the catalog bootstrap may look. Only hosts under allowed_domains are ever fetched. URL templates are public vendor product pages; {catalog_number} is URL-encoded. Check each template by hand before a real batch (docs/runbooks/catalog-bootstrap.md).",
+  "_comment": "Where the catalog bootstrap may look. Only hosts under allowed_domains (the vendor's own domains, https) are ever fetched. {catalog_number} is the normalized, URL-encoded model or catalog number. verified=false means nobody has yet opened a template URL by hand and seen the product's page: the dry run lists those vendors. Check them before a real batch (docs/runbooks/catalog-bootstrap.md).",
   "vendors": {
     "Rockwell Automation": {
-      "allowed_domains": ["rockwellautomation.com"],
-      "url_templates": ["https://www.rockwellautomation.com/en-us/products/details.{catalog_number}.html"]
+      "allowed_domains": [
+        "rockwellautomation.com"
+      ],
+      "url_templates": [
+        "https://www.rockwellautomation.com/en-us/products/details.{catalog_number}.html"
+      ],
+      "verified": false
     },
     "Siemens": {
-      "allowed_domains": ["siemens.com"],
-      "url_templates": ["https://sieportal.siemens.com/en-ww/products-services/detail/{catalog_number}"]
+      "allowed_domains": [
+        "siemens.com"
+      ],
+      "url_templates": [
+        "https://sieportal.siemens.com/en-ww/products-services/detail/{catalog_number}"
+      ],
+      "verified": false
     },
     "Mitsubishi Electric": {
-      "allowed_domains": ["mitsubishielectric.com"],
-      "url_templates": ["https://www.mitsubishielectric.com/fa/products/search.html?q={catalog_number}"]
+      "allowed_domains": [
+        "mitsubishielectric.com"
+      ],
+      "url_templates": [
+        "https://www.mitsubishielectric.com/fa/products/search.html?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Atlas Copco": {
+      "allowed_domains": [
+        "atlascopco.com"
+      ],
+      "url_templates": [
+        "https://www.atlascopco.com/en-us/search?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Kaeser Kompressoren": {
+      "allowed_domains": [
+        "kaeser.com"
+      ],
+      "url_templates": [
+        "https://us.kaeser.com/search/?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Ingersoll Rand": {
+      "allowed_domains": [
+        "ingersollrand.com"
+      ],
+      "url_templates": [
+        "https://www.ingersollrand.com/en-us/search?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "FANUC": {
+      "allowed_domains": [
+        "fanuc.co.jp",
+        "fanucamerica.com",
+        "fanuc.eu"
+      ],
+      "url_templates": [
+        "https://www.fanucamerica.com/search?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "ABB": {
+      "allowed_domains": [
+        "abb.com"
+      ],
+      "url_templates": [
+        "https://new.abb.com/search/results?query={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Yaskawa Electric": {
+      "allowed_domains": [
+        "yaskawa.com",
+        "yaskawa.co.jp"
+      ],
+      "url_templates": [
+        "https://www.yaskawa.com/search?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "KUKA": {
+      "allowed_domains": [
+        "kuka.com"
+      ],
+      "url_templates": [
+        "https://www.kuka.com/en-de/search?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Keyence": {
+      "allowed_domains": [
+        "keyence.com"
+      ],
+      "url_templates": [
+        "https://www.keyence.com/search/?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "SICK": {
+      "allowed_domains": [
+        "sick.com"
+      ],
+      "url_templates": [
+        "https://www.sick.com/us/en/search?text={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Cognex": {
+      "allowed_domains": [
+        "cognex.com"
+      ],
+      "url_templates": [
+        "https://www.cognex.com/en/search?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Festo": {
+      "allowed_domains": [
+        "festo.com"
+      ],
+      "url_templates": [
+        "https://www.festo.com/us/en/search/?text={catalog_number}"
+      ],
+      "verified": false
+    },
+    "SMC": {
+      "allowed_domains": [
+        "smcusa.com",
+        "smc.eu",
+        "smcworld.com"
+      ],
+      "url_templates": [
+        "https://www.smcusa.com/search/?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Parker Hannifin": {
+      "allowed_domains": [
+        "parker.com"
+      ],
+      "url_templates": [
+        "https://www.parker.com/us/en/search.html?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "SEW-Eurodrive": {
+      "allowed_domains": [
+        "sew-eurodrive.com",
+        "sew-eurodrive.de"
+      ],
+      "url_templates": [
+        "https://www.sew-eurodrive.com/search.html?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Danfoss": {
+      "allowed_domains": [
+        "danfoss.com"
+      ],
+      "url_templates": [
+        "https://www.danfoss.com/en/search/?query={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Mitutoyo": {
+      "allowed_domains": [
+        "mitutoyo.com",
+        "mitutoyo.co.jp"
+      ],
+      "url_templates": [
+        "https://www.mitutoyo.com/?s={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Fluke": {
+      "allowed_domains": [
+        "fluke.com"
+      ],
+      "url_templates": [
+        "https://www.fluke.com/en-us/search?search_api_fulltext={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Zeiss": {
+      "allowed_domains": [
+        "zeiss.com"
+      ],
+      "url_templates": [
+        "https://www.zeiss.com/metrology/en/search.html?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Desoutter": {
+      "allowed_domains": [
+        "desouttertools.com"
+      ],
+      "url_templates": [
+        "https://www.desouttertools.com/en/search?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Haas Automation": {
+      "allowed_domains": [
+        "haascnc.com"
+      ],
+      "url_templates": [
+        "https://www.haascnc.com/search.html?q={catalog_number}"
+      ],
+      "verified": false
+    },
+    "Yamazaki Mazak": {
+      "allowed_domains": [
+        "mazakusa.com",
+        "mazak.com",
+        "mazak.jp"
+      ],
+      "url_templates": [
+        "https://www.mazakusa.com/?s={catalog_number}"
+      ],
+      "verified": false
     }
   }
 }

@@ -18,6 +18,9 @@ Never edit a migration that has shipped; add a new one.
 | `0011_work_orders.sql` | CMMS work-order imports and matches (read-only import) |
 | `0012_walkdowns.sql` | walkdowns and observations (never overwrite PLC data) |
 | `0013_fk_indexes_wave12.sql` | covering indexes for 0011/0012 foreign keys |
+| `0014_alerts.sql` | alerts, read receipts, digest preferences and sends |
+| `0015_all_equipment.sql` | all-equipment taxonomy (data/taxonomy/equipment.yml) |
+| `0016_asset_register.sql` | asset register imports, machine external ids and hierarchy |
 
 ## Apply with the Supabase CLI
 

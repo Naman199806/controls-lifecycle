@@ -1,0 +1,15 @@
+vendor,model_or_catalog_number,category,family
+Desoutter,CVI3 Vision,tool,CVI3 controller
+Desoutter,CVI3 Function,tool,CVI3 controller
+Desoutter,CVI3 Essential,tool,CVI3 controller
+Desoutter,CVIC II,tool,CVIC controller
+Desoutter,CVIR II,tool,CVIR controller
+Desoutter,CVIL II,tool,CVIL controller
+Desoutter,ERS6,tool,ERS spindle
+Desoutter,ERS12,tool,ERS spindle
+Desoutter,ERS25,tool,ERS spindle
+Desoutter,EAD20-1300,tool,EAD angle nutrunner
+Desoutter,EPB8-1800-4Q,tool,EPB battery tool
+Desoutter,EABA,tool,EABA battery tool
+Desoutter,ELRT,tool,ELRT tool
+Desoutter,Nexonic,tool,Nexonic drill

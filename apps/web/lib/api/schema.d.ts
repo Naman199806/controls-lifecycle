@@ -148,6 +148,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assets/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Assets */
+        post: operations["import_assets_assets_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Asset Import */
+        get: operations["get_asset_import_assets_imports__import_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/imports/{import_id}/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Import Machines */
+        get: operations["list_import_machines_assets_imports__import_id__machines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/imports/{import_id}/normalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Normalize Import */
+        post: operations["normalize_import_assets_imports__import_id__normalize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Assets */
+        post: operations["preview_assets_assets_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Asset Proposals */
+        get: operations["list_asset_proposals_assets_proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/proposals/{extraction_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Asset Proposal */
+        post: operations["accept_asset_proposal_assets_proposals__extraction_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/unmatched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Unmatched Assets */
+        get: operations["list_unmatched_assets_assets_unmatched_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/copilot/ask": {
         parameters: {
             query?: never;
@@ -406,6 +542,92 @@ export interface paths {
         put?: never;
         /** Ingest Into Machine */
         post: operations["ingest_into_machine_machines__machine_id__ingest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/manual-parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Manual Parts */
+        get: operations["list_manual_parts_machines__machine_id__manual_parts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/manual-parts/{extraction_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Manual Part */
+        post: operations["confirm_manual_part_machines__machine_id__manual_parts__extraction_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/manual-parts/{extraction_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Manual Part */
+        post: operations["reject_manual_part_machines__machine_id__manual_parts__extraction_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/manuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Manuals */
+        get: operations["list_manuals_machines__machine_id__manuals_get"];
+        put?: never;
+        /** Upload Manual */
+        post: operations["upload_manual_machines__machine_id__manuals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/manuals/{document_id}/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Manual Page */
+        get: operations["manual_page_machines__machine_id__manuals__document_id__pages__page__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1085,6 +1307,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AcceptIn
+         * @description Optional corrections by the person accepting. Omitted fields keep the proposal's value.
+         */
+        AcceptIn: {
+            /** Category */
+            category?: string | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Model */
+            model?: string | null;
+        };
+        /** AcceptOut */
+        AcceptOut: {
+            machine: components["schemas"]["AssetMachineOut"];
+            proposal: components["schemas"]["ReviewItemOut"];
+        };
         /** ActiveTenant */
         ActiveTenant: {
             /**
@@ -1197,6 +1436,187 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** AssetImportOut */
+        AssetImportOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "not_needed" | "done" | "partial" | "skipped" | "not_configured" | "failed";
+            /** Clean Rows */
+            clean_rows: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Filename */
+            filename: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "maximo" | "sap_pm" | "fiix" | "generic";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Imported Rows */
+            imported_rows: number;
+            /** Lines Created */
+            lines_created: number;
+            /** Machines Created */
+            machines_created: number;
+            /** Machines Updated */
+            machines_updated: number;
+            /** Needs Review Rows */
+            needs_review_rows: number;
+            /** Plant Id */
+            plant_id: string | null;
+            /**
+             * Proposals
+             * @description AI proposals waiting in the review queue from this import
+             */
+            proposals: number;
+            /** Rejected */
+            rejected: components["schemas"]["RejectedRowOut"][];
+            /** Rejected Rows */
+            rejected_rows: number;
+            /** Total Rows */
+            total_rows: number;
+        };
+        /** AssetMachineOut */
+        AssetMachineOut: {
+            /** Category */
+            category: string;
+            /** Criticality */
+            criticality: number | null;
+            /** External Id */
+            external_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Import Id */
+            import_id: string | null;
+            /** Install Year */
+            install_year: number | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string | null;
+            /** Location */
+            location: string | null;
+            /** Manufacturer */
+            manufacturer: string | null;
+            /** Model */
+            model: string | null;
+            /** Name */
+            name: string;
+            /** Parent Machine Id */
+            parent_machine_id: string | null;
+            /** Serial Number */
+            serial_number: string | null;
+            /** Source Format */
+            source_format: string | null;
+            /**
+             * Source Row
+             * @description Provenance: 1-based line in the imported file
+             */
+            source_row: number | null;
+        };
+        /** AssetMachinePage */
+        AssetMachinePage: {
+            /** Items */
+            items: components["schemas"]["AssetMachineOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** AssetPreviewOut */
+        AssetPreviewOut: {
+            /**
+             * Categories
+             * @description category -> planned machine count
+             */
+            categories?: {
+                [key: string]: number;
+            };
+            /**
+             * Clean Rows
+             * @default 0
+             */
+            clean_rows: number;
+            /**
+             * Column Map
+             * @description field -> header used (or suggested)
+             */
+            column_map: {
+                [key: string]: string;
+            };
+            /**
+             * Detected Format
+             * @description Format detected from headers; null means generic
+             */
+            detected_format: ("maximo" | "sap_pm" | "fiix" | "generic") | null;
+            /**
+             * Fields
+             * @description Fields a column mapping may set
+             */
+            fields: string[];
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "maximo" | "sap_pm" | "fiix" | "generic";
+            /** Formats */
+            formats: components["schemas"]["FormatOut"][];
+            /** Headers */
+            headers: string[];
+            /**
+             * Lines
+             * @description Line names the import would use
+             */
+            lines?: string[];
+            /**
+             * Needs Mapping
+             * @description True when a column mapping must be supplied before importing
+             */
+            needs_mapping: boolean;
+            /**
+             * Needs Review Rows
+             * @default 0
+             */
+            needs_review_rows: number;
+            /**
+             * Planned
+             * @description Plan for the first 20 valid rows
+             */
+            planned?: components["schemas"]["PlannedRowOut"][];
+            /** Rejected */
+            rejected: components["schemas"]["RejectedRowOut"][];
+            /** Required Fields */
+            required_fields: string[];
+            /**
+             * Rows
+             * @description First 20 data rows as read, with row_number
+             */
+            rows: {
+                [key: string]: string | number;
+            }[];
+            /** Total Rows */
+            total_rows: number;
+            /** Valid Rows */
+            valid_rows: number;
+        };
+        /** AssetProposalPage */
+        AssetProposalPage: {
+            /** Items */
+            items: components["schemas"]["ReviewItemOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** Body_replace_storeroom_items_storerooms__storeroom_id__items_put */
         Body_replace_storeroom_items_storerooms__storeroom_id__items_put: {
             /**
@@ -1229,6 +1649,14 @@ export interface components {
              * @default false
              */
             synthetic: boolean;
+        };
+        /** ConfirmManualPartIn */
+        ConfirmManualPartIn: {
+            /**
+             * Manufacturer
+             * @description Required when the manual does not name the manufacturer
+             */
+            manufacturer?: string | null;
         };
         /** ConfirmOut */
         ConfirmOut: {
@@ -1601,6 +2029,11 @@ export interface components {
         };
         /** MachineCreate */
         MachineCreate: {
+            /**
+             * Category
+             * @description data/taxonomy/equipment.yml machine category
+             */
+            category?: string | null;
             /** Criticality */
             criticality?: number | null;
             /** Downtime Cost Per Hour */
@@ -1686,6 +2119,129 @@ export interface components {
             storeroom_ids?: string[];
             /** Weights Version */
             weights_version?: string | null;
+        };
+        /** ManualListOut */
+        ManualListOut: {
+            /** Items */
+            items: components["schemas"]["ManualOut"][];
+        };
+        /** ManualOut */
+        ManualOut: {
+            /** Confirmed */
+            confirmed: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Filename */
+            filename: string | null;
+            /** Proposed */
+            proposed: number;
+            /** Rejected */
+            rejected: number;
+            /** Size Bytes */
+            size_bytes: number | null;
+        };
+        /** ManualPageOut */
+        ManualPageOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Lines */
+            lines: string[];
+            /** Page */
+            page: number;
+            /** Page Count */
+            page_count: number;
+        };
+        /** ManualPartOut */
+        ManualPartOut: {
+            /**
+             * Catalog Number
+             * @description Normalized base (catalog part once confirmed)
+             */
+            catalog_number: string | null;
+            /**
+             * Catalog Part Id
+             * @description Set when confirmed
+             */
+            catalog_part_id: string | null;
+            /** Confidence */
+            confidence: number;
+            /** Created At */
+            created_at?: string | null;
+            /** Description */
+            description: string | null;
+            /** Document Id */
+            document_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Label
+             * @description Trust label to show next to the row
+             */
+            label: string;
+            /**
+             * Line
+             * @description 1-based line on that page
+             */
+            line: number | null;
+            /**
+             * Manufacturer
+             * @description Full vendor name, when the manual or the reviewer named it
+             */
+            manufacturer: string | null;
+            /** Model */
+            model: string | null;
+            /**
+             * Origin
+             * @description rule: read from a parts table by fixed rules; ai: proposed by the AI
+             * @enum {string}
+             */
+            origin: "rule" | "ai";
+            /**
+             * Page
+             * @description 1-based page of the manual
+             */
+            page: number;
+            /**
+             * Part Number
+             * @description As printed in the manual
+             */
+            part_number: string;
+            /** Quantity */
+            quantity: number | null;
+            /**
+             * Quote
+             * @description The exact line of the manual this row came from
+             */
+            quote: string | null;
+            /** Review Reason */
+            review_reason?: string | null;
+            /** Reviewed At */
+            reviewed_at?: string | null;
+            /** Series */
+            series: string | null;
+            /** Status */
+            status: string;
+        };
+        /** ManualPartPage */
+        ManualPartPage: {
+            /** Items */
+            items: components["schemas"]["ManualPartOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** MarkOut */
         MarkOut: {
@@ -1918,6 +2474,35 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** PlannedRowOut */
+        PlannedRowOut: {
+            /** Category */
+            category: string;
+            /** Category Reason */
+            category_reason: string;
+            /**
+             * Clean
+             * @description Manufacturer, model and category resolved by fixed rules
+             */
+            clean: boolean;
+            /** External Id */
+            external_id: string;
+            /** Line */
+            line: string | null;
+            /**
+             * Manufacturer
+             * @description Full vendor name when a fixed rule resolved it
+             */
+            manufacturer: string | null;
+            /** Model */
+            model: string | null;
+            /** Name */
+            name: string;
+            /** Review Reasons */
+            review_reasons: string[];
+            /** Row */
+            row: number;
+        };
         /** PlantCreate */
         PlantCreate: {
             /** Name */
@@ -2028,6 +2613,11 @@ export interface components {
         };
         /** RejectBody */
         RejectBody: {
+            /** Reason */
+            reason: string;
+        };
+        /** RejectManualPartIn */
+        RejectManualPartIn: {
             /** Reason */
             reason: string;
         };
@@ -2811,6 +3401,264 @@ export interface operations {
             };
         };
     };
+    import_assets_assets_import_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetImportOut"];
+                };
+            };
+            /** @description Large file: imported by a background job */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_asset_import_assets_imports__import_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_import_machines_assets_imports__import_id__machines_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMachinePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    normalize_import_assets_imports__import_id__normalize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_assets_assets_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetPreviewOut"];
+                };
+            };
+        };
+    };
+    list_asset_proposals_assets_proposals_get: {
+        parameters: {
+            query?: {
+                import_id?: string | null;
+                max_confidence?: number | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetProposalPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_asset_proposal_assets_proposals__extraction_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extraction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AcceptIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_unmatched_assets_assets_unmatched_get: {
+        parameters: {
+            query?: {
+                import_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetMachinePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     copilot_ask_copilot_ask_post: {
         parameters: {
             query?: never;
@@ -3295,6 +4143,211 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_manual_parts_machines__machine_id__manual_parts_get: {
+        parameters: {
+            query?: {
+                status?: ("proposed" | "confirmed" | "rejected") | null;
+                document_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualPartPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_manual_part_machines__machine_id__manual_parts__extraction_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                extraction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmManualPartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualPartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_manual_part_machines__machine_id__manual_parts__extraction_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                extraction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectManualPartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualPartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_manuals_machines__machine_id__manuals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_manual_machines__machine_id__manuals_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    manual_page_machines__machine_id__manuals__document_id__pages__page__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                document_id: string;
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualPageOut"];
                 };
             };
             /** @description Validation Error */

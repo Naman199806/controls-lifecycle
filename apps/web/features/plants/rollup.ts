@@ -7,6 +7,7 @@ import type { LifecycleStatus } from "../../components/ui/primitives";
 import type { Machine, Match, Plant, StoredDevice } from "../../lib/types";
 import { countStatuses, lifecycleOf, STATUS_RANK, worstStatus, type StatusCounts } from "../risk/lifecycle";
 import { summarizeCoverage, type CoverageSummary } from "./coverage";
+import { assetLifecycle, categoryOf, type AssetLifecycle, type MachineCategory } from "./equipment";
 
 export interface MachineSummary {
   machine: Machine;
@@ -14,11 +15,26 @@ export interface MachineSummary {
   statuses: StatusCounts;
   worst: LifecycleStatus | null;
   coverage: CoverageSummary;
+  category: MachineCategory | null;
+  /** The machine's own lifecycle as a whole unit (compressor, robot, CNC...), when it has a model. */
+  asset: AssetLifecycle | null;
 }
 
 export function summarizeMachine(machine: Machine, devices: StoredDevice[], matches: Match[], demoLifecycle: boolean): MachineSummary {
   const statuses = devices.map((d) => lifecycleOf(d.device.catalog_number, demoLifecycle).status);
-  return { machine, devices: devices.length, statuses: countStatuses(statuses), worst: worstStatus(statuses), coverage: summarizeCoverage(matches) };
+  const asset = assetLifecycle(machine, demoLifecycle);
+  if (asset) statuses.push(asset.status); // the whole machine counts as one more item at risk
+  return {
+    machine, devices: devices.length, statuses: countStatuses(statuses), worst: worstStatus(statuses),
+    coverage: summarizeCoverage(matches), category: categoryOf(machine), asset,
+  };
+}
+
+/** Risk first: worst lifecycle status, then criticality, then name. Machines with nothing to rate go last. */
+export function byRisk(a: MachineSummary, b: MachineSummary): number {
+  const r = (s: MachineSummary) => (s.worst ? STATUS_RANK[s.worst] : -1);
+  return r(b) - r(a) || (b.machine.criticality ?? 0) - (a.machine.criticality ?? 0) ||
+    a.machine.name.localeCompare(b.machine.name, undefined, { numeric: true });
 }
 
 export function addCounts(all: StatusCounts[]): StatusCounts {
@@ -27,7 +43,7 @@ export function addCounts(all: StatusCounts[]): StatusCounts {
   return out;
 }
 
-export interface MachineLink { id: string; name: string; devices: number; worst: LifecycleStatus | null }
+export interface MachineLink { id: string; name: string; devices: number; worst: LifecycleStatus | null; category: MachineCategory | null }
 
 export interface PlantSummary {
   plant: Plant; lines: number; machines: number; devices: number; statuses: StatusCounts;
@@ -37,7 +53,7 @@ export interface PlantSummary {
 
 export function machineLinks(machines: MachineSummary[]): MachineLink[] {
   return machines
-    .map((m) => ({ id: m.machine.id, name: m.machine.name, devices: m.devices, worst: m.worst }))
+    .map((m) => ({ id: m.machine.id, name: m.machine.name, devices: m.devices, worst: m.worst, category: m.category }))
     .sort((a, b) =>
       (b.worst ? STATUS_RANK[b.worst] : -1) - (a.worst ? STATUS_RANK[a.worst] : -1) ||
       b.devices - a.devices || a.name.localeCompare(b.name, undefined, { numeric: true }));

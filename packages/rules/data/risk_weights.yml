@@ -1,7 +1,7 @@
 # Risk scoring weights. Deterministic; every point in a score comes from a line below.
 # Bump `version` on ANY change: each score records the version that produced it.
 # These weights are a planning heuristic (spares + lifecycle exposure), not a safety verdict.
-version: "risk-1.0.0"
+version: "risk-1.1.0"   # 1.1.0 (brief 65): adds `equipment`; PLC device weights unchanged
 
 lifecycle:            # points by vendor lifecycle status
   active: 0
@@ -38,3 +38,19 @@ bands:                # lowest score for each band; a score falls in the highest
   medium: 25
   high: 50
   critical: 75
+
+equipment:            # whole machines: compressors, robots, CNC, tools, instruments (brief 65)
+  lifecycle:          # points by the machine model's own lifecycle status (catalog part, category equipment)
+    active: 0
+    active_mature: 10
+    end_of_life: 30
+    discontinued: 45
+    unknown: 15
+  key_part:           # points per key spare part of the machine, summed then capped
+    unavailable_no_stock: 10  # part is end of life / discontinued and none on the shelf
+    no_stock: 5               # still sold (or status unknown) but none on the shelf
+    unavailable_in_stock: 3   # end of life / discontinued, at least one on the shelf
+    ok: 0
+  key_parts_max: 30
+  # downtime_cost, failure history (failure_frequency / failure_downtime defaults) and the
+  # criticality multiplier apply to machines exactly as they do to devices.
