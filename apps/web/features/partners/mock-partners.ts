@@ -1,5 +1,6 @@
 /** Offline partner integrations: same shapes and rules as the API, synthetic data, never a real token. */
 import { ApiError } from "../../lib/api/client";
+import { catalogKey } from "../parts/logic";
 import { validateConnect, type ConnectForm } from "./logic";
 import type { Connection, ConnectionPage, ConnectIn, CopiaRevision, LinkPage, MachineOption, PartnerFact, PartnerInfo, PartnerLink } from "./types";
 
@@ -158,4 +159,7 @@ export const mockPartners = {
     return { ...r };
   },
   facts: (db: MockPartnerDb, itemId: string): PartnerFact[] => db.facts.filter((f) => f.storeroom_item_id === itemId).map((f) => ({ ...f })),
+  /** GET /partner-facts?catalog_number=: matched on the normalised catalog number. */
+  factsForCatalog: (db: MockPartnerDb, catalog: string): PartnerFact[] =>
+    db.facts.filter((f) => f.catalog_number && catalogKey(f.catalog_number) === catalogKey(catalog)).map((f) => ({ ...f })),
 };

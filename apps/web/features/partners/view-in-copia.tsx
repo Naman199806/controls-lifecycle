@@ -5,8 +5,9 @@
  * (see the PR's integration notes; the host pages are owned by other briefs).
  */
 import { useLoad } from "@/features/plants/use-load";
+import { listVersions } from "@/features/plc-changes/api";
 import { versionInCopia } from "./api";
-import { safeUrl, shortRev } from "./logic";
+import { copiaVersionFor, safeUrl, shortRev } from "./logic";
 
 export function ViewInCopia({ versionId, compact = false }: { versionId: string; compact?: boolean }) {
   const { data } = useLoad(() => versionInCopia(versionId), [versionId]);
@@ -26,4 +27,13 @@ export function ViewInCopia({ versionId, compact = false }: { versionId: string;
       )}
     </span>
   );
+}
+
+/**
+ * "View in Copia" for a cited PLC rung or routine in Troubleshoot: the machine's newest PLC version that a Copia
+ * sync imported. Renders nothing when the machine has no synced version (or it did not come from Copia).
+ */
+export function CopiaRungLink({ machineId }: { machineId: string }) {
+  const { data } = useLoad(() => listVersions(machineId).then(copiaVersionFor).catch(() => null), [machineId]);
+  return data ? <ViewInCopia versionId={data} compact /> : null;
 }

@@ -18,6 +18,7 @@ import {
 import { scenarioFrom } from "./mock";
 import type { LifecycleFilter, SpareFilters, SpareRecommendation, SparesRecommendations } from "./types";
 import { PartChip } from "@/components/parts/part-chip";
+import { SparetechFacts } from "@/features/partners/sparetech-facts";
 
 /** /spares: which spares to buy first for a plant, how many, and why. Quantities are a rule verdict. */
 export function SparesView({ mock, plant: plantParam }: { mock?: string | null; plant?: string | null }) {
@@ -219,6 +220,7 @@ export function SparesView({ mock, plant: plantParam }: { mock?: string | null; 
                             <td colSpan={9} className="space-y-3 border-b border-line bg-surface-sunken/50 px-3 pb-3 pt-1">
                               {plantId && <PartAvailability catalogNumber={r.catalog_number} plantId={plantId} from="spares" hide={["spares"]} />}
                               <Reasons r={r} />
+                              <SparetechFacts catalogNumber={r.catalog_number} />
                             </td>
                           </tr>
                         ),
@@ -312,6 +314,7 @@ function SpareCard({ r, plantId, open, onToggle }: { r: SpareRecommendation; pla
         <div id={id} className="mt-2 space-y-2 border-t border-line pt-2">
           {plantId && <PartAvailability catalogNumber={r.catalog_number} plantId={plantId} from="spares" hide={["spares"]} />}
           <Reasons r={r} />
+          <SparetechFacts catalogNumber={r.catalog_number} />
         </div>
       )}
     </li>

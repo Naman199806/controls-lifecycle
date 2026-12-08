@@ -6,6 +6,7 @@ import { hasOwnScore, ownLifecycle, type EquipmentRisk } from "./machine-risk";
 import type { OwnRisk } from "./machine-risk-api";
 import { BandBadge } from "./risk-summary";
 import { PartChip } from "@/components/parts/part-chip";
+import { SparetechFacts } from "@/features/partners/sparetech-facts";
 
 const FACTOR_LABEL: Record<string, string> = {
   lifecycle: "Model lifecycle", key_parts: "Key spare parts", downtime_cost: "Downtime cost",
@@ -110,6 +111,7 @@ function MachineRiskBody({ eq, sample, computedAt }: { eq: EquipmentRisk; sample
                   <StatusPill status={p.lifecycle_status} />
                   <span className="text-xs tabular-nums text-ink-muted">{p.qty_on_shelf} on shelf</span>
                 </span>
+                <div className="basis-full empty:hidden"><SparetechFacts catalogNumber={p.catalog_number} /></div>
               </li>
             ))}
           </ul>

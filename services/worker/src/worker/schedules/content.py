@@ -180,7 +180,7 @@ def my_work_report(*, work: Any, day: str, line_names: Sequence[str]) -> Report:
 
 @dataclass(frozen=True)
 class Alert:
-    type: str            # critical_fault | bulletin | spare_below_min
+    type: str            # critical_fault | bulletin | spare_below_min | connection_down
     group: str           # one alert, whatever the channel (dedupe and the flood count)
     title: str
     text: str
@@ -208,6 +208,29 @@ def spare_alert(sp: Any) -> Alert:
               SRC_STOREROOM)
     return Alert(type="spare_below_min", group=f"spare:{sp.id}:{sp.quantity}", title=f"Spare below minimum: {sp.part}",
                  text=fig.text + ".", link="/storeroom", figure=fig)
+
+
+@dataclass(frozen=True)
+class ConnectionDown:
+    """A live connection (brief 113) that is on and down: the collector reported down, or nothing arrived."""
+    id: Any
+    line_id: Any
+    line_name: Optional[str]
+    endpoint_label: str
+    since: Optional[datetime]    # when the outage started (the down event, else the last value seen)
+    reason: str
+
+
+def connection_down_alert(c: ConnectionDown) -> Alert:
+    """One alert per outage: the group carries the outage start, so a later outage alerts again."""
+    where = c.line_name or "the line"
+    since = f" since {c.since.strftime('%Y-%m-%d %H:%M')} UTC" if c.since else ""
+    return Alert(type="connection_down", group=f"connection_down:{c.id}:{c.since.isoformat() if c.since else 'unknown'}",
+                 title=f"Connection down: {c.endpoint_label} ({where})",
+                 text=f"The live connection {c.endpoint_label} on {where} is down{since}: {c.reason}. "
+                      "KPIs for the line stop updating until it is back.",
+                 link=f"/settings/integrations/connections?id={c.id}",
+                 line_ids=(str(c.line_id),) if c.line_id else ())
 
 
 def alert_report(a: Alert) -> Report:
@@ -275,7 +298,7 @@ def render_text(report: Report, app_url: str) -> str:
     return "\n".join(out).strip() + "\n"
 
 
-__all__ = ["Alert", "Fig", "Line", "Report", "alert_digest_report", "alert_report", "bulletin_alert",
-           "critical_fault_alert", "incident_figures", "line_daily_report", "mins", "my_work_report",
+__all__ = ["Alert", "ConnectionDown", "Fig", "Line", "Report", "alert_digest_report", "alert_report", "bulletin_alert",
+           "connection_down_alert", "critical_fault_alert", "incident_figures", "line_daily_report", "mins", "my_work_report",
            "oem_monthly_report", "pct", "plant_weekly_report", "production_figures", "render_text", "rules_calendar",
            "shift_end_report", "spare_alert", "word"]

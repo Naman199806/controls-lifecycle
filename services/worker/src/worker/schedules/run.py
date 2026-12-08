@@ -6,7 +6,7 @@ Order of a tick (every few minutes, frozen ``now`` in tests):
 2. end-of-shift reports: every line whose shift ended within ``CATCH_UP``, to the line's owners and members
    (the next shift) who keep ``shift_end`` on;
 3. daily line digest, weekly plant story, "my work today": each member whose schedule fired, in their time zone;
-4. alerts (critical fault, OEM service bulletin, spare below minimum): immediately, except
+4. alerts (critical fault, OEM service bulletin, spare below minimum, live connection down): immediately, except
    * more than 5 alerts to one member within an hour: the rest are held and folded into ONE digest an hour later;
    * quiet hours hold the member's email (critical faults excepted); in-app stays silent anyway, and team
      channels (Teams/Slack) are not personal so personal quiet hours do not apply to them;
@@ -63,6 +63,7 @@ class Facts(Protocol):
     def critical_faults(self, since: datetime, until: datetime) -> list[Any]: ...
     def spares_below_min(self) -> list[Any]: ...
     def bulletins(self, since: datetime) -> list[Any]: ...
+    def connections_down(self) -> list[Any]: ...      # optional: live connections that are on and down (brief 113)
 
 
 @dataclass
@@ -320,6 +321,9 @@ def alerts(t: Tick, recipients: Sequence[Any]) -> None:
                                                                          t.now + timedelta(seconds=1))]
     found += [C.bulletin_alert(b) for b in t.facts.bulletins(t.now - BULLETIN_LOOKBACK)]
     found += [C.spare_alert(sp) for sp in t.facts.spares_below_min()]
+    down = getattr(t.facts, "connections_down", None)       # Facts written before brief 113 have no reader
+    if down is not None:
+        found += [C.connection_down_alert(c) for c in down()]
     if not found:
         return
     for r in recipients:

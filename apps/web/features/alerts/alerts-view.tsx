@@ -10,7 +10,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { listAlerts, markAllRead, markRead, scanNow } from "./api";
 import { DigestSettings } from "./digest-settings";
 import {
-  FILTERS, KIND_LABEL, alertHref, applyFilter, countAlerts, groupByDay, lifecycleValue, markLocally, timeOf, trustLabel,
+  FILTERS, KIND_LABEL, alertHref, applyFilter, countAlerts, groupByDay, kindTone, lifecycleValue, markLocally, timeOf, trustLabel,
 } from "./logic";
 import { scenarioFrom } from "./mock";
 import type { Alert, AlertFilter } from "./types";
@@ -49,7 +49,8 @@ export function AlertsView({ mock }: { mock?: string | null }) {
   }
 
   async function scan() {
-    setActionError(null); setScanNote(null);
+    // Show it started at once: queuing the job can take a moment on the live API (brief 112 audit).
+    setActionError(null); setScanNote(null); setScanState("queued");
     try {
       const r = await scanNow({ onState: setScanState });
       setScanNote(r.baseline
@@ -66,7 +67,7 @@ export function AlertsView({ mock }: { mock?: string | null }) {
     <div className="mx-auto max-w-[1400px]">
       <PageHeader
         title={<span className="inline-flex items-center gap-2">Alerts {unread ? <Badge tone="accent">{unread} unread</Badge> : null}</span>}
-        description="Changes in your installed base: lifecycle status from confirmed records, spares that ran out, and risk scores that crossed the alert threshold."
+        description="Changes in your installed base: lifecycle status from confirmed records, spares that ran out, risk scores that crossed the alert threshold, and OEM service bulletins that match your machines."
         actions={<>
           <Button onClick={scan} disabled={scanState === "queued" || scanState === "running"}>Check for changes now</Button>
           <Button variant="primary" onClick={() => read("all")} disabled={busy || !unread}>Mark all read</Button>
@@ -81,13 +82,14 @@ export function AlertsView({ mock }: { mock?: string | null }) {
       )}
       {actionError != null && <ErrorNotice error={actionError} className="mb-4" />}
 
-      <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
         {counts ? <>
           <Stat label="Unread" value={counts.unread} tone={counts.unread ? "accent" : undefined} hint="Only you see your read state" />
           <Stat label="Lifecycle changes" value={counts.lifecycle} tone={counts.lifecycle ? "danger" : undefined} hint="From confirmed records" />
           <Stat label="Spares at zero" value={counts.spares} tone={counts.spares ? "danger" : undefined} hint="For parts you have installed" />
           <Stat label="Risk threshold" value={counts.risk} hint="Rule verdict, weights versioned" />
-        </> : [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[86px]" />)}
+          <Stat label="Service bulletins" value={counts.bulletins} hint="Open OEM bulletins on your machines" />
+        </> : [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[86px]" />)}
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -122,7 +124,7 @@ export function AlertsView({ mock }: { mock?: string | null }) {
               ) : (
                 <EmptyState
                   title="No alerts yet"
-                  body="Alerts appear when a device's lifecycle status changes, a spare runs out, or a risk score crosses the threshold. Add machines and a storeroom so there is something to watch."
+                  body="Alerts appear when a device's lifecycle status changes, a spare runs out, a risk score crosses the threshold, or an OEM service bulletin matches one of your machines. Add machines and a storeroom so there is something to watch."
                   action={<ButtonLink href="/plants" variant="primary">Add machines</ButtonLink>}
                 />
               )
@@ -157,14 +159,14 @@ function AlertRow({ a, busy, onRead }: { a: Alert; busy: boolean; onRead: () => 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {!a.read && <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-strong"><span aria-hidden className="size-2 rounded-full bg-accent" />Unread</span>}
-            <Badge tone={a.kind === "risk_threshold" ? "neutral" : "danger"}>{KIND_LABEL[a.kind]}</Badge>
+            <Badge tone={kindTone(a.kind)}>{KIND_LABEL[a.kind]}</Badge>
             <span className="text-xs text-ink-faint tabular-nums">{timeOf(a.created_at)}</span>
           </div>
           <p className={cx("mt-1 text-sm text-ink", !a.read && "font-semibold")}>{a.title}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {href && <ButtonLink href={href} size="md" variant="ghost">Open</ButtonLink>}
-          {!a.read && <Button size="md" onClick={onRead} disabled={busy}>Mark read</Button>}
+          {!a.read && <Button size="md" onClick={onRead} disabled={busy}>{a.kind === "service_bulletin" ? "Acknowledge" : "Mark read"}</Button>}
         </div>
       </div>
       <p className="mt-1 text-sm text-ink-muted">{a.body}</p>
@@ -176,6 +178,7 @@ function AlertRow({ a, busy, onRead }: { a: Alert; busy: boolean; onRead: () => 
           </span>
         )}
         {a.kind === "spare_zero" && <span className="tabular-nums text-ink-muted">On shelf {a.old_value} → <span className="font-medium text-danger">0</span></span>}
+        {a.kind === "service_bulletin" && <span className="text-ink-muted">Severity <span className="font-medium text-ink">{a.new_value}</span></span>}
         {a.kind === "risk_threshold" && <span className="tabular-nums text-ink-muted">Risk {a.old_value} → <span className="font-medium text-ink">{a.new_value}</span></span>}
         <span className="text-ink-muted">
           <span className="font-medium text-ink">{trust.label}</span>{" · "}

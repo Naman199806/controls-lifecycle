@@ -29,6 +29,26 @@ export const linkBadge = (s: LinkStatus) => LINK[s] ?? { label: s, tone: "neutra
 
 export const isConnected = (c: Connection | undefined) => !!c && c.status !== "disconnected";
 
+// ---- embeds on other pages (troubleshoot, PLC changes, spares, risk, /review) ----
+
+type VersionLike = { id: string; source: string; imported_at: string };
+
+/** Copia revisions arrive as PLC versions with source "sync" (worker partner_sync); others never came from Copia. */
+export const mayComeFromCopia = (v: Pick<VersionLike, "source">) => v.source === "sync";
+
+/** The PLC version a cited rung reads from when the machine is on Copia: its newest synced version, else null. */
+export function copiaVersionFor(versions: VersionLike[]): string | null {
+  let best: VersionLike | null = null;
+  for (const v of versions) if (mayComeFromCopia(v) && (!best || v.imported_at > best.imported_at)) best = v;
+  return best?.id ?? null;
+}
+
+/** Partner connections with proposals or conflicts waiting for a person (/review), Copia first. */
+export function partnerReviewTargets(items: Connection[]): Connection[] {
+  return items.filter((c) => isConnected(c) && c.waiting_for_review > 0)
+    .sort((a, b) => (a.partner === b.partner ? 0 : a.partner === "copia" ? -1 : 1));
+}
+
 /** What waits for a person, first; then by name. */
 export function sortForReview(links: PartnerLink[]): PartnerLink[] {
   const rank: Record<LinkStatus, number> = { needs_review: 0, proposed: 1, unmatched: 2, linked: 3, confirmed: 4, rejected: 5 };

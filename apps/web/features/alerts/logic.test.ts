@@ -48,7 +48,7 @@ test("lifecycleValue only passes known statuses", () => {
 });
 
 test("countAlerts uses the server unread count when given", () => {
-  assert.deepEqual(countAlerts(alerts), { unread: 3, lifecycle: 2, spares: 2, risk: 1 });
+  assert.deepEqual(countAlerts(alerts), { unread: 3, lifecycle: 2, spares: 2, risk: 1, bulletins: 0 });
   assert.equal(countAlerts(alerts, 40).unread, 40);
 });
 

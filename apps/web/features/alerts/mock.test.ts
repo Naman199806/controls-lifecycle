@@ -20,8 +20,8 @@ test("scenarioFrom only accepts known states", () => {
 
 test("list filters, empty and error scenarios", () => {
   const db = newMockDb();
-  assert.equal(mockOps.list(db, "data").items.length, 5);
-  assert.equal(mockOps.list(db, "data").unread_count, 3);
+  assert.equal(mockOps.list(db, "data").items.length, 6);           // 5 inbox alerts + the demo bulletin
+  assert.equal(mockOps.list(db, "data").unread_count, 4);
   assert.ok(mockOps.list(db, "data", { unread_only: true }).items.every((a) => !a.read));
   assert.ok(mockOps.list(db, "data", { kind: "spare_zero" }).items.every((a) => a.kind === "spare_zero"));
   assert.deepEqual(mockOps.list(db, "empty"), { items: [], next_cursor: null, unread_count: 0 });
@@ -31,9 +31,9 @@ test("list filters, empty and error scenarios", () => {
 test("mark read is idempotent and mark all clears the count", () => {
   const db = newMockDb();
   const id = db.alerts.find((a) => !a.read)!.id;
-  assert.deepEqual(mockOps.markRead(db, [id]), { marked: 1, unread: 2 });
-  assert.deepEqual(mockOps.markRead(db, [id]), { marked: 0, unread: 2 });
-  assert.deepEqual(mockOps.markAll(db), { marked: 2, unread: 0 });
+  assert.deepEqual(mockOps.markRead(db, [id]), { marked: 1, unread: 3 });
+  assert.deepEqual(mockOps.markRead(db, [id]), { marked: 0, unread: 3 });
+  assert.deepEqual(mockOps.markAll(db), { marked: 3, unread: 0 });
 });
 
 test("digest preference round trip", () => {
