@@ -71,7 +71,7 @@ function ShiftInner() {
           { label: "Shift handover" },
         ]} />
       </div>
-      <PageHeader eyebrow={plant.name} title={`${line.name} · Shift handover`}
+      <PageHeader eyebrow={line.name} title="Shift report"
         description="Built from data we already hold: MES counts and stops, incidents, process flags, parts and actions. The outgoing lead checks and signs; the incoming lead acknowledges."
         actions={
           <div className="flex flex-wrap items-center gap-2 print:hidden">

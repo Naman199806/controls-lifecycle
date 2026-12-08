@@ -1,7 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
 import { Suspense, useMemo, useRef, useState } from "react";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import { Button, ButtonLink, Card, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui/primitives";
@@ -10,7 +9,9 @@ import { summarizeCoverage } from "@/features/plants/coverage";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { CategoryLabel } from "@/features/plants/category-icon";
 import { categoryOf } from "@/features/plants/equipment";
-import { ExportReportButton } from "@/features/reports/export-report-button";
+import { Menu } from "@/components/ui/menu";
+import { reportPagePath } from "@/features/reports/report-url";
+import { newIncidentHref } from "@/features/incidents/logic";
 import { DeviceFilters } from "@/features/plants/device-filters";
 import { buildRows, filterRows, importInfo, NO_FILTER, rowStats, sortRows, vendorsOf, type RowFilter } from "@/features/plants/device-rows";
 import { DeviceTable } from "@/features/plants/device-table";
@@ -24,7 +25,6 @@ import { getOwnRisk, refreshOwnRisk, type OwnRisk } from "@/features/risk/machin
 import { ReplacementCheck } from "@/features/verdict/replacement-check";
 import { RobotSection } from "@/features/robots/robot-section";
 import { MachineTabs } from "@/features/machines/machine-tabs";
-import { OpenIncidentLink } from "@/features/incidents/open-incident-link";
 import { OpenActionItems } from "@/features/incidents/incident-list";
 import { scoreRisk } from "@/lib/api/services";
 import type { JobState, MachineIngestResult, RiskScore } from "@/lib/types";
@@ -86,7 +86,7 @@ function MachinePageInner() {
 
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={8} label="Loading machine" />;
-  const { machine, line, plant } = ctx.data;
+  const { machine, line } = ctx.data;
   const sum = coverage.data ? summarizeCoverage(coverage.data) : null;
   const sel = devices.data?.find((d) => d.id === selected) ?? null;
   const stats = rowStats(allRows);
@@ -119,15 +119,9 @@ function MachinePageInner() {
 
   return (
     <div className="mx-auto max-w-[1400px]">
-      <Breadcrumbs items={[
-        { label: "Plants", href: "/plants" },
-        { label: plant.name, href: `/plants/${encodeURIComponent(plant.id)}` },
-        { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
-        { label: machine.name },
-      ]} />
       <PageHeader
         title={machine.name}
-        eyebrow={<span className="flex flex-wrap items-center gap-2"><CategoryLabel category={categoryOf(machine)} /><span>{line.name} · {plant.name}</span></span>}
+        eyebrow={<CategoryLabel category={categoryOf(machine)} />}
         description={
           <span className="flex flex-col gap-0.5">
             <span>{meta}</span>
@@ -142,12 +136,15 @@ function MachinePageInner() {
           <LifecycleSourceNote />
           <input ref={fileInput} type="file" className="sr-only" aria-label="PLC project file" accept=".l5x,.aml,.xml,.csv" disabled={busy}
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onFile(f); }} />
-          <Button variant="primary" className="h-10" disabled={busy} onClick={() => fileInput.current?.click()}>
-            {busy ? "Importing…" : "Upload PLC project"}
-          </Button>
-          <ExportReportButton scope="machine" id={machine.id} plantId={plant.id} />
-          <OpenIncidentLink machineId={machine.id} source="machine" />
-          <ButtonLink href={`/hmi/setup/${encodeURIComponent(machine.id)}`} size="sm">HMI view</ButtonLink>
+          <ButtonLink href={newIncidentHref({ machineId: machine.id, source: "machine" })} variant="primary" className="h-10">Open incident</ButtonLink>
+          <Menu label="More actions" align="end" buttonLabel={<span className="text-sm">{busy ? "Importing…" : "More"}</span>}
+            buttonClassName="h-10 border border-line bg-surface px-3 font-medium text-ink shadow-card hover:border-line-strong"
+            items={[
+              { label: "Upload PLC project", hint: "L5X, AML, CSV", onSelect: () => fileInput.current?.click(), disabled: busy },
+              { label: "Export report", href: reportPagePath("machine", machine.id) },
+              { label: "HMI view", href: `/hmi/setup/${encodeURIComponent(machine.id)}` },
+              { label: "Get quotes", href: `/sourcing/new?machine=${encodeURIComponent(machine.id)}&line=${encodeURIComponent(line.id)}` },
+            ]} />
         </>}
       />
       <MachineTabs machineId={machine.id} lineId={machine.line_id} />

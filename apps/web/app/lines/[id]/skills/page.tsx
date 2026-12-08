@@ -9,7 +9,6 @@ import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getMatrix } from "@/features/sops/api";
-import { SopSkillsNav } from "@/features/sops/bits";
 import { SkillsMatrix } from "@/features/sops/skills-matrix";
 import { API_CONFIGURED } from "@/lib/api";
 
@@ -31,11 +30,10 @@ function LineSkillsInner() {
         { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
         { label: "Skills" },
       ]} />
-      <PageHeader eyebrow={plant.name} title={`${line.name} · Skills matrix`}
+      <PageHeader eyebrow={line.name} title="Skills"
         description="Who on this line can fix what, per shift. Skills come from the machines and their fault codes; evidence (incidents fixed, SOP sign-offs) proposes a level; a supervisor confirms it."
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />
-      <SopSkillsNav lineId={line.id} />
       {m.error != null ? <ErrorNotice error={m.error} />
         : !m.data ? <SkeletonRows rows={8} label="Loading skills" />
         : <SkillsMatrix m={m.data} onChange={m.reload} />}

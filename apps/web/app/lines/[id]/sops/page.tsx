@@ -9,7 +9,6 @@ import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { listSops } from "@/features/sops/api";
-import { SopSkillsNav } from "@/features/sops/bits";
 import { SopList } from "@/features/sops/sop-list";
 import { API_CONFIGURED } from "@/lib/api";
 
@@ -31,11 +30,10 @@ function LineSopsInner() {
         { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
         { label: "SOPs" },
       ]} />
-      <PageHeader eyebrow={plant.name} title={`${line.name} · SOPs and one-point lessons`}
+      <PageHeader eyebrow={line.name} title="SOPs"
         description="Short procedures and one-point lessons written from fixed breakdowns, so the fix stays when the person who found it goes home. AI drafts and cites; fixed safety rules check every one; a person approves."
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />
-      <SopSkillsNav lineId={line.id} />
       {list.error != null ? <ErrorNotice error={list.error} />
         : !list.data ? <SkeletonRows rows={6} label="Loading SOPs" />
         : <SopList lineId={line.id} items={list.data} />}

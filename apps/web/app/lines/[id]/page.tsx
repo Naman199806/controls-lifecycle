@@ -2,7 +2,6 @@
 import { useParams } from "next/navigation";
 import { LineProblemSolvingCard } from "@/features/problem-reports/line-problem-solving-card";
 import { Suspense, useState } from "react";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Card, CardHeader, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { createMachine, getLine, getPlant } from "@/features/plants/api";
@@ -15,6 +14,7 @@ import { loadLineMachines } from "@/features/plants/rollup-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
+import { LineOverview } from "@/features/lines/line-overview";
 
 function LinePageInner() {
   const { id } = useParams<{ id: string }>();
@@ -32,11 +32,11 @@ function LinePageInner() {
   const rows = machines.data ?? [];
   return (
     <div className="mx-auto max-w-[1400px]">
-      <Breadcrumbs items={[{ label: "Plants", href: "/plants" }, { label: plant.name, href: `/plants/${encodeURIComponent(plant.id)}` }, { label: line.name }]} />
-      <PageHeader title={line.name} eyebrow={plant.name} description="Machines on this line with their worst lifecycle status and spare coverage."
+      <PageHeader title={line.name} eyebrow={plant.name} description="The line at a glance: how it runs today, what is open, and its machines."
         actions={<LifecycleSourceNote />} />
       <LineTabs lineId={line.id} />
       <div className="space-y-6">
+        <LineOverview lineId={line.id} lineName={line.name} machines={machines.data?.map((m) => ({ id: m.machine.id, name: m.machine.name })) ?? null} />
         {machines.data && (
           <HierarchyStats statuses={addCounts(rows.map((m) => m.statuses))} items={[
             { label: "Machines", value: rows.length },

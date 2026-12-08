@@ -8,7 +8,7 @@ import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getSop } from "@/features/sops/api";
-import { SopSkillsNav } from "@/features/sops/bits";
+import { LineTabs } from "@/features/lines/line-tabs";
 import { KIND_LABEL, sopHref, sopsHref } from "@/features/sops/logic";
 import { SopPhone } from "@/features/sops/sop-phone";
 import { SopView } from "@/features/sops/sop-view";
@@ -43,7 +43,7 @@ function SopInner() {
       ]} />
       <PageHeader eyebrow={`${line.name} · ${KIND_LABEL[sop.kind]}`} title={sop.title}
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
-      <SopSkillsNav lineId={line.id} />
+      <LineTabs lineId={line.id} />
       <SopView sop={sop} onChange={setEdit} plantId={plant.id} />
     </div>
   );

@@ -43,7 +43,7 @@ function LineProposalsInner() {
         { label: line.name, href: lineHref },
         { label: "Improvements" },
       ]} />
-      <PageHeader eyebrow={plant.name} title={`${line.name} · Improvements`}
+      <PageHeader eyebrow={line.name} title="Improvements"
         description="What to fix or automate next, short and long term, with estimated cost and payback. AI proposes and cites; the money is a fixed calculation from inputs you can see and edit; a person decides."
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />

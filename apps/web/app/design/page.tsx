@@ -12,6 +12,8 @@ import {
 import { LIFECYCLE_STATUSES } from "@/components/ui/lifecycle";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { CopyOnce } from "@/components/ui/copy-once";
+import { Menu } from "@/components/ui/menu";
+import { SectionNav } from "@/components/ui/section-nav";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import { Empty, Loading } from "@/components/ui/states";
@@ -214,6 +216,24 @@ export default function DesignGallery() {
             <p className="mt-1 text-sm">Proposed status <StatusPill status="end_of_life" /> for <CatalogNo>6ES7 315-2AH14-0AB0</CatalogNo></p>
             <p className="mt-1 text-xs text-ink-muted">Source: <a className="underline hover:text-ink" href="#trust">example.com/pm/6es7315</a></p>
           </Card>
+        </div>
+      </Section>
+
+      <Section id="navigation" title="Navigation" note="Hubs show at most six sections; the active one's pages are pills. Menus open with Enter or ArrowDown, Escape returns focus.">
+        <div className="space-y-4">
+          <SectionNav label="Example sections" active={{ section: "run", sub: "shift" }} badges={{ improve: "3" }} sections={[
+            { key: "overview", label: "Overview", href: "/design", subs: [] },
+            { key: "run", label: "Run", href: "/design", subs: [
+              { key: "live", label: "Live", href: "/design" }, { key: "shift", label: "Shift report", href: "/design" }, { key: "meeting", label: "Daily meeting", href: "/design" }] },
+            { key: "improve", label: "Improve", href: "/design", subs: [] },
+          ]} />
+          <div className="flex flex-wrap items-center gap-3">
+            <Menu label="More actions" buttonLabel={<span className="text-sm">More</span>}
+              buttonClassName="h-9 border border-line bg-surface px-3 font-medium text-ink shadow-card"
+              items={[{ label: "Export report", href: "/design" }, { label: "HMI view", href: "/design" }, { separator: true }, { label: "Disabled action", onSelect: () => {}, disabled: true }]} />
+            <Menu label="Switch line" heading="Lines" buttonClassName="h-8 w-7 text-ink-muted"
+              items={[{ label: "Filler line 1", href: "/design", current: true }, { label: "Packaging line 2", href: "/design" }]} />
+          </div>
         </div>
       </Section>
 

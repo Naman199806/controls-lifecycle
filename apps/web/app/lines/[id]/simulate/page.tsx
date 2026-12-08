@@ -42,7 +42,7 @@ function LineSimulateInner() {
         { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
         { label: "Simulate" },
       ]} />
-      <PageHeader eyebrow={plant.name} title={`${line.name} · Simulate`}
+      <PageHeader eyebrow={line.name} title="Simulate"
         description="Try an improvement on a model of this line before spending money: OEE, output and the bottleneck, before and after, with ranges. A seeded, versioned calculation from the line's own data; no AI in the numbers."
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />
