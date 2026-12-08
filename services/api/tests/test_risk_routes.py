@@ -31,12 +31,12 @@ def test_scores_and_rollup(client, headers):
     a, d = body["scores"]
     assert a["score"] == 0 and a["band"] == "low"
     assert d["score"] == 100 and d["band"] == "critical"
-    assert all(s["weights_version"] == "risk-1.0.0" for s in body["scores"])
+    assert all(s["weights_version"] == "risk-1.1.0" for s in body["scores"])
     m = body["machine"]
     assert m["max_score"] == 100 and m["counts"]["critical"] == 1 and m["counts"]["low"] == 1
     assert m["top_drivers"][0] == {"device_name": "D", "factor": "lifecycle", "points": 45,
                                    "reason": "lifecycle status is discontinued"}
-    assert m["weights_version"] == "risk-1.0.0"
+    assert m["weights_version"] == "risk-1.1.0"
 
 
 def test_factor_inputs_passed_through(client, headers):

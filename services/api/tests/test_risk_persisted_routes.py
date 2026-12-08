@@ -108,7 +108,7 @@ def test_refresh_scores_every_device_with_lifecycle_spares_and_failures(env):
 
     mach = body["machine"]
     assert mach["device_count"] == 3 and mach["max_score"] == body["scores"][0]["score"]
-    assert body["weights_version"] == mach["weights_version"] == "risk-1.0.0"
+    assert body["weights_version"] == mach["weights_version"] == "risk-1.1.0"
 
 
 def test_get_returns_latest_saved_scores_with_factors(env):

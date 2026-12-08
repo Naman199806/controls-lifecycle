@@ -14,6 +14,7 @@ class MachineCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     criticality: Optional[int] = Field(default=None, ge=1, le=5)
     downtime_cost_per_hour: Optional[float] = Field(default=None, ge=0)
+    category: Optional[str] = Field(default=None, max_length=40, description="data/taxonomy/equipment.yml machine category")
 
 
 class MachineOut(BaseModel):

@@ -20,7 +20,7 @@ from .session import TenantSession
 
 # Must match the latest CHECK constraint on extraction.source_kind (db/migrations/0005).
 SOURCE_KINDS = frozenset({"l5x", "aml", "gxworks_csv", "nameplate_photo", "manual_pdf",
-                          "storeroom_csv", "chat", "web_page"})
+                          "storeroom_csv", "chat", "web_page", "asset_register"})
 MAX_REASON_CHARS = 1000
 # Must match the CHECK constraint on evidence.kind (db/migrations/0002).
 EVIDENCE_KINDS = frozenset({"image_region", "file_line", "url", "text_span"})
@@ -145,8 +145,14 @@ def reject(s: TenantSession, extraction_id: UUID, reviewer: UUID,
     return _review(s, extraction_id, reviewer, "rejected", None, reason)
 
 
-def list_pending(s: TenantSession, cursor: str | None = None, limit: int | None = None) -> Page[Extraction]:
-    page = paged_by_id(s, "extraction_pending", _SELECT, ["status = 'proposed'"], {}, cursor, limit, _map)
+def list_pending(s: TenantSession, cursor: str | None = None, limit: int | None = None,
+                 only: tuple[str, str] | None = None) -> Page[Extraction]:
+    """Pending proposals, newest last. ``only=(source_kind, target_table)`` narrows to one kind."""
+    where, params = ["status = 'proposed'"], {}
+    if only is not None:
+        where += ["source_kind = :only_sk", "target_table = :only_tt"]
+        params = {"only_sk": only[0], "only_tt": only[1]}
+    page = paged_by_id(s, "extraction_pending", _SELECT, where, params, cursor, limit, _map)
     ev = _evidence_for(s, [x.id for x in page.items])
     return Page(items=[replace(x, evidence=ev[x.id]) for x in page.items], next_cursor=page.next_cursor)
 

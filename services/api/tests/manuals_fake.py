@@ -77,8 +77,9 @@ class FakeManualStore:
     def reject(self, s, extraction_id, reviewer, reason=None):
         return self._review(s, extraction_id, reviewer, "rejected", None, reason)
 
-    def list_pending(self, s, cursor=None, limit=None):
-        items = [x for t, x in self.extractions.values() if t == str(s.tenant_id) and x.status == "proposed"]
+    def list_pending(self, s, cursor=None, limit=None, only=None):
+        items = [x for t, x in self.extractions.values() if t == str(s.tenant_id) and x.status == "proposed"
+                 and (only is None or (x.source_kind, x.target_table) == only)]
         return store.Page(items=items, next_cursor=None)
 
     # -- catalog (service role) --

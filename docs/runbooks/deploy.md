@@ -1,5 +1,8 @@
 # Deploy runbook: local stack and staging
 
+> Staging deploys are manual (`workflow_dispatch` on the deploy workflow). For the zero-cost staging setup
+> (Render/Koyeb free tier, inline jobs, Supabase Storage) follow [deploy-free.md](deploy-free.md).
+
 ## Local: one command
 
 ```sh

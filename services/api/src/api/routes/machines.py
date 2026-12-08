@@ -43,9 +43,10 @@ def create_machine(line_id: UUID, body: MachineCreate, principal=Depends(require
 
     with tenant_db(principal) as s:
         lines.get(s, line_id)  # 404 for a missing or other-tenant line
+        extra = {"category": body.category} if body.category else {}
         return machine_out(machines.create(
             s, line_id, body.name, criticality=body.criticality,
-            downtime_cost_per_hour=body.downtime_cost_per_hour,
+            downtime_cost_per_hour=body.downtime_cost_per_hour, **extra,
         ))
 
 

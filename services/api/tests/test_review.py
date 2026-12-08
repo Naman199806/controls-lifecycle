@@ -72,8 +72,9 @@ class FakeExtractions:
     def reject(self, s, id_, reviewer, reason=None):
         return self._review(s, id_, reviewer, "rejected", reason=reason)
 
-    def list_pending(self, s, cursor=None, limit=None):
-        items = [x for t, x in self.rows.values() if t == s.tenant_id and x.status == "proposed"]
+    def list_pending(self, s, cursor=None, limit=None, only=None):
+        items = [x for t, x in self.rows.values() if t == s.tenant_id and x.status == "proposed"
+                 and (only is None or (x.source_kind, x.target_table) == only)]
         start = int(cursor or 0)
         limit = limit or 50
         nxt = str(start + limit) if start + limit < len(items) else None

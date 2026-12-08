@@ -38,7 +38,7 @@ def spare(cat="1756-L73", series="B", qty=2):
 
 def run(previous, devices, spares=(), threshold=50):
     facts = ScanFacts(devices=tuple(devices), spares=tuple(spares))
-    return ja.detect(previous, facts, ja.compute_risk(facts), threshold=threshold, weights_version="risk-1.0.0")
+    return ja.detect(previous, facts, ja.compute_risk(facts), threshold=threshold, weights_version="risk-1.1.0")
 
 
 # ---- detection ----
@@ -101,7 +101,7 @@ def test_risk_crossing_threshold_upward_only():
     assert score_low < 50 <= score_hot
     [r] = [x for x in out.alerts if x.kind == "risk_threshold"]
     assert r.old_value == str(score_low) and r.new_value == str(score_hot)
-    assert r.source_note == "Rule verdict: risk weights risk-1.0.0" and r.source_url is None
+    assert r.source_note == "Rule verdict: risk weights risk-1.1.0" and r.source_url is None
     assert "does not say whether a part is compatible or safe to install" in r.body
     back = run(out.state, [d], [spare(qty=2)])
     assert not [x for x in back.alerts if x.kind == "risk_threshold"]       # falling is not an alert
@@ -251,7 +251,7 @@ def job(task, **kw):
 def test_scan_job_baseline_then_alerts(fake):
     first = job(ja.scan_alerts, user_id="u").result
     assert first["baseline"] is True and first["alerts_created"] == 0
-    assert first["risk_threshold"] == 50 and first["weights_version"] == "risk-1.0.0"
+    assert first["risk_threshold"] == 50 and first["weights_version"] == "risk-1.1.0"
     fake.facts = ScanFacts(devices=(device(status="discontinued", crit=5, dev_id=fake.device.id),),
                            spares=(spare(qty=0),))
     second = job(ja.scan_alerts, user_id="u").result

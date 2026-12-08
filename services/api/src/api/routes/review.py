@@ -22,6 +22,15 @@ router = APIRouter(tags=["review"])
 DEFAULT_LIMIT = 50
 MAX_LIMIT = 200
 LIFECYCLE = ("web_page", "lifecycle_record")
+
+
+def _date(v):
+    """ISO date from a proposal payload, or None (bad or missing dates are ignored, never guessed)."""
+    from datetime import date
+    try:
+        return date.fromisoformat(str(v)) if v else None
+    except ValueError:
+        return None
 # The agent's quote supports a lifecycle status, not interchangeability: successors are always
 # recorded with the most conservative kind. A person can tighten it later through the catalog.
 SUCCESSOR_KIND = "needs_migration"
@@ -58,7 +67,8 @@ def list_pending(
     from store import extractions
 
     with tenant_db(principal) as s:
-        page = extractions.list_pending(s, cursor=cursor, limit=limit)
+        # Lifecycle proposals only: asset and manual proposals are reviewed on their own pages.
+        page = extractions.list_pending(s, cursor=cursor, limit=limit, only=LIFECYCLE)
         return ReviewPage(items=[review_item_out(x) for x in page.items], next_cursor=page.next_cursor)
 
 
@@ -81,7 +91,9 @@ def confirm(extraction_id: UUID, principal=Depends(require("review:write"))) -> 
     # in extractions.confirm), so a concurrent confirm/reject leaves no orphan catalog row.
     with service_session(db.get_engine()) as svc:
         rec = catalog.record_lifecycle(svc, manufacturer=p["manufacturer"], catalog_number=p["catalog_number"],
-                                       status=p["lifecycle_status"], source_url=p["source_url"])
+                                       status=p["lifecycle_status"], source_url=p["source_url"],
+                                       last_time_buy=_date(p.get("last_time_buy_date")),
+                                       end_of_service=_date(p.get("end_of_service_date")))
         links = []
         for succ in p.get("successor_catalog_numbers") or []:
             to_part = catalog.ensure_part(svc, p["manufacturer"], succ)
