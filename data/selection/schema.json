@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://racklore.example/schemas/selection-parts.json",
+  "title": "Selection spec sheets",
+  "description": "Sensor and part spec data matched by rules.selection. Synthetic until a real catalog import lands.",
+  "type": "object",
+  "required": ["version", "synthetic", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "string", "pattern": "^[a-z0-9.-]+$"},
+    "synthetic": {"type": "boolean"},
+    "parts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/part"}}
+  },
+  "$defs": {
+    "range": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalog_number", "manufacturer", "description", "category", "principle", "range_mm",
+                   "response_ms", "outputs", "supply_type", "supply_v", "connector", "ip", "temp_c",
+                   "mounting", "lifecycle_status", "source"],
+      "properties": {
+        "catalog_number": {"type": "string", "minLength": 1},
+        "manufacturer": {"type": "string", "minLength": 3, "description": "Full name, e.g. SICK AG"},
+        "description": {"type": "string"},
+        "category": {"enum": ["photoelectric", "inductive", "capacitive", "ultrasonic", "laser_distance"]},
+        "principle": {"enum": ["diffuse", "background_suppression", "retroreflective", "retroreflective_clear",
+                               "through_beam", "inductive", "capacitive", "ultrasonic", "time_of_flight"]},
+        "clear_objects": {"type": "boolean", "default": false},
+        "range_mm": {"$ref": "#/$defs/range"},
+        "response_ms": {"type": "number", "exclusiveMinimum": 0},
+        "outputs": {"type": "array", "minItems": 1,
+                    "items": {"enum": ["pnp", "npn", "push_pull", "io_link", "analog_current", "analog_voltage", "relay"]}},
+        "supply_type": {"enum": ["DC", "AC", "AC/DC"]},
+        "supply_v": {"$ref": "#/$defs/range"},
+        "connector": {"enum": ["m8_3", "m8_4", "m12_4", "m12_5", "cable"]},
+        "ip": {"type": "array", "minItems": 1, "items": {"enum": ["IP65", "IP66", "IP67", "IP68", "IP69K"]}},
+        "housing": {"type": "string"},
+        "washdown_material": {"type": "boolean", "default": false,
+                              "description": "Stainless 316L or ECOLAB-tested housing"},
+        "temp_c": {"$ref": "#/$defs/range"},
+        "mounting": {"enum": ["m8_barrel", "m12_barrel", "m18_barrel", "m30_barrel", "rectangular_small",
+                              "rectangular_medium"]},
+        "lifecycle_status": {"enum": ["Active", "Active Mature", "End of life", "Discontinued"]},
+        "lead_time_days": {"type": ["integer", "null"], "minimum": 0},
+        "source": {"type": "string", "format": "uri"}
+      }
+    }
+  }
+}
