@@ -1,8 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isActive, NAV_ITEMS, pendingLabel } from "./nav-items";
+import { appRoutes, sample } from "./route-list";
+import { activeItem, isActive, NAV_GROUPS, NAV_ITEMS, PHONE_BAR, pendingLabel } from "./nav-items";
 
 const item = (label: string) => NAV_ITEMS.find((i) => i.label === label)!;
+
+test("sidebar: 4 groups, at most 11 items, in the brief's order", () => {
+  assert.deepEqual(NAV_GROUPS.map((g) => g.label), ["Work", "Parts", "Data", "Admin"]);
+  assert.deepEqual(NAV_GROUPS.map((g) => g.items.map((i) => i.label)), [
+    ["Home", "Lines", "Incidents", "Review", "Alerts"],
+    ["Spares", "Find a part", "Sourcing", "Fixtures and brackets"],
+    ["Add data"],
+    ["Settings"],
+  ]);
+  assert.ok(NAV_ITEMS.length <= 11);
+  for (const gone of ["Plants", "Installed base", "Upload", "Import assets", "Capture", "Walkdown", "Work orders", "Voice"]) {
+    assert.equal(NAV_ITEMS.some((i) => i.label === gone), false, gone);
+  }
+});
 
 test("Home is active only on the root", () => {
   assert.equal(isActive(item("Home"), "/"), true);
@@ -10,18 +25,38 @@ test("Home is active only on the root", () => {
 });
 
 test("sections match their sub-routes, not look-alikes", () => {
-  assert.equal(isActive(item("Plants"), "/plants/plant-akron"), true);
-  assert.equal(isActive(item("Plants"), "/machines/mach-filler"), true);
-  assert.equal(isActive(item("Plants"), "/plantsX"), false);
-  assert.equal(isActive(item("Installed base"), "/devices/ENET_1"), true);
+  assert.equal(isActive(item("Lines"), "/plants/plant-akron"), true);
+  assert.equal(isActive(item("Lines"), "/machines/mach-filler"), true);
+  assert.equal(isActive(item("Lines"), "/linesX"), false);
+  assert.equal(isActive(item("Find a part"), "/devices/ENET_1"), true);
+  assert.equal(isActive(item("Find a part"), "/installed-base"), true);
+  assert.equal(isActive(item("Add data"), "/import/assets"), true);
+  assert.equal(isActive(item("Add data"), "/walkdown?machine=m1"), true);
   assert.equal(isActive(item("Settings"), "/settings/api-keys"), true);
   assert.equal(isActive(item("Review"), "/review/"), true);
 });
 
-test("exactly one item is active per route", () => {
-  for (const path of ["/", "/plants", "/lines/l1", "/installed-base", "/review", "/capture", "/upload", "/settings/team"]) {
-    assert.equal(NAV_ITEMS.filter((i) => isActive(i, path)).length, 1, path);
+test("active state: every app route maps to exactly one sidebar item (or is deliberately chrome-free)", () => {
+  // Pages with no sidebar home: sign-in, invite, onboarding wizard, the design gallery, the OEM portal.
+  const NONE = ["/login", "/invite", "/onboarding", "/design", "/oem"];
+  const routes = appRoutes();
+  assert.ok(routes.length > 60, `found ${routes.length} routes`);
+  for (const r of routes) {
+    const path = sample(r);
+    const hits = NAV_ITEMS.filter((i) => isActive(i, path));
+    const exempt = NONE.some((n) => path === n || path.startsWith(`${n}/`));
+    assert.equal(hits.length, exempt ? 0 : 1, `${r} -> ${hits.map((h) => h.label).join(", ") || "nothing"}`);
   }
+});
+
+test("activeItem names the item for breadcrumbs and the phone bar", () => {
+  assert.equal(activeItem("/lines/line-a1/pm")?.label, "Lines");
+  assert.equal(activeItem("/capture")?.label, "Add data");
+  assert.equal(activeItem("/login"), null);
+});
+
+test("phone bar: Home, Lines, Incidents, Search, More", () => {
+  assert.deepEqual(PHONE_BAR.map((p) => p.label), ["Home", "Lines", "Incidents", "Search", "More"]);
 });
 
 test("pending badge label", () => {

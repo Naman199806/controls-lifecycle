@@ -1,104 +1,176 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
+import { UnreadAlertsBadge } from "@/features/alerts/unread-badge";
+import { CommandPalette } from "@/features/search";
+import { SidebarTourButton } from "@/features/tour";
+import { VoiceFab } from "@/features/voice/voice-fab";
+import { ContextBar, useRouteContext, useTrail } from "./context-bar";
 import { Icon } from "./icons";
-import { isActive, NAV_ITEMS, pendingLabel } from "./nav-items";
+import { isActive, NAV_GROUPS, PHONE_BAR, pendingLabel, type NavItem } from "./nav-items";
+import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
 import { usePendingCount } from "./use-pending-count";
-import { UnreadAlertsBadge } from "@/features/alerts/unread-badge";
-import { SidebarTourButton } from "@/features/tour";
 import { Wordmark } from "./wordmark";
 
 /**
- * Left sidebar app shell. Below `md` it is a top bar with a slide-out drawer.
- * A page can opt out of the chrome (the sign-in screen does) by rendering an element with
- * `data-bare-page`; globals.css hides `[data-shell-chrome]` then, with no pathname check.
+ * App shell (brief 103). Desktop: a grouped left sidebar (Work, Parts, Data, Admin) that can collapse to
+ * icons, and a context bar on top (Plant ▾ › Line ▾ › Machine ▾, plus Search). Phone: a slim top bar, the
+ * context bar, and a bottom bar Home · Lines · Incidents · Search · More (More opens the full menu).
+ * Ctrl/⌘ K opens search everywhere. A page can opt out of the chrome (sign-in) by rendering an element with
+ * `data-bare-page`; globals.css hides `[data-shell-chrome]` then.
  */
 export function AppShell({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  return (
+    <ShellStateProvider>
+      <ShellFrame>{children}</ShellFrame>
+    </ShellStateProvider>
+  );
+}
+
+/** On plant, line and machine pages the context bar replaces page-level breadcrumbs (it marks itself). */
+const HIDE_PAGE_CRUMBS = 'body:has([data-context-trail]) #main nav[aria-label="Breadcrumb"]{display:none}';
+
+function ShellFrame({ children }: { children: ReactNode }) {
+  const { collapsed, drawerOpen, setDrawerOpen } = useShell();
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [setDrawerOpen]);
+
   return (
     <div className="min-h-screen md:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:shadow-pop">
         Skip to content
       </a>
 
-      <aside data-shell-chrome aria-label="Main" className="hidden w-60 shrink-0 bg-sidebar md:block"><div className="sticky top-0 h-screen">
-        <SidebarBody /></div>
+      <aside data-shell-chrome aria-label="Main" className={cx("hidden shrink-0 bg-sidebar transition-[width] md:block", collapsed ? "w-16" : "w-60")}>
+        <div className="sticky top-0 h-screen"><SidebarBody collapsed={collapsed} /></div>
       </aside>
 
-      <header data-shell-chrome className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-white/5 bg-sidebar px-2 md:hidden">
-        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="nav-drawer" aria-label="Open navigation"
-          className="grid size-10 place-items-center rounded-md text-sidebar-ink hover:bg-sidebar-active hover:text-white">
-          <Icon name="menu" className="size-5" />
-        </button>
+      <header data-shell-chrome className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-white/5 bg-sidebar px-3 md:hidden">
         <Link href="/" className="rounded-md px-1 py-2 text-sidebar-ink"><Wordmark tone="light" /></Link>
         <Suspense fallback={null}><TopBarReview /></Suspense>
       </header>
 
-      <Drawer open={open} onClose={() => setOpen(false)} />
+      <Drawer open={drawerOpen} onClose={closeDrawer} />
 
       <div className="min-w-0 flex-1">
-        <main id="main" className="mx-auto w-full max-w-[1400px] px-4 py-5 md:px-8 md:py-7">{children}</main>
+        <style>{HIDE_PAGE_CRUMBS}</style>
+        <Suspense fallback={<div data-shell-chrome className="h-12 border-b border-line bg-surface" />}><ContextBar /></Suspense>
+        <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-5 md:px-8 md:py-7">
+          {children}
+        </main>
       </div>
+
+      <Suspense fallback={null}><ShellExtras /></Suspense>
     </div>
   );
 }
 
-function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
+/** Path-aware extras: phone bar, voice button and search (inside Suspense: they read the URL). */
+function ShellExtras() {
+  const { drawerOpen, setDrawerOpen, searchOpen, setSearchOpen, lastLine } = useShell();
+  const pathname = usePathname() ?? "/";
+  const ref = useRouteContext();
+  const { trail } = useTrail(ref?.kind === "machine" ? ref : null);
+  const lineId = ref?.kind === "line" ? ref.id : trail?.line?.id ?? lastLine;
+  const onHub = ref?.kind === "line" || ref?.kind === "machine";
+  const closeSearch = useCallback(() => setSearchOpen(false), [setSearchOpen]);
+  return (
+    <>
+      <PhoneBar pathname={pathname} lastLine={lastLine} onSearch={() => setSearchOpen(true)} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
+      <VoiceFab lineId={lineId} onHub={onHub} pathname={pathname} />
+      <CommandPalette open={searchOpen} onClose={closeSearch}
+        context={{ lineId, machineId: ref?.kind === "machine" ? ref.id : null, machineLineId: trail?.line?.id ?? null }} />
+    </>
+  );
+}
+
+function linesHref(item: NavItem, lastLine: string | null): string {
+  return item.href === "/lines" && lastLine ? `/lines/${encodeURIComponent(lastLine)}` : item.href;
+}
+
+function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
+  const { toggleCollapsed } = useShell();
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 shrink-0 items-center px-4 text-sidebar-ink">
-        <Link href="/" onClick={onNavigate} className="rounded-md py-1"><Wordmark tone="light" /></Link>
+      <div className={cx("flex h-14 shrink-0 items-center text-sidebar-ink", collapsed ? "justify-center px-2" : "px-4")}>
+        <Link href="/" onClick={onNavigate} className="rounded-md py-1" aria-label={collapsed ? "Racklore home" : undefined}>
+          {collapsed ? <span aria-hidden className="grid size-8 place-items-center rounded-md bg-sidebar-active text-sm font-semibold text-white">R</span> : <Wordmark tone="light" />}
+        </Link>
       </div>
-      <nav aria-label="Primary" className="flex-1 overflow-y-auto px-3 py-2">
-        <Suspense fallback={<NavList pathname={null} pending={null} />}>
-          <ActiveNavList onNavigate={onNavigate} />
+      <nav aria-label="Primary" className={cx("flex-1 overflow-y-auto py-2", collapsed ? "px-2" : "px-3")}>
+        <Suspense fallback={<NavList pathname={null} pending={null} collapsed={collapsed} />}>
+          <ActiveNavList onNavigate={onNavigate} collapsed={collapsed} />
         </Suspense>
       </nav>
       <div className="shrink-0 space-y-3 border-t border-white/5 py-3">
-        <SidebarTourButton onClick={onNavigate} />
-        <TenantMenu />
-        <AuthMenu />
+        {!collapsed && <SidebarTourButton onClick={onNavigate} />}
+        {!collapsed && <TenantMenu />}
+        {!collapsed && <AuthMenu />}
+        {!onNavigate && (
+          <div className={collapsed ? "px-2" : "px-3"}>
+            <button type="button" onClick={toggleCollapsed} aria-label={collapsed ? "Expand menu" : "Collapse menu"} title={collapsed ? "Expand menu" : "Collapse menu"}
+              className={cx("flex h-9 w-full items-center gap-3 rounded-md text-sm text-sidebar-ink/80 hover:bg-sidebar-active/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                collapsed ? "justify-center" : "px-3")}>
+              <Icon name={collapsed ? "expand" : "collapse"} className="size-4 shrink-0" />
+              {!collapsed && <span>Collapse menu</span>}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function ActiveNavList({ onNavigate }: { onNavigate?: () => void }) {
+function ActiveNavList({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
   const { count, more } = usePendingCount(pathname);
-  return <NavList pathname={pathname} pending={pendingLabel(count, more)} onNavigate={onNavigate} />;
+  return <NavList pathname={pathname} pending={pendingLabel(count, more)} onNavigate={onNavigate} collapsed={collapsed} />;
 }
 
-function NavList({ pathname, pending, onNavigate }: { pathname: string | null; pending: string | null; onNavigate?: () => void }) {
+function NavList({ pathname, pending, onNavigate, collapsed }: { pathname: string | null; pending: string | null; onNavigate?: () => void; collapsed?: boolean }) {
+  const { lastLine } = useShell();
   return (
-    <ul className="space-y-0.5">
-      {NAV_ITEMS.map((item) => {
-        const active = isActive(item, pathname);
-        return (
-          <li key={item.href}>
-            <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-              className={cx(
-                "relative flex h-10 items-center gap-3 rounded-md px-3 text-sm transition-colors md:h-9",
-                active ? "bg-sidebar-active font-medium text-white" : "text-sidebar-ink hover:bg-sidebar-active/60 hover:text-white",
-              )}>
-              {active && <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" />}
-              <Icon name={item.icon} className={cx("size-4 shrink-0", active ? "text-accent" : "text-sidebar-ink/80")} />
-              <span className="flex-1 truncate">{item.label}</span>
-              {item.badge === "alerts" && <UnreadAlertsBadge />}
-              {item.badge === "review" && pending && (
-                <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-5 text-accent-ink tabular-nums">
-                  {pending}<span className="sr-only"> pending</span>
-                </span>
-              )}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="space-y-4">
+      {NAV_GROUPS.map((group) => (
+        <div key={group.label} role="group" aria-labelledby={`nav-group-${group.label}`}>
+          <p id={`nav-group-${group.label}`}
+            className={cx("mb-1 text-[11px] font-medium uppercase tracking-wider text-sidebar-ink/60", collapsed ? "sr-only" : "px-3")}>
+            {group.label}
+          </p>
+          {collapsed && <div aria-hidden className="mx-2 mb-1 border-t border-white/10" />}
+          <ul className="space-y-0.5">
+            {group.items.map((item) => {
+              const active = isActive(item, pathname);
+              return (
+                <li key={item.href}>
+                  <Link href={linesHref(item, lastLine)} onClick={onNavigate} aria-current={active ? "page" : undefined}
+                    title={collapsed ? item.label : undefined}
+                    className={cx(
+                      "relative flex h-10 items-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
+                      collapsed ? "justify-center px-0" : "px-3",
+                      active ? "bg-sidebar-active font-medium text-white" : "text-sidebar-ink hover:bg-sidebar-active/60 hover:text-white",
+                    )}>
+                    {active && <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" />}
+                    <Icon name={item.icon} className={cx("size-4 shrink-0", active ? "text-accent" : "text-sidebar-ink/80")} />
+                    <span className={collapsed ? "sr-only" : "flex-1 truncate"}>{item.label}</span>
+                    {item.badge === "alerts" && !collapsed && <UnreadAlertsBadge />}
+                    {item.badge === "review" && pending && (
+                      <span className={cx("rounded-full bg-accent text-[11px] font-semibold leading-5 text-accent-ink tabular-nums",
+                        collapsed ? "absolute right-0.5 top-0.5 min-w-4 px-1 text-center text-[10px] leading-4" : "px-1.5")}>
+                        {pending}<span className="sr-only"> pending</span>
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -114,6 +186,34 @@ function TopBarReview() {
       <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-5 text-accent-ink tabular-nums">{label}</span>
       <span className="sr-only">pending reviews</span>
     </Link>
+  );
+}
+
+function PhoneBar({ pathname, lastLine, onSearch, onMore, moreOpen }: {
+  pathname: string; lastLine: string | null; onSearch: () => void; onMore: () => void; moreOpen: boolean;
+}) {
+  const BTN = "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
+  return (
+    <nav data-shell-chrome aria-label="Phone" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/5 bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
+      {PHONE_BAR.map((p) => {
+        if (p.href) {
+          const href = p.href === "/lines" && lastLine ? `/lines/${encodeURIComponent(lastLine)}` : p.href;
+          const on = p.href === "/" ? pathname === "/" : isActive({ href: p.href, label: p.label, icon: p.icon, also: p.href === "/lines" ? ["/plants", "/machines"] : [] }, pathname);
+          return (
+            <Link key={p.label} href={href} aria-current={on ? "page" : undefined} className={cx(BTN, on ? "text-white" : "text-sidebar-ink/80")}>
+              <Icon name={p.icon} className={cx("size-5", on && "text-accent")} />{p.label}
+            </Link>
+          );
+        }
+        return (
+          <button key={p.label} type="button" onClick={p.action === "search" ? onSearch : onMore}
+            aria-expanded={p.action === "more" ? moreOpen : undefined} aria-controls={p.action === "more" ? "nav-drawer" : undefined}
+            className={cx(BTN, "text-sidebar-ink/80")}>
+            <Icon name={p.icon} className="size-5" />{p.label}
+          </button>
+        );
+      })}
+    </nav>
   );
 }
 

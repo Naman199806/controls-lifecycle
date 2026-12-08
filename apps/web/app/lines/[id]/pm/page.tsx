@@ -31,7 +31,7 @@ function LinePmInner() {
         { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
         { label: "Maintenance" },
       ]} />
-      <PageHeader eyebrow={plant.name} title={`${line.name} · Preventive maintenance`}
+      <PageHeader eyebrow={line.name} title="Maintenance plan"
         description="Tune PM intervals from real failures and keep the PFMEA current. Fixed rules recommend, with the evidence; a person accepts. Read-only toward the CMMS: accepted changes leave as a CSV."
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />

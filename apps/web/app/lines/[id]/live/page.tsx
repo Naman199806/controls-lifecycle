@@ -49,7 +49,7 @@ function LineLiveInner() {
         { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
         { label: "Live" },
       ]} />
-      <PageHeader eyebrow={plant.name} title={`${line.name} · Live`}
+      <PageHeader eyebrow={line.name} title="Live"
         description="What each machine is doing right now and why it stopped, from the OPC UA and MQTT collectors. Read-only: nothing is sent to the line."
         actions={
           <div className="flex flex-wrap items-center gap-2">

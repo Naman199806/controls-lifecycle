@@ -64,7 +64,7 @@ function MeetingInner() {
         { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
         { label: "Daily meeting" },
       ]} />
-      <PageHeader eyebrow={plant.name} title={`${line.name} · Daily meeting`}
+      <PageHeader eyebrow={line.name} title="Daily meeting"
         description="Safety, Quality, Delivery, Cost against the thresholds this line set. Red and green come from fixed rules."
         actions={
           <div className="flex flex-wrap items-center gap-2">

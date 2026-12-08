@@ -1,7 +1,15 @@
 import type { NavIcon } from "./nav-items";
 
 /* 16px stroke icons, drawn for this app (no icon font, no external set). */
-const PATHS: Record<NavIcon | "menu" | "close" | "chevron", string> = {
+const PATHS: Record<NavIcon | "menu" | "close" | "chevron" | "collapse" | "expand", string> = {
+  lines: "M2 5h12M2 11h12M4.5 3.5v3M8 3.5v3M11.5 3.5v3M4.5 9.5v3M8 9.5v3M11.5 9.5v3",
+  incidents: "M8 2.5 14 13H2zM8 6.5v3M8 11.25v.25",
+  search: "M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM14 14l-3.5-3.5",
+  sourcing: "M2.5 3h1.75l1.5 7.5h7l1.25-5.5H5M6.5 13a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5zM11.5 13a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5z",
+  fixtures: "M3 3h4v4H3zM9 9h4v4H9zM7 5h3.5a1.5 1.5 0 0 1 1.5 1.5V9M5 7v3.5A1.5 1.5 0 0 0 6.5 12H9",
+  more: "M3.5 8h.01M8 8h.01M12.5 8h.01",
+  collapse: "M10 4 6 8l4 4M2.5 2.5v11",
+  expand: "M6 4l4 4-4 4M13.5 2.5v11",
   home: "M3 7.5 8 3l5 4.5V13H9.5V9.5h-3V13H3z",
   plants: "M2 13.5h12M3 13.5V6l3 2V6l3 2V6l3 2v5.5M11 3.5h2v3",
   devices: "M3 2.5h10v11H3zM3 6h10M3 9.5h10M5.5 4.25h1M5.5 7.75h1M5.5 11.25h1",

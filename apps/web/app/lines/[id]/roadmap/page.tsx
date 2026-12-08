@@ -40,7 +40,7 @@ function LineRoadmapInner() {
         { label: line.name, href: lineHref },
         { label: "Roadmap" },
       ]} />
-      <PageHeader eyebrow={plant.name} title={`${line.name} · Obsolescence and capex roadmap`}
+      <PageHeader eyebrow={line.name} title="Roadmap"
         description="Which controls to migrate, in what order, for how much, and how far risk drops. Fixed rules group the parts, cost them from prices and your estimates, and plan within your yearly budget; a person approves."
         actions={<>
           {!ROADMAP_USES_API && <Badge tone="info">Sample data</Badge>}

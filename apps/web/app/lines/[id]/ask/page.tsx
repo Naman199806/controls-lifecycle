@@ -30,7 +30,7 @@ function LineAskInner() {
         { label: line.name, href: lineHref },
         { label: "Ask" },
       ]} />
-      <PageHeader eyebrow={plant.name} title={`${line.name} · Ask`}
+      <PageHeader eyebrow={line.name} title="Ask the line"
         description="Ask about KPIs, stops, faults, process drift, spares and proposals. Answers come from this line's data, and every number links to its source. AI explains; fixed rules and a person decide."
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />
