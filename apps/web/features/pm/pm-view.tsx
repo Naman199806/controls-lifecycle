@@ -17,11 +17,20 @@ import type { PfmeaItem, PmRecommendation, PmTask } from "./types";
 
 const TAB = "-mb-px inline-flex h-10 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium md:h-9";
 
-export function PmLineView({ lineId, view }: { lineId: string; view: PmView }) {
-  const overview = useLoad(() => getLinePm(lineId), [lineId]);
-  const recs = useLoad(() => listRecommendations(lineId), [lineId]);
-  const tasks = useLoad(() => listTasks(lineId), [lineId]);
-  const pfmea = useLoad(() => listPfmea(lineId), [lineId]);
+/** `machineId` (brief 104): the same view narrowed to one machine, for Machine › Maintenance › PM plan. The rules
+ *  and actions stay line-wide (the analysis reads the whole line's history); only what is shown is filtered. */
+export function PmLineView({ lineId, view, machineId }: { lineId: string; view: PmView; machineId?: string }) {
+  const mine = <T extends { machine_id: string | null }>(xs: T[]) => (machineId ? xs.filter((x) => x.machine_id === machineId) : xs);
+  const overview = useLoad(async () => {
+    const o = await getLinePm(lineId);
+    return machineId ? { ...o, machines: o.machines.filter((m) => m.machine_id === machineId) } : o;
+  }, [lineId, machineId]);
+  const recs = useLoad(async () => mine(await listRecommendations(lineId)), [lineId, machineId]);
+  const tasks = useLoad(async () => mine(await listTasks(lineId)), [lineId, machineId]);
+  const pfmea = useLoad(async () => {
+    const p = await listPfmea(lineId);
+    return machineId ? { ...p, items: mine(p.items) } : p;
+  }, [lineId, machineId]);
   const [recEdits, setRecEdits] = useState<Record<string, PmRecommendation>>({});
   const [taskEdits, setTaskEdits] = useState<Record<string, PmTask>>({});
   const [rowEdits, setRowEdits] = useState<Record<string, PfmeaItem>>({});
@@ -32,7 +41,8 @@ export function PmLineView({ lineId, view }: { lineId: string; view: PmView }) {
     tasks: tasks.data ? tasks.data.map((t) => taskEdits[t.id] ?? t).filter((t) => t.status === "suggested").length : null,
     pfmea: pfmea.data ? pfmea.data.items.length : null,
   };
-  const href = (v: PmView) => `/lines/${encodeURIComponent(lineId)}/pm${v === "recommendations" ? "" : `?view=${v}`}`;
+  const base = machineId ? `/machines/${encodeURIComponent(machineId)}/pm` : `/lines/${encodeURIComponent(lineId)}/pm`;
+  const href = (v: PmView) => `${base}${v === "recommendations" ? "" : `?view=${v}`}`;
 
   return (
     <div className="space-y-6">
@@ -40,11 +50,11 @@ export function PmLineView({ lineId, view }: { lineId: string; view: PmView }) {
         : !overview.data ? <SkeletonRows rows={3} label="Loading reliability" />
         : (
           <>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {!machineId && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {lineTiles(overview.data).map((t) => <Stat key={t.label} label={t.label} value={t.value} hint={t.hint} tone={t.tone} />)}
-            </div>
+            </div>}
             <section aria-labelledby="pm-rel">
-              <h2 id="pm-rel" className="mb-2 text-sm font-semibold text-ink">Reliability by machine · last 12 months</h2>
+              <h2 id="pm-rel" className="mb-2 text-sm font-semibold text-ink">{machineId ? "Reliability" : "Reliability by machine"} · last 12 months</h2>
               {overview.data.machines.length === 0
                 ? <p className="text-sm text-ink-muted">No machines on this line yet.</p>
                 : <ReliabilityTable machines={overview.data.machines} />}

@@ -158,11 +158,16 @@ const FILTERS: { key: LotoStatus | "all"; label: string }[] = [
   { key: "all", label: "All" }, { key: "locked", label: "Locked out" }, { key: "verified", label: "Verified" }, { key: "released", label: "Released" },
 ];
 
-export function LotoLog({ lineId, machines, incidentId }: { lineId: string; machines: Machine[]; incidentId?: string }) {
+/** `machineId` (brief 104): Machine › Maintenance › LOTO shows and records only that machine's lockouts. */
+export function LotoLog({ lineId, machines: all, incidentId, machineId }: { lineId: string; machines: Machine[]; incidentId?: string; machineId?: string }) {
+  const machines = machineId ? all.filter((m) => m.id === machineId) : all;
   const [status, setStatus] = useState<LotoStatus | "all">("all");
   const [locking, setLocking] = useState(!!incidentId);
   const [created, setCreated] = useState<LotoRecord | null>(null);
-  const list = useLoad(() => listLineLoto(lineId, status === "all" ? undefined : status), [lineId, status]);
+  const list = useLoad(async () => {
+    const page = await listLineLoto(lineId, status === "all" ? undefined : status);
+    return machineId ? { ...page, items: page.items.filter((r) => r.machine_id === machineId) } : page;
+  }, [lineId, status, machineId]);
   const names = Object.fromEntries(machines.map((m) => [m.id, m.name]));
   const open = (list.data?.items ?? []).filter((r) => r.status !== "released").length;
   const lockBtn = <Button variant="primary" onClick={() => setLocking(true)} disabled={machines.length === 0}>Record a lockout</Button>;
@@ -189,7 +194,7 @@ export function LotoLog({ lineId, machines, incidentId }: { lineId: string; mach
         <div className="px-4 py-3">
           {created && <div className="mb-3"><Notice tone="success">Lockout recorded on {names[created.machine_id] ?? "the machine"}. Next: verify zero energy before work starts.</Notice></div>}
           {list.error != null ? <ErrorNotice error={list.error} /> : !list.data ? <ListSkeleton rows={4} label="Loading lockouts" /> : list.data.items.length === 0 ? (
-            <EmptyState title={status === "all" ? "No lockouts on this line yet" : "No lockouts with this status"}
+            <EmptyState title={status === "all" ? `No lockouts on this ${machineId ? "machine" : "line"} yet` : "No lockouts with this status"}
               body="Record a lockout before hands-on work: which energy sources were isolated, whose padlocks, then the zero-energy check and the release."
               action={status === "all" ? lockBtn : undefined} />
           ) : (

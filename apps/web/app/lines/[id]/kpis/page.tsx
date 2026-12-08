@@ -8,6 +8,7 @@ import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
+import { useMachineRedirect } from "@/features/lines/machine-redirect";
 import { getLineKpis } from "@/features/kpis/api";
 import { MesImportCard } from "@/features/kpis/import-card";
 import { LineKpiView } from "@/features/kpis/kpi-view";
@@ -22,6 +23,8 @@ function LineKpisInner() {
   }, [id]);
   const lineName = ctx.data?.line.name ?? "";
   const kpis = useLoad(() => (lineName ? getLineKpis(id, lineName, days) : Promise.resolve(null)), [id, lineName, days]);
+  // One machine's KPIs moved to Machine › Performance (brief 104).
+  if (useMachineRedirect("performance")) return <SkeletonRows rows={6} label="Opening the machine's performance" />;
 
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
   if (!ctx.data) return <SkeletonRows rows={6} label="Loading line" />;

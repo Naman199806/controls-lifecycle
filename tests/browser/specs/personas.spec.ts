@@ -1,0 +1,163 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Brief 104: role workspaces on the offline mock build. Signs in "as" each persona (the mock keeps the demo user's
+ * own choice in localStorage, exactly where the Workspace menu writes it) and checks the landing page, the sidebar,
+ * and that manager pages show no catalog numbers or controller terms. Plus the Workspace switch itself, the context
+ * bar switchers (hotfix #117 fixed-position menus) and the machine-scoped pages that moved under the machine.
+ *
+ * SCREENSHOTS=1 also writes docs/screenshots/104/<persona>-<width>.png.
+ */
+
+const KEY = "cl.persona.v1";
+const LINE = { id: "line-a1", name: "Filler line 1" };
+const SHOTS = process.env.SCREENSHOTS === "1";
+const shotsDir = "../../docs/screenshots/104";
+
+// Catalog numbers (1756-L83E, 22F-D013N104, 2080-LC50...) and controller words never belong on manager pages.
+const CATALOG = /\b\d{2,4}[A-Z]?-[A-Z]{1,3}\d/;
+const PLC_TERMS = /\b(PLC|L5X|ladder|rung|firmware|controller tag|I\/O module)\b/i;
+
+async function as(page: Page, profile: { persona: string; home_line_id?: string | null }) {
+  await page.addInitScript(([k, v]) => { window.localStorage.setItem(k, v); }, [KEY, JSON.stringify(profile)] as const);
+}
+
+async function sidebar(page: Page) {
+  const primary = page.getByRole("navigation", { name: "Primary" });
+  await expect(primary.locator("[data-nav-persona]")).not.toHaveAttribute("data-nav-persona", "loading");
+  return primary.getByRole("link");
+}
+
+async function noDeviceDetail(page: Page) {
+  const text = await page.getByRole("main").innerText();
+  expect(text).not.toMatch(CATALOG);
+  expect(text).not.toMatch(PLC_TERMS);
+}
+
+async function shoot(page: Page, name: string) {
+  if (!SHOTS) return;
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: `${shotsDir}/${name}-${width}.png`, fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+test.describe("personas", () => {
+  test("engineer: lands on their line, full engineering sidebar", async ({ page }) => {
+    await as(page, { persona: "engineer", home_line_id: LINE.id });
+    await page.goto("/");
+    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: LINE.name })).toBeVisible();
+    await expect(await sidebar(page)).toHaveText(["Home", "Lines", "Incidents", /^Review/, /^Alerts/, "Spares", "Find a part", "Sourcing", "Fixtures and brackets", "Add data", "Settings"]);
+    await expect(page.getByRole("combobox", { name: "Switch workspace" })).toHaveValue("engineer");
+    await expect(page.getByRole("navigation", { name: "Line sections" }).getByRole("link"))
+      .toHaveText(["Overview", "Performance", "Improve", "Plan", "People & standards"]);
+    await shoot(page, "engineer");
+  });
+
+  test("manager: plant scorecard with the abnormal-downtime banner, line story, no device detail", async ({ page }) => {
+    await as(page, { persona: "manager" });
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
+    await expect(await sidebar(page)).toHaveText(["Home", "Lines", "Incidents", "Reports", "Settings"]);
+    const banner = page.getByRole("alert").filter({ hasText: "Abnormal downtime today" });
+    await expect(banner).toContainText("Packaging line 2");
+    await expect(banner).toContainText("more than 2× the line's median daily downtime");
+    const cards = page.locator("[data-line-card]");
+    await expect(cards).toHaveCount(4);
+    await expect(cards.first()).toHaveAttribute("data-line-card", LINE.id);        // most expensive downtime first
+    await noDeviceDetail(page);
+    await shoot(page, "manager");
+
+    await cards.first().click();
+    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/story$`));
+    await expect(page.getByRole("heading", { level: 1, name: /line story/ })).toBeVisible();
+    for (const part of ["What happened", "Why", "What we are doing"]) {
+      await expect(page.getByRole("region", { name: part }).getByRole("listitem").first()).toBeVisible();
+    }
+    await expect(page.getByText("Top improvement")).toBeVisible();
+    await expect(page.getByText("Roadmap risk")).toBeVisible();
+    await noDeviceDetail(page);
+    await shoot(page, "manager-line-story");
+
+    await page.goto("/reports");
+    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Reports" })).toHaveAttribute("aria-current", "page");
+    await noDeviceDetail(page);
+  });
+
+  test("maintenance: lands on My work with big tools, short sidebar, no KPI charts", async ({ page }) => {
+    await as(page, { persona: "maintenance", home_line_id: LINE.id });
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/my-work$/);
+    await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
+    await expect(await sidebar(page)).toHaveText(["My work", "Incidents", "Find a part", "Spares", "Settings"]);
+    const main = page.getByRole("main");
+    for (const tool of ["Fault code", "Scan or type a machine", "Find a part in stock"]) await expect(main.getByText(tool, { exact: true })).toBeVisible();
+    await expect(main.getByRole("link", { name: "Voice mode" })).toBeVisible();
+    await expect(main.getByText("PMs due today or overdue")).toBeVisible();
+    await expect(main.getByRole("img", { name: /OEE/ })).toHaveCount(0);
+    await expect(main.getByText(/roadmap/i)).toHaveCount(0);
+
+    // Type a machine name: opens the machine.
+    await main.getByLabel("Scan or type a machine").fill("cap press");
+    await main.getByRole("button", { name: "Open" }).click();
+    await expect(page).toHaveURL(/\/machines\/mach-press$/);
+    await page.goBack();
+    await shoot(page, "maintenance");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByRole("navigation", { name: "Phone" }).getByRole("link")).toHaveText(["My work", "Incidents", "Spares"]);
+  });
+
+  test("switching workspace in the sidebar changes landing and sidebar; any page is still reachable", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("combobox", { name: "Switch workspace" })).toHaveValue("engineer");
+    await page.getByRole("combobox", { name: "Switch workspace" }).selectOption("manager");
+    await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
+    // A manager can still open any machine page they may see (search, links): personas shape, never block.
+    await page.goto("/machines/mach-press/troubleshoot");
+    await expect(page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Troubleshoot" })).toHaveAttribute("aria-current", "page");
+    await page.getByRole("combobox", { name: "Switch workspace" }).selectOption("maintenance");
+    await expect(page).toHaveURL(/\/my-work$/);
+  });
+
+  test("context bar: each switcher opens and picks a sibling, keeping the section", async ({ page }) => {
+    await page.goto("/machines/mach-press/pm");
+    const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(page.getByRole("heading", { level: 1, name: "PM plan" })).toBeVisible();
+    await crumbs.getByRole("button", { name: "Switch machine" }).click();
+    await page.getByRole("menu", { name: "Switch machine" }).getByRole("menuitem", { name: "Filler PLC cell" }).click();
+    await expect(page).toHaveURL(/\/machines\/mach-filler\/pm$/);
+    await expect(page.getByRole("navigation", { name: "Maintenance pages" }).getByRole("link", { name: "PM plan" })).toHaveAttribute("aria-current", "page");
+
+    await crumbs.getByRole("button", { name: "Switch line" }).click();
+    await expect(page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: "Packaging line 2" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await crumbs.getByRole("button", { name: "Switch plant" }).click();
+    await expect(page.getByRole("menu", { name: "Switch plant" }).getByRole("menuitem").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
+
+  test("strict hierarchy: machine tools live on the machine, old line links redirect", async ({ page }) => {
+    await page.goto("/machines/mach-filler/performance");
+    await expect(page.getByRole("heading", { level: 1, name: "OEE & downtime" })).toBeVisible();
+    await expect(page.getByText("Downtime by reason")).toBeVisible();
+    for (const [path, title] of [["loto", "LOTO"], ["work-orders", "Work orders"], ["incidents", "Incidents"]] as const) {
+      await page.goto(`/machines/mach-filler/${path}`);
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Maintenance" })).toHaveAttribute("aria-current", "page");
+    }
+    await page.goto(`/lines/${LINE.id}/pm`);
+    await expect(page.getByRole("heading", { level: 1, name: "PMs due" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Cap press" })).toHaveAttribute("href", "/machines/mach-press/pm");
+    await page.goto(`/lines/${LINE.id}/pm?machine=mach-press`);
+    await expect(page).toHaveURL(/\/machines\/mach-press\/pm$/);
+    await page.goto(`/lines/${LINE.id}/kpis?machine=mach-press`);
+    await expect(page).toHaveURL(/\/machines\/mach-press\/performance$/);
+  });
+});

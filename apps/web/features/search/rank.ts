@@ -88,7 +88,10 @@ export function rankSearch(items: SearchItem[], query: string, { limit = 30, per
 const EXTRA_KEYWORDS: Record<string, string[]> = {
   "Shift report": ["handover", "shift"], "Daily meeting": ["standup", "tier meeting", "huddle"],
   "Losses & KPIs": ["oee", "downtime", "pareto", "kpi"], Improvements: ["proposals", "kaizen", "payback"],
-  "Maintenance plan": ["pm", "preventive", "fmea"], "Safety & quality": ["loto", "lockout", "audit"],
+  "PM plan": ["pm", "preventive", "fmea", "maintenance plan"], "PMs due": ["pm", "preventive", "maintenance"],
+  "Safety & quality": ["loto", "lockout", "audit"], LOTO: ["lockout", "tagout"], "OEE & downtime": ["oee", "mtbf", "mttr", "kpi"],
+  "Line story": ["narrative", "weekly", "why"], "My work": ["today", "tasks", "technician"], Reports: ["scorecard", "export"],
+  "SOP library": ["sop", "procedure", "standard work"],
   Roadmap: ["obsolescence", "capex", "migration"], "Ask the line": ["assistant", "question"],
   "Ask / fault code": ["troubleshoot", "fault", "alarm"], "PLC logic": ["fault trace", "rungs", "ladder"],
   "Find a part": ["select", "installed base", "catalog"], "Fixtures and brackets": ["cad", "3d print"],
@@ -102,6 +105,9 @@ export function pageEntries(ctx: { lineId?: string | null; machineId?: string | 
   const out: SearchItem[] = [];
   const add = (it: SearchItem) => { if (!out.some((o) => o.label === it.label && o.href === it.href)) out.push(it); };
   for (const n of NAV_ITEMS) add({ kind: "page", label: n.label, href: n.href, sublabel: "Menu", keywords: EXTRA_KEYWORDS[n.label] });
+  add({ kind: "page", label: "My work", href: "/my-work", sublabel: "Menu", keywords: EXTRA_KEYWORDS["My work"] });
+  add({ kind: "page", label: "Plant scorecard", href: "/", sublabel: "Menu", keywords: ["manager", "kpi", "downtime cost"] });
+  add({ kind: "page", label: "Reports", href: "/reports", sublabel: "Menu", keywords: EXTRA_KEYWORDS.Reports });
   add({ kind: "page", label: "Plants", href: "/plants", sublabel: "Lines" });
   add({ kind: "page", label: "All lines", href: "/lines", sublabel: "Lines" });
   add({ kind: "page", label: "Installed base", href: "/installed-base", sublabel: "Find a part", keywords: ["devices", "inventory"] });

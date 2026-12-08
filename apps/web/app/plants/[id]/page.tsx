@@ -15,6 +15,7 @@ import { loadPlantLines } from "@/features/plants/rollup-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { ExportReportButton } from "@/features/reports/export-report-button";
+import { PlantTabs } from "@/features/lines/plant-tabs";
 
 function PlantPageInner() {
   const { id } = useParams<{ id: string }>();
@@ -31,6 +32,7 @@ function PlantPageInner() {
       <Breadcrumbs items={[{ label: "Plants", href: "/plants" }, { label: p.name }]} />
       <PageHeader title={p.name} eyebrow={p.site_code ? <span className="font-mono">{p.site_code}</span> : undefined}
         description="Lines, machines and spare coverage for this plant." actions={<><LifecycleSourceNote /><ExportReportButton scope="plant" id={p.id} plantId={p.id} /></>} />
+      <PlantTabs plantId={p.id} />
       <div className="space-y-6">
         {lines.data && (
           <HierarchyStats statuses={addCounts(machines.map((m) => m.statuses))} items={[

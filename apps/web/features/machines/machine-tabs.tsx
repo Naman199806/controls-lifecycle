@@ -1,8 +1,8 @@
 "use client";
 /**
- * MachineTabs: the machine hub's navigation on every machine page (brief 103). Five sections (Overview ·
- * Troubleshoot · Data · Parts · Docs), pills for the active one. Small count badges where they are cheap:
- * fault codes waiting for review (Troubleshoot › Ask) and flagged process parameters (Data › Process). Each
+ * MachineTabs: the machine hub's navigation on every machine page (brief 103). Six sections (Overview ·
+ * Performance · Maintenance · Troubleshoot · Parts · Docs; brief 104), pills for the active one. Count badges where cheap:
+ * fault codes waiting for review (Troubleshoot › Ask) and flagged process parameters (Performance › Process). Each
  * count is best effort; a failed count just shows no badge.
  */
 import { usePathname } from "next/navigation";
@@ -21,7 +21,7 @@ async function loadCounts(machineId: string): Promise<MachineTabCounts> {
     listParameters(machineId).catch(() => null),
   ]);
   const flagged = params ? params.filter((p) => p.status === "drifting" || p.status === "out_of_spec").length : null;
-  return { troubleshoot: pending, ask: pending, data: flagged, process: flagged };
+  return { troubleshoot: pending, ask: pending, performance: flagged, process: flagged };
 }
 
 export function MachineTabs({ machineId, lineId, counts }: { machineId: string; lineId?: string | null; counts?: MachineTabCounts }) {

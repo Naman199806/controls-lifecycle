@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { appRoutes, sample } from "./route-list";
-import { activeItem, isActive, NAV_GROUPS, NAV_ITEMS, PHONE_BAR, pendingLabel } from "./nav-items";
+import { activeItem, isActive, NAV_GROUPS, NAV_ITEMS, navGroups, PHONE_BAR, phoneBar, pendingLabel } from "./nav-items";
 
 const item = (label: string) => NAV_ITEMS.find((i) => i.label === label)!;
 
@@ -64,4 +64,22 @@ test("pending badge label", () => {
   assert.equal(pendingLabel(0), null);
   assert.equal(pendingLabel(4), "4");
   assert.equal(pendingLabel(50, true), "50+");
+});
+
+test("sidebar per persona (brief 104): manager, maintenance, engineer as brief 103; Settings for admins", () => {
+  const labels = (g: ReturnType<typeof navGroups>) => g.map((x) => x.items.map((i) => i.label));
+  assert.deepEqual(labels(navGroups("manager", { admin: false })), [["Home", "Lines", "Incidents", "Reports"]]);
+  assert.deepEqual(labels(navGroups("maintenance", { admin: false })), [["My work", "Incidents"], ["Find a part", "Spares"]]);
+  assert.deepEqual(navGroups("engineer", { admin: true }), NAV_GROUPS);
+  assert.deepEqual(navGroups(null), NAV_GROUPS, "unknown persona or role: the full sidebar");
+  assert.equal(labels(navGroups("engineer", { admin: false })).flat().includes("Settings"), false);
+  assert.deepEqual(labels(navGroups("manager", { admin: true })).at(-1), ["Settings"]);
+  const manager = navGroups("manager").flatMap((g) => g.items);
+  assert.equal(manager.find((i) => i.label === "Reports")!.href, "/reports");
+  assert.ok(isActive(manager.find((i) => i.label === "Lines")!, "/machines/m1"));
+});
+
+test("phone bar per persona", () => {
+  assert.deepEqual(phoneBar("maintenance").map((p) => p.label), ["My work", "Incidents", "Spares", "Search", "More"]);
+  assert.deepEqual(phoneBar("manager"), PHONE_BAR);
 });

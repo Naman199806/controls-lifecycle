@@ -5,12 +5,14 @@ import { Suspense, useCallback, useEffect, useRef, type ReactNode } from "react"
 import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
 import { UnreadAlertsBadge } from "@/features/alerts/unread-badge";
+import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
 import { CommandPalette } from "@/features/search";
 import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
 import { Icon } from "./icons";
-import { isActive, NAV_GROUPS, PHONE_BAR, pendingLabel, type NavItem } from "./nav-items";
+import { isActive, navGroups, phoneBar, pendingLabel, type NavItem } from "./nav-items";
+import { PersonaMenu } from "./persona-menu";
 import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
 import { usePendingCount } from "./use-pending-count";
@@ -20,13 +22,16 @@ import { Wordmark } from "./wordmark";
  * App shell (brief 103). Desktop: a grouped left sidebar (Work, Parts, Data, Admin) that can collapse to
  * icons, and a context bar on top (Plant ▾ › Line ▾ › Machine ▾, plus Search). Phone: a slim top bar, the
  * context bar, and a bottom bar Home · Lines · Incidents · Search · More (More opens the full menu).
- * Ctrl/⌘ K opens search everywhere. A page can opt out of the chrome (sign-in) by rendering an element with
+ * Ctrl/⌘ K opens search everywhere. Brief 104: the sidebar and phone bar follow the persona (engineer, manager,
+ * maintenance; switch it in the sidebar's Workspace menu); search still reaches every page. A page can opt out of the chrome (sign-in) by rendering an element with
  * `data-bare-page`; globals.css hides `[data-shell-chrome]` then.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ShellStateProvider>
-      <ShellFrame>{children}</ShellFrame>
+      <PersonaProvider>
+        <ShellFrame>{children}</ShellFrame>
+      </PersonaProvider>
     </ShellStateProvider>
   );
 }
@@ -71,6 +76,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 /** Path-aware extras: phone bar, voice button and search (inside Suspense: they read the URL). */
 function ShellExtras() {
   const { drawerOpen, setDrawerOpen, searchOpen, setSearchOpen, lastLine } = useShell();
+  const { persona } = usePersona();
   const pathname = usePathname() ?? "/";
   const ref = useRouteContext();
   const { trail } = useTrail(ref?.kind === "machine" ? ref : null);
@@ -79,7 +85,7 @@ function ShellExtras() {
   const closeSearch = useCallback(() => setSearchOpen(false), [setSearchOpen]);
   return (
     <>
-      <PhoneBar pathname={pathname} lastLine={lastLine} onSearch={() => setSearchOpen(true)} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
+      <PhoneBar items={phoneBar(persona)} pathname={pathname} lastLine={lastLine} onSearch={() => setSearchOpen(true)} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
       <VoiceFab lineId={lineId} onHub={onHub} pathname={pathname} />
       <CommandPalette open={searchOpen} onClose={closeSearch}
         context={{ lineId, machineId: ref?.kind === "machine" ? ref.id : null, machineLineId: trail?.line?.id ?? null }} />
@@ -108,6 +114,7 @@ function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => voi
       <div className="shrink-0 space-y-3 border-t border-white/5 py-3">
         {!collapsed && <SidebarTourButton onClick={onNavigate} />}
         {!collapsed && <TenantMenu />}
+        {!collapsed && <PersonaMenu onNavigate={onNavigate} />}
         {!collapsed && <AuthMenu />}
         {!onNavigate && (
           <div className={collapsed ? "px-2" : "px-3"}>
@@ -132,9 +139,10 @@ function ActiveNavList({ onNavigate, collapsed }: { onNavigate?: () => void; col
 
 function NavList({ pathname, pending, onNavigate, collapsed }: { pathname: string | null; pending: string | null; onNavigate?: () => void; collapsed?: boolean }) {
   const { lastLine } = useShell();
+  const { persona, admin } = usePersona();
   return (
-    <div className="space-y-4">
-      {NAV_GROUPS.map((group) => (
+    <div className="space-y-4" data-nav-persona={persona ?? "loading"}>
+      {navGroups(persona, { admin }).map((group) => (
         <div key={group.label} role="group" aria-labelledby={`nav-group-${group.label}`}>
           <p id={`nav-group-${group.label}`}
             className={cx("mb-1 text-[11px] font-medium uppercase tracking-wider text-sidebar-ink/60", collapsed ? "sr-only" : "px-3")}>
@@ -189,13 +197,13 @@ function TopBarReview() {
   );
 }
 
-function PhoneBar({ pathname, lastLine, onSearch, onMore, moreOpen }: {
-  pathname: string; lastLine: string | null; onSearch: () => void; onMore: () => void; moreOpen: boolean;
+function PhoneBar({ items, pathname, lastLine, onSearch, onMore, moreOpen }: {
+  items: ReturnType<typeof phoneBar>; pathname: string; lastLine: string | null; onSearch: () => void; onMore: () => void; moreOpen: boolean;
 }) {
   const BTN = "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
   return (
     <nav data-shell-chrome aria-label="Phone" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/5 bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
-      {PHONE_BAR.map((p) => {
+      {items.map((p) => {
         if (p.href) {
           const href = p.href === "/lines" && lastLine ? `/lines/${encodeURIComponent(lastLine)}` : p.href;
           const on = p.href === "/" ? pathname === "/" : isActive({ href: p.href, label: p.label, icon: p.icon, also: p.href === "/lines" ? ["/plants", "/machines"] : [] }, pathname);

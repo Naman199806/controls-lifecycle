@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Brief 103: navigation and information architecture, on the offline mock build.
+ * Brief 103: navigation and information architecture, on the offline mock build. Section names follow brief 104's
+ * strict Plant › Line › Machine hierarchy (the demo user is a line engineer; personas are in personas.spec.ts).
  * Home → Lines → switch line in the context bar → every line section → a machine → every machine section →
  * Ctrl+K to a fault code → back. Checks focus order and that no page shows more than 6 primary tabs.
  */
@@ -10,8 +11,8 @@ const LINE = { id: "line-a1", name: "Filler line 1" };
 const OTHER_LINE = { id: "line-a2", name: "Packaging line 2" };
 const MACHINE = { id: "mach-press", name: "Cap press" };
 
-const LINE_SECTIONS = ["Overview", "Run", "Improve", "Maintain", "Plan"];
-const MACHINE_SECTIONS = ["Overview", "Troubleshoot", "Data", "Parts", "Docs"];
+const LINE_SECTIONS = ["Overview", "Performance", "Improve", "Plan", "People & standards"];
+const MACHINE_SECTIONS = ["Overview", "Performance", "Maintenance", "Troubleshoot", "Parts", "Docs"];
 
 async function primaryTabsAtMostSix(page: Page) {
   const tabs = page.locator("[data-primary-tabs]:visible a");
@@ -68,7 +69,7 @@ test.describe("navigation", () => {
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(crumbs.getByRole("link", { name: "Akron Assembly" })).toBeVisible();
     await expect(crumbs.getByRole("link", { name: LINE.name })).toBeVisible();
-    await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Improve" }).click();
+    await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Performance" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/kpis$`));
     await crumbs.getByRole("button", { name: "Switch line" }).click();
     await page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: OTHER_LINE.name }).click();
