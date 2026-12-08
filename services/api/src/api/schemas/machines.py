@@ -5,16 +5,61 @@ from dataclasses import asdict
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from rules import require_machine_category
 
 from .ingest import DeviceOut
+
+CATEGORY_DOC = "Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)"
+OEM_DOC = "Who built the machine, full name (\"Atlas Copco\"). With model it finds the machine's own lifecycle."
+MODEL_DOC = "The OEM's model (\"GA37\")"
+
+
+def _category(v: Optional[str]) -> Optional[str]:
+    if v is None:
+        return None
+    try:
+        return require_machine_category(v)
+    except ValueError as exc:
+        raise ValueError(str(exc)) from None
+
+
+def _text(v: Optional[str]) -> Optional[str]:
+    v = None if v is None else v.strip()
+    return v or None
 
 
 class MachineCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     criticality: Optional[int] = Field(default=None, ge=1, le=5)
     downtime_cost_per_hour: Optional[float] = Field(default=None, ge=0)
-    category: Optional[str] = Field(default=None, max_length=40, description="data/taxonomy/equipment.yml machine category")
+    category: Optional[str] = Field(default=None, max_length=40, description=CATEGORY_DOC)
+    oem: Optional[str] = Field(default=None, max_length=200, description=OEM_DOC)
+    model: Optional[str] = Field(default=None, max_length=200, description=MODEL_DOC)
+
+    _cat = field_validator("category")(_category)
+    _txt = field_validator("oem", "model")(_text)
+
+
+class MachineUpdate(BaseModel):
+    """PATCH body: only the fields sent change. null clears criticality, downtime cost, oem or model."""
+    name: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    criticality: Optional[int] = Field(default=None, ge=1, le=5)
+    downtime_cost_per_hour: Optional[float] = Field(default=None, ge=0)
+    category: Optional[str] = Field(default=None, max_length=40, description=CATEGORY_DOC)
+    oem: Optional[str] = Field(default=None, max_length=200, description=OEM_DOC)
+    model: Optional[str] = Field(default=None, max_length=200, description=MODEL_DOC)
+
+    _cat = field_validator("category")(_category)
+    _txt = field_validator("oem", "model")(_text)
+
+    def changes(self) -> dict:
+        """The fields the client sent. name and category cannot be null."""
+        sent = self.model_dump(exclude_unset=True)
+        for k in ("name", "category"):
+            if k in sent and sent[k] is None:
+                raise ValueError(f"{k} cannot be null")
+        return sent
 
 
 class MachineOut(BaseModel):
@@ -23,6 +68,9 @@ class MachineOut(BaseModel):
     name: str
     criticality: Optional[int] = None
     downtime_cost_per_hour: Optional[float] = None
+    category: str = Field(default="other", description=CATEGORY_DOC)
+    oem: Optional[str] = Field(default=None, description=OEM_DOC)
+    model: Optional[str] = Field(default=None, description=MODEL_DOC)
 
 
 class MachinePage(BaseModel):
@@ -59,6 +107,9 @@ def machine_out(m) -> MachineOut:
         name=m.name,
         criticality=m.criticality,
         downtime_cost_per_hour=None if cost is None else float(cost),
+        category=getattr(m, "category", None) or "other",
+        oem=getattr(m, "oem", None),
+        model=getattr(m, "model", None),
     )
 
 

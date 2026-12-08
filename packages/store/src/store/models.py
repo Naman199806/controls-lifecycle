@@ -30,6 +30,9 @@ class Machine:
     name: str
     criticality: int | None = None
     downtime_cost_per_hour: Decimal | None = None
+    category: str = "other"          # data/taxonomy/equipment.yml machine category
+    oem: str | None = None           # who built the machine, full name ("Atlas Copco")
+    model: str | None = None         # the OEM's model; with oem it finds the machine's own catalog part
 
 
 @dataclass(frozen=True)
