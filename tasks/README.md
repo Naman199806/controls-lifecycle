@@ -158,3 +158,12 @@ Taxonomy `data/taxonomy/equipment.yml` + migration 0015 merged first (applied to
 | 80 | Public part lookup | none |
 | 81 | MaintainX and Fiix connectors (read-only) | 0022 |
 | 82 | Demo story: the AI line engineer end to end (tour v2) | none |
+
+## Wave 18: hands, live data and one brain
+| # | Brief | Migration |
+|---|---|---|
+| 83 | Fixture and bracket generator (build123d templates, DFM checks) | 0023 |
+| 84 | Retrofit pack: spare PLC I/O, wiring sketch, BOM | none |
+| 85 | OPC UA read-only collector + collector upload API | 0024 |
+| 86 | MQTT / Sparkplug B collector + live line status | none |
+| 87 | Ask the line: cross-data assistant | none |
