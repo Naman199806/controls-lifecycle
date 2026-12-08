@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Card, StatusPill } from "@/components/ui/primitives";
 import { StatusBar } from "@/features/risk/status-bar";
+import { CategoryIcon } from "./category-icon";
+import { categoryLabel } from "./equipment";
 import type { PlantSummary } from "./rollup";
 
 /** Machines listed on a plant card; the rest are on the plant page. */
@@ -40,9 +42,12 @@ export function PlantCard({ s }: { s: PlantSummary }) {
             <li key={m.id}>
               <Link href={`/machines/${encodeURIComponent(m.id)}`}
                 className="flex min-h-10 items-center justify-between gap-2 rounded-md px-1 text-sm text-ink hover:bg-surface-sunken hover:text-accent-strong">
-                <span className="min-w-0 truncate font-medium">{m.name}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  {m.category && <span className="text-ink-muted" title={categoryLabel(m.category)}><CategoryIcon category={m.category} /><span className="sr-only">{categoryLabel(m.category)}: </span></span>}
+                  <span className="truncate font-medium">{m.name}</span>
+                </span>
                 <span className="flex shrink-0 items-center gap-2">
-                  <span className="text-xs tabular-nums text-ink-muted">{m.devices} {m.devices === 1 ? "device" : "devices"}</span>
+                  <span className="text-xs tabular-nums text-ink-muted">{m.devices === 0 && m.category && m.category !== "plc_cell" ? null : `${m.devices} ${m.devices === 1 ? "device" : "devices"}`}</span>
                   {m.worst && <StatusPill status={m.worst} />}
                 </span>
               </Link>

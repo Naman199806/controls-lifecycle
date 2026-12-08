@@ -8,6 +8,7 @@ import { mockDeviceId } from "../../lib/mock-ids";
 import type {
   Line, Machine, MachineIn, MachineIngestResult, Match, Plant, StoredDevice, Storeroom,
 } from "../../lib/types";
+import type { EquipmentMachine } from "./equipment";
 
 export interface MockDb {
   plants: Plant[];
@@ -60,14 +61,23 @@ export function seedDb(): MockDb {
   db.lines.push(
     { id: "line-a1", plant_id: "plant-akron", name: "Filler line 1" },
     { id: "line-a2", plant_id: "plant-akron", name: "Packaging line 2" },
+    { id: "line-a3", plant_id: "plant-akron", name: "Machining cell" },
+    { id: "line-a4", plant_id: "plant-akron", name: "Utilities and tool crib" },
   );
-  const m = (id: string, line_id: string, name: string, extra: Partial<Machine>): Machine => ({
+  // The whole plant, not only the controls cabinet: PLC cells next to a robot, CNC, compressor, tools and
+  // instruments. category/oem/model are store columns the v3 MachineOut does not expose yet.
+  const m = (id: string, line_id: string, name: string, extra: Partial<EquipmentMachine>): EquipmentMachine => ({
     id, line_id, name, criticality: null, downtime_cost_per_hour: null, ...extra,
   });
   db.machines.push(
-    m("mach-filler", "line-a1", "Filler PLC cell", { criticality: 5, downtime_cost_per_hour: 4800 }),
-    m("mach-press", "line-a1", "Cap press", { criticality: 3, downtime_cost_per_hour: 900 }),
-    m("mach-wrap", "line-a2", "Case wrapper", { criticality: 2 }),
+    m("mach-filler", "line-a1", "Filler PLC cell", { criticality: 5, downtime_cost_per_hour: 4800, category: "plc_cell" }),
+    m("mach-press", "line-a1", "Cap press", { criticality: 3, downtime_cost_per_hour: 900, category: "servo_press" }),
+    m("mach-robot", "line-a1", "Palletizing robot", { criticality: 4, downtime_cost_per_hour: 2200, category: "robot_cell", oem: "FANUC", model: "R-2000iC/165F" }),
+    m("mach-wrap", "line-a2", "Case wrapper", { criticality: 2, category: "packaging" }),
+    m("mach-cnc", "line-a3", "CNC mill 1", { criticality: 4, downtime_cost_per_hour: 1500, category: "cnc_machine", oem: "Haas Automation", model: "VF-2" }),
+    m("mach-air", "line-a4", "Main air compressor", { criticality: 5, downtime_cost_per_hour: 6000, category: "compressor", oem: "Atlas Copco", model: "GA37" }),
+    m("mach-torque", "line-a4", "Torque tool station", { criticality: 3, category: "power_tools", oem: "Atlas Copco", model: "Tensor ST" }),
+    m("mach-cmm", "line-a4", "CMM inspection", { criticality: 3, category: "test_measurement", oem: "Mitutoyo", model: "Crysta-Apex S" }),
   );
   db.storerooms.push({ id: "store-akron", plant_id: "plant-akron", name: "Akron main crib" });
   upsertDevices(db, "mach-filler", "doc-seed");

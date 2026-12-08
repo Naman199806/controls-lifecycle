@@ -106,8 +106,8 @@ def test_band_edges(score, band):
 
 def test_version_recorded():
     s = score_device(dev(), "active", match())
-    assert s.weights_version == default_risk_weights().version == "risk-1.0.0"
-    assert score_machine([s]).weights_version == "risk-1.0.0"
+    assert s.weights_version == default_risk_weights().version == "risk-1.1.0"
+    assert score_machine([s]).weights_version == "risk-1.1.0"
 
 
 def test_determinism():

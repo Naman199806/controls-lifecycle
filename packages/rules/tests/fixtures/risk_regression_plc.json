@@ -1,0 +1,9992 @@
+[
+{
+"id": 0,
+"score": 18,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+-12,
+"machine criticality 1/5 multiplies 30 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 1,
+"score": 33,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-22,
+"machine criticality 1/5 multiplies 55 by 0.6"
+]
+]
+},
+{
+"id": 2,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 3,
+"score": 41,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-27,
+"machine criticality 1/5 multiplies 68 by 0.6"
+]
+]
+},
+{
+"id": 4,
+"score": 30,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 30 by 1"
+]
+]
+},
+{
+"id": 5,
+"score": 55,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 55 by 1"
+]
+]
+},
+{
+"id": 6,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+]
+]
+},
+{
+"id": 7,
+"score": 68,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 68 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 8,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+12,
+"machine criticality 5/5 multiplies 30 by 1.4"
+]
+]
+},
+{
+"id": 9,
+"score": 77,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+22,
+"machine criticality 5/5 multiplies 55 by 1.4"
+]
+]
+},
+{
+"id": 10,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 11,
+"score": 95,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+27,
+"machine criticality 5/5 multiplies 68 by 1.4"
+]
+]
+},
+{
+"id": 12,
+"score": 0,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 1/5 multiplies 0 by 0.6"
+]
+]
+},
+{
+"id": 13,
+"score": 15,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-10,
+"machine criticality 1/5 multiplies 25 by 0.6"
+]
+]
+},
+{
+"id": 14,
+"score": 9,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-6,
+"machine criticality 1/5 multiplies 15 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 15,
+"score": 23,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-15,
+"machine criticality 1/5 multiplies 38 by 0.6"
+]
+]
+},
+{
+"id": 16,
+"score": 0,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 0 by 1"
+]
+]
+},
+{
+"id": 17,
+"score": 25,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 25 by 1"
+]
+]
+},
+{
+"id": 18,
+"score": 15,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 15 by 1"
+]
+]
+},
+{
+"id": 19,
+"score": 38,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 38 by 1"
+]
+]
+},
+{
+"id": 20,
+"score": 0,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 5/5 multiplies 0 by 1.4"
+]
+]
+},
+{
+"id": 21,
+"score": 35,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+10,
+"machine criticality 5/5 multiplies 25 by 1.4"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 22,
+"score": 21,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+6,
+"machine criticality 5/5 multiplies 15 by 1.4"
+]
+]
+},
+{
+"id": 23,
+"score": 53,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+15,
+"machine criticality 5/5 multiplies 38 by 1.4"
+]
+]
+},
+{
+"id": 24,
+"score": 18,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+-12,
+"machine criticality 1/5 multiplies 30 by 0.6"
+]
+]
+},
+{
+"id": 25,
+"score": 33,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-22,
+"machine criticality 1/5 multiplies 55 by 0.6"
+]
+]
+},
+{
+"id": 26,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 27,
+"score": 41,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-27,
+"machine criticality 1/5 multiplies 68 by 0.6"
+]
+]
+},
+{
+"id": 28,
+"score": 30,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 30 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 29,
+"score": 55,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 55 by 1"
+]
+]
+},
+{
+"id": 30,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+]
+]
+},
+{
+"id": 31,
+"score": 68,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 68 by 1"
+]
+]
+},
+{
+"id": 32,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+12,
+"machine criticality 5/5 multiplies 30 by 1.4"
+]
+]
+},
+{
+"id": 33,
+"score": 77,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+22,
+"machine criticality 5/5 multiplies 55 by 1.4"
+]
+]
+},
+{
+"id": 34,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 35,
+"score": 95,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+27,
+"machine criticality 5/5 multiplies 68 by 1.4"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 36,
+"score": 9,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+-6,
+"machine criticality 1/5 multiplies 15 by 0.6"
+]
+]
+},
+{
+"id": 37,
+"score": 24,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-16,
+"machine criticality 1/5 multiplies 40 by 0.6"
+]
+]
+},
+{
+"id": 38,
+"score": 18,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-12,
+"machine criticality 1/5 multiplies 30 by 0.6"
+]
+]
+},
+{
+"id": 39,
+"score": 32,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-21,
+"machine criticality 1/5 multiplies 53 by 0.6"
+]
+]
+},
+{
+"id": 40,
+"score": 15,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 15 by 1"
+]
+]
+},
+{
+"id": 41,
+"score": 40,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 40 by 1"
+]
+]
+},
+{
+"id": 42,
+"score": 30,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 30 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 43,
+"score": 53,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 53 by 1"
+]
+]
+},
+{
+"id": 44,
+"score": 21,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+6,
+"machine criticality 5/5 multiplies 15 by 1.4"
+]
+]
+},
+{
+"id": 45,
+"score": 56,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+16,
+"machine criticality 5/5 multiplies 40 by 1.4"
+]
+]
+},
+{
+"id": 46,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+12,
+"machine criticality 5/5 multiplies 30 by 1.4"
+]
+]
+},
+{
+"id": 47,
+"score": 74,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+21,
+"machine criticality 5/5 multiplies 53 by 1.4"
+]
+]
+},
+{
+"id": 48,
+"score": 18,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+-12,
+"machine criticality 1/5 multiplies 30 by 0.6"
+]
+]
+},
+{
+"id": 49,
+"score": 33,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-22,
+"machine criticality 1/5 multiplies 55 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 50,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 51,
+"score": 41,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-27,
+"machine criticality 1/5 multiplies 68 by 0.6"
+]
+]
+},
+{
+"id": 52,
+"score": 30,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 30 by 1"
+]
+]
+},
+{
+"id": 53,
+"score": 55,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 55 by 1"
+]
+]
+},
+{
+"id": 54,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+]
+]
+},
+{
+"id": 55,
+"score": 68,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 68 by 1"
+]
+]
+},
+{
+"id": 56,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+12,
+"machine criticality 5/5 multiplies 30 by 1.4"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 57,
+"score": 77,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+22,
+"machine criticality 5/5 multiplies 55 by 1.4"
+]
+]
+},
+{
+"id": 58,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 59,
+"score": 95,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+0,
+"lifecycle status is active"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+27,
+"machine criticality 5/5 multiplies 68 by 1.4"
+]
+]
+},
+{
+"id": 60,
+"score": 24,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+-16,
+"machine criticality 1/5 multiplies 40 by 0.6"
+]
+]
+},
+{
+"id": 61,
+"score": 39,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-26,
+"machine criticality 1/5 multiplies 65 by 0.6"
+]
+]
+},
+{
+"id": 62,
+"score": 33,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-22,
+"machine criticality 1/5 multiplies 55 by 0.6"
+]
+]
+},
+{
+"id": 63,
+"score": 47,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-31,
+"machine criticality 1/5 multiplies 78 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 64,
+"score": 40,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 40 by 1"
+]
+]
+},
+{
+"id": 65,
+"score": 65,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 65 by 1"
+]
+]
+},
+{
+"id": 66,
+"score": 55,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 55 by 1"
+]
+]
+},
+{
+"id": 67,
+"score": 78,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 78 by 1"
+]
+]
+},
+{
+"id": 68,
+"score": 56,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+16,
+"machine criticality 5/5 multiplies 40 by 1.4"
+]
+]
+},
+{
+"id": 69,
+"score": 91,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+26,
+"machine criticality 5/5 multiplies 65 by 1.4"
+]
+]
+},
+{
+"id": 70,
+"score": 77,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+22,
+"machine criticality 5/5 multiplies 55 by 1.4"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 71,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+31,
+"machine criticality 5/5 multiplies 78 by 1.4"
+],
+[
+"cap",
+-9,
+"score capped at 100"
+]
+]
+},
+{
+"id": 72,
+"score": 6,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+-4,
+"machine criticality 1/5 multiplies 10 by 0.6"
+]
+]
+},
+{
+"id": 73,
+"score": 21,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-14,
+"machine criticality 1/5 multiplies 35 by 0.6"
+]
+]
+},
+{
+"id": 74,
+"score": 15,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-10,
+"machine criticality 1/5 multiplies 25 by 0.6"
+]
+]
+},
+{
+"id": 75,
+"score": 29,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-19,
+"machine criticality 1/5 multiplies 48 by 0.6"
+]
+]
+},
+{
+"id": 76,
+"score": 10,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 10 by 1"
+]
+]
+},
+{
+"id": 77,
+"score": 35,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 35 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 78,
+"score": 25,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 25 by 1"
+]
+]
+},
+{
+"id": 79,
+"score": 48,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 48 by 1"
+]
+]
+},
+{
+"id": 80,
+"score": 14,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+4,
+"machine criticality 5/5 multiplies 10 by 1.4"
+]
+]
+},
+{
+"id": 81,
+"score": 49,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+14,
+"machine criticality 5/5 multiplies 35 by 1.4"
+]
+]
+},
+{
+"id": 82,
+"score": 35,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+10,
+"machine criticality 5/5 multiplies 25 by 1.4"
+]
+]
+},
+{
+"id": 83,
+"score": 67,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+19,
+"machine criticality 5/5 multiplies 48 by 1.4"
+]
+]
+},
+{
+"id": 84,
+"score": 24,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+-16,
+"machine criticality 1/5 multiplies 40 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 85,
+"score": 39,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-26,
+"machine criticality 1/5 multiplies 65 by 0.6"
+]
+]
+},
+{
+"id": 86,
+"score": 33,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-22,
+"machine criticality 1/5 multiplies 55 by 0.6"
+]
+]
+},
+{
+"id": 87,
+"score": 47,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-31,
+"machine criticality 1/5 multiplies 78 by 0.6"
+]
+]
+},
+{
+"id": 88,
+"score": 40,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 40 by 1"
+]
+]
+},
+{
+"id": 89,
+"score": 65,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 65 by 1"
+]
+]
+},
+{
+"id": 90,
+"score": 55,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 55 by 1"
+]
+]
+},
+{
+"id": 91,
+"score": 78,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 78 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 92,
+"score": 56,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+16,
+"machine criticality 5/5 multiplies 40 by 1.4"
+]
+]
+},
+{
+"id": 93,
+"score": 91,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+26,
+"machine criticality 5/5 multiplies 65 by 1.4"
+]
+]
+},
+{
+"id": 94,
+"score": 77,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+22,
+"machine criticality 5/5 multiplies 55 by 1.4"
+]
+]
+},
+{
+"id": 95,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+31,
+"machine criticality 5/5 multiplies 78 by 1.4"
+],
+[
+"cap",
+-9,
+"score capped at 100"
+]
+]
+},
+{
+"id": 96,
+"score": 15,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+-10,
+"machine criticality 1/5 multiplies 25 by 0.6"
+]
+]
+},
+{
+"id": 97,
+"score": 30,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-20,
+"machine criticality 1/5 multiplies 50 by 0.6"
+]
+]
+},
+{
+"id": 98,
+"score": 24,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-16,
+"machine criticality 1/5 multiplies 40 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 99,
+"score": 38,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-25,
+"machine criticality 1/5 multiplies 63 by 0.6"
+]
+]
+},
+{
+"id": 100,
+"score": 25,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 25 by 1"
+]
+]
+},
+{
+"id": 101,
+"score": 50,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 50 by 1"
+]
+]
+},
+{
+"id": 102,
+"score": 40,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 40 by 1"
+]
+]
+},
+{
+"id": 103,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 63 by 1"
+]
+]
+},
+{
+"id": 104,
+"score": 35,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+10,
+"machine criticality 5/5 multiplies 25 by 1.4"
+]
+]
+},
+{
+"id": 105,
+"score": 70,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+20,
+"machine criticality 5/5 multiplies 50 by 1.4"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 106,
+"score": 56,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+16,
+"machine criticality 5/5 multiplies 40 by 1.4"
+]
+]
+},
+{
+"id": 107,
+"score": 88,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+25,
+"machine criticality 5/5 multiplies 63 by 1.4"
+]
+]
+},
+{
+"id": 108,
+"score": 24,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+-16,
+"machine criticality 1/5 multiplies 40 by 0.6"
+]
+]
+},
+{
+"id": 109,
+"score": 39,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-26,
+"machine criticality 1/5 multiplies 65 by 0.6"
+]
+]
+},
+{
+"id": 110,
+"score": 33,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-22,
+"machine criticality 1/5 multiplies 55 by 0.6"
+]
+]
+},
+{
+"id": 111,
+"score": 47,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-31,
+"machine criticality 1/5 multiplies 78 by 0.6"
+]
+]
+},
+{
+"id": 112,
+"score": 40,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 40 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 113,
+"score": 65,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 65 by 1"
+]
+]
+},
+{
+"id": 114,
+"score": 55,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 55 by 1"
+]
+]
+},
+{
+"id": 115,
+"score": 78,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 78 by 1"
+]
+]
+},
+{
+"id": 116,
+"score": 56,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+16,
+"machine criticality 5/5 multiplies 40 by 1.4"
+]
+]
+},
+{
+"id": 117,
+"score": 91,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+26,
+"machine criticality 5/5 multiplies 65 by 1.4"
+]
+]
+},
+{
+"id": 118,
+"score": 77,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+22,
+"machine criticality 5/5 multiplies 55 by 1.4"
+]
+]
+},
+{
+"id": 119,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+10,
+"lifecycle status is active mature"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+31,
+"machine criticality 5/5 multiplies 78 by 1.4"
+],
+[
+"cap",
+-9,
+"score capped at 100"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 120,
+"score": 36,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+-24,
+"machine criticality 1/5 multiplies 60 by 0.6"
+]
+]
+},
+{
+"id": 121,
+"score": 51,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-34,
+"machine criticality 1/5 multiplies 85 by 0.6"
+]
+]
+},
+{
+"id": 122,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-30,
+"machine criticality 1/5 multiplies 75 by 0.6"
+]
+]
+},
+{
+"id": 123,
+"score": 59,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-39,
+"machine criticality 1/5 multiplies 98 by 0.6"
+]
+]
+},
+{
+"id": 124,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 60 by 1"
+]
+]
+},
+{
+"id": 125,
+"score": 85,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 85 by 1"
+]
+]
+},
+{
+"id": 126,
+"score": 75,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 75 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 127,
+"score": 98,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 98 by 1"
+]
+]
+},
+{
+"id": 128,
+"score": 84,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+24,
+"machine criticality 5/5 multiplies 60 by 1.4"
+]
+]
+},
+{
+"id": 129,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+34,
+"machine criticality 5/5 multiplies 85 by 1.4"
+],
+[
+"cap",
+-19,
+"score capped at 100"
+]
+]
+},
+{
+"id": 130,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+30,
+"machine criticality 5/5 multiplies 75 by 1.4"
+],
+[
+"cap",
+-5,
+"score capped at 100"
+]
+]
+},
+{
+"id": 131,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+39,
+"machine criticality 5/5 multiplies 98 by 1.4"
+],
+[
+"cap",
+-37,
+"score capped at 100"
+]
+]
+},
+{
+"id": 132,
+"score": 18,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+-12,
+"machine criticality 1/5 multiplies 30 by 0.6"
+]
+]
+},
+{
+"id": 133,
+"score": 33,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-22,
+"machine criticality 1/5 multiplies 55 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 134,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 135,
+"score": 41,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-27,
+"machine criticality 1/5 multiplies 68 by 0.6"
+]
+]
+},
+{
+"id": 136,
+"score": 30,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 30 by 1"
+]
+]
+},
+{
+"id": 137,
+"score": 55,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 55 by 1"
+]
+]
+},
+{
+"id": 138,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+]
+]
+},
+{
+"id": 139,
+"score": 68,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 68 by 1"
+]
+]
+},
+{
+"id": 140,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+12,
+"machine criticality 5/5 multiplies 30 by 1.4"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 141,
+"score": 77,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+22,
+"machine criticality 5/5 multiplies 55 by 1.4"
+]
+]
+},
+{
+"id": 142,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 143,
+"score": 95,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+27,
+"machine criticality 5/5 multiplies 68 by 1.4"
+]
+]
+},
+{
+"id": 144,
+"score": 36,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+-24,
+"machine criticality 1/5 multiplies 60 by 0.6"
+]
+]
+},
+{
+"id": 145,
+"score": 51,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-34,
+"machine criticality 1/5 multiplies 85 by 0.6"
+]
+]
+},
+{
+"id": 146,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-30,
+"machine criticality 1/5 multiplies 75 by 0.6"
+]
+]
+},
+{
+"id": 147,
+"score": 59,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-39,
+"machine criticality 1/5 multiplies 98 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 148,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 60 by 1"
+]
+]
+},
+{
+"id": 149,
+"score": 85,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 85 by 1"
+]
+]
+},
+{
+"id": 150,
+"score": 75,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 75 by 1"
+]
+]
+},
+{
+"id": 151,
+"score": 98,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 98 by 1"
+]
+]
+},
+{
+"id": 152,
+"score": 84,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+24,
+"machine criticality 5/5 multiplies 60 by 1.4"
+]
+]
+},
+{
+"id": 153,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+34,
+"machine criticality 5/5 multiplies 85 by 1.4"
+],
+[
+"cap",
+-19,
+"score capped at 100"
+]
+]
+},
+{
+"id": 154,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+30,
+"machine criticality 5/5 multiplies 75 by 1.4"
+],
+[
+"cap",
+-5,
+"score capped at 100"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 155,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+39,
+"machine criticality 5/5 multiplies 98 by 1.4"
+],
+[
+"cap",
+-37,
+"score capped at 100"
+]
+]
+},
+{
+"id": 156,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 157,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-28,
+"machine criticality 1/5 multiplies 70 by 0.6"
+]
+]
+},
+{
+"id": 158,
+"score": 36,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-24,
+"machine criticality 1/5 multiplies 60 by 0.6"
+]
+]
+},
+{
+"id": 159,
+"score": 50,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-33,
+"machine criticality 1/5 multiplies 83 by 0.6"
+]
+]
+},
+{
+"id": 160,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+]
+]
+},
+{
+"id": 161,
+"score": 70,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 70 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 162,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 60 by 1"
+]
+]
+},
+{
+"id": 163,
+"score": 83,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 83 by 1"
+]
+]
+},
+{
+"id": 164,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 165,
+"score": 98,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+28,
+"machine criticality 5/5 multiplies 70 by 1.4"
+]
+]
+},
+{
+"id": 166,
+"score": 84,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+24,
+"machine criticality 5/5 multiplies 60 by 1.4"
+]
+]
+},
+{
+"id": 167,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+33,
+"machine criticality 5/5 multiplies 83 by 1.4"
+],
+[
+"cap",
+-16,
+"score capped at 100"
+]
+]
+},
+{
+"id": 168,
+"score": 36,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+-24,
+"machine criticality 1/5 multiplies 60 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 169,
+"score": 51,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-34,
+"machine criticality 1/5 multiplies 85 by 0.6"
+]
+]
+},
+{
+"id": 170,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-30,
+"machine criticality 1/5 multiplies 75 by 0.6"
+]
+]
+},
+{
+"id": 171,
+"score": 59,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-39,
+"machine criticality 1/5 multiplies 98 by 0.6"
+]
+]
+},
+{
+"id": 172,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 60 by 1"
+]
+]
+},
+{
+"id": 173,
+"score": 85,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 85 by 1"
+]
+]
+},
+{
+"id": 174,
+"score": 75,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 75 by 1"
+]
+]
+},
+{
+"id": 175,
+"score": 98,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 98 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 176,
+"score": 84,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+24,
+"machine criticality 5/5 multiplies 60 by 1.4"
+]
+]
+},
+{
+"id": 177,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+34,
+"machine criticality 5/5 multiplies 85 by 1.4"
+],
+[
+"cap",
+-19,
+"score capped at 100"
+]
+]
+},
+{
+"id": 178,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+30,
+"machine criticality 5/5 multiplies 75 by 1.4"
+],
+[
+"cap",
+-5,
+"score capped at 100"
+]
+]
+},
+{
+"id": 179,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+30,
+"lifecycle status is end of life"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+39,
+"machine criticality 5/5 multiplies 98 by 1.4"
+],
+[
+"cap",
+-37,
+"score capped at 100"
+]
+]
+},
+{
+"id": 180,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+-30,
+"machine criticality 1/5 multiplies 75 by 0.6"
+]
+]
+},
+{
+"id": 181,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-40,
+"machine criticality 1/5 multiplies 100 by 0.6"
+]
+]
+},
+{
+"id": 182,
+"score": 54,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-36,
+"machine criticality 1/5 multiplies 90 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 183,
+"score": 68,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-45,
+"machine criticality 1/5 multiplies 113 by 0.6"
+]
+]
+},
+{
+"id": 184,
+"score": 75,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 75 by 1"
+]
+]
+},
+{
+"id": 185,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 100 by 1"
+]
+]
+},
+{
+"id": 186,
+"score": 90,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 90 by 1"
+]
+]
+},
+{
+"id": 187,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 113 by 1"
+],
+[
+"cap",
+-13,
+"score capped at 100"
+]
+]
+},
+{
+"id": 188,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+30,
+"machine criticality 5/5 multiplies 75 by 1.4"
+],
+[
+"cap",
+-5,
+"score capped at 100"
+]
+]
+},
+{
+"id": 189,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+40,
+"machine criticality 5/5 multiplies 100 by 1.4"
+],
+[
+"cap",
+-40,
+"score capped at 100"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 190,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+36,
+"machine criticality 5/5 multiplies 90 by 1.4"
+],
+[
+"cap",
+-26,
+"score capped at 100"
+]
+]
+},
+{
+"id": 191,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+45,
+"machine criticality 5/5 multiplies 113 by 1.4"
+],
+[
+"cap",
+-58,
+"score capped at 100"
+]
+]
+},
+{
+"id": 192,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 193,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-28,
+"machine criticality 1/5 multiplies 70 by 0.6"
+]
+]
+},
+{
+"id": 194,
+"score": 36,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-24,
+"machine criticality 1/5 multiplies 60 by 0.6"
+]
+]
+},
+{
+"id": 195,
+"score": 50,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-33,
+"machine criticality 1/5 multiplies 83 by 0.6"
+]
+]
+},
+{
+"id": 196,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 197,
+"score": 70,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 70 by 1"
+]
+]
+},
+{
+"id": 198,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 60 by 1"
+]
+]
+},
+{
+"id": 199,
+"score": 83,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 83 by 1"
+]
+]
+},
+{
+"id": 200,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 201,
+"score": 98,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+28,
+"machine criticality 5/5 multiplies 70 by 1.4"
+]
+]
+},
+{
+"id": 202,
+"score": 84,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+24,
+"machine criticality 5/5 multiplies 60 by 1.4"
+]
+]
+},
+{
+"id": 203,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+33,
+"machine criticality 5/5 multiplies 83 by 1.4"
+],
+[
+"cap",
+-16,
+"score capped at 100"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 204,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+-30,
+"machine criticality 1/5 multiplies 75 by 0.6"
+]
+]
+},
+{
+"id": 205,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-40,
+"machine criticality 1/5 multiplies 100 by 0.6"
+]
+]
+},
+{
+"id": 206,
+"score": 54,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-36,
+"machine criticality 1/5 multiplies 90 by 0.6"
+]
+]
+},
+{
+"id": 207,
+"score": 68,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-45,
+"machine criticality 1/5 multiplies 113 by 0.6"
+]
+]
+},
+{
+"id": 208,
+"score": 75,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 75 by 1"
+]
+]
+},
+{
+"id": 209,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 100 by 1"
+]
+]
+},
+{
+"id": 210,
+"score": 90,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 90 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 211,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 113 by 1"
+],
+[
+"cap",
+-13,
+"score capped at 100"
+]
+]
+},
+{
+"id": 212,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+30,
+"machine criticality 5/5 multiplies 75 by 1.4"
+],
+[
+"cap",
+-5,
+"score capped at 100"
+]
+]
+},
+{
+"id": 213,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+40,
+"machine criticality 5/5 multiplies 100 by 1.4"
+],
+[
+"cap",
+-40,
+"score capped at 100"
+]
+]
+},
+{
+"id": 214,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+36,
+"machine criticality 5/5 multiplies 90 by 1.4"
+],
+[
+"cap",
+-26,
+"score capped at 100"
+]
+]
+},
+{
+"id": 215,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+45,
+"machine criticality 5/5 multiplies 113 by 1.4"
+],
+[
+"cap",
+-58,
+"score capped at 100"
+]
+]
+},
+{
+"id": 216,
+"score": 36,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+-24,
+"machine criticality 1/5 multiplies 60 by 0.6"
+]
+]
+},
+{
+"id": 217,
+"score": 51,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-34,
+"machine criticality 1/5 multiplies 85 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 218,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-30,
+"machine criticality 1/5 multiplies 75 by 0.6"
+]
+]
+},
+{
+"id": 219,
+"score": 59,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-39,
+"machine criticality 1/5 multiplies 98 by 0.6"
+]
+]
+},
+{
+"id": 220,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 60 by 1"
+]
+]
+},
+{
+"id": 221,
+"score": 85,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 85 by 1"
+]
+]
+},
+{
+"id": 222,
+"score": 75,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 75 by 1"
+]
+]
+},
+{
+"id": 223,
+"score": 98,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 98 by 1"
+]
+]
+},
+{
+"id": 224,
+"score": 84,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+24,
+"machine criticality 5/5 multiplies 60 by 1.4"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 225,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+34,
+"machine criticality 5/5 multiplies 85 by 1.4"
+],
+[
+"cap",
+-19,
+"score capped at 100"
+]
+]
+},
+{
+"id": 226,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+30,
+"machine criticality 5/5 multiplies 75 by 1.4"
+],
+[
+"cap",
+-5,
+"score capped at 100"
+]
+]
+},
+{
+"id": 227,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+39,
+"machine criticality 5/5 multiplies 98 by 1.4"
+],
+[
+"cap",
+-37,
+"score capped at 100"
+]
+]
+},
+{
+"id": 228,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+-30,
+"machine criticality 1/5 multiplies 75 by 0.6"
+]
+]
+},
+{
+"id": 229,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-40,
+"machine criticality 1/5 multiplies 100 by 0.6"
+]
+]
+},
+{
+"id": 230,
+"score": 54,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-36,
+"machine criticality 1/5 multiplies 90 by 0.6"
+]
+]
+},
+{
+"id": 231,
+"score": 68,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-45,
+"machine criticality 1/5 multiplies 113 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 232,
+"score": 75,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 75 by 1"
+]
+]
+},
+{
+"id": 233,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 100 by 1"
+]
+]
+},
+{
+"id": 234,
+"score": 90,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 90 by 1"
+]
+]
+},
+{
+"id": 235,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 113 by 1"
+],
+[
+"cap",
+-13,
+"score capped at 100"
+]
+]
+},
+{
+"id": 236,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+30,
+"machine criticality 5/5 multiplies 75 by 1.4"
+],
+[
+"cap",
+-5,
+"score capped at 100"
+]
+]
+},
+{
+"id": 237,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+40,
+"machine criticality 5/5 multiplies 100 by 1.4"
+],
+[
+"cap",
+-40,
+"score capped at 100"
+]
+]
+},
+{
+"id": 238,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+36,
+"machine criticality 5/5 multiplies 90 by 1.4"
+],
+[
+"cap",
+-26,
+"score capped at 100"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 239,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+45,
+"lifecycle status is discontinued"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+45,
+"machine criticality 5/5 multiplies 113 by 1.4"
+],
+[
+"cap",
+-58,
+"score capped at 100"
+]
+]
+},
+{
+"id": 240,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 241,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-28,
+"machine criticality 1/5 multiplies 70 by 0.6"
+]
+]
+},
+{
+"id": 242,
+"score": 36,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-24,
+"machine criticality 1/5 multiplies 60 by 0.6"
+]
+]
+},
+{
+"id": 243,
+"score": 50,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-33,
+"machine criticality 1/5 multiplies 83 by 0.6"
+]
+]
+},
+{
+"id": 244,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+]
+]
+},
+{
+"id": 245,
+"score": 70,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 70 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 246,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 60 by 1"
+]
+]
+},
+{
+"id": 247,
+"score": 83,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 83 by 1"
+]
+]
+},
+{
+"id": 248,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 249,
+"score": 98,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+28,
+"machine criticality 5/5 multiplies 70 by 1.4"
+]
+]
+},
+{
+"id": 250,
+"score": 84,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+24,
+"machine criticality 5/5 multiplies 60 by 1.4"
+]
+]
+},
+{
+"id": 251,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no storeroom match supplied; treated as no spare"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+33,
+"machine criticality 5/5 multiplies 83 by 1.4"
+],
+[
+"cap",
+-16,
+"score capped at 100"
+]
+]
+},
+{
+"id": 252,
+"score": 9,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+-6,
+"machine criticality 1/5 multiplies 15 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 253,
+"score": 24,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-16,
+"machine criticality 1/5 multiplies 40 by 0.6"
+]
+]
+},
+{
+"id": 254,
+"score": 18,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-12,
+"machine criticality 1/5 multiplies 30 by 0.6"
+]
+]
+},
+{
+"id": 255,
+"score": 32,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-21,
+"machine criticality 1/5 multiplies 53 by 0.6"
+]
+]
+},
+{
+"id": 256,
+"score": 15,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 15 by 1"
+]
+]
+},
+{
+"id": 257,
+"score": 40,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 40 by 1"
+]
+]
+},
+{
+"id": 258,
+"score": 30,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 30 by 1"
+]
+]
+},
+{
+"id": 259,
+"score": 53,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 53 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 260,
+"score": 21,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"criticality",
+6,
+"machine criticality 5/5 multiplies 15 by 1.4"
+]
+]
+},
+{
+"id": 261,
+"score": 56,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+16,
+"machine criticality 5/5 multiplies 40 by 1.4"
+]
+]
+},
+{
+"id": 262,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+12,
+"machine criticality 5/5 multiplies 30 by 1.4"
+]
+]
+},
+{
+"id": 263,
+"score": 74,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+0,
+"2 exact spare(s) in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+21,
+"machine criticality 5/5 multiplies 53 by 1.4"
+]
+]
+},
+{
+"id": 264,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 265,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-28,
+"machine criticality 1/5 multiplies 70 by 0.6"
+]
+]
+},
+{
+"id": 266,
+"score": 36,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-24,
+"machine criticality 1/5 multiplies 60 by 0.6"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 267,
+"score": 50,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-33,
+"machine criticality 1/5 multiplies 83 by 0.6"
+]
+]
+},
+{
+"id": 268,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+]
+]
+},
+{
+"id": 269,
+"score": 70,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 70 by 1"
+]
+]
+},
+{
+"id": 270,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 60 by 1"
+]
+]
+},
+{
+"id": 271,
+"score": 83,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 83 by 1"
+]
+]
+},
+{
+"id": 272,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 273,
+"score": 98,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+28,
+"machine criticality 5/5 multiplies 70 by 1.4"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 274,
+"score": 84,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+24,
+"machine criticality 5/5 multiplies 60 by 1.4"
+]
+]
+},
+{
+"id": 275,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"exact match listed but no usable quantity"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+33,
+"machine criticality 5/5 multiplies 83 by 1.4"
+],
+[
+"cap",
+-16,
+"score capped at 100"
+]
+]
+},
+{
+"id": 276,
+"score": 18,
+"band": "low",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+-12,
+"machine criticality 1/5 multiplies 30 by 0.6"
+]
+]
+},
+{
+"id": 277,
+"score": 33,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-22,
+"machine criticality 1/5 multiplies 55 by 0.6"
+]
+]
+},
+{
+"id": 278,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 279,
+"score": 41,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-27,
+"machine criticality 1/5 multiplies 68 by 0.6"
+]
+]
+},
+{
+"id": 280,
+"score": 30,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 30 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 281,
+"score": 55,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 55 by 1"
+]
+]
+},
+{
+"id": 282,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+]
+]
+},
+{
+"id": 283,
+"score": 68,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 68 by 1"
+]
+]
+},
+{
+"id": 284,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"criticality",
+12,
+"machine criticality 5/5 multiplies 30 by 1.4"
+]
+]
+},
+{
+"id": 285,
+"score": 77,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+22,
+"machine criticality 5/5 multiplies 55 by 1.4"
+]
+]
+},
+{
+"id": 286,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 287,
+"score": 95,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+15,
+"stock only in a different series; compatibility must be checked"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+27,
+"machine criticality 5/5 multiplies 68 by 1.4"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 288,
+"score": 27,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+-18,
+"machine criticality 1/5 multiplies 45 by 0.6"
+]
+]
+},
+{
+"id": 289,
+"score": 42,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+-28,
+"machine criticality 1/5 multiplies 70 by 0.6"
+]
+]
+},
+{
+"id": 290,
+"score": 36,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+-24,
+"machine criticality 1/5 multiplies 60 by 0.6"
+]
+]
+},
+{
+"id": 291,
+"score": 50,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+-33,
+"machine criticality 1/5 multiplies 83 by 0.6"
+]
+]
+},
+{
+"id": 292,
+"score": 45,
+"band": "medium",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 45 by 1"
+]
+]
+},
+{
+"id": 293,
+"score": 70,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 70 by 1"
+]
+]
+},
+{
+"id": 294,
+"score": 60,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 60 by 1"
+],
+[
+"inhibited",
+0,
+"module is inhibited in the project (info only; may be unused)"
+]
+]
+},
+{
+"id": 295,
+"score": 83,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+0,
+"machine criticality 3/5 multiplies 83 by 1"
+]
+]
+},
+{
+"id": 296,
+"score": 63,
+"band": "high",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"criticality",
+18,
+"machine criticality 5/5 multiplies 45 by 1.4"
+]
+]
+},
+{
+"id": 297,
+"score": 98,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+15,
+"installed firmware 6.001 is 12 years old"
+],
+[
+"downtime_cost",
+10,
+"downtime costs 60000 per hour"
+],
+[
+"criticality",
+28,
+"machine criticality 5/5 multiplies 70 by 1.4"
+]
+]
+},
+{
+"id": 298,
+"score": 84,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"failure_frequency",
+10,
+"4 failure work order(s) in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"failure_downtime",
+5,
+"10 h of failure downtime in the last 24 months (source: wo.csv row 2 (WO-1))"
+],
+[
+"criticality",
+24,
+"machine criticality 5/5 multiplies 60 by 1.4"
+]
+]
+},
+{
+"id": 299,
+"score": 100,
+"band": "critical",
+"factors": [
+[
+"lifecycle",
+15,
+"lifecycle status not known"
+],
+[
+"spares",
+30,
+"no spare in stock"
+],
+[
+"firmware_age",
+8,
+"installed firmware 6.001 is 6 years old"
+],
+[
+"downtime_cost",
+5,
+"downtime costs 12000 per hour"
+],
+[
+"failure_frequency",
+15,
+"7 failure work order(s) in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"failure_downtime",
+10,
+"33.3333 h of failure downtime in the last 24 months (source: imported CMMS work orders)"
+],
+[
+"criticality",
+33,
+"machine criticality 5/5 multiplies 83 by 1.4"
+],
+[
+"cap",
+-16,
+"score capped at 100"
+]
+]
+}
+]

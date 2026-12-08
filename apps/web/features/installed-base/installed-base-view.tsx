@@ -7,7 +7,7 @@ import { Copilot } from "@/features/copilot/copilot";
 import { useStoreroom } from "@/features/storeroom/use-storeroom";
 import { SparesCell } from "@/features/storeroom/spares-cell";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, ButtonLink, Card, CatalogNo, EmptyState, Input, PageHeader, Skeleton, StatusPill, Td, Th, cx } from "@/components/ui/primitives";
+import { Badge, Button, ButtonLink, Card, CatalogNo, EmptyState, Input, PageHeader, Select, Skeleton, StatusPill, Td, Th, cx } from "@/components/ui/primitives";
 import { lifecycleOf, STATUS_RANK } from "@/features/risk/lifecycle";
 import { DEMO_LIFECYCLE, LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { devicesToCsv } from "@/lib/csv";
@@ -16,6 +16,10 @@ import { groupByMachine, type MachineGroup } from "./group-by-machine";
 import { deviceHref, storedIdFor } from "@/features/plants/device-ref";
 import { loadDeviceIndex } from "@/features/plants/device-index-load";
 import { useLoad } from "@/features/plants/use-load";
+import { CategoryLabel } from "@/features/plants/category-icon";
+import { categoryLabel, matchesCategory, toCategory, type CategoryFilter } from "@/features/plants/equipment";
+import { buildEquipmentRows, categoryOptions, filterEquipment } from "./plant-equipment";
+import { EquipmentSection, loadPlantEquipment } from "./equipment-section";
 
 type Key = "status" | "name" | "catalog_number" | "series" | "firmware" | "slot" | "address" | "inhibited";
 const HEADERS: [Key, string][] = [
@@ -51,6 +55,12 @@ export function InstalledBaseView() {
   const [q, setQ] = useState("");
   const [onlyInhibited, setOnlyInhibited] = useState(false);
   const [onlyNoSpare, setOnlyNoSpare] = useState(false);
+  const [category, setCategory] = useState<CategoryFilter>("all");
+  // Whole machines across every plant (compressors, robots, CNC, tools, instruments), next to the PLC devices.
+  const equipment = useLoad(loadPlantEquipment, []);
+  const equipmentRows = useMemo(() => buildEquipmentRows(equipment.data ?? [], DEMO_LIFECYCLE), [equipment.data]);
+  const shownEquipment = useMemo(() => filterEquipment(equipmentRows, category, q), [equipmentRows, category, q]);
+  const showDevices = matchesCategory("plc_cell", category);
   const { items, matches, rejected, busy, error, csvInput, upload: uploadStoreroom } = useStoreroom(result.devices);
   const [sort, setSort] = useState<{ k: Key; dir: 1 | -1 }>({ k: "status", dir: 1 });
   // Device pages are addressed by stored id. Until the index loads, names show without a link.
@@ -120,13 +130,18 @@ export function InstalledBaseView() {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name, catalog #, address…" aria-label="Filter devices"
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name, catalog #, model…" aria-label="Filter devices and equipment"
           className="h-10 w-full sm:w-72" />
+        <Select value={category} onChange={(e) => setCategory(toCategory(e.target.value) ?? "all")} aria-label="Filter by equipment category"
+          className="h-10 w-full sm:w-64">
+          <option value="all">All categories</option>
+          {categoryOptions(equipmentRows, result.devices.length > 0).map((c) => <option key={c} value={c}>{categoryLabel(c)}</option>)}
+        </Select>
         <label className="flex h-10 items-center gap-2 text-ink"><input type="checkbox" className="size-4 accent-accent" checked={onlyInhibited} onChange={(e) => setOnlyInhibited(e.target.checked)} /> Inhibited only</label>
         <label className="flex h-10 items-center gap-2 text-ink"><input type="checkbox" className="size-4 accent-accent" checked={onlyNoSpare} disabled={!matches} onChange={(e) => setOnlyNoSpare(e.target.checked)} /> Only devices without spares</label>
         <input ref={csvInput} type="file" accept=".csv" className="hidden" aria-label="Storeroom CSV" onChange={(e) => uploadStoreroom(e.target.files?.[0])} />
         <Button className="h-10" onClick={() => csvInput.current?.click()} disabled={busy}>{busy ? "Matching…" : "Upload storeroom CSV"}</Button>
-        <span className="text-xs tabular-nums text-ink-muted">{rows.length} of {result.devices.length}</span>
+        {showDevices && <span className="text-xs tabular-nums text-ink-muted">{rows.length} of {result.devices.length} devices</span>}
         <Button className="ml-auto h-10" onClick={exportCsv}>Export CSV</Button>
       </div>
 
@@ -139,14 +154,19 @@ export function InstalledBaseView() {
         </Card>
       )}
 
-      {rows.length === 0 && <EmptyState title="No devices match" body="Clear the filter or the checkboxes to see every device." />}
-      {groups.map((g) => {
+      {(category === "all" || !showDevices) && (
+        <EquipmentSection rows={shownEquipment} total={equipmentRows.length} loading={!equipment.data && equipment.error == null} error={equipment.error} />
+      )}
+
+      {showDevices && rows.length === 0 && <EmptyState title="No devices match" body="Clear the filter or the checkboxes to see every device." />}
+      {showDevices && groups.map((g) => {
         const groupRows = rows.filter((d) => machineOf.get(d.name) === g.machine);
         if (groupRows.length === 0) return null;
         return (
           <section key={g.machine} aria-label={`Machine ${g.machine}`} className="rounded-lg border border-line bg-surface shadow-card">
             <div className="sticky top-0 z-10 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-t-lg border-b border-line bg-surface-sunken px-4 py-2">
               <h2 className="text-sm font-semibold text-ink">{g.machine}</h2>
+              <CategoryLabel category="plc_cell" />
               <span className="text-xs tabular-nums text-ink-muted">{g.devices.length} devices</span>
               {matches && <CoverageSummary g={g} />}
             </div>
