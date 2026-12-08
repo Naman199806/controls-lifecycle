@@ -7,7 +7,7 @@ dependencies = ["pydantic>=2.6", "parser", "rules"]
 [project.optional-dependencies]
 anthropic = ["anthropic>=0.40"]
 openai = ["openai>=1.50"]
-dev = ["pytest>=8", "pillow>=10"]
+dev = ["pytest>=8", "pillow>=10", "reportlab>=4"]
 
 [build-system]
 requires = ["setuptools>=68"]

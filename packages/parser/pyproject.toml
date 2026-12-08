@@ -3,10 +3,10 @@ name = "parser"
 version = "0.1.0"
 description = "PLC export parsers (L5X first) for the controls lifecycle platform"
 requires-python = ">=3.11"
-dependencies = ["defusedxml>=0.7"]
+dependencies = ["defusedxml>=0.7", "pypdf>=4.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "hypothesis>=6"]
+dev = ["pytest>=8", "hypothesis>=6", "reportlab>=4"]
 
 [build-system]
 requires = ["setuptools>=68"]
