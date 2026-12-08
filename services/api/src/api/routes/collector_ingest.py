@@ -12,6 +12,8 @@ collector only reads from OPC UA servers and MQTT brokers, and nothing here writ
 """
 from __future__ import annotations
 
+import logging
+
 from datetime import datetime
 from typing import Literal, Optional
 from uuid import UUID
@@ -131,6 +133,20 @@ def _samples_sync(principal, body: SamplesIn) -> SamplesOut:
                       parameters=[ParameterRef(tag=t, parameter_id=p) for t, p in sorted(res.parameters.items())])
 
 
+def _auto_open_incidents(s, machine_id, items) -> None:
+    """Brief 91: a new fault may open an incident (per-machine setting). Best effort: never fails the upload."""
+    import contextlib
+
+    try:
+        from store import alarm_maps
+        conn = getattr(s, "conn", None)
+        # a savepoint, so a failed auto-open cannot abort the transaction holding the saved state events
+        with (conn.begin_nested() if conn is not None and hasattr(conn, "begin_nested") else contextlib.nullcontext()):
+            alarm_maps.on_live_events(s, machine_id, items)
+    except Exception:  # noqa: BLE001 - the state events are already saved; log and carry on
+        logging.getLogger(__name__).warning("auto-open incident skipped", exc_info=True)
+
+
 @router.post("/collector/events", response_model=EventsOut)
 async def upload_events(body: EventsIn, principal=Depends(require("ingest:write"))) -> EventsOut:
     return await run_in_threadpool(_events_sync, principal, body)
@@ -143,6 +159,7 @@ def _events_sync(principal, body: EventsIn) -> EventsOut:
              for e in body.events]
     with tenant_db(principal) as s:
         res = live.save_events(s, body.source, body.machine_id, items)
+        _auto_open_incidents(s, body.machine_id, items)
     return EventsOut(source_id=res.source_id, received=res.received, opened=res.opened, closed=res.closed,
                      ignored=res.ignored, state=res.state, last_seen=res.last_seen)
 

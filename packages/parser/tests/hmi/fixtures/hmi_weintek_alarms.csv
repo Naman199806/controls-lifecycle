@@ -1,0 +1,4 @@
+Category,Priority,Address type,PLC name,Read address,Condition,Trigger value,Content
+0,High,Bit,Local HMI,LB-100,bt: 1,,Conveyor overload
+0,Middle,Word,PLC,D-200.5,bt: 1,,Label sensor fault
+1,Low,Word,PLC,D-300,==,7,Recipe mismatch

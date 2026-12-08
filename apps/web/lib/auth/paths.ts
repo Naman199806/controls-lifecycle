@@ -8,10 +8,11 @@ export function safeNext(next: string | null | undefined): string {
   return next;
 }
 
-const PUBLIC_PREFIXES = ["/login", "/auth/"];
+const PUBLIC_PREFIXES = ["/login", "/auth/", "/hmi/"];  // /hmi/{machine}?t=token: view-only, token-checked by the API
 
 /** Paths reachable without a session. */
 export function isPublicPath(pathname: string): boolean {
   if (pathname === "/favicon.ico") return true;
+  if (pathname === "/hmi/setup" || pathname.startsWith("/hmi/setup/")) return false;  // token setup needs a login
   return PUBLIC_PREFIXES.some((p) => (p.endsWith("/") ? pathname.startsWith(p) : pathname === p || pathname.startsWith(`${p}/`)));
 }

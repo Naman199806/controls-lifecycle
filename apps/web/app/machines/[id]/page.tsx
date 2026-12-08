@@ -4,7 +4,7 @@ import { Suspense, useMemo, useRef, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
-import { Button, Card, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui/primitives";
+import { Button, ButtonLink, Card, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant, ingestIntoMachine, listMachineDevices, machineCoverage } from "@/features/plants/api";
 import { summarizeCoverage } from "@/features/plants/coverage";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
@@ -147,6 +147,7 @@ function MachinePageInner() {
           </Button>
           <ExportReportButton scope="machine" id={machine.id} plantId={plant.id} />
           <OpenIncidentLink machineId={machine.id} source="machine" />
+          <ButtonLink href={`/hmi/setup/${encodeURIComponent(machine.id)}`} size="sm">HMI view</ButtonLink>
         </>}
       />
       <MachineTabs machineId={machine.id} lineId={machine.line_id} />
