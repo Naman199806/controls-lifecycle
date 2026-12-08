@@ -177,3 +177,20 @@ def test_rls_policy_on_live_source(engine, tenants):
         rls = conn.execute(text("select relrowsecurity from pg_class where relname = 'live_source'")).scalar_one()
         pol = conn.execute(text("select count(*) from pg_policies where tablename = 'live_source'")).scalar_one()
     assert rls and pol == 1
+
+
+def test_live_view_reads_current_state_and_open_downtime(a):
+    with a() as s:
+        m = machine(s)
+        live.save_events(s, "opcua", m.id, [st("running", 0), st("faulted", 10, "F12", "Jam at infeed")])
+        states = live.machine_states(s, [m.id])
+        cur = states[m.id]
+        assert (cur.state, cur.since, cur.reason_code, cur.source) == (
+            "faulted", T0 + timedelta(minutes=10), "F12", "opcua")
+        (d,) = live.downtime_between(s, [m.id], T0, T0 + timedelta(hours=1))
+        assert d.state == "faulted" and d.ended_at is None and d.started_at == T0 + timedelta(minutes=10)
+        live.save_events(s, "opcua", m.id, [st("running", 25)])
+        (d,) = live.downtime_between(s, [m.id], T0, T0 + timedelta(hours=1))
+        assert d.ended_at == T0 + timedelta(minutes=25)
+        assert live.downtime_between(s, [m.id], T0 + timedelta(hours=2), T0 + timedelta(hours=3)) == []
+        assert live.machine_states(s, []) == {} and live.downtime_between(s, [], T0, T0) == []

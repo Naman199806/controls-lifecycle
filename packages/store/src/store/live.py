@@ -338,7 +338,7 @@ def machine_states(s: TenantSession, machine_ids: Sequence[UUID]) -> dict[UUID, 
     got = rows(s, """
         select distinct on (machine_id) machine_id, kind, state, state_since, state_reason_code,
                state_reason_text, last_seen
-        from live_source where machine_id = any(:ids) and state is not null
+        from live_source where machine_id = any(cast(:ids as uuid[])) and state is not null
         order by machine_id, state_since desc nulls last, last_seen desc nulls last""",
                ids=[str(m) for m in machine_ids])
     return {r.machine_id: LiveState(machine_id=r.machine_id, state=r.state, since=r.state_since,
@@ -355,7 +355,7 @@ def downtime_between(s: TenantSession, machine_ids: Sequence[UUID], start: datet
         select machine_id, coalesce(live_state, 'stopped') as state, started_at,
                case when is_open then null else ended_at end as ended_at, reason_code, reason_text
         from downtime_event
-        where machine_id = any(:ids) and started_at <= :b and (is_open or ended_at >= :a)
+        where machine_id = any(cast(:ids as uuid[])) and started_at <= :b and (is_open or ended_at >= :a)
         order by started_at limit 5000""", ids=[str(m) for m in machine_ids], a=start, b=end)
     return [LiveDowntime(machine_id=r.machine_id, state=r.state, started_at=r.started_at, ended_at=r.ended_at,
                          reason_code=r.reason_code, reason_text=r.reason_text) for r in got]
