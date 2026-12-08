@@ -1,0 +1,138 @@
+"""The live connection loop (brief 113): test, browse, subscribe the confirmed map, store and forward.
+
+Three tasks share one stop event:
+  reader    connect (backoff 1 s, 2 s ... reconnect_max_s) -> browse -> report the test result -> fetch the signal
+            map -> subscribe its addresses. Every map_refresh_s the map is fetched again; when its addresses
+            change the reader resubscribes. A lost source is reported (health "down") and retried.
+  uploader  every flush_interval_s, send buffered values (oldest first) to the API in a worker thread.
+  health    every health_interval_s, report up / down, the buffered count and this host's clock.
+
+Values go to the disk buffer first, so an internet outage loses nothing (store-and-forward). Read-only toward the
+plant always: the source adapter only reads; the only writes are HTTPS calls to our own API.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+from typing import Any, Optional
+
+import httpx
+
+from collector.errors import CollectorConfigError
+from collector.mapping.buffer import SignalBuffer
+from collector.mapping.config import ConnectionConfig
+from collector.mapping.uplink import SignalMap, Uplink
+from collector.sources.base import Source, Value
+
+log = logging.getLogger("collector.connection")
+
+
+async def _sleep(stop: asyncio.Event, seconds: float) -> None:
+    try:
+        await asyncio.wait_for(stop.wait(), timeout=seconds)
+    except asyncio.TimeoutError:
+        pass
+
+
+async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.Client, stop: asyncio.Event,
+                         stats_out: Optional[dict[str, Any]] = None) -> None:
+    stats: dict[str, Any] = stats_out if stats_out is not None else {}
+    stats.update(connected=False, values=0, sent=0, dropped=0, buffered=0, last_error=None)
+    buffer = SignalBuffer(cfg.state_dir / f"connection-{cfg.connection_id}.sqlite", max_rows=cfg.buffer_max_rows)
+    uplink = Uplink(http, cfg.connection_id, backoff_base=min(5.0, cfg.flush_interval_s))
+    fatal: list[BaseException] = []
+
+    def on_value(v: Value) -> None:
+        if not v.good:
+            return
+        buffer.add([v])
+        stats["values"] += 1
+
+    async def reader() -> None:
+        attempt = 0
+        while not stop.is_set():
+            try:
+                await source.connect()
+            except CollectorConfigError as e:
+                fatal.append(e)
+                stop.set()
+                return
+            except Exception as e:                                   # unreachable, refused, bad login
+                attempt += 1
+                stats["last_error"] = f"{type(e).__name__}: {e}"
+                await asyncio.to_thread(_quiet, uplink.send_browse, [], ok=False, error=stats["last_error"][:500])
+                await _sleep(stop, min(cfg.reconnect_max_s, 2 ** (attempt - 1)))
+                continue
+            attempt = 0
+            stats["connected"] = True
+            current: list[str] = []
+            try:
+                nodes = await source.browse()
+                await asyncio.to_thread(_quiet, uplink.send_browse, nodes, ok=True)
+                while not stop.is_set():
+                    m = await asyncio.to_thread(_map_or_none, uplink)
+                    if m is not None and m.addresses != current:
+                        await source.unsubscribe()
+                        if m.addresses:
+                            await source.subscribe(m.addresses, on_value, period_ms=cfg.period_ms)
+                        current = m.addresses
+                        stats["subscribed"] = len(current)
+                    await _sleep(stop, cfg.map_refresh_s)
+            except CollectorConfigError as e:                        # e.g. an OPC UA user that can write
+                fatal.append(e)
+                stop.set()
+            except Exception as e:
+                stats["last_error"] = f"{type(e).__name__}: {e}"
+                log.warning("connection source lost; reconnecting", extra={"kind": cfg.kind})
+                await asyncio.to_thread(uplink.send_health, "down", buffered=buffer.count(), error=stats["last_error"])
+            finally:
+                stats["connected"] = False
+                try:
+                    await source.close()
+                except Exception:
+                    pass
+
+    async def uploader() -> None:
+        while True:
+            r = await asyncio.to_thread(uplink.flush, buffer)
+            stats["sent"] += r.sent
+            stats["dropped"] += r.dropped
+            stats["buffered"] = buffer.count()
+            if stop.is_set():
+                return
+            await _sleep(stop, cfg.flush_interval_s)
+
+    async def health() -> None:
+        while not stop.is_set():
+            await asyncio.to_thread(uplink.send_health, "up" if stats["connected"] else "down",
+                                    buffered=buffer.count(), error=None if stats["connected"] else stats["last_error"])
+            await _sleep(stop, cfg.health_interval_s)
+
+    try:
+        await asyncio.gather(reader(), uploader(), health())
+        # last flush after the reader closed, so values from the final moments are sent too
+        r = await asyncio.to_thread(uplink.flush, buffer)
+        stats["sent"] += r.sent
+        stats["buffered"] = buffer.count()
+    finally:
+        buffer.close()
+    if fatal:
+        raise fatal[0]
+
+
+def _quiet(fn, *a, **kw) -> None:
+    try:
+        fn(*a, **kw)
+    except httpx.HTTPError:
+        log.warning("connection report to the API failed", exc_info=True)
+
+
+def _map_or_none(uplink: Uplink) -> Optional[SignalMap]:
+    try:
+        return uplink.fetch_map()
+    except httpx.HTTPError:
+        log.warning("could not fetch the signal map; keeping the current one")
+        return None
+
+
+__all__ = ["run_connection"]

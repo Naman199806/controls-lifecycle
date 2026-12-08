@@ -1,0 +1,260 @@
+"""In-memory stand-in for store.connections (brief 113). Derived rows go into a FakeKpis (kpis_fake), so the
+KPI routes read them like imported rows. Shared by route and e2e tests; the real store is covered by
+packages/store/tests/test_connections_db.py and tests/test_connections_db.py."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
+from typing import Any
+from uuid import UUID, uuid4
+
+import store
+from kpis_fake import FakeEvent, FakeKpis, FakeRun
+from store import connections as real
+from store.connections import (  # noqa: F401  (the route reads these names from the module)
+    DEFAULT_AUTOMATION, KINDS, ROLES, ConnEvent, Connection, DerivedRun, DerivedStop, MapIn, MapRow, RawSignal,
+    SaveSignalsResult, SignalIn, check_label,
+)
+from store.errors import StoreInvalidInput, StoreNotFound
+
+
+@dataclass
+class _Conn:
+    id: UUID
+    tenant: str
+    line_id: UUID
+    kind: str
+    endpoint_label: str
+    status: str = "draft"
+    last_seen: datetime | None = None
+    health: dict = field(default_factory=dict)
+    browse: list = field(default_factory=list)
+    automation: dict = field(default_factory=lambda: dict(DEFAULT_AUTOMATION))
+    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class FakeConnections:
+    MapIn, SignalIn, DerivedStop, DerivedRun = MapIn, SignalIn, DerivedStop, DerivedRun
+    KINDS, ROLES = KINDS, ROLES
+
+    def __init__(self, db, kpis: FakeKpis):
+        self.db = db
+        self.kpis = kpis
+        self.conns: dict[UUID, _Conn] = {}
+        self.maps: dict[UUID, list[MapRow]] = {}
+        self.events: dict[UUID, list[ConnEvent]] = {}
+        self.signals: dict[UUID, dict[tuple[str, datetime], Any]] = {}
+
+    # ---- connection
+    def _c(self, s, cid) -> _Conn:
+        c = self.conns.get(UUID(str(cid)))
+        if c is None or c.tenant != s.tenant_id:
+            raise StoreNotFound(f"connection {cid} not found")
+        return c
+
+    def _out(self, c: _Conn) -> Connection:
+        line = next((ln for ln in self.db.visible(type("S", (), {"tenant_id": c.tenant})(), "line")
+                     if ln.id == c.line_id), None)
+        return Connection(id=c.id, line_id=c.line_id, line_name=line.name if line else None, kind=c.kind,
+                          endpoint_label=c.endpoint_label, status=c.status, last_seen=c.last_seen, health=c.health,
+                          browse=c.browse, automation={**DEFAULT_AUTOMATION, **c.automation},
+                          mapped=len(self.maps.get(c.id, [])), created_at=c.created_at, updated_at=c.created_at)
+
+    def log_event(self, s, cid, kind, detail=None):
+        self.events.setdefault(UUID(str(cid)), []).insert(
+            0, ConnEvent(id=uuid4(), kind=kind, detail=dict(detail or {}), at=datetime.now(timezone.utc)))
+
+    def create(self, s, line_id, kind, endpoint_label):
+        if kind not in KINDS:
+            raise StoreInvalidInput("bad kind")
+        label = check_label(endpoint_label)
+        self.db.get(s, "line", line_id)
+        c = _Conn(id=uuid4(), tenant=s.tenant_id, line_id=UUID(str(line_id)), kind=kind, endpoint_label=label)
+        self.conns[c.id] = c
+        self.log_event(s, c.id, "created", {"kind": kind})
+        return self._out(c)
+
+    def get(self, s, cid):
+        return self._out(self._c(s, cid))
+
+    def list_connections(self, s, *, line_id=None, cursor=None, limit=None):
+        items = [self._out(c) for c in self.conns.values() if c.tenant == s.tenant_id
+                 and (line_id is None or c.line_id == UUID(str(line_id)))]
+        return store.Page(items=items, next_cursor=None)
+
+    def set_status(self, s, cid, status):
+        c = self._c(s, cid)
+        c.status = status
+        if status in ("on", "off"):
+            self.log_event(s, cid, status)
+        return self._out(c)
+
+    def set_automation(self, s, cid, *, open_incident_on_fault):
+        c = self._c(s, cid)
+        c.automation = {"open_incident_on_fault": bool(open_incident_on_fault)}
+        self.log_event(s, cid, "automation", c.automation)
+        return self._out(c)
+
+    def set_health(self, s, cid, health, *, event=None):
+        self._c(s, cid).health = dict(health)
+        if event:
+            self.log_event(s, cid, event, {k: health[k] for k in ("status", "warnings") if k in health})
+
+    def list_events(self, s, cid, *, limit=50):
+        self._c(s, cid)
+        return self.events.get(UUID(str(cid)), [])[:limit]
+
+    def save_browse(self, s, cid, items, *, ok, error=None):
+        c = self._c(s, cid)
+        if not ok:
+            self.log_event(s, cid, "test_failed", {"error": error})
+            return self._out(c)
+        c.browse = [{"address": i["address"], "name": i.get("name") or i["address"]} for i in items]
+        c.status = "tested" if c.status == "draft" else c.status
+        self.log_event(s, cid, "tested", {"browsed": len(c.browse)})
+        return self._out(c)
+
+    # ---- map
+    def get_map(self, s, cid):
+        self._c(s, cid)
+        return sorted(self.maps.get(UUID(str(cid)), []), key=lambda r: r.address)
+
+    def save_map(self, s, cid, items):
+        c = self._c(s, cid)
+        on_line = {m.id for m in self.db.visible(s, "machine") if str(m.line_id) == str(c.line_id)}
+        names = {m.id: m.name for m in self.db.visible(s, "machine")}
+        rows = []
+        for it in items:
+            if it.role not in ROLES:
+                raise StoreInvalidInput("bad role")
+            if it.machine_id not in on_line:
+                raise StoreInvalidInput("each mapped machine must be on the connection's line")
+            if it.role == "good_count" and not (it.params or {}).get("ideal_cycle_seconds"):
+                raise StoreInvalidInput("a good-count signal needs the machine's ideal cycle time")
+            rows.append(MapRow(id=uuid4(), address=it.address, machine_id=it.machine_id,
+                               machine_name=names.get(it.machine_id), role=it.role, params=dict(it.params or {}),
+                               confirmed_by=None, confirmed_at=datetime.now(timezone.utc), last_value=None,
+                               last_seen=None))
+        self.maps[c.id] = rows
+        if c.status in ("draft", "tested") and rows:
+            c.status = "mapped"
+        self.log_event(s, cid, "mapped", {"signals": len(rows)})
+        return self.get_map(s, cid)
+
+    # ---- signals
+    def save_signals(self, s, cid, items, *, received_at):
+        c = self._c(s, cid)
+        bucket = self.signals.setdefault(c.id, {})
+        mapped = {r.address for r in self.maps.get(c.id, [])}
+        acc = dup = un = 0
+        for it in items:
+            if it.ts.tzinfo is None:
+                raise StoreInvalidInput("ts must be aware")
+            key = (it.address, it.ts)
+            if key in bucket:
+                dup += 1
+            else:
+                v = it.value
+                bucket[key] = float(v) if isinstance(v, (int, float)) and not isinstance(v, str) else v
+                acc += 1
+            un += it.address not in mapped
+        for i, r in enumerate(self.maps.get(c.id, [])):
+            mine = [it for it in items if it.address == r.address]
+            if mine:
+                last = max(mine, key=lambda it: it.ts)
+                self.maps[c.id][i] = replace(r, last_value=str(last.value), last_seen=last.ts)
+        ts = [it.ts for it in items]
+        if ts:
+            c.last_seen = max([c.last_seen or min(ts), *ts])
+        return SaveSignalsResult(received=len(items), accepted=acc, duplicates=dup, unmapped=un,
+                                 first_ts=min(ts) if ts else None, last_ts=max(ts) if ts else None)
+
+    def signals_between(self, s, cid, start, end, *, addresses=None):
+        self._c(s, cid)
+        got = [RawSignal(a, t, v) for (a, t), v in self.signals.get(UUID(str(cid)), {}).items()
+               if start <= t < end and (addresses is None or a in addresses)]
+        return sorted(got, key=lambda r: (r.ts, r.address))
+
+    def last_before(self, s, cid, at_, addresses):
+        out = {}
+        for (a, t), v in self.signals.get(UUID(str(cid)), {}).items():
+            if a in addresses and t < at_ and (a not in out or t > out[a].ts):
+                out[a] = RawSignal(a, t, v)
+        return sorted(out.values(), key=lambda r: (r.ts, r.address))
+
+    def timestamps_since(self, s, cid, since):
+        out: dict[str, list] = {}
+        for (a, t) in sorted(self.signals.get(UUID(str(cid)), {}), key=lambda k: (k[0], k[1])):
+            if t >= since:
+                out.setdefault(a, []).append(t)
+        return out
+
+    # ---- derived rows
+    def derived_start(self, s, cid, at_):
+        starts = [e.started_at for e in self.kpis.events if getattr(e, "source_file", None) == f"conn:{cid}"
+                  and e.started_at < at_ <= e.ended_at]
+        return min([at_, *starts])
+
+    def replace_derived(self, s, cid, start, end, stops, runs):
+        c = self._c(s, cid)
+        tag = f"conn:{cid}"
+        before = {(e.machine_id, e.started_at) for e in self.kpis.events if e.source_file == tag
+                  and start <= e.started_at < end}
+        self.kpis.events = [e for e in self.kpis.events if not (e.source_file == tag and start <= e.started_at < end)]
+        self.kpis.runs = [r for r in self.kpis.runs if not (r.source_file == tag and start <= r.started_at < end)]
+        names = {m.id: m.name for m in self.db.visible(s, "machine")}
+        new = []
+        for st in stops:
+            self.kpis.events.append(FakeEvent(
+                id=uuid4(), tenant=s.tenant_id, line_id=c.line_id, machine_id=st.machine_id,
+                machine_name=names.get(st.machine_id), line_ref=None, machine_ref=None, started_at=st.start,
+                ended_at=st.end, reason_code=st.reason_code, reason_text=st.reason_text, planned=st.planned,
+                source_file=tag, source_row=1, match_method="connection"))
+            if (st.machine_id, st.start) not in before and st.state == "faulted":
+                new.append(st)
+        for rn in runs:
+            if rn.ideal_cycle_seconds:
+                self.kpis.runs.append(FakeRun(
+                    id=uuid4(), tenant=s.tenant_id, line_id=c.line_id, machine_id=rn.machine_id, line_ref=None,
+                    machine_ref=None, shift=rn.shift, started_at=rn.start, ended_at=rn.end, good=rn.good,
+                    scrap=rn.reject, ideal_cycle_seconds=rn.ideal_cycle_seconds, source_file=tag, source_row=1))
+        return new
+
+
+class FakeShifts:
+    """Only get_calendar (the route reads a line's shift calendar for periods)."""
+
+    def __init__(self, calendars=None):
+        self.calendars = dict(calendars or {})
+
+    def get_calendar(self, s, line_id):
+        return self.calendars.get(UUID(str(line_id)))
+
+
+class FakeIncidents:
+    IncidentIn = None
+
+    def __init__(self):
+        from store.incidents import IncidentIn
+        self.IncidentIn = IncidentIn
+        self.opened: list[Any] = []
+
+    def create(self, s, p):
+        inc = type("Incident", (), {"id": uuid4(), "title": p.title, "machine_id": p.machine_id,
+                                    "fault_code": p.fault_code, "started_at": p.started_at})()
+        self.opened.append(inc)
+        return inc
+
+
+def install_fake_connections(monkeypatch, db, kpis: FakeKpis | None = None, *, calendars=None):
+    kpis = kpis or FakeKpis(db)
+    conns = FakeConnections(db, kpis)
+    incidents = FakeIncidents()
+    monkeypatch.setattr(store, "kpis", kpis, raising=False)
+    monkeypatch.setattr(store, "connections", conns, raising=False)
+    monkeypatch.setattr(store, "shifts", FakeShifts(calendars), raising=False)
+    monkeypatch.setattr(store, "incidents", incidents, raising=False)
+    return conns, kpis, incidents
+
+
+__all__ = ["FakeConnections", "FakeIncidents", "FakeShifts", "install_fake_connections", "real"]

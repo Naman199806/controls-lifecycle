@@ -1,0 +1,15 @@
+{
+  "_note": "Synthetic PI Web API answers recorded for brief 113 tests. No real plant data.",
+  "dataservers": {"Items": [{"WebId": "F1DSsynth", "Name": "SYNTHPI"}]},
+  "points": {"Items": [
+    {"WebId": "P1state", "Name": "Filler3.State", "Path": "\\\\SYNTHPI\\Filler3.State"},
+    {"WebId": "P1good", "Name": "Filler3.GoodCount", "Path": "\\\\SYNTHPI\\Filler3.GoodCount"}
+  ]},
+  "value_state": {"Timestamp": "2026-12-01T06:30:00Z", "Value": {"Name": "Faulted", "Value": 3}, "Good": true},
+  "value_good": {"Timestamp": "2026-12-01T06:30:00Z", "Value": 1500.0, "Good": true},
+  "recorded_good": {"Items": [
+    {"Timestamp": "2026-12-01T06:00:00Z", "Value": 1000.0, "Good": true},
+    {"Timestamp": "2026-12-01T06:10:00Z", "Value": 1200.0, "Good": true},
+    {"Timestamp": "2026-12-01T06:11:00Z", "Value": "I/O Timeout", "Good": false}
+  ]}
+}

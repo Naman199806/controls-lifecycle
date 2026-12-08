@@ -1,0 +1,79 @@
+/** Live plant connections (brief 113). Read-only toward the plant: the collector only reads; these calls set up
+ *  the connection, the signal map and the KPI rules. Offline (no API configured) everything runs on ./mock. */
+import { api, API_CONFIGURED } from "@/lib/api";
+import { seededMockStore } from "./mock";
+import type { BrowseResult, ConnEvent, Connection, ConnectionKind, Health, MapItem, Preview } from "./types";
+
+const enc = encodeURIComponent;
+let mock: ReturnType<typeof seededMockStore> | null = null;
+const offline = () => (mock ??= seededMockStore());
+
+export async function listConnections(lineId?: string): Promise<Connection[]> {
+  if (!API_CONFIGURED) return offline().list(lineId);
+  const out: Connection[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < 20; i++) {
+    const page = await api.get<{ items: Connection[]; next_cursor: string | null }>("/connections",
+      { query: { line_id: lineId, cursor, limit: 200 } });
+    out.push(...page.items);
+    if (!page.next_cursor) break;
+    cursor = page.next_cursor;
+  }
+  return out;
+}
+
+export async function getConnection(id: string): Promise<Connection> {
+  if (!API_CONFIGURED) return offline().get(id);
+  return api.get<Connection>(`/connections/${enc(id)}`);
+}
+
+export async function createConnection(body: { line_id: string; kind: ConnectionKind; endpoint_label: string },
+  lineName: string): Promise<Connection> {
+  if (!API_CONFIGURED) return offline().create(body, lineName);
+  return api.post<Connection>("/connections", { body });
+}
+
+/** Offline only: what the collector's `test` command reports. With an API the collector does this itself. */
+export async function simulateCollectorTest(id: string): Promise<Connection> {
+  return offline().test(id);
+}
+
+export async function getBrowse(id: string, machines: { id: string; name: string }[]): Promise<BrowseResult> {
+  if (!API_CONFIGURED) return offline().browse(id, machines);
+  return api.get<BrowseResult>(`/connections/${enc(id)}/browse`);
+}
+
+export async function getMap(id: string): Promise<MapItem[]> {
+  if (!API_CONFIGURED) return offline().getMap(id);
+  return (await api.get<{ items: MapItem[] }>(`/connections/${enc(id)}/map`)).items;
+}
+
+export async function saveMap(id: string, items: MapItem[]): Promise<MapItem[]> {
+  if (!API_CONFIGURED) return offline().putMap(id, items);
+  return (await api.put<{ items: MapItem[] }>(`/connections/${enc(id)}/map`, { body: { items } })).items;
+}
+
+export async function getPreview(id: string, minutes = 10): Promise<Preview> {
+  if (!API_CONFIGURED) return offline().preview(id, minutes);
+  return api.get<Preview>(`/connections/${enc(id)}/preview`, { query: { minutes } });
+}
+
+export async function setConnectionOn(id: string, on: boolean): Promise<Connection> {
+  if (!API_CONFIGURED) return offline().setStatus(id, on);
+  return api.post<Connection>(`/connections/${enc(id)}/status`, { body: { on } });
+}
+
+export async function setAutoIncident(id: string, open: boolean): Promise<Connection> {
+  if (!API_CONFIGURED) return offline().setAutomation(id, open);
+  return api.put<Connection>(`/connections/${enc(id)}/automation`, { body: { open_incident_on_fault: open } });
+}
+
+export async function getHealth(id: string): Promise<Health> {
+  if (!API_CONFIGURED) return offline().health(id);
+  return api.get<Health>(`/connections/${enc(id)}/health`);
+}
+
+export async function listEvents(id: string): Promise<ConnEvent[]> {
+  if (!API_CONFIGURED) return offline().events(id);
+  return (await api.get<{ items: ConnEvent[] }>(`/connections/${enc(id)}/events`)).items;
+}

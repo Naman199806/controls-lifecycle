@@ -1,0 +1,553 @@
+"""Live plant signals -> run / stop events -> OEE, downtime by reason, MTBF / MTTR (brief 113). Deterministic.
+
+A live connection maps each machine's signals to one of five roles:
+
+    run_state     a state tag / topic / column: running, stopped, faulted or idle (a `StateRule` reads the value)
+    good_count    a counter of good parts (cumulative, as PLCs keep them; a drop means it was reset)
+    reject_count  a counter of rejected parts
+    fault_code    the machine's current fault / stop reason code ("" or 0 = none)
+    speed         the current speed (shown for information; it does not change OEE)
+
+Rules, in plain words:
+
+* Events. A machine's state changes when its state signal reads a different state; a repeat is not a change and
+  a value the rule table does not name keeps the previous state (counted as a warning). Before the first
+  state signal the state is unknown, so no event is made; a signal before the window gives the state at its
+  start. A stop (stopped / faulted / idle) takes as reason the newest non-empty fault code read at or before the
+  change, else the first one read up to `REASON_GRACE` later (PLCs often write the code a scan after the state).
+  A reason code in the machine's `planned_codes` (changeover, CIP ...) makes the stop planned. Idle (starved or
+  blocked) is an unplanned stop.
+* Counts. The difference between two readings of a counter is the parts made between them; a reading lower than
+  the one before means the counter was reset, and the new value is the count since the reset. The parts go to
+  the period in which the later reading falls (start exclusive, end inclusive).
+* Periods. The window is split on the hour and on shift edges; with a shift calendar only shift time is in a
+  period, so time between shifts is planned (not scheduled) and never a loss. Planned breaks are line-wide
+  planned stops.
+* KPIs. Periods and stops go to `rules.kpi` unchanged, so OEE, availability, performance, quality, the loss
+  Pareto and MTBF / MTTR follow the same definitions (and source) as file imports. Every event lists the raw
+  signals it came from (`refs`), and every period the counter readings that gave its counts.
+
+No LLM, no randomness, no network: inputs are sorted before use, so the same signals always give the same numbers.
+These are production KPIs: they never say a part is compatible or safe to install.
+"""
+from __future__ import annotations
+
+import math
+import re
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any, Iterable, Literal, Mapping, Optional, Sequence
+
+from pydantic import BaseModel, ConfigDict
+
+from . import kpi
+from .shift import ShiftWindow
+
+Role = Literal["run_state", "good_count", "reject_count", "fault_code", "speed"]
+State = Literal["running", "stopped", "faulted", "idle"]
+ROLES: tuple[str, ...] = ("run_state", "good_count", "reject_count", "fault_code", "speed")
+STOP_STATES = frozenset({"stopped", "faulted", "idle"})
+REASON_GRACE = timedelta(seconds=5)
+IDLE_TEXT = "Idle (starved or blocked)"
+SOURCE = ("Event and counter rules: brief 113 (rules.signals). KPI definitions: " + kpi.KPI_SOURCE)
+
+STALE_AFTER = timedelta(minutes=10)
+GAP_AFTER = timedelta(minutes=5)
+DRIFT_LIMIT_SECONDS = 60.0
+
+
+# ---- inputs ---------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Signal:
+    """One raw value read from the plant, already mapped to a machine and role."""
+    machine_id: str
+    role: str
+    ts: datetime
+    value: Any
+    ref: str = ""            # provenance: connection, address and time of the raw value
+
+    def _key(self):
+        return (self.ts, self.machine_id, self.role, self.ref, str(self.value))
+
+
+def _norm(v: Any) -> str:
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return str(v).strip().lower()
+
+
+@dataclass(frozen=True)
+class StateRule:
+    """Which raw values mean which state. Values compare as trimmed lower-case text (True = 1, 2.0 = 2)."""
+    running: tuple[Any, ...] = ("1", "true", "run", "running", "producing", "auto", "execute")
+    stopped: tuple[Any, ...] = ("0", "false", "stop", "stopped", "off", "manual")
+    faulted: tuple[Any, ...] = ("3", "fault", "faulted", "alarm", "error", "aborted", "held")
+    idle: tuple[Any, ...] = ("2", "idle", "starved", "blocked", "waiting", "suspended")
+    _table: dict = field(default_factory=dict, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        table: dict[str, str] = {}
+        for state in ("running", "stopped", "faulted", "idle"):
+            for v in getattr(self, state):
+                k = _norm(v)
+                if k in table and table[k] != state:
+                    raise ValueError(f"the value {v!r} is listed for more than one state")
+                table[k] = state
+        object.__setattr__(self, "_table", table)
+
+    def classify(self, value: Any) -> Optional[str]:
+        if value is None:
+            return None
+        return self._table.get(_norm(value))
+
+
+DEFAULT_STATE_RULE = StateRule()
+
+
+@dataclass(frozen=True)
+class MachineConfig:
+    machine_id: str
+    line_id: Optional[str] = None
+    ideal_cycle_seconds: Optional[float] = None
+    state_rule: StateRule = DEFAULT_STATE_RULE
+    reasons: Mapping[str, str] = field(default_factory=dict)          # fault code -> text
+    planned_codes: frozenset[str] = frozenset()                         # codes that mean a planned stop
+
+
+# ---- outputs --------------------------------------------------------------------------------
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+def _min(seconds: float) -> float:
+    m = seconds / 60
+    return int(m) if m == int(m) else round(m, 3)
+
+
+class RunEvent(_Frozen):
+    machine_id: str
+    line_id: Optional[str]
+    state: str
+    start: datetime
+    end: datetime
+    reason_code: Optional[str]
+    reason_text: Optional[str]
+    planned: bool
+    refs: list[str]
+
+    @property
+    def minutes(self) -> float:
+        return _min((self.end - self.start).total_seconds())
+
+    @property
+    def is_stop(self) -> bool:
+        return self.state in STOP_STATES
+
+
+class CountPeriod(_Frozen):
+    machine_id: str
+    line_id: Optional[str]
+    shift: Optional[str]
+    start: datetime
+    end: datetime
+    good: int
+    reject: int
+    ideal_cycle_seconds: Optional[float]
+    resets: int
+    skipped: int
+    refs: list[str]               # good counter readings that gave the count (first, last)
+    reject_refs: list[str]
+
+
+class MachineKpi(_Frozen):
+    machine_id: str
+    oee: kpi.Oee
+    downtime_by_reason: list[kpi.ParetoRow]
+    reliability: Optional[kpi.Reliability]
+    avg_speed: Optional[float]
+    events: int
+    counted: bool                 # False: no counter mapped, only availability is known
+
+
+class SignalReport(_Frozen):
+    start: datetime
+    end: datetime
+    events: list[RunEvent]
+    counts: list[CountPeriod]
+    machines: list[MachineKpi]
+    line: kpi.Oee
+    by_period: list[kpi.Oee]
+    warnings: list[str]
+    source: str = SOURCE
+
+
+# ---- events ---------------------------------------------------------------------------------
+
+def _by_machine(signals: Iterable[Signal], role: str) -> dict[str, list[Signal]]:
+    out: dict[str, list[Signal]] = defaultdict(list)
+    for s in signals:
+        if s.role == role:
+            out[s.machine_id].append(s)
+    for v in out.values():
+        v.sort(key=Signal._key)
+    return out
+
+
+def _code(v: Any) -> Optional[str]:
+    if v is None or isinstance(v, bool):
+        return None
+    if isinstance(v, float):
+        if not math.isfinite(v):
+            return None
+        v = int(v) if v.is_integer() else v
+    text = str(v).strip()
+    return None if text in ("", "0") else text[:100]
+
+
+def _reason(codes: list[Signal], at: datetime) -> tuple[Optional[str], Optional[Signal]]:
+    newest: Optional[Signal] = None
+    for c in codes:
+        if c.ts <= at:
+            newest = c
+        else:
+            break
+    if newest is not None and _code(newest.value):
+        return _code(newest.value), newest
+    for c in codes:
+        if at < c.ts <= at + REASON_GRACE and _code(c.value):
+            return _code(c.value), c
+    return None, None
+
+
+def _events(signals: Sequence[Signal], machines: Sequence[MachineConfig], start: datetime,
+            end: datetime) -> tuple[list[RunEvent], int]:
+    states = _by_machine(signals, "run_state")
+    codes = _by_machine(signals, "fault_code")
+    out: list[RunEvent] = []
+    unknown = 0
+    for m in sorted(machines, key=lambda m: m.machine_id):
+        cur: Optional[tuple[str, datetime, Signal]] = None
+
+        def emit(until: datetime) -> None:
+            assert cur is not None
+            state, since, sig = cur
+            a = max(since, start)
+            if until <= a:
+                return
+            code = text = None
+            planned = False
+            refs = [sig.ref]
+            if state in STOP_STATES:
+                code, csig = _reason(codes.get(m.machine_id, []), since)
+                if code:
+                    text = m.reasons.get(code)
+                    planned = code in m.planned_codes
+                    refs.append(csig.ref if csig else "")
+                elif state == "idle":
+                    text = IDLE_TEXT
+            out.append(RunEvent(machine_id=m.machine_id, line_id=m.line_id, state=state, start=a, end=until,
+                                reason_code=code, reason_text=text, planned=planned, refs=refs))
+
+        for s in states.get(m.machine_id, []):
+            if s.ts >= end:
+                break
+            state = m.state_rule.classify(s.value)
+            if state is None:
+                unknown += 1
+                continue
+            if cur is not None and cur[0] == state:
+                continue
+            if cur is not None and s.ts > start:
+                emit(s.ts)
+            cur = (state, s.ts, s)
+        if cur is not None:
+            emit(end)
+    return out, unknown
+
+
+def build_events(signals: Sequence[Signal], machines: Sequence[MachineConfig], *, start: datetime,
+                 end: datetime) -> list[RunEvent]:
+    """Run / stop events of each machine in [start, end), oldest first per machine (see the module rules)."""
+    if end <= start:
+        raise ValueError("the window end must be after its start")
+    return _events(signals, machines, start, end)[0]
+
+
+def to_stops(events: Sequence[RunEvent], machines: Sequence[MachineConfig] = ()) -> list[kpi.Stop]:
+    """The stop events as `rules.kpi.Stop`s (planned or not), each with its raw-signal refs."""
+    return [kpi.Stop(line_id=e.line_id, machine_id=e.machine_id, start=e.start, end=e.end, planned=e.planned,
+                     reason_code=e.reason_code, reason_text=e.reason_text, ref="; ".join(r for r in e.refs if r))
+            for e in events if e.is_stop]
+
+
+# ---- periods and counts -----------------------------------------------------------------------
+
+def _hours(a: datetime, b: datetime) -> list[tuple[datetime, datetime]]:
+    out = []
+    cur = a
+    while cur < b:
+        nxt = cur.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+        out.append((cur, min(nxt, b)))
+        cur = min(nxt, b)
+    return out
+
+
+def split_periods(start: datetime, end: datetime, *, shifts: Optional[Sequence[ShiftWindow]] = None
+                  ) -> list[tuple[datetime, datetime, Optional[str]]]:
+    """[start, end) cut on the hour and on shift edges. With shifts, only time inside a shift is kept."""
+    if end <= start:
+        raise ValueError("the window end must be after its start")
+    if shifts is None:
+        return [(a, b, None) for a, b in _hours(start, end)]
+    out = []
+    for w in sorted(shifts, key=lambda w: (w.start, w.name)):
+        a, b = max(w.start, start), min(w.end, end)
+        if b > a:
+            out.extend((x, y, w.name) for x, y in _hours(a, b))
+    return out
+
+
+def _number(v: Any) -> Optional[float]:
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return float(v) if math.isfinite(v) else None
+    try:
+        f = float(str(v).strip())
+    except ValueError:
+        return None
+    return f if math.isfinite(f) else None
+
+
+def _deltas(readings: list[Signal]) -> tuple[list[tuple[datetime, float, Signal, Signal]], int, int]:
+    """(ts, parts, previous reading, this reading) for each step; resets and skipped (non-numeric) counted."""
+    out = []
+    resets = skipped = 0
+    prev: Optional[tuple[float, Signal]] = None
+    for s in readings:
+        v = _number(s.value)
+        if v is None:
+            skipped += 1
+            continue
+        if prev is not None:
+            if v >= prev[0]:
+                d = v - prev[0]
+            else:
+                d = v
+                resets += 1
+            out.append((s.ts, d, prev[1], s))
+        prev = (v, s)
+    return out, resets, skipped
+
+
+def count_periods(signals: Sequence[Signal], machines: Sequence[MachineConfig],
+                  periods: Sequence[tuple[datetime, datetime, Optional[str]]]) -> list[CountPeriod]:
+    """Good and reject parts per machine and period, from counter differences (see the module rules).
+    Only machines with a counter signal get rows."""
+    goods = _by_machine(signals, "good_count")
+    rejects = _by_machine(signals, "reject_count")
+    out: list[CountPeriod] = []
+    for m in sorted(machines, key=lambda m: m.machine_id):
+        if m.machine_id not in goods and m.machine_id not in rejects:
+            continue
+        g, g_resets, g_skip = _deltas(goods.get(m.machine_id, []))
+        r, r_resets, r_skip = _deltas(rejects.get(m.machine_id, []))
+        first = True
+        for a, b, label in periods:
+            gi = [x for x in g if a < x[0] <= b]
+            ri = [x for x in r if a < x[0] <= b]
+            out.append(CountPeriod(
+                machine_id=m.machine_id, line_id=m.line_id, shift=label, start=a, end=b,
+                good=int(round(sum(x[1] for x in gi))), reject=int(round(sum(x[1] for x in ri))),
+                ideal_cycle_seconds=m.ideal_cycle_seconds,
+                resets=(g_resets + r_resets) if first else 0, skipped=(g_skip + r_skip) if first else 0,
+                refs=[gi[0][2].ref, gi[-1][3].ref] if gi else [],
+                reject_refs=[ri[0][2].ref, ri[-1][3].ref] if ri else []))
+            first = False
+    return out
+
+
+def to_periods(counts: Sequence[CountPeriod]) -> list[kpi.Period]:
+    return [kpi.Period(line_id=c.line_id, machine_id=c.machine_id, shift=c.shift, start=c.start, end=c.end,
+                       good=c.good, scrap=c.reject, ideal_cycle_seconds=c.ideal_cycle_seconds or 0.0,
+                       ref="; ".join(c.refs + c.reject_refs)) for c in counts]
+
+
+# ---- report ---------------------------------------------------------------------------------
+
+def _unknown_perf(o: kpi.Oee) -> kpi.Oee:
+    return o.model_copy(update={"performance": None, "oee": None})
+
+
+def report(signals: Sequence[Signal], machines: Sequence[MachineConfig], *, start: datetime, end: datetime,
+           shifts: Optional[Sequence[ShiftWindow]] = None,
+           planned: Sequence[tuple[datetime, datetime, str]] = ()) -> SignalReport:
+    """Events, counts and KPIs per machine and for the line in [start, end)."""
+    if end <= start:
+        raise ValueError("the window end must be after its start")
+    sigs = sorted(signals, key=Signal._key)
+    events, unknown = _events(sigs, machines, start, end)
+    windows = split_periods(start, end, shifts=shifts)
+    counts = count_periods(sigs, machines, windows)
+    counted = {c.machine_id for c in counts}
+    stops = to_stops(events, machines)
+    line_id = next((m.line_id for m in machines if m.line_id), None)
+    stops += [kpi.Stop(line_id=line_id, machine_id=None, start=a, end=b, planned=True, reason_code=None,
+                       reason_text=label or "Planned break", ref="shift calendar") for a, b, label in planned]
+    # machines with no counter still get periods (zero parts), so availability is known
+    periods = to_periods(counts) + [
+        kpi.Period(line_id=m.line_id, machine_id=m.machine_id, shift=label, start=a, end=b, good=0, scrap=0,
+                   ideal_cycle_seconds=0.0, ref="no counter mapped")
+        for m in machines if m.machine_id not in counted for a, b, label in windows]
+    speeds = _by_machine(sigs, "speed")
+    warnings: list[str] = []
+    out: list[MachineKpi] = []
+    for m in sorted(machines, key=lambda m: m.machine_id):
+        mp = [p for p in periods if p.machine_id == m.machine_id]
+        ms = [s for s in stops if s.machine_id in (m.machine_id, None)]
+        o = kpi.oee(mp, ms, key=m.machine_id)
+        if m.machine_id not in counted:
+            o = _unknown_perf(o)
+            warnings.append(f"{m.machine_id}: no good-count signal mapped, so performance, quality and OEE are unknown")
+        elif not m.ideal_cycle_seconds:
+            o = _unknown_perf(o)
+            warnings.append(f"{m.machine_id}: no ideal cycle time set, so performance and OEE are unknown")
+        own = [s for s in stops if s.machine_id == m.machine_id]
+        rel = kpi.reliability(own, basis_minutes=o.inputs.period_minutes, start=start, end=end)
+        sp = [v for v in (_number(s.value) for s in speeds.get(m.machine_id, []) if start <= s.ts < end)
+              if v is not None]
+        out.append(MachineKpi(
+            machine_id=m.machine_id, oee=o, downtime_by_reason=kpi.pareto(own, "reason", start=start, end=end),
+            reliability=rel[0] if rel else None, avg_speed=sum(sp) / len(sp) if sp else None,
+            events=sum(1 for e in events if e.machine_id == m.machine_id), counted=m.machine_id in counted))
+    if unknown:
+        warnings.append(f"{unknown} state value(s) matched no state in the rule table and were ignored")
+    resets = sum(c.resets for c in counts)
+    if resets:
+        warnings.append(f"{resets} counter reset(s) seen: counted from zero after each reset")
+    line = kpi.oee(periods, stops, key="line")
+    if not counted or any(not m.ideal_cycle_seconds for m in machines if m.machine_id in counted):
+        line = _unknown_perf(line)        # a line OEE missing a machine's parts or ideal cycle would read low
+    by_period = [kpi.oee([p for p in periods if p.start == a], stops, key=a.isoformat()) for a, _b, _l in windows]
+    return SignalReport(start=start, end=end, events=events, counts=counts, machines=out, line=line,
+                        by_period=by_period, warnings=warnings)
+
+
+# ---- mapping suggestions ----------------------------------------------------------------------
+
+class Suggestion(_Frozen):
+    address: str
+    role: str
+    machine_id: Optional[str]
+    why: str
+    confirmed: bool = False       # a person confirms every mapping before it is used
+
+
+_SPLIT = re.compile(r"[/\\.\-_:\s\[\]]+")
+_CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+_ROLE_WORDS: tuple[tuple[str, frozenset[str]], ...] = (
+    ("reject_count", frozenset({"reject", "rejects", "rejected", "scrap", "bad", "ng", "nok", "defect", "defects"})),
+    ("good_count", frozenset({"good", "produced", "output", "count", "counter", "parts", "pieces", "pcs", "total"})),
+    ("fault_code", frozenset({"fault", "faults", "alarm", "alarms", "error", "err", "reason", "stopreason"})),
+    ("speed", frozenset({"speed", "rate", "bpm", "ppm", "upm", "velocity"})),
+    ("run_state", frozenset({"state", "status", "running", "run", "mode", "machinestate"})),
+)
+
+
+def _alnum(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def _leaf_words(address: str) -> list[str]:
+    parts = [p for p in _SPLIT.split(address) if p]
+    leaf = address
+    for sep in ("/", "\\", "."):
+        leaf = leaf.rsplit(sep, 1)[-1]
+    words = [w.lower() for p in _SPLIT.split(leaf) if p for w in _CAMEL.split(p) if w]
+    return words or [p.lower() for p in parts[-1:]]
+
+
+def suggest_roles(addresses: Sequence[str], machines: Sequence[tuple[str, str]]) -> list[Suggestion]:
+    """A role (and machine, when its name is in the path) for each address whose last name reads like one.
+    Name matching only: a person confirms each suggestion before it is used."""
+    named = sorted(((mid, _alnum(name)) for mid, name in machines if _alnum(name)), key=lambda x: (-len(x[1]), x[0]))
+    out: list[Suggestion] = []
+    for addr in sorted(set(addresses)):
+        words = _leaf_words(addr)
+        role = word = None
+        for r, vocab in _ROLE_WORDS:
+            hit = next((w for w in words if w in vocab), None)
+            if hit:
+                role, word = r, hit
+                break
+        if role is None:
+            continue
+        segs = {_alnum(p) for p in _SPLIT.split(addr) if p}
+        machine = next((mid for mid, n in named if n in segs or any(n in s for s in segs)), None)
+        why = f"name has {word!r}"
+        if machine:
+            why += " and a path part matches the machine name"
+        out.append(Suggestion(address=addr, role=role, machine_id=machine, why=why))
+    return out
+
+
+# ---- health ---------------------------------------------------------------------------------
+
+class Gap(_Frozen):
+    address: str
+    start: datetime
+    end: datetime
+    minutes: float
+
+
+class Health(_Frozen):
+    status: Literal["ok", "degraded", "down"]
+    last_seen: Optional[datetime]
+    stale: list[str]
+    gaps: list[Gap]
+    clock_drift_seconds: Optional[float]
+    warnings: list[str]
+
+
+def assess_health(*, last_seen: Mapping[str, datetime], timestamps: Mapping[str, Sequence[datetime]],
+                  clock_drift_seconds: Optional[float], now: datetime, stale_after: timedelta = STALE_AFTER,
+                  gap_after: timedelta = GAP_AFTER, drift_limit_seconds: float = DRIFT_LIMIT_SECONDS) -> Health:
+    """Down: nothing at all within `stale_after`. Degraded: some tags stale, gaps in a tag's values longer
+    than `gap_after`, or the collector clock off by more than `drift_limit_seconds`. Otherwise ok."""
+    newest = max(last_seen.values()) if last_seen else None
+    stale = sorted(a for a, ts in last_seen.items() if now - ts > stale_after)
+    gaps: list[Gap] = []
+    for addr in sorted(timestamps):
+        ts = sorted(timestamps[addr])
+        for a, b in zip(ts, ts[1:]):
+            if b - a > gap_after:
+                gaps.append(Gap(address=addr, start=a, end=b, minutes=_min((b - a).total_seconds())))
+    warnings: list[str] = []
+    drift_bad = clock_drift_seconds is not None and abs(clock_drift_seconds) > drift_limit_seconds
+    if drift_bad:
+        warnings.append(f"the collector clock is {clock_drift_seconds:.0f} s off the server clock: "
+                        "check its time sync (NTP)")
+    if stale:
+        warnings.append(f"{len(stale)} signal(s) sent nothing for over {_min(stale_after.total_seconds())} min")
+    if gaps:
+        warnings.append(f"{len(gaps)} gap(s) longer than {_min(gap_after.total_seconds())} min in the values")
+    if newest is None or now - newest > stale_after:
+        status = "down"
+    elif stale or gaps or drift_bad:
+        status = "degraded"
+    else:
+        status = "ok"
+    return Health(status=status, last_seen=newest, stale=stale, gaps=gaps,
+                  clock_drift_seconds=clock_drift_seconds, warnings=warnings)
+
+
+__all__ = [
+    "DEFAULT_STATE_RULE", "Gap", "Health", "IDLE_TEXT", "MachineConfig", "MachineKpi", "REASON_GRACE", "ROLES",
+    "RunEvent", "CountPeriod", "Signal", "SignalReport", "StateRule", "Suggestion", "assess_health",
+    "build_events", "count_periods", "report", "split_periods", "suggest_roles", "to_periods", "to_stops",
+]

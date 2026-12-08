@@ -1,0 +1,222 @@
+"""collector.mapping (brief 113): local config, store-and-forward buffer, cloud uplink and the connection runner.
+
+The API is an httpx MockTransport; the plant is a FakeSource. Nothing touches the network.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+from datetime import datetime, timedelta, timezone
+from typing import Optional, Sequence
+
+import httpx
+import pytest
+
+from collector.errors import CollectorConfigError
+from collector.mapping import (
+    ConnectionConfig, SignalBuffer, SignalMap, Uplink, make_source, parse_connection_config, run_connection,
+)
+from collector.sources import Node, Source, SourceUnavailable, Value
+
+CID = "0193a0b0-0000-7000-8000-000000000113"
+UTC = timezone.utc
+T0 = datetime(2026, 12, 1, 6, tzinfo=UTC)
+
+
+# ---- config -------------------------------------------------------------------------------------
+
+def raw(kind="opcua", **source):
+    return {"api_url": "https://api.example.test", "api_key_env": "COLLECTOR_API_KEY", "connection_id": CID,
+            "state_dir": "state", "source": {"kind": kind, **source}}
+
+
+def test_config_per_kind_and_secrets_from_env(tmp_path):
+    cfg = parse_connection_config(raw(endpoint="opc.tcp://10.0.0.5:4840", username="ro", password_env="OPC_PW"),
+                                  base_dir=tmp_path)
+    assert cfg.kind == "opcua" and cfg.connection_id == CID and cfg.state_dir == tmp_path / "state"
+    src = make_source(cfg, env={"OPC_PW": "s3cret"})
+    assert src.kind == "opcua"
+    with pytest.raises(CollectorConfigError, match="OPC_PW"):
+        make_source(cfg, env={})
+    pi = parse_connection_config(raw("pi", base_url="https://pi.synth/piwebapi", username="ro", password_env="PI_PW"),
+                                 base_dir=tmp_path)
+    assert make_source(pi, env={"PI_PW": "x"}).kind == "pi"
+    for kind, extra in [("mqtt", {"host": "broker.local", "topics": ["plant/#"]}),
+                        ("canary", {"base_url": "https://canary/api/v2", "token_env": "CANARY_TOKEN"}),
+                        ("mes_rest", {"base_url": "https://mes", "path": "/export", "profile": "ignition"})]:
+        c = parse_connection_config(raw(kind, **extra), base_dir=tmp_path)
+        assert make_source(c, env={"CANARY_TOKEN": "t"}).kind == kind
+
+
+def test_config_refuses_unknown_keys_writes_and_inline_secrets(tmp_path):
+    with pytest.raises(CollectorConfigError, match="unknown"):
+        parse_connection_config(raw(endpoint="opc.tcp://x", write_back=True), base_dir=tmp_path)
+    with pytest.raises(CollectorConfigError, match="password_env"):
+        parse_connection_config(raw(endpoint="opc.tcp://x", password="inline"), base_dir=tmp_path)
+    with pytest.raises(CollectorConfigError, match="kind"):
+        parse_connection_config(raw("modbus", endpoint="x"), base_dir=tmp_path)
+    with pytest.raises(CollectorConfigError, match="https"):
+        parse_connection_config({**raw(endpoint="opc.tcp://x"), "api_url": "http://api.example.test"}, base_dir=tmp_path)
+    with pytest.raises(CollectorConfigError, match="connection_id"):
+        parse_connection_config({**raw(endpoint="opc.tcp://x"), "connection_id": "nope"}, base_dir=tmp_path)
+
+
+# ---- buffer -------------------------------------------------------------------------------------
+
+def test_buffer_keeps_values_across_restarts_and_caps(tmp_path):
+    p = tmp_path / "buf.sqlite"
+    b = SignalBuffer(p, max_rows=3)
+    b.add([Value("A", 1, T0), Value("B", "F12", T0), Value("C", True, T0), Value("D", 2.5, T0)])
+    assert b.count() == 3 and b.dropped == 1                         # oldest dropped past the cap
+    b.close()
+    b = SignalBuffer(p, max_rows=3)
+    ids, items = b.batch(10)
+    assert [i["address"] for i in items] == ["B", "C", "D"] and items[1]["value"] is True
+    assert items[0]["ts"] == "2026-12-01T06:00:00+00:00"
+    b.delete(ids)
+    assert b.count() == 0
+
+
+# ---- uplink -------------------------------------------------------------------------------------
+
+class FakeApi:
+    def __init__(self, *, fail_signals: int = 0, map_items=None, reject: Optional[int] = None):
+        self.fail_signals = fail_signals
+        self.reject = reject
+        self.map_items = map_items or []
+        self.calls: list[tuple[str, str, dict]] = []
+
+    def __call__(self, req: httpx.Request) -> httpx.Response:
+        body = json.loads(req.content) if req.content else {}
+        self.calls.append((req.method, req.url.path, body))
+        assert req.headers["X-API-Key"] == "k"
+        path = req.url.path
+        if path.endswith("/collector/map"):
+            return httpx.Response(200, json={"status": "mapped", "items": self.map_items})
+        if path.endswith("/collector/signals"):
+            if self.reject:
+                return httpx.Response(self.reject, json={"error": {"code": "X"}})
+            if self.fail_signals > 0:
+                self.fail_signals -= 1
+                return httpx.Response(503)
+            return httpx.Response(200, json={"received": len(body["items"]), "accepted": len(body["items"])})
+        return httpx.Response(200, json={})
+
+    def posted(self, suffix):
+        return [b for m, p, b in self.calls if m == "POST" and p.endswith(suffix)]
+
+
+def client(api):
+    return httpx.Client(base_url="https://api.example.test", headers={"X-API-Key": "k"},
+                        transport=httpx.MockTransport(api))
+
+
+def test_uplink_forwards_and_keeps_values_while_the_api_is_down(tmp_path):
+    api = FakeApi(fail_signals=1)
+    clock = [100.0]
+    up = Uplink(client(api), CID, clock=lambda: clock[0])
+    b = SignalBuffer(":memory:")
+    b.add([Value("A", 1, T0), Value("A", 0, T0 + timedelta(seconds=5))])
+    r = up.flush(b)
+    assert (r.sent, r.error is not None, b.count()) == (0, True, 2)          # 503: kept, back off
+    assert up.flush(b).skipped                                                 # still backing off
+    clock[0] += 10
+    r = up.flush(b)
+    assert (r.sent, b.count()) == (2, 0)
+    (sent,) = api.posted("/collector/signals")[-1:]
+    assert sent["items"][0] == {"address": "A", "ts": "2026-12-01T06:00:00+00:00", "value": 1} and sent["sent_at"]
+
+
+def test_uplink_drops_a_permanently_rejected_batch(tmp_path):
+    api = FakeApi(reject=422)
+    up = Uplink(client(api), CID)
+    b = SignalBuffer(":memory:")
+    b.add([Value("A", 1, T0)])
+    r = up.flush(b)
+    assert (r.sent, r.dropped, b.count()) == (0, 1, 0)
+
+
+def test_uplink_map_browse_and_health(tmp_path):
+    api = FakeApi(map_items=[{"address": "S", "machine_id": "m1", "role": "run_state", "params": {}}])
+    up = Uplink(client(api), CID)
+    m = up.fetch_map()
+    assert isinstance(m, SignalMap) and m.addresses == ["S"] and m.status == "mapped"
+    up.send_browse([Node("S", "Filler3/State")], ok=True)
+    up.send_browse([], ok=False, error="BadUserAccessDenied")
+    up.send_health("up", buffered=3)
+    assert api.posted("/collector/browse") == [
+        {"ok": True, "error": None, "items": [{"address": "S", "name": "Filler3/State"}]},
+        {"ok": False, "error": "BadUserAccessDenied", "items": []}]
+    (h,) = api.posted("/collector/health")
+    assert h["status"] == "up" and h["buffered"] == 3 and h["sent_at"]
+
+
+# ---- runner -------------------------------------------------------------------------------------
+
+class FakeSource(Source):
+    kind = "opcua"
+
+    def __init__(self, fail_connects: int = 0):
+        super().__init__()
+        self.fail_connects = fail_connects
+        self.subscribed: list[list[str]] = []
+        self.cb = None
+        self.closed = 0
+
+    async def connect(self):
+        if self.fail_connects:
+            self.fail_connects -= 1
+            raise SourceUnavailable("PLC unreachable")
+
+    async def close(self):
+        self.closed += 1
+
+    async def browse(self, path=None):
+        return [Node("ns=2;s=Filler3.State", "Filler3/State"), Node("ns=2;s=Filler3.Good", "Filler3/GoodCount")]
+
+    async def read(self, addresses: Sequence[str]):
+        return [Value(a, 1, T0) for a in addresses]
+
+    async def subscribe(self, addresses, callback, *, period_ms=1000):
+        self.subscribed.append(list(addresses))
+        self.cb = callback
+
+
+def test_runner_tests_browses_subscribes_and_forwards(tmp_path):
+    api = FakeApi(fail_signals=1, map_items=[
+        {"address": "ns=2;s=Filler3.State", "machine_id": "m1", "role": "run_state", "params": {}},
+        {"address": "ns=2;s=Filler3.Good", "machine_id": "m1", "role": "good_count",
+         "params": {"ideal_cycle_seconds": 2}}])
+    cfg = ConnectionConfig(api_url="https://api.example.test", api_key_env="K", connection_id=CID, kind="opcua",
+                           source={}, state_dir=tmp_path, flush_interval_s=0.05, health_interval_s=0.05,
+                           map_refresh_s=0.1, reconnect_max_s=0.05)
+    src = FakeSource(fail_connects=1)
+    stats: dict = {}
+
+    async def scenario():
+        stop = asyncio.Event()
+        task = asyncio.create_task(run_connection(cfg, source=src, http=client(api), stop=stop, stats_out=stats))
+        for _ in range(100):
+            if src.cb:
+                break
+            await asyncio.sleep(0.02)
+        src.cb(Value("ns=2;s=Filler3.State", 3, T0))
+        src.cb(Value("ns=2;s=Filler3.Good", 1500, T0))
+        src.cb(Value("ns=2;s=Filler3.Good", None, T0, good=False))            # bad quality: not sent
+        for _ in range(100):
+            if sum(len(b["items"]) for b in api.posted("/collector/signals")[1:]) >= 2:
+                break
+            await asyncio.sleep(0.02)
+        stop.set()
+        await task
+
+    asyncio.run(asyncio.wait_for(scenario(), 15))
+    browse = api.posted("/collector/browse")
+    assert browse[0]["ok"] is False and "PLC unreachable" in browse[0]["error"]   # first test failed, logged
+    assert browse[-1]["ok"] is True and len(browse[-1]["items"]) == 2
+    assert src.subscribed[0] == ["ns=2;s=Filler3.Good", "ns=2;s=Filler3.State"]
+    sent = [i for b in api.posted("/collector/signals") for i in b["items"]]
+    assert {(i["address"], i["value"]) for i in sent} >= {("ns=2;s=Filler3.State", 3), ("ns=2;s=Filler3.Good", 1500)}
+    assert stats["buffered"] == 0 and stats["connected"] is False and stats["values"] == 2
+    assert {h["status"] for h in api.posted("/collector/health")} >= {"up"}
+    assert src.closed >= 1
