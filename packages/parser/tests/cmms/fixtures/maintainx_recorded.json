@@ -1,0 +1,46 @@
+{
+  "_note": "Synthetic MaintainX REST responses (no customer data). Shapes follow docs/integrations/cmms.md; fields marked unverified there are best-effort.",
+  "/locations": [
+    {"locations": [
+      {"id": 501, "name": "Packaging hall", "parentId": null, "updatedAt": "2026-11-01T08:00:00Z"},
+      {"id": 502, "name": "Utilities", "parentId": null, "updatedAt": "2026-11-01T08:00:00Z"}
+    ], "nextCursor": null}
+  ],
+  "/assets": [
+    {"assets": [
+      {"id": 9001, "name": "Case packer 1", "description": "End-of-line case packer", "locationId": 501,
+       "parentId": null, "manufacturer": "Bosch", "model": "CUT 120", "serialNumber": "BP-1",
+       "criticality": "High", "assetTypes": ["Packaging"], "extraFields": {"Year installed": "2017"},
+       "createdAt": "2025-01-10T09:00:00Z", "updatedAt": "2026-11-20T10:00:00Z"},
+      {"id": 9002, "name": "Case packer 1 PLC", "description": null, "locationId": 501, "parentId": 9001,
+       "manufacturer": null, "model": "1769-L33ER", "serialNumber": null,
+       "extraFields": {"Manufacturer": "Allen-Bradley", "Criticality": "5"},
+       "createdAt": "2025-01-10T09:00:00Z", "updatedAt": "2026-11-21T10:00:00Z"}
+    ], "nextCursor": "assets-p2"},
+    {"assets": [
+      {"id": 9003, "name": "Air compressor 2", "locationId": 502, "manufacturer": "Atlas Copco", "model": "GA37",
+       "createdAt": "2025-01-10T09:00:00Z", "updatedAt": "2026-10-01T10:00:00Z"},
+      {"id": null, "name": "asset without an id", "updatedAt": "2026-11-22T10:00:00Z"}
+    ], "nextCursor": null}
+  ],
+  "/parts": [
+    {"parts": [
+      {"id": 7001, "name": "Power supply", "partNumber": "1769-PA4", "updatedAt": "2026-11-01T08:00:00Z"},
+      {"id": 7002, "name": "Proximity sensor", "partNumber": "872C-D3NP12-D4", "updatedAt": "2026-11-01T08:00:00Z"}
+    ], "nextCursor": null}
+  ],
+  "/workorders": [
+    {"workOrders": [
+      {"id": 30001, "sequentialId": 412, "title": "Case packer PLC lost power supply", "status": "DONE",
+       "assetId": 9002, "categories": ["Corrective"], "parts": [{"partId": 7001, "quantity": 1}],
+       "createdAt": "2026-11-22T06:15:00Z", "completedAt": "2026-11-22T07:00:00Z", "updatedAt": "2026-11-22T07:00:00Z"},
+      {"id": 30002, "sequentialId": 413, "title": "Monthly inspection", "status": "OPEN",
+       "assetId": 9003, "categories": ["Inspection"],
+       "createdAt": "2026-11-25T06:00:00Z", "completedAt": null, "updatedAt": "2026-11-25T06:00:00Z"},
+      {"id": 30003, "sequentialId": 414, "title": "Note with nothing to match", "status": "OPEN",
+       "createdAt": "2026-11-26T06:00:00Z", "updatedAt": "2026-11-26T06:00:00Z"},
+      {"id": 30004, "sequentialId": 415, "title": "Bad dates", "assetId": 9001, "status": "DONE",
+       "createdAt": "2026-11-27T06:00:00Z", "completedAt": "2026-11-20T06:00:00Z", "updatedAt": "2026-11-27T06:00:00Z"}
+    ], "nextCursor": null}
+  ]
+}
