@@ -54,7 +54,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e "packages/integrations/copia[dev]" -e "packages/integrations/sparetech[dev]"
+      - run: pip install -e packages/parser -e "packages/integrations/copia[dev]" -e "packages/integrations/sparetech[dev]"
       - run: pytest -q packages/integrations/copia/tests && pytest -q packages/integrations/sparetech/tests
 
   ai:
@@ -118,7 +118,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ../parser
+      - run: pip install -e ../parser -e ../rules
       - run: pip install -e ".[dev]"
       - run: pytest -q -rs   # Postgres RLS tests run via testcontainers (Docker is available on runners)
 
