@@ -113,7 +113,7 @@ def test_recommendations_supersede_decide_and_export(a):
         with pytest.raises(StoreInvalidInput):
             pm.save_analysis(s, m.id, [rec(action="add")])            # an add has no task
         page = pm.list_recommendations(s, line_id=ln.id, status="proposed")
-        assert [r.id for r in page.items] == [r.id for r in second]
+        assert sorted(r.id for r in page.items) == sorted(r.id for r in second)  # same-millisecond UUIDv7s: order not guaranteed
         with pytest.raises(StoreInvalidInput):
             pm.decide(s, second[1].id, accept=False)
         acc = pm.decide(s, second[0].id, accept=True)
