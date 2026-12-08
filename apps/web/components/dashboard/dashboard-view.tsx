@@ -9,6 +9,7 @@ import { categoryLabel, toCategory } from "@/features/plants/equipment";
 import { useLoad } from "@/features/plants/use-load";
 import { useTenant } from "@/features/tenants/tenant-provider";
 import { TakeTourButton } from "@/features/tour";
+import { KpiTiles } from "./kpi-tiles";
 import { loadDashboard, type DashboardData } from "./load-dashboard";
 import type { DeviceRow } from "./summarize";
 
@@ -27,12 +28,12 @@ export function DashboardView() {
       {error ? <DashboardError error={error} onRetry={reload} />
         : !data ? <DashboardSkeleton />
         : data.summary.devices === 0 && data.summary.machinesScored === 0 ? <FirstRunCard pendingReview={data.pendingReview} />
-        : <DashboardBody data={data} />}
+        : <DashboardBody data={data} tenantKey={active?.id ?? null} />}
     </div>
   );
 }
 
-function DashboardBody({ data }: { data: DashboardData }) {
+function DashboardBody({ data, tenantKey }: { data: DashboardData; tenantKey: string | null }) {
   const s = data.summary;
   const lc = (n: number) => (data.lifecycleKnown ? n : "—");
   const lcHint = data.lifecycleKnown ? undefined : "Lifecycle data not available yet";
@@ -51,6 +52,8 @@ function DashboardBody({ data }: { data: DashboardData }) {
           hint={lcHint ?? split(s.machineDiscontinued, s.discontinued)} />
         <Stat label="Parts with no spare" value={s.noSpare} tone={s.noSpare ? "danger" : undefined} hint="Nothing matching in the storeroom" />
       </div>
+
+      <KpiTiles tenantKey={tenantKey} />
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>
