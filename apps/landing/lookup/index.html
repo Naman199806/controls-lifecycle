@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Part lifecycle lookup: free, no login | Racklore</title>
+  <meta name="description" content="Type a catalog number and see its lifecycle status, the date it was last checked, the cited source and documented replacements with a rule verdict. Free, no login.">
+  <meta name="theme-color" content="#0a0f16">
+  <meta property="og:title" content="Part lifecycle lookup: free, no login">
+  <meta property="og:description" content="Lifecycle status, cited source and documented replacements for a catalog number. Every fact cites its source.">
+  <meta property="og:type" content="website">
+  <!-- The API that answers lookups (GET /public/parts/lookup). See docs/runbooks/public-lookup.md. -->
+  <meta name="racklore-api" content="https://controls-lifecycle-api-staging.onrender.com">
+  <link rel="canonical" href="https://racklore.ai/lookup/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/inter-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="lookup.css">
+  <script src="lookup.js" defer></script>
+</head>
+<body class="dark lookup-page">
+  <a class="skip" href="#main">Skip to the lookup</a>
+  <header class="site-header is-solid">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/" aria-label="Racklore home">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="10.7" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="14.9" y="6" width="2.6" height="12" rx="1" fill="currentColor"/></svg>
+        <span>Racklore</span>
+      </a>
+      <a class="btn btn-primary btn-sm lk-header-cta" href="/#waitlist">Sign up for a pilot</a>
+    </div>
+  </header>
+
+  <main id="main" class="lk-main">
+    <div class="wrap lk-wrap">
+      <p class="eyebrow">Free, no login</p>
+      <h1 class="lk-title">Part lifecycle lookup</h1>
+      <p class="lk-lede">Type a catalog number. You see its lifecycle status, when we last checked it, the source we cite, and documented replacements with a rule verdict. Only facts a person has confirmed are shown.</p>
+
+      <form id="lookup-form" class="lk-search" method="get" action="" role="search">
+        <label for="q">Catalog number</label>
+        <div class="lk-search-row">
+          <input id="q" name="q" type="search" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                 maxlength="40" pattern="[A-Za-z0-9 ./_+\-]+" required placeholder="1756-L61/B"
+                 aria-describedby="q-hint">
+          <button class="btn btn-primary" type="submit">Look up</button>
+        </div>
+        <p id="q-hint" class="lk-hint">Letters, digits, spaces and - / . _ + only. Exact catalog numbers, for example 1756-EN2T or 6ES7 315-2AG10-0AB0.</p>
+      </form>
+
+      <noscript><p class="lk-note">The lookup needs JavaScript. You can still <a href="/#waitlist">sign up for a pilot</a>.</p></noscript>
+
+      <div id="results" class="lk-results" aria-live="polite"></div>
+
+      <section id="notify" class="lk-notify" hidden aria-labelledby="notify-title">
+        <h2 id="notify-title">Not in our catalog yet: get notified</h2>
+        <p>We add parts people ask for. Leave your work email and we will tell you when <span class="mono" id="notify-part"></span> has a confirmed status.</p>
+        <form id="notify-form" class="lk-notify-form" name="waitlist" method="POST" action="/thanks.html">
+          <input type="hidden" name="form-name" value="waitlist">
+          <p class="hp">
+            <label for="bot-field">Leave this field empty</label>
+            <input id="bot-field" name="bot-field" tabindex="-1" autocomplete="off">
+          </p>
+          <input type="hidden" name="name" value="Part lookup">
+          <input type="hidden" id="notify-company" name="company" value="Part lookup">
+          <input type="hidden" name="role" value="Other">
+          <input type="hidden" name="plants" value="">
+          <div class="field">
+            <label for="notify-email">Work email</label>
+            <input id="notify-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+          </div>
+          <button class="btn btn-primary" type="submit">Get notified</button>
+          <p class="lk-fine">We use your email only for this and for pilot news. No tracking on this site.</p>
+        </form>
+      </section>
+
+      <aside class="lk-about" aria-label="About this lookup">
+        <h2>How to read a result</h2>
+        <ul>
+          <li><strong>Status</strong> comes from the vendor page we cite, confirmed by a person.</li>
+          <li><strong>Rule verdict</strong> comes from fixed replacement rules, each with its source. Without your installed firmware and keying, most verdicts are "Needs review".</li>
+          <li>Racklore is read-only. Check your installed system before you swap a part.</li>
+        </ul>
+        <a class="btn btn-ghost-dark" href="/#waitlist">Sign up for a pilot</a>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
