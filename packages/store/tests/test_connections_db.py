@@ -1,0 +1,207 @@
+"""store.connections against a real Postgres with RLS (brief 113). Skipped when no database is available.
+
+A connection belongs to one line; its signal map names machines of that line; raw signals are kept for
+traceability and preview; rows built from them land in downtime_event / production_run, where brief 75's
+KPI reads pick them up with no file import.
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from sqlalchemy import text
+
+from store import connections as cn
+from store import kpis, lines, machines, plants
+from store.errors import StoreInvalidInput, StoreNotFound
+
+T0 = datetime(2026, 12, 1, 6, 0, tzinfo=timezone.utc)
+
+
+def at(minutes):
+    return T0 + timedelta(minutes=minutes)
+
+
+def line_with(s, *names):
+    tag = uuid.uuid4().hex[:6]
+    p = plants.create(s, f"Conn plant {tag}")
+    ln = lines.create(s, p.id, "Line 1")
+    return ln, [machines.create(s, ln.id, n) for n in names]
+
+
+def connected(s, kind="opcua"):
+    ln, (m1, m2) = line_with(s, "Filler 3", "Capper")
+    c = cn.create(s, ln.id, kind, "Line 1 PLC (KepServer)")
+    return ln, m1, m2, c
+
+
+# ---- connection --------------------------------------------------------------------------------
+
+def test_create_get_list(a):
+    with a() as s:
+        ln, m1, _m2, c = connected(s)
+        assert (c.kind, c.status, c.line_id, c.endpoint_label) == ("opcua", "draft", ln.id, "Line 1 PLC (KepServer)")
+        assert c.automation == {"open_incident_on_fault": False}
+        assert cn.get(s, c.id).id == c.id
+        page = cn.list_connections(s, line_id=ln.id)
+        assert [x.id for x in page.items] == [c.id]
+        assert [e.kind for e in cn.list_events(s, c.id)] == ["created"]
+
+
+@pytest.mark.parametrize("label", ["opc.tcp://admin:secret@10.0.0.5:4840", "server=sql1;Password=hunter2",
+                                   "pi token: abc123", "   "])
+def test_endpoint_label_never_holds_secrets(a, label):
+    with a() as s:
+        ln, _ = line_with(s, "Filler")
+        with pytest.raises(StoreInvalidInput):
+            cn.create(s, ln.id, "opcua", label)
+
+
+def test_unknown_kind_and_foreign_line(a, b):
+    with a() as s:
+        ln, _ = line_with(s, "Filler")
+        with pytest.raises(StoreInvalidInput):
+            cn.create(s, ln.id, "modbus-write", "x")
+        lid = ln.id
+    with b() as s:
+        with pytest.raises(StoreNotFound):
+            cn.create(s, lid, "opcua", "B's attempt")
+
+
+def test_rls_hides_everything_from_another_tenant(a, b):
+    with a() as s:
+        _ln, m1, _m2, c = connected(s)
+        cn.save_map(s, c.id, [cn.MapIn("ns=2;s=State", m1.id, "run_state", {})])
+        cn.save_signals(s, c.id, [cn.SignalIn("ns=2;s=State", at(0), 1)], received_at=at(0))
+        cid = c.id
+    with b() as s:
+        with pytest.raises(StoreNotFound):
+            cn.get(s, cid)
+        assert cn.list_connections(s).items == []
+        for table in ("connection", "signal_map", "connection_event", "connection_signal"):
+            assert s.conn.execute(text(f"select count(*) from {table} where connection_id = :c" if table != "connection"
+                                       else "select count(*) from connection where id = :c"),
+                                  {"c": cid}).scalar_one() == 0
+        with pytest.raises(StoreNotFound):
+            cn.save_signals(s, cid, [cn.SignalIn("x", at(0), 1)], received_at=at(0))
+
+
+# ---- test, browse, map -------------------------------------------------------------------------------
+
+def test_browse_result_marks_the_connection_tested(a):
+    with a() as s:
+        _ln, _m1, _m2, c = connected(s)
+        got = cn.save_browse(s, c.id, [{"address": "ns=2;s=Filler3.State", "name": "State"}], ok=True)
+        assert got.status == "tested" and got.browse == [{"address": "ns=2;s=Filler3.State", "name": "State"}]
+        bad = cn.save_browse(s, c.id, [], ok=False, error="BadUserAccessDenied")
+        assert bad.status == "tested"                                     # a later failure is logged, not a reset
+        kinds = [e.kind for e in cn.list_events(s, c.id)]
+        assert kinds[:2] == ["test_failed", "tested"]
+
+
+def test_map_names_machines_of_the_line_only(a):
+    with a() as s:
+        _ln, m1, m2, c = connected(s)
+        rows = cn.save_map(s, c.id, [
+            cn.MapIn("Filler3.State", m1.id, "run_state", {"running": [1], "stopped": [0]}),
+            cn.MapIn("Filler3.Good", m1.id, "good_count", {"ideal_cycle_seconds": 2.0}),
+            cn.MapIn("Capper.State", m2.id, "run_state", {})])
+        assert [(r.address, r.role, r.machine_name) for r in rows] == [
+            ("Capper.State", "run_state", "Capper"), ("Filler3.Good", "good_count", "Filler 3"),
+            ("Filler3.State", "run_state", "Filler 3")]
+        assert cn.get(s, c.id).status == "mapped" and cn.get(s, c.id).mapped == 3
+        # replace, not append
+        assert len(cn.save_map(s, c.id, [cn.MapIn("Filler3.State", m1.id, "run_state", {})])) == 1
+        other_ln, (stranger,) = line_with(s, "Other machine")
+        with pytest.raises(StoreInvalidInput, match="line"):
+            cn.save_map(s, c.id, [cn.MapIn("X", stranger.id, "run_state", {})])
+        with pytest.raises(StoreInvalidInput):
+            cn.save_map(s, c.id, [cn.MapIn("X", m1.id, "temperature", {})])
+        with pytest.raises(StoreInvalidInput, match="once"):
+            cn.save_map(s, c.id, [cn.MapIn("X", m1.id, "run_state", {}), cn.MapIn("Y", m1.id, "run_state", {})])
+        with pytest.raises(StoreInvalidInput, match="ideal"):
+            cn.save_map(s, c.id, [cn.MapIn("G", m1.id, "good_count", {})])
+
+
+def test_status_and_automation(a):
+    with a() as s:
+        _ln, _m1, _m2, c = connected(s)
+        assert cn.set_status(s, c.id, "on").status == "on"
+        assert cn.set_status(s, c.id, "off").status == "off"
+        with pytest.raises(StoreInvalidInput):
+            cn.set_status(s, c.id, "exploded")
+        assert cn.set_automation(s, c.id, open_incident_on_fault=True).automation == {"open_incident_on_fault": True}
+        cn.set_health(s, c.id, {"status": "down"}, event="down")
+        assert cn.get(s, c.id).health == {"status": "down"}
+        assert [e.kind for e in cn.list_events(s, c.id)][:4] == ["down", "automation", "off", "on"]
+
+
+# ---- signals ------------------------------------------------------------------------------------
+
+def test_signals_are_kept_deduped_and_update_last_seen(a):
+    with a() as s:
+        _ln, m1, _m2, c = connected(s)
+        cn.save_map(s, c.id, [cn.MapIn("State", m1.id, "run_state", {}), cn.MapIn("Fault", m1.id, "fault_code", {})])
+        res = cn.save_signals(s, c.id, [cn.SignalIn("State", at(0), 1), cn.SignalIn("State", at(0), 1),
+                                        cn.SignalIn("Fault", at(1), "F12"), cn.SignalIn("Temp", at(1), 21.5)],
+                              received_at=at(2))
+        assert (res.received, res.accepted, res.duplicates, res.unmapped) == (4, 3, 1, 1)
+        assert (res.first_ts, res.last_ts) == (at(0), at(1))
+        again = cn.save_signals(s, c.id, [cn.SignalIn("State", at(0), 1)], received_at=at(3))
+        assert again.accepted == 0 and again.duplicates == 1
+        got = cn.signals_between(s, c.id, at(0), at(5))
+        assert [(g.address, g.ts, g.value) for g in got] == [("State", at(0), 1.0), ("Fault", at(1), "F12"),
+                                                            ("Temp", at(1), 21.5)]
+        by = {r.address: r for r in cn.get_map(s, c.id)}
+        assert by["Fault"].last_value == "F12" and by["Fault"].last_seen == at(1)
+        assert cn.get(s, c.id).last_seen == at(1)
+        assert [(g.address, g.ts) for g in cn.last_before(s, c.id, at(1), ["State", "Fault"])] == [("State", at(0))]
+        assert cn.timestamps_since(s, c.id, at(0)) == {"State": [at(0)], "Fault": [at(1)], "Temp": [at(1)]}
+
+
+def test_bad_signal_values(a):
+    with a() as s:
+        _ln, _m1, _m2, c = connected(s)
+        with pytest.raises(StoreInvalidInput):
+            cn.save_signals(s, c.id, [cn.SignalIn("A", datetime(2026, 12, 1, 6), 1)], received_at=at(0))  # naive
+        with pytest.raises(StoreInvalidInput):
+            cn.save_signals(s, c.id, [cn.SignalIn("", at(0), 1)], received_at=at(0))
+
+
+# ---- derived rows -> KPI tables ------------------------------------------------------------------
+
+def test_derived_rows_feed_the_kpi_reads_and_replace_cleanly(a):
+    with a() as s:
+        ln, m1, _m2, c = connected(s)
+        stop = cn.DerivedStop(machine_id=m1.id, state="faulted", start=at(30), end=at(40), reason_code="F12",
+                              reason_text="Jam", planned=False, trace=["State@06:30", "Fault@06:29:59"])
+        run = cn.DerivedRun(machine_id=m1.id, shift="Early", start=at(0), end=at(60), good=700, reject=10,
+                            ideal_cycle_seconds=2.0, trace=["Good@06:00", "Good@07:00"])
+        new = cn.replace_derived(s, c.id, at(0), at(60), [stop], [run])
+        assert [n.reason_code for n in new] == ["F12"]
+        evs = kpis.events_for_line(s, ln.id, at(0), at(60))
+        runs = kpis.runs_for_line(s, ln.id, at(0), at(60))
+        assert [(e.machine_id, e.reason_code, e.planned, e.started_at, e.ended_at) for e in evs] == [
+            (m1.id, "F12", False, at(30), at(40))]
+        assert [(r.machine_id, r.good, r.scrap, r.shift, r.ideal_cycle_seconds) for r in runs] == [
+            (m1.id, 700, 10, "Early", 2.0)]
+        src = s.conn.execute(text("select source, connection_id, trace from downtime_event where id = :i"),
+                             {"i": evs[0].id}).one()
+        assert src.source == "connection" and src.connection_id == c.id and src.trace == stop.trace
+        # the same window again: rows replaced, nothing new to announce
+        assert cn.replace_derived(s, c.id, at(0), at(60), [stop], [run]) == []
+        assert len(kpis.events_for_line(s, ln.id, at(0), at(60))) == 1
+        assert len(kpis.runs_for_line(s, ln.id, at(0), at(60))) == 1
+        # a stop that started before a rebuild window pulls the window back to its start
+        assert cn.derived_start(s, c.id, at(35)) == at(30)
+        assert cn.derived_start(s, c.id, at(45)) == at(45)
+
+
+def test_runs_without_an_ideal_cycle_are_not_written(a):
+    with a() as s:
+        ln, m1, _m2, c = connected(s)
+        run = cn.DerivedRun(machine_id=m1.id, shift=None, start=at(0), end=at(60), good=5, reject=0,
+                            ideal_cycle_seconds=None, trace=[])
+        cn.replace_derived(s, c.id, at(0), at(60), [], [run])
+        assert kpis.runs_for_line(s, ln.id, at(0), at(60)) == []

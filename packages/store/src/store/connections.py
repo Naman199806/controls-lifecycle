@@ -1,0 +1,516 @@
+"""Live plant connections (brief 113): connection, signal map, health log, raw signals, derived KPI rows.
+
+* A connection is one read-only source (OPC UA, MQTT, SQL, PI Web API, Canary, MES REST / SQL view) for one line.
+  Only a label for its endpoint is stored: URLs with credentials, passwords and tokens are refused, because
+  secrets stay in the collector's local config on the plant network.
+* The signal map names, for each address (tag, topic or column), one machine of the line and one role.
+  `save_map` replaces the whole map (a person confirmed every row in the wizard).
+* Raw signals are kept (deduped on connection, address, ts) so every KPI traces back to them and the wizard can
+  preview events before the connection is turned on.
+* `replace_derived` writes the stops and production periods that `rules.signals` built (in the API) into
+  downtime_event (source 'connection') and production_run, with the raw-signal trace on each row; brief 75's
+  KPI reads then use them like imported rows. Rows of a window are replaced, never duplicated.
+
+Read-only toward the plant: nothing in this module writes to a PLC, SCADA, historian or MES.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any, Optional
+from uuid import UUID
+
+from ._sql import execute, one_or_none, require_visible, rows
+from .errors import StoreInvalidInput, StoreNotFound
+from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
+from .session import TenantSession
+from .walkdowns import uuid7
+
+KINDS = ("opcua", "mqtt", "sql", "pi", "canary", "mes_rest", "mes_sql")
+STATUSES = ("draft", "tested", "mapped", "on", "off")
+ROLES = ("run_state", "good_count", "reject_count", "fault_code", "speed")
+EVENT_KINDS = ("created", "tested", "test_failed", "browsed", "mapped", "on", "off", "down", "up", "degraded",
+               "automation")
+MAX_BROWSE = 5_000           # browse rows kept on the connection
+MAX_MAP = 2_000              # mapped addresses per connection
+MAX_SIGNALS_IN = 5_000       # raw signals per upload
+MAX_SIGNALS_READ = 100_000   # raw signals read for one rebuild / preview window
+MAX_TEXT = 200
+DEFAULT_AUTOMATION = {"open_incident_on_fault": False}
+
+_SECRET = re.compile(r"://[^/\s@]*:[^/\s@]*@|(pass(word|wd)?|pwd|secret|token|api[_-]?key)\s*[=:]", re.I)
+
+
+# ---- records ------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Connection:
+    id: UUID
+    line_id: UUID
+    line_name: Optional[str]
+    kind: str
+    endpoint_label: str
+    status: str
+    last_seen: Optional[datetime]
+    health: dict[str, Any]
+    browse: list[dict[str, Any]]
+    automation: dict[str, Any]
+    mapped: int
+    created_at: datetime
+    updated_at: datetime
+
+
+@dataclass(frozen=True)
+class MapIn:
+    address: str
+    machine_id: UUID
+    role: str
+    params: Mapping[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class MapRow:
+    id: UUID
+    address: str
+    machine_id: UUID
+    machine_name: Optional[str]
+    role: str
+    params: dict[str, Any]
+    confirmed_by: Optional[UUID]
+    confirmed_at: datetime
+    last_value: Optional[str]
+    last_seen: Optional[datetime]
+
+
+@dataclass(frozen=True)
+class ConnEvent:
+    id: UUID
+    kind: str
+    detail: dict[str, Any]
+    at: datetime
+
+
+@dataclass(frozen=True)
+class SignalIn:
+    address: str
+    ts: datetime
+    value: Any
+
+
+@dataclass(frozen=True)
+class RawSignal:
+    address: str
+    ts: datetime
+    value: Any                   # float, text or None
+
+
+@dataclass(frozen=True)
+class SaveSignalsResult:
+    received: int
+    accepted: int
+    duplicates: int
+    unmapped: int
+    first_ts: Optional[datetime]
+    last_ts: Optional[datetime]
+
+
+@dataclass(frozen=True)
+class DerivedStop:
+    machine_id: UUID
+    state: str
+    start: datetime
+    end: datetime
+    reason_code: Optional[str]
+    reason_text: Optional[str]
+    planned: bool
+    trace: list[str]
+
+
+@dataclass(frozen=True)
+class DerivedRun:
+    machine_id: UUID
+    shift: Optional[str]
+    start: datetime
+    end: datetime
+    good: int
+    reject: int
+    ideal_cycle_seconds: Optional[float]
+    trace: list[str]
+
+
+# ---- helpers ------------------------------------------------------------------------------------
+
+def _bad(field_name: str, message: str, **details: Any) -> StoreInvalidInput:
+    return StoreInvalidInput(message, details={"field": field_name, **details})
+
+
+def _json(v: Any, default: Any) -> Any:
+    if isinstance(v, (list, dict)):
+        return v
+    return json.loads(v) if v else default
+
+
+def _aware(ts: Any, name: str) -> datetime:
+    if not isinstance(ts, datetime) or ts.tzinfo is None:
+        raise _bad(name, f"{name} must be a timezone-aware time (UTC)")
+    return ts
+
+
+_COLS = ("c.id, c.line_id, l.name as line_name, c.kind, c.endpoint_label, c.status, c.last_seen, c.health, "
+         "c.browse, c.automation, c.created_at, c.updated_at, "
+         "(select count(*) from signal_map m where m.connection_id = c.id) as mapped")
+_FROM = "from connection c left join line l on l.id = c.line_id"
+
+
+def _conn(r: Any) -> Connection:
+    return Connection(id=r.id, line_id=r.line_id, line_name=r.line_name, kind=r.kind,
+                      endpoint_label=r.endpoint_label, status=r.status, last_seen=r.last_seen,
+                      health=_json(r.health, {}), browse=_json(r.browse, []),
+                      automation={**DEFAULT_AUTOMATION, **_json(r.automation, {})}, mapped=int(r.mapped),
+                      created_at=r.created_at, updated_at=r.updated_at)
+
+
+def check_label(label: Optional[str]) -> str:
+    """An endpoint label is a name for people; refuse anything that looks like it holds a credential."""
+    text_ = (label or "").strip()
+    if not text_ or len(text_) > 200:
+        raise _bad("endpoint_label", "the endpoint label needs 1-200 characters")
+    if _SECRET.search(text_):
+        raise _bad("endpoint_label", "the endpoint label looks like it holds a password or token: keep secrets in "
+                                     "the collector's local config and give the connection a plain name here")
+    return text_
+
+
+def log_event(s: TenantSession, connection_id: UUID, kind: str, detail: Optional[Mapping[str, Any]] = None) -> None:
+    if kind not in EVENT_KINDS:
+        raise _bad("kind", f"unknown connection event {kind!r}")
+    execute(s, "insert into connection_event (id, tenant_id, connection_id, kind, detail, at) "
+               "values (:id, :t, :c, :k, cast(:d as jsonb), clock_timestamp())",
+            id=uuid7(), t=s.tenant_id, c=connection_id, k=kind, d=json.dumps(dict(detail or {}), default=str))
+
+
+def _touch(s: TenantSession, connection_id: UUID, sets: str = "", **params: Any) -> None:
+    sql = "update connection set updated_at = now()" + (f", {sets}" if sets else "") + " where id = :id"
+    if execute(s, sql, id=connection_id, **params) == 0:
+        raise StoreNotFound(f"connection {connection_id} not found",
+                            details={"table": "connection", "id": str(connection_id)})
+
+
+# ---- connection -----------------------------------------------------------------------------------
+
+def create(s: TenantSession, line_id: UUID, kind: str, endpoint_label: str) -> Connection:
+    if kind not in KINDS:
+        raise _bad("kind", f"kind must be one of {', '.join(KINDS)}", value=kind)
+    label = check_label(endpoint_label)
+    require_visible(s, "line", line_id)
+    cid = uuid7()
+    execute(s, "insert into connection (id, tenant_id, line_id, kind, endpoint_label, automation, created_by) "
+               "values (:id, :t, :l, :k, :e, cast(:a as jsonb), :u)",
+            id=cid, t=s.tenant_id, l=line_id, k=kind, e=label, a=json.dumps(DEFAULT_AUTOMATION), u=s.user_id)
+    log_event(s, cid, "created", {"kind": kind})
+    return get(s, cid)
+
+
+def get(s: TenantSession, connection_id: UUID) -> Connection:
+    r = one_or_none(s, f"select {_COLS} {_FROM} where c.id = :id", id=connection_id)
+    if r is None:
+        raise StoreNotFound(f"connection {connection_id} not found",
+                            details={"table": "connection", "id": str(connection_id)})
+    return _conn(r)
+
+
+def list_connections(s: TenantSession, *, line_id: Optional[UUID] = None, cursor: Optional[str] = None,
+                     limit: Optional[int] = None) -> Page[Connection]:
+    n = clamp_limit(limit)
+    key = decode_cursor("connection", cursor)
+    where, params = ["true"], {"lim": n + 1}
+    if line_id is not None:
+        where.append("c.line_id = :l")
+        params["l"] = line_id
+    if key is not None:
+        where.append("c.id > :after")
+        params["after"] = UUID(key[0])
+    got = rows(s, f"select {_COLS} {_FROM} where {' and '.join(where)} order by c.id limit :lim", **params)
+    nxt = encode_cursor("connection", [got[n - 1].id]) if len(got) > n else None
+    return Page(items=[_conn(r) for r in got[:n]], next_cursor=nxt)
+
+
+def set_status(s: TenantSession, connection_id: UUID, status: str) -> Connection:
+    if status not in STATUSES:
+        raise _bad("status", f"status must be one of {', '.join(STATUSES)}", value=status)
+    _touch(s, connection_id, "status = :st", st=status)
+    if status in ("on", "off"):
+        log_event(s, connection_id, status)
+    return get(s, connection_id)
+
+
+def set_automation(s: TenantSession, connection_id: UUID, *, open_incident_on_fault: bool) -> Connection:
+    auto = {"open_incident_on_fault": bool(open_incident_on_fault)}
+    _touch(s, connection_id, "automation = cast(:a as jsonb)", a=json.dumps(auto))
+    log_event(s, connection_id, "automation", auto)
+    return get(s, connection_id)
+
+
+def set_health(s: TenantSession, connection_id: UUID, health: Mapping[str, Any], *,
+               event: Optional[str] = None) -> None:
+    _touch(s, connection_id, "health = cast(:h as jsonb)", h=json.dumps(dict(health), default=str))
+    if event:
+        log_event(s, connection_id, event, {k: health[k] for k in ("status", "warnings") if k in health})
+
+
+def list_events(s: TenantSession, connection_id: UUID, *, limit: int = 50) -> list[ConnEvent]:
+    require_visible(s, "connection", connection_id)
+    got = rows(s, "select id, kind, detail, at from connection_event where connection_id = :c "
+                  "order by at desc, id desc limit :n", c=connection_id, n=max(1, min(limit, 200)))
+    return [ConnEvent(id=r.id, kind=r.kind, detail=_json(r.detail, {}), at=r.at) for r in got]
+
+
+# ---- test and browse ------------------------------------------------------------------------------
+
+def save_browse(s: TenantSession, connection_id: UUID, items: Sequence[Mapping[str, Any]], *, ok: bool,
+                error: Optional[str] = None) -> Connection:
+    """The collector's connection test: ok with what it could browse, or the error it got."""
+    c = get(s, connection_id)
+    if not ok:
+        log_event(s, connection_id, "test_failed", {"error": (error or "unknown error")[:500]})
+        return c
+    clean = []
+    for it in list(items)[:MAX_BROWSE]:
+        addr = str(it.get("address") or "").strip()[:500]
+        if addr:
+            clean.append({"address": addr, "name": str(it.get("name") or addr)[:200]})
+    status = "tested" if c.status == "draft" else c.status
+    _touch(s, connection_id, "browse = cast(:b as jsonb), status = :st, last_seen = coalesce(last_seen, now())",
+           b=json.dumps(clean), st=status)
+    log_event(s, connection_id, "tested", {"browsed": len(clean)})
+    return get(s, connection_id)
+
+
+# ---- signal map -----------------------------------------------------------------------------------
+
+def _map_row(r: Any) -> MapRow:
+    return MapRow(id=r.id, address=r.address, machine_id=r.machine_id, machine_name=r.machine_name, role=r.role,
+                  params=_json(r.params, {}), confirmed_by=r.confirmed_by, confirmed_at=r.confirmed_at,
+                  last_value=r.last_value, last_seen=r.last_seen)
+
+
+def get_map(s: TenantSession, connection_id: UUID) -> list[MapRow]:
+    require_visible(s, "connection", connection_id)
+    got = rows(s, "select m.id, m.address, m.machine_id, mc.name as machine_name, m.role, m.params, m.confirmed_by, "
+                  "m.confirmed_at, m.last_value, m.last_seen from signal_map m "
+                  "left join machine mc on mc.id = m.machine_id where m.connection_id = :c "
+                  "order by m.address limit :n", c=connection_id, n=MAX_MAP)
+    return [_map_row(r) for r in got]
+
+
+def save_map(s: TenantSession, connection_id: UUID, items: Sequence[MapIn]) -> list[MapRow]:
+    """Replace the connection's map. Each machine must be on the connection's line; an address maps once and a
+    machine has each role once; a good-count row needs the machine's ideal cycle time."""
+    c = get(s, connection_id)
+    if len(items) > MAX_MAP:
+        raise _bad("items", f"at most {MAX_MAP} mapped signals per connection")
+    on_line = {r.id for r in rows(s, "select id from machine where line_id = :l", l=c.line_id)}
+    seen_addr: set[str] = set()
+    seen_role: set[tuple[UUID, str]] = set()
+    clean: list[MapIn] = []
+    for it in items:
+        addr = (it.address or "").strip()
+        if not addr or len(addr) > 500:
+            raise _bad("address", "each mapped address needs 1-500 characters")
+        if it.role not in ROLES:
+            raise _bad("role", f"role must be one of {', '.join(ROLES)}", value=it.role)
+        if it.machine_id not in on_line:
+            raise _bad("machine_id", "each mapped machine must be on the connection's line",
+                       machine_id=str(it.machine_id))
+        if addr in seen_addr:
+            raise _bad("address", f"the address {addr!r} is mapped more than once")
+        if (it.machine_id, it.role) in seen_role:
+            raise _bad("role", f"a machine can have each role only once ({it.role})")
+        params = dict(it.params or {})
+        if it.role == "good_count":
+            ideal = params.get("ideal_cycle_seconds")
+            if not isinstance(ideal, (int, float)) or isinstance(ideal, bool) or not math.isfinite(ideal) or ideal <= 0:
+                raise _bad("params", "a good-count signal needs the machine's ideal cycle time in seconds "
+                                     "(params.ideal_cycle_seconds > 0) for performance")
+        seen_addr.add(addr)
+        seen_role.add((it.machine_id, it.role))
+        clean.append(MapIn(addr, it.machine_id, it.role, params))
+    old = {r.address: r for r in get_map(s, connection_id)}
+    execute(s, "delete from signal_map where connection_id = :c", c=connection_id)
+    for it in clean:
+        prev = old.get(it.address)
+        execute(s, "insert into signal_map (id, tenant_id, connection_id, address, machine_id, role, params, "
+                   "confirmed_by, last_value, last_seen) values (:id, :t, :c, :a, :m, :r, cast(:p as jsonb), :u, "
+                   ":lv, :ls)",
+                id=uuid7(), t=s.tenant_id, c=connection_id, a=it.address, m=it.machine_id, r=it.role,
+                p=json.dumps(it.params, default=str), u=s.user_id, lv=prev.last_value if prev else None,
+                ls=prev.last_seen if prev else None)
+    status = "mapped" if c.status in ("draft", "tested") and clean else c.status
+    _touch(s, connection_id, "status = :st", st=status)
+    log_event(s, connection_id, "mapped", {"signals": len(clean)})
+    return get_map(s, connection_id)
+
+
+# ---- raw signals ----------------------------------------------------------------------------------
+
+def _split(v: Any) -> tuple[Optional[float], Optional[str]]:
+    if v is None:
+        return None, None
+    if isinstance(v, bool):
+        return (1.0 if v else 0.0), None
+    if isinstance(v, (int, float)):
+        return (float(v), None) if math.isfinite(v) else (None, None)
+    return None, str(v)[:MAX_TEXT]
+
+
+def save_signals(s: TenantSession, connection_id: UUID, items: Sequence[SignalIn], *,
+                 received_at: datetime) -> SaveSignalsResult:
+    """Keep raw values (a repeat of the same address and time is a duplicate), update last value / last seen."""
+    require_visible(s, "connection", connection_id)
+    if len(items) > MAX_SIGNALS_IN:
+        raise _bad("items", f"at most {MAX_SIGNALS_IN} signals per upload")
+    for it in items:
+        if not (it.address or "").strip() or len(it.address) > 500:
+            raise _bad("address", "each signal needs an address of 1-500 characters")
+        _aware(it.ts, "ts")
+    _aware(received_at, "received_at")
+    mapped = {r.address for r in rows(s, "select address from signal_map where connection_id = :c", c=connection_id)}
+    accepted = dup = unmapped = 0
+    newest: dict[str, SignalIn] = {}
+    for it in items:
+        num, txt = _split(it.value)
+        n = execute(s, "insert into connection_signal (id, tenant_id, connection_id, address, ts, value_num, "
+                       "value_text, received_at) values (:id, :t, :c, :a, :ts, :n, :x, :r) "
+                       "on conflict (connection_id, address, ts) do nothing",
+                    id=uuid7(), t=s.tenant_id, c=connection_id, a=it.address.strip(), ts=it.ts, n=num, x=txt,
+                    r=received_at)
+        if n:
+            accepted += 1
+        else:
+            dup += 1
+        if it.address.strip() not in mapped:
+            unmapped += 1
+        cur = newest.get(it.address.strip())
+        if cur is None or it.ts > cur.ts:
+            newest[it.address.strip()] = it
+    for addr, it in newest.items():
+        if addr in mapped:
+            num, txt = _split(it.value)
+            shown = txt if txt is not None else (None if num is None else f"{num:g}")
+            execute(s, "update signal_map set last_value = :v, last_seen = :ts where connection_id = :c and "
+                       "address = :a and (last_seen is null or last_seen <= :ts)",
+                    v=shown, ts=it.ts, c=connection_id, a=addr)
+    ts_all = [it.ts for it in items]
+    if ts_all:
+        _touch(s, connection_id, "last_seen = greatest(coalesce(last_seen, :ts), :ts)", ts=max(ts_all))
+    return SaveSignalsResult(received=len(items), accepted=accepted, duplicates=dup, unmapped=unmapped,
+                             first_ts=min(ts_all) if ts_all else None, last_ts=max(ts_all) if ts_all else None)
+
+
+def _raw(r: Any) -> RawSignal:
+    return RawSignal(address=r.address, ts=r.ts, value=r.value_num if r.value_num is not None else r.value_text)
+
+
+def signals_between(s: TenantSession, connection_id: UUID, start: datetime, end: datetime, *,
+                    addresses: Optional[Sequence[str]] = None) -> list[RawSignal]:
+    """Raw values with start <= ts < end, oldest first (bounded)."""
+    require_visible(s, "connection", connection_id)
+    extra = " and address = any(:addrs)" if addresses is not None else ""
+    got = rows(s, "select address, ts, value_num, value_text from connection_signal where connection_id = :c "
+                  f"and ts >= :a and ts < :b{extra} order by ts, address limit :n",
+               c=connection_id, a=start, b=end, n=MAX_SIGNALS_READ,
+               **({"addrs": list(addresses)} if addresses is not None else {}))
+    return [_raw(r) for r in got]
+
+
+def last_before(s: TenantSession, connection_id: UUID, at_: datetime, addresses: Sequence[str]) -> list[RawSignal]:
+    """The newest raw value of each address strictly before `at_` (the state / counter at a window start)."""
+    if not addresses:
+        return []
+    got = rows(s, "select distinct on (address) address, ts, value_num, value_text from connection_signal "
+                  "where connection_id = :c and address = any(:addrs) and ts < :at "
+                  "order by address, ts desc", c=connection_id, addrs=list(addresses), at=at_)
+    return sorted((_raw(r) for r in got), key=lambda r: (r.ts, r.address))
+
+
+def timestamps_since(s: TenantSession, connection_id: UUID, since: datetime) -> dict[str, list[datetime]]:
+    """Value times per address since `since` (bounded), for gap checks."""
+    got = rows(s, "select address, ts from connection_signal where connection_id = :c and ts >= :a "
+                  "order by address, ts limit :n", c=connection_id, a=since, n=MAX_SIGNALS_READ)
+    out: dict[str, list[datetime]] = {}
+    for r in got:
+        out.setdefault(r.address, []).append(r.ts)
+    return out
+
+
+# ---- derived KPI rows -------------------------------------------------------------------------------
+
+def derived_start(s: TenantSession, connection_id: UUID, at_: datetime) -> datetime:
+    """`at_`, or the start of a derived stop that was still running at `at_` (so a rebuild never splits it)."""
+    r = one_or_none(s, "select min(started_at) as a from downtime_event where connection_id = :c and "
+                       "started_at < :at and ended_at >= :at", c=connection_id, at=at_)
+    return min(at_, r.a) if r is not None and r.a is not None else at_
+
+
+def replace_derived(s: TenantSession, connection_id: UUID, start: datetime, end: datetime,
+                    stops: Sequence[DerivedStop], runs: Sequence[DerivedRun]) -> list[DerivedStop]:
+    """Replace this connection's derived rows starting in [start, end). Returns the faulted stops that were not
+    there before (for automation hooks)."""
+    c = get(s, connection_id)
+    on_line = {r.id for r in rows(s, "select id from machine where line_id = :l", l=c.line_id)}
+    before = {r.natural_key for r in rows(
+        s, "select natural_key from downtime_event where connection_id = :c and started_at >= :a and started_at < :b",
+        c=connection_id, a=start, b=end)}
+    execute(s, "delete from downtime_event where connection_id = :c and started_at >= :a and started_at < :b",
+            c=connection_id, a=start, b=end)
+    execute(s, "delete from production_run where connection_id = :c and started_at >= :a and started_at < :b",
+            c=connection_id, a=start, b=end)
+    new: list[DerivedStop] = []
+    for st in stops:
+        if st.machine_id not in on_line or not (start <= st.start < end) or st.end < st.start:
+            continue
+        key = f"conn:{connection_id}:{st.machine_id}:{st.start.isoformat()}"
+        execute(s, "insert into downtime_event (id, tenant_id, line_id, machine_id, natural_key, started_at, "
+                   "ended_at, reason_code, reason_text, planned, match_method, match_reason, source, live_state, "
+                   "connection_id, trace) values (:id, :t, :l, :m, :k, :a, :b, :code, :txt, :p, 'connection', "
+                   ":why, 'connection', :ls, :c, cast(:tr as jsonb)) "
+                   "on conflict (tenant_id, natural_key) do update set ended_at = excluded.ended_at, "
+                   "reason_code = excluded.reason_code, reason_text = excluded.reason_text, "
+                   "planned = excluded.planned, trace = excluded.trace",
+                id=uuid7(), t=s.tenant_id, l=c.line_id, m=st.machine_id, k=key, a=st.start, b=st.end,
+                code=(st.reason_code or None) and st.reason_code[:100], txt=(st.reason_text or None)
+                and st.reason_text[:500], p=st.planned, why=f"live connection {c.endpoint_label}"[:500],
+                ls=st.state if st.state in ("stopped", "faulted") else None, c=connection_id,
+                tr=json.dumps(st.trace[:20]))
+        if key not in before and st.state == "faulted":
+            new.append(st)
+    for rn in runs:
+        if rn.machine_id not in on_line or not (start <= rn.start < end) or rn.end <= rn.start:
+            continue
+        if not rn.ideal_cycle_seconds or rn.ideal_cycle_seconds <= 0:
+            continue                       # production_run needs an ideal cycle time; the map requires one
+        key = f"conn:{connection_id}:{rn.machine_id}:{rn.start.isoformat()}"
+        execute(s, "insert into production_run (id, tenant_id, line_id, machine_id, natural_key, shift, started_at, "
+                   "ended_at, good_count, scrap_count, ideal_cycle_seconds, match_method, match_reason, "
+                   "connection_id, trace) values (:id, :t, :l, :m, :k, :sh, :a, :b, :g, :r, :ideal, 'connection', "
+                   ":why, :c, cast(:tr as jsonb)) on conflict (tenant_id, natural_key) do update set "
+                   "ended_at = excluded.ended_at, good_count = excluded.good_count, "
+                   "scrap_count = excluded.scrap_count, ideal_cycle_seconds = excluded.ideal_cycle_seconds, "
+                   "shift = excluded.shift, trace = excluded.trace",
+                id=uuid7(), t=s.tenant_id, l=c.line_id, m=rn.machine_id, k=key, sh=rn.shift, a=rn.start, b=rn.end,
+                g=max(0, int(rn.good)), r=max(0, int(rn.reject)), ideal=float(rn.ideal_cycle_seconds),
+                why=f"live connection {c.endpoint_label}"[:500], c=connection_id, tr=json.dumps(rn.trace[:20]))
+    return new
+
+
+__all__ = [
+    "Connection", "ConnEvent", "DEFAULT_AUTOMATION", "DerivedRun", "DerivedStop", "KINDS", "MapIn", "MapRow",
+    "RawSignal", "ROLES", "STATUSES", "SaveSignalsResult", "SignalIn", "check_label", "create", "derived_start",
+    "get", "get_map", "last_before", "list_connections", "list_events", "log_event", "replace_derived",
+    "save_browse", "save_map", "save_signals", "set_automation", "set_health", "set_status", "signals_between",
+    "timestamps_since",
+]
