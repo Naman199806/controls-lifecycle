@@ -46,6 +46,8 @@ modules =
     ai.features.asset_normalize
     ai.features.manual_parts
     ai.features.troubleshoot
+    ai.features.proposals
+    ai.features.selection
 
 [importlinter:contract:ai-core-below-features]
 name = ai.core and ai.providers never import ai.features

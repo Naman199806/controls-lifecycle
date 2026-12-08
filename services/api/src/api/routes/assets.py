@@ -45,7 +45,7 @@ MAX_REJECTED_SHOWN = 200
 _EXTS = {".csv", ".txt", ".xlsx"}
 _FIELDS = ("format", "column_map", "plant_id", "normalize")
 
-Format = Literal["maximo", "sap_pm", "fiix", "generic"]
+Format = Literal["maximo", "sap_pm", "fiix", "maintainx", "generic"]
 AiStatus = Literal["not_needed", "done", "partial", "skipped", "not_configured", "failed"]
 
 

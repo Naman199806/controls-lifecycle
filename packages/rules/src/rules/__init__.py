@@ -15,6 +15,6 @@ __all__ = [
     "CandidatePart", "Citation", "Context", "DATA_DIR", "Firmware", "FirmwareParseError",
     "RuleDataError", "RuleSet", "Verdict", "compare_firmware", "default_rules",
     "evaluate_replacement", "firmware_at_least", "load_rule_file", "load_rules", "parse_firmware",
-    "kpi", "spc",
+    "kpi", "spc", "payback", "selection",
 ]
-from . import kpi, spc  # noqa: E402  (names overlap with other rules modules, e.g. Citation)
+from . import kpi, payback, selection, spc  # noqa: E402  (names overlap with other rules modules, e.g. Citation)

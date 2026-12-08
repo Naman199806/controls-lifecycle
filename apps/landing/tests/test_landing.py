@@ -210,7 +210,8 @@ def test_netlify_config_publishes_the_folder_without_a_build():
     csp = headers["/*"]["Content-Security-Policy"]
     assert "script-src 'self'" in csp
     assert "unsafe-inline" not in csp and "unsafe-eval" not in csp
-    assert "connect-src 'none'" in csp
+    # only the site itself and the Racklore API (public part lookup); no wildcards
+    assert "connect-src 'self' https://controls-lifecycle-api-staging.onrender.com" in csp and "*" not in csp
 
 
 # --- copy rules --------------------------------------------------------------

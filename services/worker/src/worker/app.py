@@ -19,7 +19,7 @@ def backoff_seconds(retries: int) -> float:
 def make_app() -> Celery:
     url = os.environ.get("REDIS_URL", "memory://")
     app = Celery("worker", broker=url, backend=url if url.startswith("redis") else "cache+memory://",
-                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_manuals", "worker.jobs_troubleshoot"])
+                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms"])
     app.conf.update(
         task_serializer="json", result_serializer="json", accept_content=["json"],
         task_acks_late=True, worker_prefetch_multiplier=1,
@@ -31,7 +31,9 @@ def make_app() -> Celery:
         task_eager_propagates=False,
         # Weekly alerts scan + digest (needs a `celery beat` process; Monday 06:00 UTC).
         beat_schedule={"weekly-alerts": {"task": "worker.weekly_alerts",
-                                          "schedule": crontab(minute=0, hour=6, day_of_week=1)}},
+                                          "schedule": crontab(minute=0, hour=6, day_of_week=1)},
+                       "daily-cmms-sync": {"task": "worker.daily_cmms_sync",
+                                           "schedule": crontab(minute=30, hour=4)}},
     )
     return app
 

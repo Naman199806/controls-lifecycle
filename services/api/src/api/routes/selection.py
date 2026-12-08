@@ -50,7 +50,7 @@ class RequirementTextIn(BaseModel):
     text: str = Field(min_length=1, max_length=2000, description="What the part or sensor must do, in plain words")
 
 
-class MatchIn(BaseModel):
+class SelectionMatchIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     requirement: selection.Requirement
@@ -58,7 +58,7 @@ class MatchIn(BaseModel):
     limit: int = Field(default=3, ge=1, le=MAX_LIMIT)
 
 
-class MatchOut(selection.SelectionResult):
+class SelectionMatchOut(selection.SelectionResult):
     plant_id: Optional[UUID] = None
     plant_name: Optional[str] = None
 
@@ -123,9 +123,9 @@ def selection_requirement(body: RequirementTextIn, principal=Depends(require("ai
     return proposal
 
 
-@router.post("/selection/match", response_model=MatchOut)
-def selection_match(body: MatchIn, principal=Depends(require("plant:read")),
-                    loader=Depends(get_site_loader)) -> MatchOut:
+@router.post("/selection/match", response_model=SelectionMatchOut)
+def selection_match(body: SelectionMatchIn, principal=Depends(require("plant:read")),
+                    loader=Depends(get_site_loader)) -> SelectionMatchOut:
     if not principal.has_scope("plant:read"):
         raise HTTPException(403, "Missing scope: plant:read")
     name: Optional[str] = None
@@ -138,4 +138,4 @@ def selection_match(body: MatchIn, principal=Depends(require("plant:read")),
         raise HTTPException(422, exc.message) from None
     log.info("selection.match", extra={"event": "selection.match", "meets_spec": result.counts.meets_spec,
                                        "checked": result.counts.checked})
-    return MatchOut(**result.model_dump(), plant_id=body.plant_id, plant_name=name)
+    return SelectionMatchOut(**result.model_dump(), plant_id=body.plant_id, plant_name=name)

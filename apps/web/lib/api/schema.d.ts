@@ -389,6 +389,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Integrations */
+        get: operations["list_integrations_integrations_get"];
+        put?: never;
+        /** Connect Integration */
+        post: operations["connect_integration_integrations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integrations/{integration_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Integration */
+        get: operations["get_integration_integrations__integration_id__get"];
+        put?: never;
+        post?: never;
+        /** Disconnect Integration */
+        delete: operations["disconnect_integration_integrations__integration_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integrations/{integration_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Integration */
+        post: operations["sync_integration_integrations__integration_id__sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/invites/{token}/accept": {
         parameters: {
             query?: never;
@@ -557,6 +610,40 @@ export interface paths {
         put?: never;
         /** Create Machine */
         post: operations["create_machine_lines__line_id__machines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Line Proposals */
+        get: operations["list_line_proposals_lines__line_id__proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/proposals/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Line Proposals */
+        post: operations["generate_line_proposals_lines__line_id__proposals_generate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1086,6 +1173,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payback/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calculate Payback */
+        post: operations["calculate_payback_payback_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants": {
         parameters: {
             query?: never;
@@ -1292,6 +1396,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/proposals/top": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Top Opportunity */
+        get: operations["top_opportunity_proposals_top_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Proposal */
+        get: operations["get_proposal_proposals__proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/proposals/{proposal_id}/inputs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Proposal Inputs */
+        put: operations["update_proposal_inputs_proposals__proposal_id__inputs_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/proposals/{proposal_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Proposal Status */
+        post: operations["set_proposal_status_proposals__proposal_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/proposals/{proposal_id}/work-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Proposal Work Order */
+        post: operations["proposal_work_order_proposals__proposal_id__work_order_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/parts/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Part Lookup
+         * @description Lifecycle status, cited source and rule-verdict replacements for one catalog number. No login.
+         */
+        get: operations["public_part_lookup_public_parts_lookup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ready": {
         parameters: {
             query?: never;
@@ -1388,6 +1597,57 @@ export interface paths {
         put?: never;
         /** Risk Devices */
         post: operations["risk_devices_risk_devices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/selection/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Selection Match */
+        post: operations["selection_match_selection_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/selection/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Selection Options */
+        get: operations["selection_options_selection_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/selection/requirement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Selection Requirement */
+        post: operations["selection_requirement_selection_requirement_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1866,7 +2126,7 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "maximo" | "sap_pm" | "fiix" | "generic";
+            format: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
             /**
              * Id
              * Format: uuid
@@ -1972,7 +2232,7 @@ export interface components {
              * Detected Format
              * @description Format detected from headers; null means generic
              */
-            detected_format: ("maximo" | "sap_pm" | "fiix" | "generic") | null;
+            detected_format: ("maximo" | "sap_pm" | "fiix" | "maintainx" | "generic") | null;
             /**
              * Fields
              * @description Fields a column mapping may set
@@ -1982,7 +2242,7 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "maximo" | "sap_pm" | "fiix" | "generic";
+            format: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
             /** Formats */
             formats: components["schemas"]["FormatOut"][];
             /** Headers */
@@ -2124,24 +2384,6 @@ export interface components {
              */
             synthetic: boolean;
         };
-        /** CitationOut */
-        CitationOut: {
-            /** Document Id */
-            document_id?: string | null;
-            /** Id */
-            id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "manual" | "fault_code" | "machine" | "part" | "work_order" | "plc";
-            /** Label */
-            label: string;
-            /** Page */
-            page?: number | null;
-            /** Quote */
-            quote?: string | null;
-        };
         /**
          * ConfirmIn
          * @description Optional corrections by the person confirming. Asset proposals take manufacturer, model and category;
@@ -2198,6 +2440,37 @@ export interface components {
              */
             target_id: string;
         };
+        /**
+         * ConnectIn
+         * @description Give exactly one of `api_key` (stored in Vault) or `secret_env` (a host secret's name).
+         */
+        ConnectIn: {
+            /**
+             * Api Key
+             * @description MaintainX API key, or for Fiix 'appKey:accessKey:secretKey'. Write-only: never returned.
+             */
+            api_key?: string | null;
+            /**
+             * Base Url
+             * @description Fiix only: https://<company>.macmms.com
+             */
+            base_url?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "maintainx" | "fiix";
+            /**
+             * Plant Id
+             * @description Plant for synced machines; default 'Asset register'
+             */
+            plant_id?: string | null;
+            /**
+             * Secret Env
+             * @description Name of a host secret (environment variable) holding the key; must start with CMMS_
+             */
+            secret_env?: string | null;
+        };
         /** ControllerOut */
         ControllerOut: {
             /** Firmware */
@@ -2226,6 +2499,26 @@ export interface components {
             text: string;
             /** Tool Calls Made */
             tool_calls_made: string[];
+        };
+        /** Counts */
+        Counts: {
+            /** Checked */
+            checked: number;
+            /** Excluded */
+            excluded: number;
+            /** Meets Spec */
+            meets_spec: number;
+        };
+        /** Derived */
+        Derived: {
+            /** Field */
+            field: string;
+            /** Source */
+            source: string;
+            /** Text */
+            text: string;
+            /** Value */
+            value: number;
         };
         /** DeviceIn */
         DeviceIn: {
@@ -2355,6 +2648,15 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** DroppedField */
+        DroppedField: {
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /** Value */
+            value: string;
+        };
         /**
          * EquipmentRiskOut
          * @description Risk of the whole machine as one unit (rules.score_equipment): its own lifecycle, key spare parts,
@@ -2476,6 +2778,28 @@ export interface components {
             locator: {
                 [key: string]: unknown;
             };
+        };
+        /** Excluded */
+        Excluded: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Description */
+            description: string;
+            /** Failed */
+            failed: components["schemas"]["SpecCheck"][];
+            /**
+             * Lifecycle From
+             * @enum {string}
+             */
+            lifecycle_from: "plant record" | "datasheet";
+            /** Lifecycle Status */
+            lifecycle_status: string;
+            /** Manufacturer */
+            manufacturer: string;
+            /** On Shelf Qty */
+            on_shelf_qty: number;
+            /** Source */
+            source: string;
         };
         /** ExplainOut */
         ExplainOut: {
@@ -2616,6 +2940,23 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** FieldProposal */
+        FieldProposal: {
+            /** Name */
+            name: string;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "ai" | "rule";
+            /**
+             * Quote
+             * @description The words of the user's text this field was read from
+             */
+            quote: string;
+            /** Value */
+            value: boolean | number | string;
+        };
         /** FlagOut */
         FlagOut: {
             /** Description */
@@ -2653,7 +2994,55 @@ export interface components {
              * Name
              * @enum {string}
              */
-            name: "maximo" | "sap_pm" | "fiix" | "generic";
+            name: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
+        };
+        /** GenerateIn */
+        GenerateIn: {
+            /**
+             * Days
+             * @description Loss window length in days
+             * @default 14
+             */
+            days: number;
+            /**
+             * End
+             * @description Window end (UTC); default now
+             */
+            end?: string | null;
+            /**
+             * Labour Rate Per Hour
+             * @default 0
+             */
+            labour_rate_per_hour: number;
+            /**
+             * Max Losses
+             * @default 3
+             */
+            max_losses: number;
+            /** @description Value of a recovered minute; default: each machine's downtime cost per hour / 60 */
+            value?: components["schemas"]["ValuePerMinute"] | null;
+        };
+        /** GenerateOut */
+        GenerateOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed" | "no_losses";
+            /** Items */
+            items: components["schemas"]["ProposalOut"][];
+            /** Losses */
+            losses: components["schemas"]["LossResult"][];
+            /**
+             * Window End
+             * Format: date-time
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date-time
+             */
+            window_start: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2679,6 +3068,82 @@ export interface components {
             source_type: string;
             /** Warnings */
             warnings: string[];
+        };
+        /** IntegrationOut */
+        IntegrationOut: {
+            /** Base Url */
+            base_url?: string | null;
+            /** Connected At */
+            connected_at?: string | null;
+            /**
+             * Counts
+             * @description What the last successful sync read and stored
+             */
+            counts?: {
+                [key: string]: number;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "maintainx" | "fiix";
+            /** Label */
+            label: string;
+            /** Last Asset Import Id */
+            last_asset_import_id?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+            /** Last Error Code */
+            last_error_code?: string | null;
+            /** Last Sync At */
+            last_sync_at?: string | null;
+            /** Last Sync Started At */
+            last_sync_started_at?: string | null;
+            /** Last Work Order Import Id */
+            last_work_order_import_id?: string | null;
+            /** Plant Id */
+            plant_id?: string | null;
+            /**
+             * Secret Env
+             * @description Host secret name, for env-backed connections
+             */
+            secret_env?: string | null;
+            /**
+             * Secret Source
+             * @description Where the key lives; the key itself is never returned
+             */
+            secret_source: ("env" | "vault") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "connected" | "syncing" | "ok" | "error" | "disconnected";
+            /**
+             * Synced Until
+             * @description Work orders are read from here on next sync
+             */
+            synced_until?: string | null;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** IntegrationPage */
+        IntegrationPage: {
+            /** Items */
+            items: components["schemas"]["IntegrationOut"][];
+            /** Kinds */
+            kinds: components["schemas"]["KindOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /**
+             * Vault Available
+             * @description True when pasted keys can be stored in Supabase Vault
+             */
+            vault_available: boolean;
         };
         /** InviteCreate */
         InviteCreate: {
@@ -2801,6 +3266,20 @@ export interface components {
             qty_on_shelf: number;
             /** Series */
             series?: string | null;
+        };
+        /** KindOut */
+        KindOut: {
+            /** Key Hint */
+            key_hint: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "maintainx" | "fiix";
+            /** Label */
+            label: string;
+            /** Needs Base Url */
+            needs_base_url: boolean;
         };
         /** KpiChange */
         KpiChange: {
@@ -3224,6 +3703,55 @@ export interface components {
             items: components["schemas"]["LineOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** LinkOut */
+        LinkOut: {
+            /** Kind */
+            kind: string;
+            /** Source Url */
+            source_url: string;
+        };
+        /** LossRef */
+        LossRef: {
+            /** Events */
+            events: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Machine Href */
+            machine_href: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /**
+             * Minutes
+             * @description Unplanned stop minutes in the window the proposal was made from
+             */
+            minutes: number;
+            /** Minutes Per Week */
+            minutes_per_week: number;
+            /** Window Days */
+            window_days: number;
+        };
+        /** LossResult */
+        LossResult: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed";
+            /**
+             * Dropped
+             * @description Options the fixed rules removed, with why
+             */
+            dropped: string[];
+            loss: components["schemas"]["LossRef"];
+            /** Message */
+            message: string | null;
+            /** Proposals */
+            proposals: number;
         };
         /** MachineCreate */
         MachineCreate: {
@@ -3727,6 +4255,31 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** OptionsOut */
+        OptionsOut: {
+            /** Catalog Version */
+            catalog_version: string;
+            /** Connectors */
+            connectors: string[];
+            /** Fields */
+            fields: string[];
+            /** Ip Ratings */
+            ip_ratings: string[];
+            /** Mountings */
+            mountings: string[];
+            /** Outputs */
+            outputs: string[];
+            /** Part Count */
+            part_count: number;
+            /** Policy Version */
+            policy_version: string;
+            /** Sensing */
+            sensing: string[];
+            /** Supply Types */
+            supply_types: string[];
+            /** Synthetic Catalog */
+            synthetic_catalog: boolean;
+        };
         /** ParameterOut */
         ParameterOut: {
             /** Baseline End */
@@ -3815,6 +4368,120 @@ export interface components {
             source: string;
             /** Why */
             why: string;
+        };
+        /** PartResult */
+        PartResult: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Category */
+            category: string;
+            /** Checks */
+            checks: components["schemas"]["SpecCheck"][];
+            /** Description */
+            description: string;
+            /** Flags */
+            flags: string[];
+            /** Installed On */
+            installed_on: string[];
+            /** Lead Time Days */
+            lead_time_days: number | null;
+            /**
+             * Lifecycle From
+             * @enum {string}
+             */
+            lifecycle_from: "plant record" | "datasheet";
+            /** Lifecycle Source */
+            lifecycle_source: string;
+            /** Lifecycle Status */
+            lifecycle_status: string;
+            /** Manufacturer */
+            manufacturer: string;
+            /** Max Score */
+            max_score: number;
+            /** Meets Spec */
+            meets_spec: boolean;
+            /** On Shelf Qty */
+            on_shelf_qty: number;
+            /** Principle */
+            principle: string;
+            /** Score */
+            score: number;
+            /** Shelf Locations */
+            shelf_locations: string[];
+            /** Source */
+            source: string;
+            /** Why */
+            why: string[];
+        };
+        /** PaybackInputs */
+        PaybackInputs: {
+            expected_reduction: components["schemas"]["Range"];
+            /**
+             * Horizon Years
+             * @default 3
+             */
+            horizon_years: number;
+            install_downtime_minutes?: components["schemas"]["Range"] | null;
+            labour_hours?: components["schemas"]["Range"] | null;
+            /**
+             * @default {
+             *       "high": 0,
+             *       "low": 0
+             *     }
+             */
+            labour_hours_freed_per_week: components["schemas"]["Range"];
+            /**
+             * Labour Rate Per Hour
+             * @default 0
+             */
+            labour_rate_per_hour: number;
+            /** Loss Minutes Per Week */
+            loss_minutes_per_week: number;
+            parts_cost?: components["schemas"]["Range"] | null;
+            /**
+             * @default {
+             *       "high": 0,
+             *       "low": 0
+             *     }
+             */
+            recurring_cost_per_year: components["schemas"]["Range"];
+            value?: components["schemas"]["ValuePerMinute"] | null;
+            /**
+             * Weeks Per Year
+             * @default 50
+             */
+            weeks_per_year: number;
+        };
+        /** PaybackResult */
+        PaybackResult: {
+            annual_benefit: components["schemas"]["Range"] | null;
+            /**
+             * Calculator Version
+             * @default payback-1.0
+             */
+            calculator_version: string;
+            /** Formula */
+            formula: {
+                [key: string]: string;
+            };
+            inputs: components["schemas"]["PaybackInputs"];
+            /** Is Estimate */
+            is_estimate: boolean;
+            labour_hours_freed_per_year: components["schemas"]["Range"];
+            net_3yr: components["schemas"]["Range"] | null;
+            one_time_cost: components["schemas"]["Range"] | null;
+            payback_months: components["schemas"]["Range"] | null;
+            recovered_minutes_per_week: components["schemas"]["Range"];
+            /**
+             * Source
+             * @default Simple payback period (one-time cost / annual net benefit) and undiscounted net benefit over the horizon, as in standard capital budgeting texts (e.g. Brealey, Myers & Allen, Principles of Corporate Finance, ch. 5). Recovered minutes come from the loss Pareto (rules.kpi). Estimates for planning, not guarantees.
+             */
+            source: string;
+            /** Value Per Minute */
+            value_per_minute: number | null;
+            /** Warnings */
+            warnings: string[];
+            weekly_benefit: components["schemas"]["Range"] | null;
         };
         /** PlannedRowOut */
         PlannedRowOut: {
@@ -3907,7 +4574,7 @@ export interface components {
              * Detected Format
              * @description Format detected from headers; null means generic
              */
-            detected_format: ("maximo" | "sap_pm" | "fiix" | "generic") | null;
+            detected_format: ("maximo" | "sap_pm" | "fiix" | "maintainx" | "generic") | null;
             /**
              * Fields
              * @description Fields a column mapping may set
@@ -3917,7 +4584,7 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "maximo" | "sap_pm" | "fiix" | "generic";
+            format: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
             /** Formats */
             formats: components["schemas"]["FormatOut"][];
             /** Headers */
@@ -3942,6 +4609,142 @@ export interface components {
             total_rows: number;
             /** Valid Rows */
             valid_rows: number;
+        };
+        /** ProposalOut */
+        ProposalOut: {
+            /** Calculator Version */
+            calculator_version: string;
+            /** Category */
+            category: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** History */
+            history?: components["schemas"]["StatusChangeOut"][] | null;
+            /**
+             * Horizon
+             * @enum {string}
+             */
+            horizon: "short" | "long";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** @description Every payback input, editable */
+            inputs: components["schemas"]["PaybackInputs"];
+            /**
+             * Label
+             * @description How to read it: an AI suggestion with estimated money, for a person to review
+             */
+            label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            loss: components["schemas"]["LossRef"];
+            /** Model */
+            model: string | null;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "ai" | "manual";
+            /** @description Computed by rules.payback from the inputs; estimates, not guarantees */
+            payback: components["schemas"]["PaybackResult"];
+            /** Risks */
+            risks: string[];
+            /**
+             * Sources
+             * @description Evidence the option cites: loss data, work orders, parts, manuals
+             */
+            sources: components["schemas"]["api__routes__proposals__SourceOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "accepted" | "rejected" | "done";
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** What */
+            what: string;
+            /** Why */
+            why: string;
+            /** Work Order External Id */
+            work_order_external_id: string | null;
+            /** Work Order Id */
+            work_order_id: string | null;
+        };
+        /** ProposalPage */
+        ProposalPage: {
+            /** Calculator Version */
+            calculator_version: string;
+            /** Items */
+            items: components["schemas"]["ProposalOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Source */
+            source: string;
+        };
+        /** PublicLookupOut */
+        PublicLookupOut: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Found */
+            found: boolean;
+            /** Query */
+            query: string;
+            /** Results */
+            results: components["schemas"]["PublicPartOut"][];
+            /** Series */
+            series: string | null;
+        };
+        /** PublicPartOut */
+        PublicPartOut: {
+            /** Catalog Number */
+            catalog_number: string;
+            /** Category */
+            category: string | null;
+            /** Description */
+            description: string | null;
+            /** End Of Service */
+            end_of_service: string | null;
+            /**
+             * Last Checked
+             * Format: date
+             */
+            last_checked: string;
+            /** Last Time Buy */
+            last_time_buy: string | null;
+            /** Manufacturer */
+            manufacturer: string;
+            /** Replacements */
+            replacements: components["schemas"]["ReplacementOut"][];
+            /** Series */
+            series: string | null;
+            source: components["schemas"]["api__routes__public_lookup__SourceOut"];
+            /** Status */
+            status: string;
+            /** Status Label */
+            status_label: string;
+        };
+        /**
+         * Range
+         * @description An estimate from low to high. Results may carry None on a side that has no answer.
+         */
+        Range: {
+            /** High */
+            high: number | null;
+            /** Low */
+            low: number | null;
         };
         /** RankedOptionOut */
         RankedOptionOut: {
@@ -3995,6 +4798,101 @@ export interface components {
             reason: string;
             /** Row */
             row: number;
+        };
+        /** ReplacementOut */
+        ReplacementOut: {
+            /** Catalog Number */
+            catalog_number: string;
+            link: components["schemas"]["LinkOut"];
+            /** Manufacturer */
+            manufacturer: string;
+            /** Series */
+            series: string | null;
+            /** Status */
+            status: string | null;
+            /** Status Label */
+            status_label: string | null;
+            verdict: components["schemas"]["VerdictOut"];
+        };
+        /**
+         * Requirement
+         * @description What the engineer needs. Every field is optional; only stated fields are checked.
+         */
+        Requirement: {
+            /** Ambient Max C */
+            ambient_max_c?: number | null;
+            /** Ambient Min C */
+            ambient_min_c?: number | null;
+            /**
+             * Clear Objects
+             * @description Must detect clear objects (PET, glass, film)
+             */
+            clear_objects?: boolean | null;
+            /** Connector */
+            connector?: ("m8" | "m12" | "m8_3" | "m8_4" | "m12_4" | "m12_5" | "cable") | null;
+            /** Ip Rating */
+            ip_rating?: ("IP65" | "IP66" | "IP67" | "IP68" | "IP69K") | null;
+            /** Max Response Ms */
+            max_response_ms?: number | null;
+            /** Mounting */
+            mounting?: ("m8_barrel" | "m12_barrel" | "m18_barrel" | "m30_barrel" | "rectangular_small" | "rectangular_medium") | null;
+            /** Object Gap Mm */
+            object_gap_mm?: number | null;
+            /** Object Speed M S */
+            object_speed_m_s?: number | null;
+            /** Output */
+            output?: ("pnp" | "npn" | "push_pull" | "io_link" | "analog_current" | "analog_voltage" | "relay") | null;
+            /**
+             * Sensing
+             * @description A sensing principle, or a whole category (e.g. photoelectric)
+             */
+            sensing?: ("photoelectric" | "inductive" | "capacitive" | "ultrasonic" | "laser_distance" | "diffuse" | "background_suppression" | "retroreflective" | "retroreflective_clear" | "through_beam" | "time_of_flight") | null;
+            /** Sensing Range Mm */
+            sensing_range_mm?: number | null;
+            /** Supply Type */
+            supply_type?: ("DC" | "AC") | null;
+            /** Supply V */
+            supply_v?: number | null;
+            /**
+             * Washdown
+             * @description High-pressure washdown: needs IP69K
+             */
+            washdown?: boolean | null;
+        };
+        /** RequirementProposal */
+        RequirementProposal: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "used" | "failed" | "not_configured";
+            /** Dropped */
+            dropped: components["schemas"]["DroppedField"][];
+            /** Fields */
+            fields: components["schemas"]["FieldProposal"][];
+            /**
+             * Label
+             * @default AI suggestion · needs review: check every field before matching
+             */
+            label: string;
+            /** Model */
+            model?: string | null;
+            /**
+             * Note
+             * @default Each field quotes the words it came from. Edit anything that is wrong; fixed rules then check spec fit.
+             */
+            note: string;
+            requirement: components["schemas"]["Requirement"];
+            /** Text */
+            text: string;
+        };
+        /** RequirementTextIn */
+        RequirementTextIn: {
+            /**
+             * Text
+             * @description What the part or sensor must do, in plain words
+             */
+            text: string;
         };
         /** ReviewCounts */
         ReviewCounts: {
@@ -4299,6 +5197,58 @@ export interface components {
              */
             risk_threshold?: number | null;
         };
+        /** SelectionMatchIn */
+        SelectionMatchIn: {
+            /**
+             * Limit
+             * @default 3
+             */
+            limit: number;
+            /**
+             * Plant Id
+             * @description Prefer parts on this plant's shelf and machines
+             */
+            plant_id?: string | null;
+            requirement: components["schemas"]["Requirement"];
+        };
+        /** SelectionMatchOut */
+        SelectionMatchOut: {
+            /** Best */
+            best: components["schemas"]["PartResult"][];
+            /** Catalog Version */
+            catalog_version: string;
+            counts: components["schemas"]["Counts"];
+            /** Derived */
+            derived: components["schemas"]["Derived"][];
+            /** @description The requirement with derived values filled in */
+            effective: components["schemas"]["Requirement"];
+            /** Excluded */
+            excluded: components["schemas"]["Excluded"][];
+            /**
+             * Note
+             * @default Spec fit only: every line cites the datasheet field it read. Meeting the spec does not make a part right for a machine; a person confirms the part before it is ordered or installed.
+             */
+            note: string;
+            /**
+             * On Shelf
+             * @description Parts that meet the spec and are already on the plant's shelf
+             */
+            on_shelf: string[];
+            /**
+             * Others
+             * @description Also meet the spec, ranked below the best
+             */
+            others: components["schemas"]["PartResult"][];
+            /** Plant Id */
+            plant_id?: string | null;
+            /** Plant Name */
+            plant_name?: string | null;
+            /** Policy Version */
+            policy_version: string;
+            requirement: components["schemas"]["Requirement"];
+            /** Synthetic Catalog */
+            synthetic_catalog: boolean;
+        };
         /** SpareRecommendation */
         SpareRecommendation: {
             /** Action */
@@ -4392,6 +5342,53 @@ export interface components {
             /** Target */
             target: number;
         };
+        /** SpecCheck */
+        SpecCheck: {
+            /**
+             * Actual
+             * @description What the datasheet (or plant record) says
+             */
+            actual: string;
+            /**
+             * Field
+             * @description What was checked, e.g. output, ip, response_ms, connector
+             */
+            field: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "hard" | "soft";
+            /** Label */
+            label: string;
+            /**
+             * Max Points
+             * @default 0
+             */
+            max_points: number;
+            /** Passed */
+            passed: boolean;
+            /**
+             * Points
+             * @default 0
+             */
+            points: number;
+            /**
+             * Required
+             * @description What the requirement asked for
+             */
+            required: string;
+            /**
+             * Source
+             * @description Datasheet URL, plant lifecycle record URL, or the selection policy
+             */
+            source: string;
+            /**
+             * Spec Field
+             * @description The spec-sheet field the line read
+             */
+            spec_field: string;
+        };
         /** SpecEventOut */
         SpecEventOut: {
             /**
@@ -4446,6 +5443,35 @@ export interface components {
             target: number | null;
             /** Usl */
             usl: number | null;
+        };
+        /** StatusChangeOut */
+        StatusChangeOut: {
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+            /** Changed By */
+            changed_by: string | null;
+            /** From Status */
+            from_status: ("draft" | "accepted" | "rejected" | "done") | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * To Status
+             * @enum {string}
+             */
+            to_status: "draft" | "accepted" | "rejected" | "done";
+        };
+        /** StatusIn */
+        StatusIn: {
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "accepted" | "rejected" | "done";
         };
         /** StoredDeviceOut */
         StoredDeviceOut: {
@@ -4547,6 +5573,12 @@ export interface components {
              */
             role: "owner" | "admin" | "member";
         };
+        /** TopOpportunityOut */
+        TopOpportunityOut: {
+            /** Href */
+            href: string | null;
+            proposal: components["schemas"]["ProposalOut"] | null;
+        };
         /** TroubleshootIn */
         TroubleshootIn: {
             /** Fault Code */
@@ -4572,7 +5604,7 @@ export interface components {
              */
             checks: components["schemas"]["AnswerItem"][];
             /** Citations */
-            citations: components["schemas"]["CitationOut"][];
+            citations: components["schemas"]["api__routes__troubleshoot__CitationOut"][];
             /** Fault Code */
             fault_code: string | null;
             /**
@@ -4633,6 +5665,25 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /**
+         * ValuePerMinute
+         * @description What one minute of recovered production is worth, as the plant enters it.
+         */
+        ValuePerMinute: {
+            /** Margin Per Unit */
+            margin_per_unit?: number | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "margin" | "flat";
+            /** Note */
+            note?: string | null;
+            /** Rate Per Minute */
+            rate_per_minute?: number | null;
+            /** Units Per Minute */
+            units_per_minute?: number | null;
+        };
         /** Verdict */
         Verdict: {
             /** Citations */
@@ -4651,6 +5702,26 @@ export interface components {
         VerdictContextIn: {
             /** Controller Firmware */
             controller_firmware?: string | null;
+        };
+        /** VerdictOut */
+        VerdictOut: {
+            /** Citations */
+            citations: components["schemas"]["api__routes__public_lookup__CitationOut"][];
+            /**
+             * Label
+             * @default Rule verdict
+             * @constant
+             */
+            label: "Rule verdict";
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "compatible" | "not_compatible" | "needs_review";
+            /** Rule Ids */
+            rule_ids: string[];
         };
         /** VerdictRequest */
         VerdictRequest: {
@@ -4792,6 +5863,64 @@ export interface components {
             /** Total Rows */
             total_rows: number;
         };
+        /** SourceOut */
+        api__routes__proposals__SourceOut: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Href */
+            href?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "loss" | "work_order" | "part" | "drift" | "manual" | "machine";
+            /** Label */
+            label: string;
+        };
+        /** CitationOut */
+        api__routes__public_lookup__CitationOut: {
+            /** Quote */
+            quote: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Source Url */
+            source_url: string;
+            /**
+             * Synthetic
+             * @default false
+             */
+            synthetic: boolean;
+        };
+        /** SourceOut */
+        api__routes__public_lookup__SourceOut: {
+            /** Quote */
+            quote?: string | null;
+            /** Url */
+            url: string;
+        };
+        /** CitationOut */
+        api__routes__troubleshoot__CitationOut: {
+            /** Document Id */
+            document_id?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "fault_code" | "machine" | "part" | "work_order" | "plc";
+            /** Label */
+            label: string;
+            /** Page */
+            page?: number | null;
+            /** Quote */
+            quote?: string | null;
+        };
         /** ImportOut */
         api__routes__work_orders__ImportOut: {
             /** Created At */
@@ -4802,7 +5931,7 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "maximo" | "sap_pm" | "fiix" | "generic";
+            format: "maximo" | "sap_pm" | "fiix" | "maintainx" | "generic";
             /**
              * Id
              * Format: uuid
@@ -5573,6 +6702,154 @@ export interface operations {
             };
         };
     };
+    list_integrations_integrations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationPage"];
+                };
+            };
+        };
+    };
+    connect_integration_integrations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_integration_integrations__integration_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                integration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_integration_integrations__integration_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                integration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_integration_integrations__integration_id__sync_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
+            path: {
+                integration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     accept_invite_invites__token__accept_post: {
         parameters: {
             query?: never;
@@ -5892,6 +7169,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MachineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_line_proposals_lines__line_id__proposals_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "accepted" | "rejected" | "done") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_line_proposals_lines__line_id__proposals_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerateOut"];
                 };
             };
             /** @description Validation Error */
@@ -6978,6 +8325,39 @@ export interface operations {
             };
         };
     };
+    calculate_payback_payback_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaybackInputs"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaybackResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_plants_plants_get: {
         parameters: {
             query?: {
@@ -7447,6 +8827,190 @@ export interface operations {
             };
         };
     };
+    top_opportunity_proposals_top_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopOpportunityOut"];
+                };
+            };
+        };
+    };
+    get_proposal_proposals__proposal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_proposal_inputs_proposals__proposal_id__inputs_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaybackInputs"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_proposal_status_proposals__proposal_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proposal_work_order_proposals__proposal_id__work_order_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_part_lookup_public_parts_lookup_get: {
+        parameters: {
+            query: {
+                /** @description Catalog number, e.g. 1756-L61/B */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLookupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ready_ready_get: {
         parameters: {
             query?: never;
@@ -7621,6 +9185,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RiskDevicesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_match_selection_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectionMatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionMatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_options_selection_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionsOut"];
+                };
+            };
+        };
+    };
+    selection_requirement_selection_requirement_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequirementTextIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementProposal"];
                 };
             };
             /** @description Validation Error */

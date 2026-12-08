@@ -38,6 +38,10 @@ from .routes.manuals import router as manuals_router
 from .routes.troubleshoot import router as troubleshoot_router
 from .routes.kpis import router as kpis_router
 from .routes.process import router as process_router
+from .routes.selection import router as selection_router
+from .routes.proposals import router as proposals_router
+from .routes.integrations import router as integrations_router
+from .routes.public_lookup import router as public_lookup_router
 
 
 def create_app() -> FastAPI:
@@ -47,12 +51,14 @@ def create_app() -> FastAPI:
     install_telemetry(app, include_metrics_route=False)
     app.include_router(metrics_router, dependencies=[Depends(require("metrics:read"))])
     app.include_router(ingest_router)
+    app.include_router(public_lookup_router)  # public, unauthenticated: GET /public/parts/lookup (rate limited)
     for r in (
         storeroom_router, match_router, nameplate_router, copilot_router, verdict_router, jobs_router,
         api_keys_router, plants_router, machines_router, storerooms_v3_router, machine_ingest_router,
         migration_router, risk_router, review_router, tenants_router,
         reports_router, walkdowns_router, work_orders_router, alerts_router, spares_router,
         assets_router, manuals_router, troubleshoot_router, kpis_router, process_router,
+        selection_router, proposals_router, integrations_router,
     ):
         app.include_router(r)
     register_readiness(app)

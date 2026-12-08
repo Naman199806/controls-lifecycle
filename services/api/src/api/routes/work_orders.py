@@ -36,7 +36,7 @@ MAX_REJECTED_SHOWN = 200
 _EXTS = {".csv", ".txt"}
 _FIELDS = ("format", "column_map", "day_first")
 
-Format = Literal["maximo", "sap_pm", "fiix", "generic"]
+Format = Literal["maximo", "sap_pm", "fiix", "maintainx", "generic"]
 
 
 # ---- schemas ------------------------------------------------------------------------------

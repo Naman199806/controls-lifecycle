@@ -10,6 +10,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { useTenant } from "@/features/tenants/tenant-provider";
 import { TakeTourButton } from "@/features/tour";
 import { KpiTiles } from "./kpi-tiles";
+import { TopOpportunityTile } from "@/features/proposals/top-opportunity-tile";
 import { loadDashboard, type DashboardData } from "./load-dashboard";
 import type { DeviceRow } from "./summarize";
 
@@ -54,6 +55,7 @@ function DashboardBody({ data, tenantKey }: { data: DashboardData; tenantKey: st
       </div>
 
       <KpiTiles tenantKey={tenantKey} />
+      <TopOpportunityTile tenantKey={tenantKey} />
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>
