@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1
+# Free-tier staging image: the API with jobs run in-process (JOBS_MODE=inline), no Redis, no
+# separate worker. Build context = repo root:
+#   docker build -f infra/render/Dockerfile -t controls-staging .
+# Same as services/api/Dockerfile plus the worker package, which the API loads by name
+# (JOBS_INLINE_RUNNER=worker.local:run_inline), never by import. Production keeps the two images.
+
+FROM python:3.12-slim AS build
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN python -m venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
+WORKDIR /src
+COPY packages/parser ./packages/parser
+COPY packages/rules ./packages/rules
+COPY packages/ai ./packages/ai
+COPY packages/jobqueue ./packages/jobqueue
+COPY packages/store ./packages/store
+COPY services/api ./services/api
+COPY services/worker ./services/worker
+# PyJWT[crypto]: Supabase sign-in with asymmetric keys (JWKS, ES256/RS256). The api package does
+# not declare it yet (see the PR's integration notes), so this image adds it.
+RUN pip install ./packages/parser ./packages/rules "./packages/ai[anthropic,openai]" \
+        ./packages/jobqueue[s3] ./packages/store ./services/api ./services/worker \
+        "PyJWT[crypto]>=2.8"
+
+FROM python:3.12-slim
+# Render sets PORT (10000 by default); 8000 is the local fallback.
+ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=8000 \
+    JOBS_MODE=inline JOBS_INLINE_RUNNER=worker.local:run_inline \
+    JOBS_INLINE_WORKERS=2 JOBS_INLINE_MAX_PENDING=16
+RUN useradd --create-home --uid 10001 app
+COPY --from=build /opt/venv /opt/venv
+USER app
+WORKDIR /home/app
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=4s --start-period=20s --retries=5 \
+    CMD ["python", "-c", "import os, urllib.request as u; u.urlopen('http://127.0.0.1:%s/health' % os.environ.get('PORT', '8000'), timeout=3)"]
+# One uvicorn process: inline jobs and their status live in this process (one instance only).
+CMD ["sh", "-c", "exec uvicorn api.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]

@@ -8,6 +8,7 @@ from fastapi import Depends, FastAPI
 
 from .core import install
 from .core.auth import require
+from .core.inline_jobs import install_inline_jobs
 from .core.telemetry import install_telemetry, metrics_router
 from .deps import MAX_BYTES  # noqa: F401  (re-exported for tests/clients)
 from .routes.api_keys import router as api_keys_router
@@ -49,6 +50,7 @@ def create_app() -> FastAPI:
     ):
         app.include_router(r)
     register_readiness(app)
+    install_inline_jobs(app)  # JOBS_MODE=inline (free staging): jobs run in-process, no Redis
     return app
 
 

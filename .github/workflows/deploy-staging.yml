@@ -1,11 +1,27 @@
-# Container builds on PRs and pushes; staging deploys on push to main once the accounts exist.
-# Deploy jobs stay skipped until the repo variable STAGING_ENABLED is set to 'true'.
-# All credentials come from GitHub secrets; see docs/runbooks/deploy.md.
+# Staging deploys are MANUAL: Actions > deploy-staging > Run workflow.
+#   target=free (default): API + inline jobs on Render's free tier, web on Netlify, Supabase for
+#                          Postgres, auth and documents. No Redis, no worker. docs/runbooks/deploy-free.md
+#   target=fly:            the paid shape (Fly api + worker, Redis, Vercel web). docs/runbooks/deploy.md
+# PRs that touch image inputs only build the images (no secrets needed).
+# All credentials come from GitHub secrets in the `staging` environment; none live in the repo.
 name: deploy-staging
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to deploy"
+        type: choice
+        options: [free, fly]
+        default: free
+      migrate:
+        description: "Apply new db/migrations to Supabase first"
+        type: boolean
+        default: false
+      deploy_web:
+        description: "Also deploy the web app"
+        type: boolean
+        default: true
   pull_request:
     paths:
       - "**/Dockerfile"
@@ -35,6 +51,7 @@ jobs:
         include:
           - { name: api, context: ".", dockerfile: services/api/Dockerfile, limit_mb: 350 }
           - { name: worker, context: ".", dockerfile: services/worker/Dockerfile, limit_mb: 350 }
+          - { name: staging-free, context: ".", dockerfile: infra/render/Dockerfile, limit_mb: 400 }
           - { name: web, context: apps/web, dockerfile: apps/web/Dockerfile, limit_mb: 200 }
     steps:
       - uses: actions/checkout@v4
@@ -60,9 +77,18 @@ jobs:
         run: |
           user=$(docker image inspect controls-lifecycle-${{ matrix.name }}:ci --format '{{.Config.User}}')
           test -n "$user" && test "$user" != "root" && test "$user" != "0"
+      - name: Free staging image boots in inline mode (no Redis, no DB)
+        if: matrix.name == 'staging-free'
+        run: |
+          docker run -d --name smoke -p 8000:8000 -e APP_ENV=dev controls-lifecycle-staging-free:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/ready | tee /tmp/ready.json | grep -q '"jobs"'; then exit 0; fi
+            sleep 2
+          done
+          docker logs smoke; exit 1
 
   migrate:
-    if: github.event_name == 'push' && vars.STAGING_ENABLED == 'true'
+    if: github.event_name == 'workflow_dispatch' && inputs.migrate
     needs: docker-build
     runs-on: ubuntu-latest
     environment: staging
@@ -72,12 +98,87 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           MIGRATIONS_DIR: db/migrations
-        run: |
-          sh infra/migrate/migrate.sh
+        run: sh infra/migrate/migrate.sh
 
+  # ---------------------------------------------------------------- free: Render + Netlify
+  deploy-render:
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.target == 'free'
+      && needs.docker-build.result == 'success' && needs.migrate.result != 'failure'
+    needs: [docker-build, migrate]
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+    steps:
+      - name: Trigger the Render deploy hook
+        run: |
+          test -n "$RENDER_DEPLOY_HOOK_URL" || { echo "::error::secret RENDER_DEPLOY_HOOK_URL is not set"; exit 1; }
+          # Never echo the hook URL: it is a credential.
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" -o /dev/null
+          echo "Render deploy triggered for ${GITHUB_SHA::7}"
+      - name: Wait for the deploy to go live (needs RENDER_API_KEY + RENDER_SERVICE_ID)
+        if: env.RENDER_API_KEY != '' && env.RENDER_SERVICE_ID != ''
+        run: |
+          sleep 10
+          for i in $(seq 1 60); do
+            status=$(curl -fsS -H "Authorization: Bearer $RENDER_API_KEY" -H "Accept: application/json" \
+              "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys?limit=1" \
+              | python3 -c 'import json,sys; d=json.load(sys.stdin); print((d[0].get("deploy") or d[0])["status"] if d else "none")')
+            echo "deploy status: $status"
+            case "$status" in
+              live) exit 0 ;;
+              build_failed|update_failed|canceled|deactivated|pre_deploy_failed) exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::deploy did not go live in 15 minutes"; exit 1
+      - name: Smoke test /health and /ready (free tier cold start can take about a minute)
+        if: env.STAGING_API_URL != ''
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS --max-time 20 "$STAGING_API_URL/ready" | grep -q '"ready"'; then
+              curl -fsS "$STAGING_API_URL/health"; echo; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$STAGING_API_URL/ready never answered ready"; exit 1
+
+  deploy-netlify:
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.target == 'free'
+      && inputs.deploy_web && needs.deploy-render.result == 'success'
+    needs: deploy-render
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      # Builds on the runner with the site's env vars (NEXT_PUBLIC_*) pulled from Netlify,
+      # then publishes to production for that site. Netlify's own git builds stay stopped.
+      - name: Build and deploy
+        run: npx --yes netlify-cli@latest deploy --build --prod --site "$NETLIFY_SITE_ID" --message "staging ${GITHUB_SHA::7}"
+
+  # ---------------------------------------------------------------- fly: paid shape
   deploy-api:
-    if: github.event_name == 'push' && vars.STAGING_ENABLED == 'true'
-    needs: migrate
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.target == 'fly'
+      && needs.docker-build.result == 'success' && needs.migrate.result != 'failure'
+    needs: [docker-build, migrate]
     runs-on: ubuntu-latest
     environment: staging
     steps:
@@ -92,8 +193,10 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
   deploy-worker:
-    if: github.event_name == 'push' && vars.STAGING_ENABLED == 'true'
-    needs: migrate
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.target == 'fly'
+      && needs.docker-build.result == 'success' && needs.migrate.result != 'failure'
+    needs: [docker-build, migrate]
     runs-on: ubuntu-latest
     environment: staging
     steps:
@@ -108,7 +211,9 @@ jobs:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
   deploy-web:
-    if: github.event_name == 'push' && vars.STAGING_ENABLED == 'true'
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.target == 'fly'
+      && inputs.deploy_web && needs.deploy-api.result == 'success'
     needs: deploy-api
     runs-on: ubuntu-latest
     environment: staging

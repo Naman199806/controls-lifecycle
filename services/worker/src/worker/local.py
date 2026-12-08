@@ -1,8 +1,13 @@
-"""Run jobs in-process instead of through Redis: for tests and single-process dev only.
+"""Run jobs in-process instead of through Redis.
 
     from jobqueue import set_dispatcher
     from worker.local import dispatch
-    set_dispatcher(dispatch)
+    set_dispatcher(dispatch)          # tests/dev: needs Celery eager mode
+
+``run_inline`` is the runner the API's ``JOBS_MODE=inline`` loads by name
+(``JOBS_INLINE_RUNNER=worker.local:run_inline``) for single-instance staging: it runs the job
+synchronously in the calling thread with ``Task.apply``, so no broker and no eager setting are
+needed. Retries happen in the same thread (Celery's eager retry, no countdown) up to MAX_RETRIES.
 """
 from __future__ import annotations
 
@@ -19,3 +24,8 @@ TASKS = {"refresh_lifecycle_into_review": jobs_lifecycle.refresh_lifecycle_into_
 
 def dispatch(kind: str, kwargs: dict[str, Any]) -> None:
     TASKS[kind].apply_async(kwargs=kwargs)
+
+
+def run_inline(kind: str, kwargs: dict[str, Any]) -> None:
+    """Run one job now, in this thread. Job failures land in the job status, never raise here."""
+    TASKS[kind].apply(kwargs=kwargs, throw=False)
