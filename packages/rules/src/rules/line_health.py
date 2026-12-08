@@ -1,0 +1,449 @@
+"""Line health (brief 107): the deterministic report a pilot line gets on day one.
+
+Sections, each number cited to the rows it came from (``evidence`` ids such as ``device:<id>``,
+``work_order:<id>``, ``machine:<id>``):
+
+* obsolete parts: installed devices whose lifecycle record says Discontinued or End of Life, and how
+  many of those have no usable spare on the shelf (only when a spares list was provided: never guessed);
+* repeat faults: failure work orders opened in the last ``WINDOW_DAYS`` days, grouped per machine by
+  failure code (normalised) or, without one, by description; two or more is a repeat. Hours lost are
+  the recorded downtime minutes; cost is hours x the line's cost of downtime per hour;
+* PM gaps: machines with failures in the window and no active PM task;
+* knowledge gaps: machines with no manual or no fault codes;
+* one headline sentence, always one of ``HEADLINE_TEMPLATES`` filled with the numbers above.
+  Never written by an AI.
+
+Pure: no clock (``as_of`` is an input), no I/O, no LLM. Inputs are sorted before anything is summed,
+so the same inputs give the same report in any order. A lifecycle status of Unknown is never counted
+as safe or as obsolete: it is listed apart. Nothing here says a part is compatible or safe to install.
+"""
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from dataclasses import dataclass, field, fields, is_dataclass
+from datetime import date, datetime, time, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any, Optional, Sequence
+
+METHOD_VERSION = "line-health-2026-12"
+WINDOW_DAYS = 90
+REPEAT_MIN = 2
+OBSOLETE = ("discontinued", "end_of_life")
+LIFECYCLE_STATUSES = ("active", "active_mature", "end_of_life", "discontinued", "unknown")
+#: The onboarding cards, in checklist order. ``missing`` lists the ones not provided.
+INPUTS = ("plc", "robot_hmi", "manuals", "spares", "work_orders")
+INPUT_LABELS = {"plc": "PLC project", "robot_hmi": "Robot / HMI backups", "manuals": "Manuals",
+                "spares": "Spares list", "work_orders": "CMMS work-order export"}
+DEFAULT_COST_PER_HOUR = 25_000.0
+DEFAULT_COST_SOURCE = ("Racklore default for a high-volume line (industry surveys put unplanned downtime "
+                       "at about $25K an hour). Replace it with your plant's own figure.")
+MAX_ROWS = 25                       # rows per section in the report (totals always count everything)
+
+#: Fixed sentences. The headline is always one of these, filled with numbers from the sections.
+HEADLINE_TEMPLATES: dict[str, str] = {
+    "obsolete_no_spare_and_faults": (
+        "{no_spare} discontinued or end-of-life {parts_word} with no spare on a line that costs {rate} an hour, "
+        "and repeat faults cost {hours} hours ({cost}) in the last {days} days."),
+    "obsolete_no_spare": (
+        "{no_spare} discontinued or end-of-life {parts_word} with no spare on a line that costs {rate} an hour."),
+    "obsolete_spares_unchecked": (
+        "{installed} discontinued or end-of-life {parts_word} installed on a line that costs {rate} an hour. "
+        "Add the spares list to see which have no spare."),
+    "repeat_faults": (
+        "Repeat faults cost {hours} hours ({cost}) in the last {days} days on a line that costs {rate} an hour."),
+    "nothing_found": (
+        "No discontinued or end-of-life parts without a spare and no repeat faults in the files provided."),
+    "no_data": "Add a PLC project or a work-order export to build the line health report.",
+}
+
+_STATUS_RANK = {"discontinued": 0, "end_of_life": 1}
+_CODE = re.compile(r"[^A-Z0-9]")
+_SPACE = re.compile(r"\s+")
+
+
+# ---- inputs ---------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class MachineIn:
+    id: str
+    name: str
+    pm_tasks: int = 0                  # active PM tasks
+    manuals: int = 0                   # manuals attached to the machine
+    fault_codes: int = 0               # confirmed fault codes (machine or its model)
+
+
+@dataclass(frozen=True)
+class PartIn:
+    device_id: str
+    machine_id: str
+    machine: str
+    device_name: str
+    catalog_number: str
+    lifecycle_status: str
+    lifecycle_source: Optional[str]
+    spares_on_shelf: Optional[int]     # usable exact spares; None when no spares list was checked
+
+
+@dataclass(frozen=True)
+class WorkOrderIn:
+    id: str
+    machine_id: Optional[str]          # None while the work order is not matched to a machine
+    machine: Optional[str]             # machine name, or the CMMS asset label when unmatched
+    opened_at: datetime
+    closed_at: Optional[datetime]
+    failure_code: Optional[str]
+    description: Optional[str]
+    downtime_minutes: Optional[int]
+    type: str                          # corrective | preventive | inspection | other
+
+    @property
+    def is_failure(self) -> bool:
+        return self.type == "corrective" or (bool(self.failure_code) and self.type not in ("preventive", "inspection"))
+
+
+@dataclass(frozen=True)
+class LineHealthInputs:
+    line: str
+    machines: Sequence[MachineIn]
+    parts: Sequence[PartIn]
+    work_orders: Sequence[WorkOrderIn]
+    cost_per_hour: float
+    cost_source: str
+    as_of: date
+    provided: frozenset = frozenset()   # which of INPUTS the line has
+
+
+# ---- outputs --------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ObsoletePart:
+    device_id: str
+    machine_id: str
+    machine: str
+    device_name: str
+    catalog_number: str
+    lifecycle_status: str
+    lifecycle_source: Optional[str]
+    spares_on_shelf: Optional[int]
+    evidence: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ObsoleteSection:
+    installed: int
+    no_spare: Optional[int]            # None when no spares list was checked
+    spares_checked: bool
+    unknown: int
+    rows: tuple[ObsoletePart, ...]
+    evidence: tuple[str, ...]
+    no_spare_evidence: tuple[str, ...]
+    unknown_evidence: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class RepeatFault:
+    machine_id: Optional[str]
+    machine: str
+    fault: str                         # normalised failure code, or the normalised description
+    by: str                            # "failure_code" | "description"
+    occurrences: int
+    hours_lost: float
+    cost: int
+    without_downtime: int              # occurrences with no downtime recorded (count 0 hours)
+    first_opened: date
+    last_opened: date
+    evidence: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class FaultSection:
+    window_days: int
+    since: date
+    until: date
+    failures: int
+    rows: tuple[RepeatFault, ...]
+    total_hours: float
+    total_cost: int
+    evidence: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class PmGap:
+    machine_id: str
+    machine: str
+    failures: int
+    hours_lost: float
+    evidence: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class KnowledgeGap:
+    machine_id: str
+    machine: str
+    missing: tuple[str, ...]           # "manual", "fault_codes"
+    evidence: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Headline:
+    template_id: str
+    text: str
+    values: dict[str, Any] = field(hash=False, compare=True)
+
+
+@dataclass(frozen=True)
+class Kpis:
+    since: date
+    until: date
+    failures: int
+    downtime_hours: float
+    mttr_hours: Optional[float]
+    repeat_faults: int
+    evidence: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class LineHealth:
+    line: str
+    as_of: date
+    cost_per_hour: float
+    cost_source: str
+    machines: int
+    obsolete: ObsoleteSection
+    faults: FaultSection
+    pm_gaps: tuple[PmGap, ...]
+    knowledge_gaps: tuple[KnowledgeGap, ...]
+    kpis: Kpis
+    headline: Headline
+    missing: tuple[str, ...]
+    method: tuple[str, ...]
+    method_version: str = METHOD_VERSION
+
+    def to_dict(self) -> dict[str, Any]:
+        return _jsonable(self)
+
+
+def _jsonable(obj: Any) -> Any:
+    if is_dataclass(obj) and not isinstance(obj, type):
+        return {f.name: _jsonable(getattr(obj, f.name)) for f in fields(obj)}
+    if isinstance(obj, (list, tuple)):
+        return [_jsonable(x) for x in obj]
+    if isinstance(obj, dict):
+        return {str(k): _jsonable(v) for k, v in obj.items()}
+    if isinstance(obj, (date, datetime)):
+        return obj.isoformat()
+    return obj
+
+
+# ---- formatting -----------------------------------------------------------------------------
+
+def _round(v: float, places: int) -> float:
+    q = Decimal(1).scaleb(-places)
+    return float(Decimal(str(v)).quantize(q, rounding=ROUND_HALF_UP))
+
+
+def _trim(d: Decimal) -> str:
+    s = format(d, "f")
+    return s.rstrip("0").rstrip(".") if "." in s else s
+
+
+def format_money(value: float) -> str:
+    """$950, $25K, $87.5K, $1.25M (half up; trailing zeros dropped)."""
+    v = Decimal(str(value))
+    if abs(v) >= 1_000_000:
+        return "$" + _trim((v / 1_000_000).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)) + "M"
+    if abs(v) >= 1_000:
+        return "$" + _trim((v / 1_000).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)) + "K"
+    return "$" + _trim(v.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def format_hours(value: float) -> str:
+    return _trim(Decimal(str(value)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
+def _fault_key(o: WorkOrderIn) -> tuple[str, str]:
+    code = _CODE.sub("", (o.failure_code or "").upper())
+    if code:
+        return code, "failure_code"
+    desc = _SPACE.sub(" ", (o.description or "").strip().lower())[:120]
+    return (desc or "no description"), "description"
+
+
+def _day(d: datetime) -> date:
+    return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).astimezone(timezone.utc).date()
+
+
+def _window(as_of: date, days: int = WINDOW_DAYS) -> tuple[date, date]:
+    return as_of - timedelta(days=days), as_of
+
+
+def _in_window(o: WorkOrderIn, since: date, until: date) -> bool:
+    return since <= _day(o.opened_at) <= until
+
+
+def _failures(orders: Sequence[WorkOrderIn], since: date, until: date) -> list[WorkOrderIn]:
+    return sorted((o for o in orders if o.is_failure and _in_window(o, since, until)),
+                  key=lambda o: (o.opened_at.isoformat(), o.id))
+
+
+def _groups(fails: Sequence[WorkOrderIn]) -> dict[tuple, list[WorkOrderIn]]:
+    g: dict[tuple, list[WorkOrderIn]] = defaultdict(list)
+    for o in fails:
+        key, by = _fault_key(o)
+        g[(o.machine_id, (o.machine or "Unmatched asset").strip(), key, by)].append(o)
+    return g
+
+
+def _hours(orders: Sequence[WorkOrderIn]) -> float:
+    return _round(sum(o.downtime_minutes or 0 for o in orders) / 60.0, 2)
+
+
+def _wo_ev(orders: Sequence[WorkOrderIn]) -> tuple[str, ...]:
+    return tuple(f"work_order:{o.id}" for o in sorted(orders, key=lambda o: (o.opened_at.isoformat(), o.id)))
+
+
+# ---- sections -------------------------------------------------------------------------------
+
+def compute_kpis(orders: Sequence[WorkOrderIn], *, since: date, until: date) -> Kpis:
+    """Downtime hours, MTTR (opened to closed, failures with a close time) and repeat faults."""
+    fails = _failures(orders, since, until)
+    repairs = [(o.closed_at - o.opened_at).total_seconds() / 3600.0 for o in fails
+               if o.closed_at is not None and o.closed_at >= o.opened_at]
+    mttr = _round(sum(sorted(repairs)) / len(repairs), 2) if repairs else None
+    repeats = sum(1 for v in _groups(fails).values() if len(v) >= REPEAT_MIN)
+    return Kpis(since=since, until=until, failures=len(fails), downtime_hours=_hours(fails), mttr_hours=mttr,
+                repeat_faults=repeats, evidence=_wo_ev(fails))
+
+
+def _obsolete(parts: Sequence[PartIn], spares_checked: bool) -> ObsoleteSection:
+    obs = [p for p in parts if p.lifecycle_status in OBSOLETE]
+    unknown = sorted((p for p in parts if p.lifecycle_status not in LIFECYCLE_STATUSES or p.lifecycle_status == "unknown"),
+                     key=lambda p: (p.machine, p.device_name, p.device_id))
+    no_spare = [p for p in obs if spares_checked and not (p.spares_on_shelf or 0) > 0]
+    obs.sort(key=lambda p: (0 if p in no_spare else 1, _STATUS_RANK[p.lifecycle_status], p.machine,
+                            p.device_name, p.device_id))
+    rows = tuple(ObsoletePart(device_id=p.device_id, machine_id=p.machine_id, machine=p.machine,
+                              device_name=p.device_name, catalog_number=p.catalog_number,
+                              lifecycle_status=p.lifecycle_status, lifecycle_source=p.lifecycle_source,
+                              spares_on_shelf=p.spares_on_shelf if spares_checked else None,
+                              evidence=(f"device:{p.device_id}",)) for p in obs)
+    return ObsoleteSection(
+        installed=len(obs), no_spare=len(no_spare) if spares_checked else None, spares_checked=spares_checked,
+        unknown=len(unknown), rows=rows, evidence=tuple(sorted(f"device:{p.device_id}" for p in obs)),
+        no_spare_evidence=tuple(sorted(f"device:{p.device_id}" for p in no_spare)),
+        unknown_evidence=tuple(f"device:{p.device_id}" for p in unknown))
+
+
+def _faults(orders: Sequence[WorkOrderIn], rate: float, as_of: date) -> FaultSection:
+    since, until = _window(as_of)
+    fails = _failures(orders, since, until)
+    rows: list[RepeatFault] = []
+    for (mid, machine, key, by), group in _groups(fails).items():
+        if len(group) < REPEAT_MIN:
+            continue
+        hours = _hours(group)
+        rows.append(RepeatFault(
+            machine_id=mid, machine=machine, fault=key, by=by, occurrences=len(group), hours_lost=hours,
+            cost=int(_round(hours * rate, 0)), without_downtime=sum(1 for o in group if o.downtime_minutes is None),
+            first_opened=_day(group[0].opened_at), last_opened=_day(group[-1].opened_at), evidence=_wo_ev(group)))
+    rows.sort(key=lambda r: (-r.hours_lost, -r.occurrences, r.machine, r.fault))
+    total_hours = _round(sum(r.hours_lost for r in rows), 2)
+    ev = tuple(sorted({e for r in rows for e in r.evidence}))
+    return FaultSection(window_days=WINDOW_DAYS, since=since, until=until, failures=len(fails), rows=tuple(rows),
+                        total_hours=total_hours, total_cost=int(_round(total_hours * rate, 0)), evidence=ev)
+
+
+def _pm_gaps(machines: Sequence[MachineIn], orders: Sequence[WorkOrderIn], as_of: date) -> tuple[PmGap, ...]:
+    since, until = _window(as_of)
+    by_machine: dict[str, list[WorkOrderIn]] = defaultdict(list)
+    for o in _failures(orders, since, until):
+        if o.machine_id is not None:
+            by_machine[o.machine_id].append(o)
+    out = [PmGap(machine_id=m.id, machine=m.name, failures=len(by_machine[m.id]), hours_lost=_hours(by_machine[m.id]),
+                 evidence=(f"machine:{m.id}", *_wo_ev(by_machine[m.id])))
+           for m in machines if m.pm_tasks <= 0 and by_machine.get(m.id)]
+    return tuple(sorted(out, key=lambda g: (-g.hours_lost, -g.failures, g.machine, g.machine_id)))
+
+
+def _knowledge_gaps(machines: Sequence[MachineIn]) -> tuple[KnowledgeGap, ...]:
+    out = []
+    for m in sorted(machines, key=lambda m: (m.name, m.id)):
+        missing = tuple(x for x, n in (("manual", m.manuals), ("fault_codes", m.fault_codes)) if n <= 0)
+        if missing:
+            out.append(KnowledgeGap(machine_id=m.id, machine=m.name, missing=missing, evidence=(f"machine:{m.id}",)))
+    return tuple(out)
+
+
+def _headline(obs: ObsoleteSection, faults: FaultSection, rate: float, has_data: bool) -> Headline:
+    common = {"rate": format_money(rate), "days": faults.window_days, "hours": format_hours(faults.total_hours),
+              "cost": format_money(faults.total_cost)}
+    has_faults = bool(faults.rows)
+    if obs.spares_checked and obs.no_spare:
+        tid = "obsolete_no_spare_and_faults" if has_faults else "obsolete_no_spare"
+        values = {**common, "no_spare": obs.no_spare, "parts_word": "part" if obs.no_spare == 1 else "parts"}
+    elif not obs.spares_checked and obs.installed:
+        tid = "obsolete_spares_unchecked"
+        values = {**common, "installed": obs.installed, "parts_word": "part" if obs.installed == 1 else "parts"}
+    elif has_faults:
+        tid, values = "repeat_faults", common
+    elif has_data:
+        tid, values = "nothing_found", {}
+    else:
+        tid, values = "no_data", {}
+    return Headline(template_id=tid, text=HEADLINE_TEMPLATES[tid].format(**values), values=values)
+
+
+def _method(rate: float, source: str) -> tuple[str, ...]:
+    return (
+        "Obsolete parts are installed devices whose latest lifecycle record says Discontinued or End of Life. "
+        "Each status shows its source. Unknown means not researched yet; it is listed apart and never counted "
+        "as safe.",
+        "No spare means no usable exact spare on the shelf of the plant's storeroom. Without a spares list this "
+        "is not claimed.",
+        f"Repeat faults are failure work orders opened in the last {WINDOW_DAYS} days, grouped per machine by "
+        f"failure code, or by description when there is no code; {REPEAT_MIN} or more is a repeat. Preventive "
+        "and inspection orders never count as failures.",
+        "Hours lost are the downtime minutes recorded on those work orders; orders without downtime count 0 "
+        f"hours. Cost is hours x the line's cost of downtime ({format_money(rate)} an hour; source: {source}).",
+        "PM gaps are machines with failures in the window and no active PM task. Knowledge gaps are machines "
+        "with no manual or no confirmed fault codes.",
+        "The headline is one of a fixed set of sentences filled with the numbers above. It is never written "
+        "by an AI. This report never says a part is compatible or safe to install.",
+        f"Method version {METHOD_VERSION}. The same inputs always give the same report.",
+    )
+
+
+def line_health(inp: LineHealthInputs) -> LineHealth:
+    rate = float(inp.cost_per_hour)
+    if not rate >= 0:
+        raise ValueError("cost_per_hour must be zero or more")
+    unknown_inputs = set(inp.provided) - set(INPUTS)
+    if unknown_inputs:
+        raise ValueError(f"unknown inputs {sorted(unknown_inputs)}; expected some of {list(INPUTS)}")
+    machines = tuple(sorted(inp.machines, key=lambda m: (m.name, m.id)))
+    spares_checked = "spares" in inp.provided
+    obs = _obsolete(inp.parts, spares_checked)
+    faults = _faults(inp.work_orders, rate, inp.as_of)
+    since, until = _window(inp.as_of)
+    has_data = bool(inp.parts) or bool(inp.work_orders) or bool({"plc", "work_orders"} & set(inp.provided))
+    return LineHealth(
+        line=inp.line, as_of=inp.as_of, cost_per_hour=rate, cost_source=inp.cost_source, machines=len(machines),
+        obsolete=obs, faults=faults, pm_gaps=_pm_gaps(machines, inp.work_orders, inp.as_of),
+        knowledge_gaps=_knowledge_gaps(machines), kpis=compute_kpis(inp.work_orders, since=since, until=until),
+        headline=_headline(obs, faults, rate, has_data),
+        missing=tuple(x for x in INPUTS if x not in inp.provided), method=_method(rate, inp.cost_source))
+
+
+def as_of_datetime(d: date) -> datetime:
+    """End of ``d`` in UTC: the upper bound used to read work orders for a report dated ``d``."""
+    return datetime.combine(d, time.max, tzinfo=timezone.utc)
+
+
+__all__ = [
+    "DEFAULT_COST_PER_HOUR", "DEFAULT_COST_SOURCE", "HEADLINE_TEMPLATES", "INPUTS", "INPUT_LABELS", "METHOD_VERSION",
+    "OBSOLETE", "REPEAT_MIN", "WINDOW_DAYS",
+    "FaultSection", "Headline", "KnowledgeGap", "Kpis", "LineHealth", "LineHealthInputs", "MachineIn",
+    "ObsoletePart", "ObsoleteSection", "PartIn", "PmGap", "RepeatFault", "WorkOrderIn",
+    "as_of_datetime", "compute_kpis", "format_hours", "format_money", "line_health",
+]
