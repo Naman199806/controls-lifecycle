@@ -1,4 +1,5 @@
 "use client";
+import type React from "react";
 /**
  * Menu button (brief 103 nav primitive): a button that opens a list of links or actions. Used for the
  * context bar's sibling switchers and page headers' "More ▾". Keyboard: Enter/Space/ArrowDown open and focus
@@ -25,6 +26,7 @@ export function Menu({ label, buttonLabel, items, align = "start", className, bu
   heading?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<React.CSSProperties>({});
   const btn = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -40,6 +42,15 @@ export function Menu({ label, buttonLabel, items, align = "start", className, bu
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  // the menu is fixed-positioned: close it when the page scrolls or resizes instead of leaving it floating
+  useEffect(() => {
+    if (!open) return;
+    const off = () => setOpen(false);
+    window.addEventListener("resize", off);
+    window.addEventListener("scroll", off, true);
+    return () => { window.removeEventListener("resize", off); window.removeEventListener("scroll", off, true); };
   }, [open]);
 
   function close(refocus = true) {
@@ -63,8 +74,8 @@ export function Menu({ label, buttonLabel, items, align = "start", className, bu
     <div className={cx("relative inline-flex", className)}>
       <button ref={btn} type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? `${id}-menu` : undefined}
         aria-label={buttonLabel ? undefined : label} title={buttonLabel ? undefined : label}
-        onClick={() => setOpen((o) => !o)}
-        onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); } }}
+        onClick={() => { setPos(menuPosition(btn.current, align)); setOpen((o) => !o); }}
+        onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setPos(menuPosition(btn.current, align)); setOpen(true); } }}
         className={cx("inline-flex items-center justify-center gap-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", buttonClassName)}>
         {buttonLabel}
         <svg viewBox="0 0 16 16" aria-hidden className={cx("size-3.5 shrink-0 transition-transform", open && "rotate-180")} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
@@ -73,8 +84,8 @@ export function Menu({ label, buttonLabel, items, align = "start", className, bu
       </button>
       {open && (
         <div ref={menu} id={`${id}-menu`} role="menu" aria-label={label} onKeyDown={onMenuKey}
-          className={cx("absolute top-full z-50 mt-1 max-h-[60vh] min-w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-pop",
-            align === "end" ? "right-0" : "left-0")}>
+          style={pos}
+          className="fixed z-50 max-h-[60vh] min-w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-pop">
           {heading && <p className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{heading}</p>}
           {items.map((it, i) => {
             if ("separator" in it) return <div key={i} role="separator" className="my-1 border-t border-line" />;
@@ -101,4 +112,12 @@ export function Menu({ label, buttonLabel, items, align = "start", className, bu
       )}
     </div>
   );
+}
+
+/** Fixed position under the button, so a scrolling or clipping parent (the context bar) cannot cut the menu off. */
+function menuPosition(button: HTMLElement | null, align: "start" | "end" | undefined): React.CSSProperties {
+  if (!button || typeof window === "undefined") return {};
+  const r = button.getBoundingClientRect();
+  const top = r.bottom + 4;
+  return align === "end" ? { top, right: Math.max(8, window.innerWidth - r.right) } : { top, left: Math.max(8, r.left) };
 }
