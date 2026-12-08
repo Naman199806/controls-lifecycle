@@ -93,7 +93,7 @@ export function optionLabel(v: string): string {
 }
 
 export function optionsFor(opts: SelectionOptions | null, key: OptionKey): string[] {
-  return opts ? opts[key] : [];
+  return opts ? [...new Set(opts[key])] : [];
 }
 
 export function quotesByField(p: RequirementProposal | null): Partial<Record<string, FieldProposal>> {
