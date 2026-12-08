@@ -1,0 +1,46 @@
+{
+  "_source": "Synthetic. Shapes and field names from Copia API v1.9.0 (https://app.copia.io/public/api/spec.json): ListReposResponse, SiteList, DeviceList, JobRunList, CommitList. No customer data.",
+  "/orgs/acme/repos": [
+    {"data": [
+      {"id": 11, "name": "filler-3", "full_name": "acme/filler-3", "description": "Filler 3 Logix project", "default_branch": "main", "is_archived": false, "topics": ["line-1"]},
+      {"id": 12, "name": "old-capper", "full_name": "acme/old-capper", "description": "", "default_branch": "main", "is_archived": true, "topics": []},
+      {"id": 13, "name": "Capper 2", "full_name": "acme/Capper 2", "description": "", "default_branch": "main", "is_archived": false, "topics": []}
+    ], "total_count": 3}
+  ],
+  "/orgs/acme/sites": [
+    {"data": [{"id": 1, "name": "Plant North"}], "total_count": 1}
+  ],
+  "/orgs/acme/sites/Plant North/devices": [
+    {"data": [
+      {"id": 501, "name": "Filler 3 PLC", "name_in_project": "Filler_3", "type": "rockwell_plc", "site_id": 1, "criticality": "high", "description": "1756-L83E",
+       "comm_path": "10.0.0.5", "username": "", "password": "",
+       "project": {"id": 77, "name": "Filler 3", "repo_id": 11, "type": "rockwell_logix_designer", "branch_name": "main"}},
+      {"id": 502, "name": "Palletizer HMI", "type": "rockwell_panel_view_me_hmi", "site_id": 1, "project": null}
+    ], "total_count": 2}
+  ],
+  "/orgs/acme/sites/Plant North/job_runs": [
+    {"data": [
+      {"id": 9001, "status": "successful", "auto_commit_sha": "3f2a9c1e5b7d4a6f8e0c1b2d3e4f5a6b7c8d9e0f", "default_branch_sha": "3f2a9c1e5b7d4a6f8e0c1b2d3e4f5a6b7c8d9e0f",
+       "created_at": 1764835200, "started_at": 1764835210, "ended_at": 1764835500, "org_name": "acme", "site_name": "Plant North",
+       "project": {"id": 77, "name": "Filler 3", "repo_id": 11, "repo_name": "filler-3"},
+       "job": {"id": 40, "name": "Nightly backup", "auto_commit_enabled": true, "auto_commit_branch": "main"}}
+    ], "total_count": 4}
+  ],
+  "/orgs/acme/repos/filler-3/commits": [
+    {"data": [
+      {"sha": "3f2a9c1e5b7d4a6f8e0c1b2d3e4f5a6b7c8d9e0f", "html_url": "https://app.copia.io/acme/filler-3/commit/3f2a9c1e5b7d4a6f8e0c1b2d3e4f5a6b7c8d9e0f",
+       "url": "https://app.copia.io/public/api/v1/orgs/acme/repos/filler-3/git/commits/3f2a9c1e",
+       "author": {"login": "dana.ortiz", "full_name": "Dana Ortiz", "id": 7},
+       "commit": {"message": "Raise jam timer to 4 s after Tuesday's stops\n", "author": {"name": "Dana Ortiz", "email": "dana@example.com", "date": "2026-12-04T08:05:00Z"},
+                  "committer": {"name": "Copia DeviceLink", "date": "2026-12-04T08:05:00Z"}},
+       "files": [{"filename": "Filler_3.L5X"}], "parents": [{"sha": "aa11"}]}
+    ], "total_count": 12}
+  ],
+  "/orgs/acme/repos/Capper 2/commits": [
+    {"data": [
+      {"sha": "c3", "html_url": "https://app.copia.io/acme/Capper%202/commit/c3", "commit": {"message": "Torque limit 12 Nm", "author": {"name": "Sam Lee", "date": "2026-12-05T10:00:00Z"}}},
+      {"sha": "c2", "html_url": "https://app.copia.io/acme/Capper%202/commit/c2", "commit": {"message": "Add reject count", "author": {"name": "Sam Lee", "date": "2026-12-03T10:00:00Z"}}},
+      {"sha": "c1", "html_url": "https://app.copia.io/acme/Capper%202/commit/c1", "commit": {"message": "Initial", "author": {"name": "Sam Lee", "date": "2026-12-01T10:00:00Z"}}}
+    ], "total_count": 3}
+  ]
+}
