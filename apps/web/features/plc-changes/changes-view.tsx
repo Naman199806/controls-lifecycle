@@ -23,6 +23,7 @@ import {
 } from "./logic";
 import { scenarioFrom, type MockScenario } from "./mock";
 import type { AttachResult, DiffSummary, ImportResult, PlcDiff, PlcVersion, RungChange, Timeline } from "./types";
+import { MachineTabs } from "@/features/machines/machine-tabs";
 
 const enc = encodeURIComponent;
 type Phase<T> = { state: "idle" } | { state: "loading" } | { state: "error"; error: unknown } | { state: "done"; data: T };
@@ -30,20 +31,6 @@ type Phase<T> = { state: "idle" } | { state: "loading" } | { state: "error"; err
 const when = (ts: string) => new Date(ts).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const day = (ts: string) => new Date(ts).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-/** Machine sub-navigation. Brief 90's shared MachineTabs replaces this after merge (integration note). */
-function MachineTabs({ machineId }: { machineId: string }) {
-  const tab = "inline-flex h-10 items-center whitespace-nowrap border-b-2 px-3 text-sm font-medium md:h-9";
-  const other = cx(tab, "border-transparent text-ink-muted hover:text-ink");
-  return (
-    <nav aria-label="Machine sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
-      <Link href={`/machines/${enc(machineId)}`} className={other}>Overview</Link>
-      <Link href={`/machines/${enc(machineId)}/troubleshoot`} className={other}>Troubleshoot</Link>
-      <Link href={`/machines/${enc(machineId)}/fault-trace`} className={other}>PLC logic</Link>
-      <Link href={`/machines/${enc(machineId)}/changes`} aria-current="page" className={cx(tab, "border-accent text-ink")}>PLC changes</Link>
-      <Link href={`/machines/${enc(machineId)}/manuals`} className={other}>Manuals</Link>
-    </nav>
-  );
-}
 
 /* ---------- import ---------- */
 
@@ -540,7 +527,7 @@ export function ChangesView({ machineId, changeId, mock }: { machineId: string; 
       ]} />
       <PageHeader title="PLC changes" eyebrow={machineName}
         description="Every imported program version, what changed between them, and how stops moved after each change." />
-      <MachineTabs machineId={machineId} />
+      <MachineTabs machineId={machineId} lineId={lineId} />
 
       {versions.error ? <ErrorNotice error={versions.error} /> : !versions.data ? (
         <div className="space-y-4"><Skeleton className="h-40" /><SkeletonRows rows={4} /></div>

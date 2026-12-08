@@ -20,10 +20,12 @@ async function primaryTabsAtMostSix(page: Page) {
 
 async function visitSections(page: Page, nav: string, labels: string[]) {
   const bar = page.getByRole("navigation", { name: nav });
-  await expect(bar.getByRole("link")).toHaveText(labels);
+  // tab names may carry a count badge ("Troubleshoot 2"), so match the label at the start
+  const tab = (label: string) => bar.getByRole("link", { name: new RegExp(`^${label}(\\s|$)`) });
+  await expect(bar.getByRole("link")).toHaveText(labels.map((l) => new RegExp(`^${l}(\\s|$)`)));
   for (const label of labels) {
-    await bar.getByRole("link", { name: label, exact: true }).click();
-    await expect(bar.getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
+    await tab(label).click();
+    await expect(tab(label)).toHaveAttribute("aria-current", "page");
     await primaryTabsAtMostSix(page);
     if (label !== "Overview") {
       // The section's pages show as pills, the first one active.

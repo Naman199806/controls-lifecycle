@@ -4,7 +4,6 @@
  * Fixed rules decide (rules.fault_trace): which tag the code means, which rungs set it, which condition is true
  * or false now. The AI explanation is labelled and only rewords that. Read-only: nothing here writes to a PLC.
  */
-import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -22,25 +21,12 @@ import {
 import { scenarioFrom } from "./mock";
 import { ConditionList, RungView } from "./rung-view";
 import type { Explanation, FaultTrace, PartAvailability, WatchResult } from "./types";
+import { MachineTabs } from "@/features/machines/machine-tabs";
 
 const enc = encodeURIComponent;
 
 type Phase<T> = { state: "idle" } | { state: "loading" } | { state: "error"; error: unknown } | { state: "done"; data: T };
 
-/** Machine sub-navigation. Brief 90's shared MachineTabs replaces this after merge (integration note). */
-function MachineTabs({ machineId }: { machineId: string }) {
-  const tab = "inline-flex h-10 items-center whitespace-nowrap border-b-2 px-3 text-sm font-medium md:h-9";
-  const other = cx(tab, "border-transparent text-ink-muted hover:text-ink");
-  return (
-    <nav aria-label="Machine sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
-      <Link href={`/machines/${enc(machineId)}`} className={other}>Overview</Link>
-      <Link href={`/machines/${enc(machineId)}/troubleshoot`} className={other}>Troubleshoot</Link>
-      <Link href={`/machines/${enc(machineId)}/fault-trace`} aria-current="page" className={cx(tab, "border-accent text-ink")}>PLC logic</Link>
-      <Link href={`/machines/${enc(machineId)}/manuals`} className={other}>Manuals</Link>
-      <Link href={`/machines/${enc(machineId)}/retrofit`} className={other}>Retrofit</Link>
-    </nav>
-  );
-}
 
 function LogicNotImported({ trace, machineId }: { trace: FaultTrace; machineId: string }) {
   return (
@@ -347,7 +333,7 @@ export function FaultTraceView({ machineId, initialCode, initialTag, mock }: {
       ]} />
       <PageHeader title={machine.name} eyebrow={<>{line.name} · {plant.name}</>}
         description="See the PLC logic behind a fault code: the rungs that turn it on, every condition resolved to its input and card, and live values when a collector is connected. Read-only: nothing is written to the controller." />
-      <MachineTabs machineId={machine.id} />
+      <MachineTabs machineId={machine.id} lineId={machine.line_id} />
 
       <form onSubmit={submit} className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="sm:w-72">
