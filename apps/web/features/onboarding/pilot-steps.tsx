@@ -309,7 +309,7 @@ export function TrackerStep({ t, h, onAdd, onConfirm }: { t: Tracker; h: LineHea
           </div>
         )}
         <AddResult onAdd={(r) => run("add", () => onAdd(r))} />
-        <p className="text-xs text-ink-muted">A result counts on the pilot report only after a person at the plant confirms it.</p>
+        <p className="text-xs text-ink-muted">A result counts on the pilot report only after a person at the plant confirms it. Confirmed parts found and stops avoided are added as evidence to the matching success criterion on the pilot plan.</p>
       </div>
     </Card>
   );

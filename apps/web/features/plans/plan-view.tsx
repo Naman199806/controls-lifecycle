@@ -340,8 +340,8 @@ function IntegratorCard({ page, onChanged }: { page: PlantPlan; onChanged: () =>
   return (
     <Card>
       <CardHeader title="Your system integrator"
-        subtitle={page.referral ? <>Referred by <span className="font-medium text-ink">{page.referral.integrator}</span>. They get a co-branded copy of the pilot results.</>
-          : "If an integrator suggested Racklore, add them: they show on your plan and get a co-branded copy of the results."}
+        subtitle={page.referral ? <>Referred by <span className="font-medium text-ink">{page.referral.integrator}</span>. They get a co-branded copy of the pilot results and the line health report.</>
+          : "If an integrator suggested Racklore, add them: they show on your plan and get a co-branded copy of the pilot results and the line health report."}
         actions={!editing && <Button size="sm" onClick={() => setEditing(true)}>{page.referral ? "Change" : "Add integrator"}</Button>} />
       {editing && (
         <form className="flex flex-wrap items-end gap-3 px-4 py-3" onSubmit={async (e) => {
