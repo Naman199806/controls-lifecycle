@@ -127,6 +127,22 @@ function softChecks(r: Requirement, p: Spec, lc: string, lcSrc: string, qty: num
   return out;
 }
 
+/**
+ * The spec-sheet fields of a part on file, for "Find alternative" (?catalog=): principle, first output,
+ * connector, mounting and the sensed range. null when the part is not a spec sheet on file. A person
+ * checks the fields before matching.
+ */
+export function specRequirement(catalog: string): Requirement | null {
+  const key = catalog.trim().toUpperCase();
+  const p = PARTS.find((x) => x.cat.toUpperCase() === key);
+  if (!p) return null;
+  return {
+    sensing: p.principle, output: p.outputs[0], connector: p.conn, mounting: p.mount,
+    sensing_range_mm: p.range[1] > 0 ? Math.round(p.range[1] * 0.5 * 10) / 10 : null,
+    ...(p.wash ? { washdown: true } : {}), ...(p.clear ? { clear_objects: true } : {}),
+  } as Requirement;
+}
+
 export function mockMatch(requirement: Requirement, plantId: string | null, limit = 3): SelectionResult {
   if (Object.values(requirement).every((v) => v == null || v === false)) {
     throw new ApiError("VALIDATION_FAILED", "The requirement states nothing to match on.", 422, "req-mock-select-422");

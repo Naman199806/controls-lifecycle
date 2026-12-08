@@ -1,5 +1,7 @@
 "use client";
 import { SeenInWalkdown } from "@/features/walkdown/seen-in-walkdown";
+import { PartAvailability } from "@/features/parts/part-availability";
+import { ShelfCount } from "@/features/parts/shelf-count";
 import { FailureHistory } from "@/features/work-orders/failure-history";
 import Link from "next/link";
 import { Suspense, useState, type ReactNode } from "react";
@@ -29,7 +31,7 @@ type TabKey = "overview" | "lifecycle" | "replacement" | "migration" | "ask";
 const TAB_KEYS: TabKey[] = ["overview", "lifecycle", "replacement", "migration", "ask"];
 
 function SpareSummary({ m }: { m: Match | null }) {
-  if (!m) return <span className="text-ink-muted">No storeroom data</span>;
+  if (!m) return <span className="text-ink-muted">No Storeroom data</span>;
   if (m.match_type === "exact") {
     return <span className="text-success">{m.qty_available} on shelf{m.bins.length ? ` · bin ${m.bins.join(", ")}` : ""}</span>;
   }
@@ -185,8 +187,9 @@ function DeviceDetailInner() {
             <dd className="mt-0.5">{ctx.error != null ? <span className="text-danger">Could not load</span> : !ctx.data ? <Skeleton className="h-4 w-40" /> : <InstallLinks installs={installs} d={d} />}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-ink-muted">Spares on shelf</dt>
-            <dd className="mt-0.5">{ctx.error != null ? <span className="text-danger">Could not load</span> : !ctx.data ? <Skeleton className="h-4 w-32" /> : <SpareSummary m={ctx.data.spares} />}</dd>
+            <dt className="text-xs font-medium text-ink-muted">On the shelf</dt>
+            <dd className="mt-0.5">{ctx.error != null ? <span className="text-danger">Could not load</span> : !ctx.data ? <Skeleton className="h-4 w-32" />
+              : <ShelfCount mode="summary" catalogNumber={d.raw_catalog_number || d.catalog_number} plantId={first?.plant.id} fallback={<SpareSummary m={ctx.data.spares} />} />}</dd>
           </div>
         </dl>
       </header>
@@ -196,13 +199,19 @@ function DeviceDetailInner() {
       {panel("overview", (
         <div className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Stat label="Lifecycle status" value={status ? <StatusPill status={status} /> : "—"} hint={aiCount ? `${aiCount} AI suggestion${aiCount === 1 ? "" : "s"} pending review` : "From confirmed facts only"} />
-            <Stat label="Spares on shelf" value={ctx.data?.spares?.match_type === "exact" ? ctx.data.spares.qty_available : 0}
-              tone={ctx.data?.spares && ctx.data.spares.match_type !== "exact" ? "danger" : undefined}
-              hint={ctx.data ? <SpareSummary m={ctx.data.spares} /> : "Loading…"} />
+            <Stat label="Lifecycle" value={status ? <StatusPill status={status} /> : "—"} hint={aiCount ? `${aiCount} AI suggestion${aiCount === 1 ? "" : "s"} pending review` : "From confirmed facts only"} />
+            <Stat label="On the shelf"
+              value={ctx.data ? <ShelfCount catalogNumber={d.raw_catalog_number || d.catalog_number} plantId={first?.plant.id}
+                fallback={ctx.data.spares?.match_type === "exact" ? ctx.data.spares.qty_available : 0} /> : "—"}
+              hint={ctx.data ? <ShelfCount mode="summary" catalogNumber={d.raw_catalog_number || d.catalog_number} plantId={first?.plant.id}
+                fallback={<SpareSummary m={ctx.data.spares} />} /> : "Loading…"} />
             <Stat label="Replacement candidates" value={1 + successors.length} hint={successors.length ? `Successor ${successors.join(", ")}` : "Like-for-like only"} />
           </div>
           {ctx.error != null && <ErrorNotice error={ctx.error} />}
+          {ctx.data && (
+            <PartAvailability variant="full" catalogNumber={d.raw_catalog_number || d.catalog_number}
+              plantId={first?.plant.id ?? null} from="device" deviceId={first?.stored.id ?? null} />
+          )}
           {first && <SeenInWalkdown deviceId={first.stored.id} plc={d} />}
           {first && <FailureHistory deviceId={first.stored.id} />}
           <div className="grid items-start gap-4 lg:grid-cols-2">

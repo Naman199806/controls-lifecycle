@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import {
   Badge, Button, Card, CardHeader, CatalogNo, EmptyState, Field, Input, PageHeader, Select, Skeleton, Stat, StatusPill, Table, Td, Th, cx,
 } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant } from "@/features/plants/api";
+import { MachineTabs } from "@/features/machines/machine-tabs";
+import { PartAvailability } from "@/features/parts/part-availability";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { buildPack, exportPackPdf, getSensorOptions, getSpareIo } from "./api";
@@ -29,19 +31,6 @@ const PRINT_CSS = `
 }`;
 
 type Phase<T> = { state: "idle" } | { state: "loading" } | { state: "error"; error: unknown } | { state: "done"; data: T };
-
-function MachineTabs({ machineId }: { machineId: string }) {
-  const tab = "inline-flex h-10 items-center border-b-2 px-3 text-sm font-medium md:h-9";
-  const other = cx(tab, "border-transparent text-ink-muted hover:text-ink");
-  return (
-    <nav aria-label="Machine sections" data-print-hide className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
-      <Link href={`/machines/${enc(machineId)}`} className={other}>Overview</Link>
-      <Link href={`/machines/${enc(machineId)}/manuals`} className={other}>Manuals</Link>
-      <Link href={`/machines/${enc(machineId)}/troubleshoot`} className={other}>Troubleshoot</Link>
-      <Link href={`/machines/${enc(machineId)}/retrofit`} aria-current="page" className={cx(tab, "border-accent text-ink")}>Retrofit</Link>
-    </nav>
-  );
-}
 
 const STATUS_CLASS: Record<ChannelStatus, string> = {
   free: "border-success bg-success-soft text-success",
@@ -174,7 +163,7 @@ function TypedSensorForm({ form, setForm, outputs, connectors }: {
   );
 }
 
-function PackResult({ pack, onExport, exporting }: { pack: RetrofitPack; onExport: () => void; exporting: Phase<string> }) {
+function PackResult({ pack, onExport, exporting, plantId }: { pack: RetrofitPack; onExport: () => void; exporting: Phase<string>; plantId: string }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try { await navigator.clipboard.writeText(pack.plc_note.text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {}
@@ -231,7 +220,8 @@ function PackResult({ pack, onExport, exporting }: { pack: RetrofitPack; onExpor
             <thead><tr><Th>Item</Th><Th>Catalog number</Th><Th>Description</Th><Th className="text-right">Qty</Th><Th>On the shelf</Th><Th className="text-right">To buy</Th><Th>Lifecycle</Th></tr></thead>
             <tbody>
               {pack.bom.map((b) => (
-                <tr key={b.item}>
+                <Fragment key={b.item}>
+                <tr>
                   <Td className="whitespace-nowrap">{bomLabel(b.item)}</Td>
                   <Td><CatalogNo>{b.catalog_number}</CatalogNo><div className="text-xs text-ink-muted">{b.manufacturer}</div></Td>
                   <Td>
@@ -244,6 +234,12 @@ function PackResult({ pack, onExport, exporting }: { pack: RetrofitPack; onExpor
                   <Td className="text-right tabular-nums">{toBuy(b)}</Td>
                   <Td><StatusPill status={b.lifecycle_status} /><div className="mt-0.5 text-xs text-ink-faint">from {b.lifecycle_from}</div></Td>
                 </tr>
+                <tr data-print-hide>
+                  <Td colSpan={7} className="pt-0">
+                    <PartAvailability catalogNumber={b.catalog_number} plantId={plantId} from="retrofit" qty={b.qty} />
+                  </Td>
+                </tr>
+                </Fragment>
               ))}
             </tbody>
           </Table>
@@ -259,6 +255,7 @@ function PackResult({ pack, onExport, exporting }: { pack: RetrofitPack; onExpor
               <p className="text-sm">{b.description}</p>
               <p className="text-xs text-ink-muted">{shelfText(b)} · to buy {toBuy(b)}</p>
               {b.make_option && <Link href={b.make_option} className="inline-flex h-10 items-center text-sm font-medium text-accent-strong">Make it with the bracket generator</Link>}
+              <div data-print-hide><PartAvailability catalogNumber={b.catalog_number} plantId={plantId} from="retrofit" qty={b.qty} /></div>
             </li>
           ))}
         </ul>
@@ -365,7 +362,7 @@ export function RetrofitView({ machineId, mock }: { machineId: string; mock?: st
       </div>
       <PageHeader title={machine.name} eyebrow={<>{line.name} · {plant.name}</>}
         description="Add a sensor: find a free PLC input in the imported program, draft the wiring and list what to buy. Read-only: nothing is written to the controller." />
-      <MachineTabs machineId={machine.id} />
+      <MachineTabs machineId={machine.id} lineId={line.id} />
 
       {io.error ? <ErrorNotice error={io.error} /> : !io.data ? (
         <div className="space-y-4" aria-busy="true">
@@ -460,7 +457,7 @@ export function RetrofitView({ machineId, mock }: { machineId: string; mock?: st
             )}
             {pack.state === "loading" && <div className="space-y-4" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-72" /><Skeleton className="h-48" /></div>}
             {pack.state === "error" && <ErrorNotice error={pack.error} />}
-            {pack.state === "done" && <PackResult pack={pack.data} onExport={exportPdf} exporting={exporting} />}
+            {pack.state === "done" && <PackResult pack={pack.data} onExport={exportPdf} exporting={exporting} plantId={plant.id} />}
           </div>
         </div>
       )}

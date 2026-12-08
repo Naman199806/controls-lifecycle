@@ -60,53 +60,140 @@
         "title": "AcceptOut",
         "type": "object"
       },
-      "ActionOut": {
+      "ActionIn": {
         "properties": {
-          "fault_code": {
+          "due_on": {
             "anyOf": [
               {
+                "format": "date",
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Fault Code"
-          },
-          "href": {
-            "title": "Href",
-            "type": "string"
+            "title": "Due On"
           },
           "kind": {
             "enum": [
-              "proposal",
-              "troubleshoot"
+              "containment",
+              "corrective",
+              "preventive"
             ],
             "title": "Kind",
             "type": "string"
           },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "machine_id": {
+          "owner_id": {
             "anyOf": [
               {
+                "format": "uuid",
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Machine Id"
+            "title": "Owner Id"
+          },
+          "source_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Event Id"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
           }
         },
         "required": [
           "kind",
-          "label",
-          "href"
+          "title"
         ],
-        "title": "ActionOut",
+        "title": "ActionIn",
+        "type": "object"
+      },
+      "ActionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__incidents__ActionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ActionPage",
+        "type": "object"
+      },
+      "ActionPatch": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "open",
+                  "done",
+                  "cancelled"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "ActionPatch",
         "type": "object"
       },
       "ActiveTenant": {
@@ -586,7 +673,7 @@
           "actions": {
             "description": "Turn into a proposal / open troubleshoot, from the cited sources",
             "items": {
-              "$ref": "#/components/schemas/ActionOut"
+              "$ref": "#/components/schemas/api__routes__line_assistant__ActionOut"
             },
             "title": "Actions",
             "type": "array"
@@ -1242,6 +1329,87 @@
         "title": "AssetProposalPage",
         "type": "object"
       },
+      "AvailabilityIn": {
+        "additionalProperties": false,
+        "properties": {
+          "catalog_numbers": {
+            "description": "Catalog numbers shown on the screen (duplicates merged)",
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Catalog Numbers",
+            "type": "array"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Count this plant's storerooms as on the shelf",
+            "title": "Plant Id"
+          }
+        },
+        "required": [
+          "catalog_numbers"
+        ],
+        "title": "AvailabilityIn",
+        "type": "object"
+      },
+      "AvailabilityOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PartAvailabilityOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "note": {
+            "default": "On the shelf counts the same catalog number (and series, when both name one). Stock in another series is shown apart and never counted. A rule verdict decides any replacement.",
+            "title": "Note",
+            "type": "string"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "plant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Name"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "items"
+        ],
+        "title": "AvailabilityOut",
+        "type": "object"
+      },
       "BaselineIn": {
         "properties": {
           "end": {
@@ -1784,6 +1952,76 @@
         "title": "CardOut",
         "type": "object"
       },
+      "Cause": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "man",
+              "machine",
+              "method",
+              "material",
+              "measurement",
+              "environment"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "maxItems": 20,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          },
+          "origin": {
+            "default": "person",
+            "enum": [
+              "person",
+              "ai",
+              "confirmed"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "status": {
+            "default": "accepted",
+            "enum": [
+              "suggested",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "text"
+        ],
+        "title": "Cause",
+        "type": "object"
+      },
       "ChannelOut": {
         "properties": {
           "address": {
@@ -2012,43 +2250,6 @@
         "title": "Check",
         "type": "object"
       },
-      "CheckIn": {
-        "properties": {
-          "parameters": {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            },
-            "title": "Parameters",
-            "type": "object"
-          },
-          "template": {
-            "enum": [
-              "sensor_bracket",
-              "mounting_plate",
-              "sensor_clamp",
-              "guard_panel",
-              "v_block"
-            ],
-            "title": "Template",
-            "type": "string"
-          }
-        },
-        "required": [
-          "template"
-        ],
-        "title": "CheckIn",
-        "type": "object"
-      },
       "CheckOut": {
         "properties": {
           "measured": {
@@ -2118,80 +2319,6 @@
           "source"
         ],
         "title": "CheckOut",
-        "type": "object"
-      },
-      "CheckResult": {
-        "properties": {
-          "checks": {
-            "items": {
-              "$ref": "#/components/schemas/CheckOut"
-            },
-            "title": "Checks",
-            "type": "array"
-          },
-          "checks_version": {
-            "title": "Checks Version",
-            "type": "string"
-          },
-          "dimensions": {
-            "items": {
-              "$ref": "#/components/schemas/DimensionOut"
-            },
-            "title": "Dimensions",
-            "type": "array"
-          },
-          "notes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Notes",
-            "type": "array"
-          },
-          "parameters": {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            },
-            "description": "Complete, normalised parameters (defaults filled)",
-            "title": "Parameters",
-            "type": "object"
-          },
-          "passed": {
-            "description": "True when no check failed; a failed check blocks approval",
-            "title": "Passed",
-            "type": "boolean"
-          },
-          "template": {
-            "enum": [
-              "sensor_bracket",
-              "mounting_plate",
-              "sensor_clamp",
-              "guard_panel",
-              "v_block"
-            ],
-            "title": "Template",
-            "type": "string"
-          }
-        },
-        "required": [
-          "template",
-          "parameters",
-          "checks",
-          "passed",
-          "checks_version",
-          "notes",
-          "dimensions"
-        ],
-        "title": "CheckResult",
         "type": "object"
       },
       "Citation": {
@@ -2371,6 +2498,155 @@
           "confirmed_by"
         ],
         "title": "ConfirmOut",
+        "type": "object"
+      },
+      "ConfirmedList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConfirmedOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "note": {
+            "default": "Ranked from reports people approved (retrieval of confirmed knowledge). No model is trained on plant data.",
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ConfirmedList",
+        "type": "object"
+      },
+      "ConfirmedOut": {
+        "properties": {
+          "approved_at": {
+            "format": "date-time",
+            "title": "Approved At",
+            "type": "string"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "3d",
+              "8d"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "match": {
+            "enum": [
+              "machine_and_fault_code",
+              "model_and_fault_code",
+              "machine",
+              "fault_code"
+            ],
+            "title": "Match",
+            "type": "string"
+          },
+          "permanent_fixes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permanent Fixes",
+            "type": "array"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "root_cause": {
+            "title": "Root Cause",
+            "type": "string"
+          },
+          "root_cause_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root Cause Category"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "report_id",
+          "incident_id",
+          "kind",
+          "title",
+          "machine_id",
+          "machine_name",
+          "fault_code",
+          "root_cause",
+          "root_cause_category",
+          "permanent_fixes",
+          "version",
+          "approved_at",
+          "match",
+          "href",
+          "label"
+        ],
+        "title": "ConfirmedOut",
         "type": "object"
       },
       "ConnectIn": {
@@ -2569,6 +2845,67 @@
           "excluded"
         ],
         "title": "Counts",
+        "type": "object"
+      },
+      "CreateIn": {
+        "properties": {
+          "draft": {
+            "default": true,
+            "description": "Let the AI draft the disciplines from the incident log (cited)",
+            "title": "Draft",
+            "type": "boolean"
+          },
+          "kind": {
+            "default": "3d",
+            "enum": [
+              "3d",
+              "8d"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "window_days": {
+            "default": 90,
+            "maximum": 730.0,
+            "minimum": 1.0,
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "title": "CreateIn",
+        "type": "object"
+      },
+      "DeferIn": {
+        "properties": {
+          "action_id": {
+            "format": "uuid",
+            "title": "Action Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action_id",
+          "reason"
+        ],
+        "title": "DeferIn",
         "type": "object"
       },
       "Derived": {
@@ -2944,6 +3281,180 @@
         "title": "DimensionOut",
         "type": "object"
       },
+      "Discipline": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ReportAction"
+            },
+            "maxItems": 50,
+            "title": "Actions",
+            "type": "array"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "maxItems": 50,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "team": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMember"
+            },
+            "maxItems": 50,
+            "title": "Team",
+            "type": "array"
+          },
+          "text": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Text",
+            "type": "object"
+          }
+        },
+        "title": "Discipline",
+        "type": "object"
+      },
+      "DisciplineSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FieldSpec"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "help": {
+            "default": "",
+            "title": "Help",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "D0",
+              "D1",
+              "D2",
+              "D3",
+              "D4",
+              "D5",
+              "D6",
+              "D7",
+              "D8"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "DisciplineSpec",
+        "type": "object"
+      },
+      "DraftFieldOut": {
+        "properties": {
+          "cites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cites",
+            "type": "array"
+          },
+          "origin": {
+            "enum": [
+              "ai",
+              "record"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "cites",
+          "text"
+        ],
+        "title": "DraftFieldOut",
+        "type": "object"
+      },
+      "DraftMetaOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_evidence",
+              "skipped"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "dropped": {
+            "description": "AI lines the rules removed, with why",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__problem_reports__DroppedOut"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DraftFieldOut"
+            },
+            "description": "Per 'D1.what': where the drafted text came from and the fact ids it cites",
+            "title": "Fields",
+            "type": "object"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "required": [
+          "ai_status"
+        ],
+        "title": "DraftMetaOut",
+        "type": "object"
+      },
       "Driver": {
         "properties": {
           "device_name": {
@@ -2993,24 +3504,6 @@
           "reason"
         ],
         "title": "DroppedField",
-        "type": "object"
-      },
-      "DroppedOut": {
-        "properties": {
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "reason"
-        ],
-        "title": "DroppedOut",
         "type": "object"
       },
       "EquipmentRiskOut": {
@@ -3140,126 +3633,113 @@
         "title": "EquipmentRiskOut",
         "type": "object"
       },
-      "EventOut": {
+      "EventIn": {
         "properties": {
-          "citation": {
-            "description": "The published rule or the spec limit this event comes from",
-            "title": "Citation",
-            "type": "string"
-          },
-          "direction": {
+          "author_name": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Direction"
+            "description": "Display name shown on the event",
+            "title": "Author Name"
           },
-          "end_ts": {
-            "format": "date-time",
-            "title": "End Ts",
-            "type": "string"
+          "backdate_reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backdate Reason"
           },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
+          "corrects": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The event this one corrects (events never change)",
+            "title": "Corrects"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
           },
           "kind": {
             "enum": [
-              "spc_rule",
-              "out_of_spec"
+              "note",
+              "observation",
+              "action",
+              "check",
+              "part_used",
+              "handover",
+              "measurement",
+              "photo",
+              "ai_suggestion"
             ],
             "title": "Kind",
             "type": "string"
           },
-          "limit_value": {
+          "result": {
             "anyOf": [
               {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Limit Value"
-          },
-          "parameter_id": {
-            "format": "uuid",
-            "title": "Parameter Id",
-            "type": "string"
-          },
-          "parameter_name": {
-            "title": "Parameter Name",
-            "type": "string"
-          },
-          "peak": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Peak"
-          },
-          "rule_id": {
-            "title": "Rule Id",
-            "type": "string"
-          },
-          "sample_count": {
-            "title": "Sample Count",
-            "type": "integer"
-          },
-          "start_ts": {
-            "format": "date-time",
-            "title": "Start Ts",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "unit": {
-            "anyOf": [
-              {
+                "enum": [
+                  "worked",
+                  "did_not_work",
+                  "partial"
+                ],
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Unit"
+            "title": "Result"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Text",
+            "type": "string"
+          },
+          "ts": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omit for server time; earlier needs backdate_reason",
+            "title": "Ts"
           }
         },
         "required": [
-          "id",
-          "parameter_id",
-          "parameter_name",
-          "unit",
-          "kind",
-          "rule_id",
-          "title",
-          "direction",
-          "start_ts",
-          "end_ts",
-          "sample_count",
-          "peak",
-          "limit_value",
-          "citation"
+          "kind"
         ],
-        "title": "EventOut",
+        "title": "EventIn",
         "type": "object"
       },
       "EventPage": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/EventOut"
+              "$ref": "#/components/schemas/api__routes__process__EventOut"
             },
             "title": "Items",
             "type": "array"
@@ -3377,6 +3857,47 @@
           "last_seen"
         ],
         "title": "EventsOut",
+        "type": "object"
+      },
+      "Evidence": {
+        "additionalProperties": false,
+        "description": "What a statement rests on: an incident event, action, part, downtime, KPI, manual page, past report.\n``hypothesis`` is not evidence; it marks a statement nobody has checked yet.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "incident",
+              "event",
+              "action",
+              "part",
+              "downtime",
+              "kpi",
+              "measurement",
+              "photo",
+              "manual",
+              "report",
+              "document",
+              "hypothesis"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Label",
+            "type": "string"
+          },
+          "ref": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "Evidence",
         "type": "object"
       },
       "EvidenceOut": {
@@ -3938,6 +4459,35 @@
         "title": "FieldProposal",
         "type": "object"
       },
+      "FieldSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "hint": {
+            "default": "",
+            "title": "Hint",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "required": {
+            "default": true,
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "FieldSpec",
+        "type": "object"
+      },
       "FileOut": {
         "properties": {
           "bytes": {
@@ -3970,6 +4520,48 @@
           "href"
         ],
         "title": "FileOut",
+        "type": "object"
+      },
+      "Fishbone": {
+        "additionalProperties": false,
+        "properties": {
+          "causes": {
+            "items": {
+              "$ref": "#/components/schemas/Cause"
+            },
+            "maxItems": 60,
+            "title": "Causes",
+            "type": "array"
+          },
+          "effect": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Effect",
+            "type": "string"
+          }
+        },
+        "title": "Fishbone",
+        "type": "object"
+      },
+      "FiveWhy": {
+        "additionalProperties": false,
+        "properties": {
+          "problem": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Problem",
+            "type": "string"
+          },
+          "whys": {
+            "items": {
+              "$ref": "#/components/schemas/Why"
+            },
+            "maxItems": 7,
+            "title": "Whys",
+            "type": "array"
+          }
+        },
+        "title": "FiveWhy",
         "type": "object"
       },
       "FlagOut": {
@@ -4109,53 +4701,6 @@
         "title": "GenerateIn",
         "type": "object"
       },
-      "GenerateOut": {
-        "properties": {
-          "ai_status": {
-            "enum": [
-              "ok",
-              "not_configured",
-              "failed",
-              "no_losses"
-            ],
-            "title": "Ai Status",
-            "type": "string"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ProposalOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "losses": {
-            "items": {
-              "$ref": "#/components/schemas/LossResult"
-            },
-            "title": "Losses",
-            "type": "array"
-          },
-          "window_end": {
-            "format": "date-time",
-            "title": "Window End",
-            "type": "string"
-          },
-          "window_start": {
-            "format": "date-time",
-            "title": "Window Start",
-            "type": "string"
-          }
-        },
-        "required": [
-          "items",
-          "losses",
-          "window_start",
-          "window_end",
-          "ai_status"
-        ],
-        "title": "GenerateOut",
-        "type": "object"
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4167,6 +4712,77 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HistoryOut": {
+        "properties": {
+          "changed_at": {
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "changed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By"
+          },
+          "from_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "draft",
+                  "in_review",
+                  "approved"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "to_status": {
+            "enum": [
+              "draft",
+              "in_review",
+              "approved"
+            ],
+            "title": "To Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "from_status",
+          "to_status",
+          "reason",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "HistoryOut",
         "type": "object"
       },
       "HistoryTurn": {
@@ -4190,6 +4806,635 @@
           "text"
         ],
         "title": "HistoryTurn",
+        "type": "object"
+      },
+      "IncidentIn": {
+        "properties": {
+          "downtime_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Event Id"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "severity": {
+            "default": 2,
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Severity",
+            "type": "integer"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "IncidentIn",
+        "type": "object"
+      },
+      "IncidentOut": {
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "downtime_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Event Id"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "fix_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What fixed it, entered by a person at resolve",
+            "title": "Fix Text"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "opened_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened By"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "severity": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Severity",
+            "type": "integer"
+          },
+          "severity_label": {
+            "title": "Severity Label",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "monitoring",
+              "resolved",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "severity",
+          "severity_label",
+          "fault_code",
+          "machine_id",
+          "machine_name",
+          "line_id",
+          "line_name",
+          "started_at",
+          "resolved_at",
+          "closed_at",
+          "downtime_event_id",
+          "opened_by",
+          "owner_id",
+          "summary",
+          "fix_text",
+          "created_at",
+          "updated_at",
+          "href",
+          "links"
+        ],
+        "title": "IncidentOut",
+        "type": "object"
+      },
+      "IncidentPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IncidentOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "IncidentPage",
+        "type": "object"
+      },
+      "IncidentView": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__incidents__ActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "close_blockers": {
+            "description": "Open containment items, not deferred: they block closing",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Close Blockers",
+            "type": "array"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "downtime_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Event Id"
+          },
+          "downtime_seconds": {
+            "description": "Started -> resolved, or until now while open",
+            "title": "Downtime Seconds",
+            "type": "integer"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__incidents__EventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "fix_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What fixed it, entered by a person at resolve",
+            "title": "Fix Text"
+          },
+          "handover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/api__routes__incidents__EventOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest handover, shown as a card at the top"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "opened_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened By"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__incidents__PartOut"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonOut"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "refresh_seconds": {
+            "title": "Refresh Seconds",
+            "type": "integer"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "severity": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Severity",
+            "type": "integer"
+          },
+          "severity_label": {
+            "title": "Severity Label",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "monitoring",
+              "resolved",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tries": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Tries",
+            "type": "object"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "severity",
+          "severity_label",
+          "fault_code",
+          "machine_id",
+          "machine_name",
+          "line_id",
+          "line_name",
+          "started_at",
+          "resolved_at",
+          "closed_at",
+          "downtime_event_id",
+          "opened_by",
+          "owner_id",
+          "summary",
+          "fix_text",
+          "created_at",
+          "updated_at",
+          "href",
+          "links",
+          "events",
+          "actions",
+          "current_summary",
+          "handover",
+          "parts",
+          "people",
+          "tries",
+          "downtime_seconds",
+          "close_blockers",
+          "as_of",
+          "refresh_seconds"
+        ],
+        "title": "IncidentView",
         "type": "object"
       },
       "IngestResponse": {
@@ -4223,6 +5468,51 @@
           "warnings"
         ],
         "title": "IngestResponse",
+        "type": "object"
+      },
+      "InstalledOnOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "device_ids": {
+            "description": "Devices of this part on the machine (first 20): their rule verdict",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Device Ids",
+            "type": "array"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name",
+          "plant_id",
+          "plant_name",
+          "count",
+          "device_ids"
+        ],
+        "title": "InstalledOnOut",
         "type": "object"
       },
       "IntegrationOut": {
@@ -4550,6 +5840,84 @@
           "expires_at"
         ],
         "title": "InviteOut",
+        "type": "object"
+      },
+      "IsIsNot": {
+        "additionalProperties": false,
+        "properties": {
+          "dimension": {
+            "enum": [
+              "what",
+              "where",
+              "when",
+              "how_much"
+            ],
+            "title": "Dimension",
+            "type": "string"
+          },
+          "is_": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Is",
+            "type": "string"
+          },
+          "is_not": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Is Not",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension"
+        ],
+        "title": "IsIsNot",
+        "type": "object"
+      },
+      "Issue": {
+        "additionalProperties": false,
+        "properties": {
+          "blocking": {
+            "default": true,
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "discipline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discipline"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Issue",
         "type": "object"
       },
       "JobAccepted": {
@@ -5869,6 +7237,137 @@
         "title": "LastTimeOut",
         "type": "object"
       },
+      "LayoutOut": {
+        "properties": {
+          "disciplines": {
+            "items": {
+              "$ref": "#/components/schemas/DisciplineSpec"
+            },
+            "title": "Disciplines",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "3d",
+              "8d"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "six_m": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Six M",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "disciplines",
+          "six_m",
+          "policy_version",
+          "source"
+        ],
+        "title": "LayoutOut",
+        "type": "object"
+      },
+      "LeadTimeOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "source"
+        ],
+        "title": "LeadTimeOut",
+        "type": "object"
+      },
+      "LifecycleOut": {
+        "properties": {
+          "checked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked On"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_time_buy": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Time Buy"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The confirmed record's source; null when unknown",
+            "title": "Source Url"
+          },
+          "status": {
+            "description": "active | active_mature | end_of_life | discontinued | unknown",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "label",
+          "source_url",
+          "checked_on",
+          "last_time_buy",
+          "manufacturer"
+        ],
+        "title": "LifecycleOut",
+        "type": "object"
+      },
       "LimitsOut": {
         "properties": {
           "center": {
@@ -5905,6 +7404,98 @@
           "source"
         ],
         "title": "LimitsOut",
+        "type": "object"
+      },
+      "LineActionOut": {
+        "properties": {
+          "action_kind": {
+            "title": "Action Kind",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "3d",
+              "8d"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "part_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Part Ids",
+            "type": "array"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "report_href": {
+            "title": "Report Href",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "report_title": {
+            "title": "Report Title",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id",
+          "report_title",
+          "kind",
+          "report_href",
+          "id",
+          "title",
+          "action_kind",
+          "owner",
+          "due_on",
+          "proposal_id",
+          "part_ids"
+        ],
+        "title": "LineActionOut",
         "type": "object"
       },
       "LineCitationOut": {
@@ -6127,6 +7718,92 @@
         "title": "LinePage",
         "type": "object"
       },
+      "LineProblemSolvingOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "open_long_term_actions": {
+            "items": {
+              "$ref": "#/components/schemas/LineActionOut"
+            },
+            "title": "Open Long Term Actions",
+            "type": "array"
+          },
+          "recurrences": {
+            "items": {
+              "$ref": "#/components/schemas/LineRecurrenceOut"
+            },
+            "title": "Recurrences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "open_long_term_actions",
+          "recurrences",
+          "counts"
+        ],
+        "title": "LineProblemSolvingOut",
+        "type": "object"
+      },
+      "LineRecurrenceOut": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "3d",
+              "8d"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "suggest_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "3d",
+                  "8d"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggest Kind"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id",
+          "title",
+          "kind",
+          "message",
+          "suggest_kind",
+          "href"
+        ],
+        "title": "LineRecurrenceOut",
+        "type": "object"
+      },
       "LinkOut": {
         "properties": {
           "kind": {
@@ -6143,6 +7820,46 @@
           "source_url"
         ],
         "title": "LinkOut",
+        "type": "object"
+      },
+      "Links": {
+        "properties": {
+          "downtime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fault-code page / troubleshoot for this code",
+            "title": "Fault Code"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          }
+        },
+        "title": "Links",
         "type": "object"
       },
       "LiveCounts": {
@@ -8543,6 +10260,53 @@
         "title": "OptionsOut",
         "type": "object"
       },
+      "OtherPlantOut": {
+        "properties": {
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: a storeroom not assigned to any plant",
+            "title": "Plant Id"
+          },
+          "plant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Name"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "storerooms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Storerooms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "quantity",
+          "storerooms"
+        ],
+        "title": "OtherPlantOut",
+        "type": "object"
+      },
       "PackIn": {
         "additionalProperties": false,
         "properties": {
@@ -9130,6 +10894,123 @@
         "title": "ParameterRef",
         "type": "object"
       },
+      "PartAvailabilityOut": {
+        "properties": {
+          "base_catalog_number": {
+            "title": "Base Catalog Number",
+            "type": "string"
+          },
+          "catalog_number": {
+            "description": "As asked",
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "installed_on": {
+            "items": {
+              "$ref": "#/components/schemas/InstalledOnOut"
+            },
+            "title": "Installed On",
+            "type": "array"
+          },
+          "installed_total": {
+            "title": "Installed Total",
+            "type": "integer"
+          },
+          "lead_time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadTimeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/LifecycleOut"
+          },
+          "on_shelf": {
+            "description": "Where it is, for this plant (every plant when none given)",
+            "items": {
+              "$ref": "#/components/schemas/ShelfLocationOut"
+            },
+            "title": "On Shelf",
+            "type": "array"
+          },
+          "on_shelf_total": {
+            "title": "On Shelf Total",
+            "type": "integer"
+          },
+          "other_plants": {
+            "items": {
+              "$ref": "#/components/schemas/OtherPlantOut"
+            },
+            "title": "Other Plants",
+            "type": "array"
+          },
+          "other_plants_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "e.g. \"2 at Akron plant\"",
+            "title": "Other Plants Summary"
+          },
+          "other_series_on_shelf": {
+            "description": "Same base number, another series: never counted",
+            "title": "Other Series On Shelf",
+            "type": "integer"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "spare_policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SparePolicyOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "description": "e.g. \"3 in Storeroom A (bin 12)\" or \"None in stock: 10-day lead time\"",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "base_catalog_number",
+          "series",
+          "on_shelf",
+          "on_shelf_total",
+          "other_plants",
+          "other_series_on_shelf",
+          "installed_on",
+          "installed_total",
+          "lifecycle",
+          "spare_policy",
+          "lead_time",
+          "summary",
+          "other_plants_summary"
+        ],
+        "title": "PartAvailabilityOut",
+        "type": "object"
+      },
       "PartCreate": {
         "properties": {
           "ai_reasons": {
@@ -9324,309 +11205,11 @@
         "title": "PartLineOut",
         "type": "object"
       },
-      "PartOut": {
-        "properties": {
-          "ai_reasons": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "title": "Ai Reasons",
-            "type": "object"
-          },
-          "approval_note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Approval Note"
-          },
-          "approve_blockers": {
-            "description": "Why it cannot be approved yet (empty when it can)",
-            "items": {
-              "type": "string"
-            },
-            "title": "Approve Blockers",
-            "type": "array"
-          },
-          "approved_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Approved At"
-          },
-          "approved_by": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Approved By"
-          },
-          "build": {
-            "$ref": "#/components/schemas/BuildOut"
-          },
-          "can_approve": {
-            "title": "Can Approve",
-            "type": "boolean"
-          },
-          "checks": {
-            "items": {
-              "$ref": "#/components/schemas/CheckOut"
-            },
-            "title": "Checks",
-            "type": "array"
-          },
-          "checks_passed": {
-            "title": "Checks Passed",
-            "type": "boolean"
-          },
-          "checks_version": {
-            "title": "Checks Version",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "dimensions": {
-            "items": {
-              "$ref": "#/components/schemas/DimensionOut"
-            },
-            "title": "Dimensions",
-            "type": "array"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "is_guard": {
-            "title": "Is Guard",
-            "type": "boolean"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "machine_href": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Machine Href"
-          },
-          "machine_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Machine Id"
-          },
-          "machine_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Machine Name"
-          },
-          "material": {
-            "title": "Material",
-            "type": "string"
-          },
-          "model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model"
-          },
-          "notes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Notes",
-            "type": "array"
-          },
-          "origin": {
-            "enum": [
-              "ai",
-              "manual"
-            ],
-            "title": "Origin",
-            "type": "string"
-          },
-          "parameters": {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            },
-            "title": "Parameters",
-            "type": "object"
-          },
-          "process": {
-            "title": "Process",
-            "type": "string"
-          },
-          "proposal_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Proposal Id"
-          },
-          "proposal_title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Proposal Title"
-          },
-          "quantity": {
-            "title": "Quantity",
-            "type": "integer"
-          },
-          "request": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Request"
-          },
-          "status": {
-            "enum": [
-              "draft",
-              "approved"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "template": {
-            "enum": [
-              "sensor_bracket",
-              "mounting_plate",
-              "sensor_clamp",
-              "guard_panel",
-              "v_block"
-            ],
-            "title": "Template",
-            "type": "string"
-          },
-          "template_label": {
-            "title": "Template Label",
-            "type": "string"
-          },
-          "template_version": {
-            "title": "Template Version",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "template",
-          "template_label",
-          "template_version",
-          "is_guard",
-          "parameters",
-          "quantity",
-          "process",
-          "material",
-          "checks",
-          "checks_passed",
-          "checks_version",
-          "notes",
-          "dimensions",
-          "status",
-          "origin",
-          "label",
-          "request",
-          "ai_reasons",
-          "model",
-          "proposal_id",
-          "proposal_title",
-          "machine_id",
-          "machine_name",
-          "machine_href",
-          "build",
-          "can_approve",
-          "approve_blockers",
-          "approved_by",
-          "approved_at",
-          "approval_note",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "PartOut",
-        "type": "object"
-      },
       "PartPage": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/PartOut"
+              "$ref": "#/components/schemas/api__routes__cad__PartOut"
             },
             "title": "Items",
             "type": "array"
@@ -10016,6 +11599,37 @@
         "title": "PaybackResult",
         "type": "object"
       },
+      "PersonOut": {
+        "properties": {
+          "is_you": {
+            "title": "Is You",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "is_you"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
       "PlannedRowOut": {
         "properties": {
           "category": {
@@ -10284,6 +11898,125 @@
           "digest_opt_out"
         ],
         "title": "PreferencesOut",
+        "type": "object"
+      },
+      "PrefillOut": {
+        "properties": {
+          "downtime_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Event Id"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "live_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live State"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "seen_before": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarOut"
+            },
+            "title": "Seen Before",
+            "type": "array"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "blank",
+              "machine",
+              "live",
+              "downtime",
+              "troubleshoot"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "machine_id",
+          "machine_name",
+          "line_id",
+          "fault_code",
+          "started_at",
+          "severity",
+          "downtime_event_id",
+          "source",
+          "live_state",
+          "seen_before"
+        ],
+        "title": "PrefillOut",
         "type": "object"
       },
       "PreviewOut": {
@@ -10870,6 +12603,42 @@
         "title": "RankedOptionOut",
         "type": "object"
       },
+      "Rca": {
+        "additionalProperties": false,
+        "properties": {
+          "fishbone": {
+            "$ref": "#/components/schemas/Fishbone"
+          },
+          "five_why": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiveWhy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_is_not": {
+            "items": {
+              "$ref": "#/components/schemas/IsIsNot"
+            },
+            "maxItems": 4,
+            "title": "Is Is Not",
+            "type": "array"
+          },
+          "root_causes": {
+            "items": {
+              "$ref": "#/components/schemas/RootCause"
+            },
+            "maxItems": 10,
+            "title": "Root Causes",
+            "type": "array"
+          }
+        },
+        "title": "Rca",
+        "type": "object"
+      },
       "RecordOut": {
         "properties": {
           "accepted": {
@@ -10892,6 +12661,93 @@
           "duplicates"
         ],
         "title": "RecordOut",
+        "type": "object"
+      },
+      "Recurrence": {
+        "additionalProperties": false,
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/RecurrenceMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "policy_version": {
+            "default": "problem-solving-1.0",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "recurring": {
+            "title": "Recurring",
+            "type": "boolean"
+          },
+          "suggest_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "3d",
+                  "8d"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggest Kind"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recurring",
+          "matches",
+          "window_days",
+          "message"
+        ],
+        "title": "Recurrence",
+        "type": "object"
+      },
+      "RecurrenceMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "days_before": {
+            "title": "Days Before",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "started_at",
+          "days_before",
+          "reason"
+        ],
+        "title": "RecurrenceMatch",
         "type": "object"
       },
       "RejectBody": {
@@ -11040,6 +12896,384 @@
           "verdict"
         ],
         "title": "ReplacementOut",
+        "type": "object"
+      },
+      "ReportAction": {
+        "additionalProperties": false,
+        "description": "A containment, corrective or preventive action. ``term`` long = permanent. Containment is short-term.\nLong-term items may link to an improvement proposal (brief 78, money from rules.payback only) and parts.",
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_action_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Action Id"
+          },
+          "kind": {
+            "enum": [
+              "containment",
+              "corrective",
+              "preventive"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Note",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "part_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Part Ids",
+            "type": "array"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "status": {
+            "default": "open",
+            "enum": [
+              "open",
+              "done",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "term": {
+            "enum": [
+              "short",
+              "long"
+            ],
+            "title": "Term",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "term"
+        ],
+        "title": "ReportAction",
+        "type": "object"
+      },
+      "ReportList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ReportList",
+        "type": "object"
+      },
+      "ReportOut": {
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "check": {
+            "$ref": "#/components/schemas/rules__problem_solving__CheckResult",
+            "description": "rules.problem_solving.check_report: whether it may go to review"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "disciplines": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Discipline"
+            },
+            "title": "Disciplines",
+            "type": "object"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/DraftMetaOut"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HistoryOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "3d",
+              "8d"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "layout": {
+            "items": {
+              "$ref": "#/components/schemas/DisciplineSpec"
+            },
+            "title": "Layout",
+            "type": "array"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "pdf_path": {
+            "title": "Pdf Path",
+            "type": "string"
+          },
+          "permanent_fixes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permanent Fixes",
+            "type": "array"
+          },
+          "rca": {
+            "$ref": "#/components/schemas/Rca"
+          },
+          "recurrence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recurrence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "root_cause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root Cause"
+          },
+          "root_cause_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root Cause Category"
+          },
+          "share_path": {
+            "description": "Link inside the tenant (sign-in required)",
+            "title": "Share Path",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "in_review",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "incident_id",
+          "machine_id",
+          "machine_name",
+          "line_id",
+          "fault_code",
+          "started_at",
+          "kind",
+          "status",
+          "title",
+          "disciplines",
+          "rca",
+          "layout",
+          "check",
+          "recurrence",
+          "draft",
+          "root_cause",
+          "root_cause_category",
+          "permanent_fixes",
+          "version",
+          "approved_by",
+          "approved_at",
+          "created_at",
+          "updated_at",
+          "share_path",
+          "pdf_path"
+        ],
+        "title": "ReportOut",
         "type": "object"
       },
       "Requirement": {
@@ -12132,6 +14366,52 @@
         "title": "RobotSignalOut",
         "type": "object"
       },
+      "RootCause": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "man",
+              "machine",
+              "method",
+              "material",
+              "measurement",
+              "environment"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "maxItems": 20,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "kind": {
+            "default": "occurrence",
+            "enum": [
+              "occurrence",
+              "escape"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "statement": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement",
+          "category"
+        ],
+        "title": "RootCause",
+        "type": "object"
+      },
       "RuleOut": {
         "properties": {
           "id": {
@@ -12718,6 +14998,120 @@
         "title": "SensorSpec",
         "type": "object"
       },
+      "ShelfLocationOut": {
+        "properties": {
+          "bin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bin"
+          },
+          "min_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Qty"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "plant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Name"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "storeroom_id": {
+            "format": "uuid",
+            "title": "Storeroom Id",
+            "type": "string"
+          },
+          "storeroom_name": {
+            "title": "Storeroom Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "storeroom_id",
+          "storeroom_name",
+          "plant_id",
+          "plant_name",
+          "bin",
+          "quantity",
+          "min_qty"
+        ],
+        "title": "ShelfLocationOut",
+        "type": "object"
+      },
+      "SimilarOut": {
+        "properties": {
+          "incident": {
+            "$ref": "#/components/schemas/IncidentOut"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "incident",
+          "score",
+          "reasons"
+        ],
+        "title": "SimilarOut",
+        "type": "object"
+      },
+      "SimilarPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SimilarPage",
+        "type": "object"
+      },
       "SpareIoCounts": {
         "properties": {
           "cards": {
@@ -12833,6 +15227,44 @@
           "machine_name"
         ],
         "title": "SpareIoOut",
+        "type": "object"
+      },
+      "SparePolicyOut": {
+        "properties": {
+          "max_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Not stored yet: always null",
+            "title": "Max Qty"
+          },
+          "min_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Qty"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "min_qty",
+          "max_qty",
+          "source"
+        ],
+        "title": "SparePolicyOut",
         "type": "object"
       },
       "SpareRecommendation": {
@@ -13471,35 +15903,28 @@
         "title": "StatusChangeOut",
         "type": "object"
       },
-      "StatusIn": {
+      "StatusOut": {
         "properties": {
-          "reason": {
-            "anyOf": [
-              {
-                "maxLength": 1000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
+          "incident": {
+            "$ref": "#/components/schemas/IncidentOut"
           },
-          "status": {
+          "summary_status": {
             "enum": [
-              "draft",
-              "accepted",
-              "rejected",
-              "done"
+              "ok",
+              "not_configured",
+              "failed",
+              "no_events",
+              "skipped"
             ],
-            "title": "Status",
+            "title": "Summary Status",
             "type": "string"
           }
         },
         "required": [
-          "status"
+          "incident",
+          "summary_status"
         ],
-        "title": "StatusIn",
+        "title": "StatusOut",
         "type": "object"
       },
       "StoredDeviceOut": {
@@ -13848,130 +16273,11 @@
         "title": "SuggestIn",
         "type": "object"
       },
-      "SuggestOut": {
-        "properties": {
-          "ai_status": {
-            "enum": [
-              "ok",
-              "not_configured",
-              "failed"
-            ],
-            "title": "Ai Status",
-            "type": "string"
-          },
-          "dropped": {
-            "description": "Values the fixed rules removed, with why",
-            "items": {
-              "$ref": "#/components/schemas/DroppedOut"
-            },
-            "title": "Dropped",
-            "type": "array"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model"
-          },
-          "result": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CheckResult"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Defaults + proposed values, with the DFM checks"
-          },
-          "template": {
-            "anyOf": [
-              {
-                "enum": [
-                  "sensor_bracket",
-                  "mounting_plate",
-                  "sensor_clamp",
-                  "guard_panel",
-                  "v_block"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Template"
-          },
-          "template_reason": {
-            "title": "Template Reason",
-            "type": "string"
-          },
-          "values": {
-            "description": "Values the AI proposed, each with its reason",
-            "items": {
-              "$ref": "#/components/schemas/ProposedValueOut"
-            },
-            "title": "Values",
-            "type": "array"
-          }
-        },
-        "required": [
-          "ai_status",
-          "message",
-          "label",
-          "model",
-          "template",
-          "template_reason",
-          "values",
-          "dropped",
-          "result"
-        ],
-        "title": "SuggestOut",
-        "type": "object"
-      },
-      "SuggestionOut": {
-        "properties": {
-          "question": {
-            "title": "Question",
-            "type": "string"
-          },
-          "why": {
-            "title": "Why",
-            "type": "string"
-          }
-        },
-        "required": [
-          "question",
-          "why"
-        ],
-        "title": "SuggestionOut",
-        "type": "object"
-      },
       "SuggestionsOut": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/SuggestionOut"
+              "$ref": "#/components/schemas/api__routes__line_assistant__SuggestionOut"
             },
             "title": "Items",
             "type": "array"
@@ -13997,6 +16303,107 @@
         "title": "SuggestionsOut",
         "type": "object"
       },
+      "SummaryEditIn": {
+        "properties": {
+          "text": {
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "SummaryEditIn",
+        "type": "object"
+      },
+      "SummaryOut": {
+        "properties": {
+          "body": {
+            "additionalProperties": true,
+            "title": "Body",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "origin": {
+            "enum": [
+              "ai",
+              "person"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "origin",
+          "label",
+          "text",
+          "body",
+          "model",
+          "created_by",
+          "created_at"
+        ],
+        "title": "SummaryOut",
+        "type": "object"
+      },
+      "SummaryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SummaryPage",
+        "type": "object"
+      },
       "TagOut": {
         "properties": {
           "tag": {
@@ -14020,6 +16427,40 @@
           "unit"
         ],
         "title": "TagOut",
+        "type": "object"
+      },
+      "TeamMember": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "TeamMember",
         "type": "object"
       },
       "TemplateList": {
@@ -14438,6 +16879,38 @@
         "title": "UnreadOut",
         "type": "object"
       },
+      "UpdateIn": {
+        "properties": {
+          "disciplines": {
+            "additionalProperties": true,
+            "title": "Disciplines",
+            "type": "object"
+          },
+          "rca": {
+            "additionalProperties": true,
+            "title": "Rca",
+            "type": "object"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "disciplines",
+          "rca"
+        ],
+        "title": "UpdateIn",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -14777,6 +17250,32 @@
           }
         },
         "title": "WalkdownStart",
+        "type": "object"
+      },
+      "Why": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "maxItems": 20,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "hypothesis": {
+            "default": false,
+            "title": "Hypothesis",
+            "type": "boolean"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "title": "Why",
         "type": "object"
       },
       "Wire": {
@@ -15162,6 +17661,1387 @@
         "title": "WorkOrderPage",
         "type": "object"
       },
+      "api__routes__cad__CheckIn": {
+        "properties": {
+          "parameters": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Parameters",
+            "type": "object"
+          },
+          "template": {
+            "enum": [
+              "sensor_bracket",
+              "mounting_plate",
+              "sensor_clamp",
+              "guard_panel",
+              "v_block"
+            ],
+            "title": "Template",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template"
+        ],
+        "title": "CheckIn",
+        "type": "object"
+      },
+      "api__routes__cad__CheckResult": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "checks_version": {
+            "title": "Checks Version",
+            "type": "string"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionOut"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Complete, normalised parameters (defaults filled)",
+            "title": "Parameters",
+            "type": "object"
+          },
+          "passed": {
+            "description": "True when no check failed; a failed check blocks approval",
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "template": {
+            "enum": [
+              "sensor_bracket",
+              "mounting_plate",
+              "sensor_clamp",
+              "guard_panel",
+              "v_block"
+            ],
+            "title": "Template",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template",
+          "parameters",
+          "checks",
+          "passed",
+          "checks_version",
+          "notes",
+          "dimensions"
+        ],
+        "title": "CheckResult",
+        "type": "object"
+      },
+      "api__routes__cad__DroppedOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "reason"
+        ],
+        "title": "DroppedOut",
+        "type": "object"
+      },
+      "api__routes__cad__PartOut": {
+        "properties": {
+          "ai_reasons": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Ai Reasons",
+            "type": "object"
+          },
+          "approval_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Note"
+          },
+          "approve_blockers": {
+            "description": "Why it cannot be approved yet (empty when it can)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Approve Blockers",
+            "type": "array"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "build": {
+            "$ref": "#/components/schemas/BuildOut"
+          },
+          "can_approve": {
+            "title": "Can Approve",
+            "type": "boolean"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "checks_passed": {
+            "title": "Checks Passed",
+            "type": "boolean"
+          },
+          "checks_version": {
+            "title": "Checks Version",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionOut"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_guard": {
+            "title": "Is Guard",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Href"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "material": {
+            "title": "Material",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "origin": {
+            "enum": [
+              "ai",
+              "manual"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Parameters",
+            "type": "object"
+          },
+          "process": {
+            "title": "Process",
+            "type": "string"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "proposal_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Title"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "template": {
+            "enum": [
+              "sensor_bracket",
+              "mounting_plate",
+              "sensor_clamp",
+              "guard_panel",
+              "v_block"
+            ],
+            "title": "Template",
+            "type": "string"
+          },
+          "template_label": {
+            "title": "Template Label",
+            "type": "string"
+          },
+          "template_version": {
+            "title": "Template Version",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "template",
+          "template_label",
+          "template_version",
+          "is_guard",
+          "parameters",
+          "quantity",
+          "process",
+          "material",
+          "checks",
+          "checks_passed",
+          "checks_version",
+          "notes",
+          "dimensions",
+          "status",
+          "origin",
+          "label",
+          "request",
+          "ai_reasons",
+          "model",
+          "proposal_id",
+          "proposal_title",
+          "machine_id",
+          "machine_name",
+          "machine_href",
+          "build",
+          "can_approve",
+          "approve_blockers",
+          "approved_by",
+          "approved_at",
+          "approval_note",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PartOut",
+        "type": "object"
+      },
+      "api__routes__cad__SuggestOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "dropped": {
+            "description": "Values the fixed rules removed, with why",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__cad__DroppedOut"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/api__routes__cad__CheckResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults + proposed values, with the DFM checks"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sensor_bracket",
+                  "mounting_plate",
+                  "sensor_clamp",
+                  "guard_panel",
+                  "v_block"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template"
+          },
+          "template_reason": {
+            "title": "Template Reason",
+            "type": "string"
+          },
+          "values": {
+            "description": "Values the AI proposed, each with its reason",
+            "items": {
+              "$ref": "#/components/schemas/ProposedValueOut"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ai_status",
+          "message",
+          "label",
+          "model",
+          "template",
+          "template_reason",
+          "values",
+          "dropped",
+          "result"
+        ],
+        "title": "SuggestOut",
+        "type": "object"
+      },
+      "api__routes__incidents__ActionOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "deferred_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deferred Reason"
+          },
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_href": {
+            "title": "Incident Href",
+            "type": "string"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "incident_title": {
+            "title": "Incident Title",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "containment",
+              "corrective",
+              "preventive"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "source_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Event Id"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "done",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "work_order_external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Order External Id"
+          },
+          "work_order_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Order Id"
+          }
+        },
+        "required": [
+          "id",
+          "incident_id",
+          "incident_title",
+          "incident_href",
+          "machine_id",
+          "kind",
+          "title",
+          "owner_id",
+          "due_on",
+          "status",
+          "source_event_id",
+          "deferred_reason",
+          "work_order_id",
+          "work_order_external_id",
+          "created_at",
+          "done_at"
+        ],
+        "title": "ActionOut",
+        "type": "object"
+      },
+      "api__routes__incidents__EventOut": {
+        "properties": {
+          "author_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Id"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "backdate_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backdate Reason"
+          },
+          "backdated": {
+            "title": "Backdated",
+            "type": "boolean"
+          },
+          "corrects": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrects"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "gap_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seconds since the previous event",
+            "title": "Gap Seconds"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "note",
+              "observation",
+              "action",
+              "check",
+              "part_used",
+              "handover",
+              "status_change",
+              "measurement",
+              "photo",
+              "ai_suggestion"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "kind_label": {
+            "title": "Kind Label",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "enum": [
+                  "worked",
+                  "did_not_work",
+                  "partial"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "superseded_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ts",
+          "kind",
+          "kind_label",
+          "text",
+          "result",
+          "data",
+          "author_id",
+          "author_name",
+          "mine",
+          "backdated",
+          "backdate_reason",
+          "corrects",
+          "superseded_by",
+          "created_at"
+        ],
+        "title": "EventOut",
+        "type": "object"
+      },
+      "api__routes__incidents__GenerateOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_events",
+              "skipped"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ai_status",
+          "message",
+          "summary"
+        ],
+        "title": "GenerateOut",
+        "type": "object"
+      },
+      "api__routes__incidents__PartOut": {
+        "properties": {
+          "catalog": {
+            "title": "Catalog",
+            "type": "string"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "lifecycle_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle Source"
+          },
+          "lifecycle_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest catalog lifecycle status, with its source",
+            "title": "Lifecycle Status"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "on_shelf": {
+            "description": "Quantity in this plant's storerooms",
+            "title": "On Shelf",
+            "type": "integer"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          }
+        },
+        "required": [
+          "catalog",
+          "qty",
+          "event_id",
+          "lifecycle_status",
+          "lifecycle_source",
+          "on_shelf"
+        ],
+        "title": "PartOut",
+        "type": "object"
+      },
+      "api__routes__incidents__StatusIn": {
+        "properties": {
+          "defer": {
+            "description": "Containment items deferred at close",
+            "items": {
+              "$ref": "#/components/schemas/DeferIn"
+            },
+            "title": "Defer",
+            "type": "array"
+          },
+          "fix_text": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required to resolve",
+            "title": "Fix Text"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "monitoring",
+              "resolved",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusIn",
+        "type": "object"
+      },
+      "api__routes__line_assistant__ActionOut": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "proposal",
+              "troubleshoot"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "href"
+        ],
+        "title": "ActionOut",
+        "type": "object"
+      },
+      "api__routes__line_assistant__SuggestionOut": {
+        "properties": {
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "why"
+        ],
+        "title": "SuggestionOut",
+        "type": "object"
+      },
+      "api__routes__problem_reports__CheckIn": {
+        "properties": {
+          "window_days": {
+            "default": 90,
+            "maximum": 730.0,
+            "minimum": 1.0,
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "title": "CheckIn",
+        "type": "object"
+      },
+      "api__routes__problem_reports__DroppedOut": {
+        "properties": {
+          "discipline": {
+            "title": "Discipline",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "discipline",
+          "field",
+          "reason"
+        ],
+        "title": "DroppedOut",
+        "type": "object"
+      },
+      "api__routes__problem_reports__StatusIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "in_review",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusIn",
+        "type": "object"
+      },
+      "api__routes__problem_reports__SuggestOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_evidence"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "confirmed": {
+            "description": "Approved root causes for this machine / fault code, first",
+            "items": {
+              "$ref": "#/components/schemas/ConfirmedOut"
+            },
+            "title": "Confirmed",
+            "type": "array"
+          },
+          "dropped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "label": {
+            "default": "AI suggestion · needs review: accept with evidence or reject",
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "note": {
+            "default": "Ranked from reports people approved (retrieval of confirmed knowledge). No model is trained on plant data.",
+            "title": "Note",
+            "type": "string"
+          },
+          "suggestions": {
+            "description": "AI candidate causes to accept (with evidence) or reject",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__problem_reports__SuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "confirmed",
+          "suggestions",
+          "dropped",
+          "ai_status"
+        ],
+        "title": "SuggestOut",
+        "type": "object"
+      },
+      "api__routes__problem_reports__SuggestionOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "origin": {
+            "const": "ai",
+            "default": "ai",
+            "title": "Origin",
+            "type": "string"
+          },
+          "status": {
+            "const": "suggested",
+            "default": "suggested",
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "text",
+          "evidence"
+        ],
+        "title": "SuggestionOut",
+        "type": "object"
+      },
+      "api__routes__process__EventOut": {
+        "properties": {
+          "citation": {
+            "description": "The published rule or the spec limit this event comes from",
+            "title": "Citation",
+            "type": "string"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "end_ts": {
+            "format": "date-time",
+            "title": "End Ts",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "spc_rule",
+              "out_of_spec"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "limit_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Value"
+          },
+          "parameter_id": {
+            "format": "uuid",
+            "title": "Parameter Id",
+            "type": "string"
+          },
+          "parameter_name": {
+            "title": "Parameter Name",
+            "type": "string"
+          },
+          "peak": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "sample_count": {
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "start_ts": {
+            "format": "date-time",
+            "title": "Start Ts",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "id",
+          "parameter_id",
+          "parameter_name",
+          "unit",
+          "kind",
+          "rule_id",
+          "title",
+          "direction",
+          "start_ts",
+          "end_ts",
+          "sample_count",
+          "peak",
+          "limit_value",
+          "citation"
+        ],
+        "title": "EventOut",
+        "type": "object"
+      },
       "api__routes__process__ImportOut": {
         "properties": {
           "filename": {
@@ -15221,6 +19101,53 @@
         "title": "ImportOut",
         "type": "object"
       },
+      "api__routes__proposals__GenerateOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_losses"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "losses": {
+            "items": {
+              "$ref": "#/components/schemas/LossResult"
+            },
+            "title": "Losses",
+            "type": "array"
+          },
+          "window_end": {
+            "format": "date-time",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "losses",
+          "window_start",
+          "window_end",
+          "ai_status"
+        ],
+        "title": "GenerateOut",
+        "type": "object"
+      },
       "api__routes__proposals__SourceOut": {
         "properties": {
           "detail": {
@@ -15266,6 +19193,37 @@
           "label"
         ],
         "title": "SourceOut",
+        "type": "object"
+      },
+      "api__routes__proposals__StatusIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "accepted",
+              "rejected",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusIn",
         "type": "object"
       },
       "api__routes__public_lookup__CitationOut": {
@@ -15513,6 +19471,38 @@
           "match_type"
         ],
         "title": "MatchIn",
+        "type": "object"
+      },
+      "rules__problem_solving__CheckResult": {
+        "additionalProperties": false,
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "policy_version": {
+            "default": "problem-solving-1.0",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "source": {
+            "default": "8D: Ford Motor Company, Team Oriented Problem Solving (TOPS 8D, 1987); VDA, Das gemeinsame 8D-Verfahren (2018); AIAG CQI-20 Effective Problem Solving (2018). 3D: the short containment form of the same method (problem, containment, root cause and corrective action). 5-Why: T. Ohno, Toyota Production System (1988). Fishbone / 6M: K. Ishikawa, Guide to Quality Control (1976).",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ready",
+          "issues"
+        ],
+        "title": "CheckResult",
         "type": "object"
       }
     }
@@ -16440,7 +20430,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CheckIn"
+                "$ref": "#/components/schemas/api__routes__cad__CheckIn"
               }
             }
           },
@@ -16451,7 +20441,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CheckResult"
+                  "$ref": "#/components/schemas/api__routes__cad__CheckResult"
                 }
               }
             },
@@ -16605,7 +20595,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PartOut"
+                  "$ref": "#/components/schemas/api__routes__cad__PartOut"
                 }
               }
             },
@@ -16648,7 +20638,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PartOut"
+                  "$ref": "#/components/schemas/api__routes__cad__PartOut"
                 }
               }
             },
@@ -16699,7 +20689,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PartOut"
+                  "$ref": "#/components/schemas/api__routes__cad__PartOut"
                 }
               }
             },
@@ -16752,7 +20742,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PartOut"
+                  "$ref": "#/components/schemas/api__routes__cad__PartOut"
                 }
               }
             },
@@ -16909,7 +20899,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuggestOut"
+                  "$ref": "#/components/schemas/api__routes__cad__SuggestOut"
                 }
               }
             },
@@ -17347,6 +21337,1122 @@
         "summary": "Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/incident-actions/{action_id}": {
+      "patch": {
+        "operationId": "update_incident_action_incident_actions__action_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "action_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Action Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__incidents__ActionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Incident Action",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incident-actions/{action_id}/work-order": {
+      "post": {
+        "operationId": "incident_action_work_order_incident_actions__action_id__work_order_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "action_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Action Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__incidents__ActionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Incident Action Work Order",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents": {
+      "get": {
+        "operationId": "list_incidents_incidents_get",
+        "parameters": [
+          {
+            "description": "Comma-separated statuses",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated statuses",
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Incidents",
+        "tags": [
+          "incidents"
+        ]
+      },
+      "post": {
+        "operationId": "open_incident_incidents_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Incident",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/actions/open": {
+      "get": {
+        "operationId": "open_action_items_incidents_actions_open_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Action Items",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/prefill": {
+      "get": {
+        "operationId": "prefill_incident_incidents_prefill_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "downtime_event_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Downtime Event Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fault_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fault Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "machine",
+                    "live",
+                    "downtime",
+                    "troubleshoot"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrefillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Prefill Incident",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/search": {
+      "get": {
+        "operationId": "search_incidents_incidents_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 300,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Incidents",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}": {
+      "get": {
+        "operationId": "incident_view_incidents__incident_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated kinds",
+            "in": "query",
+            "name": "kinds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated kinds",
+              "title": "Kinds"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Incident View",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/actions": {
+      "get": {
+        "operationId": "incident_actions_incidents__incident_id__actions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Incident Actions",
+        "tags": [
+          "incidents"
+        ]
+      },
+      "post": {
+        "operationId": "add_incident_action_incidents__incident_id__actions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__incidents__ActionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Incident Action",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/events": {
+      "post": {
+        "operationId": "log_event_incidents__incident_id__events_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__incidents__EventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Log Event",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/photos": {
+      "post": {
+        "description": "A photo from the floor: PNG, JPEG or WebP up to 10 MB, kept in the document store, logged as an event.",
+        "operationId": "add_incident_photo_incidents__incident_id__photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__incidents__EventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Incident Photo",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/photos/{event_id}": {
+      "get": {
+        "operationId": "incident_photo_incidents__incident_id__photos__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Incident Photo",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/reports": {
+      "get": {
+        "operationId": "list_incident_reports_incidents__incident_id__reports_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Incident Reports",
+        "tags": [
+          "problem-reports"
+        ]
+      },
+      "post": {
+        "operationId": "create_report_incidents__incident_id__reports_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Report",
+        "tags": [
+          "problem-reports"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/similar": {
+      "get": {
+        "operationId": "similar_incidents_incidents__incident_id__similar_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Similar Incidents",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/status": {
+      "post": {
+        "operationId": "change_status_incidents__incident_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__incidents__StatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Status",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/summary": {
+      "put": {
+        "operationId": "edit_incident_summary_incidents__incident_id__summary_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SummaryEditIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Incident Summary",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/summary/generate": {
+      "post": {
+        "operationId": "generate_incident_summary_incidents__incident_id__summary_generate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__incidents__GenerateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Generate Incident Summary",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/summary/versions": {
+      "get": {
+        "operationId": "summary_versions_incidents__incident_id__summary_versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Summary Versions",
+        "tags": [
+          "incidents"
         ]
       }
     },
@@ -18271,6 +23377,49 @@
         ]
       }
     },
+    "/lines/{line_id}/problem-solving": {
+      "get": {
+        "operationId": "line_problem_solving_lines__line_id__problem_solving_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineProblemSolvingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Problem Solving",
+        "tags": [
+          "problem-reports"
+        ]
+      }
+    },
     "/lines/{line_id}/proposals": {
       "get": {
         "operationId": "list_line_proposals_lines__line_id__proposals_get",
@@ -18394,7 +23543,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenerateOut"
+                  "$ref": "#/components/schemas/api__routes__proposals__GenerateOut"
                 }
               }
             },
@@ -18509,6 +23658,78 @@
         "summary": "Update Machine",
         "tags": [
           "machines"
+        ]
+      }
+    },
+    "/machines/{machine_id}/confirmed-knowledge": {
+      "get": {
+        "operationId": "machine_confirmed_knowledge_machines__machine_id__confirmed_knowledge_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fault_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fault Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Confirmed Knowledge",
+        "tags": [
+          "problem-reports"
         ]
       }
     },
@@ -20498,6 +25719,47 @@
         "summary": "Nameplate"
       }
     },
+    "/parts/availability": {
+      "post": {
+        "operationId": "parts_availability_parts_availability_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Parts Availability",
+        "tags": [
+          "parts"
+        ]
+      }
+    },
     "/payback/calculate": {
       "post": {
         "operationId": "calculate_payback_payback_calculate_post",
@@ -21079,6 +26341,350 @@
         ]
       }
     },
+    "/problem-reports/layout/{kind}": {
+      "get": {
+        "operationId": "report_layout_problem_reports_layout__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report Layout",
+        "tags": [
+          "problem-reports"
+        ]
+      }
+    },
+    "/problem-reports/{report_id}": {
+      "get": {
+        "operationId": "get_report_problem_reports__report_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Report",
+        "tags": [
+          "problem-reports"
+        ]
+      },
+      "put": {
+        "operationId": "update_report_problem_reports__report_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Report",
+        "tags": [
+          "problem-reports"
+        ]
+      }
+    },
+    "/problem-reports/{report_id}/check": {
+      "post": {
+        "operationId": "recheck_report_problem_reports__report_id__check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__problem_reports__CheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recheck Report",
+        "tags": [
+          "problem-reports"
+        ]
+      }
+    },
+    "/problem-reports/{report_id}/export.pdf": {
+      "get": {
+        "operationId": "export_report_pdf_problem_reports__report_id__export_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {}
+            },
+            "description": "The report as PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Report Pdf",
+        "tags": [
+          "problem-reports"
+        ]
+      }
+    },
+    "/problem-reports/{report_id}/status": {
+      "post": {
+        "operationId": "set_report_status_problem_reports__report_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__problem_reports__StatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Report Status",
+        "tags": [
+          "problem-reports"
+        ]
+      }
+    },
+    "/problem-reports/{report_id}/suggest-causes": {
+      "post": {
+        "operationId": "suggest_report_causes_problem_reports__report_id__suggest_causes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__problem_reports__SuggestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suggest Report Causes",
+        "tags": [
+          "problem-reports"
+        ]
+      }
+    },
     "/process/parameters/{parameter_id}": {
       "get": {
         "operationId": "get_process_parameter_process_parameters__parameter_id__get",
@@ -21462,7 +27068,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StatusIn"
+                "$ref": "#/components/schemas/api__routes__proposals__StatusIn"
               }
             }
           },

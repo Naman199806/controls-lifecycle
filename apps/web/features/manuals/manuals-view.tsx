@@ -1,13 +1,14 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
 import {
-  Badge, Button, Card, CardHeader, CatalogNo, EmptyState, Input, PageHeader, Stat, Table, Td, Th, cx,
+  Badge, Button, Card, CardHeader, CatalogNo, EmptyState, Input, PageHeader, Stat, Table, Td, Th,
 } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant } from "@/features/plants/api";
+import { MachineTabs } from "@/features/machines/machine-tabs";
+import { PartAvailability } from "@/features/parts/part-availability";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import type { JobState } from "@/lib/types";
@@ -23,19 +24,6 @@ const enc = encodeURIComponent;
 function fmtDate(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { dateStyle: "medium" });
-}
-
-/** Machine sub-navigation. Overview is the existing machine page; Manuals is this tab. */
-function MachineTabs({ machineId }: { machineId: string }) {
-  const tab = "inline-flex h-10 items-center border-b-2 px-3 text-sm font-medium md:h-9";
-  return (
-    <nav aria-label="Machine sections" className="mb-5 flex gap-1 border-b border-line">
-      <Link href={`/machines/${enc(machineId)}`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Overview</Link>
-      <Link href={`/machines/${enc(machineId)}/manuals`} aria-current="page" className={cx(tab, "border-accent text-ink")}>Manuals</Link>
-      <Link href={`/machines/${enc(machineId)}/troubleshoot`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Troubleshoot</Link>
-      <Link href={`/machines/${enc(machineId)}/process`} className={cx(tab, "border-transparent text-ink-muted hover:text-ink")}>Process</Link>
-    </nav>
-  );
 }
 
 function SourceBadge({ r }: { r: ManualPart }) {
@@ -146,7 +134,7 @@ function ReviewTable({ rows, decide, onOpen }: { rows: ManualPart[]; decide: Dec
   );
 }
 
-function SparesTable({ rows, onOpen }: { rows: ManualPart[]; onOpen: (r: ManualPart) => void }) {
+function SparesTable({ rows, onOpen, plantId }: { rows: ManualPart[]; onOpen: (r: ManualPart) => void; plantId: string }) {
   return (
     <>
       <div className="hidden md:block">
@@ -156,7 +144,9 @@ function SparesTable({ rows, onOpen }: { rows: ManualPart[]; onOpen: (r: ManualP
             {rows.map((r) => (
               <tr key={r.id}>
                 <Td className="whitespace-nowrap"><CatalogNo>{displayPartNumber(r)}</CatalogNo></Td>
-                <Td>{r.description ?? "—"}</Td>
+                <Td>{r.description ?? "—"}
+                  <div className="mt-1.5"><PartAvailability catalogNumber={r.catalog_number ?? r.part_number} plantId={plantId} from="manual" qty={r.quantity ?? 1} /></div>
+                </Td>
                 <Td className="text-right tabular-nums">{r.quantity ?? "—"}</Td>
                 <Td>{r.manufacturer}</Td>
                 <Td><span className="flex items-center gap-2 whitespace-nowrap"><Badge tone="success">Confirmed by a person</Badge><PageLink r={r} onOpen={onOpen} /></span></Td>
@@ -168,12 +158,15 @@ function SparesTable({ rows, onOpen }: { rows: ManualPart[]; onOpen: (r: ManualP
       <ul className="space-y-2 md:hidden">
         {rows.map((r) => (
           <li key={r.id}>
-            <Card className="flex items-start justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
-                <CatalogNo>{displayPartNumber(r)}</CatalogNo>
-                <div className="text-xs text-ink-muted">{r.description ?? "—"} · {r.manufacturer}</div>
+            <Card className="space-y-2 px-4 py-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <CatalogNo>{displayPartNumber(r)}</CatalogNo>
+                  <div className="text-xs text-ink-muted">{r.description ?? "—"} · {r.manufacturer}</div>
+                </div>
+                <div className="flex flex-col items-end text-sm tabular-nums">Qty {r.quantity ?? "—"}<PageLink r={r} onOpen={onOpen} /></div>
               </div>
-              <div className="flex flex-col items-end text-sm tabular-nums">Qty {r.quantity ?? "—"}<PageLink r={r} onOpen={onOpen} /></div>
+              <PartAvailability catalogNumber={r.catalog_number ?? r.part_number} plantId={plantId} from="manual" qty={r.quantity ?? 1} />
             </Card>
           </li>
         ))}
@@ -268,7 +261,7 @@ export function ManualsView({ machineId }: { machineId: string }) {
           {uploadButton}
         </>}
       />
-      <MachineTabs machineId={machine.id} />
+      <MachineTabs machineId={machine.id} lineId={line.id} />
 
       <div className="space-y-6">
         {(job || upload.result || upload.error != null) && (
@@ -312,7 +305,7 @@ export function ManualsView({ machineId }: { machineId: string }) {
                   <h2 id="spares-h" className="text-sm font-semibold text-ink">Spare-parts list <span className="font-normal text-ink-muted">· {split.spares.length} catalog parts</span></h2>
                   {split.spares.length === 0
                     ? <p className="text-sm text-ink-muted">Confirm rows above to build this machine&apos;s spare-parts list.</p>
-                    : <SparesTable rows={split.spares} onOpen={setOpen} />}
+                    : <SparesTable rows={split.spares} onOpen={setOpen} plantId={plant.id} />}
                 </section>
                 {split.rejected.length > 0 && (
                   <p className="text-xs text-ink-muted">{split.rejected.length} row{split.rejected.length === 1 ? "" : "s"} rejected and kept out of the list.</p>

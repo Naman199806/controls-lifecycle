@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/primitives";
 import { getKpiSummary } from "@/features/kpis/api";
 import { changeText, formatMinutes, formatPct } from "@/features/kpis/logic";
+import { proposalsHref } from "@/features/parts/links";
 import { useLoad } from "@/features/plants/use-load";
 
 export function KpiTiles({ tenantKey }: { tenantKey: string | null }) {
@@ -39,6 +40,11 @@ export function KpiTiles({ tenantKey }: { tenantKey: string | null }) {
               {loss.line_id && <> · <Link href={`/lines/${encodeURIComponent(loss.line_id)}/kpis`} className="hover:text-ink hover:underline">{loss.line_name ?? "Line"} KPIs</Link></>}
               {` · ${loss.events} stop${loss.events === 1 ? "" : "s"}`}
             </div>
+            {loss.line_id && (
+              <Link href={proposalsHref(loss.line_id, loss.reason_code)} className="mt-1 inline-block text-xs font-medium text-ink underline underline-offset-2">
+                Improvements for this loss
+              </Link>
+            )}
           </>
         ) : <div className="mt-1 text-sm text-ink-muted">No unplanned stops this week.</div>}
       </Card>

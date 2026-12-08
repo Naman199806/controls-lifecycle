@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Badge, Button, Card, Input } from "@/components/ui/primitives";
 import { createWorkOrder, getProposal, setStatus } from "./api";
 import { InputsEditor } from "./inputs-editor";
-import { CATEGORY_LABEL, HORIZON_LABEL, STATUS_LABEL, formatRange, paybackText, statusActions, type StatusAction } from "./logic";
+import { PartAvailability } from "@/features/parts/part-availability";
+import { CATEGORY_LABEL, HORIZON_LABEL, STATUS_LABEL, formatRange, partCatalogs, paybackText, statusActions, type StatusAction } from "./logic";
 import { PaybackTable } from "./payback-table";
 import type { Proposal, ProposalSource, StatusChange } from "./types";
 
@@ -43,7 +44,7 @@ function History({ items }: { items: StatusChange[] }) {
 
 /** One option for one loss: what to do and why (AI, cited), the money (rules.payback, editable inputs),
  *  and the decision (a person). */
-export function ProposalCard({ proposal, onChange }: { proposal: Proposal; onChange: (p: Proposal) => void }) {
+export function ProposalCard({ proposal, onChange, plantId }: { proposal: Proposal; onChange: (p: Proposal) => void; plantId?: string | null }) {
   const p = proposal;
   const [open, setOpen] = useState<"none" | "payback" | "edit">("none");
   const [history, setHistory] = useState<StatusChange[] | null>(p.history ?? null);
@@ -101,6 +102,18 @@ export function ProposalCard({ proposal, onChange }: { proposal: Proposal; onCha
           <div><div className="text-xs text-ink-muted">Simple payback (est.)</div><div className="text-sm font-semibold tabular-nums text-ink">{paybackText(pb.payback_months)}</div></div>
           <div><div className="text-xs text-ink-muted">Net over 3 years (est.)</div><div className={`text-sm font-semibold tabular-nums ${pb.net_3yr && (pb.net_3yr.low ?? 0) < 0 ? "text-danger" : "text-ink"}`}>{formatRange(pb.net_3yr)}</div></div>
         </div>
+
+        {partCatalogs(p).length > 0 && (
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-ink-muted">Parts</div>
+            {partCatalogs(p).map((c) => (
+              <div key={c}>
+                <div className="mb-1"><span className="font-mono text-[13px] text-ink">{c}</span></div>
+                <PartAvailability catalogNumber={c} plantId={plantId} from="proposal" />
+              </div>
+            ))}
+          </div>
+        )}
 
         <details className="group">
           <summary className="cursor-pointer text-sm font-medium text-ink-muted hover:text-ink">Evidence ({p.sources.length})</summary>
