@@ -470,6 +470,7 @@
               "maximo",
               "sap_pm",
               "fiix",
+              "maintainx",
               "generic"
             ],
             "title": "Format",
@@ -787,6 +788,7 @@
                   "maximo",
                   "sap_pm",
                   "fiix",
+                  "maintainx",
                   "generic"
                 ],
                 "type": "string"
@@ -811,6 +813,7 @@
               "maximo",
               "sap_pm",
               "fiix",
+              "maintainx",
               "generic"
             ],
             "title": "Format",
@@ -1278,70 +1281,6 @@
         "title": "Citation",
         "type": "object"
       },
-      "CitationOut": {
-        "properties": {
-          "document_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Document Id"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "manual",
-              "fault_code",
-              "machine",
-              "part",
-              "work_order",
-              "plc"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "page": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Page"
-          },
-          "quote": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quote"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "label"
-        ],
-        "title": "CitationOut",
-        "type": "object"
-      },
       "ConfirmIn": {
         "description": "Optional corrections by the person confirming. Asset proposals take manufacturer, model and category;\nmanual part rows take manufacturer (required when the manual does not name it). Lifecycle takes none.",
         "properties": {
@@ -1493,6 +1432,77 @@
         "title": "ConfirmOut",
         "type": "object"
       },
+      "ConnectIn": {
+        "description": "Give exactly one of `api_key` (stored in Vault) or `secret_env` (a host secret's name).",
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "format": "password",
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MaintainX API key, or for Fiix 'appKey:accessKey:secretKey'. Write-only: never returned.",
+            "title": "Api Key"
+          },
+          "base_url": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fiix only: https://<company>.macmms.com",
+            "title": "Base Url"
+          },
+          "kind": {
+            "enum": [
+              "maintainx",
+              "fiix"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Plant for synced machines; default 'Asset register'",
+            "title": "Plant Id"
+          },
+          "secret_env": {
+            "anyOf": [
+              {
+                "maxLength": 105,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Name of a host secret (environment variable) holding the key; must start with CMMS_",
+            "title": "Secret Env"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "ConnectIn",
+        "type": "object"
+      },
       "ControllerOut": {
         "properties": {
           "firmware": {
@@ -1595,6 +1605,57 @@
           "tool_calls_made"
         ],
         "title": "CopilotResponse",
+        "type": "object"
+      },
+      "Counts": {
+        "properties": {
+          "checked": {
+            "title": "Checked",
+            "type": "integer"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "meets_spec": {
+            "title": "Meets Spec",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checked",
+          "meets_spec",
+          "excluded"
+        ],
+        "title": "Counts",
+        "type": "object"
+      },
+      "Derived": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "field",
+          "value",
+          "text",
+          "source"
+        ],
+        "title": "Derived",
         "type": "object"
       },
       "DeviceIn": {
@@ -1952,6 +2013,29 @@
         "title": "Driver",
         "type": "object"
       },
+      "DroppedField": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "reason"
+        ],
+        "title": "DroppedField",
+        "type": "object"
+      },
       "EquipmentRiskOut": {
         "description": "Risk of the whole machine as one unit (rules.score_equipment): its own lifecycle, key spare parts,\nfailure history and criticality. ``device_name`` is the machine name, ``catalog_number`` its model.",
         "properties": {
@@ -2254,6 +2338,61 @@
           "locator"
         ],
         "title": "EvidenceOut",
+        "type": "object"
+      },
+      "Excluded": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/SpecCheck"
+            },
+            "title": "Failed",
+            "type": "array"
+          },
+          "lifecycle_from": {
+            "enum": [
+              "plant record",
+              "datasheet"
+            ],
+            "title": "Lifecycle From",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "on_shelf_qty": {
+            "title": "On Shelf Qty",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "manufacturer",
+          "description",
+          "failed",
+          "on_shelf_qty",
+          "lifecycle_status",
+          "lifecycle_from",
+          "source"
+        ],
+        "title": "Excluded",
         "type": "object"
       },
       "ExplainOut": {
@@ -2679,6 +2818,52 @@
         "title": "FaultProposalPage",
         "type": "object"
       },
+      "FieldProposal": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "ai",
+              "rule"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "quote": {
+            "description": "The words of the user's text this field was read from",
+            "title": "Quote",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "quote",
+          "origin"
+        ],
+        "title": "FieldProposal",
+        "type": "object"
+      },
       "FlagOut": {
         "properties": {
           "description": {
@@ -2750,6 +2935,7 @@
               "maximo",
               "sap_pm",
               "fiix",
+              "maintainx",
               "generic"
             ],
             "title": "Name",
@@ -2761,6 +2947,105 @@
           "label"
         ],
         "title": "FormatOut",
+        "type": "object"
+      },
+      "GenerateIn": {
+        "properties": {
+          "days": {
+            "default": 14,
+            "description": "Loss window length in days",
+            "maximum": 92.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Window end (UTC); default now",
+            "title": "End"
+          },
+          "labour_rate_per_hour": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Labour Rate Per Hour",
+            "type": "number"
+          },
+          "max_losses": {
+            "default": 3,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Max Losses",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValuePerMinute"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Value of a recovered minute; default: each machine's downtime cost per hour / 60"
+          }
+        },
+        "title": "GenerateIn",
+        "type": "object"
+      },
+      "GenerateOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_losses"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "losses": {
+            "items": {
+              "$ref": "#/components/schemas/LossResult"
+            },
+            "title": "Losses",
+            "type": "array"
+          },
+          "window_end": {
+            "format": "date-time",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "losses",
+          "window_start",
+          "window_end",
+          "ai_status"
+        ],
+        "title": "GenerateOut",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -2830,6 +3115,253 @@
           "warnings"
         ],
         "title": "IngestResponse",
+        "type": "object"
+      },
+      "IntegrationOut": {
+        "properties": {
+          "base_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Url"
+          },
+          "connected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connected At"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "What the last successful sync read and stored",
+            "title": "Counts",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "maintainx",
+              "fiix"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_asset_import_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Asset Import Id"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "last_error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Code"
+          },
+          "last_sync_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync At"
+          },
+          "last_sync_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync Started At"
+          },
+          "last_work_order_import_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Work Order Import Id"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "secret_env": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Host secret name, for env-backed connections",
+            "title": "Secret Env"
+          },
+          "secret_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "env",
+                  "vault"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the key lives; the key itself is never returned",
+            "title": "Secret Source"
+          },
+          "status": {
+            "enum": [
+              "connected",
+              "syncing",
+              "ok",
+              "error",
+              "disconnected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "synced_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Work orders are read from here on next sync",
+            "title": "Synced Until"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "status",
+          "secret_source"
+        ],
+        "title": "IntegrationOut",
+        "type": "object"
+      },
+      "IntegrationPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IntegrationOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/KindOut"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "vault_available": {
+            "description": "True when pasted keys can be stored in Supabase Vault",
+            "title": "Vault Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "kinds",
+          "vault_available"
+        ],
+        "title": "IntegrationPage",
         "type": "object"
       },
       "InviteCreate": {
@@ -3096,6 +3628,38 @@
           "lifecycle_status"
         ],
         "title": "KeyPartOut",
+        "type": "object"
+      },
+      "KindOut": {
+        "properties": {
+          "key_hint": {
+            "title": "Key Hint",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "maintainx",
+              "fiix"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "needs_base_url": {
+            "title": "Needs Base Url",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "needs_base_url",
+          "key_hint"
+        ],
+        "title": "KindOut",
         "type": "object"
       },
       "KpiChange": {
@@ -4402,6 +4966,148 @@
           "items"
         ],
         "title": "LinePage",
+        "type": "object"
+      },
+      "LinkOut": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "source_url"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
+      "LossRef": {
+        "properties": {
+          "events": {
+            "title": "Events",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Href"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "minutes": {
+            "description": "Unplanned stop minutes in the window the proposal was made from",
+            "title": "Minutes",
+            "type": "number"
+          },
+          "minutes_per_week": {
+            "title": "Minutes Per Week",
+            "type": "number"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "machine_id",
+          "machine_name",
+          "machine_href",
+          "minutes",
+          "events",
+          "window_days",
+          "minutes_per_week"
+        ],
+        "title": "LossRef",
+        "type": "object"
+      },
+      "LossResult": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "dropped": {
+            "description": "Options the fixed rules removed, with why",
+            "items": {
+              "type": "string"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "loss": {
+            "$ref": "#/components/schemas/LossRef"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "proposals": {
+            "title": "Proposals",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "loss",
+          "ai_status",
+          "message",
+          "proposals",
+          "dropped"
+        ],
+        "title": "LossResult",
         "type": "object"
       },
       "MachineCreate": {
@@ -5976,6 +6682,90 @@
         "title": "ObservationPage",
         "type": "object"
       },
+      "OptionsOut": {
+        "properties": {
+          "catalog_version": {
+            "title": "Catalog Version",
+            "type": "string"
+          },
+          "connectors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Connectors",
+            "type": "array"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "ip_ratings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ip Ratings",
+            "type": "array"
+          },
+          "mountings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Mountings",
+            "type": "array"
+          },
+          "outputs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Outputs",
+            "type": "array"
+          },
+          "part_count": {
+            "title": "Part Count",
+            "type": "integer"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "sensing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sensing",
+            "type": "array"
+          },
+          "supply_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supply Types",
+            "type": "array"
+          },
+          "synthetic_catalog": {
+            "title": "Synthetic Catalog",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "policy_version",
+          "catalog_version",
+          "synthetic_catalog",
+          "part_count",
+          "fields",
+          "sensing",
+          "outputs",
+          "connectors",
+          "ip_ratings",
+          "mountings",
+          "supply_types"
+        ],
+        "title": "OptionsOut",
+        "type": "object"
+      },
       "ParameterOut": {
         "properties": {
           "baseline_end": {
@@ -6340,6 +7130,341 @@
         "title": "PartLineOut",
         "type": "object"
       },
+      "PartResult": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/SpecCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "installed_on": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Installed On",
+            "type": "array"
+          },
+          "lead_time_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Time Days"
+          },
+          "lifecycle_from": {
+            "enum": [
+              "plant record",
+              "datasheet"
+            ],
+            "title": "Lifecycle From",
+            "type": "string"
+          },
+          "lifecycle_source": {
+            "title": "Lifecycle Source",
+            "type": "string"
+          },
+          "lifecycle_status": {
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "max_score": {
+            "title": "Max Score",
+            "type": "integer"
+          },
+          "meets_spec": {
+            "title": "Meets Spec",
+            "type": "boolean"
+          },
+          "on_shelf_qty": {
+            "title": "On Shelf Qty",
+            "type": "integer"
+          },
+          "principle": {
+            "title": "Principle",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "shelf_locations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shelf Locations",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "manufacturer",
+          "description",
+          "category",
+          "principle",
+          "meets_spec",
+          "checks",
+          "score",
+          "max_score",
+          "on_shelf_qty",
+          "shelf_locations",
+          "installed_on",
+          "lifecycle_status",
+          "lifecycle_source",
+          "lifecycle_from",
+          "lead_time_days",
+          "why",
+          "flags",
+          "source"
+        ],
+        "title": "PartResult",
+        "type": "object"
+      },
+      "PaybackInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_reduction": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "horizon_years": {
+            "default": 3,
+            "title": "Horizon Years",
+            "type": "integer"
+          },
+          "install_downtime_minutes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "labour_hours": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "labour_hours_freed_per_week": {
+            "$ref": "#/components/schemas/Range",
+            "default": {
+              "high": 0.0,
+              "low": 0.0
+            }
+          },
+          "labour_rate_per_hour": {
+            "default": 0.0,
+            "title": "Labour Rate Per Hour",
+            "type": "number"
+          },
+          "loss_minutes_per_week": {
+            "title": "Loss Minutes Per Week",
+            "type": "number"
+          },
+          "parts_cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recurring_cost_per_year": {
+            "$ref": "#/components/schemas/Range",
+            "default": {
+              "high": 0.0,
+              "low": 0.0
+            }
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValuePerMinute"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weeks_per_year": {
+            "default": 50,
+            "title": "Weeks Per Year",
+            "type": "number"
+          }
+        },
+        "required": [
+          "loss_minutes_per_week",
+          "expected_reduction"
+        ],
+        "title": "PaybackInputs",
+        "type": "object"
+      },
+      "PaybackResult": {
+        "additionalProperties": false,
+        "properties": {
+          "annual_benefit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calculator_version": {
+            "default": "payback-1.0",
+            "title": "Calculator Version",
+            "type": "string"
+          },
+          "formula": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Formula",
+            "type": "object"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/PaybackInputs"
+          },
+          "is_estimate": {
+            "title": "Is Estimate",
+            "type": "boolean"
+          },
+          "labour_hours_freed_per_year": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "net_3yr": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "one_time_cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payback_months": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recovered_minutes_per_week": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "source": {
+            "default": "Simple payback period (one-time cost / annual net benefit) and undiscounted net benefit over the horizon, as in standard capital budgeting texts (e.g. Brealey, Myers & Allen, Principles of Corporate Finance, ch. 5). Recovered minutes come from the loss Pareto (rules.kpi). Estimates for planning, not guarantees.",
+            "title": "Source",
+            "type": "string"
+          },
+          "value_per_minute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Per Minute"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "weekly_benefit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Range"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "inputs",
+          "value_per_minute",
+          "one_time_cost",
+          "recovered_minutes_per_week",
+          "labour_hours_freed_per_year",
+          "weekly_benefit",
+          "annual_benefit",
+          "payback_months",
+          "net_3yr",
+          "is_estimate",
+          "formula",
+          "warnings"
+        ],
+        "title": "PaybackResult",
+        "type": "object"
+      },
       "PlannedRowOut": {
         "properties": {
           "category": {
@@ -6598,6 +7723,7 @@
                   "maximo",
                   "sap_pm",
                   "fiix",
+                  "maintainx",
                   "generic"
                 ],
                 "type": "string"
@@ -6622,6 +7748,7 @@
               "maximo",
               "sap_pm",
               "fiix",
+              "maintainx",
               "generic"
             ],
             "title": "Format",
@@ -6702,6 +7829,402 @@
           "formats"
         ],
         "title": "PreviewOut",
+        "type": "object"
+      },
+      "ProposalOut": {
+        "properties": {
+          "calculator_version": {
+            "title": "Calculator Version",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StatusChangeOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History"
+          },
+          "horizon": {
+            "enum": [
+              "short",
+              "long"
+            ],
+            "title": "Horizon",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/PaybackInputs",
+            "description": "Every payback input, editable"
+          },
+          "label": {
+            "description": "How to read it: an AI suggestion with estimated money, for a person to review",
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "loss": {
+            "$ref": "#/components/schemas/LossRef"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "origin": {
+            "enum": [
+              "ai",
+              "manual"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "payback": {
+            "$ref": "#/components/schemas/PaybackResult",
+            "description": "Computed by rules.payback from the inputs; estimates, not guarantees"
+          },
+          "risks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Risks",
+            "type": "array"
+          },
+          "sources": {
+            "description": "Evidence the option cites: loss data, work orders, parts, manuals",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__proposals__SourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "accepted",
+              "rejected",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          },
+          "work_order_external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Order External Id"
+          },
+          "work_order_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Order Id"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "loss",
+          "horizon",
+          "category",
+          "title",
+          "what",
+          "why",
+          "risks",
+          "sources",
+          "status",
+          "origin",
+          "label",
+          "model",
+          "inputs",
+          "payback",
+          "calculator_version",
+          "work_order_id",
+          "work_order_external_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
+      "ProposalPage": {
+        "properties": {
+          "calculator_version": {
+            "title": "Calculator Version",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "calculator_version",
+          "source"
+        ],
+        "title": "ProposalPage",
+        "type": "object"
+      },
+      "PublicLookupOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "boolean"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPartOut"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          }
+        },
+        "required": [
+          "query",
+          "catalog_number",
+          "series",
+          "found",
+          "results"
+        ],
+        "title": "PublicLookupOut",
+        "type": "object"
+      },
+      "PublicPartOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "end_of_service": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Of Service"
+          },
+          "last_checked": {
+            "format": "date",
+            "title": "Last Checked",
+            "type": "string"
+          },
+          "last_time_buy": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Time Buy"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "replacements": {
+            "items": {
+              "$ref": "#/components/schemas/ReplacementOut"
+            },
+            "title": "Replacements",
+            "type": "array"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "source": {
+            "$ref": "#/components/schemas/api__routes__public_lookup__SourceOut"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "status_label": {
+            "title": "Status Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "manufacturer",
+          "catalog_number",
+          "series",
+          "category",
+          "description",
+          "status",
+          "status_label",
+          "last_time_buy",
+          "end_of_service",
+          "last_checked",
+          "source",
+          "replacements"
+        ],
+        "title": "PublicPartOut",
+        "type": "object"
+      },
+      "Range": {
+        "additionalProperties": false,
+        "description": "An estimate from low to high. Results may carry None on a side that has no answer.",
+        "properties": {
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          }
+        },
+        "required": [
+          "low",
+          "high"
+        ],
+        "title": "Range",
         "type": "object"
       },
       "RankedOptionOut": {
@@ -6842,6 +8365,388 @@
           "reason"
         ],
         "title": "RejectedRowOut",
+        "type": "object"
+      },
+      "ReplacementOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "link": {
+            "$ref": "#/components/schemas/LinkOut"
+          },
+          "manufacturer": {
+            "title": "Manufacturer",
+            "type": "string"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "status_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Label"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/VerdictOut"
+          }
+        },
+        "required": [
+          "manufacturer",
+          "catalog_number",
+          "series",
+          "status",
+          "status_label",
+          "link",
+          "verdict"
+        ],
+        "title": "ReplacementOut",
+        "type": "object"
+      },
+      "Requirement": {
+        "additionalProperties": false,
+        "description": "What the engineer needs. Every field is optional; only stated fields are checked.",
+        "properties": {
+          "ambient_max_c": {
+            "anyOf": [
+              {
+                "maximum": 300.0,
+                "minimum": -100.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambient Max C"
+          },
+          "ambient_min_c": {
+            "anyOf": [
+              {
+                "maximum": 300.0,
+                "minimum": -100.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambient Min C"
+          },
+          "clear_objects": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Must detect clear objects (PET, glass, film)",
+            "title": "Clear Objects"
+          },
+          "connector": {
+            "anyOf": [
+              {
+                "enum": [
+                  "m8",
+                  "m12",
+                  "m8_3",
+                  "m8_4",
+                  "m12_4",
+                  "m12_5",
+                  "cable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connector"
+          },
+          "ip_rating": {
+            "anyOf": [
+              {
+                "enum": [
+                  "IP65",
+                  "IP66",
+                  "IP67",
+                  "IP68",
+                  "IP69K"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip Rating"
+          },
+          "max_response_ms": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Response Ms"
+          },
+          "mounting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "m8_barrel",
+                  "m12_barrel",
+                  "m18_barrel",
+                  "m30_barrel",
+                  "rectangular_small",
+                  "rectangular_medium"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mounting"
+          },
+          "object_gap_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Gap Mm"
+          },
+          "object_speed_m_s": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Speed M S"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pnp",
+                  "npn",
+                  "push_pull",
+                  "io_link",
+                  "analog_current",
+                  "analog_voltage",
+                  "relay"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output"
+          },
+          "sensing": {
+            "anyOf": [
+              {
+                "enum": [
+                  "photoelectric",
+                  "inductive",
+                  "capacitive",
+                  "ultrasonic",
+                  "laser_distance",
+                  "diffuse",
+                  "background_suppression",
+                  "retroreflective",
+                  "retroreflective_clear",
+                  "through_beam",
+                  "time_of_flight"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A sensing principle, or a whole category (e.g. photoelectric)",
+            "title": "Sensing"
+          },
+          "sensing_range_mm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sensing Range Mm"
+          },
+          "supply_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DC",
+                  "AC"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supply Type"
+          },
+          "supply_v": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supply V"
+          },
+          "washdown": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "High-pressure washdown: needs IP69K",
+            "title": "Washdown"
+          }
+        },
+        "title": "Requirement",
+        "type": "object"
+      },
+      "RequirementProposal": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "used",
+              "failed",
+              "not_configured"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "dropped": {
+            "items": {
+              "$ref": "#/components/schemas/DroppedField"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldProposal"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "label": {
+            "default": "AI suggestion · needs review: check every field before matching",
+            "title": "Label",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "note": {
+            "default": "Each field quotes the words it came from. Edit anything that is wrong; fixed rules then check spec fit.",
+            "title": "Note",
+            "type": "string"
+          },
+          "requirement": {
+            "$ref": "#/components/schemas/Requirement"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "requirement",
+          "fields",
+          "dropped",
+          "ai_status"
+        ],
+        "title": "RequirementProposal",
+        "type": "object"
+      },
+      "RequirementTextIn": {
+        "properties": {
+          "text": {
+            "description": "What the part or sensor must do, in plain words",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "RequirementTextIn",
         "type": "object"
       },
       "ReviewCounts": {
@@ -7664,6 +9569,145 @@
         "title": "ScanIn",
         "type": "object"
       },
+      "SelectionMatchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 3,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prefer parts on this plant's shelf and machines",
+            "title": "Plant Id"
+          },
+          "requirement": {
+            "$ref": "#/components/schemas/Requirement"
+          }
+        },
+        "required": [
+          "requirement"
+        ],
+        "title": "SelectionMatchIn",
+        "type": "object"
+      },
+      "SelectionMatchOut": {
+        "properties": {
+          "best": {
+            "items": {
+              "$ref": "#/components/schemas/PartResult"
+            },
+            "title": "Best",
+            "type": "array"
+          },
+          "catalog_version": {
+            "title": "Catalog Version",
+            "type": "string"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "derived": {
+            "items": {
+              "$ref": "#/components/schemas/Derived"
+            },
+            "title": "Derived",
+            "type": "array"
+          },
+          "effective": {
+            "$ref": "#/components/schemas/Requirement",
+            "description": "The requirement with derived values filled in"
+          },
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/Excluded"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "note": {
+            "default": "Spec fit only: every line cites the datasheet field it read. Meeting the spec does not make a part right for a machine; a person confirms the part before it is ordered or installed.",
+            "title": "Note",
+            "type": "string"
+          },
+          "on_shelf": {
+            "description": "Parts that meet the spec and are already on the plant's shelf",
+            "items": {
+              "type": "string"
+            },
+            "title": "On Shelf",
+            "type": "array"
+          },
+          "others": {
+            "description": "Also meet the spec, ranked below the best",
+            "items": {
+              "$ref": "#/components/schemas/PartResult"
+            },
+            "title": "Others",
+            "type": "array"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "plant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Name"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "requirement": {
+            "$ref": "#/components/schemas/Requirement"
+          },
+          "synthetic_catalog": {
+            "title": "Synthetic Catalog",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "policy_version",
+          "catalog_version",
+          "synthetic_catalog",
+          "requirement",
+          "effective",
+          "derived",
+          "best",
+          "others",
+          "on_shelf",
+          "excluded",
+          "counts"
+        ],
+        "title": "SelectionMatchOut",
+        "type": "object"
+      },
       "SpareRecommendation": {
         "properties": {
           "action": {
@@ -7929,6 +9973,73 @@
         "title": "SparesTotals",
         "type": "object"
       },
+      "SpecCheck": {
+        "properties": {
+          "actual": {
+            "description": "What the datasheet (or plant record) says",
+            "title": "Actual",
+            "type": "string"
+          },
+          "field": {
+            "description": "What was checked, e.g. output, ip, response_ms, connector",
+            "title": "Field",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "hard",
+              "soft"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_points": {
+            "default": 0,
+            "title": "Max Points",
+            "type": "integer"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "points": {
+            "default": 0,
+            "title": "Points",
+            "type": "integer"
+          },
+          "required": {
+            "description": "What the requirement asked for",
+            "title": "Required",
+            "type": "string"
+          },
+          "source": {
+            "description": "Datasheet URL, plant lifecycle record URL, or the selection policy",
+            "title": "Source",
+            "type": "string"
+          },
+          "spec_field": {
+            "description": "The spec-sheet field the line read",
+            "title": "Spec Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "kind",
+          "passed",
+          "required",
+          "actual",
+          "spec_field",
+          "source"
+        ],
+        "title": "SpecCheck",
+        "type": "object"
+      },
       "SpecEventOut": {
         "properties": {
           "end_ts": {
@@ -8107,6 +10218,105 @@
           "target"
         ],
         "title": "SpecOut",
+        "type": "object"
+      },
+      "StatusChangeOut": {
+        "properties": {
+          "changed_at": {
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "changed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By"
+          },
+          "from_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "draft",
+                  "accepted",
+                  "rejected",
+                  "done"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "to_status": {
+            "enum": [
+              "draft",
+              "accepted",
+              "rejected",
+              "done"
+            ],
+            "title": "To Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_status",
+          "to_status",
+          "reason",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "StatusChangeOut",
+        "type": "object"
+      },
+      "StatusIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "accepted",
+              "rejected",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusIn",
         "type": "object"
       },
       "StoredDeviceOut": {
@@ -8469,6 +10679,37 @@
         "title": "TenantOut",
         "type": "object"
       },
+      "TopOpportunityOut": {
+        "properties": {
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "proposal",
+          "href"
+        ],
+        "title": "TopOpportunityOut",
+        "type": "object"
+      },
       "TroubleshootIn": {
         "properties": {
           "fault_code": {
@@ -8530,7 +10771,7 @@
           },
           "citations": {
             "items": {
-              "$ref": "#/components/schemas/CitationOut"
+              "$ref": "#/components/schemas/api__routes__troubleshoot__CitationOut"
             },
             "title": "Citations",
             "type": "array"
@@ -8692,6 +10933,69 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "ValuePerMinute": {
+        "additionalProperties": false,
+        "description": "What one minute of recovered production is worth, as the plant enters it.",
+        "properties": {
+          "margin_per_unit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Per Unit"
+          },
+          "method": {
+            "enum": [
+              "margin",
+              "flat"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rate_per_minute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Per Minute"
+          },
+          "units_per_minute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units Per Minute"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "ValuePerMinute",
+        "type": "object"
+      },
       "Verdict": {
         "properties": {
           "citations": {
@@ -8747,6 +11051,54 @@
           }
         },
         "title": "VerdictContextIn",
+        "type": "object"
+      },
+      "VerdictOut": {
+        "properties": {
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__public_lookup__CitationOut"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "label": {
+            "const": "Rule verdict",
+            "default": "Rule verdict",
+            "title": "Label",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "result": {
+            "enum": [
+              "compatible",
+              "not_compatible",
+              "needs_review"
+            ],
+            "title": "Result",
+            "type": "string"
+          },
+          "rule_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rule Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "result",
+          "reasons",
+          "rule_ids",
+          "citations"
+        ],
+        "title": "VerdictOut",
         "type": "object"
       },
       "VerdictRequest": {
@@ -9192,6 +11544,169 @@
         "title": "ImportOut",
         "type": "object"
       },
+      "api__routes__proposals__SourceOut": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "loss",
+              "work_order",
+              "part",
+              "drift",
+              "manual",
+              "machine"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "title": "SourceOut",
+        "type": "object"
+      },
+      "api__routes__public_lookup__CitationOut": {
+        "properties": {
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "synthetic": {
+            "default": false,
+            "title": "Synthetic",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rule_id",
+          "source_url",
+          "quote"
+        ],
+        "title": "CitationOut",
+        "type": "object"
+      },
+      "api__routes__public_lookup__SourceOut": {
+        "properties": {
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "SourceOut",
+        "type": "object"
+      },
+      "api__routes__troubleshoot__CitationOut": {
+        "properties": {
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "manual",
+              "fault_code",
+              "machine",
+              "part",
+              "work_order",
+              "plc"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "title": "CitationOut",
+        "type": "object"
+      },
       "api__routes__work_orders__ImportOut": {
         "properties": {
           "created_at": {
@@ -9215,6 +11730,7 @@
               "maximo",
               "sap_pm",
               "fiix",
+              "maintainx",
               "generic"
             ],
             "title": "Format",
@@ -10492,6 +13008,209 @@
         ]
       }
     },
+    "/integrations": {
+      "get": {
+        "operationId": "list_integrations_integrations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Integrations",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "post": {
+        "operationId": "connect_integration_integrations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect Integration",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/{integration_id}": {
+      "delete": {
+        "operationId": "disconnect_integration_integrations__integration_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "integration_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Integration Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disconnect Integration",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "get": {
+        "operationId": "get_integration_integrations__integration_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "integration_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Integration Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Integration",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/{integration_id}/sync": {
+      "post": {
+        "operationId": "sync_integration_integrations__integration_id__sync_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "integration_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Integration Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Integration",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
     "/invites/{token}/accept": {
       "post": {
         "operationId": "accept_invite_invites__token__accept_post",
@@ -11015,6 +13734,152 @@
         "summary": "Create Machine",
         "tags": [
           "machines"
+        ]
+      }
+    },
+    "/lines/{line_id}/proposals": {
+      "get": {
+        "operationId": "list_line_proposals_lines__line_id__proposals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "accepted",
+                    "rejected",
+                    "done"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Line Proposals",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
+    "/lines/{line_id}/proposals/generate": {
+      "post": {
+        "operationId": "generate_line_proposals_lines__line_id__proposals_generate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Generate Line Proposals",
+        "tags": [
+          "proposals"
         ]
       }
     },
@@ -12905,6 +15770,47 @@
         "summary": "Nameplate"
       }
     },
+    "/payback/calculate": {
+      "post": {
+        "operationId": "calculate_payback_payback_calculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaybackInputs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaybackResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Calculate Payback",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
     "/plants": {
       "get": {
         "operationId": "list_plants_plants_get",
@@ -13692,6 +16598,265 @@
         ]
       }
     },
+    "/proposals/top": {
+      "get": {
+        "operationId": "top_opportunity_proposals_top_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopOpportunityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Top Opportunity",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
+    "/proposals/{proposal_id}": {
+      "get": {
+        "operationId": "get_proposal_proposals__proposal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Proposal",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
+    "/proposals/{proposal_id}/inputs": {
+      "put": {
+        "operationId": "update_proposal_inputs_proposals__proposal_id__inputs_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaybackInputs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Proposal Inputs",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
+    "/proposals/{proposal_id}/status": {
+      "post": {
+        "operationId": "set_proposal_status_proposals__proposal_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Proposal Status",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
+    "/proposals/{proposal_id}/work-order": {
+      "post": {
+        "operationId": "proposal_work_order_proposals__proposal_id__work_order_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Proposal Work Order",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
+    "/public/parts/lookup": {
+      "get": {
+        "description": "Lifecycle status, cited source and rule-verdict replacements for one catalog number. No login.",
+        "operationId": "public_part_lookup_public_parts_lookup_get",
+        "parameters": [
+          {
+            "description": "Catalog number, e.g. 1756-L61/B",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "Catalog number, e.g. 1756-L61/B",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLookupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Part Lookup",
+        "tags": [
+          "public"
+        ]
+      }
+    },
     "/ready": {
       "get": {
         "operationId": "ready_ready_get",
@@ -13983,6 +17148,109 @@
         "summary": "Risk Devices",
         "tags": [
           "risk"
+        ]
+      }
+    },
+    "/selection/match": {
+      "post": {
+        "operationId": "selection_match_selection_match_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectionMatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelectionMatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Selection Match",
+        "tags": [
+          "selection"
+        ]
+      }
+    },
+    "/selection/options": {
+      "get": {
+        "operationId": "selection_options_selection_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Selection Options",
+        "tags": [
+          "selection"
+        ]
+      }
+    },
+    "/selection/requirement": {
+      "post": {
+        "operationId": "selection_requirement_selection_requirement_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequirementTextIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequirementProposal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Selection Requirement",
+        "tags": [
+          "selection"
         ]
       }
     },

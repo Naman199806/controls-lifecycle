@@ -7,6 +7,7 @@ const ITEMS = [
   { href: "/settings/team", label: "Team", hint: "Members and invites" },
   { href: "/settings/api-keys", label: "API keys", hint: "Collector and scripts" },
   { href: "/settings/company", label: "Company", hint: "Name and ID" },
+  { href: "/settings/integrations", label: "Integrations", hint: "MaintainX, Fiix" },
 ] as const;
 
 /** Settings sub-nav: a vertical list on desktop, a scrollable tab row on phones. */

@@ -1,3 +1,57 @@
+# Demo scripts
+
+Two talk tracks. The first follows the guided tour on the demo site (no setup). The second is the
+longer walk-through on the full stack, which `tests/browser/specs/demo.spec.ts` follows.
+
+# Three-minute line engineer demo (the guided tour)
+
+For investors and plant managers. Open the demo site, then **Take the tour** (or add `?tour=1` to the
+address). Each paragraph below is one step of the tour; press **Next** or the right arrow when you finish
+it. Everything on screen is sample data for one made-up line, "Filler line 1" at "Akron Assembly". Read
+the numbers off the screen; do not quote them as results from a real plant.
+
+**1. Line KPIs and the top loss (0:00, 25 s).**
+"This is one bottling line. OEE, availability, performance and quality are worked out from the MES
+exports the plant already has, with the standard formulas, and every number shows its formula. The
+biggest unplanned loss this week is cap jams on the Cap press. That's where we start."
+
+**2. The machine behind the loss (0:25, 20 s).**
+"Here's the capper. Its risk score adds up criticality, what an hour of downtime costs, lifecycle
+status and spares. From here the engineer goes to Troubleshoot and Process."
+
+**3. Fault code, manual page, last time (0:45, 30 s).**
+"The screen on the capper shows E-415. We type it in. Safety comes first: lockout and tagout. Then
+likely causes, what to check, and the fix steps, each with a number pointing at its source: the
+manual's fault table, the manual page with the fix, and the work order from last September, when the
+same fault was fixed by replacing the spindle drive. The AI explains; a person decides."
+
+**4. Cap torque drifting (1:15, 30 s).**
+"Now the data behind it. Cap torque started creeping up late in the evening, hours before the first
+jam. Each flag names the statistical rule that fired, a Nelson rule, with its reference, so a quality
+engineer can check it. It went past the upper spec limit before the capper jammed. This is a
+fixed rule, not AI."
+
+**5. The part the fix needs (1:45, 20 s).**
+"The fix needs drive 22F-D013N104. There's none on the shelf, and the spares list already ranks it
+high: failures in the work orders, a mature lifecycle, machines rated high for criticality. Open **Why** to see every reason
+and where it came from."
+
+**6. AI suggestions need a person (2:05, 20 s).**
+"AI reads manuals and vendor pages and proposes facts, each with a quote and a confidence. None of it
+counts until a person confirms it here. AI never says a part is compatible or safe to install."
+
+**7. Share a report (2:25, 20 s).**
+"One page for the plant or a machine, highest risk first, every source listed. Print it or save it as
+PDF for the maintenance or budget meeting."
+
+**8. The fix, with payback (2:45, 15 s; only when the proposals page is live).**
+"Last, the fix as a proposal: AI drafts it, a fixed calculator works out the payback from the line's
+own downtime numbers, and a person accepts or rejects it." If the tour ends at step 7, close with:
+"Next, this becomes a proposal with its payback, worked out by a calculator, not by AI."
+
+Close (3:00): "We're read-only toward the plant. We never write to a PLC, a robot or the MES. We read
+the exports the plant already has."
+
 # Five-minute investor demo
 
 Setup before the call: `make up`, `python scripts/seed_demo.py --reset ...` (see

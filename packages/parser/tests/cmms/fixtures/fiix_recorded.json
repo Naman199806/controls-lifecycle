@@ -1,0 +1,44 @@
+{
+  "_note": "Synthetic Fiix FindResponse bodies (no customer data), keyed by className. Shapes follow docs/integrations/cmms.md; fields marked unverified there are best-effort.",
+  "Asset": [
+    {"_maCn": "FindResponse", "totalObjects": 4, "objects": [
+      {"id": 11, "strName": "Packaging hall", "strCode": "SITE-PK", "bolIsSite": 1, "intSiteID": null,
+       "dtmDateLastModified": "2026-11-01 08:00:00"},
+      {"id": 12, "strName": "Packaging line 1 case packer", "strCode": "FX-100", "strMake": "Bosch",
+       "strModel": "CUT 120", "strSerialNumber": "BP-1", "intSiteID": 11, "intAssetParentID": null,
+       "strCategory": "Packaging", "intPriority": 2, "dtmDateLastModified": "2026-11-20 10:00:00"}
+    ]},
+    {"_maCn": "FindResponse", "totalObjects": 4, "objects": [
+      {"id": 13, "strName": "Vision inspection camera", "strCode": "FX-101", "strMake": "Keyence",
+       "strModel": "CV-X480", "strSerialNumber": "KY-55", "intSiteID": 11, "intAssetParentID": 12,
+       "dtmDateLastModified": "2026-11-21 10:00:00"},
+      {"id": 14, "strName": "Spare motor", "strCode": "", "dtmDateLastModified": "2026-11-21 10:00:00"}
+    ]}
+  ],
+  "MaintenanceType": [
+    {"_maCn": "FindResponse", "totalObjects": 2, "objects": [
+      {"id": 1, "strName": "Corrective"}, {"id": 2, "strName": "Preventive"}
+    ]}
+  ],
+  "Part": [
+    {"_maCn": "FindResponse", "totalObjects": 1, "objects": [
+      {"id": 81, "strName": "Power supply 1769-PA4", "strCode": "1769-PA4", "dtmDateLastModified": "2026-11-01 08:00:00"}
+    ]}
+  ],
+  "WorkOrder": [
+    {"_maCn": "FindResponse", "totalObjects": 2, "objects": [
+      {"id": 401, "strCode": "WO#00412", "strDescription": "Case packer jammed", "intMaintenanceTypeID": 1,
+       "dtmDateCreated": "2026-11-22 06:15:00", "dtmDateCompleted": "2026-11-22 07:00:00",
+       "dtmDateLastModified": "2026-11-22 07:00:00"},
+      {"id": 402, "strCode": "WO#00413", "strDescription": "Monthly PM", "intMaintenanceTypeID": 2,
+       "dtmDateCreated": "2026-11-25 06:00:00", "dtmDateCompleted": null,
+       "dtmDateLastModified": "2026-11-25 06:00:00"}
+    ]}
+  ],
+  "WorkOrderAsset": [
+    {"_maCn": "FindResponse", "totalObjects": 2, "objects": [
+      {"id": 901, "intWorkOrderID": 401, "intAssetID": 12},
+      {"id": 902, "intWorkOrderID": 402, "intAssetID": 13}
+    ]}
+  ]
+}

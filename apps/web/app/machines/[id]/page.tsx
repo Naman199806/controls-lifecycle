@@ -125,7 +125,7 @@ function MachinePageInner() {
       ]} />
       <PageHeader
         title={machine.name}
-        eyebrow={<span className="flex flex-wrap items-center gap-2"><CategoryLabel category={categoryOf(machine)} /><span>{line.name} · {plant.name}</span><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/manuals`}>Manuals</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/troubleshoot`}>Troubleshoot</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/process`}>Process</Link></span>}
+        eyebrow={<span className="flex flex-wrap items-center gap-2"><CategoryLabel category={categoryOf(machine)} /><span>{line.name} · {plant.name}</span><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/manuals`}>Manuals</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/troubleshoot`}>Troubleshoot</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/machines/${encodeURIComponent(machine.id)}/process`}>Process</Link><span aria-hidden>·</span><Link className="underline underline-offset-2 hover:text-ink" href={`/lines/${encodeURIComponent(line.id)}/proposals`}>Improvements</Link></span>}
         description={
           <span className="flex flex-col gap-0.5">
             <span>{meta}</span>
