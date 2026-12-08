@@ -3,7 +3,7 @@
  *  line health report, pilot tracker. Each step works with what is in; skipped files show as missing. */
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, cx } from "@/components/ui/primitives";
+import { cx } from "@/components/ui/primitives";
 import { listMachines } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
@@ -45,7 +45,7 @@ export function PilotChecklist({ lineId }: { lineId: string }) {
           </li>
         ))}
       </ol>
-      {!API_CONFIGURED && <Badge tone="info">{SAMPLE_NOTE}</Badge>}
+      {!API_CONFIGURED && <p className="rounded bg-info-soft px-2 py-1 text-xs font-medium text-info">{SAMPLE_NOTE}</p>}
 
       <LineStep o={o} defaultSource={layout.data?.default_cost_source ?? o.cost_source} onSave={async (body) => {
         if (o.pilot) await updatePilot(o.pilot.id, body); else await startPilot(lineId, body);

@@ -77,3 +77,12 @@ body:has([data-bare-page]) [data-shell-chrome] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Brief 112: sr-only text is position:absolute. Inside an overflow-x-auto table or tab bar with no
+   positioned ancestor, its static position sat past the right edge of the scroller and widened the
+   whole page (FMEA editor: +889 px; tab bars with counts on phones). Pin it to the left edge. */
+@layer utilities {
+  .sr-only {
+    left: 0;
+  }
+}

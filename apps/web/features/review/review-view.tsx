@@ -306,7 +306,7 @@ function Detail({ item, busy, fix, onFix, rejectRef, onConfirm, onReject, onBack
 
 function QueueSkeleton() {
   return (
-    <div role="status" aria-label="Loading review queue" className="grid gap-4 md:grid-cols-[minmax(300px,380px)_1fr]">
+    <div role="status" aria-label="Loading review queue" className="grid gap-4 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
       <Card className="divide-y divide-line">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="space-y-2 px-4 py-3"><Skeleton className="h-4 w-1/2" /><Skeleton className="h-4 w-1/3" /><Skeleton className="h-2 w-full" /></div>
@@ -447,7 +447,7 @@ export function ReviewView() {
         <EmptyState title={EMPTY[kind].title} body={EMPTY[kind].body}
           action={kind !== "all" && counts.all > 0 ? <Button onClick={() => changeKind("all")}>Show all kinds</Button> : undefined} />
       ) : (
-        <div className="grid items-start gap-4 md:grid-cols-[minmax(300px,380px)_1fr]">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
           <div className="space-y-2">
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-line px-4 py-2">

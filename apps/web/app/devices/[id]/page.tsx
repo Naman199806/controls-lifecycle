@@ -173,9 +173,9 @@ function DeviceDetailInner() {
             {status ? <StatusPill status={status} /> : profile.error ? null : <Skeleton className="h-5 w-24 rounded-full" />}
             {aiCount > 0 && <Badge tone="info">{aiCount} AI suggestion{aiCount === 1 ? "" : "s"} to review</Badge>}
           </div>
-          <p className="mt-1.5 text-sm text-ink">
+          <div className="mt-1.5 text-sm text-ink">
             {description ?? (profile.data ? <span className="text-ink-muted">No description on file</span> : <Skeleton className="inline-block h-4 w-64 align-middle" />)}
-          </p>
+          </div>
           <p className="mt-1 text-sm text-ink-muted">
             {d.vendor} · Tag <span className="font-mono text-ink">{d.name}</span>
             {d.firmware && <> · FW <span className="font-mono text-ink">{d.firmware}</span></>}
@@ -197,7 +197,7 @@ function DeviceDetailInner() {
       <Tabs idPrefix="dev" tabs={tabs} active={tab} onChange={select} />
 
       {panel("overview", (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <Stat label="Lifecycle" value={status ? <StatusPill status={status} /> : "—"} hint={aiCount ? `${aiCount} AI suggestion${aiCount === 1 ? "" : "s"} pending review` : "From confirmed facts only"} />
             <Stat label="On the shelf"
@@ -249,7 +249,7 @@ function DeviceDetailInner() {
       {panel("lifecycle", <LifecyclePanel facts={facts} error={profile.error} loading={!profile.data && profile.error == null} />)}
 
       {panel("replacement", (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <p className="text-sm text-ink-muted">Each card shows the rule-engine verdict with its cited rule. AI can explain a verdict but never sets one.</p>
           <CandidateCards device={d} controllerFirmware={result.controller?.firmware} devices={[d, ...others]} items={items} />
           <ReplacementCheck key={d.name} device={d} controllerFirmware={result.controller?.firmware} />
