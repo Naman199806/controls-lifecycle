@@ -149,3 +149,12 @@ Taxonomy `data/taxonomy/equipment.yml` + migration 0015 merged first (applied to
 | 75 | MES and downtime import + line KPIs | 0019 |
 | 76 | Landing page: the AI line engineer | none |
 | 77 | Process parameters and drift (SPC) | 0020 |
+
+## Wave 17: the AI line engineer, part 2 (launch after wave 16 merges)
+| # | Brief | Migration |
+|---|---|---|
+| 78 | Improvement and automation proposals with payback | 0021 |
+| 79 | Part and sensor selection assistant | none |
+| 80 | Public part lookup | none |
+| 81 | MaintainX and Fiix connectors (read-only) | 0022 |
+| (5th slot) | Leftovers from wave 16 | - |
