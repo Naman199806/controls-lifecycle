@@ -226,3 +226,59 @@ def test_citations_name_the_method():
     assert r.method_version == lh.METHOD_VERSION
     assert any("90 days" in p for p in r.method)
     assert all("compatible" not in p.lower() or "never" in p.lower() for p in r.method)
+
+
+# ---- brief 118: repeat faults without failure codes, the failure-code map, short history ----------------
+
+FREE_TEXT = (
+    wo("t1", "fill", 2, desc="SRVO-062 BZAL alarm, replaced batteries", minutes=120),
+    wo("t2", "fill", 24, desc="srvo 062 battery alarm on rbt", minutes=90),
+    wo("t3", "cap", 6, desc="Comms loss to capper HMI", minutes=45),
+    wo("t4", "cap", 18, desc="lost comms - capper hmi", minutes=60),
+    wo("t5", "cap", 41, desc="Communication lost capper HMI", minutes=30),
+    wo("t6", "lab", 3, desc="Label web break", minutes=15),
+)
+
+
+def _report(orders, **kw):
+    return lh.line_health(lh.LineHealthInputs(
+        line="Line 2", machines=tuple(M.values()), parts=(), work_orders=orders, cost_per_hour=25_000,
+        cost_source="test", as_of=AS_OF, provided=frozenset({"work_orders"}), **kw))
+
+
+def test_free_text_repeats_group_by_code_in_text_and_by_similar_wording():
+    r = _report(FREE_TEXT)
+    rows = {(x.machine, x.fault): x for x in r.faults.rows}
+    assert set(rows) == {("Filler", "SRVO-062"), ("Capper", "comms loss hmi")}
+    srvo, comms = rows[("Filler", "SRVO-062")], rows[("Capper", "comms loss hmi")]
+    assert (srvo.by, srvo.basis, srvo.occurrences, srvo.hours_lost, srvo.cost) == (
+        "failure_code", "fault_code_in_text", 2, 3.5, 87_500)
+    assert (comms.by, comms.basis, comms.occurrences, comms.hours_lost, comms.cost) == (
+        "description", "description", 3, 2.25, 56_250)
+    assert comms.suggested_code == "COMMS-LOSS-HMI" and srvo.suggested_code is None
+    assert comms.evidence == ("work_order:t5", "work_order:t4", "work_order:t3")
+    assert r.kpis.repeat_faults == 2
+    assert r.faults.total_hours == 5.75 and r.headline.template_id == "repeat_faults"
+
+
+def test_confirmed_failure_code_map_applies():
+    from rules.repeat_faults import CodeMapEntry
+
+    r = _report(FREE_TEXT, fault_map=(CodeMapEntry("comms hmi loss", "HMI-COMMS"),))
+    comms = next(x for x in r.faults.rows if x.machine == "Capper")
+    assert (comms.fault, comms.label, comms.by, comms.basis) == ("HMICOMMS", "HMI-COMMS", "failure_code",
+                                                                 "failure_code_map")
+
+
+def test_history_short_full_and_unknown():
+    short = _report(FREE_TEXT, history_from=date(2026, 10, 5)).history
+    assert (short.days, short.enough, short.template_id) == (64, False, "short")
+    assert short.text == ("The work-order history covers 64 days before 2026-12-08 (from 2026-10-05); a full "
+                          "baseline needs 90. The report uses those 64 days.")
+    full = _report(FREE_TEXT, history_from=date(2026, 8, 1)).history
+    assert (full.days, full.enough, full.template_id) == (129, True, "full")
+    assert _report(FREE_TEXT).history is None                     # brief 107's callers: unchanged
+    none = lh.history_note(date(2026, 12, 9), AS_OF)
+    assert (none.days, none.template_id) == (0, "none")
+    assert lh.history_note(date(2026, 12, 7), AS_OF).text.startswith("The work-order history covers 1 day ")
+    assert _report(FREE_TEXT, history_from=date(2026, 10, 5)).to_dict()["history"]["days"] == 64

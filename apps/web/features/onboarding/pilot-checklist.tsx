@@ -12,6 +12,8 @@ import {
   SAMPLE_NOTE, addResult, confirmResult, getHealth, getLayout, getOnboarding, getReviewQueue, getTracker, startPilot,
   updatePilot,
 } from "./pilot-api";
+import { DayOneStep } from "./day-one";
+import { DEMO_MACHINES } from "./day-one-demo";
 import { STEPS, STEP_LABEL, currentStep } from "./pilot-logic";
 import { FilesStep, LineStep, ReportStep, ReviewStep, TrackerStep } from "./pilot-steps";
 
@@ -52,6 +54,7 @@ export function PilotChecklist({ lineId }: { lineId: string }) {
         reload();
       }} />
       <FilesStep o={o} machines={machines.data ?? []} onChange={reload} />
+      <DayOneStep lineId={lineId} machines={API_CONFIGURED ? (machines.data ?? []) : DEMO_MACHINES} />
       {!o.ready_for_report ? (
         <p className="rounded-lg border border-dashed border-line-strong bg-surface px-4 py-6 text-center text-sm text-ink-muted">
           Add a PLC project or a work-order export to build the line health report.
