@@ -31,7 +31,7 @@ test("landing per persona", () => {
 test("what / does: scorecard and dashboard render, the rest redirect, never during the tour", () => {
   assert.equal(homeRedirect("manager", "line-a1"), null);
   assert.equal(homeRedirect("engineer", null), null);
-  assert.equal(homeRedirect("engineer", "line-a1"), "/lines/line-a1");
+  assert.equal(homeRedirect("engineer", "line-a1"), null, "engineers see their line cockpit at /");
   assert.equal(homeRedirect("maintenance", null), "/my-work");
   assert.equal(homeRedirect("maintenance", null, { tour: true }), null);
   assert.equal(homeRedirect(null, "line-a1"), null, "unknown persona (still loading): stay");

@@ -53,6 +53,9 @@ test.describe("personas", () => {
   test("engineer: lands on their line, full engineering sidebar", async ({ page }) => {
     await as(page, { persona: "engineer", home_line_id: LINE.id });
     await page.goto("/");
+    await expect(page).toHaveURL(/\/$/);                                                       // Home stays Home
+    await expect(page.getByRole("heading", { level: 1, name: `Home · ${LINE.name}` })).toBeVisible();
+    await page.getByRole("main").getByRole("link", { name: "Open the line" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
     await expect(page.getByRole("heading", { level: 1, name: LINE.name })).toBeVisible();
     await expect(await sidebar(page)).toHaveText(["Home", "Lines", "Incidents", /^Review/, /^Alerts/, "Spares", "Find a part", "Sourcing", "Fixtures and brackets", "Add data", "Settings"]);
@@ -188,7 +191,7 @@ test.describe("personas", () => {
     await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("My lines");
     await expect(page.getByRole("heading", { level: 2, name: /^All lines in / }).first()).toBeVisible();
     await page.goto("/");
-    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));     // the first line I own is home
+    await expect(page.getByRole("heading", { level: 1, name: `Home · ${LINE.name}` })).toBeVisible();   // the first line I own is home
 
     await page.goto("/settings/lines");
     await page.getByRole("checkbox", { name: "Packaging line 2" }).uncheck();

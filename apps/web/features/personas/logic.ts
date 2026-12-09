@@ -71,6 +71,7 @@ export function landingPath(persona: Persona, homeLineId: string | null | undefi
  */
 export function homeRedirect(persona: Persona | null, homeLineId: string | null | undefined, opts: { tour?: boolean } = {}): string | null {
   if (!persona || opts.tour) return null;
+  if (persona === "engineer") return null;   // Home renders the home line's cockpit at "/" (Home stays Home in the nav)
   const to = landingPath(persona, homeLineId);
   return to === "/" ? null : to;
 }
