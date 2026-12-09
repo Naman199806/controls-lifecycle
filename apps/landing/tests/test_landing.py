@@ -84,7 +84,7 @@ def test_index_has_every_section(index):
 def test_hero_promise(index):
     html = (SITE / "index.html").read_text(encoding="utf-8")
     h1 = re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S).group(1))
-    assert h1 == "Every stop, solved once."
+    assert h1 == "Run your line from one place."
 
 
 def test_how_it_works_has_three_steps(index):
@@ -355,7 +355,7 @@ def test_tour_images_for_asset_import_and_manuals_exist(index):
 def test_title_and_subhead_say_line_engineer(index):
     html = (SITE / "index.html").read_text(encoding="utf-8")
     title = re.search(r"<title>([^<]+)</title>", html).group(1)
-    assert "AI lineside partner" in title
+    assert "AI partner for line owners" in title
     lede = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html.split('class="lede"')[1].split("</p>")[0]))
     for phrase in ["every machine and part", "troubleshoots faults with your manuals", "KPIs",
                    "what to fix or automate next", "the cost and the payback"]:
