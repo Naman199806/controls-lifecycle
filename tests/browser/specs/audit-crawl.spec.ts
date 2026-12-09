@@ -33,9 +33,11 @@ test.describe("audit crawl helpers", () => {
   });
 });
 
+test.describe.configure({ retries: 0 });   // a crawl retry would not fit in the CI job; the crawl reports every finding at once
+
 for (const width of WIDTHS) {
   test(`crawl at ${width}px: no broken page`, async ({ browser }, info) => {
-    test.setTimeout(12 * 60_000);
+    test.setTimeout(18 * 60_000);   // more pages since briefs 123-132
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const { visited, findings } = await crawl(context, { seeds: seedUrls(), width, concurrency: 6 });
     await context.close();
