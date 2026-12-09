@@ -234,7 +234,10 @@ def test_copy_has_no_hype_words_or_exclamation_marks(page):
 
 def test_no_customer_or_number_claims(index):
     text = visible_text(index).lower()
-    for claim in ["customers", "trusted by", "% less", "% fewer", "saved $", "plants use"]:
+    # The only "customers" on the home page are the nav and footer links to the Customers page (brief 132).
+    links = sum(1 for tag, a in index.tags if tag == "a" and a.get("href") == "customers.html")
+    assert text.count("customers") == links, "the word is allowed only as the link to the Customers page"
+    for claim in ["trusted by", "% less", "% fewer", "saved $", "plants use"]:
         assert claim not in text, claim
 
 

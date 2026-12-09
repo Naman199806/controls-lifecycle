@@ -1,6 +1,6 @@
 "use client";
-/** Line Hub (brief 121) shared pieces: the line page frame, the mock-only "view as" picker, the diff view and the
- *  status badges. Promote to components/ui candidates: DiffView. */
+/** Line Hub (brief 121) shared pieces: the line page frame, the mock-only "view as" picker, and the
+ *  status badges. (DiffView lives in components/ui/diff-view.tsx since brief 132.) */
 import { useParams } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
@@ -13,7 +13,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
 import { CR_STATUS_LABEL, CR_TONE, STATUS_LABEL } from "./logic";
 import { PEOPLE, mockViewer, setMockViewer, subscribeViewer } from "./mock";
-import type { CrStatus, DiffLine, ItemStatus } from "./types";
+import type { CrStatus, ItemStatus } from "./types";
 
 const enc = encodeURIComponent;
 
@@ -75,22 +75,6 @@ export function ItemStatusBadge({ status }: { status: ItemStatus }) {
 
 export function CrStatusBadge({ status }: { status: CrStatus }) {
   return <Badge tone={CR_TONE[status]}>{CR_STATUS_LABEL[status]}</Badge>;
-}
-
-/** A readable line diff: removed lines struck through on red, added lines on green, both with a +/− sign. */
-export function DiffView({ diff, label }: { diff: DiffLine[]; label: string }) {
-  if (!diff.length) return <p className="px-4 py-3 text-sm text-ink-muted">No text changes.</p>;
-  return (
-    <ol aria-label={label} className="overflow-x-auto font-mono text-xs leading-6">
-      {diff.map((d, i) => (
-        <li key={i} className={d.op === "+" ? "bg-success-soft text-ink" : d.op === "-" ? "bg-danger-soft text-ink-muted line-through" : "text-ink-muted"}>
-          <span aria-hidden className="inline-block w-6 select-none text-center">{d.op === " " ? "" : d.op === "-" ? "−" : "+"}</span>
-          <span className="sr-only">{d.op === "+" ? "Added: " : d.op === "-" ? "Removed: " : ""}</span>
-          <span className="whitespace-pre-wrap">{d.text || " "}</span>
-        </li>
-      ))}
-    </ol>
-  );
 }
 
 export function Body({ text }: { text: string | null }) {

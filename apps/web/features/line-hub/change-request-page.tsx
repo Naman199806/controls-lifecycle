@@ -11,7 +11,8 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { closeChangeRequest, getChangeRequest, review } from "./api";
 import { KIND_LABEL, diffSummary, routingLine, whenLabel } from "./logic";
-import { CrStatusBadge, DiffView, LineHubFrame } from "./shared";
+import { DiffView } from "@/components/ui/diff-view";
+import { CrStatusBadge, LineHubFrame } from "./shared";
 import type { ChangeRequest, Decision } from "./types";
 
 const enc = encodeURIComponent;

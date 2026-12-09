@@ -190,6 +190,7 @@ def test_no_review_needed_starts_the_clock_today(env):
 
 
 def test_a_pilot_started_before_it_reviews_existed_keeps_its_dates(env):
+    env["c"].post(f"/plans/{env['plan']}/status", json={"status": "active"})
     cl = env["c"].get(f"/plans/{env['plan']}/clock").json()
     assert (cl["stage"], cl["review_status"], cl["start"], cl["days_left"]) == ("active", None, "2027-01-04", 30)
 

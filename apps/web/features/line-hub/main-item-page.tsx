@@ -10,7 +10,8 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { branchFromMain, getMain, suggestEdit } from "./api";
 import { KIND_LABEL, OFFLINE_KEY, getOffline, lineDiff, putOffline, readOfflineStore, routingLine, whenLabel } from "./logic";
-import { Body, DiffView, LineHubFrame, myName } from "./shared";
+import { DiffView } from "@/components/ui/diff-view";
+import { Body, LineHubFrame, myName } from "./shared";
 import type { ChangeRequest, MainItem } from "./types";
 
 const enc = encodeURIComponent;

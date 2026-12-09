@@ -16,7 +16,7 @@ JS = (SITE / "main.js").read_text(encoding="utf-8")
 INDEX = (SITE / "index.html").read_text(encoding="utf-8")
 ALL_PAGES = ["index.html", "pricing.html", "security.html", "about.html", "customers.html", "integrators.html",
              "thanks.html", "404.html", "lookup/index.html"]
-NAV = ["Product", "Pricing", "Security", "About"]
+NAV = ["Product", "Pricing", "Security", "Customers", "About"]
 
 
 def html(name: str) -> str:
@@ -40,7 +40,7 @@ def collect(fragment: str) -> Collector:
 # --- one header, one footer, one look on every page --------------------------------------------
 
 @pytest.mark.parametrize("page", ALL_PAGES)
-def test_header_has_logo_mark_four_nav_links_and_one_outlined_waitlist_button(page):
+def test_header_has_logo_mark_five_nav_links_and_one_outlined_waitlist_button(page):
     head = html(page).split("<header")[1].split("</header>")[0]
     c = collect("<header" + head)
     assert c.find("svg", **{"class": "logo-mark"}), "square grid logo mark"
@@ -56,11 +56,7 @@ def test_every_page_shares_the_footer(page):
     c = parse(page)
     assert c.find("footer", **{"class": "site-footer dark"})
     foot = html(page).split("<footer")[1].split("</footer>")[0]
-    # The home page's footer leaves out Customers: its copy rules forbid the word (test_no_customer_or_number_claims).
-    targets = ["pricing.html", "security.html", "about.html", "integrators.html"]
-    if page != "index.html":
-        targets.append("customers.html")
-    for target in targets:
+    for target in ["pricing.html", "security.html", "about.html", "integrators.html", "customers.html"]:
         assert target in foot, target
 
 
@@ -309,8 +305,7 @@ def test_footer_has_four_columns_with_the_brief_links_and_a_bottom_row(page):
         assert strip(re.search(r'<p class="footer-head">(.*?)</p>', col, re.S).group(1)) == head
         below = col.split("</p>", 1)[1]  # the heading may itself be the logo link
         links = [strip(a) for a in re.findall(r"<a [^>]*>(.*?)</a>", below, re.S)]
-        expected = [x for x in labels if not (page == "index.html" and x == "Customers")]
-        assert links == expected, (page, head)
+        assert links == list(labels), (page, head)
     bottom = foot.split('class="footer-bottom"')[1]
     assert "© 2026 Racklore" in strip(bottom)
     assert [strip(a) for a in re.findall(r"<a [^>]*>(.*?)</a>", bottom, re.S)] == ["Privacy", "Terms"]
@@ -333,3 +328,23 @@ def test_footer_anchors_exist_on_the_home_page():
 
 def test_use_case_links_select_their_tab():
     assert "hashchange" in JS and 'getAttribute("role") !== "tab"' in JS
+
+
+# --- brief 132: Customers and About are linked the same way everywhere ---------------------------
+
+@pytest.mark.parametrize("page", ALL_PAGES)
+def test_nav_and_footer_both_link_customers_and_about(page):
+    text = html(page)
+    head = text.split("<header")[1].split("</header>")[0]
+    foot = text.split("<footer")[1].split("</footer>")[0]
+    for part in (head, foot):
+        for target in ("about.html", "customers.html"):
+            assert re.search(rf'href="/?{re.escape(target)}"', part), (page, target)
+
+
+def test_customers_loader_script_is_only_on_the_customers_page():
+    for page in ALL_PAGES:
+        if page != "customers.html":
+            assert "customers.js" not in html(page), page
+    if "customers.js" in html("customers.html"):
+        assert (SITE / "customers.js").exists()

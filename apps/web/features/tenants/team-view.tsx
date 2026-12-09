@@ -1,12 +1,13 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select, Td, Th } from "@/components/ui/primitives";
 import type { InviteIn } from "@/lib/types";
 import { inviteMember, listMembers, removeMember } from "./api";
 import {
-  addPendingInvite, canManageMembers, expiresLabel, inviteLink, memberErrorMessage, memberLabel, removeBlock,
-  type MemberProfile, type PendingInvite,
+  addPendingInvite, canManageMembers, expiresLabel, HANDOVER_PATH, inviteLink, isHandoverRequired, memberErrorMessage, memberLabel,
+  removeBlock, type MemberProfile, type PendingInvite,
 } from "./logic";
 import { ConfirmDialog, CopyButton, CopyField, ListSkeleton, Notice } from "./settings-ui";
 import { useTenant } from "./tenant-provider";
@@ -86,6 +87,7 @@ export function TeamView() {
   const [members, setMembers] = useState<MemberProfile[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const [needsHandover, setNeedsHandover] = useState(false);
   const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [pending, setPending] = useState<MemberProfile | null>(null);
@@ -112,6 +114,7 @@ export function TeamView() {
     const block = removeBlock(members, m.user_id);
     if (block) { setRemoveError(block); return; }
     setRemoveError(null);
+    setNeedsHandover(false);
     setPending(m);
   }
 
@@ -124,6 +127,7 @@ export function TeamView() {
       setTick((t) => t + 1);
     } catch (e) {
       setPending(null);
+      setNeedsHandover(isHandoverRequired(e));
       setRemoveError(memberErrorMessage(e) ?? (e instanceof Error ? e.message : "Could not remove the member"));
     } finally {
       setBusy(false);
@@ -151,7 +155,12 @@ export function TeamView() {
           <h2 id="members-title" className="text-sm font-semibold text-ink">Members</h2>
           {members && <span className="text-xs tabular-nums text-ink-muted">{members.length} {members.length === 1 ? "person" : "people"}</span>}
         </div>
-        {removeError && <Notice tone="danger">{removeError}</Notice>}
+        {removeError && (
+          <Notice tone="danger">
+            {removeError}
+            {needsHandover && <> <Link href={HANDOVER_PATH} className="font-medium underline">Hand over their work</Link></>}
+          </Notice>
+        )}
         {error != null ? <ErrorNotice error={error} /> : !members ? <ListSkeleton label="Loading members" /> : members.length === 0 ? (
           <EmptyState title="No members yet" body="Invite a colleague above. Once they open the link and sign in, they appear here." />
         ) : (

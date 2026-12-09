@@ -1,14 +1,15 @@
 """Persistent storerooms under a plant, and CSV replacement of their items (api-contract-v3)."""
 from __future__ import annotations
 
+from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
 from ..db import tenant_db
 from ..deps import require
 from ..schemas.storeroom import RejectedRowOut
-from ..schemas.storerooms import StoreroomCreate, StoreroomItemsWritten, StoreroomOut, storeroom_out
+from ..schemas.storerooms import StoreroomCreate, StoreroomItemsWritten, StoreroomOut, StoreroomPage, storeroom_out
 
 router = APIRouter(tags=["storerooms"])
 
@@ -21,6 +22,18 @@ def create_storeroom(plant_id: UUID, body: StoreroomCreate,
     with tenant_db(principal) as s:
         plants.get(s, plant_id)  # 404 for a missing or other-tenant plant
         return storeroom_out(storeroom.create(s, body.name, plant_id=plant_id))
+
+
+@router.get("/plants/{plant_id}/storerooms", response_model=StoreroomPage)
+def list_storerooms(plant_id: UUID, cursor: Optional[str] = None, limit: int = Query(50, ge=1, le=200),
+                    principal=Depends(require("inventory:write"))) -> StoreroomPage:
+    """The plant's storerooms; an empty page (not an error) when it has none yet."""
+    from store import plants, storeroom
+
+    with tenant_db(principal) as s:
+        plants.get(s, plant_id)  # 404 for a missing or other-tenant plant
+        page = storeroom.list_for_plant(s, plant_id, cursor=cursor, limit=limit)
+        return StoreroomPage(items=[storeroom_out(r) for r in page.items], next_cursor=page.next_cursor)
 
 
 @router.put("/storerooms/{storeroom_id}/items", response_model=StoreroomItemsWritten)

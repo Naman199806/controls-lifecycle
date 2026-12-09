@@ -36,13 +36,29 @@ def env(monkeypatch):
     return {"client": client, "who": who, "db": db, "repo": repo, "plant": plant, "line": l1}
 
 
-def start_pilot(env, criteria=None):
+def start_pilot(env, criteria=None, activate=True):
+    """Starts a pilot (it begins as "proposed"); by default also activates it, as IT sign-off would."""
     c = env["client"]
     body = {"line_id": str(env["line"].id), "start_date": "2027-01-04", "fiscal_year_start_month": 1,
             "criteria": criteria or [{"key": "discontinued_no_spare", "target": 10}, {"key": "mttr_repeat_faults"}]}
     r = c.post(f"/plants/{env['plant'].id}/pilot", json=body)
     assert r.status_code == 201, r.text
+    if not activate:
+        return r.json()
+    r = c.post(f"/plans/{r.json()['plan']['id']}/status", json={"status": "active"})
+    assert r.status_code == 200, r.text
     return r.json()
+
+
+def test_pilot_starts_as_proposed_until_it_signs_off(env):
+    c = env["client"]
+    p = start_pilot(env, activate=False)
+    assert p["plan"]["status"] == "proposed"
+    assert c.get(f"/plans/{p['plan']['id']}").json()["plan"]["status"] == "proposed"
+    assert c.post(f"/plants/{env['plant'].id}/pilot", json={
+        "line_id": str(env["line"].id), "criteria": [{"key": "discontinued_no_spare", "target": 10}, {"key": "mttr_repeat_faults"}],
+        "start_date": "2027-01-04"}).status_code == 409  # a proposed pilot still counts as running
+    assert c.post(f"/plans/{p['plan']['id']}/status", json={"status": "active"}).json()["plan"]["status"] == "active"
 
 
 def test_pricing_shows_the_free_pilot_first_and_prices_for_n_lines(env):
@@ -59,10 +75,10 @@ def test_pricing_shows_the_free_pilot_first_and_prices_for_n_lines(env):
 
 
 def test_start_pilot_with_criteria(env):
-    p = start_pilot(env)
+    p = start_pilot(env, activate=False)
     plan = p["plan"]
     assert (plan["kind"], plan["status"], plan["amount"], plan["start_date"], plan["end_date"]) == (
-        "pilot", "active", 0, "2027-01-04", "2027-02-02")
+        "pilot", "proposed", 0, "2027-01-04", "2027-02-02")
     assert p["results_due"] == "2027-01-28"
     assert [(c["key"], c["target"], c["met"], c["suggested_met"]) for c in p["criteria"]] == [
         ("discontinued_no_spare", 10, None, None), ("mttr_repeat_faults", 20, None, None)]

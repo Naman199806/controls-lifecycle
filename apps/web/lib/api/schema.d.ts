@@ -3895,7 +3895,8 @@ export interface paths {
          * Machine Coverage
          * @description Match a machine's installed devices against storerooms of the same plant.
          *
-         *     The store cannot yet list storerooms by plant, so callers name them explicitly.
+         *     Name storerooms with ``storeroom_id`` to narrow it; without it every storeroom of the plant counts.
+         *     A plant with no storeroom yet returns no matches (nothing was checked), never an error.
          */
         get: operations["machine_coverage_machines__machine_id__coverage_get"];
         put?: never;
@@ -6548,7 +6549,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Storerooms
+         * @description The plant's storerooms; an empty page (not an error) when it has none yet.
+         */
+        get: operations["list_storerooms_plants__plant_id__storerooms_get"];
         put?: never;
         /** Create Storeroom */
         post: operations["create_storeroom_plants__plant_id__storerooms_post"];
@@ -26080,6 +26085,13 @@ export interface components {
             /** Plant Id */
             plant_id?: string | null;
         };
+        /** StoreroomPage */
+        StoreroomPage: {
+            /** Items */
+            items: components["schemas"]["StoreroomOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** StoryApproveIn */
         StoryApproveIn: {
             /** Approved By Name */
@@ -36717,8 +36729,8 @@ export interface operations {
     };
     machine_coverage_machines__machine_id__coverage_get: {
         parameters: {
-            query: {
-                storeroom_id: string[];
+            query?: {
+                storeroom_id?: string[] | null;
             };
             header?: never;
             path: {
@@ -42451,6 +42463,40 @@ export interface operations {
                 };
                 content: {
                     "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_storerooms_plants__plant_id__storerooms_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreroomPage"];
                 };
             };
             /** @description Validation Error */

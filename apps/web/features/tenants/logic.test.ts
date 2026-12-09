@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ApiError } from "../../lib/api/client";
-import { addPendingInvite, canManageMembers, expiresLabel, inviteLink, memberLabel, memberErrorMessage, needsOnboarding, pickActiveTenant, removeBlock } from "./logic";
+import { addPendingInvite, canManageMembers, expiresLabel, HANDOVER_PATH, inviteLink, isHandoverRequired, memberLabel, memberErrorMessage, needsOnboarding, pickActiveTenant, removeBlock } from "./logic";
 import { MOCK_USER_ID, mockTenants, seedTenants } from "./mock-tenants";
 
 const [acme, north] = seedTenants().tenants;
@@ -75,4 +75,13 @@ test("pending invites: newest first, expired dropped", () => {
   assert.deepEqual(addPendingInvite([a], { ...a, link: "l9" }, now).map((x) => x.link), ["l9"], "re-invite replaces");
   assert.equal(expiresLabel("2026-12-10T00:00:00Z", now), "Expires in 2 d");
   assert.equal(expiresLabel("2026-12-07T18:00:00Z", now), "Expires in 6 h");
+});
+
+test("removing a member who still owns line work says to hand it over, and links to the handover page", () => {
+  const e = new ApiError("LINE_HUB_HANDOVER_REQUIRED", "member owns line work", 409, null);
+  assert.equal(isHandoverRequired(e), true);
+  assert.equal(isHandoverRequired(new ApiError("STORE_LAST_OWNER", "x", 409, null)), false);
+  assert.equal(isHandoverRequired(new Error("x")), false);
+  assert.match(memberErrorMessage(e)!, /hand .*over/i);
+  assert.equal(HANDOVER_PATH, "/workspace/handover");
 });

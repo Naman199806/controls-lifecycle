@@ -58,6 +58,7 @@ def ended_pilot(env, *, confirm=True, end=True):
         "criteria": [{"key": "discontinued_no_spare", "target": 10}, {"key": "stop_hours_avoided", "target": 4}]})
     assert r.status_code == 201, r.text
     plan_id = r.json()["plan"]["id"]
+    assert c.post(f"/plans/{plan_id}/status", json={"status": "active"}).status_code == 200  # IT signed off
     s = FakeSession(TENANT_A, USER_A)
     p = env["pilots"].start(env["line"].id, goals=["Find parts with no spare before they stop the line"])
     res = env["pilots"].add_result(s, p.id, kind="parts_found", value=14, unit="parts",
