@@ -31,7 +31,8 @@ export interface LastTime {
   source: string;
 }
 
-export interface SafetyLine { key: SafetyKey; text: string; source: string }
+/** `text` is the source language (English, OSHA/NFPA wording). `translation` sits beside it, never replaces it (brief 131). */
+export interface SafetyLine { key: SafetyKey; text: string; source: string; translation?: string | null; translation_language?: string | null }
 
 export interface Citation {
   id: string;
@@ -40,6 +41,9 @@ export interface Citation {
   document_id?: string | null;
   page?: number | null;
   quote?: string | null;
+  /** Translated gist of the quote (brief 131), always shown with `gist_label`; the quote itself stays as written. */
+  gist?: string | null;
+  gist_label?: string | null;
 }
 
 export interface TroubleshootAnswer {
@@ -48,6 +52,7 @@ export interface TroubleshootAnswer {
   question: string;
   refused: boolean;
   refusal: string | null;
+  refusal_translated?: string | null;
   causes: AnswerItem[];
   checks: AnswerItem[];
   fix_steps: AnswerItem[];
@@ -56,6 +61,8 @@ export interface TroubleshootAnswer {
   safety: SafetyLine[];
   citations: Citation[];
   not_covered: string | null;
+  not_covered_translated?: string | null;
+  language?: string;
   ai_status: AiStatus;
   label: string;
 }

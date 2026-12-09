@@ -6,6 +6,8 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Skeleton } from "@/components/ui/primitives";
 import { PartChip } from "@/components/parts/part-chip";
 import { useLoad } from "@/features/plants/use-load";
+import { useT } from "@/lib/i18n/use-locale";
+import type { Translate } from "@/lib/i18n";
 import { isMockMode, loadCard } from "./api";
 import { cacheAgeLabel, durationLabel, minutesBetween } from "./logic";
 import type { QueuedLog } from "./queue";
@@ -15,23 +17,23 @@ import { BigButton, BigLink, PartBadge, SampleBadge, Section } from "./ui";
 import { loadStarted, setStarted, useFloorSync } from "./use-floor-sync";
 
 const enc = encodeURIComponent;
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "");
+const whenIn = (locale: string) => (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "");
 
-function CardSkeleton() {
+function CardSkeleton({ t }: { t: Translate }) {
   return (
-    <div aria-label="Loading machine" className="space-y-3">
+    <div aria-label={t("floor.loading_aria")} className="space-y-3">
       <Skeleton className="h-8 w-56" />
       {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full" />)}
     </div>
   );
 }
 
-function LogLine({ log, waiting }: { log: Pick<FloorLogOut, "note" | "voice_text" | "photo_caption" | "minutes" | "logged_at"> & { parts_used: { catalog_number: string; quantity: number }[]; photo?: boolean }; waiting?: QueuedLog }) {
-  const text = log.note ?? log.voice_text ?? log.photo_caption ?? (log.photo ? "Photo" : log.parts_used.length ? "Parts used" : "Time on job");
+function LogLine({ log, waiting, t }: { log: Pick<FloorLogOut, "note" | "voice_text" | "photo_caption" | "minutes" | "logged_at"> & { parts_used: { catalog_number: string; quantity: number }[]; photo?: boolean }; waiting?: QueuedLog; t: Translate }) {
+  const text = log.note ?? log.voice_text ?? log.photo_caption ?? (log.photo ? t("floor.entry_photo") : log.parts_used.length ? t("floor.entry_parts") : t("floor.entry_time"));
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-2 py-2">
       <span className="min-w-0 flex-1 text-base text-ink">
-        {log.voice_text && !log.note ? <span className="mr-1 text-sm font-semibold text-ink-muted">Voice:</span> : null}
+        {log.voice_text && !log.note ? <span className="mr-1 text-sm font-semibold text-ink-muted">{t("floor.voice_prefix")}</span> : null}
         {text}
         {log.parts_used.length > 0 && (
           <span className="ml-2 text-sm text-ink-muted">· {log.parts_used.map((p) => `${p.quantity} × ${p.catalog_number}`).join(", ")}</span>
@@ -41,15 +43,17 @@ function LogLine({ log, waiting }: { log: Pick<FloorLogOut, "note" | "voice_text
         {log.minutes != null && <span className="tabular-nums">{durationLabel(log.minutes)}</span>}
         {waiting ? (
           <span className={waiting.status === "rejected" ? "rounded border-2 border-danger px-1.5 font-semibold text-danger" : "rounded border-2 border-accent bg-accent-soft px-1.5 font-semibold text-ink"}>
-            {waiting.status === "rejected" ? "Not accepted" : "Waiting to send"}
+            {waiting.status === "rejected" ? t("floor.rejected") : t("floor.waiting")}
           </span>
-        ) : <span>{cacheAgeLabel(log.logged_at)}</span>}
+        ) : <span>{cacheAgeLabel(log.logged_at, new Date(), t)}</span>}
       </span>
     </li>
   );
 }
 
 export function MachineCard({ machineId, onLog, onBack }: { machineId: string; onLog: () => void; onBack: () => void }) {
+  const { t, locale } = useT();
+  const when = whenIn(locale);
   const sync = useFloorSync();
   const load = useLoad(() => loadCard(machineId), [machineId, sync.lastSent]);
   const [started, setStartedAt] = useState<string | null>(null);
@@ -67,11 +71,11 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
     return (
       <div className="space-y-3">
         <ErrorNotice error={load.error} />
-        <BigButton onClick={onBack}>Back to scan</BigButton>
+        <BigButton onClick={onBack}>{t("floor.back_to_scan")}</BigButton>
       </div>
     );
   }
-  if (!load.data) return <CardSkeleton />;
+  if (!load.data) return <CardSkeleton t={t} />;
   const { card, fromCache } = load.data;
   const m = card.machine;
   const lineMain = offlineLineMain(card);          // line main first, then your own drafts; none on an old saved card
@@ -88,7 +92,7 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
           <p className="text-sm font-medium text-ink-muted">{m.plant_name} · {m.line_name}</p>
           <h1 className="text-2xl font-bold text-ink">{m.name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-            {fromCache ? <span className="rounded border-2 border-accent bg-accent-soft px-1.5 font-semibold text-ink">Saved copy from {cacheAgeLabel(card.fetched_at, now)} (offline)</span> : <span>Up to date</span>}
+            {fromCache ? <span className="rounded border-2 border-accent bg-accent-soft px-1.5 font-semibold text-ink">{t("floor.saved_copy", { age: cacheAgeLabel(card.fetched_at, now, t) })}</span> : <span>{t("floor.up_to_date")}</span>}
             {isMockMode() && <SampleBadge />}
           </p>
         </div>
@@ -97,30 +101,30 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
       <div className="grid gap-3 sm:grid-cols-2">
         {started ? (
           <BigButton tone="primary" onClick={onLog} className="min-h-16 text-lg">
-            Log work · {durationLabel(minutesBetween(started, now))} on job
+            {t("floor.log_work_on_job", { dur: durationLabel(minutesBetween(started, now)) })}
           </BigButton>
         ) : (
-          <BigButton tone="primary" onClick={start} className="min-h-16 text-lg">Start work</BigButton>
+          <BigButton tone="primary" onClick={start} className="min-h-16 text-lg">{t("floor.start_work")}</BigButton>
         )}
-        <BigButton onClick={onLog} className="min-h-16 text-lg">{started ? "Add a note or photo" : "Log work"}</BigButton>
+        <BigButton onClick={onLog} className="min-h-16 text-lg">{started ? t("floor.add_note_photo") : t("floor.log_work")}</BigButton>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Section title="Open faults" count={card.open_faults.length} tone={card.open_faults.length ? "danger" : undefined}>
-          {card.open_faults.length === 0 ? <p className="text-base text-ink-muted">No open faults on this machine.</p> : (
+        <Section title={t("floor.faults")} count={card.open_faults.length} tone={card.open_faults.length ? "danger" : undefined}>
+          {card.open_faults.length === 0 ? <p className="text-base text-ink-muted">{t("floor.faults_none")}</p> : (
             <ul className="divide-y divide-line">
               {card.open_faults.map((f) => (
                 <li key={f.id} className="py-2">
                   <p className="text-base font-semibold text-ink">{f.title}</p>
-                  <p className="text-sm text-ink-muted">{f.fault_code ? <><span className="font-mono">{f.fault_code}</span> · </> : null}{f.status} · since {when(f.started_at)}</p>
+                  <p className="text-sm text-ink-muted">{f.fault_code ? <><span className="font-mono">{f.fault_code}</span> · </> : null}{f.status} · {t("floor.since", { date: when(f.started_at) })}</p>
                 </li>
               ))}
             </ul>
           )}
         </Section>
 
-        <Section title="Last fixes" count={card.fixes.length}>
-          {card.fixes.length === 0 ? <p className="text-base text-ink-muted">No fixes recorded yet.</p> : (
+        <Section title={t("floor.fixes")} count={card.fixes.length}>
+          {card.fixes.length === 0 ? <p className="text-base text-ink-muted">{t("floor.fixes_none")}</p> : (
             <ol className="divide-y divide-line">
               {card.fixes.map((f) => (
                 <li key={`${f.source}-${f.id}`} className="py-2">
@@ -132,12 +136,12 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
           )}
         </Section>
 
-        <Section title="Spares" count={card.spares.length}>
-          {card.spares.length === 0 ? <p className="text-base text-ink-muted">No parts known for this machine yet.</p> : (
+        <Section title={t("floor.spares")} count={card.spares.length}>
+          {card.spares.length === 0 ? <p className="text-base text-ink-muted">{t("floor.spares_none")}</p> : (
             <ul className="divide-y divide-line">
               {card.spares.map((p) => (
                 <li key={`${p.catalog_number}-${p.series ?? ""}`} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                  <span><PartChip catalog={p.raw_catalog_number} noReserve /> <span className="text-sm text-ink-muted">· {p.installed} fitted</span></span>
+                  <span><PartChip catalog={p.raw_catalog_number} noReserve /> <span className="text-sm text-ink-muted">· {t("floor.fitted", { n: p.installed })}</span></span>
                   <PartBadge spare={p} />
                 </li>
               ))}
@@ -159,8 +163,8 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
           )}
         </Section>
 
-        <Section title="SOPs" count={card.sops.length}>
-          {card.sops.length === 0 ? <p className="text-base text-ink-muted">No approved SOPs for this machine yet.</p> : (
+        <Section title={t("floor.sops")} count={card.sops.length}>
+          {card.sops.length === 0 ? <p className="text-base text-ink-muted">{t("floor.sops_none")}</p> : (
             <div className="grid gap-2">
               {card.sops.map((x) => (
                 <BigLink key={x.id} href={`/lines/${enc(m.line_id)}/sops/${enc(x.id)}`} className="justify-start text-left">
@@ -169,15 +173,15 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
               ))}
             </div>
           )}
-          <BigLink href={`/voice/${enc(m.line_id)}`} className="mt-2 w-full">Ask by voice</BigLink>
+          <BigLink href={`/voice/${enc(m.line_id)}`} className="mt-2 w-full">{t("floor.ask_voice")}</BigLink>
         </Section>
       </div>
 
-      <Section title="Logged here" count={card.recent_logs.length + pendingHere.length}>
-        {card.recent_logs.length + pendingHere.length === 0 ? <p className="text-base text-ink-muted">Nothing logged yet. Tap Log work when you are done.</p> : (
-          <ul className="divide-y divide-line" aria-label="Logged here">
-            {pendingHere.map((x) => <LogLine key={x.log.client_id} waiting={x} log={{ ...x.log, note: x.log.note ?? null, voice_text: x.log.voice_text ?? null, photo_caption: x.log.photo_caption ?? null, minutes: x.log.minutes ?? null, photo: !!x.photoId }} />)}
-            {card.recent_logs.map((x) => <LogLine key={x.id} log={{ ...x, photo: !!x.photo_url }} />)}
+      <Section title={t("floor.logged_here")} count={card.recent_logs.length + pendingHere.length}>
+        {card.recent_logs.length + pendingHere.length === 0 ? <p className="text-base text-ink-muted">{t("floor.logged_none")}</p> : (
+          <ul className="divide-y divide-line" aria-label={t("floor.logged_here")}>
+            {pendingHere.map((x) => <LogLine key={x.log.client_id} t={t} waiting={x} log={{ ...x.log, note: x.log.note ?? null, voice_text: x.log.voice_text ?? null, photo_caption: x.log.photo_caption ?? null, minutes: x.log.minutes ?? null, photo: !!x.photoId }} />)}
+            {card.recent_logs.map((x) => <LogLine key={x.id} t={t} log={{ ...x, photo: !!x.photo_url }} />)}
           </ul>
         )}
       </Section>
