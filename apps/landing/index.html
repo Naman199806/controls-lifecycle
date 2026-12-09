@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Racklore: the AI partner for line owners</title>
   <meta name="description" content="Racklore is the AI partner for line owners and line engineers: OEE, KPIs, projects and troubleshooting in one place. It knows every machine and part from your asset list, PLC projects and OEM manuals, troubleshoots faults with your manuals, tracks line KPIs, and proposes what to fix next with the cost and the payback. Read-only, every fact cited.">
-  <meta name="theme-color" content="#0a0f16">
+  <meta name="theme-color" content="#1e1e1e">
   <meta property="og:title" content="Racklore: the AI partner for line owners">
   <meta property="og:description" content="Knows every machine and part, troubleshoots with your manuals, tracks line KPIs and proposes fixes with cost and payback. Read-only, every fact cited. AI proposes, a person confirms.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/space-grotesk-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/jetbrains-mono-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -49,141 +48,139 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="wordmark" href="#top" aria-label="Racklore home">
-        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="10.7" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="14.9" y="6" width="2.6" height="12" rx="1" fill="currentColor"/></svg>
+        <svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg>
         <span>Racklore</span>
       </a>
-      <nav class="site-nav" aria-label="Sections">
-        <a href="#capabilities">What it does</a>
-        <a href="#how">How it works</a>
+      <nav class="site-nav" aria-label="Main">
         <a href="#tour">Product</a>
-        <a href="#trust">Trust</a>
-        <a href="#faq">FAQ</a>
         <a href="pricing.html">Pricing</a>
+        <a href="security.html">Security</a>
+        <a href="about.html">About</a>
       </nav>
-      <a class="btn btn-primary btn-sm" href="#waitlist">Join the waitlist</a>
+      <a class="btn btn-outline btn-sm" href="#waitlist">Join the waitlist</a>
     </div>
   </header>
 
   <main id="main">
-    <!-- Hero: control-room console -->
-    <section class="hero dark" id="top" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
+    <!-- Hero: 50/50 split, copy left, photo right (brief 122) -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-split">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>The AI partner for line owners and line engineers</p>
+          <p class="eyebrow">The AI partner for line owners and line engineers</p>
           <h1 id="hero-title">Run your line <span class="hl">from one place.</span></h1>
           <p class="lede">Racklore tracks your OEE and line&#8217;s KPIs, keeps your engineering projects moving, knows every machine and part, troubleshoots faults with your manuals, and tells you what to fix or automate next, with the cost and the payback.</p>
           <div class="actions">
-            <a class="btn btn-primary btn-lg" href="#waitlist">Join the waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-ghost-dark btn-lg" href="#how">See how it works</a>
+            <a class="btn btn-outline btn-lg" href="#waitlist">Join the waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
-          <ul class="hero-points" aria-label="At a glance">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Every stop, solved once</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Read-only, never touches a machine</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Every fact shows its source</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>A person approves every change</li>
-          </ul>
         </div>
-
-        <figure class="console" aria-labelledby="console-cap" data-scene="rack">
-          <figcaption id="console-cap" class="sr-only">Illustration with demo data, in three scenes. First, Racklore scans a ControlLogix chassis: 1756-L61 is Discontinued with no spare, 1756-OB16E is Active Mature with a spare in another series, 1756-ENBT is End of Life, and the top risk score is 79 out of 100. Second, it reads a plant asset list and gives each machine a status: the Atlas Copco GA37 compressor is Active Mature, the FANUC R-2000iC robot and the Haas Automation VF-2 CNC machine are Active, a torque tool is Discontinued and a pressure gauge is waiting for review. Third, it ranks a line&#8217;s downtime over 30 days, largest cause first: labeler infeed jams 312 minutes, torque tool faults at station 4 184 minutes, changeovers 141, low air pressure 76 and other causes 52. It then proposes a fix for the top cause, a photo-eye and guide rail at the labeler infeed, as an AI suggestion that needs review: 12,000 dollars, about 130 minutes recovered a month at 40 dollars a minute, a payback of 2.3 months from the fixed calculator. Proposals are coming soon.</figcaption>
-          <div class="console-bar">
-            <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="console-title"><span class="title-rack">Filler PLC cell <span class="sep">/</span> Local chassis</span><span class="title-assets">Akron Assembly <span class="sep">/</span> Assets</span><span class="title-kpi">Line 2 <span class="sep">/</span> Top losses</span></span>
-            <span class="chip-demo">Demo data</span>
-            <button class="console-toggle" type="button" aria-pressed="false" hidden>
-              <svg class="icon i-pause" aria-hidden="true"><use href="#i-pause"/></svg>
-              <svg class="icon i-play" aria-hidden="true"><use href="#i-play"/></svg>
-              <span class="sr-only">Pause animation</span>
-            </button>
-          </div>
-          <div class="scene-switch" role="group" aria-label="Preview scene" hidden>
-            <button type="button" data-scene="rack" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>PLC rack</button>
-            <button type="button" data-scene="assets" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg>Plant assets</button>
-            <button type="button" data-scene="kpi" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-pareto"/></svg>Line losses</button>
-          </div>
-          <div class="console-stage">
-          <div class="console-body scene scene-rack" aria-hidden="true">
-            <div class="rack-wrap">
-              <div class="rack-head"><span class="mono">1756-A7</span><span class="scan-state"><span class="scan-dot"></span><span class="scan-label">Scan complete</span></span></div>
-              <div class="chassis">
-                <div class="scanline"></div>
-                <div class="slot is-on" data-status="disc"><span class="led"></span><span class="slot-no">00</span><span class="cat">1756-L61</span><span class="callout pill pill-disc">Discontinued</span></div>
-                <div class="slot is-on" data-status="eol"><span class="led"></span><span class="slot-no">01</span><span class="cat">1756-ENBT</span><span class="callout pill pill-eol">End of Life</span></div>
-                <div class="slot is-on" data-status="active"><span class="led"></span><span class="slot-no">02</span><span class="cat">1756-IB16</span></div>
-                <div class="slot is-on" data-status="mature"><span class="led"></span><span class="slot-no">03</span><span class="cat">1756-OB16E</span></div>
-                <div class="slot is-on" data-status="active"><span class="led"></span><span class="slot-no">04</span><span class="cat">1756-IF8</span></div>
-                <div class="slot is-on" data-status="active"><span class="led"></span><span class="slot-no">05</span><span class="cat">1756-OF8</span></div>
-                <div class="slot slot-empty"><span class="slot-no">06</span></div>
-              </div>
-              <ul class="legend">
-                <li><i class="dot dot-active"></i>Active</li>
-                <li><i class="dot dot-mature"></i>Active Mature</li>
-                <li><i class="dot dot-eol"></i>End of Life</li>
-                <li><i class="dot dot-disc"></i>Discontinued</li>
-              </ul>
-            </div>
-            <div class="results">
-              <div class="score">
-                <div class="score-label">Top risk score</div>
-                <div class="score-value"><span class="score-num">79</span><span class="score-max">/100</span></div>
-                <div class="score-track"><div class="score-fill"></div></div>
-              </div>
-              <div class="risks">
-              <div class="risk-head"><span>Risk, highest first</span><span>Score</span></div>
-              <ol class="risk-list">
-                <li class="risk-row"><span class="mono">1756-L61</span><span class="pill pill-disc">Discontinued</span><span class="risk-score">79</span><span class="risk-note">No spare on the shelf</span></li>
-                <li class="risk-row"><span class="mono">1756-OB16E</span><span class="pill pill-mature">Active Mature</span><span class="risk-score">54</span><span class="risk-note">Spare is another series</span></li>
-                <li class="risk-row"><span class="mono">1756-ENBT</span><span class="pill pill-eol">End of Life</span><span class="risk-score">44</span><span class="risk-note">Successor 1756-EN2T, needs review</span></li>
-              </ol>
-              </div>
-            </div>
-          </div>
-          <div class="console-body scene scene-assets" aria-hidden="true">
-            <div class="assets-head"><span class="mono">maximo-assets.csv</span><span class="scan-state"><span class="scan-dot"></span><span class="asset-label">5 machines read</span></span></div>
-            <div class="asset-cols"><span>Asset</span><span>Machine</span><span>Status</span></div>
-            <ol class="asset-list">
-              <li class="asset-row"><span class="mono asset-id">CMP-002</span><span class="asset-name"><b>Atlas Copco GA37</b><small>Air compressor</small></span><span class="asset-status"><span class="pill pill-mature">Active Mature</span></span></li>
-              <li class="asset-row"><span class="mono asset-id">RB-114</span><span class="asset-name"><b>FANUC R-2000iC</b><small>Industrial robot</small></span><span class="asset-status"><span class="pill pill-active">Active</span></span></li>
-              <li class="asset-row"><span class="mono asset-id">CNC-07</span><span class="asset-name"><b>Haas Automation VF-2</b><small>Vertical machining center</small></span><span class="asset-status"><span class="pill pill-active">Active</span></span></li>
-              <li class="asset-row"><span class="mono asset-id">TQ-31</span><span class="asset-name"><b>Torque tool</b><small>DC nutrunner, station 4</small></span><span class="asset-status"><span class="pill pill-disc">Discontinued</span></span></li>
-              <li class="asset-row"><span class="mono asset-id">GA-09</span><span class="asset-name"><b>Pressure gauge</b><small>Model not given in the list</small></span><span class="asset-status"><span class="pill pill-review">Needs review</span></span></li>
-            </ol>
-            <p class="asset-summary"><span><b>1</b> Discontinued</span><span><b>1</b> Active Mature</span><span><b>1</b> AI suggestion to review</span></p>
-          </div>
-          <div class="console-body scene scene-kpi" aria-hidden="true">
-            <div class="assets-head"><span class="mono">line-2-downtime.csv</span><span class="scan-state"><span class="scan-dot"></span><span class="kpi-label">Downtime, last 30 days</span></span></div>
-            <ol class="pareto">
-              <li class="pareto-row"><span class="pareto-cause">Labeler infeed jams</span><span class="pareto-bar"><i class="w-100"></i></span><span class="pareto-min">312 min</span></li>
-              <li class="pareto-row"><span class="pareto-cause">Torque tool faults, station 4</span><span class="pareto-bar"><i class="w-59"></i></span><span class="pareto-min">184 min</span></li>
-              <li class="pareto-row"><span class="pareto-cause">Changeovers</span><span class="pareto-bar"><i class="w-45"></i></span><span class="pareto-min">141 min</span></li>
-              <li class="pareto-row"><span class="pareto-cause">Low air pressure</span><span class="pareto-bar"><i class="w-24"></i></span><span class="pareto-min">76 min</span></li>
-              <li class="pareto-row"><span class="pareto-cause">Other</span><span class="pareto-bar"><i class="w-17"></i></span><span class="pareto-min">52 min</span></li>
-            </ol>
-            <div class="fix" data-cost="12000" data-recovered="130" data-per-min="40" data-payback="2.3">
-              <div class="fix-head"><span class="fix-tag">AI suggestion · needs review</span><span class="fix-soon">Coming soon</span></div>
-              <p class="fix-title"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>Add a photo-eye and guide rail at the labeler infeed</p>
-              <dl class="fix-nums">
-                <div><dt>Cost</dt><dd>$12,000</dd></div>
-                <div><dt>Recovered</dt><dd>130 min/month</dd></div>
-                <div><dt>At</dt><dd>$40/min</dd></div>
-                <div class="fix-payback"><dt>Payback</dt><dd>2.3 months</dd></div>
-              </dl>
-              <p class="fix-note">Payback from the fixed calculator, on your inputs. A person approves the fix.</p>
-            </div>
-          </div><!-- /scene-kpi -->
-          </div>
+        <figure class="hero-media">
+          <img src="img/photo-line-robots.webp" srcset="img/photo-line-robots-sm.webp 800w, img/photo-line-robots.webp 1600w" sizes="(min-width: 1024px) 50vw, 100vw" width="1600" height="1400" fetchpriority="high" decoding="async" alt="Orange robot arms on both sides of a conveyor on a production line.">
         </figure>
       </div>
+    <ul class="facts-strip" aria-label="What Racklore works with">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg><span><span class="fs-label">Vendors</span>Any vendor</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span><span class="fs-label">Asset lists</span>IBM Maximo · SAP PM · Fiix</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span><span class="fs-label">Controls</span>PLC projects</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span><span class="fs-label">Parts lists</span>OEM manuals</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><span class="fs-label">Plant access</span>Read-only</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg><span><span class="fs-label">Evidence</span>Every fact cited</span></li>
+    </ul>
+    </section>
 
+    <!-- Statement and the demo console -->
+    <section class="section statement" id="overview" aria-labelledby="statement-title">
       <div class="wrap">
-        <ul class="facts-strip" aria-label="What Racklore works with">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg><span><span class="fs-label">Vendors</span>Any vendor</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span><span class="fs-label">Asset lists</span>IBM Maximo · SAP PM · Fiix</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span><span class="fs-label">Controls</span>PLC projects</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span><span class="fs-label">Parts lists</span>OEM manuals</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><span class="fs-label">Plant access</span>Read-only</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg><span><span class="fs-label">Evidence</span>Every fact cited</span></li>
-        </ul>
+        <h2 id="statement-title" class="reveal">Every stop, solved once.</h2>
+        <p class="section-lede reveal">Knows every machine and part, troubleshoots with your manuals, tracks line KPIs and proposes fixes with cost and payback.</p>
+            <figure class="console" aria-labelledby="console-cap" data-scene="rack">
+              <figcaption id="console-cap" class="sr-only">Illustration with demo data, in three scenes. First, Racklore scans a ControlLogix chassis: 1756-L61 is Discontinued with no spare, 1756-OB16E is Active Mature with a spare in another series, 1756-ENBT is End of Life, and the top risk score is 79 out of 100. Second, it reads a plant asset list and gives each machine a status: the Atlas Copco GA37 compressor is Active Mature, the FANUC R-2000iC robot and the Haas Automation VF-2 CNC machine are Active, a torque tool is Discontinued and a pressure gauge is waiting for review. Third, it ranks a line&#8217;s downtime over 30 days, largest cause first: labeler infeed jams 312 minutes, torque tool faults at station 4 184 minutes, changeovers 141, low air pressure 76 and other causes 52. It then proposes a fix for the top cause, a photo-eye and guide rail at the labeler infeed, as an AI suggestion that needs review: 12,000 dollars, about 130 minutes recovered a month at 40 dollars a minute, a payback of 2.3 months from the fixed calculator. Proposals are coming soon.</figcaption>
+              <div class="console-bar">
+                <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="console-title"><span class="title-rack">Filler PLC cell <span class="sep">/</span> Local chassis</span><span class="title-assets">Akron Assembly <span class="sep">/</span> Assets</span><span class="title-kpi">Line 2 <span class="sep">/</span> Top losses</span></span>
+                <span class="chip-demo">Demo data</span>
+                <button class="console-toggle" type="button" aria-pressed="false" hidden>
+                  <svg class="icon i-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+                  <svg class="icon i-play" aria-hidden="true"><use href="#i-play"/></svg>
+                  <span class="sr-only">Pause animation</span>
+                </button>
+              </div>
+              <div class="scene-switch" role="group" aria-label="Preview scene" hidden>
+                <button type="button" data-scene="rack" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>PLC rack</button>
+                <button type="button" data-scene="assets" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg>Plant assets</button>
+                <button type="button" data-scene="kpi" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-pareto"/></svg>Line losses</button>
+              </div>
+              <div class="console-stage">
+              <div class="console-body scene scene-rack" aria-hidden="true">
+                <div class="rack-wrap">
+                  <div class="rack-head"><span class="mono">1756-A7</span><span class="scan-state"><span class="scan-dot"></span><span class="scan-label">Scan complete</span></span></div>
+                  <div class="chassis">
+                    <div class="scanline"></div>
+                    <div class="slot is-on" data-status="disc"><span class="led"></span><span class="slot-no">00</span><span class="cat">1756-L61</span><span class="callout pill pill-disc">Discontinued</span></div>
+                    <div class="slot is-on" data-status="eol"><span class="led"></span><span class="slot-no">01</span><span class="cat">1756-ENBT</span><span class="callout pill pill-eol">End of Life</span></div>
+                    <div class="slot is-on" data-status="active"><span class="led"></span><span class="slot-no">02</span><span class="cat">1756-IB16</span></div>
+                    <div class="slot is-on" data-status="mature"><span class="led"></span><span class="slot-no">03</span><span class="cat">1756-OB16E</span></div>
+                    <div class="slot is-on" data-status="active"><span class="led"></span><span class="slot-no">04</span><span class="cat">1756-IF8</span></div>
+                    <div class="slot is-on" data-status="active"><span class="led"></span><span class="slot-no">05</span><span class="cat">1756-OF8</span></div>
+                    <div class="slot slot-empty"><span class="slot-no">06</span></div>
+                  </div>
+                  <ul class="legend">
+                    <li><i class="dot dot-active"></i>Active</li>
+                    <li><i class="dot dot-mature"></i>Active Mature</li>
+                    <li><i class="dot dot-eol"></i>End of Life</li>
+                    <li><i class="dot dot-disc"></i>Discontinued</li>
+                  </ul>
+                </div>
+                <div class="results">
+                  <div class="score">
+                    <div class="score-label">Top risk score</div>
+                    <div class="score-value"><span class="score-num">79</span><span class="score-max">/100</span></div>
+                    <div class="score-track"><div class="score-fill"></div></div>
+                  </div>
+                  <div class="risks">
+                  <div class="risk-head"><span>Risk, highest first</span><span>Score</span></div>
+                  <ol class="risk-list">
+                    <li class="risk-row"><span class="mono">1756-L61</span><span class="pill pill-disc">Discontinued</span><span class="risk-score">79</span><span class="risk-note">No spare on the shelf</span></li>
+                    <li class="risk-row"><span class="mono">1756-OB16E</span><span class="pill pill-mature">Active Mature</span><span class="risk-score">54</span><span class="risk-note">Spare is another series</span></li>
+                    <li class="risk-row"><span class="mono">1756-ENBT</span><span class="pill pill-eol">End of Life</span><span class="risk-score">44</span><span class="risk-note">Successor 1756-EN2T, needs review</span></li>
+                  </ol>
+                  </div>
+                </div>
+              </div>
+              <div class="console-body scene scene-assets" aria-hidden="true">
+                <div class="assets-head"><span class="mono">maximo-assets.csv</span><span class="scan-state"><span class="scan-dot"></span><span class="asset-label">5 machines read</span></span></div>
+                <div class="asset-cols"><span>Asset</span><span>Machine</span><span>Status</span></div>
+                <ol class="asset-list">
+                  <li class="asset-row"><span class="mono asset-id">CMP-002</span><span class="asset-name"><b>Atlas Copco GA37</b><small>Air compressor</small></span><span class="asset-status"><span class="pill pill-mature">Active Mature</span></span></li>
+                  <li class="asset-row"><span class="mono asset-id">RB-114</span><span class="asset-name"><b>FANUC R-2000iC</b><small>Industrial robot</small></span><span class="asset-status"><span class="pill pill-active">Active</span></span></li>
+                  <li class="asset-row"><span class="mono asset-id">CNC-07</span><span class="asset-name"><b>Haas Automation VF-2</b><small>Vertical machining center</small></span><span class="asset-status"><span class="pill pill-active">Active</span></span></li>
+                  <li class="asset-row"><span class="mono asset-id">TQ-31</span><span class="asset-name"><b>Torque tool</b><small>DC nutrunner, station 4</small></span><span class="asset-status"><span class="pill pill-disc">Discontinued</span></span></li>
+                  <li class="asset-row"><span class="mono asset-id">GA-09</span><span class="asset-name"><b>Pressure gauge</b><small>Model not given in the list</small></span><span class="asset-status"><span class="pill pill-review">Needs review</span></span></li>
+                </ol>
+                <p class="asset-summary"><span><b>1</b> Discontinued</span><span><b>1</b> Active Mature</span><span><b>1</b> AI suggestion to review</span></p>
+              </div>
+              <div class="console-body scene scene-kpi" aria-hidden="true">
+                <div class="assets-head"><span class="mono">line-2-downtime.csv</span><span class="scan-state"><span class="scan-dot"></span><span class="kpi-label">Downtime, last 30 days</span></span></div>
+                <ol class="pareto">
+                  <li class="pareto-row"><span class="pareto-cause">Labeler infeed jams</span><span class="pareto-bar"><i class="w-100"></i></span><span class="pareto-min">312 min</span></li>
+                  <li class="pareto-row"><span class="pareto-cause">Torque tool faults, station 4</span><span class="pareto-bar"><i class="w-59"></i></span><span class="pareto-min">184 min</span></li>
+                  <li class="pareto-row"><span class="pareto-cause">Changeovers</span><span class="pareto-bar"><i class="w-45"></i></span><span class="pareto-min">141 min</span></li>
+                  <li class="pareto-row"><span class="pareto-cause">Low air pressure</span><span class="pareto-bar"><i class="w-24"></i></span><span class="pareto-min">76 min</span></li>
+                  <li class="pareto-row"><span class="pareto-cause">Other</span><span class="pareto-bar"><i class="w-17"></i></span><span class="pareto-min">52 min</span></li>
+                </ol>
+                <div class="fix" data-cost="12000" data-recovered="130" data-per-min="40" data-payback="2.3">
+                  <div class="fix-head"><span class="fix-tag">AI suggestion · needs review</span><span class="fix-soon">Coming soon</span></div>
+                  <p class="fix-title"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>Add a photo-eye and guide rail at the labeler infeed</p>
+                  <dl class="fix-nums">
+                    <div><dt>Cost</dt><dd>$12,000</dd></div>
+                    <div><dt>Recovered</dt><dd>130 min/month</dd></div>
+                    <div><dt>At</dt><dd>$40/min</dd></div>
+                    <div class="fix-payback"><dt>Payback</dt><dd>2.3 months</dd></div>
+                  </dl>
+                  <p class="fix-note">Payback from the fixed calculator, on your inputs. A person approves the fix.</p>
+                </div>
+              </div><!-- /scene-kpi -->
+              </div>
+            </figure>
       </div>
     </section>
 
@@ -196,12 +193,12 @@
           <p class="section-lede">Racklore works from the files and exports your plant already has. The last two cards are coming soon.</p>
         </div>
         <ul class="caps">
-          <li class="cap reveal">
+          <li class="cap reveal" id="cap-spares">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg></span>
             <h3>Every asset and part</h3>
             <p>Every machine, module and spare part from your asset list, PLC projects and OEM manuals, with its lifecycle status, its source and the spares on your shelf.</p>
           </li>
-          <li class="cap reveal">
+          <li class="cap reveal" id="cap-troubleshooting">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg></span>
             <h3>Troubleshooting with your manuals and history</h3>
             <p>Describe a fault and get likely causes and checks from your OEM manuals and past work orders, each with the page or record it came from.</p>
@@ -211,7 +208,7 @@
             <h3>PLC, robot and MES data</h3>
             <p>Reads PLC projects, robot programs and MES exports to see how the line is built and how it runs. Read-only: it works from exports and never writes to a controller.</p>
           </li>
-          <li class="cap reveal">
+          <li class="cap reveal" id="cap-kpis">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-pareto"/></svg></span>
             <h3>Line KPIs and top losses</h3>
             <p>OEE per line and shift from your MES and downtime exports, with the formula and inputs shown, and downtime ranked by cause so the biggest loss is at the top.</p>
@@ -272,12 +269,53 @@
       </div>
     </section>
 
-    <!-- How it works -->
+    <!-- How it works: copy and checklist, line schematic, then the three steps -->
     <section class="section section-alt" id="how" aria-labelledby="how-title">
       <div class="wrap">
-        <div class="section-head reveal">
-          <p class="kicker">How it works</p>
-          <h2 id="how-title">From asset list to replacement plan in three steps.</h2>
+        <div class="how-grid">
+          <div class="how-copy reveal">
+            <p class="kicker">How it works</p>
+            <h2 id="how-title">From asset list to replacement plan in three steps.</h2>
+            <p class="how-text">When a fault stops the line, Racklore looks in line main: your manuals, PLC projects and work-order history. It suggests likely causes and checks, each with its source, and the spare on your shelf. A person confirms the fix, and the lesson is saved for the next stop.</p>
+            <ul class="checklist" aria-label="At a glance">
+              <li><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Every stop, solved once</li>
+              <li><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Read-only, never touches a machine</li>
+              <li><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>Every fact shows its source</li>
+              <li><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>A person approves every change</li>
+            </ul>
+          </div>
+          <div class="how-diagram reveal" id="line-main">
+            <svg class="schematic" viewBox="0 0 440 430" role="img" aria-labelledby="sch-title sch-desc">
+              <title id="sch-title">From a fault to a saved lesson</title>
+              <desc id="sch-desc">A fault goes to line main, which holds your manuals, PLC projects and work-order history. Racklore suggests the fix and the spare, a person confirms it, and the lesson is saved back to line main for the next stop.</desc>
+              <defs><marker id="arw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 8 4 0 8Z"/></marker></defs>
+              <text class="no" x="150" y="16">01</text>
+              <rect class="hot" x="150" y="24" width="140" height="50"/>
+              <text x="220" y="53" text-anchor="middle">FAULT</text>
+              <path class="wire" d="M220 74V116" marker-end="url(#arw)"/>
+              <text class="no" x="20" y="112">02</text>
+              <rect class="frame-box" x="20" y="120" width="400" height="170"/>
+              <text x="36" y="148">LINE MAIN</text>
+              <text class="sm" x="404" y="148" text-anchor="end">READ-ONLY</text>
+              <rect class="sub" x="36" y="168" width="116" height="96"/>
+              <text x="94" y="220" text-anchor="middle">MANUALS</text>
+              <rect class="sub" x="162" y="168" width="116" height="96"/>
+              <text x="220" y="220" text-anchor="middle">PLC</text>
+              <rect class="sub" x="288" y="168" width="116" height="96"/>
+              <text x="346" y="220" text-anchor="middle">HISTORY</text>
+              <path class="wire" d="M125 290V334" marker-end="url(#arw)"/>
+              <text class="no" x="40" y="330">03</text>
+              <rect x="40" y="338" width="170" height="52"/>
+              <text x="125" y="368" text-anchor="middle">FIX + SPARE</text>
+              <text class="sm" x="125" y="414" text-anchor="middle">A PERSON CONFIRMS</text>
+              <path class="wire" d="M210 364H246" marker-end="url(#arw)"/>
+              <text class="no" x="250" y="330">04</text>
+              <rect x="250" y="338" width="170" height="52"/>
+              <text x="335" y="368" text-anchor="middle">LESSON SAVED</text>
+              <text class="sm" x="335" y="414" text-anchor="middle">FOR THE NEXT STOP</text>
+              <path class="wire back" d="M335 338V294" marker-end="url(#arw)"/>
+            </svg>
+          </div>
         </div>
         <ol class="steps">
           <li class="step reveal">
@@ -432,28 +470,42 @@
       </div>
     </section>
 
-    <!-- Who -->
-    <section class="section section-alt" id="who" aria-labelledby="who-title">
+    <!-- Use cases: stacked tabs left, picture right (brief 122) -->
+    <section class="section" id="who" aria-labelledby="who-title">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="kicker">Who it is for</p>
+          <p class="kicker">Use cases</p>
           <h2 id="who-title">One list for the people who keep the line running.</h2>
         </div>
-        <div class="grid-3 roles">
-          <div class="role reveal">
-            <svg class="icon role-icon" aria-hidden="true"><use href="#i-wrench"/></svg>
-            <h3>Controls engineers</h3>
-            <p>See every controller and module across lines in one list, with firmware and slot, next to the machines they run, and plan the migration before the part fails.</p>
+        <div class="uc-grid reveal">
+          <div class="vtablist" role="tablist" aria-label="Use cases" aria-orientation="vertical">
+            <button class="vtab" role="tab" type="button" id="uc-tab-owners" aria-controls="uc-owners" aria-selected="true">Line owners</button>
+            <button class="vtab" role="tab" type="button" id="uc-tab-maint" aria-controls="uc-maint" aria-selected="false" tabindex="-1">Maintenance</button>
+            <button class="vtab" role="tab" type="button" id="uc-tab-controls" aria-controls="uc-controls" aria-selected="false" tabindex="-1">Controls engineers</button>
           </div>
-          <div class="role reveal">
-            <svg class="icon role-icon" aria-hidden="true"><use href="#i-clipboard"/></svg>
-            <h3>Maintenance planners</h3>
-            <p>Know which compressors, robots, machine tools and parts are discontinued with no spare on the shelf, and order or replace on a planned stop.</p>
+          <div class="uc-panel" role="tabpanel" id="uc-owners" aria-labelledby="uc-tab-owners" tabindex="0">
+            <div class="uc-text">
+              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span>
+              <h3>Plant and engineering managers</h3>
+              <p>Get a printable risk report per plant that shows where the exposure is and what it will take to close it.</p>
+            </div>
+            <img src="img/photo-line-sm.webp" srcset="img/photo-line-sm.webp 800w, img/photo-line.webp 1600w" sizes="(min-width: 1024px) 460px, 100vw" width="1600" height="1067" loading="lazy" decoding="async" alt="A production line of presses under overhead cable carriers, with a push-button station in front.">
           </div>
-          <div class="role reveal">
-            <svg class="icon role-icon" aria-hidden="true"><use href="#i-chart"/></svg>
-            <h3>Plant and engineering managers</h3>
-            <p>Get a printable risk report per plant that shows where the exposure is and what it will take to close it.</p>
+          <div class="uc-panel" role="tabpanel" id="uc-maint" aria-labelledby="uc-tab-maint" tabindex="0" hidden>
+            <div class="uc-text">
+              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
+              <h3>Maintenance planners</h3>
+              <p>Know which compressors, robots, machine tools and parts are discontinued with no spare on the shelf, and order or replace on a planned stop.</p>
+            </div>
+            <img src="img/photo-cabinet-sm.webp" srcset="img/photo-cabinet-sm.webp 800w, img/photo-cabinet.webp 1600w" sizes="(min-width: 1024px) 460px, 100vw" width="1600" height="1600" loading="lazy" decoding="async" alt="Inside a control cabinet: terminal blocks with numbered wire markers, fuse labels and two circuit breakers.">
+          </div>
+          <div class="uc-panel" role="tabpanel" id="uc-controls" aria-labelledby="uc-tab-controls" tabindex="0" hidden>
+            <div class="uc-text">
+              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg></span>
+              <h3>Controls engineers</h3>
+              <p>See every controller and module across lines in one list, with firmware and slot, next to the machines they run, and plan the migration before the part fails.</p>
+            </div>
+            <img src="img/photo-board-sm.webp" srcset="img/photo-board-sm.webp 800w, img/photo-board.webp 1600w" sizes="(min-width: 1024px) 460px, 100vw" width="1600" height="1201" loading="lazy" decoding="async" alt="Close-up of a dark blue circuit board with gold pads.">
           </div>
         </div>
       </div>
@@ -569,26 +621,85 @@
         </form>
       </div>
     </section>
+    <!-- Company: four thin-line cells (brief 122 follow-up), copy from about.html, security.html and the FAQ -->
+    <section class="section" id="company-info" aria-labelledby="company-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Company</p>
+          <h2 id="company-title">Talk to the founder.</h2>
+        </div>
+        <div class="grid-4 company-grid">
+          <div class="card company-cell reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg></span>
+            <h3>Mission</h3>
+            <p>Racklore is a small, founder-led company building a read-only tool for plant maintenance and controls teams: it reads the files your people already export and tells you which parts are at risk, what fits, and what to do next.</p>
+            <a class="cell-link" href="about.html">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="card company-cell reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg></span>
+            <h3>Founder</h3>
+            <p>Design partners get a direct line to the founder, and every reference call request goes to the founder.</p>
+            <a class="cell-link" href="about.html#founder">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="card company-cell reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3>Security</h3>
+            <p>Read-only. Your data stays yours. What your IT and OT security team will ask, answered before the first call.</p>
+            <a class="cell-link" href="security.html">Security <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="card company-cell reveal" id="contact">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg></span>
+            <h3>Contact</h3>
+            <p>Anything else, ask on the waitlist form and we will answer by email.</p>
+            <a class="cell-link" href="#waitlist">Waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA band: full-bleed dark photo, headline bottom-left (brief 122 follow-up) -->
+    <section class="cta-band" aria-labelledby="cta-band-title">
+      <img src="img/photo-board-sm.webp" srcset="img/photo-board-sm.webp 800w, img/photo-board.webp 1600w" sizes="100vw" width="1600" height="1201" loading="lazy" decoding="async" alt="Close-up of a dark blue circuit board with gold pads.">
+      <div class="cta-band-copy">
+        <h2 id="cta-band-title">Run your line from one place.</h2>
+        <a class="btn btn-outline btn-lg" href="#waitlist">Join the waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer dark">
     <div class="wrap footer-inner">
-      <a class="wordmark" href="#top" aria-label="Racklore, back to top">
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="10.7" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="14.9" y="6" width="2.6" height="12" rx="1" fill="currentColor"/></svg>
-        <span>Racklore</span>
-      </a>
-      <nav class="footer-nav" aria-label="Footer">
-        <a href="#capabilities">What it does</a>
-        <a href="#how">How it works</a>
-        <a href="#tour">Product</a>
-        <a href="#trust">Trust</a>
-        <a href="#faq">FAQ</a>
-        <a href="#waitlist">Waitlist</a>
-        <a href="pricing.html">Pricing</a>
-        <a href="security.html">Security</a>
-        <a href="integrators.html">Integrators</a>
-      </nav>
-      <p class="footer-fine">© 2026 Racklore · The AI partner for line owners · Read-only · No tracking, no cookies</p>
+      <div class="footer-cols">
+        <nav class="footer-col" aria-label="Racklore">
+          <p class="footer-head"><a class="wordmark" href="#top" aria-label="Racklore, back to top"><svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg><span>Racklore</span></a></p>
+          <a href="about.html">About</a>
+          <a href="integrators.html">Integrators</a>
+        </nav>
+        <nav class="footer-col" aria-label="Product">
+          <p class="footer-head">Product</p>
+          <a href="#how">How it works</a>
+          <a href="#line-main">Line main</a>
+          <a href="#cap-kpis">OEE and KPIs</a>
+          <a href="#cap-troubleshooting">Troubleshooting</a>
+          <a href="#cap-spares">Spares</a>
+        </nav>
+        <nav class="footer-col" aria-label="Use cases">
+          <p class="footer-head">Use cases</p>
+          <a href="#uc-tab-owners">Line owners</a>
+          <a href="#uc-tab-maint">Maintenance</a>
+          <a href="#uc-tab-controls">Controls engineers</a>
+        </nav>
+        <nav class="footer-col" aria-label="Company">
+          <p class="footer-head">Company</p>
+          <a href="security.html">Security</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-fine">© 2026 Racklore · The AI partner for line owners · Read-only · No tracking, no cookies</p>
+        <p class="footer-legal"><a href="about.html#data">Privacy</a><span aria-hidden="true"> / </span><a href="pricing.html#terms">Terms</a></p>
+      </div>
     </div>
   </footer>
 </body>
