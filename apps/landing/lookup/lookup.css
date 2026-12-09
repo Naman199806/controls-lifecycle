@@ -1,12 +1,12 @@
 /*
- * Free part lookup (brief 80). Builds on ../styles.css tokens: dark page, light result cards,
+ * Free part lookup (brief 80, restyled in brief 122). Builds on ../styles.css tokens: dark page, light result cards,
  * lifecycle colours carry the meaning and every pill also has text.
  */
 .lookup-page { min-height: 100vh; }
 .lk-main { padding: 48px 0 96px; }
 .lk-wrap { max-width: 820px; display: grid; gap: 20px; }
 .lk-wrap > .eyebrow { justify-self: start; }
-.lk-title { font-family: var(--font-display); font-size: clamp(2rem, 1.6rem + 1.8vw, 2.75rem); letter-spacing: -0.025em; line-height: 1.1; }
+.lk-title { font-family: var(--font-sans); font-size: clamp(2.5rem, 1.6rem + 3vw, 4rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; }
 .lk-lede { color: var(--d-muted); max-width: 62ch; }
 .mono, .lk-cat { font-family: var(--font-mono); }
 .tabular { font-variant-numeric: tabular-nums; }
@@ -17,17 +17,15 @@
 .lk-search-row { display: flex; gap: 10px; }
 .lk-search input {
   flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; font: inherit; font-family: var(--font-mono); font-size: 1.0625rem;
-  color: var(--color-ink); background: var(--color-surface); border: 1px solid var(--color-line-strong); border-radius: var(--radius-md);
+  color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 0;
 }
-.lk-search input:focus { outline: none; border-color: var(--color-accent-strong); box-shadow: 0 0 0 3px rgb(232 137 12 / 0.35); }
+.lk-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 .lk-search .btn { min-height: 48px; }
 .lk-hint, .lk-note { font-size: 0.8125rem; color: var(--d-faint); }
 .lk-note a, .lk-hint a { color: var(--d-ink); }
 @media (max-width: 479px) {
   .lk-search-row { flex-direction: column; }
-  .lk-header-cta { margin-left: auto; }
 }
-.header-inner .lk-header-cta { margin-left: auto; }
 
 /* results */
 .lk-results { display: grid; gap: 16px; }
@@ -87,8 +85,8 @@
 .lk-notify h2, .lk-about h2 { font-size: 1.125rem; font-weight: 600; max-width: none; }
 .lk-notify > p, .lk-about li { color: var(--d-muted); }
 .lk-notify-form { display: grid; gap: 12px; }
-.lk-notify .field input { font: inherit; min-height: 46px; padding: 0 12px; border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); width: 100%; color: var(--color-ink); background: var(--color-surface); }
-.lk-notify .field input:focus { outline: none; border-color: var(--color-accent-strong); box-shadow: 0 0 0 3px rgb(232 137 12 / 0.35); }
+.lk-notify .field input { font: inherit; min-height: 46px; padding: 0 12px; border: 1px solid var(--grid-strong); border-radius: 0; width: 100%; color: var(--ink); background: var(--bg); }
+.lk-notify .field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 .lk-notify .btn { justify-self: start; }
 .lk-fine { font-size: 0.8125rem; color: var(--d-faint); }
 .lk-about { border-top: 1px solid var(--d-line); padding-top: 20px; display: grid; gap: 12px; }

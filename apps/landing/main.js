@@ -42,10 +42,11 @@
     reveals.forEach(function (el) { revealer.observe(el); });
   }
 
-  /* ---- Product tour tabs (WAI-ARIA tabs, automatic activation) ----------------------------- */
-  var tablist = document.querySelector("[role=tablist]");
-  if (tablist) {
+  /* ---- Tabs: product tour (horizontal) and use cases (vertical). WAI-ARIA tabs, automatic
+   * activation, roving tabindex: Tab reaches the selected tab, arrow keys move between tabs. ---- */
+  document.querySelectorAll("[role=tablist]").forEach(function (tablist) {
     var tabs = Array.prototype.slice.call(tablist.querySelectorAll("[role=tab]"));
+    var vertical = tablist.getAttribute("aria-orientation") === "vertical";
     var select = function (tab, focus) {
       tabs.forEach(function (t) {
         var on = t === tab;
@@ -54,7 +55,7 @@
         document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
       });
       if (focus) tab.focus();
-      tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (!vertical) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
     };
     tabs.forEach(function (tab) {
       tab.addEventListener("click", function () { select(tab, false); });
@@ -62,12 +63,17 @@
     tablist.addEventListener("keydown", function (e) {
       var i = tabs.indexOf(document.activeElement);
       if (i < 0) return;
-      var next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      var keys = vertical
+        ? { ArrowDown: i + 1, ArrowUp: i - 1, ArrowRight: i + 1, ArrowLeft: i - 1 }
+        : { ArrowRight: i + 1, ArrowLeft: i - 1 };
+      keys.Home = 0;
+      keys.End = tabs.length - 1;
+      var next = keys[e.key];
       if (next === undefined) return;
       e.preventDefault();
       select(tabs[(next + tabs.length) % tabs.length], true);
     });
-  }
+  });
 
   /* ---- Waitlist form: show that the submit is in progress ---------------------------------- */
   var form = document.querySelector("form[name=waitlist]");

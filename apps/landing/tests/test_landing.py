@@ -277,7 +277,10 @@ def test_reduced_motion_and_offscreen_pause_are_handled():
 
 
 def test_product_tour_tabs_are_wired(index):
-    tabs = index.find("button", role="tab")
+    # Brief 122 adds a second tablist (use cases), so look only inside the tour section.
+    tour = Collector()
+    tour.feed((SITE / "index.html").read_text(encoding="utf-8").split('id="tour"')[1].split("</section>")[0])
+    tabs = tour.find("button", role="tab")
     names = ["dashboard", "assets", "manuals", "device", "review", "report", "walkdown"]
     assert [t["id"] for t in tabs] == [f"tab-{n}" for n in names]
     assert [t.get("aria-selected") for t in tabs] == ["true"] + ["false"] * (len(names) - 1)
