@@ -96,7 +96,7 @@ function AskBox({ left, onAsked }: { left: number; onAsked: (r: AskResult) => vo
     <Card aria-label="Ask about this line">
       <CardHeader title="Ask about this line" subtitle={`Sample answers only · ${left} questions left`} />
       <form className="flex flex-col gap-2 px-4 pb-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); void go(); }}>
-        <Input aria-label="Your question" placeholder="Why did Drive 3 fault?" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} />
+        <Input aria-label="Your question" required placeholder="Why did Drive 3 fault?" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} />
         <Button type="submit" disabled={left <= 0}>Ask</Button>
       </form>
       {res && <p role="status" className="mx-4 mb-3 rounded-md bg-surface-sunken px-3 py-2 text-sm">{res.answer} <span className="text-ink-muted">{res.note}</span></p>}

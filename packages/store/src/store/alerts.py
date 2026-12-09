@@ -591,11 +591,14 @@ def add_push_subscription(s: TenantSession, *, endpoint: str, p256dh: str, auth:
                        u=s.user_id, e=endpoint).n
     if mine >= MAX_PUSH_PER_USER:
         raise _bad("endpoint", f"at most {MAX_PUSH_PER_USER} devices per person")
+    ua = user_agent[:300] if user_agent else None
+    # Refresh my own row first; an UPSERT would trip RLS on someone else's endpoint instead of doing nothing.
+    if execute(s, "update push_subscription set p256dh = :p, auth = :a, user_agent = :ua "
+                  "where endpoint = :e and user_id = :u", p=p256dh, a=auth, ua=ua, e=endpoint, u=s.user_id) > 0:
+        return
     execute(s, "insert into push_subscription (id, tenant_id, user_id, endpoint, p256dh, auth, user_agent) "
-               "values (:id, :t, :u, :e, :p, :a, :ua) on conflict (endpoint) do update set p256dh = excluded.p256dh, "
-               "auth = excluded.auth, user_agent = excluded.user_agent "
-               "where push_subscription.user_id = :u",
-            id=uuid7(), t=s.tenant_id, u=s.user_id, e=endpoint, p=p256dh, a=auth, ua=user_agent[:300] if user_agent else None)
+               "values (:id, :t, :u, :e, :p, :a, :ua) on conflict (endpoint) do nothing",
+            id=uuid7(), t=s.tenant_id, u=s.user_id, e=endpoint, p=p256dh, a=auth, ua=ua)
 
 
 def remove_push_subscription(s: TenantSession, endpoint: str) -> bool:
