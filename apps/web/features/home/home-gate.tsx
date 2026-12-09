@@ -10,6 +10,7 @@ import { ButtonLink } from "@/components/ui/primitives";
 import { homeRedirect, needsLinePick } from "@/features/personas/logic";
 import { usePersona } from "@/features/personas/persona-provider";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { EngineerHome } from "./engineer-home";
 import { PlantScorecard } from "./plant-scorecard";
 
 export function HomeGate({ dashboard }: { dashboard: ReactNode }) {
@@ -20,6 +21,7 @@ export function HomeGate({ dashboard }: { dashboard: ReactNode }) {
   useEffect(() => { if (to) router.replace(to); }, [to, router]);
   if (!persona || to) return <SkeletonRows rows={6} label="Opening your workspace" />;
   if (persona === "manager") return <PlantScorecard />;
+  if (persona === "engineer" && homeLineId && !search?.has("tour")) return <EngineerHome lineId={homeLineId} />;
   return (
     <>
       {needsLinePick(profile) && !search?.has("tour") && (

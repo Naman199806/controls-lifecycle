@@ -20,6 +20,7 @@ export interface AddDataCard {
 
 const enc = encodeURIComponent;
 const onLine = (seg: string) => (lineId: string | null) => (lineId ? `/lines/${enc(lineId)}${seg}` : "/lines");
+const pickMachine = (next: string) => (lineId: string | null) => (lineId ? `/add-data/machine?line=${enc(lineId)}&next=${next}` : "/lines");
 
 export const ADD_DATA_CARDS: AddDataCard[] = [
   { key: "upload", title: "Upload files", icon: "upload", href: "/upload",
@@ -34,12 +35,12 @@ export const ADD_DATA_CARDS: AddDataCard[] = [
   { key: "mes", title: "MES and downtime", icon: "lines", href: onLine("/kpis"),
     body: "Production counts and downtime events. They feed OEE, losses and the shift report.",
     keywords: ["mes", "downtime", "oee", "production"], hint: "Opens KPIs & losses on your line." },
-  { key: "process", title: "Process data", icon: "plants", href: onLine(""),
+  { key: "process", title: "Process data", icon: "plants", href: pickMachine("process"),
     body: "Parameter readings such as torque and temperature, checked for drift against their limits.",
-    keywords: ["process", "historian", "parameters", "drift", "spc"], hint: "Pick a machine, then Data › Process." },
-  { key: "hmi", title: "HMI alarms", icon: "alerts", href: onLine(""),
+    keywords: ["process", "historian", "parameters", "drift", "spc"], hint: "Pick the machine on your line." },
+  { key: "hmi", title: "HMI alarms", icon: "alerts", href: pickMachine("hmi"),
     body: "Alarm lists and screens from the HMI, so fault codes link to the right machine.",
-    keywords: ["hmi", "alarms", "fault codes", "screens"], hint: "Pick a machine, then Docs › HMI view setup." },
+    keywords: ["hmi", "alarms", "fault codes", "screens"], hint: "Pick the machine on your line." },
   { key: "capture", title: "Capture nameplate", icon: "capture", href: "/capture",
     body: "Take a photo of a nameplate and confirm the catalog number it reads.",
     keywords: ["photo", "nameplate", "camera", "label"] },
