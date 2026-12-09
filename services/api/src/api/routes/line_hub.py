@@ -267,14 +267,14 @@ class ChangeRequestIn(BaseModel):
     your_name: str = Field(min_length=1, max_length=120)
 
 
-class SuggestIn(BaseModel):
+class LineHubSuggestIn(BaseModel):
     body: str = Field(min_length=1, max_length=50000)
     reason: str = Field(min_length=1, max_length=2000)
     your_name: str = Field(min_length=1, max_length=120)
     title: Optional[str] = Field(default=None, max_length=300)
 
 
-class ReviewIn(BaseModel):
+class LineHubReviewIn(BaseModel):
     decision: Decision
     comment: Optional[str] = Field(default=None, max_length=2000)
     your_name: Optional[str] = Field(default=None, max_length=120, description="Defaults to your steward name")
@@ -567,7 +567,7 @@ def get_main(item_id: UUID, principal=Depends(require("plant:read"))) -> MainIte
 
 
 @router.post("/line-main/{item_id}/suggest", response_model=ChangeRequestOut, status_code=201)
-def suggest(item_id: UUID, body: SuggestIn, principal=Depends(require("plant:read")),
+def suggest(item_id: UUID, body: LineHubSuggestIn, principal=Depends(require("plant:read")),
             today: date = Depends(get_hub_today)) -> ChangeRequestOut:
     """Anyone on the line (maintenance included) suggests an edit; it waits for a steward like any change."""
     from store import line_hub as hub
@@ -828,7 +828,7 @@ def get_cr(cr_id: UUID, principal=Depends(require("plant:read")),
 
 
 @router.post("/change-requests/{cr_id}/reviews", response_model=ChangeRequestOut)
-def review(cr_id: UUID, body: ReviewIn, principal=Depends(require("plant:read")),
+def review(cr_id: UUID, body: LineHubReviewIn, principal=Depends(require("plant:read")),
            today: date = Depends(get_hub_today)) -> ChangeRequestOut:
     """Approve (merges into line main as a new released revision), request changes, or comment.
 
@@ -930,3 +930,8 @@ def handovers(user_id: Optional[UUID] = None, principal=Depends(require("plant:r
     from store import line_hub as hub
     with tenant_db(principal) as s:
         return [_ho_out(h) for h in hub.list_handovers(s, from_user=user_id)]
+
+
+# Old names kept for importers (OpenAPI names are prefixed to avoid collisions).
+SuggestIn = LineHubSuggestIn
+ReviewIn = LineHubReviewIn
