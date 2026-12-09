@@ -5,7 +5,9 @@ import { getPlant, listLines } from "@/features/plants/api";
 import { filenameFrom } from "@/features/reports/report-url";
 import { mockPlans, seedPlans, type MockPlansDb } from "./mock-plans";
 import { orderFormPath, quotePdfPath, resultsPdfPath } from "./logic";
+import { mockItReview, mockPublicReview } from "./mock-it-review";
 import type {
+  ItAnswerIn, ItAskIn, ItDecisionIn, ItNotNeededIn, ItQuestionAdmin, ItReviewAdmin, ItReviewPublic, ItSendIn, PilotClock,
   EvidenceIn, PilotStartIn, PlanCriterion, PlanDetail, PlantPlan, Pricing, Quote, QuoteIn, Referral, ReferralIn, SignIn,
 } from "./types";
 
@@ -108,3 +110,57 @@ export const downloadResults = (planId: string, cobrand = false) =>
   download(resultsPdfPath(planId, cobrand), cobrand ? "pilot-results-cobranded.pdf" : "pilot-results.pdf");
 export const downloadQuote = (q: Quote) => download(quotePdfPath(q.id), `${q.number}.pdf`);
 export const downloadOrderForm = (q: Quote) => download(orderFormPath(q.id), `${q.number}-order-form.pdf`);
+
+/* ---- Brief 116: the pilot clock and the IT review ---- */
+
+export async function getPilotClock(planId: string): Promise<PilotClock> {
+  if (!API_CONFIGURED) { await planPlant(planId); return mockItReview.clock(mock(), planId); }
+  return api.get<PilotClock>(`/plans/${enc(planId)}/clock`);
+}
+
+export async function getItReview(planId: string): Promise<ItReviewAdmin> {
+  if (!API_CONFIGURED) { await planPlant(planId); return mockItReview.get(mock(), planId); }
+  return api.get<ItReviewAdmin>(`/plans/${enc(planId)}/it-review`);
+}
+
+/** Hold the pilot's clock and make the signed link for IT (an older link stops working). */
+export async function sendItPack(planId: string, body: ItSendIn): Promise<ItReviewAdmin> {
+  if (!API_CONFIGURED) return mockItReview.send(mock(), planId, body);
+  return api.post<ItReviewAdmin>(`/plans/${enc(planId)}/it-review/send`, { body });
+}
+
+/** The plant says no IT review is needed: recorded with the name given, the clock starts today. */
+export async function itReviewNotNeeded(planId: string, body: ItNotNeededIn): Promise<ItReviewAdmin> {
+  if (!API_CONFIGURED) return mockItReview.notNeeded(mock(), planId, body);
+  return api.post<ItReviewAdmin>(`/plans/${enc(planId)}/it-review/not-needed`, { body });
+}
+
+export async function stopItLink(planId: string): Promise<ItReviewAdmin> {
+  if (!API_CONFIGURED) return mockItReview.stop(mock(), planId);
+  return api.delete<ItReviewAdmin>(`/plans/${enc(planId)}/it-review/link`);
+}
+
+export async function answerItQuestion(planId: string, questionId: string, body: ItAnswerIn): Promise<ItQuestionAdmin> {
+  if (!API_CONFIGURED) return mockItReview.answer(mock(), planId, questionId, body);
+  return api.post<ItQuestionAdmin>(`/plans/${enc(planId)}/it-review/questions/${enc(questionId)}/answer`, { body });
+}
+
+/** The reviewer's page: no session, no tenant, no API key. The signed token in the path is the only credential. */
+function publicClient() {
+  return createClient({ apiKey: "", getAccessToken: async () => null, getTenantId: () => null });
+}
+
+export async function getPublicReview(token: string): Promise<ItReviewPublic> {
+  if (!API_CONFIGURED) return mockPublicReview.get();
+  return publicClient().get<ItReviewPublic>(`/public/it-review/${enc(token)}`);
+}
+
+export async function askPublicReview(token: string, body: ItAskIn): Promise<ItReviewPublic> {
+  if (!API_CONFIGURED) return mockPublicReview.ask(body);
+  return publicClient().post<ItReviewPublic>(`/public/it-review/${enc(token)}/questions`, { body });
+}
+
+export async function decidePublicReview(token: string, body: ItDecisionIn): Promise<ItReviewPublic> {
+  if (!API_CONFIGURED) return mockPublicReview.decide(body);
+  return publicClient().post<ItReviewPublic>(`/public/it-review/${enc(token)}/decision`, { body });
+}

@@ -208,5 +208,6 @@ def test_quote_is_deterministic():
 def test_messaging_leads_with_the_free_pilot_and_mentions_the_cmms():
     m = messaging()
     assert m[0] == "First line free for 30 days."
-    assert "$6,000 a year for the first line" in m[1] and "$3,000" in m[1] and "$12,000" in m[1]
+    assert "first line $6,000 a year" in m[1] and "$3,000" in m[1] and "plant pricing after your pilot" in m[1]
+    assert "$12,000" not in m[1]                     # brief 116: no public plant cap before a pilot
     assert "CMMS" in m[2]

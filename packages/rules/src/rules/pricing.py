@@ -14,6 +14,13 @@ the issue date, so it can sit in next year's budget), it ends a year less a day 
 ``quote_valid_days`` from the issue date. No payment is taken anywhere: a quote and an order form are documents
 a person signs.
 
+Brief 116: the pilot clock. A pilot moves proposed -> IT review -> active (``pilot_days``) -> results (from day
+``pilot_results_day``) -> decision. The clock (day 1, the day-25 report, the last day) starts only on the day the
+plant's IT review is approved, or the day the plant says no review is needed: ``pilot_clock`` is the one place
+that says which stage a pilot is in and how many days are left. Plant pricing is shown after the pilot: before
+it ends, the price list and every message show the per-line price only (``plant_cap_public`` turns the public cap
+back on); a quote made from the pilot results can still offer the plant plan, next to what the lines would cost.
+
 Pilot success criteria come from a fixed list. Evidence fills in an observed value; ``suggest_met`` compares it
 with the target (a fixed comparison, never an LLM) and a person confirms each criterion. Only confirmed
 criteria count in the pilot results.
@@ -60,6 +67,7 @@ class PriceBook:
     quote_valid_days: int = 60
     currency: str = "USD"
     status_note: str = "Prices to test with design partners."
+    plant_cap_public: bool = False  # brief 116: plant pricing is offered after the pilot, not on public price lists
 
     def __post_init__(self) -> None:
         for name in ("first_line", "extra_line", "plant_cap"):
@@ -144,6 +152,15 @@ def plan_price(kind: PlanKind, lines: int, *, book: PriceBook = PRICE_BOOK) -> P
                      if kind == "plant" else listed, cap_applied=capped, currency=book.currency)
 
 
+def price_list(lines: int, *, pilot_over: bool, book: PriceBook = PRICE_BOOK) -> list[PlanPrice]:
+    """What a price list shows: the free pilot and the per-line price; the plant plan only once the plant's pilot is
+    over (it is offered from the pilot results) or when the price book makes the cap public."""
+    out = [plan_price("pilot", 1, book=book), plan_price("line", lines, book=book)]
+    if pilot_over or book.plant_cap_public:
+        out.append(plan_price("plant", lines, book=book))
+    return out
+
+
 def recommend_plan(lines: int, *, book: PriceBook = PRICE_BOOK) -> PlanKind:
     """The cheaper paid plan for this many lines; per line when they cost the same (it is the simpler one)."""
     return "plant" if line_price(lines, book=book) > book.plant_cap else "line"
@@ -183,6 +200,71 @@ def pilot_dates(start: date, *, book: PriceBook = PRICE_BOOK) -> PilotDates:
     """Day 1 is the start; the pilot ends on day ``pilot_days``; results are due on day ``pilot_results_day``."""
     return PilotDates(start=start, end=start + timedelta(days=book.pilot_days - 1),
                       results_due=start + timedelta(days=book.pilot_results_day - 1))
+
+
+# ---- the pilot clock (brief 116) -----------------------------------------------------------------
+
+PilotStage = Literal["proposed", "it_review", "active", "results", "decision", "cancelled"]
+PILOT_STAGES: tuple[str, ...] = ("proposed", "it_review", "active", "results", "decision", "cancelled")
+REVIEW_STATUSES: tuple[str, ...] = ("not_started", "pack_sent", "questions", "approved", "declined")
+STAGE_LABELS: dict[str, str] = {"proposed": "Proposed", "it_review": "IT review", "active": "Active",
+                                "results": "Results", "decision": "Decision", "cancelled": "Cancelled"}
+
+
+class PilotClock(_Frozen):
+    stage: PilotStage
+    review_status: Optional[str]
+    clock_started: bool
+    start: Optional[date] = None
+    end: Optional[date] = None
+    results_due: Optional[date] = None
+    day: Optional[int] = None              # day n of pilot_days while the pilot runs
+    days_left: Optional[int] = None        # including today; 0 once it is over
+    budget_year_start: Optional[date] = None
+    message: str
+
+
+def pilot_clock(*, plan_status: str, review_status: Optional[str], clock_start: Optional[date], today: date,
+                fiscal_year_start_month: int = 1, book: PriceBook = PRICE_BOOK) -> PilotClock:
+    """Which stage a pilot is in and the days left. No clock until IT approved (``review_status`` approved, which is
+    also how "no review needed" is recorded); ``review_status`` None with a ``clock_start`` is a pilot started
+    before IT reviews existed, which keeps its own dates. Fixed rules, no I/O."""
+    if review_status is not None and review_status not in REVIEW_STATUSES:
+        raise PricingInputError(f"review status must be one of {', '.join(REVIEW_STATUSES)}", field="review_status")
+    if plan_status == "cancelled":
+        return PilotClock(stage="cancelled", review_status=review_status, clock_started=clock_start is not None,
+                          message="This pilot was cancelled.")
+    if review_status == "approved" and clock_start is None:
+        raise PricingInputError("an approved review needs the clock start date", field="clock_start")
+    if clock_start is not None and review_status not in (None, "approved"):
+        raise PricingInputError("the clock starts only once the IT review is approved", field="clock_start")
+    if clock_start is None:
+        if review_status == "declined":
+            return PilotClock(stage="it_review", review_status=review_status, clock_started=False,
+                              message="Your IT reviewer declined. The pilot clock has not started; answer their "
+                                      "questions and send the pack again.")
+        stage: PilotStage = "it_review" if review_status in ("pack_sent", "questions") else "proposed"
+        msg = (f"The {book.pilot_days}-day clock starts when IT approves the security pack, or when you say no "
+               "review is needed.")
+        return PilotClock(stage=stage, review_status=review_status, clock_started=False, message=msg)
+    d = pilot_dates(clock_start, book=book)
+    fy = budget_year_start(d.end, fiscal_year_start_month)
+    base = dict(review_status=review_status, clock_started=True, start=d.start, end=d.end, results_due=d.results_due,
+                budget_year_start=fy)
+    if plan_status == "ended" or today > d.end:
+        return PilotClock(stage="decision", day=None, days_left=0, **base,
+                          message=f"The pilot is over. Decide with the results; a paid plan would start "
+                                  f"{fy:%d %b %Y}, the start of your next budget year.")
+    day = max((today - d.start).days + 1, 0)
+    left = min((d.end - today).days + 1, book.pilot_days)
+    plural = "" if left == 1 else "s"
+    if today >= d.results_due:
+        return PilotClock(stage="results", day=day, days_left=left, **base,
+                          message=f"Day {day} of {book.pilot_days}: the results report is ready for your budget "
+                                  f"holder. {left} day{plural} left.")
+    return PilotClock(stage="active", day=day or None, days_left=left, **base,
+                      message=f"Day {day} of {book.pilot_days}, {left} day{plural} left. Results report on "
+                              f"{d.results_due:%d %b %Y} (day {book.pilot_results_day}).")
 
 
 # ---- pilot success criteria ----------------------------------------------------------------------
@@ -316,6 +398,8 @@ class Quote(_Frozen):
     valid_until: date
     notes: list[str]
     price_note: str
+    per_line_amount: int = 0        # brief 116: what these lines cost per line, shown next to a plant plan
+    plant_amount: int = 0           # what a plant plan for these lines costs (plant_cap applies)
     calculator_version: str = CALCULATOR_VERSION
     source: str = PRICING_SOURCE
 
@@ -341,27 +425,39 @@ def build_quote(kind: PlanKind, lines: int, *, issued_on: date, start: Optional[
         "Works alongside your CMMS; it does not replace it.",
         "Data export at any time in documented formats (CSV, JSON, PDF).",
     ]
+    per_line = line_price(price.lines, book=book)
+    plant = min(per_line, book.plant_cap)
+    c = lambda v: money(v, book.currency)  # noqa: E731
+    if kind == "plant":
+        notes.insert(1, f"Plant plan: {c(price.amount)} a year for every line. Per line, these {price.lines} lines "
+                        f"would be {c(per_line)} a year.")
+    elif plant < per_line:
+        notes.insert(1, f"A plant plan for these {price.lines} lines would be {c(plant)} a year "
+                        f"(per line: {c(per_line)}).")
     return Quote(kind=kind, lines=price.lines, items=price.items, list_amount=price.list_amount, amount=price.amount,
                  cap_applied=price.cap_applied, currency=book.currency, issued_on=issued_on, start=start,
                  end=term_end(start), valid_until=issued_on + timedelta(days=book.quote_valid_days), notes=notes,
-                 price_note=book.status_note)
+                 price_note=book.status_note, per_line_amount=per_line, plant_amount=plant)
 
 
 # ---- messaging -----------------------------------------------------------------------------------
 
 def messaging(*, book: PriceBook = PRICE_BOOK) -> list[str]:
-    """What every price shows, in this order: the free pilot first, then the per-line price, then the CMMS."""
+    """What every price shows, in this order: the free pilot first, then the per-line price, then the CMMS.
+    Brief 116: no plant cap before a pilot ("plant pricing after your pilot") unless ``plant_cap_public``."""
     c: Callable[[int], str] = lambda v: money(v, book.currency)  # noqa: E731
+    plant = (f"a whole plant is capped at {c(book.plant_cap)} a year" if book.plant_cap_public
+             else "plant pricing after your pilot")
     return [
         f"First line free for {book.pilot_days} days.",
-        f"Then {c(book.first_line)} a year for the first line, {c(book.extra_line)} a year for each extra line; "
-        f"a whole plant is capped at {c(book.plant_cap)} a year.",
+        f"Then first line {c(book.first_line)} a year, each extra line {c(book.extra_line)}; {plant}.",
         "Works alongside your CMMS: we read from it and never write back.",
     ]
 
 
 __all__ = ["CALCULATOR_VERSION", "CRITERIA", "CRITERIA_BY_KEY", "MAX_CRITERIA", "MAX_LINES", "MIN_CRITERIA",
-           "PLAN_KINDS", "PRICE_BOOK", "PRICING_SOURCE", "Criterion", "CriterionState", "LineItem", "PickedCriterion",
+           "PILOT_STAGES", "PLAN_KINDS", "PilotClock", "PilotStage", "REVIEW_STATUSES", "STAGE_LABELS", "pilot_clock",
+           "price_list", "PRICE_BOOK", "PRICING_SOURCE", "Criterion", "CriterionState", "LineItem", "PickedCriterion",
            "PilotDates", "PilotSummary", "PlanKind", "PlanPrice", "PriceBook", "PricingInputError", "Quote",
            "budget_year_start", "build_quote", "check_criteria", "line_price", "messaging", "money", "pilot_dates",
            "pilot_summary", "plan_price", "recommend_plan", "suggest_met", "term_end"]

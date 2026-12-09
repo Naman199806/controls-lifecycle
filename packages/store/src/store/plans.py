@@ -183,6 +183,47 @@ def set_status(s: TenantSession, plan_id: UUID, status: str) -> Plan:
     return get_plan(s, plan_id)
 
 
+# ---- the pilot clock (brief 116) -----------------------------------------------------------------
+
+def hold_clock(s: TenantSession, plan_id: UUID) -> Plan:
+    """A pilot waits for its IT review: an active pilot goes back to proposed (only here, and only before any
+    criterion is confirmed). No clock runs until the review is approved; a proposed pilot is returned as is."""
+    plan = get_plan(s, plan_id)
+    if plan.kind != "pilot":
+        raise _bad("plan", "only a pilot waits for an IT review")
+    if plan.status == "proposed":
+        return plan
+    if plan.status != "active":
+        raise StoreInvalidTransition(f"a {plan.status} pilot cannot wait for an IT review",
+                                     details={"from": plan.status, "to": "proposed"})
+    if any(c.confirmed_at is not None for c in criteria(s, plan_id)):
+        raise StoreInvalidTransition("results are already confirmed on this pilot; its clock cannot be held",
+                                     details={"plan_id": str(plan_id)})
+    n = execute(s, "update plan set status = 'proposed', updated_at = now() where id = :id and status = 'active'",
+                id=plan_id)
+    if n != 1:
+        raise StoreInvalidTransition("the plan changed meanwhile; reload it", details={"from": plan.status})
+    return get_plan(s, plan_id)
+
+
+def start_clock(s: Any, *, tenant_id: UUID, plan_id: UUID, start: date, end: date) -> None:
+    """Start a pilot's clock: day 1 and the last day (rules.pricing.pilot_dates), status active. Works in a tenant
+    session or the service session the public IT review link uses (the tenant is always named)."""
+    if end < start:
+        raise _bad("end", "the pilot ends on or after its first day")
+    r = one_or_none(s, "select kind, status from plan where id = :id and tenant_id = :t", id=plan_id, t=tenant_id)
+    if r is None:
+        raise StoreNotFound(f"plan {plan_id} not found", details={"table": "plan", "id": str(plan_id)})
+    if r.kind != "pilot" or r.status != "proposed":
+        raise StoreInvalidTransition(f"a {r.status} {r.kind} plan cannot start a pilot clock",
+                                     details={"from": r.status, "to": "active"})
+    n = execute(s, "update plan set start_date = :sd, end_date = :ed, status = 'active', updated_at = now() "
+                   "where id = :id and tenant_id = :t and status = 'proposed'", sd=start, ed=end, id=plan_id,
+                t=tenant_id)
+    if n != 1:
+        raise StoreInvalidTransition("the plan changed meanwhile; reload it", details={"plan_id": str(plan_id)})
+
+
 # ---- pilot criteria ------------------------------------------------------------------------------
 
 _CRIT = "plan_id, position, criterion, target, observed, met, evidence, confirmed_by, confirmed_at, updated_at"
@@ -405,6 +446,6 @@ def clear_referral(s: TenantSession, plant_id: UUID) -> bool:
 
 __all__ = ["CriterionRow", "PLAN_KINDS", "PLAN_MOVES", "PLAN_STATUSES", "Plan", "QUOTE_STATUSES", "QuoteRow",
            "REFERRAL_STATUSES", "Referral", "add_evidence", "clear_referral", "confirm", "create_plan", "create_quote",
-           "criteria", "get_plan", "get_quote", "get_referral", "list_plans", "list_quotes", "set_criteria",
+           "criteria", "get_plan", "get_quote", "get_referral", "hold_clock", "list_plans", "list_quotes", "set_criteria",
            "set_pdf_ref", "set_quote_status", "set_referral", "set_referral_status", "set_status", "sign_quote",
-           "unconfirm"]
+           "start_clock", "unconfirm"]
