@@ -22,13 +22,13 @@ jobs:
   browser-mock:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     # Brief 112: the crawl (3 widths) and the per-route interaction audit run in the mock project too;
-    # two shards keep each job well under the 8-minute budget on a 2-core runner.
+    # three shards (the crawl grew with briefs 116-120) keep each job well under the timeout on a 2-core runner.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     env:
       CI: "true"
       # Mock mode: blank every API / Supabase setting (the Playwright config blanks them too).
@@ -64,7 +64,7 @@ jobs:
         working-directory: tests/browser
         env:
           SKIP_WEB_BUILD: "1"   # reuse the build above
-        run: npx playwright test --project=mock --workers=3 --shard=${{ matrix.shard }}/2
+        run: npx playwright test --project=mock --workers=3 --shard=${{ matrix.shard }}/3
 
       - name: Upload report and traces on failure
         if: failure()

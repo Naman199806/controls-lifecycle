@@ -84,6 +84,8 @@ test("offline flow: seeded pilot, evidence, confirm, quote for next budget year,
   d = mockPlans.plan(db, PLANT, planId);
   assert.equal(d.summary.headline, "All 3 success criteria met and confirmed.");
   const q = mockPlans.quote(db, PLANT, planId, {});
+  const plantQ = mockPlans.quote(db, { ...PLANT, lines: [...PLANT.lines, { id: "l3", name: "L3" }, { id: "l4", name: "L4" }, { id: "l5", name: "L5" }] }, planId, { kind: "plant" });
+  assert.ok(plantQ.notes.some((n) => n.includes("Per line, these 5 lines would be $18,000 a year.")));
   assert.deepEqual([q.kind, q.lines, q.amount, q.start_date, q.end_date, q.valid_until], ["line", 2, 9000, "2028-01-01", "2028-12-31", "2027-03-29"]);
   assert.throws(() => mockPlans.quote(db, PLANT, planId, { lines: 5 }), /at most/);
   assert.equal(mockPlans.sign(db, q.id, { signed_by_name: "Pat", signed_on: "2027-02-01" }).status, "signed");

@@ -9,6 +9,7 @@ from . import (
     personas, library, migrations_plan,
     pilot, bulletins, notifications, machine_tags, tenant_admin,
     connections, partner_links, plans,
+    it_review, embed_tokens, failure_codes, references, answer_feedback,
 )
 from .errors import StoreError, StoreInvalidCursor, StoreInvalidTransition, StoreNotFound
 from .models import (
@@ -30,6 +31,7 @@ __all__ = [
     "personas", "library", "migrations_plan",
     "pilot", "bulletins", "notifications", "machine_tags", "tenant_admin",
     "connections", "partner_links", "plans",
+    "it_review", "embed_tokens", "failure_codes", "references", "answer_feedback",
     "StoreError", "StoreInvalidCursor", "StoreInvalidTransition", "StoreNotFound",
     "Evidence", "EvidenceIn", "Extraction", "Line", "Machine", "Plant", "StoredDevice",
     "Storeroom", "StoredStoreroomItem", "Page",

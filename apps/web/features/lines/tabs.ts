@@ -10,7 +10,7 @@ export type LineSubKey =
   | "live" | "shift" | "meeting" | "pm"
   | "kpis" | "story" | "improvements" | "simulate" | "ask"
   | "roadmap" | "sourcing" | "oem"
-  | "library" | "fmea" | "doe" | "designs" | "sops" | "skills" | "safety";
+  | "accuracy" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills" | "safety";
 
 export interface SubPage<K extends string = string> { key: K; label: string; href: string }
 export interface Section<S extends string = string, K extends string = string> {
@@ -27,7 +27,7 @@ const LINE_MAP: { key: LineSectionKey; label: string; description: string; subs:
   ] },
   { key: "improve", label: "Improve", description: "Where the line loses time, the story behind it and what to change", subs: [
     ["kpis", "KPIs & losses", "kpis"], ["story", "Line story", "story"], ["improvements", "Improvements", "proposals"],
-    ["simulate", "Simulate", "simulate"], ["ask", "Ask the line", "ask"],
+    ["simulate", "Simulate", "simulate"], ["ask", "Ask the line", "ask"], ["accuracy", "Answer accuracy", "accuracy"],
   ] },
   { key: "plan", label: "Plan", description: "Obsolescence, buying and what the OEMs publish", subs: [
     ["roadmap", "Roadmap", "roadmap"], ["sourcing", "Sourcing", "sourcing"], ["oem", "From the OEM", "oem"],

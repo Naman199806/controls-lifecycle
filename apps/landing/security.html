@@ -48,7 +48,7 @@
       <div class="wrap">
         <p class="kicker">Security and continuity</p>
         <h1 id="security-title">Read-only. Your data stays yours.</h1>
-        <p class="section-lede">What your IT and OT security team will ask, answered before the first call. Ask for the security pack on the waitlist form and we send it the same week.</p>
+        <p class="section-lede">What your IT and OT security team will ask, answered before the first call. You send your IT reviewer one link; the pilot's 30-day clock starts only when they approve.</p>
       </div>
     </section>
 
@@ -94,6 +94,41 @@
       </div>
     </section>
 
+    <section class="section" id="it-review" aria-labelledby="it-review-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">IT review</p>
+          <h2 id="it-review-title">One link for your IT reviewer, before the first call.</h2>
+          <p class="section-lede">The plant admin sends it from the plan page. No login, and it expires.</p>
+        </div>
+        <ol class="doc-list">
+          <li><strong>Read the pack</strong><span>Data flow, what is stored where, on-site and air-gapped options, sub-processors, export and deletion.</span></li>
+          <li><strong>Check what we ask for</strong><span>For each source, the permission we need and what we never do with it (the table below).</span></li>
+          <li><strong>Ask questions</strong><span>Every question and answer is kept on the link, and your plant admin sees them all.</span></li>
+          <li><strong>Approve with your name</strong><span>The pilot clock starts that day: 30 days, results report on day 25. Until then, no clock runs. If the plant does not need a review, it says so and the clock starts at once.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="permissions" aria-labelledby="permissions-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Read-only proof</p>
+          <h2 id="permissions-title">What we ask for, source by source.</h2>
+          <p class="section-lede">Each connector is built so that it cannot write, and a test fails if someone tries.</p>
+        </div>
+        <table class="examples" aria-label="Read-only permissions per source">
+          <thead><tr><th scope="col">Source</th><th scope="col">We ask for</th><th scope="col">We never</th></tr></thead>
+          <tbody>
+            <tr><td>File upload</td><td>Files a person uploads, or a read-only share the collector watches</td><td>Move, change or delete a file; connect to the device it came from</td></tr>
+            <tr><td>OPC UA</td><td>A read-only user: read, browse, subscribe</td><td>Write a value or call a method; run with a user that could write</td></tr>
+            <tr><td>SQL database</td><td>A read-only login and an allow-list of SELECT statements</td><td>Run anything but an allow-listed SELECT; commit a transaction</td></tr>
+            <tr><td>Historian</td><td>A read token or read-only identity (PI Web API, Canary)</td><td>Write or annotate a value; send anything but GET requests</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="section" id="continuity" aria-labelledby="continuity-title">
       <div class="wrap faq-grid">
         <div class="section-head">
@@ -125,7 +160,7 @@
     <section class="section dark" aria-labelledby="security-next">
       <div class="wrap">
         <h2 id="security-next">Start the review with the pilot.</h2>
-        <p class="section-lede">First line free for 30 days. The security pack comes first, then the files.</p>
+        <p class="section-lede">First line free for 30 days, counted from the day your IT approves. The security pack comes first, then the files.</p>
         <p><a class="btn btn-primary btn-lg" href="index.html#waitlist">Ask for the security pack</a></p>
       </div>
     </section>

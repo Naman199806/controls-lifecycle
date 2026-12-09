@@ -64,7 +64,7 @@ test.describe("guided demo tour", () => {
     await expect(answer.getByText("WO-1142").first()).toBeVisible();
     await expect(answer.getByText("CP-200 manual.pdf p.14").first()).toBeVisible();
     await expect(answer.getByText("22F-D013N104").first()).toBeVisible();
-    const lastTime = answer.locator("> section").nth(-2);
+    const lastTime = page.locator('main [data-tour="last-time"]');
     await expect(lastTime).toContainText("Last time this happened");
     await expectSpotlightOn(page, lastTime);
     await page.keyboard.press("ArrowLeft");

@@ -3,7 +3,7 @@ name = "parser"
 version = "0.1.0"
 description = "PLC export parsers (L5X first) for the controls lifecycle platform"
 requires-python = ">=3.11"
-dependencies = ["defusedxml>=0.7", "pypdf>=4.0"]
+dependencies = ["defusedxml>=0.7", "pypdf>=4.0", "openpyxl>=3.1"]  # openpyxl: parser.messy reads .xlsx (brief 118)
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "hypothesis>=6", "reportlab>=4"]

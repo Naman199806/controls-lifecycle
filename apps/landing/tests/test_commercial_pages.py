@@ -50,7 +50,7 @@ def test_every_page_with_a_price_leads_with_the_free_pilot_and_the_cmms():
 def test_pricing_page_numbers_come_from_the_price_book():
     b = book()
     page = html("pricing.html")
-    for key in ("first_line", "extra_line", "plant_cap"):
+    for key in ("first_line", "extra_line"):  # brief 116: the plant cap is shown only after a pilot
         m = re.search(rf'data-price="{key}">\$([\d,]+)', page)
         assert m and m.group(1) == f"{b[key]:,}", key
     for n, cell in re.findall(r'data-example="(\d+)">\$([\d,]+)', page):

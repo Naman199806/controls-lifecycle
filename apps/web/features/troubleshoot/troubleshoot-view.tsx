@@ -25,6 +25,8 @@ import {
 } from "./logic";
 import type { AnswerItem, FaultJobResult, SafetyLine, TroubleshootAnswer } from "./types";
 import { PartChip } from "@/components/parts/part-chip";
+import { CitedAnswer } from "@/components/answers/cited-answer";
+import { answerText } from "@/components/answers/logic";
 
 const enc = encodeURIComponent;
 
@@ -123,7 +125,7 @@ function PartsPanel({ a, nums, plantId }: { a: TroubleshootAnswer; nums: Map<str
 function LastTimePanel({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
   if (!a.last_time.length) return null;
   return (
-    <Card>
+    <Card data-tour="last-time">
       <CardHeader title="Last time this happened" subtitle="From this machine's work orders" />
       <ul className="divide-y divide-line">
         {a.last_time.map((w) => (
@@ -178,7 +180,10 @@ function AnswerView({ a, plantId }: { a: TroubleshootAnswer; plantId: string }) 
     );
   }
   const note = aiNote(a);
+  const text = answerText([...a.causes, ...a.checks, ...a.fix_steps].map((i) => i.text).concat(a.not_covered ?? ""));
   return (
+    <CitedAnswer feature="troubleshoot" machineId={a.machine_id} question={[a.fault_code, a.question].filter(Boolean).join(" ")}
+      answerText={text} citations={a.citations}>
     <div className="space-y-4" aria-live="polite">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="accent">{a.label}</Badge>
@@ -199,6 +204,7 @@ function AnswerView({ a, plantId }: { a: TroubleshootAnswer; plantId: string }) 
       <LastTimePanel a={a} nums={nums} />
       <Sources a={a} nums={nums} />
     </div>
+    </CitedAnswer>
   );
 }
 

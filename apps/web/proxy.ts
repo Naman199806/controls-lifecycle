@@ -2,9 +2,16 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_ENABLED, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/auth/config";
 import { isPublicPath } from "@/lib/auth/paths";
+import { embedFramePolicy, isEmbedPanelPath } from "@/features/embed/frame-policy";
 
 /** Refreshes the Supabase session cookie and sends signed-out users to /login. No-op in mock mode. */
 export async function proxy(request: NextRequest) {
+  if (isEmbedPanelPath(request.nextUrl.pathname)) {
+    // Embeddable panels (brief 117): frame-ancestors from the token's allowed origins.
+    const r = NextResponse.next();
+    r.headers.set("Content-Security-Policy", await embedFramePolicy(request.nextUrl.search, process.env.NEXT_PUBLIC_INGEST_URL));
+    return r;
+  }
   if (!AUTH_ENABLED) return NextResponse.next();
   let response = NextResponse.next({ request });
   const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {

@@ -22,8 +22,8 @@ async function primaryTabsAtMostSix(page: Page) {
 async function visitSections(page: Page, nav: string, labels: string[]) {
   const bar = page.getByRole("navigation", { name: nav });
   // tab names may carry a count badge ("Troubleshoot 2"), so match the label at the start
-  const tab = (label: string) => bar.getByRole("link", { name: new RegExp(`^${label}(\\s|$)`) });
-  await expect(bar.getByRole("link")).toHaveText(labels.map((l) => new RegExp(`^${l}(\\s|$)`)));
+  const tab = (label: string) => bar.getByRole("link", { name: new RegExp(`^${label}(\\s|\\d|$)`) });
+  await expect(bar.getByRole("link")).toHaveText(labels.map((l) => new RegExp(`^${l}(\\s|\\d|$)`)));
   for (const label of labels) {
     await tab(label).click();
     await expect(tab(label)).toHaveAttribute("aria-current", "page");

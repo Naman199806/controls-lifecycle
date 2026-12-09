@@ -424,7 +424,7 @@ class LibSectionOut(BaseModel):
 
 
 class CiteOut(BaseModel):
-    kind: Literal["incident", "report", "work_order"]
+    kind: Literal["incident", "report", "work_order", "answer"]
     id: str
     label: str
     href: Optional[str]
@@ -581,7 +581,7 @@ def sug_out(x: Any) -> LibSuggestionOut:
 
     cites = [CiteOut(kind=c.get("kind", "incident"), id=str(c.get("id", "")), label=str(c.get("label", ""))[:300],
                      href=_cite_href(c.get("kind", ""), str(c.get("id", "")), c.get("incident_id")))
-             for c in x.cites if isinstance(c, dict) and c.get("kind") in ("incident", "report", "work_order")]
+             for c in x.cites if isinstance(c, dict) and c.get("kind") in ("incident", "report", "work_order", "answer")]
     return LibSuggestionOut(id=x.id, section=x.section, text=x.text, cites=cites, status=x.status,
                          accepted_text=x.accepted_text, model=x.model, label=LABEL, created_at=x.created_at,
                          decided_at=x.decided_at)

@@ -2,11 +2,11 @@
  *  session. Prices copy rules.pricing.PRICE_BOOK (a test keeps them equal). No payment anywhere. */
 import { ApiError } from "../../lib/api/client";
 import {
-  budgetYearStart, pilotEnd, planPrice, recommendPlan, resultsDue, suggestMet, termEnd, validatePicks, validateReferral,
+  budgetYearStart, money, pilotEnd, planPrice, recommendPlan, resultsDue, suggestMet, termEnd, validatePicks, validateReferral,
   validateSign, validUntil,
 } from "./logic";
 import type {
-  CriterionInfo, EvidenceIn, Plan, PlanCriterion, PlanDetail, PlantPlan, PilotStartIn, PriceBook, Pricing, Quote,
+  CriterionInfo, EvidenceIn, ItQuestionAdmin, ItReview, Plan, PlanCriterion, PlanDetail, PlantPlan, PilotStartIn, PriceBook, Pricing, Quote,
   QuoteIn, Referral, ReferralIn, SignIn,
 } from "./types";
 
@@ -17,7 +17,7 @@ export const MOCK_BOOK: PriceBook = {
 
 export const MESSAGING = [
   "First line free for 30 days.",
-  "Then $6,000 a year for the first line, $3,000 a year for each extra line; a whole plant is capped at $12,000 a year.",
+  "Then first line $6,000 a year, each extra line $3,000; plant pricing after your pilot.",
   "Works alongside your CMMS: we read from it and never write back.",
 ];
 
@@ -47,10 +47,13 @@ export type MockPlansDb = {
   quotes: Quote[];
   referrals: Record<string, Referral>;
   seeded: Set<string>;
+  /** Brief 116: IT reviews by plan id, and their questions by review id. */
+  reviews: Record<string, ItReview>;
+  itQuestions: Record<string, ItQuestionAdmin[]>;
 };
 
 export function seedPlans(today = "2027-01-28"): MockPlansDb {
-  return { seq: 1, today, plans: [], criteria: {}, quotes: [], referrals: {}, seeded: new Set() };
+  return { seq: 1, today, plans: [], criteria: {}, quotes: [], referrals: {}, seeded: new Set(), reviews: {}, itQuestions: {} };
 }
 
 const bad = (msg: string, status = 422, code = "REQUEST_INVALID") => new ApiError(code, msg, status, null);
@@ -104,6 +107,22 @@ function seedPlant(db: MockPlansDb, plant: PlantInfo) {
   mockPlans.evidence(db, plant, d.plan.id, "discontinued_no_spare", { text: "Line health report: 14 discontinued or end-of-life parts with no spare on the shelf", value: 14, ref: "pilot_result:sample" });
   mockPlans.confirm(db, plant, d.plan.id, "discontinued_no_spare", true);
   mockPlans.evidence(db, plant, d.plan.id, "mttr_repeat_faults", { text: "Repeat-fault MTTR 48 min at baseline, 37 min now (23% lower)", value: 23 });
+  // Brief 116: IT approved on 4 Jan after two questions, so day 1 is 4 Jan.
+  const rid = id(db, "c3");
+  db.reviews[d.plan.id] = { id: rid, plan_id: d.plan.id, status: "approved", reviewer_name: "Ida Kowalski (plant IT)",
+    reviewer_email: "ida.kowalski@plant.example", approved_on: "2027-01-04", clock_start: "2027-01-04", not_needed: false,
+    notes: "Collector reviewed with OT security.", pack_sent_at: "2026-12-29T15:00:00Z", decided_at: "2027-01-04T08:40:00Z",
+    link_expires_at: "2027-01-12T15:00:00Z" };
+  db.itQuestions[rid] = [
+    { id: id(db, "d4"), question: "Does the collector need an inbound firewall rule into the OT network?", asked_by_name: "Ida Kowalski",
+      asked_by_email: "ida.kowalski@plant.example", asked_at: "2026-12-30T09:12:00Z",
+      answer: "No. It connects out over HTTPS 443 to the API only and listens on no port.", answered_by: "Pat Moreno",
+      answered_at: "2026-12-30T11:02:00Z", doc_links: ["docs/security/data-flow.md", "docs/security/read-only.md"] },
+    { id: id(db, "d4"), question: "Which OPC UA rights does the service account need?", asked_by_name: "Ida Kowalski",
+      asked_by_email: "ida.kowalski@plant.example", asked_at: "2027-01-02T14:30:00Z",
+      answer: "Read, browse and subscribe on the mapped nodes. The collector refuses to run if the user could write one.",
+      answered_by: "Pat Moreno", answered_at: "2027-01-03T08:15:00Z", doc_links: ["docs/security/read-only.md"] },
+  ];
 }
 
 function findPlan(db: MockPlansDb, planId: string): Plan {
@@ -164,10 +183,14 @@ export const mockPlans = {
     const start = body.start_date || budgetYearStart(db.today, body.fiscal_year_start_month ?? plan.fiscal_year_start_month);
     if (start < db.today) throw bad("the start date cannot be before the quote date");
     const price = planPrice(MOCK_BOOK, kind, qLines);
+    const perLine = planPrice(MOCK_BOOK, "line", qLines).amount;
+    const plantAmount = planPrice(MOCK_BOOK, "plant", qLines).amount;
+    const compare = kind === "plant" ? [`Plant plan: ${money(price.amount)} a year for every line. Per line, these ${qLines} lines would be ${money(perLine)} a year.`]
+      : plantAmount < perLine ? [`A plant plan for these ${qLines} lines would be ${money(plantAmount)} a year (per line: ${money(perLine)}).`] : [];
     const q: Quote = { id: id(db, "b2"), plant_id: plant.id, plan_id: planId,
       number: `Q-${db.today.replaceAll("-", "")}-${String(db.seq).padStart(6, "0").slice(-6).toUpperCase()}`, kind, lines: qLines,
       amount: price.amount, currency: "USD", issued_on: db.today, start_date: start, end_date: termEnd(start),
-      valid_until: validUntil(db.today), items: price.items, notes: [MESSAGING[0],
+      valid_until: validUntil(db.today), items: price.items, notes: [MESSAGING[0], ...compare,
         "Annual subscription, invoiced at the start date. No payment is taken by this quote or in the app."],
       price_note: MOCK_BOOK.status_note, pdf_ref: null, status: "issued", signed_by_name: null, signed_on: null,
       calculator_version: "pricing-1.0" };

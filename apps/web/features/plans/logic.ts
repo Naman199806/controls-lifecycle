@@ -2,7 +2,8 @@
  *  mirrors below (linePrice, planPrice, budgetYearStart, suggestMet) serve the offline sample only and a test keeps
  *  them equal to the API's examples. */
 import type {
-  CriterionInfo, CriterionPick, PaidKind, PlanCriterion, PlanKind, PlanPrice, PlanStatus, PriceBook, QuoteStatus,
+  CriterionInfo, CriterionPick, ItReviewPublic, PaidKind, PilotClock, PilotStage, PlanCriterion, PlanKind, PlanPrice,
+  PlanStatus, PriceBook, QuoteStatus, ReviewStatus,
 } from "./types";
 
 type Tone = "neutral" | "accent" | "success" | "danger" | "info";
@@ -145,3 +146,120 @@ export const resultsPdfPath = (planId: string, cobrand = false) =>
   `/plans/${encodeURIComponent(planId)}/results.pdf${cobrand ? "?cobrand=true" : ""}`;
 export const quotePdfPath = (quoteId: string) => `/quotes/${encodeURIComponent(quoteId)}/pdf`;
 export const orderFormPath = (quoteId: string) => `/quotes/${encodeURIComponent(quoteId)}/order-form.pdf`;
+
+// ---- brief 116: the pilot clock and the IT review ----------------------------------------------------
+
+
+/** The pilot's stages in order (cancelled is shown as a badge, not a step). */
+export const STAGE_STEPS: { key: PilotStage; label: string }[] = [
+  { key: "proposed", label: "Proposed" },
+  { key: "it_review", label: "IT review" },
+  { key: "active", label: "Active" },
+  { key: "results", label: "Results" },
+  { key: "decision", label: "Decision" },
+];
+
+export function stageSteps(stage: PilotStage): { key: PilotStage; label: string; state: "done" | "current" | "todo" }[] {
+  const at = STAGE_STEPS.findIndex((s) => s.key === stage);
+  return STAGE_STEPS.map((s, i) => ({ ...s, state: at < 0 ? "todo" : i < at ? "done" : i === at ? "current" : "todo" }));
+}
+
+const REVIEW: Record<ReviewStatus, { label: string; tone: Tone }> = {
+  not_started: { label: "Not sent", tone: "neutral" },
+  pack_sent: { label: "Pack sent", tone: "info" },
+  questions: { label: "Questions open", tone: "accent" },
+  approved: { label: "Approved", tone: "success" },
+  declined: { label: "Declined", tone: "danger" },
+};
+export const reviewBadge = (s: ReviewStatus | null | undefined) =>
+  (s ? REVIEW[s] : null) ?? { label: "Not sent", tone: "neutral" as const };
+
+/** "Day 25 of 30 · 6 days left", or why there is no clock yet. */
+export function clockLine(c: PilotClock): string {
+  if (!c.clock_started || c.stage === "cancelled") return c.stage === "cancelled" ? "Cancelled" : "Clock not started";
+  if (c.stage === "decision") return "Pilot over";
+  const left = c.days_left ?? 0;
+  return `Day ${c.day ?? 0} of ${c.pilot_days} · ${left} day${left === 1 ? "" : "s"} left`;
+}
+
+/** Plant pricing is offered after the pilot: before then the price list shows the pilot and per-line prices only. */
+export function visiblePrices<T extends { kind: string }>(prices: T[], clock: PilotClock | null | undefined): T[] {
+  return clock?.stage === "decision" ? prices : prices.filter((p) => p.kind !== "plant");
+}
+
+/** Offline mirror of rules.pricing.pilot_clock (a test keeps it equal to the API's examples). */
+export function pilotClock(o: { planId: string; planStatus: string; review: ReviewStatus | null; clockStart: string | null;
+  today: string; fiscalMonth?: number; days?: number; resultsDay?: number }): PilotClock {
+  const days = o.days ?? 30;
+  const resultsDay = o.resultsDay ?? 25;
+  const base = { plan_id: o.planId, stages: STAGE_STEPS.map((s) => s.key), review_status: o.review, pilot_days: days,
+    start: null, end: null, results_due: null, day: null, days_left: null, budget_year_start: null };
+  const label = (s: PilotStage) => STAGE_STEPS.find((x) => x.key === s)?.label ?? "Cancelled";
+  if (o.planStatus === "cancelled")
+    return { ...base, stage: "cancelled", stage_label: "Cancelled", clock_started: o.clockStart !== null, message: "This pilot was cancelled." };
+  if (!o.clockStart) {
+    if (o.review === "declined")
+      return { ...base, stage: "it_review", stage_label: label("it_review"), clock_started: false,
+        message: "Your IT reviewer declined. The pilot clock has not started; answer their questions and send the pack again." };
+    const stage: PilotStage = o.review === "pack_sent" || o.review === "questions" ? "it_review" : "proposed";
+    return { ...base, stage, stage_label: label(stage), clock_started: false,
+      message: `The ${days}-day clock starts when IT approves the security pack, or when you say no review is needed.` };
+  }
+  const start = o.clockStart;
+  const end = pilotEnd(start, days);
+  const due = resultsDue(start, resultsDay);
+  const fy = budgetYearStart(end, o.fiscalMonth ?? 1);
+  const dates = { ...base, clock_started: true, start, end, results_due: due, budget_year_start: fy };
+  if (o.planStatus === "ended" || o.today > end)
+    return { ...dates, stage: "decision", stage_label: label("decision"), days_left: 0,
+      message: `The pilot is over. Decide with the results; a paid plan would start ${dateLabel(fy)}, the start of your next budget year.` };
+  const day = Math.max(-daysUntil(start, o.today) + 1, 0);
+  const left = Math.min(daysUntil(end, o.today) + 1, days);
+  const s = left === 1 ? "" : "s";
+  if (o.today >= due)
+    return { ...dates, stage: "results", stage_label: label("results"), day, days_left: left,
+      message: `Day ${day} of ${days}: the results report is ready for your budget holder. ${left} day${s} left.` };
+  return { ...dates, stage: "active", stage_label: label("active"), day: day || null, days_left: left,
+    message: `Day ${day} of ${days}, ${left} day${s} left. Results report on ${dateLabel(due)} (day ${resultsDay}).` };
+}
+
+export const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{1,63}$/;
+export const DOC_LINK = /^(docs\/[A-Za-z0-9_./-]{1,200}\.md|https:\/\/racklore\.ai\/[A-Za-z0-9_./#?=&-]{0,200})$/;
+/** Documents an answer can point at (the security pack, brief 111). */
+export const PACK_DOCS: { path: string; label: string }[] = [
+  { path: "docs/security/data-flow.md", label: "Data flow" },
+  { path: "docs/security/read-only.md", label: "Read-only proof" },
+  { path: "docs/security/data-inventory.md", label: "What is stored where" },
+  { path: "docs/security/sub-processors.md", label: "Sub-processors" },
+  { path: "docs/security/retention-and-deletion.md", label: "Export and deletion" },
+  { path: "docs/security/encryption.md", label: "Encryption" },
+  { path: "docs/security/sso.md", label: "Sign-in and SSO" },
+  { path: "docs/security/questionnaire.md", label: "Security questionnaire" },
+];
+export const docLabel = (path: string) => PACK_DOCS.find((d) => d.path === path)?.label ?? path;
+
+export function validateEmail(v: string | null | undefined): string | null {
+  const s = (v ?? "").trim();
+  return s && !EMAIL.test(s) ? "That is not an email address." : null;
+}
+
+export function validateAsk(question: string, name: string, email = ""): string | null {
+  if (!question.trim()) return "Write your question.";
+  if (question.trim().length > 2000) return "A question is at most 2,000 characters.";
+  if (!name.trim()) return "Enter your name, so the plant knows who asked.";
+  return validateEmail(email);
+}
+
+export function validateDecision(decision: "approved" | "declined", name: string, notes: string, ticked: string[],
+  all: string[]): string | null {
+  if (!name.trim()) return decision === "approved" ? "Approve with your name." : "Decline with your name.";
+  if (decision === "approved" && all.some((k) => !ticked.includes(k))) return "Tick every checklist item before you approve, or ask a question first.";
+  if (decision === "declined" && !notes.trim()) return "Say why you decline, so the plant can answer it.";
+  return null;
+}
+
+/** The reviewer's full link on this web app. */
+export const itReviewUrl = (origin: string, link: string) => `${origin.replace(/\/$/, "")}${link}`;
+export const isReviewToken = (t: string) => /^[0-9a-f]{32}\.[0-9]{9,11}\.[0-9a-f]{64}$/.test(t);
+/** Can the reviewer still act on the page? */
+export const reviewOpen = (v: Pick<ItReviewPublic, "status">) => v.status === "pack_sent" || v.status === "questions";
