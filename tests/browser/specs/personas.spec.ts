@@ -221,7 +221,7 @@ test.describe("personas", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Knowledge" })).toBeVisible();
     await page.goto(`/lines/${LINE.id}`);
     await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Engineering" }).click();
-    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/engineering$`));
-    await expect(page.getByRole("heading", { level: 1, name: "Engineering library" })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/hub$`));
+    await expect(page.getByRole("heading", { level: 1, name: "Line main" })).toBeVisible();
   });
 });
