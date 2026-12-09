@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About · Racklore</title>
   <meta name="description" content="Who we are, where your data lives, and what happens to your data if Racklore ends: export at any time, documented formats, escrow on request.">
-  <meta name="theme-color" content="#0a0f16">
+  <meta name="theme-color" content="#1e1e1e">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/space-grotesk-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -29,18 +28,16 @@
   <header class="site-header is-solid">
     <div class="wrap header-inner">
       <a class="wordmark" href="index.html" aria-label="Racklore home">
-        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="10.7" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="14.9" y="6" width="2.6" height="12" rx="1" fill="currentColor"/></svg>
+        <svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg>
         <span>Racklore</span>
       </a>
-      <nav class="site-nav" aria-label="Pages">
-        <a href="index.html#capabilities">What it does</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html#tour">Product</a>
         <a href="pricing.html">Pricing</a>
         <a href="security.html">Security</a>
-        <a href="customers.html">Customers</a>
         <a href="about.html" aria-current="page">About</a>
-        <a href="integrators.html">Integrators</a>
       </nav>
-      <a class="btn btn-primary btn-sm" href="index.html#waitlist">Start a free pilot</a>
+      <a class="btn btn-outline btn-sm" href="index.html#waitlist">Join the waitlist</a>
     </div>
   </header>
 
@@ -127,20 +124,38 @@
 
   <footer class="site-footer dark">
     <div class="wrap footer-inner">
-      <a class="wordmark" href="index.html" aria-label="Racklore home">
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="10.7" y="6" width="2.6" height="12" rx="1" fill="#e8890c"/><rect x="14.9" y="6" width="2.6" height="12" rx="1" fill="currentColor"/></svg>
-        <span>Racklore</span>
-      </a>
-      <nav class="footer-nav" aria-label="Footer">
-        <a href="index.html">Home</a>
-        <a href="pricing.html">Pricing</a>
-        <a href="security.html">Security</a>
-        <a href="customers.html">Customers</a>
-        <a href="about.html">About</a>
-        <a href="integrators.html">Integrators</a>
-        <a href="index.html#waitlist">Waitlist</a>
-      </nav>
-      <p class="footer-fine">© 2026 Racklore · The AI partner for line owners · Read-only · No tracking, no cookies</p>
+      <div class="footer-cols">
+        <nav class="footer-col" aria-label="Racklore">
+          <p class="footer-head"><a class="wordmark" href="index.html" aria-label="Racklore home"><svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg><span>Racklore</span></a></p>
+          <a href="about.html">About</a>
+          <a href="customers.html">Customers</a>
+          <a href="integrators.html">Integrators</a>
+        </nav>
+        <nav class="footer-col" aria-label="Product">
+          <p class="footer-head">Product</p>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#line-main">Line main</a>
+          <a href="index.html#cap-kpis">OEE and KPIs</a>
+          <a href="index.html#cap-troubleshooting">Troubleshooting</a>
+          <a href="index.html#cap-spares">Spares</a>
+        </nav>
+        <nav class="footer-col" aria-label="Use cases">
+          <p class="footer-head">Use cases</p>
+          <a href="index.html#uc-tab-owners">Line owners</a>
+          <a href="index.html#uc-tab-maint">Maintenance</a>
+          <a href="index.html#uc-tab-controls">Controls engineers</a>
+        </nav>
+        <nav class="footer-col" aria-label="Company">
+          <p class="footer-head">Company</p>
+          <a href="security.html">Security</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-fine">© 2026 Racklore · The AI partner for line owners · Read-only · No tracking, no cookies</p>
+        <p class="footer-legal"><a href="about.html#data">Privacy</a><span aria-hidden="true"> / </span><a href="pricing.html#terms">Terms</a></p>
+      </div>
     </div>
   </footer>
 </body>
