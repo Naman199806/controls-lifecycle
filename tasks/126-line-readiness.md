@@ -6,7 +6,7 @@ This brief OWNS: `packages/rules/src/rules/readiness.py` (new, deterministic sco
 
 ## What it does
 - A readiness score per line (0-100) built from parts with weights shown: machines with a manual, PLC project loaded, parts with a normalized catalog number, spares with stock and location, fault history months, KPI feed connected, line main guides per machine, stewards set (brief 121).
-- **Top 10 fixes**, ranked by how many answers each unlocks ("Upload the manual for the Krones labeller: 14 past faults would get a cited answer").
+- **Top 10 fixes**, ranked by how many answers each unlocks ("Upload the manual for the Line 2 labeller: 14 past faults would get a cited answer").
 - "What I can answer today" vs "what I can't yet", in plain words, per machine.
 - Shows in the cockpit (via integration notes) and in the trial day-25 report (brief 107) as before/after.
 
