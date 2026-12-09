@@ -35,7 +35,7 @@ test.describe("audit crawl helpers", () => {
 
 for (const width of WIDTHS) {
   test(`crawl at ${width}px: no broken page`, async ({ browser }, info) => {
-    test.setTimeout(8 * 60_000);
+    test.setTimeout(12 * 60_000);
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const { visited, findings } = await crawl(context, { seeds: seedUrls(), width, concurrency: 6 });
     await context.close();

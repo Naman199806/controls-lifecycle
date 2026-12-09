@@ -10,7 +10,7 @@ export type LineSubKey =
   | "live" | "shift" | "meeting" | "pm"
   | "kpis" | "story" | "improvements" | "simulate" | "ask"
   | "roadmap" | "sourcing" | "oem"
-  | "accuracy" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills" | "safety";
+  | "accuracy" | "hub" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills" | "safety";
 
 export interface SubPage<K extends string = string> { key: K; label: string; href: string }
 export interface Section<S extends string = string, K extends string = string> {
@@ -33,7 +33,7 @@ const LINE_MAP: { key: LineSectionKey; label: string; description: string; subs:
     ["roadmap", "Roadmap", "roadmap"], ["sourcing", "Sourcing", "sourcing"], ["oem", "From the OEM", "oem"],
   ] },
   { key: "engineering", label: "Engineering", description: "The line's library (FMEAs, DOE, designs and fixtures), SOPs, skills and safety", subs: [
-    ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"],
+    ["hub", "Line main", "hub"], ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"],
     ["designs", "Designs & fixtures", "engineering/designs"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"],
   ] },
 ];

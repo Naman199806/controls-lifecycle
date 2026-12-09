@@ -13,11 +13,11 @@ test("line hub: 5 sections, fixed order, sub-pages as in brief 104", () => {
     ["Live", "Shift report", "Daily meeting", "PMs due"],
     ["KPIs & losses", "Line story", "Improvements", "Simulate", "Ask the line", "Answer accuracy"],
     ["Roadmap", "Sourcing", "From the OEM"],
-    ["Library", "FMEAs", "DOE", "Designs & fixtures", "SOPs", "Skills", "Safety & quality"],
+    ["Line main", "Library", "FMEAs", "DOE", "Designs & fixtures", "SOPs", "Skills", "Safety & quality"],
   ]);
   assert.equal(s[0].href, "/lines/line-a1");
   assert.equal(s[1].href, "/lines/line-a1/live", "a section opens on its first sub-page");
-  assert.equal(s[4].href, "/lines/line-a1/engineering");
+  assert.equal(s[4].href, "/lines/line-a1/hub");
   assert.equal(s[4].subs.find((p) => p.key === "safety")!.href, "/lines/line-a1/loto");
   assert.equal(lineSections("l 1")[2].subs[0].href, "/lines/l%201/kpis");
 });

@@ -34,6 +34,12 @@ class TenantForbidden(StoreError, PermissionError):
     code = "STORE_FORBIDDEN"
 
 
+class HandoverRequiredError(StoreInvalidTransition):
+    """The member still owns line work (brief 121): hand it over at /workspace/handover first."""
+
+    code = "LINE_HUB_HANDOVER_REQUIRED"
+
+
 class LastOwnerError(StoreInvalidTransition):
     """Removing this member would leave the tenant without an owner."""
 
@@ -206,4 +212,10 @@ def remove_member(s: ServiceSession, tenant_id: UUID | str, actor: UUID | str, u
     # Lock the tenant's owner rows so two concurrent removals cannot both pass the last-owner check.
     owners = rows(s, "select user_id from tenant_member where tenant_id = :t and role = 'owner' for update", t=t)
     check_removal(get_role(s, t, a), get_role(s, t, u), owner_count=len(owners), self_removal=(a == u))
-    execute(s, "delete from tenant_member where tenant_id = :t and user_id = :u", t=t, u=u)
+    try:
+        execute(s, "delete from tenant_member where tenant_id = :t and user_id = :u", t=t, u=u)
+    except Exception as e:  # the 0053 trigger blocks removal while line work is unhanded
+        if "LINE_HUB_HANDOVER_REQUIRED" in str(e):
+            raise HandoverRequiredError(
+                "LINE_HUB_HANDOVER_REQUIRED: hand over this person's line work at /workspace/handover first") from e
+        raise

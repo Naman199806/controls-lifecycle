@@ -79,6 +79,7 @@ from .routes.chat import router as chat_router
 from .routes.day_one import router as day_one_router
 from .routes.references import router as references_router
 from .routes.answer_feedback import router as answer_feedback_router
+from .routes.line_hub import router as line_hub_router
 
 
 def create_app() -> FastAPI:
@@ -103,6 +104,7 @@ def create_app() -> FastAPI:
         personas_router, library_router, pilot_router, bulletins_router, notifications_router, floor_router,
         tenant_admin_router, connections_router, partners_router, plans_router,
         it_review_router, embed_router, chat_router, day_one_router, references_router, answer_feedback_router,
+        line_hub_router,
     ):
         app.include_router(r)
     register_readiness(app)
