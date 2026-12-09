@@ -1,0 +1,8 @@
+{
+  "team_id": "T0RACKLORE1",
+  "event": {"type": "app_mention", "bot_id": "B0OTHER", "subtype": "bot_message", "text": "<@U0RACKBOT> F214 on robot 4",
+            "ts": "1765180900.000100", "channel": "C0LINE0004"},
+  "type": "event_callback",
+  "event_id": "Ev0SYNTH0002",
+  "event_time": 1765180900
+}

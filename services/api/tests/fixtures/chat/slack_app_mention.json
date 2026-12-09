@@ -1,0 +1,19 @@
+{
+  "token": "synthetic-verification-token",
+  "team_id": "T0RACKLORE1",
+  "api_app_id": "A0RACKLORE",
+  "event": {
+    "type": "app_mention",
+    "user": "U0TECH0001",
+    "text": "<@U0RACKBOT> F214 on robot 4",
+    "ts": "1765180800.000100",
+    "channel": "C0LINE0004",
+    "event_ts": "1765180800.000100"
+  },
+  "type": "event_callback",
+  "event_id": "Ev0SYNTH0001",
+  "event_time": 1765180800,
+  "authorizations": [{"team_id": "T0RACKLORE1", "user_id": "U0RACKBOT", "is_bot": true}],
+  "is_ext_shared_channel": false,
+  "event_context": "4-synthetic"
+}
