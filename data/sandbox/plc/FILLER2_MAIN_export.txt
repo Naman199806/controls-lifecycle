@@ -1,0 +1,15 @@
+; LEGACY EXPORT  FILLER2_MAIN   (synthetic, Riverside Packaging Line 2)
+; exported by hand 2011, edited since. Tag names are what the night shift typed.
+TAG  FILLR2_RUN        BOOL   ; run perm from panel
+TAG  CONV_in_OK_new    BOOL   ; infeed conveyor ok (new)
+TAG  Conv_in_OK        BOOL   ; infeed conveyor ok (OLD, do not use?)
+TAG  DRV3_FLT          BOOL   ; Drive 3 fault, fed from drive status word bit 7
+TAG  DRV3_SPD_REF      INT
+TAG  tmp_x2            INT    ; ??
+ROUTINE MainRoutine
+RUNG 14  ; filler infeed speed follow
+  XIC(FILLR2_RUN) XIC(CONV_in_OK_new) XIO(DRV3_FLT) MOV(DRV3_SPD_REF, Drive3.SpeedRef)
+RUNG 15  ; Drive 3 fault latch, resets only from the panel
+  XIC(DRV3_FLT) OTL(Drive3_Latched) ; fault 'F004 undervoltage' lands here
+RUNG 16
+  XIC(Conv_in_OK) NOP ; left over

@@ -1,0 +1,24 @@
+{
+  "template": "riverside-line2",
+  "plant": "Riverside Packaging",
+  "line": "Line 2",
+  "machine": "Filler 2",
+  "synthetic": true,
+  "fault": {"code": "F004", "name": "UnderVoltage", "machine": "Filler 2", "drive": "Drive 3"},
+  "fix": {
+    "summary": "F004 on Drive 3 means the DC bus fell too low. Measure the supply at the drive input during start-up and check power terminal torque; the same fault is in two earlier work orders.",
+    "plc": {"file": "plc/FILLER2_MAIN_export.txt", "rung": 15, "tag": "DRV3_FLT"},
+    "manual": {"file": "manuals/ac_drive_22b_excerpt.md", "page": 112},
+    "history": ["WO-20931", "WO-20988", "WO-21102"],
+    "spare_catalog": "22B-D012N104"
+  },
+  "lifecycle": {
+    "22B-D012N104": {"status": "discontinued", "source": "manuals/ac_drive_22b_excerpt.md", "page": 131,
+      "note": "Successor needs different control wiring and a parameter conversion; a person must review the swap."}
+  },
+  "ask": [
+    {"keywords": ["f004", "undervoltage", "drive 3", "fault"], "answer": "F004 is UnderVoltage. Check the supply at the drive input during start-up, then power terminal torque (manual p.112). Rung 15 latches the fault. It is also in WO-20931, WO-20988 and WO-21102."},
+    {"keywords": ["spare", "stock", "replace"], "answer": "The storeroom sheet shows 0 of 22B-D012N104 on hand, and the part is discontinued (manual p.131). A person must review any successor."},
+    {"keywords": ["rung", "plc", "tag"], "answer": "DRV3_FLT feeds rung 15, which latches Drive3_Latched. The older Conv_in_OK tag on rung 16 does nothing."}
+  ]
+}
