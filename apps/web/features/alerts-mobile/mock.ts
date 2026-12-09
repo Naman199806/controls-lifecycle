@@ -1,0 +1,62 @@
+/** In-memory sample data for the phone alerts screens when no API is configured (brief 129). Sample data only. */
+import type { AlertEvent, AlertKind, AlertRule, AlertRuleBody, AlertRules } from "./types";
+
+const DEFAULTS: Record<AlertKind, { label: string; unit: string; owner: number | null; on: boolean }> = {
+  line_down: { label: "Line down", unit: "minutes", owner: 30, on: true },
+  review_waiting: { label: "Review waiting", unit: "hours", owner: 8, on: true },
+  unapproved_plc_change: { label: "PLC change not approved", unit: "hours", owner: 1, on: true },
+  oee_below_target: { label: "OEE below target", unit: "percent", owner: 65, on: true },
+  critical_spare_below_min: { label: "Critical spare below minimum", unit: "pieces", owner: null, on: true },
+};
+
+const saved = new Map<string, Map<AlertKind, AlertRuleBody>>();
+const acked = new Set<string>();
+const decided = new Map<string, string>();
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
+
+export function mockRules(lineId: string): AlertRules {
+  const mine = saved.get(lineId);
+  const rules = (Object.keys(DEFAULTS) as AlertKind[]).map((kind): AlertRule => {
+    const d = DEFAULTS[kind];
+    const s = mine?.get(kind);
+    return { kind, label: d.label, unit: d.unit, saved: Boolean(s), threshold: s ? s.threshold : d.owner, enabled: s ? s.enabled : d.on,
+      channel: s?.channel ?? "push", quiet_start: s?.quiet_start ?? null, quiet_end: s?.quiet_end ?? null,
+      utc_offset_minutes: s?.utc_offset_minutes ?? 0, escalate_after_minutes: s?.escalate_after_minutes ?? 15, daily_cap: s?.daily_cap ?? 10 };
+  });
+  return { line_id: lineId, role: "owner", rules, source: "Alerting rules alerting-1.0.0 (packages/rules/src/rules/alerting.py)" };
+}
+
+export function mockSaveRules(lineId: string, rules: AlertRuleBody[]): AlertRules {
+  const m = saved.get(lineId) ?? new Map<AlertKind, AlertRuleBody>();
+  for (const r of rules) m.set(r.kind, r);
+  saved.set(lineId, m);
+  return mockRules(lineId);
+}
+
+const BASE: AlertEvent[] = [
+  { id: "al-1", line_id: "line-1", line_name: "Filler line 1", kind: "line_down", label: "Line down",
+    title: "No response: Filler line 1 was down 40 min", detail: "The line owner has not responded in 16 minutes.",
+    deep_link: "/incidents/inc-1", change_request_id: null, escalated: true, reason_note: "", rule: "ALERT-ESCALATE-1",
+    source: "Alerting rules alerting-1.0.0 (packages/rules/src/rules/alerting.py)", created_at: hoursAgo(0.3), acknowledged_at: null },
+  { id: "al-2", line_id: "line-1", line_name: "Filler line 1", kind: "review_waiting", label: "Review waiting",
+    title: "Review waiting: E21 guide", detail: "Filler line 1, 9 h", deep_link: "/lines/line-1/hub/changes/cr-1",
+    change_request_id: "cr-1", escalated: false, reason_note: "", rule: "ALERT-THRESHOLD-1",
+    source: "Alerting rules alerting-1.0.0 (packages/rules/src/rules/alerting.py)", created_at: hoursAgo(0.5), acknowledged_at: null },
+  { id: "al-3", line_id: "line-1", line_name: "Filler line 1", kind: "critical_spare_below_min", label: "Critical spare below minimum",
+    title: "Critical spare low: 1756-IB16", detail: "0 on the shelf, minimum 2 (Filler line 1)", deep_link: "/spares",
+    change_request_id: null, escalated: false, reason_note: "", rule: "ALERT-THRESHOLD-1",
+    source: "Alerting rules alerting-1.0.0 (packages/rules/src/rules/alerting.py)", created_at: hoursAgo(26), acknowledged_at: hoursAgo(25) },
+];
+
+export function mockEvents(): AlertEvent[] {
+  return BASE.map((e) => ({ ...e, acknowledged_at: acked.has(e.id) ? hoursAgo(0) : e.acknowledged_at }));
+}
+export function mockAck(id: string): AlertEvent {
+  acked.add(id);
+  return mockEvents().find((e) => e.id === id)!;
+}
+export function mockReview(crId: string, decision: string): string {
+  decided.set(crId, decision);
+  return decision === "approve" ? "merged" : "changes_requested";
+}
+export function mockDecision(crId: string): string | undefined { return decided.get(crId); }
