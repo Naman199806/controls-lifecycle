@@ -284,6 +284,7 @@ class DbChatBackend:
             return answer_dict(troubleshoot(None, None, question=question, fault_code=fault_code))
         with self._session(grant) as s:
             ctx = load_context(s, machine_id, str(grant.tenant_id))
+            ctx = _with_line_main(s, ctx, machine_id)
         a = troubleshoot(self.llm, ctx, question=question, fault_code=fault_code)
         _log_usage(grant.tenant_id, "troubleshoot", a.model, a.usage)
         return answer_dict(a)
@@ -291,6 +292,20 @@ class DbChatBackend:
     def finish(self, grant: Any, log_id: UUID, **kw: Any) -> None:
         with self._session(grant) as s:
             _repo().finish_ask(s, log_id, **kw)
+
+
+def _with_line_main(s: Any, ctx: Any, machine_id: UUID) -> Any:
+    """Brief 128: the line's official knowledge first. Line main only, never a draft: the bot answers a channel, and
+    it can't tell which person is asking. Best effort like every context section: no line main means no source."""
+    from dataclasses import replace
+
+    from .line_members import line_sources_for_machine
+
+    try:
+        return replace(ctx, line_sources=line_sources_for_machine(s, machine_id, include_drafts=False))
+    except Exception as exc:  # noqa: BLE001 - one missing section never fails the answer
+        log.warning("chat_line_main_unavailable", extra={"error_class": type(exc).__name__})
+        return ctx
 
 
 def _log_usage(tenant_id: Any, feature: str, model: Optional[str], usage: Any) -> None:

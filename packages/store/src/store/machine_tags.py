@@ -25,7 +25,7 @@ from uuid import UUID
 
 from parser import normalize_catalog_number
 
-from . import availability
+from . import availability, line_members
 from ._sql import one_or_none, paged_by_id, require_visible, rows
 from .errors import StoreInvalidInput, StoreInvalidTransition, StoreNotFound
 from .pagination import Page
@@ -41,6 +41,7 @@ MAX_PARTS = 20
 MAX_QTY = 1000
 MAX_MINUTES = 1440
 MAX_SPARES = 30
+MAX_CARD_MAIN = 20
 PHOTO_TYPES = ("image/png", "image/jpeg", "image/webp")
 STOCK_DECISIONS = ("accepted", "rejected")
 
@@ -167,6 +168,7 @@ class Card:
     spares: list[Spare]
     sops: list[SopRef]
     recent_logs: list[Log]
+    line_main: list[Any] = field(default_factory=list)   # brief 128: line_members.card_sources (main first, own drafts)
 
 
 @dataclass(frozen=True)
@@ -445,7 +447,8 @@ def card(s: TenantSession, machine_id: UUID) -> Card:
     return Card(machine=MachineRef(id=m.id, name=m.name, line_id=m.line_id, line_name=m.line_name,
                                    plant_id=m.plant_id, plant_name=m.plant_name),
                 open_faults=faults, fixes=fixes, spares=_spares(s, machine_id), sops=sop_refs,
-                recent_logs=list_logs(s, machine_id, limit=5))
+                recent_logs=list_logs(s, machine_id, limit=5),
+                line_main=line_members.card_sources(s, machine_id, limit=MAX_CARD_MAIN))
 
 
 # ---- logs -----------------------------------------------------------------------------------
