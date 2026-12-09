@@ -98,6 +98,7 @@ def test_pilot_results_to_public_story_and_withdrawal_on_real_store(engine, clie
     assert c.post(f"/plans/{plan_id}/reference-story").status_code == 409             # the pilot has not ended
     c.post(f"/plans/{plan_id}/criteria/discontinued_no_spare/evidence", json={"text": "Line health", "value": 12})
     c.post(f"/plans/{plan_id}/criteria/discontinued_no_spare/confirm", json={"met": True})
+    c.post(f"/plans/{plan_id}/status", json={"status": "active"})                      # pilots start as proposed (brief 132)
     assert c.post(f"/plans/{plan_id}/status", json={"status": "ended"}).status_code == 200
 
     d = c.post(f"/plans/{plan_id}/reference-story")

@@ -49,6 +49,14 @@ def get(s: TenantSession, storeroom_id: UUID) -> Storeroom:
     return _map_room(r)
 
 
+def list_for_plant(s: TenantSession, plant_id: UUID, cursor: str | None = None,
+                   limit: int | None = None) -> Page[Storeroom]:
+    """A plant's storerooms, oldest id first (empty when it has none yet)."""
+    require_visible(s, "plant", plant_id)
+    return paged_by_id(s, "storeroom", "select id, name, plant_id from storeroom", ["plant_id = :p"],
+                       {"p": plant_id}, cursor, limit, _map_room)
+
+
 def replace_items(s: TenantSession, storeroom_id: UUID, items: Iterable[StoreroomItem],
                   *, document_id: UUID | None = None) -> int:
     """Replace every item of the storeroom with ``items``. Returns the count written."""

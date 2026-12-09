@@ -17,10 +17,11 @@ import { ConfirmedKnowledge } from "@/features/problem-reports/confirmed-knowled
 import { PartAvailability } from "@/features/parts/part-availability";
 import { CopiaRungLink } from "@/features/partners/view-in-copia";
 import type { JobState } from "@/lib/types";
+import { useT } from "@/lib/i18n/use-locale";
 import { FixesPanel } from "./fixes-panel";
 import { askTroubleshoot, countPendingFaultCodes, listFaultCodes, uploadFaultManual } from "./api";
 import {
-  LIKELIHOOD_LABEL, MAX_QUESTION, SAFETY_TITLE, aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime,
+  MAX_QUESTION, aiNote, askProblem, citationNumbers, fileProblem, fmtDowntime,
   jobSummary, likelihoodOf, matchCodes, orderedCitations, orderedSafety, prefillCode,
 } from "./logic";
 import type { AnswerItem, FaultJobResult, SafetyLine, TroubleshootAnswer } from "./types";
@@ -30,19 +31,20 @@ import { answerText } from "@/components/answers/logic";
 
 const enc = encodeURIComponent;
 
-function fmtDate(iso: string | null): string {
+function fmtDate(iso: string | null, locale = "en-US"): string {
   if (!iso) return "";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { dateStyle: "medium" });
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale === "es" ? "es-US" : "en-US", { dateStyle: "medium" });
 }
 
 function Refs({ ids, nums }: { ids: string[]; nums: Map<string, number> }) {
+  const { t } = useT();
   const shown = ids.filter((id) => nums.has(id));
   if (!shown.length) return null;
   return (
     <span className="ml-1 inline-flex flex-wrap gap-1 align-baseline">
       {shown.map((id) => (
-        <a key={id} href={`#src-${nums.get(id)}`} aria-label={`Source ${nums.get(id)}`}
+        <a key={id} href={`#src-${nums.get(id)}`} aria-label={t("troubleshoot.source_aria", { n: nums.get(id) ?? 0 })}
           className="inline-flex min-w-6 items-center justify-center rounded bg-surface-sunken px-1 font-mono text-xs text-accent-strong hover:underline">
           {nums.get(id)}
         </a>
@@ -51,16 +53,24 @@ function Refs({ ids, nums }: { ids: string[]; nums: Map<string, number> }) {
   );
 }
 
+/** Safety text is shown in the source language AND the translation, never the translation alone (brief 131). */
 function SafetyBlock({ lines }: { lines: SafetyLine[] }) {
+  const { t } = useT();
   if (!lines.length) return null;
   return (
     <section aria-labelledby="safety-h" className="rounded-lg border border-danger bg-danger-soft px-4 py-3">
-      <h2 id="safety-h" className="text-sm font-semibold text-danger">Safety first</h2>
+      <h2 id="safety-h" className="text-sm font-semibold text-danger">{t("troubleshoot.safety_first")}</h2>
       <ul className="mt-2 space-y-2">
         {orderedSafety(lines).map((s) => (
           <li key={s.key} className="text-sm text-ink">
-            <span className="font-semibold">{SAFETY_TITLE[s.key]}.</span> {s.text}
-            <span className="block text-xs text-ink-muted">Source: {s.source}</span>
+            <span className="font-semibold">{t(`troubleshoot.safety.${s.key}`)}.</span>{" "}
+            {s.translation ? (
+              <>
+                <span lang={s.translation_language ?? undefined}>{s.translation}</span>
+                <span className="mt-1 block text-xs text-ink-muted"><span className="font-semibold">{t("troubleshoot.safety_original")}:</span> <span lang="en">{s.text}</span></span>
+              </>
+            ) : s.text}
+            <span className="block text-xs text-ink-muted">{t("troubleshoot.safety_source", { source: s.source })}</span>
           </li>
         ))}
       </ul>
@@ -82,16 +92,17 @@ function Steps({ title, items, nums, ordered }: { title: string; items: AnswerIt
 }
 
 function Causes({ items, nums }: { items: AnswerItem[]; nums: Map<string, number> }) {
+  const { t } = useT();
   if (!items.length) return null;
   return (
     <Card className="px-4 py-3">
-      <h2 className="text-sm font-semibold text-ink">Likely causes <span className="font-normal text-ink-muted">· most likely first</span></h2>
+      <h2 className="text-sm font-semibold text-ink">{t("troubleshoot.causes_title")} <span className="font-normal text-ink-muted">{t("troubleshoot.causes_sub")}</span></h2>
       <ol className="mt-2 space-y-2">
         {items.map((i, n) => {
           const l = likelihoodOf(i);
           return (
             <li key={n} className="flex flex-col gap-1 text-sm text-ink sm:flex-row sm:items-baseline sm:gap-2">
-              <span className="shrink-0"><Badge tone={l === "high" ? "accent" : "neutral"}>{LIKELIHOOD_LABEL[l]}</Badge></span>
+              <span className="shrink-0"><Badge tone={l === "high" ? "accent" : "neutral"}>{t(`troubleshoot.likelihood.${l}`)}</Badge></span>
               <span>{i.text}<Refs ids={i.sources} nums={nums} /></span>
             </li>
           );
@@ -102,10 +113,11 @@ function Causes({ items, nums }: { items: AnswerItem[]; nums: Map<string, number
 }
 
 function PartsPanel({ a, nums, plantId }: { a: TroubleshootAnswer; nums: Map<string, number>; plantId: string }) {
+  const { t } = useT();
   if (!a.parts.length) return null;
   return (
     <Card>
-      <CardHeader title="Parts that may be needed" subtitle="Lifecycle and shelf counts come from your data. Not a compatibility verdict." />
+      <CardHeader title={t("troubleshoot.parts_title")} subtitle={t("troubleshoot.parts_sub")} />
       <ul className="divide-y divide-line">
         {a.parts.map((p) => (
           <li key={p.catalog_number} className="space-y-2 px-4 py-3">
@@ -123,20 +135,21 @@ function PartsPanel({ a, nums, plantId }: { a: TroubleshootAnswer; nums: Map<str
 }
 
 function LastTimePanel({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
+  const { t, locale } = useT();
   if (!a.last_time.length) return null;
   return (
     <Card data-tour="last-time">
-      <CardHeader title="Last time this happened" subtitle="From this machine's work orders" />
+      <CardHeader title={t("troubleshoot.last_time_title")} subtitle={t("troubleshoot.last_time_sub")} />
       <ul className="divide-y divide-line">
         {a.last_time.map((w) => (
           <li key={w.work_order} className="px-4 py-3 text-sm">
             <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-muted">
               <span className="font-mono text-ink">{w.work_order}</span>
-              <span>{fmtDate(w.opened_at)}</span>
+              <span>{fmtDate(w.opened_at, locale)}</span>
               {fmtDowntime(w.downtime_minutes) && <span>· {fmtDowntime(w.downtime_minutes)}</span>}
               <Refs ids={[w.source]} nums={nums} />
             </div>
-            <p className="mt-0.5 text-ink">{w.description ?? "No description"}</p>
+            <p className="mt-0.5 text-ink">{w.description ?? t("troubleshoot.no_description")}</p>
           </li>
         ))}
       </ul>
@@ -145,11 +158,12 @@ function LastTimePanel({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, n
 }
 
 function Sources({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
+  const { t } = useT();
   const cits = orderedCitations(a);
   if (!cits.length) return null;
   return (
     <Card>
-      <CardHeader title="Sources" subtitle="Every line above cites one of these" />
+      <CardHeader title={t("troubleshoot.sources_title")} subtitle={t("troubleshoot.sources_sub")} />
       <ol className="divide-y divide-line">
         {cits.map((c) => (
           <li key={c.id} id={`src-${nums.get(c.id)}`} className="scroll-mt-20 px-4 py-3">
@@ -159,6 +173,11 @@ function Sources({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number>
               {c.kind === "plc" && <CopiaRungLink machineId={a.machine_id} />}
             </div>
             {c.quote && <q className="mt-1 block whitespace-pre-line font-mono text-xs text-ink-muted">{c.quote.replace(/ {2,}/g, "  ")}</q>}
+            {c.quote && c.gist && (
+              <p className="mt-1 text-xs text-ink-muted">
+                <span className="font-semibold">{c.gist_label ?? t("troubleshoot.gist")}:</span> {c.gist}
+              </p>
+            )}
           </li>
         ))}
       </ol>
@@ -167,13 +186,17 @@ function Sources({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number>
 }
 
 function AnswerView({ a, plantId }: { a: TroubleshootAnswer; plantId: string }) {
+  const { t } = useT();
   const nums = useMemo(() => citationNumbers(a), [a]);
   if (a.refused) {
     return (
       <div className="space-y-4" aria-live="polite">
         <Card className="border-danger px-4 py-3">
-          <h2 className="text-sm font-semibold text-ink">Not something I can help with</h2>
-          <p className="mt-1 text-sm text-ink">{a.refusal}</p>
+          <h2 className="text-sm font-semibold text-ink">{t("troubleshoot.refused_title")}</h2>
+          <p className="mt-1 text-sm text-ink">{a.refusal_translated ?? a.refusal}</p>
+          {a.refusal_translated && a.refusal && (
+            <p className="mt-1 text-xs text-ink-muted"><span className="font-semibold">{t("troubleshoot.refusal_original")}:</span> <span lang="en">{a.refusal}</span></p>
+          )}
         </Card>
         <SafetyBlock lines={a.safety} />
       </div>
@@ -193,13 +216,13 @@ function AnswerView({ a, plantId }: { a: TroubleshootAnswer; plantId: string }) 
       <SafetyBlock lines={a.safety} />
       {a.not_covered && (
         <Card className="px-4 py-3">
-          <h2 className="text-sm font-semibold text-ink">Not covered by the sources on file</h2>
-          <p className="mt-1 text-sm text-ink-muted">{a.not_covered}</p>
+          <h2 className="text-sm font-semibold text-ink">{t("troubleshoot.not_covered_title")}</h2>
+          <p className="mt-1 text-sm text-ink-muted">{a.not_covered_translated ?? a.not_covered}</p>
         </Card>
       )}
       <Causes items={a.causes} nums={nums} />
-      <Steps title="Check first" items={a.checks} nums={nums} ordered />
-      <Steps title="Fix steps from the manual" items={a.fix_steps} nums={nums} ordered />
+      <Steps title={t("troubleshoot.checks_title")} items={a.checks} nums={nums} ordered />
+      <Steps title={t("troubleshoot.fix_title")} items={a.fix_steps} nums={nums} ordered />
       <PartsPanel a={a} nums={nums} plantId={plantId} />
       <LastTimePanel a={a} nums={nums} />
       <Sources a={a} nums={nums} />
@@ -270,6 +293,7 @@ function Library({ machineId, onPick }: { machineId: string; onPick: (code: stri
 }
 
 export function TroubleshootView({ machineId }: { machineId: string }) {
+  const { locale } = useT();
   const ctx = useLoad(async () => {
     const machine = await getMachine(machineId);
     const line = await getLine(machine.line_id);
@@ -297,7 +321,7 @@ export function TroubleshootView({ machineId }: { machineId: string }) {
     if (problem) return;
     setAsking(true); setError(null); setAnswer(null); setFixCode(code.trim());
     try {
-      setAnswer(await askTroubleshoot(machineId, code, question));
+      setAnswer(await askTroubleshoot(machineId, code, question, locale));
       requestAnimationFrame(() => answerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (e) { setError(e); } finally { setAsking(false); }
   }

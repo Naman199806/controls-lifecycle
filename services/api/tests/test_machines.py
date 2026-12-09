@@ -87,7 +87,7 @@ def test_coverage_rejects_storeroom_of_other_plant(api):
     other = c.post("/plants", json={"name": "Q"}).json()["id"]
     room = store.storeroom.create(_session(), "Elsewhere", plant_id=other)
     assert c.get(f"/machines/{mid}/coverage", params={"storeroom_id": str(room.id)}).status_code == 404
-    assert c.get(f"/machines/{mid}/coverage").status_code == 422
+    assert c.get(f"/machines/{mid}/coverage", params={"storeroom_id": "not-a-uuid"}).status_code == 422
 
 
 def test_machine_tenant_isolation(api):

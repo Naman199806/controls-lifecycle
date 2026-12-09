@@ -18,16 +18,16 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Optional
 
 from parser.documents.fault_codes import normalize_fault_code
 
 from ai.core.llm import LLMClient, Message, ToolCall, ToolResult, Usage
-from ai.features.troubleshoot import safety
+from ai.features.troubleshoot import locale, safety
 from ai.features.troubleshoot.tools import (
     Citation, MachineContext, PartInfo, WorkOrderInfo, citations_in, execute_tool, fault_citation, part_citation,
-    similar_work_orders, wo_citation, TOOL_SPECS,
+    search_line_main, similar_work_orders, wo_citation, TOOL_SPECS,
 )
 
 FEATURE = "troubleshoot"
@@ -39,13 +39,16 @@ NOT_COVERED = ("The manuals, fault tables and work orders on file for this machi
                "Check the OEM documentation or ask the OEM; upload the manual so it can be searched next time.")
 
 SYSTEM_PROMPT = """You help a maintenance technician troubleshoot one stopped industrial machine.
-Use the tools first: lookup_fault_code for any code, search_manuals for the symptom, \
+Use the tools first: search_line_main (the line's own official knowledge; always read it before the \
+manuals), lookup_fault_code for any code, search_manuals for the symptom, \
 find_similar_work_orders for what fixed it before, get_machine_context for model, firmware and parts.
 
 Rules:
 - Every cause, check and step must cite the source_id of a tool result that supports it. Use only \
 what the tools returned. If the tools do not cover the question, return empty lists and say so in \
 "not_covered".
+- Prefer line main over a manual when both cover the question. A source labelled draft is the asker's own \
+unreleased note: you may use it, but cite it as a draft and never present it as the line's official procedure.
 - Fix steps come from the manual or the fault table, worded as there. Do not invent values, torques \
 or part numbers.
 - Never advise bypassing, jumpering, muting or overriding guards, interlocks or safety circuits.
@@ -109,6 +112,10 @@ class TroubleshootAnswer:
     safety: list[safety.SafetyLine] = field(default_factory=list)
     citations: list[Citation] = field(default_factory=list)
     not_covered: Optional[str] = None
+    language: str = "en"          # answer language (brief 131): en | es
+    refusal_translated: Optional[str] = None      # fixed Spanish text next to the English refusal
+    not_covered_translated: Optional[str] = None
+    gists: dict[str, str] = field(default_factory=dict)   # source_id -> translated gist of a cited passage
     ai_status: str = "used"       # used | not_needed | failed | unparsed
     dropped: list[dict[str, str]] = field(default_factory=list)
     tool_calls: list[str] = field(default_factory=list)
@@ -163,6 +170,15 @@ def _items(raw: Any, allowed: set[str], section: str, dropped: list[dict[str, st
             break
     if with_likelihood:   # ranked: likelihood, then how many sources back it (stable for ties)
         out = sorted(out, key=lambda i: (_LIKELIHOOD[i.likelihood or "medium"], -len(i.sources)))
+    return out
+
+
+def _label_drafts(items: list[Item]) -> list[Item]:
+    """An item supported only by the asker's own draft says so in its text; one backed by line main does not."""
+    out = []
+    for i in items:
+        only_draft = i.sources and all(s.startswith("draft:") for s in i.sources)
+        out.append(replace(i, text=f"[draft] {i.text}") if only_draft and not i.text.startswith("[draft]") else i)
     return out
 
 
@@ -226,27 +242,49 @@ def _run_call(ctx: MachineContext, call: ToolCall) -> tuple[ToolResult, Optional
     return ToolResult(call.id, json.dumps(data, default=str)), data
 
 
-def _user_prompt(ctx: MachineContext, question: str, fault_code: Optional[str]) -> str:
+def _line_main_block(found: dict[str, Any]) -> str:
+    """The line's own knowledge, in answer-source order, as the model first sees it (line main, then drafts)."""
+    lines = ["Line knowledge for this machine's line (read first; line main before any draft):"]
+    for s in found.get("sources", []):
+        rev = f" rev {s['revision']}" if s.get("revision") else ""
+        lines.append(f"- [{s['source_id']}] ({s['label']}{rev}) {s['title']}: {' '.join(s['text'].split())[:300]}")
+    return "\n".join(lines)
+
+
+def _user_prompt(ctx: MachineContext, question: str, fault_code: Optional[str],
+                 line_found: Optional[dict[str, Any]] = None) -> str:
     head = f"Machine: {ctx.name}" + (f" ({ctx.oem} {ctx.model})" if ctx.model else "")
     parts = [head]
     if fault_code:
         parts.append(f"Fault code shown: {fault_code[:40]}")
     if question:
         parts.append(f"Technician's question: {question[:1000]}")
+    if line_found and line_found.get("sources"):
+        parts.append(_line_main_block(line_found))
     return "\n".join(parts)
 
 
 def troubleshoot(llm: Optional[LLMClient], ctx: MachineContext, *, question: str = "",
-                 fault_code: Optional[str] = None, max_steps: int = MAX_STEPS) -> TroubleshootAnswer:
+                 fault_code: Optional[str] = None, max_steps: int = MAX_STEPS,
+                 language: Optional[str] = None) -> TroubleshootAnswer:
     """Answer one question about one machine. ``llm`` None (or a provider failure) still returns the
-    data-backed sections: fault table entry, parts, last time, safety."""
+    data-backed sections: fault table entry, parts, last time, safety.
+
+    ``language`` ("en" default, "es") sets the language of the model-written cause, check and step text. Rule-written
+    text (safety, refusals, not-covered) stays in English and gains a fixed Spanish translation beside it; codes, part
+    numbers and citations never change; manual quotes stay in the manual's language with a labelled gist."""
     question = (question or "").strip()
     fault_code = (fault_code or "").strip() or None
-    ans = TroubleshootAnswer(fault_code=fault_code, question=question)
+    lang = locale.normalize_language(language)
+    system = SYSTEM_PROMPT + locale.prompt_addendum(lang)
+    ans = TroubleshootAnswer(fault_code=fault_code, question=question, language=lang)
     screen = safety.screen_question(" ".join(x for x in (question, fault_code) if x))
     if screen.refused:
         ans.refused, ans.refusal, ans.ai_status = True, screen.message, "not_needed"
         ans.safety = list(screen.safety)
+        if lang == "es":
+            ans.refusal_translated = (locale.REFUSE_BYPASS_ES if screen.reason == "bypass"
+                                      else locale.REFUSE_WRITE_ES)
         return ans
 
     cited: dict[str, Citation] = {c.id: c for c in _fault_facts(ctx, fault_code)}
@@ -254,13 +292,21 @@ def troubleshoot(llm: Optional[LLMClient], ctx: MachineContext, *, question: str
     reply: Optional[dict[str, Any]] = None
     removed: list[str] = []
 
+    line_found: Optional[dict[str, Any]] = None
+    if ctx.line_sources:       # brief 128: line main is always read first, before any manual or work order
+        line_found = search_line_main(ctx, " ".join(x for x in (question, fault_code) if x))
+        ans.tool_calls.append("search_line_main")
+
     if llm is not None:
-        messages = [Message("user", _user_prompt(ctx, question, fault_code))]
+        messages = [Message("user", _user_prompt(ctx, question, fault_code, line_found))]
         returned: dict[str, Citation] = {}
+        if line_found:
+            for c in citations_in(ctx, line_found):
+                returned[c.id] = c
         text = ""
         try:
             for step in range(max_steps):
-                resp = llm.complete(messages, system=SYSTEM_PROMPT, tools=TOOL_SPECS, max_tokens=MAX_TOKENS)
+                resp = llm.complete(messages, system=system, tools=TOOL_SPECS, max_tokens=MAX_TOKENS)
                 ans.usage.input_tokens += resp.usage.input_tokens
                 ans.usage.output_tokens += resp.usage.output_tokens
                 ans.model = resp.model or ans.model
@@ -280,7 +326,7 @@ def troubleshoot(llm: Optional[LLMClient], ctx: MachineContext, *, question: str
             reply = _parse(text)
             if reply is None and text:
                 messages += [Message("assistant", text), Message("user", "Reply with the JSON object only.")]
-                resp = llm.complete(messages, system=SYSTEM_PROMPT, max_tokens=MAX_TOKENS)
+                resp = llm.complete(messages, system=system, max_tokens=MAX_TOKENS)
                 ans.usage.input_tokens += resp.usage.input_tokens
                 ans.usage.output_tokens += resp.usage.output_tokens
                 reply = _parse(resp.text)
@@ -292,6 +338,7 @@ def troubleshoot(llm: Optional[LLMClient], ctx: MachineContext, *, question: str
             ans.causes = _items(reply.get("causes"), allowed, "causes", ans.dropped, removed, with_likelihood=True)
             ans.checks = _items(reply.get("checks"), allowed, "checks", ans.dropped, removed)
             ans.fix_steps = _items(reply.get("fix_steps"), allowed, "fix_steps", ans.dropped, removed)
+            ans.causes, ans.checks, ans.fix_steps = (_label_drafts(x) for x in (ans.causes, ans.checks, ans.fix_steps))
             for it in (*ans.causes, *ans.checks, *ans.fix_steps):
                 for sid in it.sources:
                     cited.setdefault(sid, returned[sid])
@@ -308,17 +355,31 @@ def troubleshoot(llm: Optional[LLMClient], ctx: MachineContext, *, question: str
         cited.setdefault(p.source, part_citation(next(x for x in ctx.parts if x.catalog_number == p.catalog_number)))
     ans.citations = list(cited.values())
 
+    if lang != "en" and reply is not None:
+        ans.gists = _gists(reply.get("gists"), {c.id for c in ans.citations if c.kind in ("manual", "fault_code")})
+
     fault_hits = _fault_facts(ctx, fault_code)
     if not ans.covered and not fault_hits:
         model_note = (reply or {}).get("not_covered")
         ans.not_covered = NOT_COVERED if not isinstance(model_note, str) or not model_note.strip() else (
             " ".join(model_note.split())[:400] + " " + NOT_COVERED)
+        if lang == "es":
+            ans.not_covered_translated = locale.NOT_COVERED_ES
     steps = [i.text for i in (*ans.checks, *ans.fix_steps)]
     hands_on = bool(steps) or any(safety.is_hands_on(c.quote or "") for c in fault_hits)
     texts = [question, fault_code or "", *steps, *(i.text for i in ans.causes),
              *(c.quote or "" for c in ans.citations if c.kind in ("fault_code", "manual"))]
     ans.safety = safety.safety_lines(hands_on=hands_on, texts=texts, removed=removed)
     return ans
+
+
+def _gists(raw: Any, cited_ids: set[str]) -> dict[str, str]:
+    """Translated gists of cited manual or fault-table passages. A gist for a source nothing cited is dropped."""
+    out: dict[str, str] = {}
+    for sid, text in (raw.items() if isinstance(raw, dict) else []):
+        if sid in cited_ids and isinstance(text, str) and text.strip():
+            out[sid] = " ".join(text.split())[:locale.GIST_MAX_CHARS]
+    return out
 
 
 def _with_quote(c: Citation, data: Any) -> Citation:
@@ -329,6 +390,17 @@ def _with_quote(c: Citation, data: Any) -> Citation:
         if isinstance(p, dict) and p.get("source_id") == c.id:
             return Citation(c.id, c.kind, c.label, c.document_id, c.page, p.get("text"))
     return c
+
+
+def _safety_dict(s: safety.SafetyLine, language: str) -> dict[str, Any]:
+    """Source-language text always; the translation sits beside it, never instead of it."""
+    tr = locale.safety_translation(s.key, language)
+    return s.__dict__ | {"translation": tr, "translation_language": language if tr else None}
+
+
+def _citation_dict(c: Citation, a: TroubleshootAnswer) -> dict[str, Any]:
+    gist = a.gists.get(c.id)
+    return c.__dict__ | {"gist": gist, "gist_label": locale.GIST_LABEL.get(a.language) if gist else None}
 
 
 def answer_dict(a: TroubleshootAnswer) -> dict[str, Any]:
@@ -345,8 +417,10 @@ def answer_dict(a: TroubleshootAnswer) -> dict[str, Any]:
         "fix_steps": [item(i) for i in a.fix_steps],
         "parts": [p.__dict__ | {"bins": list(p.bins)} for p in a.parts],
         "last_time": [w.__dict__ for w in a.last_time],
-        "safety": [s.__dict__ for s in a.safety],
-        "citations": [c.__dict__ for c in a.citations],
+        "safety": [_safety_dict(s, a.language) for s in a.safety],
+        "citations": [_citation_dict(c, a) for c in a.citations],
+        "language": a.language, "refusal_translated": a.refusal_translated,
+        "not_covered_translated": a.not_covered_translated,
         "not_covered": a.not_covered, "ai_status": a.ai_status, "dropped": a.dropped,
         "tool_calls": a.tool_calls, "model": a.model,
     }

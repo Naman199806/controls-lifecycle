@@ -68,6 +68,7 @@ def test_pilot_results_to_approved_story_on_the_customers_page_then_withdrawn(en
         "criteria": [{"key": "discontinued_no_spare", "target": 10}, {"key": "stop_hours_avoided", "target": 4}]})
     assert plan.status_code == 201, plan.text
     plan_id = plan.json()["plan"]["id"]
+    assert c.post(f"/plans/{plan_id}/status", json={"status": "active"}).status_code == 200  # IT signed off
     p = pilots.start(line, goals=["Find parts with no spare before they stop the line"])
 
     # the tracker: one result confirmed by a person (it becomes plan evidence), one left unconfirmed

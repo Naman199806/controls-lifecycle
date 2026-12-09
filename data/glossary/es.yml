@@ -1,0 +1,33 @@
+# Plant-term glossary, English -> Spanish (brief 131). Used by the floor app, troubleshoot answers and alerts.
+#
+# STATUS: DRAFT, NOT YET REVIEWED BY A PERSON. A bilingual maintenance technician or controls engineer must
+# review every entry, then set `reviewed_by` and `reviewed_on` below. Until then the app labels nothing as
+# "reviewed". tests/e2e/test_spanish_floor.py checks the catalogs and the safety translations use these terms.
+#
+# Fields: en = English stem matched case-insensitively at a word start ("fault" matches "faults");
+#         es = accepted Spanish forms (any one must appear in the Spanish text; first is preferred);
+#         note = why, where regional usage differs (Mexican plant usage first; US border plants).
+# Never translated (not in this file on purpose): part and catalog numbers, tag names, PLC addresses, fault codes.
+reviewed_by: null
+reviewed_on: null
+terms:
+  - {en: "lockout", es: ["bloqueo"], note: "LOTO = bloqueo y etiquetado; keep 'LOTO' next to it, crews know the acronym"}
+  - {en: "tagout", es: ["etiquetado"], note: "see lockout"}
+  - {en: "interlock", es: ["enclavamiento"], note: "safety interlock"}
+  - {en: "guard", es: ["protección", "protecciones", "resguardo"], note: "machine guard; 'guarda' is common on the floor but ambiguous"}
+  - {en: "stored energy", es: ["energía almacenada"], note: "OSHA 1910.147 term"}
+  - {en: "high voltage", es: ["alto voltaje", "alta tensión"], note: "NFPA 70E"}
+  - {en: "fault", es: ["falla", "fallas"], note: "machine fault; 'error' is used for software only"}
+  - {en: "alarm", es: ["alarma"], note: ""}
+  - {en: "spare", es: ["repuesto", "refacción", "refacciones"], note: "'refacción' is common in Mexico; both accepted"}
+  - {en: "work order", es: ["orden de trabajo", "órdenes de trabajo"], note: "OT in conversation"}
+  - {en: "shelf", es: ["estante", "anaquel"], note: "storeroom shelf"}
+  - {en: "storeroom", es: ["almacén"], note: ""}
+  - {en: "machine", es: ["máquina"], note: ""}
+  - {en: "line", es: ["línea"], note: "production line"}
+  - {en: "drive", es: ["variador"], note: "VFD / servo drive"}
+  - {en: "sensor", es: ["sensor"], note: ""}
+  - {en: "manual", es: ["manual"], note: "document"}
+  - {en: "offline", es: ["sin conexión"], note: ""}
+  - {en: "lifecycle", es: ["ciclo de vida"], note: "part lifecycle status"}
+  - {en: "service bulletin", es: ["boletín de servicio", "boletines de servicio"], note: "OEM notice"}

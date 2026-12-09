@@ -27,7 +27,7 @@ function Editor({ lineId, initial, people }: { lineId: string; initial: Stewards
       <CardHeader title="Stewards" subtitle="One owner, at least one backup, optional reviewers" />
       <ul className="divide-y divide-line">
         {list.map((s, i) => (
-          <li key={s.user_id} className="grid gap-2 px-4 py-3 md:grid-cols-[1.2fr_0.8fr_1fr_1fr_auto] md:items-end">
+          <li key={s.user_id} className="grid gap-2 px-4 py-3 lg:grid-cols-[1.2fr_0.8fr_1fr_1fr_auto] lg:items-end">
             <Field label="Name"><Input aria-label={`Name of steward ${i + 1}`} value={s.display_name} onChange={(e) => set(i, { display_name: e.target.value })} /></Field>
             <Field label="Role">
               <Select aria-label={`Role of ${s.display_name}`} value={s.role} onChange={(e) => set(i, { role: e.target.value as StewardRole })}>

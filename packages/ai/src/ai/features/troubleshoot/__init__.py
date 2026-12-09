@@ -11,13 +11,13 @@ from ai.features.troubleshoot.extract import (
 )
 from ai.features.troubleshoot.safety import SafetyLine, screen_question
 from ai.features.troubleshoot.tools import (
-    TOOL_SPECS, Citation, FaultCodeEntry, MachineContext, ManualPage, PartInfo, RoutineInfo, WorkOrderInfo,
+    TOOL_SPECS, Citation, FaultCodeEntry, LineSource, MachineContext, ManualPage, PartInfo, RoutineInfo, WorkOrderInfo,
     execute_tool,
 )
 
 __all__ = [
     "EXTRACT_FEATURE", "FEATURE", "NOT_COVERED", "SYSTEM_PROMPT", "TOOL_SPECS", "Citation", "DroppedFault",
-    "FaultCodeEntry", "FaultCodeProposal", "FaultCodesResult", "Item", "LastTime", "MachineContext", "ManualPage",
+    "FaultCodeEntry", "FaultCodeProposal", "LineSource", "FaultCodesResult", "Item", "LastTime", "MachineContext", "ManualPage",
     "PartInfo", "PartLine", "RoutineInfo", "SafetyLine", "TroubleshootAnswer", "WorkOrderInfo", "answer_dict",
     "execute_tool", "propose_fault_codes", "screen_question", "troubleshoot",
 ]

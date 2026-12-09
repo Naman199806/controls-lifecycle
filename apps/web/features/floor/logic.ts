@@ -1,5 +1,6 @@
 /** Pure helpers of the floor app (brief 110): scanned text -> token, a log from what the person entered, the
  *  50-machine card cache, and short time labels. No browser APIs, so they are unit-tested in node. */
+import type { Translate } from "@/lib/i18n";
 import type { FloorLogIn, PartUsed } from "./types";
 
 export const TOKEN_RE = /^[A-Za-z0-9_-]{22,64}$/;
@@ -53,6 +54,13 @@ const clean = (v?: string | null) => {
   return t ? t : null;
 };
 
+/** Thrown by makeLog when there is nothing to log; screens show their own translation of it. */
+export class EmptyLogError extends Error {
+  constructor() {
+    super("Add a note, a voice note, a photo, parts used or time on the job.");
+  }
+}
+
 /** One log entry, made on the phone (its client_id is the idempotency key). Throws when there is nothing to log. */
 export function makeLog(d: LogDraft, now: Date = new Date(), clientId: string = newId()): FloorLogIn {
   const parts = (d.parts ?? [])
@@ -73,7 +81,7 @@ export function makeLog(d: LogDraft, now: Date = new Date(), clientId: string = 
     tag_id: d.tagId ?? null,
   };
   if (!log.note && !log.voice_text && !d.photoId && log.minutes == null && !parts.length) {
-    throw new Error("Add a note, a voice note, a photo, parts used or time on the job.");
+    throw new EmptyLogError();
   }
   return log;
 }
@@ -86,13 +94,20 @@ export function pruneCache(entries: CacheEntry[], max: number = CACHE_MAX): { ke
   return { keep: sorted.slice(0, max), drop: sorted.slice(max).map((e) => e.machineId) };
 }
 
-export function cacheAgeLabel(iso: string, now: Date = new Date()): string {
+/** "5 min ago". English unless a translator is given (brief 131: keys age.*). */
+export function cacheAgeLabel(iso: string, now: Date = new Date(), t?: Translate): string {
   const s = Math.max(0, (now.getTime() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-  const d = Math.round(s / 86400);
-  return `${d} day${d === 1 ? "" : "s"} ago`;
+  if (!t) {
+    if (s < 60) return "just now";
+    if (s < 3600) return `${Math.round(s / 60)} min ago`;
+    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+    const d = Math.round(s / 86400);
+    return `${d} day${d === 1 ? "" : "s"} ago`;
+  }
+  if (s < 60) return t("age.now");
+  if (s < 3600) return t("age.min", { n: Math.round(s / 60) });
+  if (s < 86400) return t("age.hour", { n: Math.round(s / 3600) });
+  return t("age.day", { n: Math.round(s / 86400) });
 }
 
 export function durationLabel(minutes: number): string {

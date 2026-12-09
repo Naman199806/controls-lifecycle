@@ -80,6 +80,14 @@ from .routes.day_one import router as day_one_router
 from .routes.references import router as references_router
 from .routes.answer_feedback import router as answer_feedback_router
 from .routes.line_hub import router as line_hub_router
+from .routes.sandbox import router as sandbox_router
+from .routes.cockpit import router as cockpit_router
+from .routes.ai_usage import router as ai_usage_router
+from .routes.moc import router as moc_router
+from .routes.projects import router as projects_router
+from .routes.readiness import router as readiness_router
+from .routes.line_members import router as line_members_router
+from .routes.alerts_rules import router as alerts_rules_router
 
 
 def create_app() -> FastAPI:
@@ -104,7 +112,8 @@ def create_app() -> FastAPI:
         personas_router, library_router, pilot_router, bulletins_router, notifications_router, floor_router,
         tenant_admin_router, connections_router, partners_router, plans_router,
         it_review_router, embed_router, chat_router, day_one_router, references_router, answer_feedback_router,
-        line_hub_router,
+        line_hub_router, sandbox_router, cockpit_router, ai_usage_router, moc_router, projects_router,
+        readiness_router, line_members_router, alerts_rules_router,
     ):
         app.include_router(r)
     register_readiness(app)

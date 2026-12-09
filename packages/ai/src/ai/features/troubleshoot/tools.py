@@ -84,6 +84,22 @@ class RoutineInfo:
     references: tuple[dict[str, Any], ...] = ()
 
 
+@dataclass(frozen=True)
+class LineSource:
+    """One piece of the line's official knowledge (brief 128), loaded by the caller from
+    ``store.line_hub.answer_sources`` in its order: line main first, then only the asker's own drafts."""
+    label: str                            # "line main" | "draft"
+    id: str                               # library_item id (line main) or workspace_item id (draft)
+    title: str
+    text: Optional[str] = None
+    kind: Optional[str] = None
+    revision_label: Optional[str] = None
+
+    @property
+    def is_draft(self) -> bool:
+        return self.label == "draft"
+
+
 @dataclass
 class MachineContext:
     machine_id: str
@@ -98,6 +114,7 @@ class MachineContext:
     manual_pages: list[ManualPage] = field(default_factory=list)
     work_orders: list[WorkOrderInfo] = field(default_factory=list)
     routines: list[RoutineInfo] = field(default_factory=list)
+    line_sources: list[LineSource] = field(default_factory=list)   # line main first, then the asker's drafts
 
     @property
     def machine_citation(self) -> Citation:
@@ -127,6 +144,13 @@ def wo_citation(w: WorkOrderInfo) -> Citation:
 
 def plc_citation(r: RoutineInfo) -> Citation:
     return Citation(f"plc:{r.program}/{r.routine}", "plc", f"PLC routine {r.program}/{r.routine}")
+
+
+def line_source_citation(s: LineSource, quote: Optional[str] = None) -> Citation:
+    if s.is_draft:
+        return Citation(f"draft:{s.id}", "draft", f"Your draft: {s.title} (draft)", quote=quote)
+    rev = f" (rev {s.revision_label})" if s.revision_label else ""
+    return Citation(f"linemain:{s.id}", "line_main", f"Line main: {s.title}{rev}", quote=quote)
 
 
 # ---- search helpers (deterministic) ------------------------------------------------------
@@ -177,6 +201,28 @@ def search_manuals(ctx: MachineContext, query: str) -> dict[str, Any]:
     if not out:
         return {"count": 0, "passages": [], "note": "not in the manuals on file for this machine"}
     return {"count": len(out), "passages": out}
+
+
+MAX_LINE_SOURCES = 5
+
+
+def search_line_main(ctx: MachineContext, query: str) -> dict[str, Any]:
+    """The line's released knowledge that matches the query, then the asker's own drafts that match.
+    Line main always comes before a draft, whatever the scores; a draft is labelled ``draft``."""
+    wanted = terms(query)
+    scored: list[tuple[int, int, int, LineSource]] = []
+    for order, src in enumerate(ctx.line_sources):
+        sc = _score(f"{src.title} {src.text or ''}", wanted) if wanted else 0
+        if sc or not wanted:
+            scored.append((1 if src.is_draft else 0, -sc, order, src))
+    scored.sort(key=lambda t: t[:3])
+    out = []
+    for _, neg, _, src in scored[:MAX_LINE_SOURCES]:
+        c = line_source_citation(src)
+        out.append({"source_id": c.id, "label": src.label, "title": src.title, "revision": src.revision_label,
+                    "text": (src.text or "")[:MAX_PASSAGE_CHARS], "score": -neg})
+    note = "" if out else "nothing on line main for this machine's line matches"
+    return {"count": len(out), "sources": out, **({"note": note} if note else {})}
 
 
 def lookup_fault_code(ctx: MachineContext, code: str) -> dict[str, Any]:
@@ -252,6 +298,8 @@ def _spec(name: str, desc: str, props: dict[str, Any], required: list[str]) -> T
 _S = {"type": "string"}
 TOOL_SPECS: list[ToolSpec] = [
     _spec("search_manuals", "Search this machine's manuals. Returns page-cited passages.", {"query": _S}, ["query"]),
+    _spec("search_line_main", "Search the line's official knowledge (line main) first; the asker's own drafts "
+          "come after and are labelled draft.", {"query": _S}, ["query"]),
     _spec("lookup_fault_code", "Look up a fault / alarm code in the machine's confirmed fault tables "
           "(meaning, causes, remedy, manual page).", {"code": _S}, ["code"]),
     _spec("get_machine_context", "The machine record: model, firmware, devices, key parts with lifecycle "
@@ -263,7 +311,7 @@ TOOL_SPECS: list[ToolSpec] = [
 ]
 
 _FUNCS: dict[str, Callable[..., dict[str, Any]]] = {
-    "search_manuals": search_manuals, "lookup_fault_code": lookup_fault_code,
+    "search_manuals": search_manuals, "search_line_main": search_line_main, "lookup_fault_code": lookup_fault_code,
     "get_machine_context": get_machine_context, "find_similar_work_orders": find_similar_work_orders,
     "explain_plc_routine": explain_plc_routine,
 }
@@ -320,11 +368,13 @@ def citation_index(ctx: MachineContext) -> dict[str, Citation]:
         idx[wo_citation(w).id] = wo_citation(w)
     for r in ctx.routines:
         idx[plc_citation(r).id] = plc_citation(r)
+    for src in ctx.line_sources:
+        idx[line_source_citation(src).id] = line_source_citation(src)
     return idx
 
 
-__all__ = ["Citation", "FaultCodeEntry", "MachineContext", "ManualPage", "PartInfo", "RoutineInfo", "TOOL_SPECS",
+__all__ = ["Citation", "FaultCodeEntry", "LineSource", "MachineContext", "ManualPage", "PartInfo", "RoutineInfo", "TOOL_SPECS",
            "WorkOrderInfo", "citation_index", "citations_in", "execute_tool", "explain_plc_routine",
-           "fault_citation", "find_similar_work_orders", "get_machine_context", "lookup_fault_code",
-           "manual_citation", "part_citation", "plc_citation", "search_manuals", "similar_work_orders", "terms",
+           "fault_citation", "find_similar_work_orders", "get_machine_context", "line_source_citation", "lookup_fault_code",
+           "manual_citation", "part_citation", "plc_citation", "search_line_main", "search_manuals", "similar_work_orders", "terms",
            "wo_citation"]

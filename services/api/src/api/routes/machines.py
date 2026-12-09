@@ -113,12 +113,13 @@ def get_device(device_id: UUID, principal=Depends(require("plant:read"))) -> Sto
 @router.get("/machines/{machine_id}/coverage", response_model=MatchResponse)
 def machine_coverage(
     machine_id: UUID,
-    storeroom_id: list[UUID] = Query(..., min_length=1),
+    storeroom_id: Optional[list[UUID]] = Query(default=None),
     principal=Depends(require("inventory:write")),
 ) -> MatchResponse:
     """Match a machine's installed devices against storerooms of the same plant.
 
-    The store cannot yet list storerooms by plant, so callers name them explicitly.
+    Name storerooms with ``storeroom_id`` to narrow it; without it every storeroom of the plant counts.
+    A plant with no storeroom yet returns no matches (nothing was checked), never an error.
     """
     from store import devices, lines, machines, storeroom
     from store import StoreNotFound
@@ -127,7 +128,14 @@ def machine_coverage(
         machine = machines.get(s, machine_id)
         plant_id = str(lines.get(s, machine.line_id).plant_id)
         items = []
-        for sid in storeroom_id:
+        if storeroom_id:
+            ids = list(storeroom_id)
+        else:
+            ids = [r.id for r in _drain(lambda c: storeroom.list_for_plant(s, UUID(plant_id), cursor=c,
+                                                                           limit=MAX_LIMIT))]
+        if not ids:
+            return MatchResponse(matches=[])
+        for sid in ids:
             room = storeroom.get(s, sid)
             if str(room.plant_id) != plant_id:
                 raise StoreNotFound(f"storeroom {sid} not found in this machine's plant")

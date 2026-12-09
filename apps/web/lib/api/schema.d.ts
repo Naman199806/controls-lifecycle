@@ -4,6 +4,42 @@
  */
 
 export interface paths {
+    "/ai-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Usage */
+        get: operations["get_usage_ai_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai-usage/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Budget */
+        get: operations["get_budget_ai_usage_budget_get"];
+        /** Put Budget */
+        put: operations["put_budget_ai_usage_budget_put"];
+        post?: never;
+        /** Delete Budget */
+        delete: operations["delete_budget_ai_usage_budget_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/alerts": {
         parameters: {
             query?: never;
@@ -2370,6 +2406,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/line-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Line Access */
+        get: operations["get_line_access_line_access_get"];
+        /** Set Line Access */
+        put: operations["set_line_access_line_access_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/line-hub/handovers": {
         parameters: {
             query?: never;
@@ -2509,6 +2563,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/line-members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Member */
+        delete: operations["remove_member_line_members__member_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Member */
+        patch: operations["update_member_line_members__member_id__patch"];
+        trace?: never;
+    };
+    "/lines/{line_id}/access/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Line Access */
+        get: operations["my_line_access_lines__line_id__access_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/accuracy": {
         parameters: {
             query?: never;
@@ -2536,6 +2625,24 @@ export interface paths {
         /** Line Activity */
         get: operations["line_activity_lines__line_id__activity_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/alert-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Alert Rules */
+        get: operations["get_alert_rules_lines__line_id__alert_rules_get"];
+        /** Put Alert Rules */
+        put: operations["put_alert_rules_lines__line_id__alert_rules_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2626,6 +2733,43 @@ export interface paths {
          * @description Publish drafts to line main: a change request with a readable diff and a reason, routed for review.
          */
         post: operations["open_cr_lines__line_id__change_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/cockpit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Cockpit */
+        get: operations["line_cockpit_lines__line_id__cockpit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/cockpit/digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Line Cockpit Digest
+         * @description The morning card: a short plain-text summary that links back to the cockpit. Same numbers as the screen.
+         */
+        get: operations["line_cockpit_digest_lines__line_id__cockpit_digest_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3015,6 +3159,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Members */
+        get: operations["list_members_lines__line_id__members_get"];
+        put?: never;
+        /** Add Member */
+        post: operations["add_member_lines__line_id__members_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/moc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Moc */
+        get: operations["list_moc_lines__line_id__moc_get"];
+        put?: never;
+        /** Create Moc */
+        post: operations["create_moc_lines__line_id__moc_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/moc/fmea-rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fmea Rows
+         * @description PFMEA rows (brief 106) a request can cite so the risk check shows their RPN.
+         */
+        get: operations["fmea_rows_lines__line_id__moc_fmea_rows_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/moc/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Register
+         * @description The audit register: every request of the line with who approved it and when, evidence and verification.
+         */
+        get: operations["register_lines__line_id__moc_register_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/moc/unapproved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unapproved
+         * @description PLC changes detected on the line with no approved MOC linked. A flag for the cockpit and the change log.
+         */
+        get: operations["unapproved_lines__line_id__moc_unapproved_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/oem/bulletins": {
         parameters: {
             query?: never;
@@ -3354,6 +3594,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Line Projects */
+        get: operations["list_line_projects_lines__line_id__projects_get"];
+        put?: never;
+        /** Create Project */
+        post: operations["create_project_lines__line_id__projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/proposals": {
         parameters: {
             query?: never;
@@ -3382,6 +3640,23 @@ export interface paths {
         put?: never;
         /** Generate Line Proposals */
         post: operations["generate_line_proposals_lines__line_id__proposals_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Readiness */
+        get: operations["line_readiness"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3895,7 +4170,8 @@ export interface paths {
          * Machine Coverage
          * @description Match a machine's installed devices against storerooms of the same plant.
          *
-         *     The store cannot yet list storerooms by plant, so callers name them explicitly.
+         *     Name storerooms with ``storeroom_id`` to narrow it; without it every storeroom of the plant counts.
+         *     A plant with no storeroom yet returns no matches (nothing was checked), never an error.
          */
         get: operations["machine_coverage_machines__machine_id__coverage_get"];
         put?: never;
@@ -4487,6 +4763,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/line-main": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Line Main */
+        get: operations["machine_line_main_machines__machine_id__line_main_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/live-watch": {
         parameters: {
             query?: never;
@@ -5008,6 +5301,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Alerts */
+        get: operations["my_alerts_me_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/alerts/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Alert Count */
+        get: operations["my_alert_count_me_alerts_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/alerts/{alert_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Alert */
+        get: operations["my_alert_me_alerts__alert_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/alerts/{alert_id}/ack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ack Alert */
+        post: operations["ack_alert_me_alerts__alert_id__ack_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/deliveries": {
         parameters: {
             query?: never;
@@ -5109,6 +5470,24 @@ export interface paths {
         post?: never;
         /** Reset My Profile */
         delete: operations["reset_my_profile_me_profile_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Push */
+        post: operations["add_push_me_push_subscriptions_post"];
+        /** Remove Push */
+        delete: operations["remove_push_me_push_subscriptions_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5347,6 +5726,167 @@ export interface paths {
         /** Save Migration Template */
         put: operations["save_migration_template_migration_templates__source___entity__put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/moc/controls-engineers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Engineers */
+        get: operations["get_engineers_moc_controls_engineers_get"];
+        /** Put Engineers */
+        put: operations["put_engineers_moc_controls_engineers_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/moc/plc-change-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plc Change Status
+         * @description For the PLC change log: which changes have an approved request and which are unapproved.
+         */
+        get: operations["plc_change_status_moc_plc_change_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/moc/{moc_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Moc */
+        get: operations["get_moc_moc__moc_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Moc */
+        patch: operations["patch_moc_moc__moc_id__patch"];
+        trace?: never;
+    };
+    "/moc/{moc_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide
+         * @description Approve, reject or comment. Approving and rejecting need an approver ``rules.moc_routing`` routes to today.
+         */
+        post: operations["decide_moc__moc_id__decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/moc/{moc_id}/implemented": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Implemented */
+        post: operations["implemented_moc__moc_id__implemented_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/moc/{moc_id}/kpi-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Kpi Check */
+        get: operations["get_kpi_check_moc__moc_id__kpi_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/moc/{moc_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Link */
+        post: operations["add_link_moc__moc_id__links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/moc/{moc_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Moc */
+        post: operations["submit_moc_moc__moc_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/moc/{moc_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify */
+        post: operations["verify_moc__moc_id__verify_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6421,6 +6961,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plant Projects */
+        get: operations["list_plant_projects_plants__plant_id__projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/referral": {
         parameters: {
             query?: never;
@@ -6548,7 +7105,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Storerooms
+         * @description The plant's storerooms; an empty page (not an error) when it has none yet.
+         */
+        get: operations["list_storerooms_plants__plant_id__storerooms_get"];
         put?: never;
         /** Create Storeroom */
         post: operations["create_storeroom_plants__plant_id__storerooms_post"];
@@ -6936,6 +7497,151 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/project-milestones/{milestone_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Project Milestone */
+        put: operations["update_project_milestone_project_milestones__milestone_id__put"];
+        post?: never;
+        /** Delete Project Milestone */
+        delete: operations["delete_project_milestone_project_milestones__milestone_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Project */
+        get: operations["get_project_projects__project_id__get"];
+        /** Update Project */
+        put: operations["update_project_projects__project_id__put"];
+        post?: never;
+        /** Delete Project */
+        delete: operations["delete_project_projects__project_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Project Link */
+        post: operations["add_project_link_projects__project_id__links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Project Link */
+        delete: operations["remove_project_link_projects__project_id__links__link_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/milestones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Project Milestone */
+        post: operations["add_project_milestone_projects__project_id__milestones_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/result-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recheck Result */
+        post: operations["recheck_result_projects__project_id__result_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Project Status
+         * @description Done runs the result check from the line's data; the same call again after more production days re-runs it.
+         */
+        post: operations["set_project_status_projects__project_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Project Update
+         * @description A person saves a note, or a summary / next steps that an AI drafted (flagged ai_drafted).
+         */
+        post: operations["add_project_update_projects__project_id__updates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/proposals/top": {
         parameters: {
             query?: never;
@@ -7107,6 +7813,131 @@ export interface paths {
          * @description Approved reference stories for the Customers page. No login, no tenant data beyond what the plant approved.
          */
         get: operations["public_references_public_references_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/sandbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Sandbox
+         * @description Open a private copy of Riverside Packaging, Line 2. Expired sandboxes are purged on the way in.
+         */
+        post: operations["create_sandbox_public_sandbox_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/sandbox/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sandbox Ask
+         * @description Canned answers by keyword. Each session may ask a few times; no model is called.
+         */
+        post: operations["sandbox_ask_public_sandbox_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/sandbox/cockpit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sandbox Cockpit */
+        get: operations["sandbox_cockpit_public_sandbox_cockpit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/sandbox/files-only": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Files Only Statement */
+        get: operations["files_only_statement_public_sandbox_files_only_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/sandbox/path": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sandbox Path */
+        get: operations["sandbox_path_public_sandbox_path_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/sandbox/path/{step}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sandbox Step */
+        get: operations["sandbox_step_public_sandbox_path__step__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/sandbox/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sandbox Session */
+        get: operations["sandbox_session_public_sandbox_session_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8363,6 +9194,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trial/files-only": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Files Only Trial */
+        get: operations["get_files_only_trial_trial_files_only_get"];
+        put?: never;
+        /**
+         * Start Files Only Trial
+         * @description Mark the caller's workspace as a files-only trial (idempotent). Upload with the normal import.
+         */
+        post: operations["start_files_only_trial_trial_files_only_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/verdict": {
         parameters: {
             query?: never;
@@ -8813,6 +9665,147 @@ export interface components {
             /** Total Count */
             total_count: number;
         };
+        /** AiUsageBudgetIn */
+        AiUsageBudgetIn: {
+            /**
+             * Alert At Pct
+             * @default 80
+             */
+            alert_at_pct: number;
+            /**
+             * Monthly Cap Usd
+             * @description USD per calendar month (UTC)
+             */
+            monthly_cap_usd: number;
+        };
+        /** AiUsageBudgetOut */
+        AiUsageBudgetOut: {
+            /** Alert At Pct */
+            alert_at_pct: number;
+            /** Message */
+            message: string;
+            /** Month */
+            month: string;
+            /** Monthly Cap Usd */
+            monthly_cap_usd: number | null;
+            /** Pct */
+            pct: number | null;
+            /** Spent Usd */
+            spent_usd: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "unlimited" | "ok" | "warn" | "exhausted";
+        };
+        /** AiUsageFeatureOut */
+        AiUsageFeatureOut: {
+            /**
+             * Cache Hit Rate
+             * @description Cache hits / (cache hits + model calls); null with none
+             */
+            cache_hit_rate: number | null;
+            /** Cache Hits */
+            cache_hits: number;
+            /**
+             * Calls
+             * @description Every AI answer path: model calls + cache hits + budget fallbacks
+             */
+            calls: number;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Fallbacks */
+            fallbacks: number;
+            /** Feature */
+            feature: string;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Model Calls */
+            model_calls: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+        };
+        /** AiUsageLineOut */
+        AiUsageLineOut: {
+            /**
+             * Cache Hit Rate
+             * @description Cache hits / (cache hits + model calls); null with none
+             */
+            cache_hit_rate: number | null;
+            /** Cache Hits */
+            cache_hits: number;
+            /**
+             * Calls
+             * @description Every AI answer path: model calls + cache hits + budget fallbacks
+             */
+            calls: number;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Fallbacks */
+            fallbacks: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /**
+             * Line Id
+             * @description Null: usage not tied to one line
+             */
+            line_id: string | null;
+            /** Model Calls */
+            model_calls: number;
+            /** Name */
+            name: string | null;
+            /** Output Tokens */
+            output_tokens: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+        };
+        /** AiUsageSummaryOut */
+        AiUsageSummaryOut: {
+            budget: components["schemas"]["AiUsageBudgetOut"];
+            /** By Feature */
+            by_feature: components["schemas"]["AiUsageFeatureOut"][];
+            /** By Line */
+            by_line: components["schemas"]["AiUsageLineOut"][];
+            /**
+             * Cache Hit Rate
+             * @description Cache hits / (cache hits + model calls); null with none
+             */
+            cache_hit_rate: number | null;
+            /** Cache Hits */
+            cache_hits: number;
+            /**
+             * Calls
+             * @description Every AI answer path: model calls + cache hits + budget fallbacks
+             */
+            calls: number;
+            /** Cost Usd */
+            cost_usd: number;
+            /** Fallbacks */
+            fallbacks: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Model Calls */
+            model_calls: number;
+            /** Month */
+            month: string;
+            /**
+             * Note
+             * @default Cost is an estimate: tokens used x list price per model. Cache hits cost nothing. Latency percentiles cover real model calls only.
+             */
+            note: string;
+            /** Output Tokens */
+            output_tokens: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+        };
         /** AlarmChangeOut */
         AlarmChangeOut: {
             /** Change */
@@ -8880,6 +9873,66 @@ export interface components {
             /** Trigger Value */
             trigger_value: string | null;
         };
+        /** AlertEventOut */
+        AlertEventOut: {
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /**
+             * Change Request Id
+             * @description Set when the alert is a review waiting: approve from the phone
+             */
+            change_request_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deep Link */
+            deep_link: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Escalated
+             * @description True when this reached you because the line owner did not respond
+             */
+            escalated: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line_down" | "oee_below_target" | "unapproved_plc_change" | "review_waiting" | "critical_spare_below_min";
+            /** Label */
+            label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string | null;
+            /** Reason Note */
+            reason_note: string;
+            /** Rule */
+            rule: string;
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
+        };
+        /** AlertEventPage */
+        AlertEventPage: {
+            /** Items */
+            items: components["schemas"]["AlertEventOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Unread */
+            unread: number;
+        };
         /** AlertOut */
         AlertOut: {
             /** Body */
@@ -8931,6 +9984,117 @@ export interface components {
             next_cursor?: string | null;
             /** Unread Count */
             unread_count: number;
+        };
+        /** AlertRuleBody */
+        AlertRuleBody: {
+            /**
+             * Channel
+             * @default push
+             * @enum {string}
+             */
+            channel: "push" | "in_app";
+            /**
+             * Daily Cap
+             * @default 10
+             */
+            daily_cap: number;
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Escalate After Minutes
+             * @default 15
+             */
+            escalate_after_minutes: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line_down" | "oee_below_target" | "unapproved_plc_change" | "review_waiting" | "critical_spare_below_min";
+            /** Quiet End */
+            quiet_end?: string | null;
+            /** Quiet Start */
+            quiet_start?: string | null;
+            /** Threshold */
+            threshold?: number | null;
+            /**
+             * Utc Offset Minutes
+             * @default 0
+             */
+            utc_offset_minutes: number;
+        };
+        /** AlertRuleOut */
+        AlertRuleOut: {
+            /**
+             * Channel
+             * @default push
+             * @enum {string}
+             */
+            channel: "push" | "in_app";
+            /**
+             * Daily Cap
+             * @default 10
+             */
+            daily_cap: number;
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Escalate After Minutes
+             * @default 15
+             */
+            escalate_after_minutes: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line_down" | "oee_below_target" | "unapproved_plc_change" | "review_waiting" | "critical_spare_below_min";
+            /** Label */
+            label: string;
+            /** Quiet End */
+            quiet_end?: string | null;
+            /** Quiet Start */
+            quiet_start?: string | null;
+            /**
+             * Saved
+             * @description False = the default for the role, nothing saved yet
+             */
+            saved: boolean;
+            /** Threshold */
+            threshold?: number | null;
+            /** Unit */
+            unit: string;
+            /**
+             * Utc Offset Minutes
+             * @default 0
+             */
+            utc_offset_minutes: number;
+        };
+        /** AlertRulesIn */
+        AlertRulesIn: {
+            /** Rules */
+            rules: components["schemas"]["AlertRuleBody"][];
+        };
+        /** AlertRulesOut */
+        AlertRulesOut: {
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Role */
+            role: string;
+            /** Rules */
+            rules: components["schemas"]["AlertRuleOut"][];
+            /**
+             * Source
+             * @default Alerting rules alerting-1.0.0 (packages/rules/src/rules/alerting.py)
+             */
+            source: string;
         };
         /** AliasIn */
         AliasIn: {
@@ -10812,6 +11976,230 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** CockpitChangeOut */
+        CockpitChangeOut: {
+            /** Detail */
+            detail?: string | null;
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "main" | "plc" | "parameter";
+            /** Machine */
+            machine?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * When
+             * Format: date-time
+             */
+            when: string;
+        };
+        /** CockpitChangedOut */
+        CockpitChangedOut: {
+            /** Empty Main */
+            empty_main?: string | null;
+            /** Empty Parameters */
+            empty_parameters?: string | null;
+            /** Empty Plc */
+            empty_plc?: string | null;
+            /** Main */
+            main: components["schemas"]["CockpitChangeOut"][];
+            /** Parameters */
+            parameters: components["schemas"]["CockpitChangeOut"][];
+            /** Plc */
+            plc: components["schemas"]["CockpitChangeOut"][];
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+        };
+        /** CockpitDigestOut */
+        CockpitDigestOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Link */
+            link: string;
+            /** Subject */
+            subject: string;
+            /** Text */
+            text: string;
+        };
+        /** CockpitHealthOut */
+        CockpitHealthOut: {
+            /** Empty */
+            empty?: string | null;
+            /** Has Data */
+            has_data: boolean;
+            /** Label */
+            label: string;
+            /** Oee Points Change */
+            oee_points_change: number | null;
+            previous_week: components["schemas"]["CockpitOeeOut"];
+            /** Rule */
+            rule: string;
+            /** Source */
+            source: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "green" | "amber" | "red" | "unknown";
+            /** Target */
+            target: number;
+            /** Target Source */
+            target_source: string;
+            today: components["schemas"]["CockpitOeeOut"];
+            /**
+             * Trend
+             * @enum {string}
+             */
+            trend: "up" | "down" | "flat" | "unknown";
+            week: components["schemas"]["CockpitOeeOut"];
+        };
+        /** CockpitLossOut */
+        CockpitLossOut: {
+            /** Dollars */
+            dollars: number;
+            /** History Href */
+            history_href?: string | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Machine Href */
+            machine_href?: string | null;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name?: string | null;
+            /** Minutes */
+            minutes: number;
+        };
+        /** CockpitLossesOut */
+        CockpitLossesOut: {
+            /** Cost Per Hour */
+            cost_per_hour: number;
+            /** Cost Source */
+            cost_source: string;
+            /** Empty */
+            empty?: string | null;
+            /** Rows */
+            rows: components["schemas"]["CockpitLossOut"][];
+        };
+        /** CockpitOeeOut */
+        CockpitOeeOut: {
+            /** Availability */
+            availability: number | null;
+            /** Oee */
+            oee: number | null;
+            /** Performance */
+            performance: number | null;
+            /** Quality */
+            quality: number | null;
+        };
+        /** CockpitOut */
+        CockpitOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            changed: components["schemas"]["CockpitChangedOut"];
+            do_today: components["schemas"]["CockpitTodayOut"];
+            health: components["schemas"]["CockpitHealthOut"];
+            /** Line */
+            line: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            losses: components["schemas"]["CockpitLossesOut"];
+            /** Plant */
+            plant: string;
+            /** @description Null when projects are not set up: hide the card */
+            projects?: components["schemas"]["CockpitProjectsOut"] | null;
+        };
+        /** CockpitProjectOut */
+        CockpitProjectOut: {
+            /** Due On */
+            due_on?: string | null;
+            /** Href */
+            href: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner */
+            owner?: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** CockpitProjectsOut */
+        CockpitProjectsOut: {
+            /** Empty */
+            empty?: string | null;
+            /** Rows */
+            rows: components["schemas"]["CockpitProjectOut"][];
+        };
+        /** CockpitTodayItemOut */
+        CockpitTodayItemOut: {
+            /** Due On */
+            due_on?: string | null;
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: string[];
+            /** Href */
+            href: string;
+            /** Kind */
+            kind: string;
+            /** Machine */
+            machine?: string | null;
+            /** Rank */
+            rank: number;
+            /** Ref */
+            ref: string;
+            /** Rule */
+            rule: string;
+            /** Score */
+            score: number;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+        };
+        /** CockpitTodayOut */
+        CockpitTodayOut: {
+            /** Empty */
+            empty?: string | null;
+            /** Hidden */
+            hidden: number;
+            /** Items */
+            items: components["schemas"]["CockpitTodayItemOut"][];
+            /** Method Version */
+            method_version: string;
+            /**
+             * Notes
+             * @description Sources that could not be read, in plain words
+             */
+            notes?: string[];
+            /** Total */
+            total: number;
+        };
         /** CollectorAlarm */
         CollectorAlarm: {
             /** Alarm Number */
@@ -11215,6 +12603,11 @@ export interface components {
             text: string;
             /** Tool Calls Made */
             tool_calls_made: string[];
+        };
+        /** CountOut */
+        CountOut: {
+            /** Unread */
+            unread: number;
         };
         /** Counts */
         Counts: {
@@ -12559,6 +13952,127 @@ export interface components {
             /** Stories */
             stories: number;
         };
+        /** EngProjectIn */
+        EngProjectIn: {
+            /** Actual Cost */
+            actual_cost?: number | string | null;
+            /** Budget */
+            budget?: number | string | null;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Due Date */
+            due_date?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "quick_fix" | "improvement" | "retrofit" | "capex" | "npi";
+            /**
+             * Kpi
+             * @default oee
+             * @enum {string}
+             */
+            kpi: "oee" | "availability" | "performance" | "quality";
+            /**
+             * Kpi Baseline
+             * @description Percent before the project
+             */
+            kpi_baseline?: number | string | null;
+            /**
+             * Kpi Target
+             * @description Percent the project aims for
+             */
+            kpi_target?: number | string | null;
+            /** Machine Ids */
+            machine_ids?: string[];
+            /** Owner Name */
+            owner_name: string;
+            /** Sponsor */
+            sponsor?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+            /**
+             * Status
+             * @default idea
+             * @enum {string}
+             */
+            status: "idea" | "planned" | "in_progress" | "dropped";
+            /** Title */
+            title: string;
+        };
+        /** EngProjectOut */
+        EngProjectOut: {
+            /** Actual Cost */
+            actual_cost: number | null;
+            /** Budget */
+            budget: number | null;
+            /** Completed On */
+            completed_on: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "quick_fix" | "improvement" | "retrofit" | "capex" | "npi";
+            /**
+             * Kpi
+             * @enum {string}
+             */
+            kpi: "oee" | "availability" | "performance" | "quality";
+            /** Kpi Baseline */
+            kpi_baseline: number | null;
+            /** Kpi Target */
+            kpi_target: number | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Machine Ids */
+            machine_ids: string[];
+            /** Over Budget */
+            over_budget: boolean;
+            /** Overdue */
+            overdue: boolean;
+            /** Owner Name */
+            owner_name: string;
+            /** Result Headline */
+            result_headline: string | null;
+            /** Sponsor */
+            sponsor: string | null;
+            /** Start Date */
+            start_date: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "idea" | "planned" | "in_progress" | "done" | "dropped";
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /**
          * EquipmentRiskOut
          * @description Risk of the whole machine as one unit (rules.score_equipment): its own lifecycle, key spare parts,
@@ -13566,6 +15080,8 @@ export interface components {
             fetched_at: string;
             /** Fixes */
             fixes: components["schemas"]["FixOut"][];
+            /** Line Main */
+            line_main?: components["schemas"]["FloorLineMainOut"][];
             machine: components["schemas"]["FloorMachineOut"];
             /** Open Faults */
             open_faults: components["schemas"]["FaultOut"][];
@@ -13575,6 +15091,29 @@ export interface components {
             sops: components["schemas"]["FloorSopOut"][];
             /** Spares */
             spares: components["schemas"]["SpareOut"][];
+        };
+        /**
+         * FloorLineMainOut
+         * @description Brief 128: line main for this machine (its own items, then line-wide), then the asker's own drafts.
+         */
+        FloorLineMainOut: {
+            /** Kind */
+            kind: string;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "line main" | "draft";
+            /** Library Item Id */
+            library_item_id?: string | null;
+            /** Revision */
+            revision?: string | null;
+            /** Text */
+            text?: string | null;
+            /** Title */
+            title: string;
+            /** Workspace Item Id */
+            workspace_item_id?: string | null;
         };
         /** FloorLogIn */
         FloorLogIn: {
@@ -16056,6 +17595,18 @@ export interface components {
             /** Ucl */
             ucl: number;
         };
+        /** LineAccessIn */
+        LineAccessIn: {
+            /** Everyone Reads Every Line */
+            everyone_reads_every_line: boolean;
+        };
+        /** LineAccessOut */
+        LineAccessOut: {
+            /** Everyone Reads Every Line */
+            everyone_reads_every_line: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+        };
         /** LineActionOut */
         LineActionOut: {
             /** Action Kind */
@@ -16253,6 +17804,130 @@ export interface components {
             trend: components["schemas"]["KpiOee"][];
             window: components["schemas"]["KpiWindow"];
         };
+        /** LineMainForMachineOut */
+        LineMainForMachineOut: {
+            /** Items */
+            items: components["schemas"]["LineMainSourceOut"][];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /**
+             * Note
+             * @default Line main is the line's official content. A draft is yours only and is never used by anyone else.
+             */
+            note: string;
+        };
+        /** LineMainSourceOut */
+        LineMainSourceOut: {
+            /** Kind */
+            kind: string;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "line main" | "draft";
+            /** Library Item Id */
+            library_item_id: string | null;
+            /** Revision */
+            revision: string | null;
+            /** Text */
+            text: string | null;
+            /** Title */
+            title: string;
+            /** Workspace Item Id */
+            workspace_item_id: string | null;
+        };
+        /** LineMemberIn */
+        LineMemberIn: {
+            /** Display Name */
+            display_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "engineer" | "maintenance" | "operator" | "viewer" | "contractor";
+            /**
+             * Until
+             * @description Required for contractors: the last day they may read the line
+             */
+            until?: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** LineMemberOut */
+        LineMemberOut: {
+            /** Active */
+            active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Display Name */
+            display_name: string;
+            /** Expired */
+            expired: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "engineer" | "maintenance" | "operator" | "viewer" | "contractor";
+            /** Until */
+            until: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** LineMemberPatch */
+        LineMemberPatch: {
+            /**
+             * Clear Until
+             * @description Remove the end date (not for contractors)
+             * @default false
+             */
+            clear_until: boolean;
+            /** Display Name */
+            display_name?: string | null;
+            /** Role */
+            role?: ("owner" | "engineer" | "maintenance" | "operator" | "viewer" | "contractor") | null;
+            /** Until */
+            until?: string | null;
+        };
+        /** LineMembersOut */
+        LineMembersOut: {
+            /** Can Manage */
+            can_manage: boolean;
+            /** Everyone Reads Every Line */
+            everyone_reads_every_line: boolean;
+            /** Expiring Soon */
+            expiring_soon: components["schemas"]["LineMemberOut"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Members */
+            members: components["schemas"]["LineMemberOut"][];
+            /** Roles */
+            roles: ("owner" | "engineer" | "maintenance" | "operator" | "viewer" | "contractor")[];
+        };
         /** LineModel */
         LineModel: {
             actual?: components["schemas"]["ActualKpis"] | null;
@@ -16331,6 +18006,17 @@ export interface components {
              * @description Edit counter; send it back as expected_version when saving
              */
             version: number | null;
+        };
+        /** LineMyAccessOut */
+        LineMyAccessOut: {
+            /** Can Read */
+            can_read: boolean;
+            /** Expired */
+            expired: boolean;
+            /** Role */
+            role: ("owner" | "engineer" | "maintenance" | "operator" | "viewer" | "contractor") | null;
+            /** Until */
+            until: string | null;
         };
         /** LineOut */
         LineOut: {
@@ -18438,6 +20124,492 @@ export interface components {
             label: string;
             /** Section */
             section: string;
+        };
+        /** MocApprovalOut */
+        MocApprovalOut: {
+            /** Approver Id */
+            approver_id: string | null;
+            /** Approver Name */
+            approver_name: string;
+            /** Comment */
+            comment: string | null;
+            /** Covering For */
+            covering_for: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decision */
+            decision: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** MocChangeStatusOut */
+        MocChangeStatusOut: {
+            /** Approved */
+            approved: boolean;
+            /**
+             * Change Id
+             * Format: uuid
+             */
+            change_id: string;
+            /** Label */
+            label: string;
+            moc: components["schemas"]["MocRefOut"] | null;
+        };
+        /** MocCreateIn */
+        MocCreateIn: {
+            /** Fmea Row Ids */
+            fmea_row_ids?: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "plc" | "parameter" | "mechanical" | "part_substitution" | "procedure";
+            /** Machine Ids */
+            machine_ids: string[];
+            /** Reason */
+            reason: string;
+            /** Risk Notes */
+            risk_notes?: string | null;
+            /** Rollback Plan */
+            rollback_plan?: string | null;
+            /**
+             * Safety
+             * @description The requester says this touches safety
+             * @default false
+             */
+            safety: boolean;
+            /**
+             * Submit
+             * @default false
+             */
+            submit: boolean;
+            /** Title */
+            title: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** MocDecisionIn */
+        MocDecisionIn: {
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject" | "comment";
+            /**
+             * Your Name
+             * @description Defaults to your steward name
+             */
+            your_name?: string | null;
+        };
+        /** MocEngineerIn */
+        MocEngineerIn: {
+            /** Away From */
+            away_from?: string | null;
+            /** Away Until */
+            away_until?: string | null;
+            /** Display Name */
+            display_name: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** MocEngineerOut */
+        MocEngineerOut: {
+            /** Away From */
+            away_from: string | null;
+            /** Away Today */
+            away_today: boolean;
+            /** Away Until */
+            away_until: string | null;
+            /** Display Name */
+            display_name: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** MocEngineersIn */
+        MocEngineersIn: {
+            /** Engineers */
+            engineers: components["schemas"]["MocEngineerIn"][];
+        };
+        /** MocEngineersOut */
+        MocEngineersOut: {
+            /** Engineers */
+            engineers: components["schemas"]["MocEngineerOut"][];
+        };
+        /** MocFmeaOptionOut */
+        MocFmeaOptionOut: {
+            /** Ap */
+            ap: string | null;
+            /** Detection */
+            detection: number | null;
+            /** Failure Mode */
+            failure_mode: string;
+            /**
+             * Fmea Id
+             * Format: uuid
+             */
+            fmea_id: string;
+            /** Fmea Title */
+            fmea_title: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item */
+            item: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Occurrence */
+            occurrence: number | null;
+            /** Rpn */
+            rpn: number | null;
+            /** Severity */
+            severity: number | null;
+        };
+        /** MocFmeaOut */
+        MocFmeaOut: {
+            /** Ap */
+            ap: string | null;
+            /** Detection */
+            detection: number | null;
+            /** Failure Mode */
+            failure_mode: string;
+            /**
+             * Fmea Id
+             * Format: uuid
+             */
+            fmea_id: string;
+            /** Fmea Title */
+            fmea_title: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item */
+            item: string;
+            /** Occurrence */
+            occurrence: number | null;
+            /** Rpn */
+            rpn: number | null;
+            /** Severity */
+            severity: number | null;
+        };
+        /** MocKpiOut */
+        MocKpiOut: {
+            /** After Oee */
+            after_oee: number | null;
+            /** After Window */
+            after_window: {
+                [key: string]: string;
+            };
+            /** Before Oee */
+            before_oee: number | null;
+            /** Before Window */
+            before_window: {
+                [key: string]: string;
+            };
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "improved" | "worse" | "no_change" | "not_enough_data";
+            /** Note */
+            note: string;
+            /** Oee Points */
+            oee_points: number | null;
+            /** Source */
+            source: string;
+        };
+        /** MocLinkIn */
+        MocLinkIn: {
+            /** Library Revision Id */
+            library_revision_id?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Parameter Id */
+            parameter_id?: string | null;
+            /** Plc Change Id */
+            plc_change_id?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+        };
+        /** MocLinkOut */
+        MocLinkOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Href */
+            href?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Library Revision Id */
+            library_revision_id: string | null;
+            /** Note */
+            note: string | null;
+            /** Parameter Id */
+            parameter_id: string | null;
+            /** Plc Change Id */
+            plc_change_id: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Retroactive */
+            retroactive: boolean;
+        };
+        /** MocOut */
+        MocOut: {
+            /** Approvals */
+            approvals: components["schemas"]["MocApprovalOut"][];
+            /** Approved At */
+            approved_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Fmea Rows */
+            fmea_rows: components["schemas"]["MocFmeaOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Implemented At */
+            implemented_at: string | null;
+            /** Kind */
+            kind: string;
+            /** Kpi Check */
+            kpi_check: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Links */
+            links: components["schemas"]["MocLinkOut"][];
+            /** Machine Ids */
+            machine_ids: string[];
+            /** Machine Names */
+            machine_names: string[];
+            /** Max Rpn */
+            max_rpn: number | null;
+            /** Mine */
+            mine: boolean;
+            /** Next Step */
+            next_step: string;
+            /** Reason */
+            reason: string;
+            /** Ref */
+            ref: string;
+            /** Rejected Reason */
+            rejected_reason: string | null;
+            /** Requested By */
+            requested_by: string | null;
+            /** Requester Name */
+            requester_name: string;
+            /** Risk Notes */
+            risk_notes: string | null;
+            /** Rollback Plan */
+            rollback_plan: string | null;
+            routing: components["schemas"]["MocRoutingOut"] | null;
+            /** Safety */
+            safety: boolean;
+            /** Safety Matched */
+            safety_matched: string[];
+            /** Status */
+            status: string;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Verified At */
+            verified_at: string | null;
+            /** Verify Note */
+            verify_note: string | null;
+        };
+        /** MocPage */
+        MocPage: {
+            /** Items */
+            items: components["schemas"]["MocOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** MocPatchIn */
+        MocPatchIn: {
+            /** Fmea Row Ids */
+            fmea_row_ids?: string[] | null;
+            /** Kind */
+            kind?: ("plc" | "parameter" | "mechanical" | "part_substitution" | "procedure") | null;
+            /** Machine Ids */
+            machine_ids?: string[] | null;
+            /** Reason */
+            reason?: string | null;
+            /** Risk Notes */
+            risk_notes?: string | null;
+            /** Rollback Plan */
+            rollback_plan?: string | null;
+            /** Safety */
+            safety?: boolean | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** MocRefOut */
+        MocRefOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ref */
+            ref: string;
+            /** Title */
+            title: string;
+        };
+        /** MocRoutingOut */
+        MocRoutingOut: {
+            /**
+             * Approval
+             * @enum {string}
+             */
+            approval: "pending" | "approved" | "rejected" | "blocked";
+            /** Can Decide */
+            can_decide: boolean;
+            /** Pending */
+            pending: string[];
+            /** Reasons */
+            reasons: string[];
+            /** Rules */
+            rules: string[];
+            /** Safety */
+            safety: boolean;
+            /** Safety Matched */
+            safety_matched: string[];
+            /** Slots */
+            slots: components["schemas"]["MocSlotOut"][];
+            /** Source */
+            source: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "routed" | "unrouted";
+            /** Warnings */
+            warnings: string[];
+        };
+        /** MocSlotOut */
+        MocSlotOut: {
+            /** Candidate Names */
+            candidate_names: string[];
+            /** Candidates */
+            candidates: string[];
+            /** Covering */
+            covering: string | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Rule */
+            rule: string;
+            /** Satisfied By */
+            satisfied_by?: string | null;
+            /** Satisfied By Name */
+            satisfied_by_name?: string | null;
+            /** Source */
+            source: string;
+        };
+        /** MocSubmitIn */
+        MocSubmitIn: {
+            /** Safety */
+            safety?: boolean | null;
+        };
+        /** MocUnapprovedList */
+        MocUnapprovedList: {
+            /** Count */
+            count: number;
+            /** Items */
+            items: components["schemas"]["MocUnapprovedOut"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Note
+             * @default Racklore only reads PLC exports. An unapproved change is flagged here; nothing blocks or changes the PLC.
+             */
+            note: string;
+        };
+        /** MocUnapprovedOut */
+        MocUnapprovedOut: {
+            /** Candidates */
+            candidates: components["schemas"]["MocRefOut"][];
+            /**
+             * Change Id
+             * Format: uuid
+             */
+            change_id: string;
+            /**
+             * Detected At
+             * Format: date-time
+             */
+            detected_at: string;
+            /** Href */
+            href: string;
+            /**
+             * Label
+             * @default Unapproved change
+             */
+            label: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Pending */
+            pending: components["schemas"]["MocRefOut"][];
+            /** Summary */
+            summary: {
+                [key: string]: unknown;
+            };
+        };
+        /** MocVerifyIn */
+        MocVerifyIn: {
+            /**
+             * Kpi Check
+             * @description Keep the OEE before/after check with the verification
+             * @default false
+             */
+            kpi_check: boolean;
+            /** Note */
+            note: string;
         };
         /** ModelWindow */
         ModelWindow: {
@@ -21768,6 +23940,140 @@ export interface components {
             /** You Get */
             you_get?: string[];
         };
+        /** ProjectDetailOut */
+        ProjectDetailOut: {
+            /** Actual Cost */
+            actual_cost: number | null;
+            /** Budget */
+            budget: number | null;
+            /** Completed On */
+            completed_on: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            /**
+             * Downtime Cost Per Hour
+             * @description The line's setting used for payback
+             */
+            downtime_cost_per_hour: number | null;
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "quick_fix" | "improvement" | "retrofit" | "capex" | "npi";
+            /**
+             * Kpi
+             * @enum {string}
+             */
+            kpi: "oee" | "availability" | "performance" | "quality";
+            /** Kpi Baseline */
+            kpi_baseline: number | null;
+            /** Kpi Target */
+            kpi_target: number | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Links */
+            links: components["schemas"]["ProjectLinkOut"][];
+            /** Machine Ids */
+            machine_ids: string[];
+            /** Milestones */
+            milestones: components["schemas"]["ProjectMilestoneOut"][];
+            /** Over Budget */
+            over_budget: boolean;
+            /** Overdue */
+            overdue: boolean;
+            /** Owner Name */
+            owner_name: string;
+            result: components["schemas"]["ProjectResultOut"] | null;
+            /** Result Headline */
+            result_headline: string | null;
+            /** Sponsor */
+            sponsor: string | null;
+            /** Start Date */
+            start_date: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "idea" | "planned" | "in_progress" | "done" | "dropped";
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updates */
+            updates: components["schemas"]["ProjectUpdateOut"][];
+        };
+        /** ProjectImpactOut */
+        ProjectImpactOut: {
+            after: components["schemas"]["ProjectSideOut"];
+            before: components["schemas"]["ProjectSideOut"];
+            /** Calculator Version */
+            calculator_version: string;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "high" | "medium" | "low" | "none";
+            /** Data Sources */
+            data_sources: string[];
+            /** Delta Points */
+            delta_points: number | null;
+            /** Formula */
+            formula: {
+                [key: string]: string;
+            };
+            /**
+             * Headline
+             * @description For example "improved, +3.1 OEE points"
+             */
+            headline: string;
+            /** Kpi */
+            kpi: string;
+            /** Kpi Label */
+            kpi_label: string;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "improved" | "no_change" | "worse" | "not_enough_data";
+            /**
+             * Reason
+             * @description Why there is no number
+             */
+            reason: string | null;
+            /** Shifts */
+            shifts: string[];
+            /** Source */
+            source: string;
+            /** Target Reached */
+            target_reached: boolean | null;
+            /**
+             * Threshold Points
+             * @description The noise band: the change must exceed it
+             */
+            threshold_points: number | null;
+            /** Warnings */
+            warnings: string[];
+        };
         /** ProjectIn */
         ProjectIn: {
             /**
@@ -21788,6 +24094,93 @@ export interface components {
              * @enum {string}
              */
             visibility: "private" | "shared";
+        };
+        /** ProjectLinkIn */
+        ProjectLinkIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "improvement_proposal" | "roadmap_scenario" | "workspace_item";
+            /**
+             * Ref Id
+             * Format: uuid
+             */
+            ref_id: string;
+        };
+        /** ProjectLinkOut */
+        ProjectLinkOut: {
+            /** Href */
+            href: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "improvement_proposal" | "roadmap_scenario" | "workspace_item";
+            /**
+             * Ref Id
+             * Format: uuid
+             */
+            ref_id: string;
+            /**
+             * Title
+             * @description Read live from the linked item, never copied
+             */
+            title: string | null;
+        };
+        /** ProjectListOut */
+        ProjectListOut: {
+            /** Items */
+            items: components["schemas"]["EngProjectOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            totals: components["schemas"]["ProjectTotalsOut"];
+        };
+        /** ProjectMilestoneIn */
+        ProjectMilestoneIn: {
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Title */
+            title: string;
+        };
+        /** ProjectMilestoneOut */
+        ProjectMilestoneOut: {
+            /** Done On */
+            done_on: string | null;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Overdue */
+            overdue: boolean;
+            /** Title */
+            title: string;
+        };
+        /** ProjectMilestonePatch */
+        ProjectMilestonePatch: {
+            /**
+             * Done On
+             * @description null marks it not done
+             */
+            done_on?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** Title */
+            title?: string | null;
         };
         /** ProjectOut */
         ProjectOut: {
@@ -21818,6 +24211,166 @@ export interface components {
             title: string;
             /** Visibility */
             visibility: string;
+        };
+        /**
+         * ProjectPatch
+         * @description Only the fields sent change; null clears the optional ones.
+         */
+        ProjectPatch: {
+            /** Actual Cost */
+            actual_cost?: number | string | null;
+            /** Budget */
+            budget?: number | string | null;
+            /** Description */
+            description?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** Kind */
+            kind?: ("quick_fix" | "improvement" | "retrofit" | "capex" | "npi") | null;
+            /** Kpi */
+            kpi?: ("oee" | "availability" | "performance" | "quality") | null;
+            /** Kpi Baseline */
+            kpi_baseline?: number | string | null;
+            /** Kpi Target */
+            kpi_target?: number | string | null;
+            /** Machine Ids */
+            machine_ids?: string[] | null;
+            /** Owner Name */
+            owner_name?: string | null;
+            /** Sponsor */
+            sponsor?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** ProjectPaybackOut */
+        ProjectPaybackOut: {
+            /** Actual Cost */
+            actual_cost: number | null;
+            /** Downtime Cost Per Hour */
+            downtime_cost_per_hour: number | null;
+            /** Formula */
+            formula: string;
+            /** Message */
+            message: string;
+            /** Minutes Gained Per Day */
+            minutes_gained_per_day: number | null;
+            /** Payback Months */
+            payback_months: number | null;
+            /** Production Days Per Year */
+            production_days_per_year: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "no_gain" | "needs_cost" | "needs_downtime_cost" | "needs_result";
+            /** Value Per Day */
+            value_per_day: number | null;
+            /** Value Per Year */
+            value_per_year: number | null;
+        };
+        /** ProjectResultOut */
+        ProjectResultOut: {
+            impact: components["schemas"]["ProjectImpactOut"];
+            /**
+             * Label
+             * @default Rules and your MES data · deterministic · a person decides
+             */
+            label: string;
+            payback: components["schemas"]["ProjectPaybackOut"];
+        };
+        /** ProjectSideOut */
+        ProjectSideOut: {
+            /**
+             * End
+             * Format: date
+             * @description Exclusive
+             */
+            end: string;
+            /** Periods */
+            periods: number;
+            /** Planned Downtime Minutes */
+            planned_downtime_minutes: number;
+            /** Planned Production Minutes */
+            planned_production_minutes: number;
+            /** Production Days */
+            production_days: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * Value
+             * @description The KPI over the window, percent
+             */
+            value: number | null;
+        };
+        /** ProjectStatusIn */
+        ProjectStatusIn: {
+            /**
+             * Completed On
+             * @description Day it was finished (done only); default today
+             */
+            completed_on?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "idea" | "planned" | "in_progress" | "done" | "dropped";
+        };
+        /** ProjectTotalsOut */
+        ProjectTotalsOut: {
+            /** Actual Cost */
+            actual_cost: number;
+            /** Budget */
+            budget: number;
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** Count */
+            count: number;
+        };
+        /** ProjectUpdateIn */
+        ProjectUpdateIn: {
+            /**
+             * Ai Drafted
+             * @default false
+             */
+            ai_drafted: boolean;
+            /** Ai Model */
+            ai_model?: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Kind
+             * @default note
+             * @enum {string}
+             */
+            kind: "note" | "summary" | "next_steps";
+        };
+        /** ProjectUpdateOut */
+        ProjectUpdateOut: {
+            /** Ai Drafted */
+            ai_drafted: boolean;
+            /** Ai Model */
+            ai_model: string | null;
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
         };
         /** ProposalOut */
         ProposalOut: {
@@ -22131,6 +24684,30 @@ export interface components {
             publication: components["schemas"]["PublicationOut"];
             reach?: components["schemas"]["Reach"] | null;
         };
+        /** PushDeleteIn */
+        PushDeleteIn: {
+            /** Endpoint */
+            endpoint: string;
+        };
+        /** PushIn */
+        PushIn: {
+            /** Auth */
+            auth: string;
+            /** Endpoint */
+            endpoint: string;
+            /** P256Dh */
+            p256dh: string;
+            /** User Agent */
+            user_agent?: string | null;
+        };
+        /** PushOut */
+        PushOut: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
         /** QuietHours */
         QuietHours: {
             /** End */
@@ -22352,6 +24929,99 @@ export interface components {
             k: number;
             /** Plants */
             plants?: number | null;
+        };
+        /** ReadinessCapabilityOut */
+        ReadinessCapabilityOut: {
+            /** Fix Kind */
+            fix_kind?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** ReadinessFixOut */
+        ReadinessFixOut: {
+            /**
+             * Href
+             * @description Where in the app to do it
+             */
+            href: string;
+            /** Kind */
+            kind: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name?: string | null;
+            /**
+             * Points
+             * @description Score it would add
+             */
+            points: number;
+            /** Rank */
+            rank: number;
+            /** Text */
+            text: string;
+            /**
+             * Unlocks
+             * @description Answers this fix makes possible
+             */
+            unlocks: number;
+        };
+        /** ReadinessMachineOut */
+        ReadinessMachineOut: {
+            /** Can */
+            can: components["schemas"]["ReadinessCapabilityOut"][];
+            /** Cannot */
+            cannot: components["schemas"]["ReadinessCapabilityOut"][];
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Name */
+            name: string;
+        };
+        /** ReadinessOut */
+        ReadinessOut: {
+            /**
+             * Fixes
+             * @description Top 10, ranked by answers unlocked
+             */
+            fixes: components["schemas"]["ReadinessFixOut"][];
+            /** Fixes Total */
+            fixes_total: number;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Machines */
+            machines: components["schemas"]["ReadinessMachineOut"][];
+            /** Parts */
+            parts: components["schemas"]["ReadinessPartOut"][];
+            /** Score */
+            score: number;
+        };
+        /** ReadinessPartOut */
+        ReadinessPartOut: {
+            /** Have */
+            have: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Points
+             * @description Points earned: weight x have/total
+             */
+            points: number;
+            /** Total */
+            total: number;
+            /**
+             * Weight
+             * @description Points this part is worth out of 100
+             */
+            weight: number;
         };
         /** Rebuilt */
         Rebuilt: {
@@ -24124,6 +26794,126 @@ export interface components {
              * Format: uuid
              */
             source_id: string;
+        };
+        /** SandboxAskIn */
+        SandboxAskIn: {
+            /** Question */
+            question: string;
+        };
+        /** SandboxAskOut */
+        SandboxAskOut: {
+            /** Answer */
+            answer: string;
+            /** Asks Left */
+            asks_left: number;
+            /**
+             * Canned
+             * @default true
+             */
+            canned: boolean;
+            /**
+             * Note
+             * @default Sample answers only. A person decides what is safe to install.
+             */
+            note: string;
+        };
+        /** SandboxCitationOut */
+        SandboxCitationOut: {
+            /** File */
+            file: string;
+            /** Label */
+            label: string;
+            /** Locator */
+            locator: string;
+            /** Quote */
+            quote?: string | null;
+        };
+        /** SandboxCockpitOut */
+        SandboxCockpitOut: {
+            /** Cleanup Notes */
+            cleanup_notes: string[];
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Line */
+            line: string;
+            /** Machines */
+            machines: {
+                [key: string]: unknown;
+            }[];
+            /** Open Questions */
+            open_questions: string[];
+            /** Plant */
+            plant: string;
+        };
+        /** SandboxFilesOnlyOut */
+        SandboxFilesOnlyOut: {
+            /**
+             * Collector Enabled
+             * @default false
+             */
+            collector_enabled: boolean;
+            /**
+             * Files Only
+             * @default true
+             */
+            files_only: boolean;
+            /**
+             * Network Access
+             * @default false
+             */
+            network_access: boolean;
+            /** Started At */
+            started_at?: string | null;
+            /** Statement */
+            statement: string;
+        };
+        /** SandboxSessionOut */
+        SandboxSessionOut: {
+            /** Asks Left */
+            asks_left: number;
+            /** Expires At */
+            expires_at: string;
+            /** Line */
+            line: string;
+            /** Plant */
+            plant: string;
+            /** Seconds Left */
+            seconds_left: number;
+            /** Steps */
+            steps: string[];
+            /**
+             * Synthetic
+             * @default true
+             */
+            synthetic: boolean;
+            /**
+             * Token
+             * @description Only on creation. Send it as X-Sandbox-Token.
+             */
+            token?: string | null;
+            /** Visited */
+            visited: string[];
+        };
+        /** SandboxStepOut */
+        SandboxStepOut: {
+            /** Body */
+            body: string;
+            /** Citations */
+            citations: components["schemas"]["SandboxCitationOut"][];
+            /** Headline */
+            headline: string;
+            /** Next */
+            next?: string | null;
+            /** Spare */
+            spare?: {
+                [key: string]: unknown;
+            } | null;
+            /** Step */
+            step: string;
+            /** Title */
+            title: string;
         };
         /** SaveIn */
         SaveIn: {
@@ -26054,6 +28844,13 @@ export interface components {
             name: string;
             /** Plant Id */
             plant_id?: string | null;
+        };
+        /** StoreroomPage */
+        StoreroomPage: {
+            /** Items */
+            items: components["schemas"]["StoreroomOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** StoryApproveIn */
         StoryApproveIn: {
@@ -28308,6 +31105,111 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_usage_ai_usage_get: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM, UTC; default this month */
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiUsageSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_budget_ai_usage_budget_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiUsageBudgetOut"];
+                };
+            };
+        };
+    };
+    put_budget_ai_usage_budget_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiUsageBudgetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiUsageBudgetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_budget_ai_usage_budget_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiUsageBudgetOut"];
+                };
+            };
+        };
+    };
     list_alerts_alerts_get: {
         parameters: {
             query?: {
@@ -33153,6 +36055,59 @@ export interface operations {
             };
         };
     };
+    get_line_access_line_access_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineAccessOut"];
+                };
+            };
+        };
+    };
+    set_line_access_line_access_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineAccessIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineAccessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     handovers_line_hub_handovers_get: {
         parameters: {
             query?: {
@@ -33414,6 +36369,101 @@ export interface operations {
             };
         };
     };
+    remove_member_line_members__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_member_line_members__member_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineMemberPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineMemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_line_access_lines__line_id__access_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineMyAccessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_accuracy_lines__line_id__accuracy_get: {
         parameters: {
             query?: {
@@ -33467,6 +36517,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_alert_rules_lines__line_id__alert_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertRulesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_alert_rules_lines__line_id__alert_rules_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertRulesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertRulesOut"];
                 };
             };
             /** @description Validation Error */
@@ -33678,6 +36794,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_cockpit_lines__line_id__cockpit_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CockpitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_cockpit_digest_lines__line_id__cockpit_digest_get: {
+        parameters: {
+            query?: {
+                /** @description Web app origin for the link */
+                base_url?: string;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CockpitDigestOut"];
                 };
             };
             /** @description Validation Error */
@@ -34636,6 +37817,244 @@ export interface operations {
             };
         };
     };
+    list_members_lines__line_id__members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineMembersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_member_lines__line_id__members_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LineMemberIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineMemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_moc_lines__line_id__moc_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "review" | "approved" | "rejected" | "implemented" | "verified") | null;
+                kind?: ("plc" | "parameter" | "mechanical" | "part_substitution" | "procedure") | null;
+                machine_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_moc_lines__line_id__moc_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MocCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fmea_rows_lines__line_id__moc_fmea_rows_get: {
+        parameters: {
+            query?: {
+                machine_id?: string[];
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocFmeaOptionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_lines__line_id__moc_register_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "pdf" | "json";
+                status?: ("draft" | "review" | "approved" | "rejected" | "implemented" | "verified") | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unapproved_lines__line_id__moc_unapproved_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocUnapprovedList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_oem_bulletins_lines__line_id__oem_bulletins_get: {
         parameters: {
             query?: never;
@@ -35434,6 +38853,76 @@ export interface operations {
             };
         };
     };
+    list_line_projects_lines__line_id__projects_get: {
+        parameters: {
+            query?: {
+                status?: ("idea" | "planned" | "in_progress" | "done" | "dropped") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_project_lines__line_id__projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EngProjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_line_proposals_lines__line_id__proposals_get: {
         parameters: {
             query?: {
@@ -35491,6 +38980,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["api__routes__proposals__GenerateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_readiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessOut"];
                 };
             };
             /** @description Validation Error */
@@ -36692,8 +40212,8 @@ export interface operations {
     };
     machine_coverage_machines__machine_id__coverage_get: {
         parameters: {
-            query: {
-                storeroom_id: string[];
+            query?: {
+                storeroom_id?: string[] | null;
             };
             header?: never;
             path: {
@@ -37955,6 +41475,37 @@ export interface operations {
             };
         };
     };
+    machine_line_main_machines__machine_id__line_main_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineMainForMachineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_live_watch_machines__machine_id__live_watch_get: {
         parameters: {
             query?: never;
@@ -39141,6 +42692,121 @@ export interface operations {
             };
         };
     };
+    my_alerts_me_alerts_get: {
+        parameters: {
+            query?: {
+                open_only?: boolean;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertEventPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_alert_count_me_alerts_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"];
+                };
+            };
+        };
+    };
+    my_alert_me_alerts__alert_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ack_alert_me_alerts__alert_id__ack_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertEventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_deliveries_me_deliveries_get: {
         parameters: {
             query?: {
@@ -39409,6 +43075,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+        };
+    };
+    add_push_me_push_subscriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_push_me_push_subscriptions_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -39888,6 +43620,358 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MigrationTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_engineers_moc_controls_engineers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocEngineersOut"];
+                };
+            };
+        };
+    };
+    put_engineers_moc_controls_engineers_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MocEngineersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocEngineersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plc_change_status_moc_plc_change_status_get: {
+        parameters: {
+            query: {
+                change_id: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocChangeStatusOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_moc_moc__moc_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_moc_moc__moc_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MocPatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_moc__moc_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MocDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    implemented_moc__moc_id__implemented_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_kpi_check_moc__moc_id__kpi_check_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocKpiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_link_moc__moc_id__links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MocLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_moc_moc__moc_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MocSubmitIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_moc__moc_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                moc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MocVerifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MocOut"];
                 };
             };
             /** @description Validation Error */
@@ -42175,6 +46259,41 @@ export interface operations {
             };
         };
     };
+    list_plant_projects_plants__plant_id__projects_get: {
+        parameters: {
+            query?: {
+                status?: ("idea" | "planned" | "in_progress" | "done" | "dropped") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     put_plant_referral_plants__plant_id__referral_put: {
         parameters: {
             query?: never;
@@ -42426,6 +46545,40 @@ export interface operations {
                 };
                 content: {
                     "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_storerooms_plants__plant_id__storerooms_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreroomPage"];
                 };
             };
             /** @description Validation Error */
@@ -43242,6 +47395,370 @@ export interface operations {
             };
         };
     };
+    update_project_milestone_project_milestones__milestone_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                milestone_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectMilestonePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project_milestone_project_milestones__milestone_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                milestone_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_projects__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_project_projects__project_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project_projects__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_project_link_projects__project_id__links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_project_link_projects__project_id__links__link_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_project_milestone_projects__project_id__milestones_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectMilestoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recheck_result_projects__project_id__result_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_project_status_projects__project_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_project_update_projects__project_id__updates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     top_opportunity_proposals_top_get: {
         parameters: {
             query?: never;
@@ -43609,6 +48126,207 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicReferencesOut"];
+                };
+            };
+        };
+    };
+    create_sandbox_public_sandbox_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SandboxSessionOut"];
+                };
+            };
+        };
+    };
+    sandbox_ask_public_sandbox_ask_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-sandbox-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SandboxAskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SandboxAskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sandbox_cockpit_public_sandbox_cockpit_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-sandbox-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SandboxCockpitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    files_only_statement_public_sandbox_files_only_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SandboxFilesOnlyOut"];
+                };
+            };
+        };
+    };
+    sandbox_path_public_sandbox_path_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-sandbox-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SandboxStepOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sandbox_step_public_sandbox_path__step__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-sandbox-token"?: string | null;
+            };
+            path: {
+                step: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SandboxStepOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sandbox_session_public_sandbox_session_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-sandbox-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SandboxSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -46230,6 +50948,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_files_only_trial_trial_files_only_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SandboxFilesOnlyOut"];
+                };
+            };
+        };
+    };
+    start_files_only_trial_trial_files_only_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SandboxFilesOnlyOut"];
                 };
             };
         };

@@ -97,6 +97,18 @@ export interface FloorLogOut {
   created_at: string;
 }
 
+/** Line main for a machine (brief 128): kept with the saved card, so it opens without signal. A draft is the
+ *  signed-in person's own and is labelled; a card saved before brief 128 has no `line_main`. */
+export interface FloorLineMain {
+  label: "line main" | "draft";
+  title: string;
+  kind: string;
+  revision: string | null;
+  text: string | null;
+  library_item_id: string | null;
+  workspace_item_id: string | null;
+}
+
 export interface FloorCard {
   machine: { id: string; name: string; line_id: string; line_name: string; plant_id: string; plant_name: string };
   open_faults: FloorFault[];
@@ -104,6 +116,7 @@ export interface FloorCard {
   spares: FloorSpare[];
   sops: FloorSop[];
   recent_logs: FloorLogOut[];
+  line_main?: FloorLineMain[];
   fetched_at: string;
 }
 

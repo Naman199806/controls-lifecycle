@@ -12,7 +12,7 @@ import binascii
 import json
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from uuid import UUID
 
 from parser import normalize_catalog_number
@@ -441,3 +441,405 @@ def claim_digest(s: TenantSession, week_start: date, alert_count: int) -> bool:
                     t=s.tenant_id, u=s.user_id, w=week_start, n=max(0, int(alert_count)))
     return r is not None
 
+
+
+# ---- line-owner alerts on the phone (brief 129) -----------------------------------------------
+# Rules, push subscriptions and the alert_event log (db/migrations/0058). The decision of what to send is
+# ``rules.alerting`` (store never imports rules); the worker reads ``evaluation_inputs``, decides, and writes
+# ``record_sends``. A person reads and acknowledges only their own events (RLS).
+
+RULE_KINDS = frozenset({"line_down", "oee_below_target", "unapproved_plc_change", "review_waiting",
+                        "critical_spare_below_min"})   # must match alert_rule.kind (0058); a test keeps them in sync
+CHANNELS = frozenset({"push", "in_app"})
+MAX_RULES_PER_SAVE = 20
+MAX_PUSH_PER_USER = 10
+FACT_LOOKBACK_HOURS = 24
+STATE_LOOKBACK_DAYS = 7
+EXISTING_LOOKBACK_HOURS = 48
+MAX_EVENTS_PAGE = 100
+_HHMM_OK = frozenset(f"{h:02d}:{m:02d}" for h in range(24) for m in range(60))
+
+
+@dataclass(frozen=True)
+class AlertRuleIn:
+    kind: str
+    threshold: float | None = None
+    enabled: bool = True
+    channel: str = "push"
+    quiet_start: str | None = None
+    quiet_end: str | None = None
+    utc_offset_minutes: int = 0
+    escalate_after_minutes: int = 15
+    daily_cap: int = 10
+
+
+@dataclass(frozen=True)
+class AlertRule:
+    id: UUID
+    line_id: UUID
+    user_id: UUID
+    kind: str
+    threshold: float | None
+    enabled: bool
+    channel: str
+    quiet_start: str | None
+    quiet_end: str | None
+    utc_offset_minutes: int
+    escalate_after_minutes: int
+    daily_cap: int
+
+
+@dataclass(frozen=True)
+class AlertEvent:
+    id: UUID
+    line_id: UUID
+    line_name: str | None
+    recipient_id: UUID
+    kind: str
+    event_key: str
+    title: str
+    detail: str
+    deep_link: str
+    channel: str
+    rule: str
+    source: str
+    reason_note: str
+    escalated_from: str | None
+    created_at: datetime
+    acknowledged_at: datetime | None
+
+
+@dataclass(frozen=True)
+class PushTarget:
+    endpoint: str
+    p256dh: str
+    auth: str
+
+
+def _rule_check(r: AlertRuleIn) -> None:
+    if r.kind not in RULE_KINDS:
+        raise _bad("kind", f"unknown alert kind {r.kind!r}")
+    if r.channel not in CHANNELS:
+        raise _bad("channel", "channel must be push or in_app")
+    if r.threshold is not None and not (0 <= r.threshold <= 100_000):
+        raise _bad("threshold", "threshold must be between 0 and 100000")
+    if (r.quiet_start is None) != (r.quiet_end is None):
+        raise _bad("quiet_start", "set both quiet_start and quiet_end, or neither")
+    for name in ("quiet_start", "quiet_end"):
+        v = getattr(r, name)
+        if v is not None and v not in _HHMM_OK:
+            raise _bad(name, "quiet hours are HH:MM, 24 hour")
+    if not -840 <= r.utc_offset_minutes <= 840:
+        raise _bad("utc_offset_minutes", "must be between -840 and 840")
+    if not 1 <= r.escalate_after_minutes <= 1440:
+        raise _bad("escalate_after_minutes", "must be between 1 and 1440")
+    if not 1 <= r.daily_cap <= 100:
+        raise _bad("daily_cap", "must be between 1 and 100")
+
+
+_R_COLS = ("id, line_id, user_id, kind, threshold::float8 as threshold, enabled, channel, quiet_start, quiet_end, "
+           "utc_offset_minutes, escalate_after_minutes, daily_cap")
+
+
+def _map_rule(r) -> AlertRule:
+    return AlertRule(id=r.id, line_id=r.line_id, user_id=r.user_id, kind=r.kind, threshold=r.threshold,
+                     enabled=r.enabled, channel=r.channel, quiet_start=r.quiet_start, quiet_end=r.quiet_end,
+                     utc_offset_minutes=r.utc_offset_minutes, escalate_after_minutes=r.escalate_after_minutes,
+                     daily_cap=r.daily_cap)
+
+
+def list_alert_rules(s: TenantSession, line_id: UUID) -> list[AlertRule]:
+    """My saved rules for a line (a kind with no row uses the role default in rules.alerting)."""
+    return [_map_rule(r) for r in rows(
+        s, f"select {_R_COLS} from alert_rule where line_id = :l and user_id = :u order by kind", l=line_id, u=s.user_id)]
+
+
+def save_alert_rules(s: TenantSession, line_id: UUID, items: Sequence[AlertRuleIn]) -> list[AlertRule]:
+    """Upsert my rules for a line (other people's rules are never touched)."""
+    if len(items) > MAX_RULES_PER_SAVE:
+        raise _bad("rules", f"at most {MAX_RULES_PER_SAVE} rules per save")
+    if len({i.kind for i in items}) != len(items):
+        raise _bad("rules", "one rule per kind")
+    for i in items:
+        _rule_check(i)
+    if one_or_none(s, "select 1 from line where id = :l", l=line_id) is None:
+        from .errors import StoreNotFound
+        raise StoreNotFound("line not found", details={"id": str(line_id)})
+    for i in items:
+        execute(s, "insert into alert_rule (id, tenant_id, line_id, user_id, kind, threshold, enabled, channel, "
+                   "quiet_start, quiet_end, utc_offset_minutes, escalate_after_minutes, daily_cap) "
+                   "values (:id, :t, :l, :u, :k, :thr, :en, :ch, :qs, :qe, :off, :esc, :cap) "
+                   "on conflict (tenant_id, line_id, user_id, kind) do update set threshold = excluded.threshold, "
+                   "enabled = excluded.enabled, channel = excluded.channel, quiet_start = excluded.quiet_start, "
+                   "quiet_end = excluded.quiet_end, utc_offset_minutes = excluded.utc_offset_minutes, "
+                   "escalate_after_minutes = excluded.escalate_after_minutes, daily_cap = excluded.daily_cap, "
+                   "updated_at = now()",
+                id=uuid7(), t=s.tenant_id, l=line_id, u=s.user_id, k=i.kind, thr=i.threshold, en=i.enabled,
+                ch=i.channel, qs=i.quiet_start, qe=i.quiet_end, off=i.utc_offset_minutes,
+                esc=i.escalate_after_minutes, cap=i.daily_cap)
+    return list_alert_rules(s, line_id)
+
+
+def add_push_subscription(s: TenantSession, *, endpoint: str, p256dh: str, auth: str,
+                          user_agent: str | None = None) -> None:
+    """Remember this browser for Web Push. Re-subscribing the same endpoint refreshes its keys."""
+    if not (10 <= len(endpoint) <= 2000) or not endpoint.startswith("https://"):
+        raise _bad("endpoint", "endpoint must be an https URL")
+    if not p256dh or len(p256dh) > 200 or not auth or len(auth) > 100:
+        raise _bad("keys", "p256dh and auth are required")
+    mine = one_or_none(s, "select count(*) as n from push_subscription where user_id = :u and endpoint <> :e",
+                       u=s.user_id, e=endpoint).n
+    if mine >= MAX_PUSH_PER_USER:
+        raise _bad("endpoint", f"at most {MAX_PUSH_PER_USER} devices per person")
+    ua = user_agent[:300] if user_agent else None
+    # Refresh my own row first; an UPSERT would trip RLS on someone else's endpoint instead of doing nothing.
+    if execute(s, "update push_subscription set p256dh = :p, auth = :a, user_agent = :ua "
+                  "where endpoint = :e and user_id = :u", p=p256dh, a=auth, ua=ua, e=endpoint, u=s.user_id) > 0:
+        return
+    execute(s, "insert into push_subscription (id, tenant_id, user_id, endpoint, p256dh, auth, user_agent) "
+               "values (:id, :t, :u, :e, :p, :a, :ua) on conflict (endpoint) do nothing",
+            id=uuid7(), t=s.tenant_id, u=s.user_id, e=endpoint, p=p256dh, a=auth, ua=ua)
+
+
+def remove_push_subscription(s: TenantSession, endpoint: str) -> bool:
+    return execute(s, "delete from push_subscription where user_id = :u and endpoint = :e", u=s.user_id, e=endpoint) > 0
+
+
+_E_SELECT = ("select e.id, e.line_id, l.name as line_name, e.recipient_id, e.kind, e.event_key, e.title, e.detail, "
+             "e.deep_link, e.channel, e.rule, e.source, e.reason_note, e.escalated_from, e.created_at, "
+             "e.acknowledged_at from alert_event e left join line l on l.id = e.line_id")
+
+
+def _map_event(r) -> AlertEvent:
+    return AlertEvent(id=r.id, line_id=r.line_id, line_name=r.line_name, recipient_id=r.recipient_id, kind=r.kind,
+                      event_key=r.event_key, title=r.title, detail=r.detail, deep_link=r.deep_link,
+                      channel=r.channel, rule=r.rule, source=r.source, reason_note=r.reason_note,
+                      escalated_from=r.escalated_from, created_at=r.created_at, acknowledged_at=r.acknowledged_at)
+
+
+def list_my_events(s: TenantSession, *, open_only: bool = False, limit: int = 50,
+                   cursor: str | None = None) -> Page[AlertEvent]:
+    """My alerts, newest first, keyset-paged."""
+    from .pagination import decode_cursor, encode_cursor
+    n = min(clamp_limit(limit), MAX_EVENTS_PAGE)
+    key = decode_cursor("alert_event", cursor)
+    where = ["e.recipient_id = :u"]
+    params: dict = {"u": s.user_id, "n": n + 1}
+    if open_only:
+        where.append("e.acknowledged_at is null")
+    if key:
+        where.append("(e.created_at, e.id) < (cast(:ca as timestamptz), cast(:ci as uuid))")
+        params["ca"], params["ci"] = key[0], key[1]
+    got = rows(s, f"{_E_SELECT} where {' and '.join(where)} order by e.created_at desc, e.id desc limit :n", **params)
+    items = [_map_event(r) for r in got[:n]]
+    nxt = encode_cursor("alert_event", [items[-1].created_at.isoformat(), items[-1].id]) if len(got) > n else None
+    return Page(items=items, next_cursor=nxt)
+
+
+def get_my_event(s: TenantSession, event_id: UUID) -> AlertEvent:
+    from .errors import StoreNotFound
+    r = one_or_none(s, f"{_E_SELECT} where e.id = :i and e.recipient_id = :u", i=event_id, u=s.user_id)
+    if r is None:
+        raise StoreNotFound("alert not found", details={"id": str(event_id)})
+    return _map_event(r)
+
+
+def acknowledge_event(s: TenantSession, event_id: UUID) -> AlertEvent:
+    """Mark my alert as seen. Idempotent. An acknowledged alert is never escalated."""
+    get_my_event(s, event_id)
+    execute(s, "update alert_event set acknowledged_at = coalesce(acknowledged_at, now()) "
+               "where id = :i and recipient_id = :u", i=event_id, u=s.user_id)
+    return get_my_event(s, event_id)
+
+
+def unread_alert_count(s: TenantSession) -> int:
+    return int(one_or_none(s, "select count(*) as n from alert_event where recipient_id = :u and acknowledged_at is null",
+                           u=s.user_id).n)
+
+
+# ---- the worker side: inputs for rules.alerting, and writing what it decided ------------------------
+
+@dataclass(frozen=True)
+class FactRow:
+    kind: str
+    line_id: UUID
+    key: str
+    value: float
+    limit: float | None
+    occurred_at: datetime
+    title: str
+    detail: str
+    deep_link: str
+
+
+@dataclass(frozen=True)
+class StewardFact:
+    line_id: UUID
+    user_id: UUID
+    role: str
+    display_name: str
+    away_from: date | None
+    away_until: date | None
+
+
+@dataclass(frozen=True)
+class ExistingEvent:
+    line_id: UUID
+    recipient_id: UUID
+    event_key: str
+    kind: str
+    created_at: datetime
+    acknowledged: bool
+    is_escalation: bool
+    escalated: bool
+    title: str = ""
+    deep_link: str = ""
+
+
+@dataclass(frozen=True)
+class EvalInputs:
+    tenant_id: UUID
+    stewards: tuple[StewardFact, ...]
+    rules: tuple[AlertRule, ...]
+    facts: tuple[FactRow, ...]
+    existing: tuple[ExistingEvent, ...]
+
+
+@dataclass(frozen=True)
+class SendIn:
+    recipient_id: UUID
+    line_id: UUID
+    kind: str
+    event_key: str
+    title: str
+    detail: str
+    deep_link: str
+    channel: str
+    rule: str
+    source: str
+    reason_note: str = ""
+    escalated_from: str | None = None
+
+
+def alert_tenants(s: ServiceSession, limit: int = 10_000) -> list[UUID]:
+    """Tenants with at least one line steward: the only ones with someone to alert."""
+    return [r.tenant_id for r in rows(
+        s, "select distinct tenant_id from line_steward order by tenant_id limit :n", n=max(1, min(int(limit), 10_000)))]
+
+
+def evaluation_inputs(s: ServiceSession, tenant_id: UUID, now: datetime) -> EvalInputs:
+    """Everything ``rules.alerting.plan`` needs for one tenant. Read-only: nothing is written to the plant."""
+    if now.tzinfo is None:
+        raise _bad("now", "now must include a timezone")
+    t = UUID(str(tenant_id))
+    stw = [StewardFact(r.line_id, r.user_id, r.role, r.display_name, r.away_from, r.away_until) for r in rows(
+        s, "select line_id, user_id, role, display_name, away_from, away_until from line_steward "
+           "where tenant_id = :t order by line_id, role, user_id", t=t)]
+    lines = sorted({x.line_id for x in stw}, key=str)
+    if not lines:
+        return EvalInputs(t, (), (), (), ())
+    rules_ = tuple(_map_rule(r) for r in rows(
+        s, f"select {_R_COLS} from alert_rule where tenant_id = :t order by line_id, user_id, kind", t=t))
+    since = now - timedelta(hours=FACT_LOOKBACK_HOURS)
+    state_since = now - timedelta(days=STATE_LOOKBACK_DAYS)
+    p = {"t": t, "lines": lines, "since": since, "ssince": state_since, "now": now}
+    facts: list[FactRow] = []
+    for r in rows(s, "select d.id, coalesce(d.line_id, m.line_id) as line_id, d.started_at, l.name as line_name, "
+                     "m.name as machine_name, d.reason_text, i.id as incident_id, "
+                     "extract(epoch from (d.ended_at - d.started_at)) / 60.0 as minutes "
+                     "from downtime_event d left join machine m on m.id = d.machine_id "
+                     "join line l on l.id = coalesce(d.line_id, m.line_id) "
+                     "left join incident i on i.downtime_event_id = d.id "
+                     "where d.tenant_id = :t and not d.planned and d.ended_at >= :since "
+                     "and coalesce(d.line_id, m.line_id) = any(cast(:lines as uuid[])) order by d.started_at, d.id", **p):
+        mins = float(r.minutes)
+        what = f"{r.machine_name}: " if r.machine_name else ""
+        facts.append(FactRow("line_down", r.line_id, f"downtime:{r.id}", mins, None, r.started_at,
+                             f"{r.line_name} was down {round(mins)} min",
+                             f"{what}{r.reason_text or 'unplanned stop'}",
+                             f"/incidents/{r.incident_id}" if r.incident_id else f"/lines/{r.line_id}"))
+    for r in rows(s, "select distinct on (r.line_id) r.id, r.line_id, r.shift_name, r.end_at, l.name as line_name, "
+                     "(r.sections->'numbers'->>'oee')::float8 as oee from shift_report r join line l on l.id = r.line_id "
+                     "where r.tenant_id = :t and r.line_id = any(cast(:lines as uuid[])) and r.end_at >= :since "
+                     "and r.end_at <= :now order by r.line_id, r.end_at desc", **p):
+        if r.oee is None:
+            continue
+        pct = r.oee * 100 if r.oee <= 1.0 else r.oee
+        facts.append(FactRow("oee_below_target", r.line_id, f"oee:{r.id}", round(pct, 1), None, r.end_at,
+                             f"{r.line_name} OEE {round(pct)}% on {r.shift_name}", "", f"/lines/{r.line_id}"))
+    for r in rows(s, "select c.id, m.line_id, m.id as machine_id, m.name as machine_name, c.created_at, "
+                     "extract(epoch from (cast(:now as timestamptz) - c.created_at)) / 3600.0 as hours "
+                     "from plc_change c join machine m on m.id = c.machine_id "
+                     "where c.tenant_id = :t and m.line_id = any(cast(:lines as uuid[])) and c.created_at >= :ssince "
+                     "and not exists (select 1 from plc_change_link k where k.change_id = c.id) "
+                     "order by c.created_at, c.id", **p):
+        facts.append(FactRow("unapproved_plc_change", r.line_id, f"plc_change:{r.id}", float(r.hours), None, r.created_at,
+                             f"PLC change on {r.machine_name} not approved",
+                             f"Open {round(float(r.hours))} h with no incident or review linked",
+                             f"/machines/{r.machine_id}"))
+    for r in rows(s, "select c.id, c.line_id, c.title, c.created_at, l.name as line_name, "
+                     "extract(epoch from (cast(:now as timestamptz) - c.updated_at)) / 3600.0 as hours "
+                     "from change_request c join line l on l.id = c.line_id "
+                     "where c.tenant_id = :t and c.line_id = any(cast(:lines as uuid[])) and c.status = 'open' "
+                     "and c.updated_at >= :ssince order by c.created_at, c.id", **p):
+        facts.append(FactRow("review_waiting", r.line_id, f"change_request:{r.id}", float(r.hours), None, r.created_at,
+                             f"Review waiting: {r.title}", f"{r.line_name}, {round(float(r.hours))} h",
+                             f"/lines/{r.line_id}/hub/changes/{r.id}"))
+    for r in rows(s, "select distinct on (si.id, m.line_id) si.id, m.line_id, l.name as line_name, si.quantity, "
+                     "si.min_qty, coalesce(si.raw_part_number, si.raw_description, 'spare') as label "
+                     "from storeroom_item si join device d on d.catalog_part_id = si.catalog_part_id "
+                     "and d.tenant_id = si.tenant_id join panel pn on pn.id = d.panel_id "
+                     "join machine m on m.id = pn.machine_id join line l on l.id = m.line_id "
+                     "where si.tenant_id = :t and si.catalog_part_id is not null and si.min_qty is not null "
+                     "and si.quantity < si.min_qty and m.criticality >= 4 "
+                     "and m.line_id = any(cast(:lines as uuid[])) order by si.id, m.line_id", **p):
+        facts.append(FactRow("critical_spare_below_min", r.line_id, f"spare:{r.id}:{r.quantity}", float(r.quantity),
+                             float(r.min_qty), now, f"Critical spare low: {r.label}",
+                             f"{r.quantity} on the shelf, minimum {r.min_qty} ({r.line_name})", "/spares"))
+    existing = tuple(ExistingEvent(r.line_id, r.recipient_id, r.event_key, r.kind, r.created_at, r.acknowledged,
+                                   r.escalation, r.escalated, r.title, r.deep_link) for r in rows(
+        s, "select e.line_id, e.recipient_id, e.event_key, e.kind, e.title, e.deep_link, e.created_at, e.acknowledged_at is not null as acknowledged, "
+           "e.escalated_from is not null as escalation, exists (select 1 from alert_event x where x.tenant_id = e.tenant_id "
+           "and x.escalated_from = e.event_key) as escalated from alert_event e "
+           "where e.tenant_id = :t and e.created_at >= :ex order by e.created_at, e.id",
+        t=t, ex=now - timedelta(hours=EXISTING_LOOKBACK_HOURS)))
+    return EvalInputs(t, tuple(stw), rules_, tuple(facts), existing)
+
+
+def record_sends(s: ServiceSession, tenant_id: UUID, sends: Sequence[SendIn], now: datetime) -> list[AlertEvent]:
+    """Store what ``rules.alerting`` decided. unique (tenant, recipient, event_key) makes a re-run or a retried job
+    harmless: only rows that were new come back, and only those get a push."""
+    if len(sends) > MAX_ALERTS_PER_SCAN:
+        raise _bad("sends", f"at most {MAX_ALERTS_PER_SCAN} alerts per run")
+    out: list[AlertEvent] = []
+    for x in sends:
+        r = one_or_none(
+            s, "insert into alert_event (id, tenant_id, line_id, recipient_id, kind, event_key, title, detail, deep_link, "
+               "channel, rule, source, reason_note, escalated_from, push_status, created_at) "
+               "values (:id, :t, :l, :u, :k, :key, :ti, :de, :dl, :ch, :ru, :so, :rn, :ef, :ps, :now) "
+               "on conflict (tenant_id, recipient_id, event_key) do nothing returning id",
+            id=uuid7(), t=UUID(str(tenant_id)), l=x.line_id, u=x.recipient_id, k=x.kind, key=x.event_key[:300],
+            ti=x.title[:MAX_TITLE], de=x.detail[:MAX_BODY], dl=x.deep_link[:500], ch=x.channel, ru=x.rule,
+            so=x.source[:600], rn=x.reason_note[:200], ef=x.escalated_from,
+            ps="pending" if x.channel == "push" else "none", now=now)
+        if r is not None:
+            e = one_or_none(s, f"{_E_SELECT} where e.id = :i", i=r.id)
+            out.append(_map_event(e))
+    return out
+
+
+def push_targets(s: ServiceSession, tenant_id: UUID, user_id: UUID) -> list[PushTarget]:
+    return [PushTarget(r.endpoint, r.p256dh, r.auth) for r in rows(
+        s, "select endpoint, p256dh, auth from push_subscription where tenant_id = :t and user_id = :u order by created_at",
+        t=UUID(str(tenant_id)), u=user_id)]
+
+
+def mark_push(s: ServiceSession, event_id: UUID, status: str) -> None:
+    if status not in ("sent", "failed", "none"):
+        raise _bad("status", "status must be sent, failed or none")
+    execute(s, "update alert_event set push_status = :st where id = :i", st=status, i=event_id)
+
+
+def drop_push_endpoint(s: ServiceSession, endpoint: str) -> None:
+    """A push service said the subscription is gone (404/410): forget it."""
+    execute(s, "delete from push_subscription where endpoint = :e", e=endpoint)

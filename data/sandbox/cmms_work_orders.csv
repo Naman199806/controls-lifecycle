@@ -1,0 +1,6 @@
+wo_id,opened,asset,problem_description,action_taken
+WO-20931,2026-10-02,Filler 2,"drive 3 tripped again F4 or F04?? reset at panel ran ok after","reset, told nights to watch"
+WO-20988,2026-10-19,FILLR2 drv3,"undervoltage fault during startup, line sag? Dave thinks the feeder","checked incoming 3ph ok, no finding"
+WO-21044,2026-11-03,Filler line 2,"infeed photoeye dirty, cleaned","cleaned lens"
+WO-21102,2026-11-21,Filler 2 Drive3,"F004 again 2nd shift. DC bus looks low on display. replaced nothing","logged, ordered spare? not sure it was approved"
+WO-21130,2026-11-29,Capper,"prox switch loose bracket","tightened"

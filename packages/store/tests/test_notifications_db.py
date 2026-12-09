@@ -258,7 +258,8 @@ def test_window_counts(a, b):
                             "(:t, '1756-L73/B', 1, 2), (:t, '1756-IB16', 5, 2), (:t, '22B-D010N104', 0, null)"),
                        {"t": s.tenant_id})
         low = n.spares_below_min(s)
-        assert [(x.part, x.quantity, x.min_qty) for x in low] == [("1756-L73/B", 1, 2)]
+        mine = {"1756-L73/B", "1756-IB16", "22B-D010N104"}                            # other tests share the tenant
+        assert [(x.part, x.quantity, x.min_qty) for x in low if x.part in mine] == [("1756-L73/B", 1, 2)]
         assert [c.line_name for c in n.calendars(s) if c.line_id == line.id] == []
     with b() as s:
         assert n.incident_counts(s, [line.id], T0, end).opened == 0                   # RLS

@@ -305,7 +305,14 @@ def get_context_loader() -> Callable[[Any, UUID], Any]:
     """Overridable in tests. Returns (principal, machine_id) -> MachineContext."""
     def _load(principal, machine_id: UUID):
         with tenant_db(principal) as s:
-            return load_context(s, machine_id, principal.tenant_id)
+            ctx = load_context(s, machine_id, principal.tenant_id)
+            try:  # brief 128: line main first (the asker's own drafts labelled "draft")
+                from dataclasses import replace
+                from .line_members import line_sources_for_machine
+                ctx = replace(ctx, line_sources=line_sources_for_machine(s, machine_id))
+            except (TypeError, ValueError, AttributeError):
+                pass  # a stubbed context or session without line main (tests)
+            return ctx
     return _load
 
 

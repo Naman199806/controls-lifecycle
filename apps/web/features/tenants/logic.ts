@@ -17,9 +17,18 @@ export function removeBlock(members: Member[], userId: string): string | null {
   return null;
 }
 
+/** Where an admin hands a member's line work over before removing them (brief 121). */
+export const HANDOVER_PATH = "/workspace/handover";
+
+/** The API refused a removal because the member still owns line work (409 LINE_HUB_HANDOVER_REQUIRED). */
+export function isHandoverRequired(e: unknown): boolean {
+  return e instanceof ApiError && e.code === "LINE_HUB_HANDOVER_REQUIRED";
+}
+
 /** Turns server errors from member changes into a sentence a plant engineer can act on. */
 export function memberErrorMessage(e: unknown): string | null {
   if (!(e instanceof ApiError)) return null;
+  if (isHandoverRequired(e)) return "This person still owns line work (drafts, open change requests or steward roles). Hand it over first, then remove them.";
   if (e.code === "STORE_LAST_OWNER") return "You can't remove the last owner. Make another member an owner first.";
   if (e.status === 403) return "Only owners and admins can change members.";
   return null;
