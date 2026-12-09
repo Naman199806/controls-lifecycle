@@ -64,7 +64,7 @@ def test_search_filters_and_line_view(client, engine, tenants):
     assert c.get(f"/lines/{line_id}/audit").json()["items"][0]["request_id"] == "rq-line"
     assert c.get("/audit", params={"q": "rq-line"}).json()["items"][0]["line_id"] == str(line_id)
     assert c.get("/audit", params={"user_id": tenants[0][1], "q": "settings"}).json()["items"][0]["method"] == "PUT"
-    today = date.today()
+    today = datetime.now(timezone.utc).date()  # the API stores UTC timestamps
     assert c.get("/audit", params={"since": str(today + timedelta(days=2))}).json()["items"] == []
     assert c.get("/audit", params={"until": str(today), "q": "rq-line"}).json()["items"] != []
     bad = c.get("/audit", params={"since": str(today), "until": str(today - timedelta(days=3))})
