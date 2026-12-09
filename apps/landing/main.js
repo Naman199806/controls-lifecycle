@@ -73,7 +73,18 @@
       e.preventDefault();
       select(tabs[(next + tabs.length) % tabs.length], true);
     });
+    tablist._select = select;
   });
+
+  /* A link to a tab (the footer's use-case links, e.g. #uc-tab-maint) selects that tab. */
+  var openTabFromHash = function () {
+    var target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (!target || target.getAttribute("role") !== "tab") return;
+    var list = target.closest("[role=tablist]");
+    if (list && list._select) list._select(target, false);
+  };
+  window.addEventListener("hashchange", openTabFromHash);
+  openTabFromHash();
 
   /* ---- Waitlist form: show that the submit is in progress ---------------------------------- */
   var form = document.querySelector("form[name=waitlist]");

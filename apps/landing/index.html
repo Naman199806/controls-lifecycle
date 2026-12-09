@@ -193,12 +193,12 @@
           <p class="section-lede">Racklore works from the files and exports your plant already has. The last two cards are coming soon.</p>
         </div>
         <ul class="caps">
-          <li class="cap reveal">
+          <li class="cap reveal" id="cap-spares">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg></span>
             <h3>Every asset and part</h3>
             <p>Every machine, module and spare part from your asset list, PLC projects and OEM manuals, with its lifecycle status, its source and the spares on your shelf.</p>
           </li>
-          <li class="cap reveal">
+          <li class="cap reveal" id="cap-troubleshooting">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg></span>
             <h3>Troubleshooting with your manuals and history</h3>
             <p>Describe a fault and get likely causes and checks from your OEM manuals and past work orders, each with the page or record it came from.</p>
@@ -208,7 +208,7 @@
             <h3>PLC, robot and MES data</h3>
             <p>Reads PLC projects, robot programs and MES exports to see how the line is built and how it runs. Read-only: it works from exports and never writes to a controller.</p>
           </li>
-          <li class="cap reveal">
+          <li class="cap reveal" id="cap-kpis">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-pareto"/></svg></span>
             <h3>Line KPIs and top losses</h3>
             <p>OEE per line and shift from your MES and downtime exports, with the formula and inputs shown, and downtime ranked by cause so the biggest loss is at the top.</p>
@@ -284,7 +284,7 @@
               <li><span class="box" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>A person approves every change</li>
             </ul>
           </div>
-          <div class="how-diagram reveal">
+          <div class="how-diagram reveal" id="line-main">
             <svg class="schematic" viewBox="0 0 440 430" role="img" aria-labelledby="sch-title sch-desc">
               <title id="sch-title">From a fault to a saved lesson</title>
               <desc id="sch-desc">A fault goes to line main, which holds your manuals, PLC projects and work-order history. Racklore suggests the fix and the spare, a person confirms it, and the lesson is saved back to line main for the next stop.</desc>
@@ -621,35 +621,85 @@
         </form>
       </div>
     </section>
+    <!-- Company: four thin-line cells (brief 122 follow-up), copy from about.html, security.html and the FAQ -->
+    <section class="section" id="company-info" aria-labelledby="company-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Company</p>
+          <h2 id="company-title">Talk to the founder.</h2>
+        </div>
+        <div class="grid-4 company-grid">
+          <div class="card company-cell reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-factory"/></svg></span>
+            <h3>Mission</h3>
+            <p>Racklore is a small, founder-led company building a read-only tool for plant maintenance and controls teams: it reads the files your people already export and tells you which parts are at risk, what fits, and what to do next.</p>
+            <a class="cell-link" href="about.html">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="card company-cell reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg></span>
+            <h3>Founder</h3>
+            <p>Design partners get a direct line to the founder, and every reference call request goes to the founder.</p>
+            <a class="cell-link" href="about.html#founder">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="card company-cell reveal">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3>Security</h3>
+            <p>Read-only. Your data stays yours. What your IT and OT security team will ask, answered before the first call.</p>
+            <a class="cell-link" href="security.html">Security <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="card company-cell reveal" id="contact">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg></span>
+            <h3>Contact</h3>
+            <p>Anything else, ask on the waitlist form and we will answer by email.</p>
+            <a class="cell-link" href="#waitlist">Waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA band: full-bleed dark photo, headline bottom-left (brief 122 follow-up) -->
+    <section class="cta-band" aria-labelledby="cta-band-title">
+      <img src="img/photo-board-sm.webp" srcset="img/photo-board-sm.webp 800w, img/photo-board.webp 1600w" sizes="100vw" width="1600" height="1201" loading="lazy" decoding="async" alt="Close-up of a dark blue circuit board with gold pads.">
+      <div class="cta-band-copy">
+        <h2 id="cta-band-title">Run your line from one place.</h2>
+        <a class="btn btn-outline btn-lg" href="#waitlist">Join the waitlist <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer dark">
     <div class="wrap footer-inner">
-      <div class="footer-brand">
-        <a class="wordmark" href="#top" aria-label="Racklore, back to top">
-          <svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg>
-          <span>Racklore</span>
-        </a>
-      </div>
       <div class="footer-cols">
-      <nav class="footer-nav" aria-label="Product">
-        <p class="kicker">Product</p>
-        <a href="#capabilities">What it does</a>
-        <a href="#how">How it works</a>
-        <a href="#tour">Product</a>
-        <a href="#trust">Trust</a>
-        <a href="#faq">FAQ</a>
-        <a href="#waitlist">Waitlist</a>
-      </nav>
-      <nav class="footer-nav" aria-label="Company">
-        <p class="kicker">Company</p>
-        <a href="pricing.html">Pricing</a>
-        <a href="security.html">Security</a>
-        <a href="about.html">About</a>
-        <a href="integrators.html">Integrators</a>
-      </nav>
+        <nav class="footer-col" aria-label="Racklore">
+          <p class="footer-head"><a class="wordmark" href="#top" aria-label="Racklore, back to top"><svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg><span>Racklore</span></a></p>
+          <a href="about.html">About</a>
+          <a href="integrators.html">Integrators</a>
+        </nav>
+        <nav class="footer-col" aria-label="Product">
+          <p class="footer-head">Product</p>
+          <a href="#how">How it works</a>
+          <a href="#line-main">Line main</a>
+          <a href="#cap-kpis">OEE and KPIs</a>
+          <a href="#cap-troubleshooting">Troubleshooting</a>
+          <a href="#cap-spares">Spares</a>
+        </nav>
+        <nav class="footer-col" aria-label="Use cases">
+          <p class="footer-head">Use cases</p>
+          <a href="#uc-tab-owners">Line owners</a>
+          <a href="#uc-tab-maint">Maintenance</a>
+          <a href="#uc-tab-controls">Controls engineers</a>
+        </nav>
+        <nav class="footer-col" aria-label="Company">
+          <p class="footer-head">Company</p>
+          <a href="security.html">Security</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="#contact">Contact</a>
+        </nav>
       </div>
-      <p class="footer-fine">© 2026 Racklore · The AI partner for line owners · Read-only · No tracking, no cookies</p>
+      <div class="footer-bottom">
+        <p class="footer-fine">© 2026 Racklore · The AI partner for line owners · Read-only · No tracking, no cookies</p>
+        <p class="footer-legal"><a href="about.html#data">Privacy</a><span aria-hidden="true"> / </span><a href="pricing.html#terms">Terms</a></p>
+      </div>
     </div>
   </footer>
 </body>

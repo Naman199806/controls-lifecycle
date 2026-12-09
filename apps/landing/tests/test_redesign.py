@@ -257,3 +257,79 @@ def test_page_copy_is_kept():
                    "A discontinued part turns a small fault into a long stop.", "Built for how plants work.",
                    "One list for the people who keep the line running.", "Questions"]:
         assert phrase in text, phrase
+
+
+# --- follow-up: company grid, closing CTA band, four-column footer ------------------------------------
+
+FOOTER_COLUMNS = {
+    "Racklore": ["About", "Customers", "Integrators"],
+    "Product": ["How it works", "Line main", "OEE and KPIs", "Troubleshooting", "Spares"],
+    "Use cases": ["Line owners", "Maintenance", "Controls engineers"],
+    "Company": ["Security", "Pricing", "Contact"],
+}
+
+
+def footer_of(page: str) -> str:
+    return html(page).split("<footer")[1].split("</footer>")[0]
+
+
+def test_company_grid_has_four_thin_line_cells():
+    company = section(INDEX, "company-info")
+    heads = [strip(h) for h in re.findall(r"<h3>(.*?)</h3>", company, re.S)]
+    assert heads == ["Mission", "Founder", "Security", "Contact"]
+    assert len(re.findall(r'class="card company-cell', company)) == 4
+    assert 'id="contact"' in company and 'href="#waitlist"' in company
+
+
+def test_closing_cta_band_is_a_full_bleed_photo_with_headline_and_one_outlined_button():
+    main = INDEX.split('<main id="main">')[1].split("</main>")[0]
+    sections = re.findall(r"<section[^>]*>.*?</section>", main, re.S)
+    band = sections[-1]
+    assert 'class="cta-band"' in band, "the CTA band closes the page"
+    c = collect(band)
+    imgs = c.find("img")
+    assert len(imgs) == 1 and imgs[0].get("loading") == "lazy" and imgs[0].get("alt")
+    assert imgs[0]["src"].startswith("img/photo-")
+    assert strip(re.search(r"<h2[^>]*>(.*?)</h2>", band, re.S).group(1)) == "Run your line from one place."
+    buttons = re.findall(r'<a class="(btn[^"]*)" href="([^"]+)"[^>]*>(.*?)</a>', band, re.S)
+    assert [(cls, href, strip(text)) for cls, href, text in buttons] == [("btn btn-outline btn-lg", "#waitlist", "Join the waitlist")]
+    # full bleed (not inside .wrap), photo covers it, copy sits bottom-left
+    assert not band.split(">", 1)[1].lstrip().startswith('<div class="wrap')
+    assert re.search(r"\.cta-band img\s*{[^}]*object-fit:\s*cover", CSS)
+    assert re.search(r"\.cta-band\s*{[^}]*align-items:\s*end", CSS)
+    assert "gradient(" not in CSS
+
+
+@pytest.mark.parametrize("page", ALL_PAGES)
+def test_footer_has_four_columns_with_the_brief_links_and_a_bottom_row(page):
+    foot = footer_of(page)
+    cols = re.findall(r'<nav class="footer-col"[^>]*>(.*?)</nav>', foot, re.S)
+    assert len(cols) == 4
+    for (head, labels), col in zip(FOOTER_COLUMNS.items(), cols):
+        assert strip(re.search(r'<p class="footer-head">(.*?)</p>', col, re.S).group(1)) == head
+        below = col.split("</p>", 1)[1]  # the heading may itself be the logo link
+        links = [strip(a) for a in re.findall(r"<a [^>]*>(.*?)</a>", below, re.S)]
+        expected = [x for x in labels if not (page == "index.html" and x == "Customers")]
+        assert links == expected, (page, head)
+    bottom = foot.split('class="footer-bottom"')[1]
+    assert "© 2026 Racklore" in strip(bottom)
+    assert [strip(a) for a in re.findall(r"<a [^>]*>(.*?)</a>", bottom, re.S)] == ["Privacy", "Terms"]
+
+
+def test_footer_columns_are_divided_by_thin_vertical_lines():
+    assert re.search(r"\.footer-col \+ \.footer-col\s*{[^}]*border-left:\s*1px solid var\(--grid\)", CSS)
+    assert re.search(r"\.footer-bottom\s*{[^}]*justify-content:\s*space-between", CSS)
+
+
+def test_footer_anchors_exist_on_the_home_page():
+    for page in ALL_PAGES:
+        for href in re.findall(r'href="([^"]+)"', footer_of(page)):
+            path, _, frag = href.partition("#")
+            target = path.lstrip("/") or "index.html"
+            if not frag or target.startswith("http"):
+                continue
+            assert f'id="{frag}"' in html(target), (page, href)
+
+
+def test_use_case_links_select_their_tab():
+    assert "hashchange" in JS and 'getAttribute("role") !== "tab"' in JS
