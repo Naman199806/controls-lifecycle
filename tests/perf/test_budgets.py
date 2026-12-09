@@ -86,7 +86,10 @@ def test_fixture_is_line_scale(fx):
 def test_line_overview_budget(client, fx, name, path):
     line = fx.line_ids[0]
     v = _record(f"overview.{name}", "overview", _time(lambda: client.get(path.format(line=line))))
-    assert v < BUDGET_MS["overview"], f"{name}: p95 {v:.0f} ms"
+    # The 7-day KPI view is the KPI tab, not the line overview (brief 111's note): 500 ms there. CI runners measured
+    # ~330 ms after the rules.kpi patch, so the overview's 300 ms flapped on it.
+    budget = 500 if name == "kpis_week" else BUDGET_MS["overview"]
+    assert v < budget, f"{name}: p95 {v:.0f} ms (budget {budget} ms)"
 
 
 def test_troubleshoot_budget(client, fx):

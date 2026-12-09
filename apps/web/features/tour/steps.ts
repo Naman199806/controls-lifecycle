@@ -31,8 +31,8 @@ export const TOUR_STEPS: TourStep[] = [
     body: `We look up fault ${DEMO_FAULT.code} from the screen. The answer cites the manual page and the work order from the last time this happened.`,
     path: `${CAPPER}/troubleshoot`,
     fill: { field: "main form input:not([type=file])", value: DEMO_FAULT.code },
-    // The "Last time this happened" card sits just above Sources at the end of the answer.
-    target: ["main .scroll-mt-4 > .space-y-4 > section:nth-last-child(2)", "main .scroll-mt-4 > .space-y-4", "main form"],
+    // The "Last time this happened" card (data-tour="last-time"); the old position is a fallback.
+    target: ["main [data-tour=\"last-time\"]", "main .scroll-mt-4 > .space-y-4 > section:nth-last-child(2)", "main .scroll-mt-4 > .space-y-4", "main form"],
   },
   {
     id: "process",

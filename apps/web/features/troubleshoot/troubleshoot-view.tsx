@@ -125,7 +125,7 @@ function PartsPanel({ a, nums, plantId }: { a: TroubleshootAnswer; nums: Map<str
 function LastTimePanel({ a, nums }: { a: TroubleshootAnswer; nums: Map<string, number> }) {
   if (!a.last_time.length) return null;
   return (
-    <Card>
+    <Card data-tour="last-time">
       <CardHeader title="Last time this happened" subtitle="From this machine's work orders" />
       <ul className="divide-y divide-line">
         {a.last_time.map((w) => (
