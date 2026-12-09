@@ -7,6 +7,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
+import { useT } from "@/lib/i18n/use-locale";
 import { cacheAgeLabel } from "./logic";
 import type { FloorSpare } from "./types";
 import { useFloorSync } from "./use-floor-sync";
@@ -41,47 +42,50 @@ export function Section({ title, count, children, tone }: { title: string; count
 
 /** Spare on the shelf, with where it is. Text carries the meaning; color only backs it up. */
 export function PartBadge({ spare }: { spare: FloorSpare }) {
+  const { t } = useT();
   const where = spare.locations[0];
   const none = spare.on_shelf === 0;
   return (
     <span className={cx("inline-flex items-center gap-1.5 rounded-md border-2 px-2 py-1 text-sm font-semibold tabular-nums",
       none ? "border-danger text-danger" : "border-success text-success")}>
-      {none ? "None on shelf" : `${spare.on_shelf} on shelf`}
+      {none ? t("floor.none_on_shelf") : t("floor.on_shelf", { n: spare.on_shelf })}
       {where && <span className="font-normal text-ink">· {where.storeroom}{where.bin ? ` ${where.bin}` : ""}</span>}
     </span>
   );
 }
 
-/** "Waiting to send" state, always visible at the top of the floor screens. */
+/** The waiting-to-send state, always visible at the top of the floor screens. */
 export function SyncBar() {
+  const { t } = useT();
   const s = useFloorSync();
   const rejected = s.queue.filter((x) => x.status === "rejected").length;
   let text: string;
   let tone: string;
   if (!s.online || s.status === "offline") {
-    text = s.pending ? `Offline · ${s.pending} waiting to send` : "Offline · cards saved on this device";
+    text = s.pending ? t("floor.sync_offline_waiting", { n: s.pending }) : t("floor.sync_offline");
     tone = "border-accent bg-accent-soft text-ink";
   } else if (s.status === "syncing") {
-    text = `Sending ${s.pending}…`;
+    text = t("floor.sync_sending", { n: s.pending });
     tone = "border-info bg-info-soft text-ink";
   } else if (s.pending) {
-    text = `${s.pending} waiting to send`;
+    text = t("floor.sync_waiting", { n: s.pending });
     tone = "border-accent bg-accent-soft text-ink";
   } else {
-    text = s.lastSent ? `All sent · ${cacheAgeLabel(new Date(s.lastSent).toISOString())}` : "All sent";
+    text = s.lastSent ? t("floor.sync_all_sent_at", { age: cacheAgeLabel(new Date(s.lastSent).toISOString(), new Date(), t) }) : t("floor.sync_all_sent");
     tone = "border-success bg-success-soft text-ink";
   }
   return (
     <div role="status" aria-live="polite" data-testid="sync-bar"
       className={cx("flex min-h-12 items-center justify-between gap-3 rounded-lg border-2 px-3 py-1.5 text-base font-semibold", tone)}>
-      <span>{text}{rejected ? ` · ${rejected} not accepted` : ""}</span>
+      <span>{text}{rejected ? t("floor.sync_not_accepted", { n: rejected }) : ""}</span>
       {s.pending > 0 && s.online && s.status !== "syncing" && (
-        <button type="button" onClick={() => void s.sync()} className="min-h-10 rounded-md border-2 border-ink/70 bg-surface px-3 text-sm">Send now</button>
+        <button type="button" onClick={() => void s.sync()} className="min-h-10 rounded-md border-2 border-ink/70 bg-surface px-3 text-sm">{t("floor.send_now")}</button>
       )}
     </div>
   );
 }
 
 export function SampleBadge() {
-  return <span className="rounded border border-info px-1.5 py-0.5 text-xs font-semibold text-info">Sample data</span>;
+  const { t } = useT();
+  return <span className="rounded border border-info px-1.5 py-0.5 text-xs font-semibold text-info">{t("floor.sample")}</span>;
 }

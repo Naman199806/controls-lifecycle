@@ -10,8 +10,8 @@ import type { BulletinAlert, Fixes } from "./fixes-types";
 const enc = encodeURIComponent;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function askTroubleshoot(machineId: string, faultCode: string, question: string): Promise<TroubleshootAnswer> {
-  const body = { fault_code: faultCode.trim() || null, question: question.trim() || null };
+export async function askTroubleshoot(machineId: string, faultCode: string, question: string, language: string = "en"): Promise<TroubleshootAnswer> {
+  const body = { fault_code: faultCode.trim() || null, question: question.trim() || null, language };
   if (!API_CONFIGURED) { await pause(600); return mockAnswer(machineId, faultCode, question); }
   return api.post<TroubleshootAnswer>(`/machines/${enc(machineId)}/troubleshoot`, { body });
 }

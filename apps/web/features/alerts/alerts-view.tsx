@@ -7,10 +7,11 @@ import {
 } from "@/components/ui/primitives";
 import type { JobState } from "@/lib/types";
 import { useLoad } from "@/features/plants/use-load";
+import { useT } from "@/lib/i18n/use-locale";
 import { listAlerts, markAllRead, markRead, scanNow } from "./api";
 import { DigestSettings } from "./digest-settings";
 import {
-  FILTERS, KIND_LABEL, alertHref, applyFilter, countAlerts, groupByDay, kindTone, lifecycleValue, markLocally, timeOf, trustLabel,
+  FILTERS, alertHref, applyFilter, countAlerts, groupByDay, kindTone, lifecycleValue, markLocally, timeOf, trustLabel,
 } from "./logic";
 import { scenarioFrom } from "./mock";
 import type { Alert, AlertFilter } from "./types";
@@ -18,6 +19,7 @@ import { PartChip } from "@/components/parts/part-chip";
 
 /** /alerts: what changed in the installed base, newest first, with the weekly digest setting. */
 export function AlertsView({ mock }: { mock?: string | null }) {
+  const { t } = useT();
   const scenario = scenarioFrom(mock);
   const [filter, setFilter] = useState<AlertFilter>("all");
   const page = useLoad(() => listAlerts("all", undefined, scenario), [scenario]);
@@ -66,11 +68,11 @@ export function AlertsView({ mock }: { mock?: string | null }) {
   return (
     <div className="mx-auto max-w-[1400px]">
       <PageHeader
-        title={<span className="inline-flex items-center gap-2">Alerts {unread ? <Badge tone="accent">{unread} unread</Badge> : null}</span>}
+        title={<span className="inline-flex items-center gap-2">{t("alerts.title")} {unread ? <Badge tone="accent">{t("alerts.unread_badge", { n: unread })}</Badge> : null}</span>}
         description="Changes in your installed base: lifecycle status from confirmed records, spares that ran out, risk scores that crossed the alert threshold, and OEM service bulletins that match your machines."
         actions={<>
-          <Button onClick={scan} disabled={scanState === "queued" || scanState === "running"}>Check for changes now</Button>
-          <Button variant="primary" onClick={() => read("all")} disabled={busy || !unread}>Mark all read</Button>
+          <Button onClick={scan} disabled={scanState === "queued" || scanState === "running"}>{t("alerts.check_now")}</Button>
+          <Button variant="primary" onClick={() => read("all")} disabled={busy || !unread}>{t("alerts.mark_all_read")}</Button>
         </>}
       />
 
@@ -99,13 +101,13 @@ export function AlertsView({ mock }: { mock?: string | null }) {
             subtitle="Newest first. Each alert says what it is based on; open one to see the device."
           />
           <div className="border-b border-line px-4 py-2">
-            <div role="tablist" aria-label="Filter alerts" className="-mx-1 flex gap-1 overflow-x-auto">
+            <div role="tablist" aria-label={t("alerts.filter_aria")} className="-mx-1 flex gap-1 overflow-x-auto">
               {FILTERS.map((f) => (
                 <button key={f.value} role="tab" type="button" aria-selected={filter === f.value}
                   onClick={() => setFilter(f.value)}
                   className={cx("h-10 shrink-0 rounded-md px-3 text-sm md:h-8",
                     filter === f.value ? "bg-accent-soft font-medium text-accent-strong" : "text-ink-muted hover:bg-surface-sunken hover:text-ink")}>
-                  {f.label}
+                  {t(`alerts.filter.${f.value}`)}
                 </button>
               ))}
             </div>
@@ -149,6 +151,7 @@ export function AlertsView({ mock }: { mock?: string | null }) {
 }
 
 function AlertRow({ a, busy, onRead }: { a: Alert; busy: boolean; onRead: () => void }) {
+  const { t } = useT();
   const trust = trustLabel(a);
   const href = alertHref(a);
   const from = a.kind === "lifecycle_change" ? lifecycleValue(a.old_value) : null;
@@ -158,15 +161,15 @@ function AlertRow({ a, busy, onRead }: { a: Alert; busy: boolean; onRead: () => 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            {!a.read && <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-strong"><span aria-hidden className="size-2 rounded-full bg-accent" />Unread</span>}
-            <Badge tone={kindTone(a.kind)}>{KIND_LABEL[a.kind]}</Badge>
+            {!a.read && <span className="inline-flex items-center gap-1 text-xs font-medium text-accent-strong"><span aria-hidden className="size-2 rounded-full bg-accent" />{t("alerts.unread")}</span>}
+            <Badge tone={kindTone(a.kind)}>{t(`alerts.kind.${a.kind}`)}</Badge>
             <span className="text-xs text-ink-faint tabular-nums">{timeOf(a.created_at)}</span>
           </div>
           <p className={cx("mt-1 text-sm text-ink", !a.read && "font-semibold")}>{a.title}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {href && <ButtonLink href={href} size="md" variant="ghost">Open</ButtonLink>}
-          {!a.read && <Button size="md" onClick={onRead} disabled={busy}>{a.kind === "service_bulletin" ? "Acknowledge" : "Mark read"}</Button>}
+          {href && <ButtonLink href={href} size="md" variant="ghost">{t("alerts.open")}</ButtonLink>}
+          {!a.read && <Button size="md" onClick={onRead} disabled={busy}>{a.kind === "service_bulletin" ? t("alerts.acknowledge") : t("alerts.mark_read")}</Button>}
         </div>
       </div>
       <p className="mt-1 text-sm text-ink-muted">{a.body}</p>
@@ -177,9 +180,9 @@ function AlertRow({ a, busy, onRead }: { a: Alert; busy: boolean; onRead: () => 
             <StatusPill status={from} /> <span aria-hidden className="text-ink-faint">→</span><span className="sr-only">to</span> <StatusPill status={to} />
           </span>
         )}
-        {a.kind === "spare_zero" && <span className="tabular-nums text-ink-muted">On shelf {a.old_value} → <span className="font-medium text-danger">0</span></span>}
-        {a.kind === "service_bulletin" && <span className="text-ink-muted">Severity <span className="font-medium text-ink">{a.new_value}</span></span>}
-        {a.kind === "risk_threshold" && <span className="tabular-nums text-ink-muted">Risk {a.old_value} → <span className="font-medium text-ink">{a.new_value}</span></span>}
+        {a.kind === "spare_zero" && <span className="tabular-nums text-ink-muted">{t("alerts.on_shelf")} {a.old_value} → <span className="font-medium text-danger">0</span></span>}
+        {a.kind === "service_bulletin" && <span className="text-ink-muted">{t("alerts.severity")} <span className="font-medium text-ink">{a.new_value}</span></span>}
+        {a.kind === "risk_threshold" && <span className="tabular-nums text-ink-muted">{t("alerts.risk")} {a.old_value} → <span className="font-medium text-ink">{a.new_value}</span></span>}
         <span className="text-ink-muted">
           <span className="font-medium text-ink">{trust.label}</span>{" · "}
           {a.source_url
