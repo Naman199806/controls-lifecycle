@@ -28,7 +28,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/reports", "/hmi"] },
     { href: "/incidents", label: "Incidents", icon: "incidents", also: ["/my-work"] },
     { href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
-    { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts" },
+    { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
   ] },
   { label: "Parts", items: [
     { href: "/spares", label: "Spares", icon: "spares" },

@@ -26,6 +26,8 @@ import { ReplacementCheck } from "@/features/verdict/replacement-check";
 import { RobotSection } from "@/features/robots/robot-section";
 import { MachineTabs } from "@/features/machines/machine-tabs";
 import { OpenActionItems } from "@/features/incidents/incident-list";
+import { CopyRackloreLink } from "@/features/embed/copy-link";
+import { MachineLineMain } from "@/features/line-members/machine-line-main";
 import { scoreRisk } from "@/lib/api/services";
 import type { JobState, MachineIngestResult, RiskScore } from "@/lib/types";
 
@@ -134,6 +136,7 @@ function MachinePageInner() {
         }
         actions={<>
           <LifecycleSourceNote />
+          <CopyRackloreLink machineId={machine.id} compact />
           <input ref={fileInput} type="file" className="sr-only" aria-label="PLC project file" accept=".l5x,.aml,.xml,.csv" disabled={busy}
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onFile(f); }} />
           <ButtonLink href={newIncidentHref({ machineId: machine.id, source: "machine" })} variant="primary" className="h-10">Open incident</ButtonLink>
@@ -197,6 +200,7 @@ function MachinePageInner() {
                 refreshing={ownFresh.busy} onRefresh={() => void refreshOwn()} />
             </div>
             <OpenActionItems machineId={machine.id} />
+            <MachineLineMain machineId={machine.id} lineId={machine.line_id} />
             <RobotSection machine={machine} onImported={() => { devices.reload(); coverage.reload(); }} />
             <Card id="replacement-check" className="scroll-mt-4">
               <CardHeader title="Replacement check" subtitle="Rule verdict for a part against the selected device." />

@@ -23,6 +23,8 @@ ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=8
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /data/documents && chown app:app /data/documents
 COPY --from=build /opt/venv /opt/venv
+COPY data/sandbox /srv/sandbox
+ENV SANDBOX_DATA_DIR=/srv/sandbox
 USER app
 WORKDIR /home/app
 EXPOSE 8000

@@ -219,13 +219,13 @@ def projects(s: TenantSession, line_id: UUID, *, limit: int = MAX_ROWS) -> Optio
     have = _columns(s, "project")
     if not {"id", "line_id", "title", "status"} <= have:
         return None
-    due = "due_on" if "due_on" in have else "due" if "due" in have else None
+    due = next((c for c in ("due_date", "due_on", "due") if c in have), None)
     owner = "owner_name" if "owner_name" in have else "owner" if "owner" in have else None
     got = rows(s, f"select id, title, status::text as status, {due or 'null::date'} as due_on, "
                   f"{owner or 'null::text'}::text as owner from project where line_id = :l "
-                  "and lower(status::text) <> all(:x) order by (" + (due or "null") + ") nulls last, title, id limit :n",
+                  "and lower(status::text) <> all(:x) order by " + (f"{due} nulls last, " if due else "") + "title, id limit :n",
                l=line_id, x=list(OPEN_PROJECT_EXCLUDED), n=min(limit, MAX_ROWS))
-    return [ProjectRow(r.id, r.title, r.status, r.due_on, r.owner) for r in got]
+    return [ProjectRow(r.id, r.title, r.status, r.due_on, r.owner) for r in got] or None  # no open projects: hide the card
 
 
 def milestones_due(s: TenantSession, line_id: UUID, as_of: date, *, limit: int = MAX_ROWS) -> Optional[list[MilestoneRow]]:

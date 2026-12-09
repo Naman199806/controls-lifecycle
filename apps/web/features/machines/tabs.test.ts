@@ -11,9 +11,9 @@ test("line hub: 5 sections, fixed order, sub-pages as in brief 104", () => {
   assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [
     [],
     ["Live", "Shift report", "Daily meeting", "PMs due"],
-    ["KPIs & losses", "Line story", "Improvements", "Simulate", "Ask the line", "Answer accuracy"],
+    ["KPIs & losses", "Line story", "Improvements", "Simulate", "Ask the line", "Answer accuracy", "Readiness", "Projects"],
     ["Roadmap", "Sourcing", "From the OEM"],
-    ["Line main", "Library", "FMEAs", "DOE", "Designs & fixtures", "SOPs", "Skills", "Safety & quality"],
+    ["Line main", "Members", "Library", "FMEAs", "DOE", "Designs & fixtures", "SOPs", "Skills", "Safety & quality", "Changes"],
   ]);
   assert.equal(s[0].href, "/lines/line-a1");
   assert.equal(s[1].href, "/lines/line-a1/live", "a section opens on its first sub-page");
@@ -118,7 +118,7 @@ test("plant hub: Overview, Roadmap, Sharing, Add data", () => {
 });
 
 test("strict hierarchy: every app route maps to exactly one place (plant, line, machine or an app area)", () => {
-  const CHROME_FREE = ["/login", "/invite", "/onboarding", "/design", "/oem", "/floor", "/it-review", "/embed"];
+  const CHROME_FREE = ["/login", "/invite", "/onboarding", "/design", "/oem", "/floor", "/it-review", "/embed", "/try"];
   for (const r of appRoutes()) {
     const path = sample(r);
     const place = placeOf(path);

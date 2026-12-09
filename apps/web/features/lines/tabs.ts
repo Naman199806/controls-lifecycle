@@ -10,7 +10,7 @@ export type LineSubKey =
   | "live" | "shift" | "meeting" | "pm"
   | "kpis" | "story" | "improvements" | "simulate" | "ask"
   | "roadmap" | "sourcing" | "oem"
-  | "accuracy" | "hub" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills" | "safety";
+  | "accuracy" | "readiness" | "projects" | "hub" | "members" | "changes" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills" | "safety";
 
 export interface SubPage<K extends string = string> { key: K; label: string; href: string }
 export interface Section<S extends string = string, K extends string = string> {
@@ -27,14 +27,14 @@ const LINE_MAP: { key: LineSectionKey; label: string; description: string; subs:
   ] },
   { key: "improve", label: "Improve", description: "Where the line loses time, the story behind it and what to change", subs: [
     ["kpis", "KPIs & losses", "kpis"], ["story", "Line story", "story"], ["improvements", "Improvements", "proposals"],
-    ["simulate", "Simulate", "simulate"], ["ask", "Ask the line", "ask"], ["accuracy", "Answer accuracy", "accuracy"],
+    ["simulate", "Simulate", "simulate"], ["ask", "Ask the line", "ask"], ["accuracy", "Answer accuracy", "accuracy"], ["readiness", "Readiness", "readiness"], ["projects", "Projects", "projects"],
   ] },
   { key: "plan", label: "Plan", description: "Obsolescence, buying and what the OEMs publish", subs: [
     ["roadmap", "Roadmap", "roadmap"], ["sourcing", "Sourcing", "sourcing"], ["oem", "From the OEM", "oem"],
   ] },
   { key: "engineering", label: "Engineering", description: "The line's library (FMEAs, DOE, designs and fixtures), SOPs, skills and safety", subs: [
-    ["hub", "Line main", "hub"], ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"],
-    ["designs", "Designs & fixtures", "engineering/designs"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"],
+    ["hub", "Line main", "hub"], ["members", "Members", "members"], ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"],
+    ["designs", "Designs & fixtures", "engineering/designs"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"], ["changes", "Changes", "changes"],
   ] },
 ];
 

@@ -59,7 +59,7 @@ def get_projects_now() -> datetime:
 
 # ---- schemas ------------------------------------------------------------------------------------
 
-class ProjectIn(BaseModel):
+class EngProjectIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     kind: Kind
     owner_name: str = Field(min_length=1, max_length=120)
@@ -195,7 +195,7 @@ class ProjectUpdateOut(BaseModel):
     created_at: datetime
 
 
-class ProjectOut(BaseModel):
+class EngProjectOut(BaseModel):
     id: UUID
     line_id: UUID
     line_name: str
@@ -221,7 +221,7 @@ class ProjectOut(BaseModel):
     updated_at: datetime
 
 
-class ProjectDetailOut(ProjectOut):
+class ProjectDetailOut(EngProjectOut):
     links: list[ProjectLinkOut]
     milestones: list[ProjectMilestoneOut]
     updates: list[ProjectUpdateOut]
@@ -237,7 +237,7 @@ class ProjectTotalsOut(BaseModel):
 
 
 class ProjectListOut(BaseModel):
-    items: list[ProjectOut]
+    items: list[EngProjectOut]
     next_cursor: Optional[str]
     totals: ProjectTotalsOut
 
@@ -256,9 +256,9 @@ def _headline(p: Any) -> Optional[str]:
     return headline(Impact.model_validate(p.result))
 
 
-def project_out(p: Any, today: date) -> ProjectOut:
+def project_out(p: Any, today: date) -> EngProjectOut:
     open_ = p.status not in ("done", "dropped")
-    return ProjectOut(
+    return EngProjectOut(
         id=p.id, line_id=p.line_id, line_name=p.line_name, title=p.title, description=p.description, kind=p.kind,
         owner_name=p.owner_name, sponsor=p.sponsor, status=p.status, start_date=p.start_date, due_date=p.due_date,
         overdue=bool(open_ and p.due_date and p.due_date < today), budget=_f(p.budget),
@@ -383,7 +383,7 @@ def list_plant_projects(plant_id: UUID, status: Optional[Status] = None, cursor:
 
 
 @router.post("/lines/{line_id}/projects", response_model=ProjectDetailOut, status_code=201)
-def create_project(line_id: UUID, body: ProjectIn, principal=Depends(require("plant:write")),
+def create_project(line_id: UUID, body: EngProjectIn, principal=Depends(require("plant:write")),
                    now: datetime = Depends(get_projects_now)) -> ProjectDetailOut:
     with _db(principal, "plant:write") as s:
         p = _repo().create(s, line_id, **body.model_dump())
@@ -509,3 +509,8 @@ def add_project_update(project_id: UUID, body: ProjectUpdateIn, principal=Depend
         repo = _repo()
         repo.add_update(s, project_id, body.kind, body.body, ai_drafted=body.ai_drafted, ai_model=body.ai_model)
         return detail_out(s, repo.get(s, project_id), _today(now))
+
+
+# Old names kept for importers (OpenAPI names are prefixed to avoid collisions with line_hub).
+ProjectIn = EngProjectIn
+ProjectOut = EngProjectOut
