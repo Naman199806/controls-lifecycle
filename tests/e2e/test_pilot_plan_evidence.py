@@ -49,6 +49,7 @@ def test_confirmed_tracker_result_becomes_plan_evidence(env):
         "criteria": [{"key": "discontinued_no_spare", "target": 10}, {"key": "stop_hours_avoided", "target": 4}]})
     assert plan.status_code == 201, plan.text
     plan_id = plan.json()["plan"]["id"]
+    assert c.post(f"/plans/{plan_id}/status", json={"status": "active"}).status_code == 200  # IT signed off
     p = _Pilot(id=uuid4(), line_id=UUID(line))
     pst.pilots[p.id] = p
 

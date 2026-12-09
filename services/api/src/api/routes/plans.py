@@ -604,7 +604,7 @@ def start_pilot(plant_id: UUID, body: PilotStartIn, principal=Depends(require("p
                                    currency=price.currency, calculator_version=CALCULATOR_VERSION,
                                    fiscal_year_start_month=body.fiscal_year_start_month)
         _repo().set_criteria(s, plan.id, picked)
-        plan = _repo().set_status(s, plan.id, "active")
+        # Stays "proposed": the clock starts when IT review is approved or waived (brief 116, follow-up 132).
         return _detail(s, plan)
 
 

@@ -49381,6 +49381,33 @@
         "title": "StoreroomOut",
         "type": "object"
       },
+      "StoreroomPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StoreroomOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StoreroomPage",
+        "type": "object"
+      },
       "StoryApproveIn": {
         "properties": {
           "approved_by_name": {
@@ -70139,7 +70166,7 @@
     },
     "/machines/{machine_id}/coverage": {
       "get": {
-        "description": "Match a machine's installed devices against storerooms of the same plant.\n\nThe store cannot yet list storerooms by plant, so callers name them explicitly.",
+        "description": "Match a machine's installed devices against storerooms of the same plant.\n\nName storerooms with ``storeroom_id`` to narrow it; without it every storeroom of the plant counts.\nA plant with no storeroom yet returns no matches (nothing was checked), never an error.",
         "operationId": "machine_coverage_machines__machine_id__coverage_get",
         "parameters": [
           {
@@ -70155,15 +70182,21 @@
           {
             "in": "query",
             "name": "storeroom_id",
-            "required": true,
+            "required": false,
             "schema": {
-              "items": {
-                "format": "uuid",
-                "type": "string"
-              },
-              "minItems": 1,
-              "title": "Storeroom Id",
-              "type": "array"
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Storeroom Id"
             }
           }
         ],
@@ -79461,6 +79494,76 @@
       }
     },
     "/plants/{plant_id}/storerooms": {
+      "get": {
+        "description": "The plant's storerooms; an empty page (not an error) when it has none yet.",
+        "operationId": "list_storerooms_plants__plant_id__storerooms_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreroomPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Storerooms",
+        "tags": [
+          "storerooms"
+        ]
+      },
       "post": {
         "operationId": "create_storeroom_plants__plant_id__storerooms_post",
         "parameters": [

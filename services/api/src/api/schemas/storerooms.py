@@ -18,6 +18,11 @@ class StoreroomOut(BaseModel):
     name: str
 
 
+class StoreroomPage(BaseModel):
+    items: list[StoreroomOut]
+    next_cursor: Optional[str] = None
+
+
 class StoreroomItemsWritten(BaseModel):
     items_written: int
     rejected: list[RejectedRowOut]

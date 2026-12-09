@@ -54,8 +54,31 @@ export function seedUrl(route: string): string | undefined {
   return "/" + filled.join("/");
 }
 
+/**
+ * Brief 132: the crawl is split by route group so each test stays well under its 6-minute budget (one test per
+ * group and width, run in parallel). A group owns the pages whose first path segment is listed; "other" is every
+ * page no named group claims, so a new top-level route is crawled without anyone editing this list.
+ */
+export const ROUTE_GROUPS = {
+  lines: ["lines"],
+  machines: ["machines", "devices", "incidents", "work-orders", "installed-base", "hmi", "voice", "walkdown", "floor"],
+  admin: ["settings", "oem", "embed", "workspace", "it-review", "invite", "login", "onboard", "onboarding", "design"],
+} as const;
+export type RouteGroup = keyof typeof ROUTE_GROUPS | "other";
+export const GROUP_NAMES: RouteGroup[] = [...(Object.keys(ROUTE_GROUPS) as (keyof typeof ROUTE_GROUPS)[]), "other"];
+
+/** The one group a path (or route pattern) belongs to. */
+export function routeGroup(path: string): RouteGroup {
+  const first = path.split(/[?#]/)[0].split("/").filter(Boolean)[0] ?? "";
+  for (const name of Object.keys(ROUTE_GROUPS) as (keyof typeof ROUTE_GROUPS)[]) {
+    if ((ROUTE_GROUPS[name] as readonly string[]).includes(first)) return name;
+  }
+  return "other";
+}
+
 /** Seeds for the crawl. Live mode (LIVE_API=1) has no mock ids: static routes only, links do the rest. */
-export function seedUrls(live = process.env.LIVE_API === "1"): string[] {
+export function seedUrls(live = process.env.LIVE_API === "1", group?: RouteGroup): string[] {
   const routes = live ? appRoutes().filter((r) => !r.includes("[")) : appRoutes();
-  return routes.map(seedUrl).filter((u): u is string => !!u);
+  const urls = routes.map(seedUrl).filter((u): u is string => !!u);
+  return group ? urls.filter((u) => routeGroup(u) === group) : urls;
 }

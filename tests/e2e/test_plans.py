@@ -59,7 +59,8 @@ def test_pilot_criteria_evidence_results_quote_order_form(env):
     assert r.status_code == 201, r.text
     plan = r.json()
     plan_id = plan["plan"]["id"]
-    assert (plan["plan"]["status"], plan["plan"]["amount"], plan["results_due"]) == ("active", 0, "2027-01-28")
+    assert (plan["plan"]["status"], plan["plan"]["amount"], plan["results_due"]) == ("proposed", 0, "2027-01-28")
+    assert c.post(f"/plans/{plan_id}/status", json={"status": "active"}).status_code == 200  # IT signed off
 
     # 2. evidence comes in; the rules suggest, a person confirms
     for key, text, value in (("discontinued_no_spare", "Line health report: 14 discontinued parts with no spare", 14),
