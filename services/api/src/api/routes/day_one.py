@@ -335,7 +335,7 @@ class DayOneFaultsOut(BaseModel):
     total_cost: int
 
 
-class SuggestionOut(BaseModel):
+class DayOneSuggestionOut(BaseModel):
     id: Optional[UUID] = None
     pattern: str
     code: str
@@ -345,7 +345,7 @@ class SuggestionOut(BaseModel):
     evidence: list[str]
 
 
-class HistoryOut(BaseModel):
+class DayOneHistoryOut(BaseModel):
     first: date
     days: int
     enough: bool
@@ -353,7 +353,7 @@ class HistoryOut(BaseModel):
     text: str
 
 
-class HeadlineOut(BaseModel):
+class DayOneHeadlineOut(BaseModel):
     template_id: str
     text: str
 
@@ -379,13 +379,13 @@ class DayOneOut(BaseModel):
     as_of: date
     cost_per_hour: float
     cost_source: str
-    headline: HeadlineOut
-    history: Optional[HistoryOut]
+    headline: DayOneHeadlineOut
+    history: Optional[DayOneHistoryOut]
     parts: DayOnePartsOut
     faults: DayOneFaultsOut
     machines_applied: list[NameMatchOut]
     machines_review: list[NameMatchOut]
-    suggestions: list[SuggestionOut]
+    suggestions: list[DayOneSuggestionOut]
     more_data: list[MoreDataOut]
     files: dict[str, Optional[dict[str, Any]]]
     issues: list[IssueOut]
@@ -424,7 +424,7 @@ class FailureCodeIn(BaseModel):
     evidence_ids: list[str] = Field(default_factory=list, max_length=200)
 
 
-class ConfirmIn(BaseModel):
+class DayOneConfirmIn(BaseModel):
     code: Optional[str] = Field(default=None, min_length=1, max_length=40)
     label: Optional[str] = Field(default=None, max_length=200)
 
@@ -488,13 +488,13 @@ def day_one_out(d: DayOne, *, line_id: Any, plant: str, saved: Mapping[str, Any]
     h = r.history
     return DayOneOut(
         line_id=line_id, line=r.line, plant=plant, as_of=r.as_of, cost_per_hour=rate, cost_source=r.cost_source,
-        headline=HeadlineOut(template_id=r.headline.template_id, text=r.headline.text),
-        history=HistoryOut(first=h.first, days=h.days, enough=h.enough, template_id=h.template_id, text=h.text)
+        headline=DayOneHeadlineOut(template_id=r.headline.template_id, text=r.headline.text),
+        history=DayOneHistoryOut(first=h.first, days=h.days, enough=h.enough, template_id=h.template_id, text=h.text)
         if h else None,
         parts=parts, faults=faults,
         machines_applied=[_match_out(m, rate) for m in d.matches if m.applied],
         machines_review=[_match_out(m, rate) for m in d.review],
-        suggestions=[SuggestionOut(id=saved.get(s.pattern), pattern=s.pattern, code=s.code, label=s.label,
+        suggestions=[DayOneSuggestionOut(id=saved.get(s.pattern), pattern=s.pattern, code=s.code, label=s.label,
                                    occurrences=s.occurrences, machines=list(s.machines),
                                    evidence=[f"work_order:{i}" for i in s.order_ids]) for s in d.suggestions],
         more_data=[MoreDataOut(key=k, text=t) for k, t in d.more_data],
@@ -618,7 +618,7 @@ def add_code(body: FailureCodeIn, principal=Depends(require("review:write"))) ->
 
 
 @router.post("/failure-codes/{entry_id}/confirm", response_model=FailureCodeOut)
-def confirm_code(entry_id: UUID, body: ConfirmIn, principal=Depends(require("review:write"))) -> FailureCodeOut:
+def confirm_code(entry_id: UUID, body: DayOneConfirmIn, principal=Depends(require("review:write"))) -> FailureCodeOut:
     with tenant_db(principal) as s:
         e = _fc().confirm(s, entry_id, code=body.code, label=body.label)
     return _code_out(e)
@@ -632,3 +632,9 @@ def delete_code(entry_id: UUID, principal=Depends(require("review:write"))) -> R
 
 
 __all__ = ["MORE_DATA", "DayOne", "build_day_one", "day_one_out", "get_day_one_today", "router"]
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+ConfirmIn = DayOneConfirmIn
+HeadlineOut = DayOneHeadlineOut
+HistoryOut = DayOneHistoryOut
+SuggestionOut = DayOneSuggestionOut

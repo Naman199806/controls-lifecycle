@@ -293,6 +293,8 @@ CRITERIA: tuple[Criterion, ...] = (
               "percent", "at_least", 100, 100, "Engineer's check of the rungs the fault traces cited"),
     Criterion("line_live_hours", "Line live, files in to first report, within {t} hours",
               "hours", "at_most", 8, 720, "Onboarding checklist: time from first file to first report"),
+    Criterion("cited_answers_verified", "At least {t}% of cited answers have every citation verified",
+              "percent", "at_least", 90, 100, "Answer accuracy: GET /lines/{id}/accuracy pilot_evidence"),
     Criterion("stop_hours_avoided", "Avoids at least {t} hours of unplanned stop, confirmed by the plant",
               "hours", "at_least", 4, 10_000, "Pilot tracker: a confirmed avoided stop"),
 )

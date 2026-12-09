@@ -105,6 +105,112 @@
         "title": "AccessRef",
         "type": "object"
       },
+      "AccuracyOut": {
+        "properties": {
+          "all_verified": {
+            "title": "All Verified",
+            "type": "integer"
+          },
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down",
+              "flat",
+              "not_enough_data"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "partly": {
+            "title": "Partly",
+            "type": "integer"
+          },
+          "pilot_evidence": {
+            "$ref": "#/components/schemas/PilotEvidenceOut"
+          },
+          "rated": {
+            "title": "Rated",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          },
+          "share_right": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Right"
+          },
+          "share_verified": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Verified"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "trend": {
+            "items": {
+              "$ref": "#/components/schemas/WeekOut"
+            },
+            "title": "Trend",
+            "type": "array"
+          },
+          "weeks": {
+            "title": "Weeks",
+            "type": "integer"
+          },
+          "wrong": {
+            "title": "Wrong",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "weeks",
+          "answers",
+          "rated",
+          "right",
+          "wrong",
+          "partly",
+          "all_verified",
+          "share_right",
+          "share_verified",
+          "direction",
+          "headline",
+          "trend",
+          "pilot_evidence",
+          "source"
+        ],
+        "title": "AccuracyOut",
+        "type": "object"
+      },
       "ActionIn": {
         "properties": {
           "due_on": {
@@ -724,6 +830,114 @@
         "title": "AlertPage",
         "type": "object"
       },
+      "AliasIn": {
+        "properties": {
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "raw_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Raw Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_name",
+          "machine_id"
+        ],
+        "title": "AliasIn",
+        "type": "object"
+      },
+      "AliasOut": {
+        "properties": {
+          "confirmed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "normalised": {
+            "title": "Normalised",
+            "type": "string"
+          },
+          "raw_name": {
+            "title": "Raw Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "machine_id",
+          "machine",
+          "raw_name",
+          "normalised",
+          "confirmed_by",
+          "created_at"
+        ],
+        "title": "AliasOut",
+        "type": "object"
+      },
+      "AliasPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AliasOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AliasPage",
+        "type": "object"
+      },
       "AnalyseIn": {
         "properties": {
           "machine_id": {
@@ -968,6 +1182,227 @@
         "title": "Analysis",
         "type": "object"
       },
+      "AnswerCheckIn": {
+        "properties": {
+          "answer_text": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Answer Text",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationRaw"
+            },
+            "maxItems": 200,
+            "title": "Citations",
+            "type": "array"
+          },
+          "feature": {
+            "enum": [
+              "troubleshoot",
+              "fault_trace",
+              "voice",
+              "chat",
+              "line_assistant",
+              "copilot"
+            ],
+            "title": "Feature",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "question",
+          "answer_text"
+        ],
+        "title": "AnswerCheckIn",
+        "type": "object"
+      },
+      "AnswerCheckOut": {
+        "properties": {
+          "all_verified": {
+            "title": "All Verified",
+            "type": "boolean"
+          },
+          "answer_text": {
+            "title": "Answer Text",
+            "type": "string"
+          },
+          "changes_machine": {
+            "title": "Changes Machine",
+            "type": "boolean"
+          },
+          "checks_version": {
+            "title": "Checks Version",
+            "type": "string"
+          },
+          "citation_count": {
+            "title": "Citation Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "default": "Citations checked by fixed rules · a person decides",
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "my_verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "right",
+                  "wrong",
+                  "partly"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Verdict"
+          },
+          "offered": {
+            "description": "False when this same answer was marked wrong before: show the reason, not the answer as advice",
+            "title": "Offered",
+            "type": "boolean"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CheckResultOut"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "right",
+                  "wrong",
+                  "partly"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest verdict from anyone",
+            "title": "Verdict"
+          },
+          "verified_count": {
+            "title": "Verified Count",
+            "type": "integer"
+          },
+          "verify_before_acting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown on anything that changes the machine",
+            "title": "Verify Before Acting"
+          },
+          "wrong_before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WrongBeforeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "feature",
+          "machine_id",
+          "line_id",
+          "question",
+          "answer_text",
+          "results",
+          "citation_count",
+          "verified_count",
+          "all_verified",
+          "summary",
+          "checks_version",
+          "changes_machine",
+          "verify_before_acting",
+          "created_at",
+          "offered"
+        ],
+        "title": "AnswerCheckOut",
+        "type": "object"
+      },
       "AnswerItem": {
         "properties": {
           "likelihood": {
@@ -1040,6 +1475,178 @@
           "text"
         ],
         "title": "AnswerLineOut",
+        "type": "object"
+      },
+      "AnswerOut": {
+        "properties": {
+          "all_verified": {
+            "title": "All Verified",
+            "type": "boolean"
+          },
+          "answer_text": {
+            "title": "Answer Text",
+            "type": "string"
+          },
+          "changes_machine": {
+            "title": "Changes Machine",
+            "type": "boolean"
+          },
+          "checks_version": {
+            "title": "Checks Version",
+            "type": "string"
+          },
+          "citation_count": {
+            "title": "Citation Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "my_verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "right",
+                  "wrong",
+                  "partly"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Verdict"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CheckResultOut"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "right",
+                  "wrong",
+                  "partly"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest verdict from anyone",
+            "title": "Verdict"
+          },
+          "verified_count": {
+            "title": "Verified Count",
+            "type": "integer"
+          },
+          "verify_before_acting": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown on anything that changes the machine",
+            "title": "Verify Before Acting"
+          }
+        },
+        "required": [
+          "id",
+          "feature",
+          "machine_id",
+          "line_id",
+          "question",
+          "answer_text",
+          "results",
+          "citation_count",
+          "verified_count",
+          "all_verified",
+          "summary",
+          "checks_version",
+          "changes_machine",
+          "verify_before_acting",
+          "created_at"
+        ],
+        "title": "AnswerOut",
+        "type": "object"
+      },
+      "AnswerPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AnswerPage",
         "type": "object"
       },
       "ApiCallOut": {
@@ -2452,6 +3059,38 @@
         "title": "BaselineOut",
         "type": "object"
       },
+      "Body_day_one_lines__line_id__day_one_post": {
+        "properties": {
+          "spares": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spares"
+          },
+          "work_orders": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Orders"
+          }
+        },
+        "title": "Body_day_one_lines__line_id__day_one_post",
+        "type": "object"
+      },
       "Body_replace_storeroom_items_storerooms__storeroom_id__items_put": {
         "properties": {
           "file": {
@@ -3612,6 +4251,29 @@
         "title": "CandidateIn",
         "type": "object"
       },
+      "CandidateOut": {
+        "properties": {
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine",
+          "score"
+        ],
+        "title": "CandidateOut",
+        "type": "object"
+      },
       "CapabilityOut": {
         "properties": {
           "cp": {
@@ -4396,6 +5058,191 @@
         "title": "ChartOut",
         "type": "object"
       },
+      "ChatChannelIn": {
+        "properties": {
+          "channel_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "e.g. #line-4",
+            "title": "Name"
+          }
+        },
+        "required": [
+          "channel_id",
+          "line_id"
+        ],
+        "title": "ChatChannelIn",
+        "type": "object"
+      },
+      "ChatChannelOut": {
+        "properties": {
+          "channel_id": {
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "channel_id",
+          "line_id"
+        ],
+        "title": "ChatChannelOut",
+        "type": "object"
+      },
+      "ChatLogOut": {
+        "properties": {
+          "answer": {
+            "additionalProperties": true,
+            "title": "Answer",
+            "type": "object"
+          },
+          "answer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Id"
+          },
+          "answered_at": {
+            "title": "Answered At"
+          },
+          "asked_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asked By"
+          },
+          "channel_id": {
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channel_id",
+          "question",
+          "status",
+          "answer"
+        ],
+        "title": "ChatLogOut",
+        "type": "object"
+      },
+      "ChatLogPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChatLogOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ChatLogPage",
+        "type": "object"
+      },
       "Check": {
         "properties": {
           "detail": {
@@ -4505,6 +5352,95 @@
         "title": "CheckOut",
         "type": "object"
       },
+      "CheckResultOut": {
+        "properties": {
+          "citation_id": {
+            "title": "Citation Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "rung",
+              "manual",
+              "part",
+              "work_order",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "description": "Plain words; starts with 'Could not verify' when the check failed",
+            "title": "Message",
+            "type": "string"
+          },
+          "open": {
+            "$ref": "#/components/schemas/OpenOut"
+          },
+          "qty_on_hand": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty On Hand"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "not_verified",
+              "not_checked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "citation_id",
+          "kind",
+          "label",
+          "status",
+          "message",
+          "rule",
+          "source",
+          "open"
+        ],
+        "title": "CheckResultOut",
+        "type": "object"
+      },
+      "ChecklistItemOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "ChecklistItemOut",
+        "type": "object"
+      },
       "Citation": {
         "properties": {
           "rule_id": {
@@ -4533,6 +5469,160 @@
         "title": "Citation",
         "type": "object"
       },
+      "CitationRaw": {
+        "description": "A citation as the feature returned it. Troubleshoot: id/kind/label/document_id/page/quote. Fault trace:\n``citation`` like \"MainProgram/Faults rung 12\". Explicit program/routine/number/catalog_number win.",
+        "properties": {
+          "catalog_number": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "program": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program"
+          },
+          "qty": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "routine": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine"
+          }
+        },
+        "title": "CitationRaw",
+        "type": "object"
+      },
       "CiteOut": {
         "properties": {
           "href": {
@@ -4554,7 +5644,8 @@
             "enum": [
               "incident",
               "report",
-              "work_order"
+              "work_order",
+              "answer"
             ],
             "title": "Kind",
             "type": "string"
@@ -5848,6 +6939,590 @@
           "evidence_hint"
         ],
         "title": "CriterionInfoOut",
+        "type": "object"
+      },
+      "DayOneConfirmIn": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "title": "DayOneConfirmIn",
+        "type": "object"
+      },
+      "DayOneFaultOut": {
+        "properties": {
+          "basis": {
+            "enum": [
+              "failure_code",
+              "fault_code_in_text",
+              "failure_code_map",
+              "description"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "cost": {
+            "title": "Cost",
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "fault": {
+            "title": "Fault",
+            "type": "string"
+          },
+          "first_opened": {
+            "format": "date",
+            "title": "First Opened",
+            "type": "string"
+          },
+          "hours_lost": {
+            "title": "Hours Lost",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_opened": {
+            "format": "date",
+            "title": "Last Opened",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "occurrences": {
+            "title": "Occurrences",
+            "type": "integer"
+          },
+          "parts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "suggested_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Code"
+          },
+          "without_downtime": {
+            "title": "Without Downtime",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine",
+          "fault",
+          "label",
+          "basis",
+          "occurrences",
+          "hours_lost",
+          "cost",
+          "without_downtime",
+          "first_opened",
+          "last_opened",
+          "parts",
+          "suggested_code",
+          "evidence"
+        ],
+        "title": "DayOneFaultOut",
+        "type": "object"
+      },
+      "DayOneFaultsOut": {
+        "properties": {
+          "failures": {
+            "title": "Failures",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DayOneFaultOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "total_cost": {
+            "title": "Total Cost",
+            "type": "integer"
+          },
+          "total_hours": {
+            "title": "Total Hours",
+            "type": "number"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_days",
+          "since",
+          "until",
+          "failures",
+          "rows",
+          "total_hours",
+          "total_cost"
+        ],
+        "title": "DayOneFaultsOut",
+        "type": "object"
+      },
+      "DayOneHeadlineOut": {
+        "properties": {
+          "template_id": {
+            "title": "Template Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template_id",
+          "text"
+        ],
+        "title": "DayOneHeadlineOut",
+        "type": "object"
+      },
+      "DayOneHistoryOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "enough": {
+            "title": "Enough",
+            "type": "boolean"
+          },
+          "first": {
+            "format": "date",
+            "title": "First",
+            "type": "string"
+          },
+          "template_id": {
+            "enum": [
+              "short",
+              "full",
+              "none"
+            ],
+            "title": "Template Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first",
+          "days",
+          "enough",
+          "template_id",
+          "text"
+        ],
+        "title": "DayOneHistoryOut",
+        "type": "object"
+      },
+      "DayOneOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "cost_per_hour": {
+            "title": "Cost Per Hour",
+            "type": "number"
+          },
+          "cost_source": {
+            "title": "Cost Source",
+            "type": "string"
+          },
+          "faults": {
+            "$ref": "#/components/schemas/DayOneFaultsOut"
+          },
+          "files": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Files",
+            "type": "object"
+          },
+          "headline": {
+            "$ref": "#/components/schemas/DayOneHeadlineOut"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayOneHistoryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/IssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "issues_total": {
+            "title": "Issues Total",
+            "type": "integer"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "object"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines_applied": {
+            "items": {
+              "$ref": "#/components/schemas/NameMatchOut"
+            },
+            "title": "Machines Applied",
+            "type": "array"
+          },
+          "machines_review": {
+            "items": {
+              "$ref": "#/components/schemas/NameMatchOut"
+            },
+            "title": "Machines Review",
+            "type": "array"
+          },
+          "method": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Method",
+            "type": "array"
+          },
+          "method_version": {
+            "title": "Method Version",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "more_data": {
+            "items": {
+              "$ref": "#/components/schemas/MoreDataOut"
+            },
+            "title": "More Data",
+            "type": "array"
+          },
+          "parts": {
+            "$ref": "#/components/schemas/DayOnePartsOut"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/DayOneSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "plant",
+          "as_of",
+          "cost_per_hour",
+          "cost_source",
+          "headline",
+          "history",
+          "parts",
+          "faults",
+          "machines_applied",
+          "machines_review",
+          "suggestions",
+          "more_data",
+          "files",
+          "issues",
+          "issues_total",
+          "missing",
+          "labels",
+          "method",
+          "method_version"
+        ],
+        "title": "DayOneOut",
+        "type": "object"
+      },
+      "DayOnePartOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "device_id": {
+            "title": "Device Id",
+            "type": "string"
+          },
+          "device_name": {
+            "title": "Device Name",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "lifecycle_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifecycle Source"
+          },
+          "lifecycle_status": {
+            "enum": [
+              "discontinued",
+              "end_of_life"
+            ],
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "spare_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Spare Evidence",
+            "type": "array"
+          },
+          "spares_on_shelf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spares On Shelf"
+          }
+        },
+        "required": [
+          "device_id",
+          "machine_id",
+          "machine",
+          "device_name",
+          "catalog_number",
+          "lifecycle_status",
+          "lifecycle_source",
+          "spares_on_shelf",
+          "evidence",
+          "spare_evidence"
+        ],
+        "title": "DayOnePartOut",
+        "type": "object"
+      },
+      "DayOnePartsOut": {
+        "properties": {
+          "checked": {
+            "title": "Checked",
+            "type": "boolean"
+          },
+          "installed": {
+            "title": "Installed",
+            "type": "integer"
+          },
+          "no_spare": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Spare"
+          },
+          "no_spare_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "No Spare Evidence",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DayOnePartOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "unknown": {
+            "title": "Unknown",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checked",
+          "installed",
+          "no_spare",
+          "unknown",
+          "rows",
+          "no_spare_evidence"
+        ],
+        "title": "DayOnePartsOut",
+        "type": "object"
+      },
+      "DayOneSuggestionOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "occurrences": {
+            "title": "Occurrences",
+            "type": "integer"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern",
+          "code",
+          "label",
+          "occurrences",
+          "machines",
+          "evidence"
+        ],
+        "title": "DayOneSuggestionOut",
         "type": "object"
       },
       "DecisionIn": {
@@ -7787,6 +9462,871 @@
         "title": "Effect",
         "type": "object"
       },
+      "EmbedBoardMachineOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_faults": {
+            "title": "Open Faults",
+            "type": "integer"
+          },
+          "top_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Code"
+          },
+          "top_severity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Severity"
+          },
+          "top_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Started At"
+          },
+          "top_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Title"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "open_faults"
+        ],
+        "title": "EmbedBoardMachineOut",
+        "type": "object"
+      },
+      "EmbedFaultOut": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "manual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual"
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "remedy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remedy"
+          },
+          "rung": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmbedRungOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "severity",
+          "started_at"
+        ],
+        "title": "EmbedFaultOut",
+        "type": "object"
+      },
+      "EmbedFixOut": {
+        "properties": {
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "fix": {
+            "title": "Fix",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "incident",
+              "work_order"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "title",
+          "fix"
+        ],
+        "title": "EmbedFixOut",
+        "type": "object"
+      },
+      "EmbedLineOut": {
+        "properties": {
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/EmbedBoardMachineOut"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "view_only": {
+            "default": true,
+            "title": "View Only",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "plant_name",
+          "machines",
+          "fetched_at"
+        ],
+        "title": "EmbedLineOut",
+        "type": "object"
+      },
+      "EmbedMachineOut": {
+        "properties": {
+          "app_path": {
+            "description": "The machine in the full app (needs a login)",
+            "title": "App Path",
+            "type": "string"
+          },
+          "fetched_at": {
+            "format": "date-time",
+            "title": "Fetched At",
+            "type": "string"
+          },
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/EmbedFixOut"
+            },
+            "title": "Fixes",
+            "type": "array"
+          },
+          "machine": {
+            "$ref": "#/components/schemas/EmbedMachineRef"
+          },
+          "open_faults": {
+            "items": {
+              "$ref": "#/components/schemas/EmbedFaultOut"
+            },
+            "title": "Open Faults",
+            "type": "array"
+          },
+          "scope": {
+            "enum": [
+              "machine",
+              "line"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "sops": {
+            "items": {
+              "$ref": "#/components/schemas/EmbedSopOut"
+            },
+            "title": "Sops",
+            "type": "array"
+          },
+          "spares": {
+            "items": {
+              "$ref": "#/components/schemas/EmbedSpareOut"
+            },
+            "title": "Spares",
+            "type": "array"
+          },
+          "view_only": {
+            "default": true,
+            "title": "View Only",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "machine",
+          "scope",
+          "open_faults",
+          "fixes",
+          "spares",
+          "sops",
+          "app_path",
+          "fetched_at"
+        ],
+        "title": "EmbedMachineOut",
+        "type": "object"
+      },
+      "EmbedMachineRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "line_id",
+          "line_name",
+          "plant_name"
+        ],
+        "title": "EmbedMachineRef",
+        "type": "object"
+      },
+      "EmbedRungOut": {
+        "properties": {
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "program": {
+            "title": "Program",
+            "type": "string"
+          },
+          "routine": {
+            "title": "Routine",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "citation",
+          "program",
+          "routine",
+          "number",
+          "text"
+        ],
+        "title": "EmbedRungOut",
+        "type": "object"
+      },
+      "EmbedScanOut": {
+        "properties": {
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name"
+        ],
+        "title": "EmbedScanOut",
+        "type": "object"
+      },
+      "EmbedSopOut": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind"
+        ],
+        "title": "EmbedSopOut",
+        "type": "object"
+      },
+      "EmbedSpareOut": {
+        "properties": {
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "installed": {
+            "title": "Installed",
+            "type": "integer"
+          },
+          "locations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "on_shelf": {
+            "title": "On Shelf",
+            "type": "integer"
+          },
+          "raw_catalog_number": {
+            "title": "Raw Catalog Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "raw_catalog_number",
+          "installed",
+          "on_shelf",
+          "locations"
+        ],
+        "title": "EmbedSpareOut",
+        "type": "object"
+      },
+      "EmbedTokenCreated": {
+        "properties": {
+          "allowed_origins": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Origins",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "embed_path": {
+            "description": "Path on the web app, without the token",
+            "title": "Embed Path",
+            "type": "string"
+          },
+          "embed_url": {
+            "description": "Path with the token: /embed/machine/<id>?t=<token>",
+            "title": "Embed Url",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "revoked": {
+            "title": "Revoked",
+            "type": "boolean"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "scope": {
+            "enum": [
+              "machine",
+              "line"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "token": {
+            "description": "Shown once; store it in the CMMS / Teams tab URL",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scope",
+          "prefix",
+          "allowed_origins",
+          "revoked",
+          "created_at",
+          "embed_path",
+          "token",
+          "embed_url"
+        ],
+        "title": "EmbedTokenCreated",
+        "type": "object"
+      },
+      "EmbedTokenIn": {
+        "properties": {
+          "allowed_origins": {
+            "description": "https origins that may frame the panel, e.g. https://acme.maintainx.com",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Allowed Origins",
+            "type": "array"
+          },
+          "expires_in_days": {
+            "default": 365,
+            "maximum": 730.0,
+            "minimum": 1.0,
+            "title": "Expires In Days",
+            "type": "integer"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it is used, e.g. 'MaintainX work order tab'",
+            "title": "Label"
+          },
+          "scope": {
+            "enum": [
+              "machine",
+              "line"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "target_id": {
+            "description": "The machine or line id",
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "target_id"
+        ],
+        "title": "EmbedTokenIn",
+        "type": "object"
+      },
+      "EmbedTokenList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EmbedTokenOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "EmbedTokenList",
+        "type": "object"
+      },
+      "EmbedTokenOut": {
+        "properties": {
+          "allowed_origins": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Origins",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "embed_path": {
+            "description": "Path on the web app, without the token",
+            "title": "Embed Path",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "revoked": {
+            "title": "Revoked",
+            "type": "boolean"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "scope": {
+            "enum": [
+              "machine",
+              "line"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scope",
+          "prefix",
+          "allowed_origins",
+          "revoked",
+          "created_at",
+          "embed_path"
+        ],
+        "title": "EmbedTokenOut",
+        "type": "object"
+      },
+      "EndedPilotOut": {
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "stories": {
+            "title": "Stories",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan_id",
+          "plant_id",
+          "start_date",
+          "end_date",
+          "stories"
+        ],
+        "title": "EndedPilotOut",
+        "type": "object"
+      },
       "EquipmentRiskOut": {
         "description": "Risk of the whole machine as one unit (rules.score_equipment): its own lifecycle, key spare parts,\nfailure history and criticality. ``device_name`` is the machine name, ``catalog_number`` its model.",
         "properties": {
@@ -8908,6 +11448,165 @@
         "title": "Factor",
         "type": "object"
       },
+      "FailureCodeIn": {
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "pattern": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Pattern",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern",
+          "code"
+        ],
+        "title": "FailureCodeIn",
+        "type": "object"
+      },
+      "FailureCodeOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "confirmed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "occurrences": {
+            "title": "Occurrences",
+            "type": "integer"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "suggested",
+              "confirmed"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "pattern",
+          "code",
+          "label",
+          "source",
+          "occurrences",
+          "evidence_ids",
+          "created_at",
+          "confirmed_by",
+          "confirmed_at"
+        ],
+        "title": "FailureCodeOut",
+        "type": "object"
+      },
+      "FailureCodePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FailureCodeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FailureCodePage",
+        "type": "object"
+      },
       "FaultCodeList": {
         "properties": {
           "items": {
@@ -9652,6 +12351,96 @@
           "evidence"
         ],
         "title": "FaultsOut",
+        "type": "object"
+      },
+      "FeedbackIn": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "right",
+              "wrong",
+              "partly"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "what_wrong": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "What Wrong"
+          }
+        },
+        "required": [
+          "verdict"
+        ],
+        "title": "FeedbackIn",
+        "type": "object"
+      },
+      "FeedbackOut": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/AnswerOut"
+          },
+          "correction_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The correction waiting for review on the machine's knowledge page",
+            "title": "Correction Id"
+          },
+          "correction_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Note"
+          },
+          "verdict": {
+            "enum": [
+              "right",
+              "wrong",
+              "partly"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "what_wrong": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "What Wrong"
+          }
+        },
+        "required": [
+          "answer",
+          "verdict",
+          "what_wrong",
+          "correction_id",
+          "correction_note"
+        ],
+        "title": "FeedbackOut",
         "type": "object"
       },
       "FieldChange": {
@@ -11457,6 +14246,27 @@
           "label"
         ],
         "title": "FormatOut",
+        "type": "object"
+      },
+      "FramePolicyOut": {
+        "properties": {
+          "allowed_origins": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Origins",
+            "type": "array"
+          },
+          "frame_ancestors": {
+            "title": "Frame Ancestors",
+            "type": "string"
+          }
+        },
+        "required": [
+          "frame_ancestors",
+          "allowed_origins"
+        ],
+        "title": "FramePolicyOut",
         "type": "object"
       },
       "FromSourceIn": {
@@ -13550,6 +16360,158 @@
         "title": "IngestResponse",
         "type": "object"
       },
+      "InstallIn": {
+        "properties": {
+          "platform": {
+            "enum": [
+              "teams",
+              "slack"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "secret_ref": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Slack only: env:CHAT_<NAME> holding this workspace's bot token",
+            "title": "Secret Ref"
+          },
+          "workspace_id": {
+            "description": "Slack team id (T...) or Microsoft Entra tenant id",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Workspace Id",
+            "type": "string"
+          },
+          "workspace_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Name"
+          }
+        },
+        "required": [
+          "platform",
+          "workspace_id"
+        ],
+        "title": "InstallIn",
+        "type": "object"
+      },
+      "InstallList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InstallOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InstallList",
+        "type": "object"
+      },
+      "InstallOut": {
+        "properties": {
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/ChatChannelOut"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "created_at": {
+            "title": "Created At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "teams",
+              "slack"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "secret_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Ref"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          },
+          "workspace_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Name"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "workspace_id",
+          "status",
+          "channels"
+        ],
+        "title": "InstallOut",
+        "type": "object"
+      },
+      "InstallStatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "InstallStatusIn",
+        "type": "object"
+      },
       "InstalledOnOut": {
         "properties": {
           "count": {
@@ -14050,6 +17012,698 @@
           "message"
         ],
         "title": "Issue",
+        "type": "object"
+      },
+      "IssueOut": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "work_orders",
+              "spares"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "problem": {
+            "title": "Problem",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file",
+          "kind",
+          "row",
+          "field",
+          "problem",
+          "kept"
+        ],
+        "title": "IssueOut",
+        "type": "object"
+      },
+      "ItAnswerIn": {
+        "properties": {
+          "answer": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Answer",
+            "type": "string"
+          },
+          "answered_by": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your name; your email when empty",
+            "title": "Answered By"
+          },
+          "doc_links": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Doc Links",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "title": "ItAnswerIn",
+        "type": "object"
+      },
+      "ItAskIn": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "name"
+        ],
+        "title": "ItAskIn",
+        "type": "object"
+      },
+      "ItDecisionIn": {
+        "properties": {
+          "checklist": {
+            "description": "Checklist keys the reviewer ticked",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Checklist",
+            "type": "array"
+          },
+          "decision": {
+            "enum": [
+              "approved",
+              "declined"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "decision",
+          "name"
+        ],
+        "title": "ItDecisionIn",
+        "type": "object"
+      },
+      "ItNotNeededIn": {
+        "properties": {
+          "by_name": {
+            "description": "Who at the plant says no review is needed",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "By Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "by_name"
+        ],
+        "title": "ItNotNeededIn",
+        "type": "object"
+      },
+      "ItQuestionAdminOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "answered_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered By"
+          },
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "asked_by_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asked By Email"
+          },
+          "asked_by_name": {
+            "title": "Asked By Name",
+            "type": "string"
+          },
+          "doc_links": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Doc Links",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "asked_by_name",
+          "asked_at",
+          "answer",
+          "answered_by",
+          "answered_at",
+          "doc_links",
+          "asked_by_email"
+        ],
+        "title": "ItQuestionAdminOut",
+        "type": "object"
+      },
+      "ItQuestionOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "answered_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered By"
+          },
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "asked_by_name": {
+            "title": "Asked By Name",
+            "type": "string"
+          },
+          "doc_links": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Doc Links",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "asked_by_name",
+          "asked_at",
+          "answer",
+          "answered_by",
+          "answered_at",
+          "doc_links"
+        ],
+        "title": "ItQuestionOut",
+        "type": "object"
+      },
+      "ItReviewAdminOut": {
+        "properties": {
+          "clock": {
+            "$ref": "#/components/schemas/PilotClockOut"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reviewer's link (path on the web app) while it is valid",
+            "title": "Link"
+          },
+          "open_questions": {
+            "title": "Open Questions",
+            "type": "integer"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/ItQuestionAdminOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ItReviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "review",
+          "questions",
+          "open_questions",
+          "link",
+          "clock"
+        ],
+        "title": "ItReviewAdminOut",
+        "type": "object"
+      },
+      "ItReviewOut": {
+        "properties": {
+          "approved_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved On"
+          },
+          "clock_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Start"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Expires At"
+          },
+          "not_needed": {
+            "title": "Not Needed",
+            "type": "boolean"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "pack_sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Sent At"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "reviewer_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Email"
+          },
+          "reviewer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Name"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "pack_sent",
+              "questions",
+              "approved",
+              "declined"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plan_id",
+          "status",
+          "reviewer_name",
+          "reviewer_email",
+          "approved_on",
+          "clock_start",
+          "not_needed",
+          "notes",
+          "pack_sent_at",
+          "decided_at",
+          "link_expires_at"
+        ],
+        "title": "ItReviewOut",
+        "type": "object"
+      },
+      "ItReviewPublicOut": {
+        "properties": {
+          "checklist": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistItemOut"
+            },
+            "title": "Checklist",
+            "type": "array"
+          },
+          "clock_message": {
+            "title": "Clock Message",
+            "type": "string"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "link_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Expires At"
+          },
+          "pack": {
+            "items": {
+              "$ref": "#/components/schemas/PackSectionOut"
+            },
+            "title": "Pack",
+            "type": "array"
+          },
+          "permissions": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionOut"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "pilot_days": {
+            "title": "Pilot Days",
+            "type": "integer"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/ItQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "reviewer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Name"
+          },
+          "security_page": {
+            "default": "https://racklore.ai/security.html",
+            "title": "Security Page",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "pack_sent",
+              "questions",
+              "approved",
+              "declined"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_name",
+          "line_name",
+          "status",
+          "reviewer_name",
+          "link_expires_at",
+          "pilot_days",
+          "clock_message",
+          "pack",
+          "permissions",
+          "checklist",
+          "questions"
+        ],
+        "title": "ItReviewPublicOut",
+        "type": "object"
+      },
+      "ItSendIn": {
+        "properties": {
+          "expires_in_days": {
+            "default": 14,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Expires In Days",
+            "type": "integer"
+          },
+          "reviewer_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Email"
+          },
+          "reviewer_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Name"
+          }
+        },
+        "title": "ItSendIn",
         "type": "object"
       },
       "ItemList": {
@@ -22762,6 +26416,24 @@
         "title": "ModuleChangeOut",
         "type": "object"
       },
+      "MoreDataOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "text"
+        ],
+        "title": "MoreDataOut",
+        "type": "object"
+      },
       "MyLinesIn": {
         "properties": {
           "line_ids": {
@@ -22787,6 +26459,87 @@
           "line_ids"
         ],
         "title": "MyLinesIn",
+        "type": "object"
+      },
+      "NameMatchOut": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "impact_cost": {
+            "title": "Impact Cost",
+            "type": "integer"
+          },
+          "impact_hours": {
+            "title": "Impact Hours",
+            "type": "number"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "normalised": {
+            "title": "Normalised",
+            "type": "string"
+          },
+          "raw": {
+            "title": "Raw",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "alias",
+              "auto",
+              "review",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw",
+          "normalised",
+          "status",
+          "machine_id",
+          "machine",
+          "score",
+          "candidates",
+          "rows",
+          "impact_hours",
+          "impact_cost"
+        ],
+        "title": "NameMatchOut",
         "type": "object"
       },
       "NameplateOut": {
@@ -24246,6 +27999,103 @@
         "title": "OnboardingOut",
         "type": "object"
       },
+      "OpenOut": {
+        "properties": {
+          "bins": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Bins",
+            "type": "array"
+          },
+          "catalog_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "program": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program"
+          },
+          "routine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine"
+          },
+          "work_order": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Order"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "OpenOut",
+        "type": "object"
+      },
       "OperandView": {
         "properties": {
           "address": {
@@ -24868,6 +28718,38 @@
           "proposal_inputs"
         ],
         "title": "PackOut",
+        "type": "object"
+      },
+      "PackSectionOut": {
+        "properties": {
+          "doc": {
+            "description": "The document in the security pack that backs this section",
+            "title": "Doc",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "points",
+          "doc"
+        ],
+        "title": "PackSectionOut",
         "type": "object"
       },
       "Package": {
@@ -27287,6 +31169,38 @@
         "title": "PaybackResult",
         "type": "object"
       },
+      "PermissionOut": {
+        "properties": {
+          "proof": {
+            "description": "The code and test that make it true",
+            "title": "Proof",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "we_ask_for": {
+            "title": "We Ask For",
+            "type": "string"
+          },
+          "we_never": {
+            "items": {
+              "type": "string"
+            },
+            "title": "We Never",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "we_ask_for",
+          "we_never",
+          "proof"
+        ],
+        "title": "PermissionOut",
+        "type": "object"
+      },
       "PersonIn": {
         "properties": {
           "name": {
@@ -28018,6 +31932,200 @@
           "accepts"
         ],
         "title": "PilotCardOut",
+        "type": "object"
+      },
+      "PilotClockOut": {
+        "properties": {
+          "budget_year_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Year Start"
+          },
+          "clock_started": {
+            "title": "Clock Started",
+            "type": "boolean"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Left"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "pilot_days": {
+            "title": "Pilot Days",
+            "type": "integer"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "results_due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Results Due"
+          },
+          "review_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_started",
+                  "pack_sent",
+                  "questions",
+                  "approved",
+                  "declined"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Status"
+          },
+          "stage": {
+            "enum": [
+              "proposed",
+              "it_review",
+              "active",
+              "results",
+              "decision",
+              "cancelled"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_label": {
+            "title": "Stage Label",
+            "type": "string"
+          },
+          "stages": {
+            "items": {
+              "enum": [
+                "proposed",
+                "it_review",
+                "active",
+                "results",
+                "decision",
+                "cancelled"
+              ],
+              "type": "string"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "plan_id",
+          "stage",
+          "stage_label",
+          "stages",
+          "review_status",
+          "clock_started",
+          "start",
+          "end",
+          "results_due",
+          "day",
+          "days_left",
+          "pilot_days",
+          "budget_year_start",
+          "message"
+        ],
+        "title": "PilotClockOut",
+        "type": "object"
+      },
+      "PilotEvidenceOut": {
+        "properties": {
+          "criterion": {
+            "default": "cited_answers_verified",
+            "title": "Criterion",
+            "type": "string"
+          },
+          "label": {
+            "default": "Cited answers verified: share of answers with every citation checked against the plant's files",
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Percent; null with no answers yet",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "text"
+        ],
+        "title": "PilotEvidenceOut",
         "type": "object"
       },
       "PilotIn": {
@@ -31653,6 +35761,38 @@
         "title": "ProfilePage",
         "type": "object"
       },
+      "ProgramOut": {
+        "properties": {
+          "promises": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Promises",
+            "type": "array"
+          },
+          "title": {
+            "default": "Design-partner program",
+            "title": "Title",
+            "type": "string"
+          },
+          "we_ask": {
+            "items": {
+              "type": "string"
+            },
+            "title": "We Ask",
+            "type": "array"
+          },
+          "you_get": {
+            "items": {
+              "type": "string"
+            },
+            "title": "You Get",
+            "type": "array"
+          }
+        },
+        "title": "ProgramOut",
+        "type": "object"
+      },
       "ProposalOut": {
         "properties": {
           "calculator_version": {
@@ -32013,6 +36153,57 @@
         "title": "PublicLookupOut",
         "type": "object"
       },
+      "PublicMetricOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Met"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "PublicMetricOut",
+        "type": "object"
+      },
       "PublicPartOut": {
         "properties": {
           "catalog_number": {
@@ -32119,6 +36310,104 @@
           "replacements"
         ],
         "title": "PublicPartOut",
+        "type": "object"
+      },
+      "PublicReferencesOut": {
+        "properties": {
+          "call_request": {
+            "default": "Ask for a reference call on racklore.ai/customers.html; the founder sets it up with the plant.",
+            "title": "Call Request",
+            "type": "string"
+          },
+          "stories": {
+            "items": {
+              "$ref": "#/components/schemas/PublicStoryOut"
+            },
+            "title": "Stories",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stories"
+        ],
+        "title": "PublicReferencesOut",
+        "type": "object"
+      },
+      "PublicStoryOut": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "call_available": {
+            "title": "Call Available",
+            "type": "boolean"
+          },
+          "found": {
+            "title": "Found",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/PublicMetricOut"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "problem": {
+            "title": "Problem",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "quote_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote By"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "who",
+          "title",
+          "problem",
+          "found",
+          "quote",
+          "quote_by",
+          "metrics",
+          "approved_on",
+          "call_available"
+        ],
+        "title": "PublicStoryOut",
         "type": "object"
       },
       "PublicationIn": {
@@ -33732,6 +38021,223 @@
           "name"
         ],
         "title": "RefOut",
+        "type": "object"
+      },
+      "ReferenceCallIn": {
+        "properties": {
+          "availability": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Availability",
+            "type": "string"
+          },
+          "consent": {
+            "const": true,
+            "description": "The person agrees to take reference calls arranged by the founder",
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "consent_by_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Consent By Name",
+            "type": "string"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "contact_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_role": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Contact Role",
+            "type": "string"
+          },
+          "max_calls_per_quarter": {
+            "default": 2,
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Max Calls Per Quarter",
+            "type": "integer"
+          },
+          "story_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Story Id"
+          }
+        },
+        "required": [
+          "contact_name",
+          "contact_role",
+          "consent",
+          "consent_by_name",
+          "availability"
+        ],
+        "title": "ReferenceCallIn",
+        "type": "object"
+      },
+      "ReferenceCallOut": {
+        "properties": {
+          "availability": {
+            "title": "Availability",
+            "type": "string"
+          },
+          "consent_by_name": {
+            "title": "Consent By Name",
+            "type": "string"
+          },
+          "consented_at": {
+            "format": "date-time",
+            "title": "Consented At",
+            "type": "string"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "contact_name": {
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_role": {
+            "title": "Contact Role",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_calls_per_quarter": {
+            "title": "Max Calls Per Quarter",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "story_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Story Id"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "story_id",
+          "contact_name",
+          "contact_role",
+          "contact_email",
+          "consent_by_name",
+          "consented_at",
+          "availability",
+          "max_calls_per_quarter",
+          "status",
+          "updated_at"
+        ],
+        "title": "ReferenceCallOut",
+        "type": "object"
+      },
+      "ReferenceCallStatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "ReferenceCallStatusIn",
+        "type": "object"
+      },
+      "ReferencesOut": {
+        "properties": {
+          "call": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceCallOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ended_pilots": {
+            "items": {
+              "$ref": "#/components/schemas/EndedPilotOut"
+            },
+            "title": "Ended Pilots",
+            "type": "array"
+          },
+          "program": {
+            "$ref": "#/components/schemas/ProgramOut"
+          },
+          "stories": {
+            "items": {
+              "$ref": "#/components/schemas/StoryOut"
+            },
+            "title": "Stories",
+            "type": "array"
+          }
+        },
+        "required": [
+          "program",
+          "stories",
+          "call",
+          "ended_pilots"
+        ],
+        "title": "ReferencesOut",
         "type": "object"
       },
       "RefreshIn": {
@@ -42981,6 +47487,427 @@
         "title": "StoreroomOut",
         "type": "object"
       },
+      "StoryApproveIn": {
+        "properties": {
+          "approved_by_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Approved By Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approved_by_name"
+        ],
+        "title": "StoryApproveIn",
+        "type": "object"
+      },
+      "StoryDraftOut": {
+        "properties": {
+          "ai_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Message"
+          },
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "skipped"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "story": {
+            "$ref": "#/components/schemas/StoryOut"
+          }
+        },
+        "required": [
+          "story",
+          "ai_status"
+        ],
+        "title": "StoryDraftOut",
+        "type": "object"
+      },
+      "StoryMetricOut": {
+        "properties": {
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "evidence": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Met"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value",
+          "source"
+        ],
+        "title": "StoryMetricOut",
+        "type": "object"
+      },
+      "StoryOut": {
+        "properties": {
+          "ai_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Model"
+          },
+          "anonymised": {
+            "title": "Anonymised",
+            "type": "boolean"
+          },
+          "anonymised_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anonymised Label"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "found": {
+            "title": "Found",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "default": "Worded from confirmed pilot results only. The plant edits, chooses named or anonymised, and approves.",
+            "title": "Label",
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/StoryMetricOut"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "problem": {
+            "title": "Problem",
+            "type": "string"
+          },
+          "public": {
+            "title": "Public",
+            "type": "boolean"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "quote_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote By"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "plant_review",
+              "approved",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          }
+        },
+        "required": [
+          "id",
+          "plan_id",
+          "status",
+          "anonymised",
+          "anonymised_label",
+          "display_name",
+          "who",
+          "title",
+          "problem",
+          "found",
+          "quote",
+          "quote_by",
+          "metrics",
+          "ai_model",
+          "approved_by_name",
+          "approved_at",
+          "withdrawn_at",
+          "created_at",
+          "updated_at",
+          "public"
+        ],
+        "title": "StoryOut",
+        "type": "object"
+      },
+      "StoryPatchIn": {
+        "properties": {
+          "anonymised": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anonymised"
+          },
+          "anonymised_label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anonymised Label"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "found": {
+            "anyOf": [
+              {
+                "maxLength": 2500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Found"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "maxLength": 1500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "quote_by": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote By"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "StoryPatchIn",
+        "type": "object"
+      },
       "StructureChangeOut": {
         "properties": {
           "change": {
@@ -45949,6 +50876,54 @@
         "title": "WatchOut",
         "type": "object"
       },
+      "WeekOut": {
+        "properties": {
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "period": {
+            "format": "date",
+            "title": "Period",
+            "type": "string"
+          },
+          "rated": {
+            "title": "Rated",
+            "type": "integer"
+          },
+          "share_right": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Right"
+          },
+          "share_verified": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Verified"
+          }
+        },
+        "required": [
+          "period",
+          "answers",
+          "rated",
+          "share_right",
+          "share_verified"
+        ],
+        "title": "WeekOut",
+        "type": "object"
+      },
       "WeibullFit": {
         "additionalProperties": false,
         "properties": {
@@ -46465,6 +51440,38 @@
           "items"
         ],
         "title": "WorkOrderPage",
+        "type": "object"
+      },
+      "WrongBeforeOut": {
+        "properties": {
+          "answer_id": {
+            "format": "uuid",
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "what_wrong": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "What Wrong"
+          }
+        },
+        "required": [
+          "answer_id",
+          "what_wrong",
+          "at"
+        ],
+        "title": "WrongBeforeOut",
         "type": "object"
       },
       "YearPlan": {
@@ -48796,6 +53803,259 @@
         ]
       }
     },
+    "/answers": {
+      "get": {
+        "operationId": "list_answers_answers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verdict",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "right",
+                    "wrong",
+                    "partly"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verdict"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Answers",
+        "tags": [
+          "answers"
+        ]
+      }
+    },
+    "/answers/check": {
+      "post": {
+        "operationId": "check_answer_answers_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerCheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Answer",
+        "tags": [
+          "answers"
+        ]
+      }
+    },
+    "/answers/{answer_id}": {
+      "get": {
+        "operationId": "get_answer_answers__answer_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "answer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Answer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Answer",
+        "tags": [
+          "answers"
+        ]
+      }
+    },
+    "/answers/{answer_id}/feedback": {
+      "post": {
+        "operationId": "give_feedback_answers__answer_id__feedback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "answer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Answer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give Feedback",
+        "tags": [
+          "answers"
+        ]
+      }
+    },
     "/api-keys": {
       "get": {
         "operationId": "list_api_keys_api_keys_get",
@@ -50653,6 +55913,420 @@
         ]
       }
     },
+    "/chat/installs": {
+      "get": {
+        "operationId": "list_installs_chat_installs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Installs",
+        "tags": [
+          "chat"
+        ]
+      },
+      "post": {
+        "operationId": "create_install_chat_installs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Install",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/installs/{install_id}/channels": {
+      "delete": {
+        "operationId": "unmap_channel_chat_installs__install_id__channels_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "install_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Install Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channel_id",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Channel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unmap Channel",
+        "tags": [
+          "chat"
+        ]
+      },
+      "post": {
+        "operationId": "map_channel_chat_installs__install_id__channels_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "install_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Install Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatChannelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Map Channel",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/installs/{install_id}/status": {
+      "post": {
+        "operationId": "set_install_status_chat_installs__install_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "install_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Install Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Install Status",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/log": {
+      "get": {
+        "operationId": "chat_log_chat_log_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatLogPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Chat Log",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/slack/events": {
+      "post": {
+        "operationId": "slack_events_chat_slack_events_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-slack-request-timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Slack-Request-Timestamp"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-slack-signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Slack-Signature"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Slack Events Chat Slack Events Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Slack Events",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/teams/messages": {
+      "post": {
+        "operationId": "teams_messages_chat_teams_messages_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Teams Messages Chat Teams Messages Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Teams Messages",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
     "/collector/alarm-map": {
       "get": {
         "operationId": "collector_alarm_map_collector_alarm_map_get",
@@ -52049,6 +57723,623 @@
         "summary": "Doe Pdf",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/embed/frame-policy": {
+      "get": {
+        "description": "For the web app's proxy: the frame-ancestors value to send with the embed page.",
+        "operationId": "frame_policy_embed_frame_policy_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-embed-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Embed-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FramePolicyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Frame Policy",
+        "tags": [
+          "embed"
+        ]
+      }
+    },
+    "/embed/line/{line_id}": {
+      "get": {
+        "operationId": "embed_line_embed_line__line_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-embed-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Embed-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-embed-parent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Embed-Parent"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedLineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Embed Line",
+        "tags": [
+          "embed"
+        ]
+      }
+    },
+    "/embed/machine/{machine_id}": {
+      "get": {
+        "operationId": "embed_machine_embed_machine__machine_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-embed-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Embed-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-embed-parent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Embed-Parent"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedMachineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Embed Machine",
+        "tags": [
+          "embed"
+        ]
+      }
+    },
+    "/embed/scan/{floor_token}": {
+      "get": {
+        "description": "A CMMS tablet scanned a machine's floor label: open that machine's panel if this tablet's token covers it.",
+        "operationId": "embed_scan_embed_scan__floor_token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "floor_token",
+            "required": true,
+            "schema": {
+              "title": "Floor Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-embed-token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Embed-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedScanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Embed Scan",
+        "tags": [
+          "embed"
+        ]
+      }
+    },
+    "/embed/tokens": {
+      "get": {
+        "operationId": "list_embed_tokens_embed_tokens_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedTokenList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Embed Tokens",
+        "tags": [
+          "embed"
+        ]
+      },
+      "post": {
+        "operationId": "create_embed_token_embed_tokens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmbedTokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedTokenCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Embed Token",
+        "tags": [
+          "embed"
+        ]
+      }
+    },
+    "/embed/tokens/{token_id}/revoke": {
+      "post": {
+        "operationId": "revoke_embed_token_embed_tokens__token_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Token Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedTokenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Embed Token",
+        "tags": [
+          "embed"
+        ]
+      }
+    },
+    "/failure-codes": {
+      "get": {
+        "operationId": "list_codes_failure_codes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "suggested",
+                    "confirmed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureCodePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Codes",
+        "tags": [
+          "day-one"
+        ]
+      },
+      "post": {
+        "operationId": "add_code_failure_codes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FailureCodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureCodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Code",
+        "tags": [
+          "day-one"
+        ]
+      }
+    },
+    "/failure-codes/{entry_id}": {
+      "delete": {
+        "operationId": "delete_code_failure_codes__entry_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Code",
+        "tags": [
+          "day-one"
+        ]
+      }
+    },
+    "/failure-codes/{entry_id}/confirm": {
+      "post": {
+        "operationId": "confirm_code_failure_codes__entry_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DayOneConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureCodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Code",
+        "tags": [
+          "day-one"
         ]
       }
     },
@@ -54949,6 +61240,61 @@
         ]
       }
     },
+    "/lines/{line_id}/accuracy": {
+      "get": {
+        "operationId": "line_accuracy_lines__line_id__accuracy_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "weeks",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 52,
+              "minimum": 1,
+              "title": "Weeks",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccuracyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Accuracy",
+        "tags": [
+          "answers"
+        ]
+      }
+    },
     "/lines/{line_id}/ask": {
       "post": {
         "operationId": "ask_line_lines__line_id__ask_post",
@@ -55236,6 +61582,58 @@
         "summary": "Line Audit",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/lines/{line_id}/day-one": {
+      "post": {
+        "operationId": "day_one_lines__line_id__day_one_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_day_one_lines__line_id__day_one_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayOneOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Day One",
+        "tags": [
+          "day-one"
         ]
       }
     },
@@ -56310,6 +62708,128 @@
         "summary": "Line Records",
         "tags": [
           "loto"
+        ]
+      }
+    },
+    "/lines/{line_id}/machine-aliases": {
+      "get": {
+        "operationId": "list_aliases_lines__line_id__machine_aliases_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AliasPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Aliases",
+        "tags": [
+          "day-one"
+        ]
+      },
+      "post": {
+        "operationId": "save_alias_lines__line_id__machine_aliases_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AliasIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AliasOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Alias",
+        "tags": [
+          "day-one"
         ]
       }
     },
@@ -59655,6 +66175,42 @@
         "summary": "Verify",
         "tags": [
           "loto"
+        ]
+      }
+    },
+    "/machine-aliases/{alias_id}": {
+      "delete": {
+        "operationId": "delete_alias_machine_aliases__alias_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alias_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Alias Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Alias",
+        "tags": [
+          "day-one"
         ]
       }
     },
@@ -67766,6 +74322,49 @@
         ]
       }
     },
+    "/plans/{plan_id}/clock": {
+      "get": {
+        "operationId": "get_pilot_clock_plans__plan_id__clock_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotClockOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pilot Clock",
+        "tags": [
+          "it-review"
+        ]
+      }
+    },
     "/plans/{plan_id}/criteria": {
       "put": {
         "operationId": "put_plan_criteria_plans__plan_id__criteria_put",
@@ -67996,6 +74595,263 @@
         ]
       }
     },
+    "/plans/{plan_id}/it-review": {
+      "get": {
+        "operationId": "get_it_review_plans__plan_id__it_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItReviewAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get It Review",
+        "tags": [
+          "it-review"
+        ]
+      }
+    },
+    "/plans/{plan_id}/it-review/link": {
+      "delete": {
+        "operationId": "stop_it_link_plans__plan_id__it_review_link_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItReviewAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop It Link",
+        "tags": [
+          "it-review"
+        ]
+      }
+    },
+    "/plans/{plan_id}/it-review/not-needed": {
+      "post": {
+        "description": "The plant says no IT review is needed: recorded with the name given, and the clock starts today.",
+        "operationId": "it_review_not_needed_plans__plan_id__it_review_not_needed_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItNotNeededIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItReviewAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "It Review Not Needed",
+        "tags": [
+          "it-review"
+        ]
+      }
+    },
+    "/plans/{plan_id}/it-review/questions/{question_id}/answer": {
+      "post": {
+        "operationId": "answer_it_question_plans__plan_id__it_review_questions__question_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItQuestionAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer It Question",
+        "tags": [
+          "it-review"
+        ]
+      }
+    },
+    "/plans/{plan_id}/it-review/send": {
+      "post": {
+        "description": "Hold the pilot's clock and make a new signed link for IT (any older link stops working).",
+        "operationId": "send_it_pack_plans__plan_id__it_review_send_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItSendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItReviewAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send It Pack",
+        "tags": [
+          "it-review"
+        ]
+      }
+    },
     "/plans/{plan_id}/quotes": {
       "post": {
         "operationId": "create_plan_quote_plans__plan_id__quotes_post",
@@ -68046,6 +74902,50 @@
         "summary": "Create Plan Quote",
         "tags": [
           "plans"
+        ]
+      }
+    },
+    "/plans/{plan_id}/reference-story": {
+      "post": {
+        "description": "Draft a story from the ended pilot's confirmed facts. The AI words it when allowed and configured; any\nfailed check falls back to a fixed-template draft from the same facts. The metrics are read by the store.",
+        "operationId": "draft_story_plans__plan_id__reference_story_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Story",
+        "tags": [
+          "references"
         ]
       }
     },
@@ -70376,6 +77276,192 @@
         ]
       }
     },
+    "/public/it-review/{token}": {
+      "get": {
+        "operationId": "public_it_review_public_it_review__token__get",
+        "parameters": [
+          {
+            "description": "The signed review link token",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "description": "The signed review link token",
+              "maxLength": 120,
+              "pattern": "^[0-9a-f]{32}\\.[0-9]{9,11}\\.[0-9a-f]{64}$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItReviewPublicOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Bad or replaced link"
+          },
+          "404": {
+            "description": "Malformed link"
+          },
+          "410": {
+            "description": "Link expired"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public It Review",
+        "tags": [
+          "it-review"
+        ]
+      }
+    },
+    "/public/it-review/{token}/decision": {
+      "post": {
+        "description": "Approve with your name (every checklist item ticked): the pilot's clock starts today. Or decline with a note.",
+        "operationId": "public_it_decide_public_it_review__token__decision_post",
+        "parameters": [
+          {
+            "description": "The signed review link token",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "description": "The signed review link token",
+              "maxLength": 120,
+              "pattern": "^[0-9a-f]{32}\\.[0-9]{9,11}\\.[0-9a-f]{64}$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItReviewPublicOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Bad or replaced link"
+          },
+          "404": {
+            "description": "Malformed link"
+          },
+          "410": {
+            "description": "Link expired"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public It Decide",
+        "tags": [
+          "it-review"
+        ]
+      }
+    },
+    "/public/it-review/{token}/questions": {
+      "post": {
+        "operationId": "public_it_ask_public_it_review__token__questions_post",
+        "parameters": [
+          {
+            "description": "The signed review link token",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "description": "The signed review link token",
+              "maxLength": 120,
+              "pattern": "^[0-9a-f]{32}\\.[0-9]{9,11}\\.[0-9a-f]{64}$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItAskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItReviewPublicOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Bad or replaced link"
+          },
+          "404": {
+            "description": "Malformed link"
+          },
+          "410": {
+            "description": "Link expired"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public It Ask",
+        "tags": [
+          "it-review"
+        ]
+      }
+    },
     "/public/parts/lookup": {
       "get": {
         "description": "Lifecycle status, cited source and rule-verdict replacements for one catalog number. No login.",
@@ -70419,6 +77505,28 @@
         "summary": "Public Part Lookup",
         "tags": [
           "public"
+        ]
+      }
+    },
+    "/public/references": {
+      "get": {
+        "description": "Approved reference stories for the Customers page. No login, no tenant data beyond what the plant approved.",
+        "operationId": "public_references_public_references_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicReferencesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Public References",
+        "tags": [
+          "references"
         ]
       }
     },
@@ -70665,6 +77773,412 @@
         "summary": "Ready",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/reference-stories/{story_id}": {
+      "get": {
+        "operationId": "get_story_reference_stories__story_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "story_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Story Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Story",
+        "tags": [
+          "references"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_story_reference_stories__story_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "story_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Story Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoryPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Story",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/reference-stories/{story_id}/approve": {
+      "post": {
+        "operationId": "approve_story_reference_stories__story_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "story_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Story Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoryApproveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Story",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/reference-stories/{story_id}/send-back": {
+      "post": {
+        "operationId": "send_back_story_reference_stories__story_id__send_back_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "story_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Story Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Back Story",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/reference-stories/{story_id}/submit": {
+      "post": {
+        "operationId": "submit_story_reference_stories__story_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "story_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Story Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Story",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/reference-stories/{story_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_story_reference_stories__story_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "story_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Story Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Story",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/references": {
+      "get": {
+        "operationId": "get_references_references_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferencesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get References",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/references/call": {
+      "get": {
+        "operationId": "get_call_references_call_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ReferenceCallOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Call References Call Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Call",
+        "tags": [
+          "references"
+        ]
+      },
+      "put": {
+        "operationId": "put_call_references_call_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceCallIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceCallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Call",
+        "tags": [
+          "references"
+        ]
+      }
+    },
+    "/references/call/status": {
+      "post": {
+        "operationId": "set_call_status_references_call_status_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceCallStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceCallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Call Status",
+        "tags": [
+          "references"
         ]
       }
     },

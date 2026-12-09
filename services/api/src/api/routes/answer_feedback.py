@@ -67,7 +67,7 @@ class CitationRaw(BaseModel):
     qty: Optional[int] = Field(default=None, ge=0, le=10_000_000)
 
 
-class CheckIn(BaseModel):
+class AnswerCheckIn(BaseModel):
     feature: Feature
     machine_id: Optional[UUID] = None
     question: str = Field(min_length=1, max_length=2000)
@@ -125,7 +125,7 @@ class AnswerOut(BaseModel):
     created_at: datetime
 
 
-class CheckOut(AnswerOut):
+class AnswerCheckOut(AnswerOut):
     offered: bool = Field(description="False when this same answer was marked wrong before: show the reason, "
                                       "not the answer as advice")
     wrong_before: Optional[WrongBeforeOut] = None
@@ -317,10 +317,10 @@ def _request_id(request: Request) -> Optional[str]:
 
 # ---- routes ----------------------------------------------------------------------------------------
 
-@router.post("/answers/check", response_model=CheckOut)
-def check_answer(body: CheckIn, request: Request, principal=Depends(require("plant:read")),
+@router.post("/answers/check", response_model=AnswerCheckOut)
+def check_answer(body: AnswerCheckIn, request: Request, principal=Depends(require("plant:read")),
                  loader: SourceLoader = Depends(get_source_loader),
-                 today: date = Depends(get_answers_today)) -> CheckOut:
+                 today: date = Depends(get_answers_today)) -> AnswerCheckOut:
     import store.answer_feedback as af
 
     cites = [ac.from_answer_citation(c.model_dump(exclude_none=True)) for c in body.citations]
@@ -340,7 +340,7 @@ def check_answer(body: CheckIn, request: Request, principal=Depends(require("pla
     log.info("answer_checked", extra={"feature": body.feature, "citations": res.citation_count,
                                       "verified": res.verified_count, "repeat_of_wrong": before is not None})
     out = answer_out(rec).model_dump()
-    return CheckOut(**out, offered=before is None,
+    return AnswerCheckOut(**out, offered=before is None,
                     wrong_before=WrongBeforeOut(answer_id=before.answer_id, what_wrong=before.what_wrong, at=before.at)
                     if before else None)
 
@@ -394,3 +394,7 @@ def line_accuracy(line_id: UUID, weeks: int = Query(DEFAULT_WEEKS, ge=1, le=MAX_
                        share_right=summ.share_right, share_verified=summ.share_verified, direction=summ.direction,
                        headline=summ.headline, trend=[WeekOut(**t.model_dump()) for t in summ.trend],
                        pilot_evidence=PilotEvidenceOut(value=ev, text=text), source=summ.source)
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+CheckIn = AnswerCheckIn
+CheckOut = AnswerCheckOut

@@ -6,7 +6,7 @@ repository is covered in packages/store/tests/test_sourcing_db.py.
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import unquote
 
 import pytest
@@ -20,7 +20,7 @@ from api.routes import sourcing as routes
 from v3_harness import FakeSession, TENANT_A, TENANT_B, USER_A, USER_B, install_fake_store, make_client, principal
 
 SCOPES = frozenset({"plant:read", "plant:write", "ai:use"})
-TODAY = date.today()
+TODAY = datetime.now(timezone.utc).date()  # the API dates in UTC; local date breaks near midnight
 REPLY = ("Hi, we can do 1756-L61/B, factory refurbished, $1,240.00 each, 2 in stock. Lead time 2 weeks. "
          "Warranty: 2 years. Certificate of conformance supplied. Valid until 2027-01-31.")
 

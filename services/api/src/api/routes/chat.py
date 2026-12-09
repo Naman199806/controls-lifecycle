@@ -499,7 +499,7 @@ class InstallIn(BaseModel):
                                       description="Slack only: env:CHAT_<NAME> holding this workspace's bot token")
 
 
-class ChannelIn(BaseModel):
+class ChatChannelIn(BaseModel):
     channel_id: str = Field(min_length=1, max_length=200)
     line_id: UUID
     name: Optional[str] = Field(None, max_length=200, description="e.g. #line-4")
@@ -509,7 +509,7 @@ class InstallStatusIn(BaseModel):
     status: Literal["active", "disabled"]
 
 
-class ChannelOut(BaseModel):
+class ChatChannelOut(BaseModel):
     channel_id: str
     line_id: str
     name: Optional[str] = None
@@ -522,7 +522,7 @@ class InstallOut(BaseModel):
     workspace_name: Optional[str] = None
     status: Literal["active", "disabled"]
     secret_ref: Optional[str] = None
-    channels: list[ChannelOut]
+    channels: list[ChatChannelOut]
     created_at: Any = None
 
 
@@ -557,7 +557,7 @@ def _s(v: Any) -> Optional[str]:
 def install_out(i: Any) -> InstallOut:
     return InstallOut(id=str(i.id), platform=i.platform, workspace_id=i.workspace_id, workspace_name=i.workspace_name,
                       status=i.status, secret_ref=i.secret_ref, created_at=i.created_at,
-                      channels=[ChannelOut(channel_id=k, line_id=str(v.get("line_id")), name=v.get("name"))
+                      channels=[ChatChannelOut(channel_id=k, line_id=str(v.get("line_id")), name=v.get("name"))
                                 for k, v in sorted(i.channel_lines.items())])
 
 
@@ -581,7 +581,7 @@ def list_installs(principal=Depends(require("plant:read"))) -> InstallList:
 
 
 @router.post("/chat/installs/{install_id}/channels", response_model=InstallOut)
-def map_channel(install_id: UUID, body: ChannelIn, principal=Depends(require("plant:write"))) -> InstallOut:
+def map_channel(install_id: UUID, body: ChatChannelIn, principal=Depends(require("plant:write"))) -> InstallOut:
     with tenant_db(principal) as s:
         return install_out(_repo().map_channel(s, install_id, body.channel_id, body.line_id, name=body.name))
 
@@ -610,3 +610,7 @@ def chat_log(line_id: Optional[UUID] = None, cursor: Optional[str] = None, limit
 __all__ = ["ChatSettings", "DbChatBackend", "HttpChatSender", "Incoming", "get_chat_backend", "get_chat_llm",
            "get_chat_sender", "get_chat_settings", "get_teams_keys", "handle", "router", "safe_service_url",
            "slack_signature", "verify_slack", "verify_teams"]
+
+# Old names, kept for imports (OpenAPI uses the prefixed names).
+ChannelIn = ChatChannelIn
+ChannelOut = ChatChannelOut
