@@ -15,6 +15,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { LineTabs } from "@/features/lines/line-tabs";
 import { LineOverview } from "@/features/lines/line-overview";
+import { LineCockpit } from "@/features/cockpit/cockpit";
 
 function LinePageInner() {
   const { id } = useParams<{ id: string }>();
@@ -32,10 +33,11 @@ function LinePageInner() {
   const rows = machines.data ?? [];
   return (
     <div className="mx-auto max-w-[1400px]">
-      <PageHeader title={line.name} eyebrow={plant.name} description="The line at a glance: how it runs today, what is open, and its machines."
+      <PageHeader title={line.name} eyebrow={plant.name} description="Your line today: how it is doing, what it is losing and what to do first."
         actions={<LifecycleSourceNote />} />
       <LineTabs lineId={line.id} />
       <div className="space-y-6">
+        <LineCockpit lineId={line.id} />
         <LineOverview lineId={line.id} lineName={line.name} machines={machines.data?.map((m) => ({ id: m.machine.id, name: m.machine.name })) ?? null} />
         {machines.data && (
           <HierarchyStats statuses={addCounts(rows.map((m) => m.statuses))} items={[
