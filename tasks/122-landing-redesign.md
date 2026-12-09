@@ -24,6 +24,12 @@ a dark, minimal, engineering look. Keep every word of our current copy and posit
   handover, Security and read-only.
 - "Use cases": tabs on the left (UPPERCASE, stacked, the active one highlighted) and a photo or product
   screenshot on the right: Line owners, Maintenance, Controls engineers.
+- "Company" (optional, before the CTA): a short grid of cells (Mission, Founder, Security, Contact) in the same thin-line style.
+- Closing CTA band: a full-bleed dark photo with a big white headline bottom-left ("Run your line from one place.")
+  and one outlined button "Join the waitlist".
+- Footer: four columns separated by thin vertical lines (Racklore: About, Customers, Integrators; Product: How it works,
+  Line main, OEE and KPIs, Troubleshooting, Spares; Use cases: Line owners, Maintenance, Controls engineers;
+  Company: Security, Pricing, Contact), then a bottom row with the copyright left and Privacy / Terms right.
 - Keep the waitlist form, FAQ, pricing and footer content, restyled to match.
 - Other pages (pricing, security, about, customers, integrators, thanks, 404, lookup) get the same header,
   footer, colours, type and grid lines.
