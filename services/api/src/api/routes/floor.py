@@ -38,6 +38,7 @@ router = APIRouter(tags=["floor"])
 
 PHOTO_MAX_BYTES = 10 * 1024 * 1024
 LABELS_PER_PAGE = 10            # 2 columns x 5 rows
+LINE_MAIN_TEXT = 4000            # characters of one line main item kept on the card (and offline)
 MAX_BATCH = 100                 # same as store.machine_tags.MAX_BATCH
 PHOTO_REF_RE = re.compile(r"^floor-photo-[0-9a-f]{32}\.(png|jpg|webp)$")
 PHOTO_EXT = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
@@ -170,6 +171,17 @@ class FloorLogOut(BaseModel):
     created_at: datetime
 
 
+class FloorLineMainOut(BaseModel):
+    """Brief 128: line main for this machine (its own items, then line-wide), then the asker's own drafts."""
+    label: Literal["line main", "draft"]
+    title: str
+    kind: str
+    revision: Optional[str] = None
+    text: Optional[str] = None
+    library_item_id: Optional[str] = None
+    workspace_item_id: Optional[str] = None
+
+
 class FloorCardOut(BaseModel):
     machine: FloorMachineOut
     open_faults: list[FaultOut]
@@ -177,6 +189,7 @@ class FloorCardOut(BaseModel):
     spares: list[SpareOut]
     sops: list[FloorSopOut]
     recent_logs: list[FloorLogOut]
+    line_main: list[FloorLineMainOut] = Field(default_factory=list)
     fetched_at: datetime
 
 
@@ -257,6 +270,10 @@ def card_out(c: Any) -> FloorCardOut:
         sops=[FloorSopOut(id=str(x.id), title=x.title, kind=x.kind, fault_code=x.fault_code, version=x.version)
               for x in c.sops],
         recent_logs=[log_out(x) for x in c.recent_logs],
+        line_main=[FloorLineMainOut(label=x.label, title=x.title, kind=x.kind, revision=x.revision_label,
+                                    text=(x.text or "")[:LINE_MAIN_TEXT] or None,
+                                    library_item_id=_s(x.library_item_id), workspace_item_id=_s(x.workspace_item_id))
+                   for x in getattr(c, "line_main", [])],
         fetched_at=datetime.now(timezone.utc),
     )
 

@@ -13566,6 +13566,8 @@ export interface components {
             fetched_at: string;
             /** Fixes */
             fixes: components["schemas"]["FixOut"][];
+            /** Line Main */
+            line_main?: components["schemas"]["FloorLineMainOut"][];
             machine: components["schemas"]["FloorMachineOut"];
             /** Open Faults */
             open_faults: components["schemas"]["FaultOut"][];
@@ -13575,6 +13577,29 @@ export interface components {
             sops: components["schemas"]["FloorSopOut"][];
             /** Spares */
             spares: components["schemas"]["SpareOut"][];
+        };
+        /**
+         * FloorLineMainOut
+         * @description Brief 128: line main for this machine (its own items, then line-wide), then the asker's own drafts.
+         */
+        FloorLineMainOut: {
+            /** Kind */
+            kind: string;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "line main" | "draft";
+            /** Library Item Id */
+            library_item_id?: string | null;
+            /** Revision */
+            revision?: string | null;
+            /** Text */
+            text?: string | null;
+            /** Title */
+            title: string;
+            /** Workspace Item Id */
+            workspace_item_id?: string | null;
         };
         /** FloorLogIn */
         FloorLogIn: {

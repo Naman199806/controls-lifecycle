@@ -10,6 +10,7 @@ import { isMockMode, loadCard } from "./api";
 import { cacheAgeLabel, durationLabel, minutesBetween } from "./logic";
 import type { QueuedLog } from "./queue";
 import type { FloorLogOut } from "./types";
+import { offlineLineMain, sourceBadge } from "@/features/line-members/logic";
 import { BigButton, BigLink, PartBadge, SampleBadge, Section } from "./ui";
 import { loadStarted, setStarted, useFloorSync } from "./use-floor-sync";
 
@@ -73,6 +74,7 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
   if (!load.data) return <CardSkeleton />;
   const { card, fromCache } = load.data;
   const m = card.machine;
+  const lineMain = offlineLineMain(card);          // line main first, then your own drafts; none on an old saved card
   const waiting = sync.queue.filter((x) => x.log.machine_id === machineId);
   const sent = new Set(card.recent_logs.map((x) => x.client_id));
   const pendingHere = waiting.filter((x) => !sent.has(x.log.client_id));
@@ -137,6 +139,20 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
                 <li key={`${p.catalog_number}-${p.series ?? ""}`} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span><PartChip catalog={p.raw_catalog_number} noReserve /> <span className="text-sm text-ink-muted">· {p.installed} fitted</span></span>
                   <PartBadge spare={p} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+
+        <Section title="Line main for this machine" count={lineMain.length}>
+          {lineMain.length === 0 ? <p className="text-base text-ink-muted">Nothing on line main for this machine yet.</p> : (
+            <ul className="divide-y divide-line">
+              {lineMain.map((x) => (
+                <li key={`${x.label}-${x.library_item_id ?? x.workspace_item_id}`} className="py-2">
+                  <p className="text-base font-semibold text-ink">{x.title}</p>
+                  <p className="text-sm font-medium text-ink-muted">{sourceBadge(x).text}</p>
+                  {x.text && <p className="mt-1 whitespace-pre-wrap text-base text-ink">{x.text}</p>}
                 </li>
               ))}
             </ul>

@@ -119,6 +119,11 @@ export function sampleCard(db: MockFloorDb, m: MockMachine, devices: { catalog: 
       { id: "opl-inserts", title: "Lockout before reaching into the machine", kind: "opl", fault_code: null, version: 1 },
     ],
     recent_logs: floorOps.logs(db, m.id, 5),
+    line_main: filler
+      ? [{ label: "line main", title: "Filler: low air pressure, F-217", kind: "troubleshooting", revision: "B",
+           text: "1. Check the main regulator reads 6 bar.\n2. Look for a cracked air line at the regulator.\n3. Reset F-217 on the HMI.",
+           library_item_id: "lm-filler-1", workspace_item_id: null }]
+      : [],
     fetched_at: new Date().toISOString(),
   };
 }

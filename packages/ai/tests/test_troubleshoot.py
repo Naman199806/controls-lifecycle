@@ -126,7 +126,7 @@ def test_safety_lines_by_rule():
 # ---- tools --------------------------------------------------------------------------------
 
 def test_tools_are_read_only_and_cite(ctx):
-    assert {t.name for t in TOOL_SPECS} == {"search_manuals", "lookup_fault_code", "get_machine_context",
+    assert {t.name for t in TOOL_SPECS} == {"search_manuals", "search_line_main", "lookup_fault_code", "get_machine_context",
                                            "find_similar_work_orders", "explain_plc_routine"}
     got = execute_tool(ctx, "search_manuals", {"query": "encoder plug X5"})
     assert got["passages"][0]["source_id"].startswith("manual:d-sp200:p") and "X5" in got["passages"][0]["text"]

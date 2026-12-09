@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Optional
 
 from parser.documents.fault_codes import normalize_fault_code
@@ -27,7 +27,7 @@ from ai.core.llm import LLMClient, Message, ToolCall, ToolResult, Usage
 from ai.features.troubleshoot import safety
 from ai.features.troubleshoot.tools import (
     Citation, MachineContext, PartInfo, WorkOrderInfo, citations_in, execute_tool, fault_citation, part_citation,
-    similar_work_orders, wo_citation, TOOL_SPECS,
+    search_line_main, similar_work_orders, wo_citation, TOOL_SPECS,
 )
 
 FEATURE = "troubleshoot"
@@ -39,13 +39,16 @@ NOT_COVERED = ("The manuals, fault tables and work orders on file for this machi
                "Check the OEM documentation or ask the OEM; upload the manual so it can be searched next time.")
 
 SYSTEM_PROMPT = """You help a maintenance technician troubleshoot one stopped industrial machine.
-Use the tools first: lookup_fault_code for any code, search_manuals for the symptom, \
+Use the tools first: search_line_main (the line's own official knowledge; always read it before the \
+manuals), lookup_fault_code for any code, search_manuals for the symptom, \
 find_similar_work_orders for what fixed it before, get_machine_context for model, firmware and parts.
 
 Rules:
 - Every cause, check and step must cite the source_id of a tool result that supports it. Use only \
 what the tools returned. If the tools do not cover the question, return empty lists and say so in \
 "not_covered".
+- Prefer line main over a manual when both cover the question. A source labelled draft is the asker's own \
+unreleased note: you may use it, but cite it as a draft and never present it as the line's official procedure.
 - Fix steps come from the manual or the fault table, worded as there. Do not invent values, torques \
 or part numbers.
 - Never advise bypassing, jumpering, muting or overriding guards, interlocks or safety circuits.
@@ -166,6 +169,15 @@ def _items(raw: Any, allowed: set[str], section: str, dropped: list[dict[str, st
     return out
 
 
+def _label_drafts(items: list[Item]) -> list[Item]:
+    """An item supported only by the asker's own draft says so in its text; one backed by line main does not."""
+    out = []
+    for i in items:
+        only_draft = i.sources and all(s.startswith("draft:") for s in i.sources)
+        out.append(replace(i, text=f"[draft] {i.text}") if only_draft and not i.text.startswith("[draft]") else i)
+    return out
+
+
 # ---- deterministic sections ---------------------------------------------------------------
 
 def _mentions(text: str, catalog_number: str) -> bool:
@@ -226,13 +238,25 @@ def _run_call(ctx: MachineContext, call: ToolCall) -> tuple[ToolResult, Optional
     return ToolResult(call.id, json.dumps(data, default=str)), data
 
 
-def _user_prompt(ctx: MachineContext, question: str, fault_code: Optional[str]) -> str:
+def _line_main_block(found: dict[str, Any]) -> str:
+    """The line's own knowledge, in answer-source order, as the model first sees it (line main, then drafts)."""
+    lines = ["Line knowledge for this machine's line (read first; line main before any draft):"]
+    for s in found.get("sources", []):
+        rev = f" rev {s['revision']}" if s.get("revision") else ""
+        lines.append(f"- [{s['source_id']}] ({s['label']}{rev}) {s['title']}: {' '.join(s['text'].split())[:300]}")
+    return "\n".join(lines)
+
+
+def _user_prompt(ctx: MachineContext, question: str, fault_code: Optional[str],
+                 line_found: Optional[dict[str, Any]] = None) -> str:
     head = f"Machine: {ctx.name}" + (f" ({ctx.oem} {ctx.model})" if ctx.model else "")
     parts = [head]
     if fault_code:
         parts.append(f"Fault code shown: {fault_code[:40]}")
     if question:
         parts.append(f"Technician's question: {question[:1000]}")
+    if line_found and line_found.get("sources"):
+        parts.append(_line_main_block(line_found))
     return "\n".join(parts)
 
 
@@ -254,9 +278,17 @@ def troubleshoot(llm: Optional[LLMClient], ctx: MachineContext, *, question: str
     reply: Optional[dict[str, Any]] = None
     removed: list[str] = []
 
+    line_found: Optional[dict[str, Any]] = None
+    if ctx.line_sources:       # brief 128: line main is always read first, before any manual or work order
+        line_found = search_line_main(ctx, " ".join(x for x in (question, fault_code) if x))
+        ans.tool_calls.append("search_line_main")
+
     if llm is not None:
-        messages = [Message("user", _user_prompt(ctx, question, fault_code))]
+        messages = [Message("user", _user_prompt(ctx, question, fault_code, line_found))]
         returned: dict[str, Citation] = {}
+        if line_found:
+            for c in citations_in(ctx, line_found):
+                returned[c.id] = c
         text = ""
         try:
             for step in range(max_steps):
@@ -292,6 +324,7 @@ def troubleshoot(llm: Optional[LLMClient], ctx: MachineContext, *, question: str
             ans.causes = _items(reply.get("causes"), allowed, "causes", ans.dropped, removed, with_likelihood=True)
             ans.checks = _items(reply.get("checks"), allowed, "checks", ans.dropped, removed)
             ans.fix_steps = _items(reply.get("fix_steps"), allowed, "fix_steps", ans.dropped, removed)
+            ans.causes, ans.checks, ans.fix_steps = (_label_drafts(x) for x in (ans.causes, ans.checks, ans.fix_steps))
             for it in (*ans.causes, *ans.checks, *ans.fix_steps):
                 for sid in it.sources:
                     cited.setdefault(sid, returned[sid])

@@ -13679,6 +13679,13 @@
             "title": "Fixes",
             "type": "array"
           },
+          "line_main": {
+            "items": {
+              "$ref": "#/components/schemas/FloorLineMainOut"
+            },
+            "title": "Line Main",
+            "type": "array"
+          },
           "machine": {
             "$ref": "#/components/schemas/FloorMachineOut"
           },
@@ -13721,6 +13728,78 @@
           "fetched_at"
         ],
         "title": "FloorCardOut",
+        "type": "object"
+      },
+      "FloorLineMainOut": {
+        "description": "Brief 128: line main for this machine (its own items, then line-wide), then the asker's own drafts.",
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "line main",
+              "draft"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "library_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Item Id"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "workspace_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Item Id"
+          }
+        },
+        "required": [
+          "label",
+          "title",
+          "kind"
+        ],
+        "title": "FloorLineMainOut",
         "type": "object"
       },
       "FloorLogIn": {
