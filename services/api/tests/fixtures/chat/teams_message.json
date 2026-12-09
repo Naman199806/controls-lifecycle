@@ -1,0 +1,20 @@
+{
+  "type": "message",
+  "id": "1765180800123",
+  "timestamp": "2026-12-08T08:00:00.123Z",
+  "localTimestamp": "2026-12-08T09:00:00.123+01:00",
+  "serviceUrl": "https://smba.trafficmanager.net/emea/",
+  "channelId": "msteams",
+  "from": {"id": "29:1SyntheticTechUserId", "name": "Sam Ortiz", "aadObjectId": "00000000-0000-0000-0000-0000000000f1"},
+  "conversation": {"isGroup": true, "conversationType": "channel", "tenantId": "11111111-2222-3333-4444-555555555555",
+                   "id": "19:line4synthetic@thread.tacv2;messageid=1765180800123"},
+  "recipient": {"id": "28:00000000-0000-0000-0000-00000000b0b0", "name": "Racklore"},
+  "textFormat": "plain",
+  "locale": "en-US",
+  "text": "<at>Racklore</at> F214 on robot 4",
+  "entities": [{"type": "mention", "text": "<at>Racklore</at>",
+                "mentioned": {"id": "28:00000000-0000-0000-0000-00000000b0b0", "name": "Racklore"}}],
+  "channelData": {"teamsChannelId": "19:line4synthetic@thread.tacv2", "teamsTeamId": "19:teamsynthetic@thread.tacv2",
+                  "channel": {"id": "19:line4synthetic@thread.tacv2"}, "team": {"id": "19:teamsynthetic@thread.tacv2"},
+                  "tenant": {"id": "11111111-2222-3333-4444-555555555555"}}
+}

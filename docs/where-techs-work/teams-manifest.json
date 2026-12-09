@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "1.0.0",
+  "id": "00000000-0000-0000-0000-00000000b0b0",
+  "developer": {
+    "name": "Racklore",
+    "websiteUrl": "https://racklore.example.com",
+    "privacyUrl": "https://racklore.example.com/privacy",
+    "termsOfUseUrl": "https://racklore.example.com/terms"
+  },
+  "name": { "short": "Racklore", "full": "Racklore for maintenance" },
+  "description": {
+    "short": "Ask about a fault on your line; get the cited fix.",
+    "full": "Type @Racklore and a fault code with the machine (for example: F214 on robot 4) in your line's channel. Racklore replies in the thread with the fix from your manuals, fault tables and work orders, with sources, the spare on the shelf and a link. Read only: it never writes to a PLC, MES or CMMS."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#B45309",
+  "bots": [
+    {
+      "botId": "00000000-0000-0000-0000-00000000b0b0",
+      "scopes": ["team"],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": ["team"],
+          "commands": [
+            { "title": "F214 on robot 4", "description": "A fault code and the machine: get the cited fix" }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": ["identity"],
+  "validDomains": ["racklore.example.com"]
+}
