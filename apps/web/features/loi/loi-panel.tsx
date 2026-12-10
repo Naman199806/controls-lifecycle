@@ -36,7 +36,7 @@ function Summary({ s }: { s: LoiSummary }) {
   );
 }
 
-function Reminders({ s, onOpen }: { s: LoiSummary; onOpen: (id: string) => void }) {
+function Reminders({ s, selected, onOpen }: { s: LoiSummary; selected: string | null; onOpen: (id: string) => void }) {
   if (!s.reminders.length) return null;
   return (
     <Card>
@@ -48,7 +48,7 @@ function Reminders({ s, onOpen }: { s: LoiSummary; onOpen: (id: string) => void 
               <span className="font-medium">{r.contact_name}</span> at {r.plant_name}
               <span className="text-ink-muted"> · sent {r.days_since_sent} days ago</span>
             </span>
-            <Button size="sm" onClick={() => onOpen(r.id)}>Open letter</Button>
+            <Button size="sm" onClick={() => onOpen(r.id)} disabled={r.id === selected}>{r.id === selected ? "Open below" : "Open letter"}</Button>
           </li>
         ))}
       </ul>
@@ -74,7 +74,7 @@ function LoiList({ items, selected, onOpen }: { items: Loi[]; selected: string |
                     <Td><Badge tone={STATUS_TONE[l.status]}>{STATUS_LABEL[l.status]}</Badge></Td>
                     <Td className={l.needs_reminder ? "font-medium text-accent-strong" : "text-ink-muted"}>{sinceLabel(l)}</Td>
                     <Td className="tabular-nums text-ink-muted">{dateLabel(l.pilot_start)}</Td>
-                    <Td className="text-right"><Button size="sm" onClick={() => onOpen(l.id)} aria-label={`Open letter for ${l.plant_name}`}>Open</Button></Td>
+                    <Td className="text-right"><Button size="sm" onClick={() => onOpen(l.id)} disabled={l.id === selected} aria-label={l.id === selected ? `Letter for ${l.plant_name} is open` : `Open letter for ${l.plant_name}`}>{l.id === selected ? "Opened" : "Open"}</Button></Td>
                   </tr>
                 ))}
               </tbody>
@@ -83,7 +83,7 @@ function LoiList({ items, selected, onOpen }: { items: Loi[]; selected: string |
           <ul className="divide-y divide-line md:hidden">
             {g.items.map((l) => (
               <li key={l.id}>
-                <button type="button" onClick={() => onOpen(l.id)}
+                <button type="button" onClick={() => onOpen(l.id)} disabled={l.id === selected} aria-current={l.id === selected ? "true" : undefined}
                   className="flex min-h-[56px] w-full items-start justify-between gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-accent">
                   <span className="min-w-0">
                     <span className="block font-medium text-ink">{l.plant_name}</span>
@@ -242,7 +242,7 @@ export function LoiPanel() {
       {error != null && <ErrorNotice error={error} />}
 
       {sum.data ? <Summary s={sum.data} /> : !sum.error && <div className="h-20 animate-pulse rounded-lg bg-surface-sunken" aria-hidden />}
-      {sum.data && <Reminders s={sum.data} onOpen={open} />}
+      {sum.data && <Reminders s={sum.data} selected={selected} onOpen={open} />}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
         <div className="min-w-0">
