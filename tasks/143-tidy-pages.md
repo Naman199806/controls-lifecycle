@@ -1,8 +1,18 @@
-# 143 Tidy pages: one question per page, the answer first, detail on demand
+# 143 One clear hierarchy, tidy pages: Plant > Line > Machine, the answer first
 
 Why (Naman, Dec 10; goal doc blocker 4): every demo call starts with a plant manager looking at a screen. Today many pages put every number, table and badge on screen at once. A line owner should understand each page in five seconds. Brief 141 cut the menu to five items; this brief tidies what is on the pages.
 
-Own: `apps/web/components/ui/**` (shared primitives: add, do not break), `docs/design-system.md`, `docs/page-audit.md` (new), and the page and feature folders you change (list them in the PR). Start after brief 141 is merged (`git merge origin/main`).
+Inspiration (Naman, Dec 10, from MaintainX, which he likes: do not copy it): everything sits in one hierarchy, a list and the selected item side by side, and each asset page has three tabs (Insights, Details, History) that hold everything about that asset. Today our line has 5 sections and 25 sub-pages and a machine has 16; that is the sprawl to fix.
+
+## The hierarchy
+- **Plant > Line > Machine > Component**, shown as a breadcrumb on every page, and every record (stop, work order, project, change, part) shows the chain it belongs to and links up it.
+- **Line page, four tabs**: **Overview** (the answer: status now, at most three numbers for the week against the baseline, open stops, the biggest loss and what is being done), **Equipment** (the machine tree with a status dot each; selecting a machine opens it beside the tree, list and detail side by side, like a panel view), **Work** (one list of stops, work orders and PMs due for this line, filtered by chips: open, mine, this week, by machine), **Improve** (KPIs and losses, projects, changes).
+- Everything else the line has today (library, FMEAs, DOE, designs, SOPs, skills, safety, roadmap, sourcing, OEM, simulate, readiness, accuracy, members, meeting, shift report, live) moves under a single **More** menu on the line, grouped, still one click away. Nothing is removed; every old URL still works or redirects.
+- **Machine page, three tabs**: **Now** (status, stops on this machine over 30 days as one small chart, open work, and "Ask about this machine" with cited answers), **Parts and documents** (its parts with spare count, bin and lifecycle status, manuals, the PLC program, sub-assemblies), **History** (one timeline merging stops, work orders, fixes, PLC changes and part swaps, newest first, filterable by kind). The machine's other pages today (fault trace, process, retrofit, LOTO, performance, knowledge) move under its **More** menu.
+- Where we differ from a CMMS on purpose: we are line-first (the line owner's question leads), answers appear inline with their sources, and we never write back to the plant's systems.
+- If brief 141's pilot focus is on, its five sidebar items still lead; this brief is about what is inside the line and machine pages.
+
+Own: `apps/web/features/lines/tabs.ts` (this brief owns it), `apps/web/app/lines/**`, `apps/web/app/machines/**`, `apps/web/components/ui/**` (shared primitives: add, do not break), `docs/design-system.md`, `docs/page-audit.md` (new), and the page and feature folders you change (list them in the PR). Start after brief 141 is merged (`git merge origin/main`).
 
 - **Audit first**: for every page a line owner, tech or maintenance manager reaches in two clicks, write one line in `docs/page-audit.md`: the one question the page answers, what is on screen today, what moves under "Show details", what goes. Screenshot each page before (1440 and 390).
 - **Rules, added to `docs/design-system.md`** and applied to every page in the audit:
@@ -19,7 +29,7 @@ Own: `apps/web/components/ui/**` (shared primitives: add, do not break), `docs/d
 
 ## Shared files: do not edit, write "Integration notes" in the PR instead
 `services/api/src/api/main.py`, `services/api/src/api/core/auth.py` (ROUTE_SCOPES), `packages/jobqueue/src/jobqueue/client.py` (KINDS), `packages/store/src/store/__init__.py`,
-`docs/error-codes.md`, `data/taxonomy/equipment.yml`, `apps/web/components/shell/**` (nav), `apps/web/features/lines/tabs.ts`, `tests/browser/playwright.config.ts`, and any file another brief owns.
+`docs/error-codes.md`, `data/taxonomy/equipment.yml`, `apps/web/components/shell/**` (nav), `tests/browser/playwright.config.ts`, and any file another brief owns.
 You may regenerate `contracts/openapi.json` + `apps/web/lib/api/schema.d.ts`; Claude redoes it at merge. Prefix new Pydantic model names with your feature so OpenAPI names never collide. Migrations: only the number your brief names.
 
 ## Done means
