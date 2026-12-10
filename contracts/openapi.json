@@ -529,6 +529,554 @@
         "title": "ActualKpis",
         "type": "object"
       },
+      "AdoptionChannelOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "failures": {
+            "title": "Failures",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "uses": {
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "channel",
+          "label",
+          "uses",
+          "failures",
+          "people"
+        ],
+        "title": "AdoptionChannelOut",
+        "type": "object"
+      },
+      "AdoptionGroupOut": {
+        "properties": {
+          "handled": {
+            "title": "Handled",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "median_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Minutes"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "uses": {
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "stops",
+          "handled",
+          "share",
+          "uses",
+          "median_minutes"
+        ],
+        "title": "AdoptionGroupOut",
+        "type": "object"
+      },
+      "AdoptionHandledOut": {
+        "properties": {
+          "handled": {
+            "title": "Handled",
+            "type": "integer"
+          },
+          "handled_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Handled Ids",
+            "type": "array"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "unhandled_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unhandled Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stops",
+          "handled",
+          "share",
+          "handled_ids",
+          "unhandled_ids"
+        ],
+        "title": "AdoptionHandledOut",
+        "type": "object"
+      },
+      "AdoptionKindOut": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "uses": {
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "uses"
+        ],
+        "title": "AdoptionKindOut",
+        "type": "object"
+      },
+      "AdoptionNudgeOut": {
+        "properties": {
+          "audience": {
+            "enum": [
+              "team",
+              "coach"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "try_this": {
+            "items": {
+              "$ref": "#/components/schemas/AdoptionTryOut"
+            },
+            "title": "Try This",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rule",
+          "audience",
+          "title",
+          "detail",
+          "try_this",
+          "refs",
+          "source"
+        ],
+        "title": "AdoptionNudgeOut",
+        "type": "object"
+      },
+      "AdoptionOut": {
+        "properties": {
+          "by_channel": {
+            "items": {
+              "$ref": "#/components/schemas/AdoptionChannelOut"
+            },
+            "title": "By Channel",
+            "type": "array"
+          },
+          "by_day": {
+            "items": {
+              "$ref": "#/components/schemas/AdoptionGroupOut"
+            },
+            "title": "By Day",
+            "type": "array"
+          },
+          "by_role": {
+            "items": {
+              "$ref": "#/components/schemas/AdoptionRoleOut"
+            },
+            "title": "By Role",
+            "type": "array"
+          },
+          "by_shift": {
+            "items": {
+              "$ref": "#/components/schemas/AdoptionGroupOut"
+            },
+            "title": "By Shift",
+            "type": "array"
+          },
+          "coaching_available": {
+            "title": "Coaching Available",
+            "type": "boolean"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "handled": {
+            "$ref": "#/components/schemas/AdoptionHandledOut"
+          },
+          "has_chat_channel": {
+            "title": "Has Chat Channel",
+            "type": "boolean"
+          },
+          "has_shift_calendar": {
+            "title": "Has Shift Calendar",
+            "type": "boolean"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/AdoptionKindOut"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "median_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Minutes"
+          },
+          "nudges": {
+            "items": {
+              "$ref": "#/components/schemas/AdoptionNudgeOut"
+            },
+            "title": "Nudges",
+            "type": "array"
+          },
+          "people": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdoptionPersonOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/AdoptionStopOut"
+            },
+            "title": "Stops",
+            "type": "array"
+          },
+          "view": {
+            "enum": [
+              "team",
+              "coaching"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "view",
+          "coaching_available",
+          "days",
+          "start",
+          "end",
+          "handled",
+          "median_minutes",
+          "stops",
+          "by_shift",
+          "by_day",
+          "by_channel",
+          "by_role",
+          "kinds",
+          "people",
+          "nudges",
+          "has_shift_calendar",
+          "has_chat_channel",
+          "source"
+        ],
+        "title": "AdoptionOut",
+        "type": "object"
+      },
+      "AdoptionPersonOut": {
+        "properties": {
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "stops_helped": {
+            "title": "Stops Helped",
+            "type": "integer"
+          },
+          "uses": {
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "display_name",
+          "role",
+          "uses",
+          "stops_helped",
+          "last_used_at",
+          "channels"
+        ],
+        "title": "AdoptionPersonOut",
+        "type": "object"
+      },
+      "AdoptionRoleOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "members": {
+            "title": "Members",
+            "type": "integer"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "uses": {
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "role",
+          "members",
+          "active",
+          "uses"
+        ],
+        "title": "AdoptionRoleOut",
+        "type": "object"
+      },
+      "AdoptionStopOut": {
+        "properties": {
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "first_use_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Use At"
+          },
+          "handled": {
+            "title": "Handled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "minutes_to_first_use": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes To First Use"
+          },
+          "shift": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "started_at",
+          "ended_at",
+          "machine_id",
+          "shift",
+          "day",
+          "handled",
+          "first_use_at",
+          "minutes_to_first_use",
+          "channels"
+        ],
+        "title": "AdoptionStopOut",
+        "type": "object"
+      },
+      "AdoptionTryOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "AdoptionTryOut",
+        "type": "object"
+      },
       "AiUsageBudgetIn": {
         "properties": {
           "alert_at_pct": {
@@ -4089,6 +4637,244 @@
           }
         },
         "title": "Body_day_one_lines__line_id__day_one_post",
+        "type": "object"
+      },
+      "Body_import_table_lines__line_id__table_import_post": {
+        "properties": {
+          "duration_units": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Units"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "ideal_cycle_seconds": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 86400.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ideal Cycle Seconds"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping"
+          },
+          "save_mapping": {
+            "default": true,
+            "title": "Save Mapping",
+            "type": "boolean"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stops",
+                  "work_orders",
+                  "production"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "Body_import_table_lines__line_id__table_import_post",
+        "type": "object"
+      },
+      "Body_preview_table_lines__line_id__table_import_preview_post": {
+        "properties": {
+          "duration_units": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Units"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "ideal_cycle_seconds": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 86400.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ideal Cycle Seconds"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stops",
+                  "work_orders",
+                  "production"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "use_ai": {
+            "default": true,
+            "title": "Use Ai",
+            "type": "boolean"
+          }
+        },
+        "title": "Body_preview_table_lines__line_id__table_import_preview_post",
         "type": "object"
       },
       "Body_replace_storeroom_items_storerooms__storeroom_id__items_put": {
@@ -11045,6 +11831,462 @@
           "source"
         ],
         "title": "Derived",
+        "type": "object"
+      },
+      "DerivedStopsConfirmed": {
+        "properties": {
+          "excluded_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Excluded Refs",
+            "type": "array"
+          },
+          "file_sha256": {
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "impact_stops": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedStopsImpactStop"
+            },
+            "title": "Impact Stops",
+            "type": "array"
+          },
+          "included": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedStopsStop"
+            },
+            "title": "Included",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "method_note": {
+            "description": "The sentence the pilot report prints next to numbers built on these",
+            "title": "Method Note",
+            "type": "string"
+          },
+          "method_version": {
+            "title": "Method Version",
+            "type": "string"
+          },
+          "not_a_stop_log": {
+            "title": "Not A Stop Log",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "reviewed_by": {
+            "title": "Reviewed By",
+            "type": "string"
+          },
+          "storage_note": {
+            "title": "Storage Note",
+            "type": "string"
+          },
+          "stored": {
+            "title": "Stored",
+            "type": "boolean"
+          },
+          "unknown_refs": {
+            "description": "Exclusions that matched no stop (the file changed?)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unknown Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "not_a_stop_log",
+          "method_version",
+          "method_note",
+          "reviewed_by",
+          "reviewed_at",
+          "file_sha256",
+          "included",
+          "excluded_refs",
+          "unknown_refs",
+          "impact_stops",
+          "stored",
+          "storage_note"
+        ],
+        "title": "DerivedStopsConfirmed",
+        "type": "object"
+      },
+      "DerivedStopsFound": {
+        "properties": {
+          "breakdown_orders": {
+            "title": "Breakdown Orders",
+            "type": "integer"
+          },
+          "cap_minutes": {
+            "title": "Cap Minutes",
+            "type": "integer"
+          },
+          "considered": {
+            "description": "Every work order with its decision and reasons",
+            "items": {
+              "$ref": "#/components/schemas/DerivedStopsOrder"
+            },
+            "title": "Considered",
+            "type": "array"
+          },
+          "considered_truncated": {
+            "title": "Considered Truncated",
+            "type": "boolean"
+          },
+          "file_sha256": {
+            "title": "File Sha256",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "label": {
+            "description": "Always \"Stops found in work orders\": never a stop log",
+            "title": "Label",
+            "type": "string"
+          },
+          "line_checked": {
+            "description": "True when the line's assets were given and checked",
+            "title": "Line Checked",
+            "type": "boolean"
+          },
+          "method_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Method Counts",
+            "type": "object"
+          },
+          "method_doc": {
+            "title": "Method Doc",
+            "type": "string"
+          },
+          "method_labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Method Labels",
+            "type": "object"
+          },
+          "method_version": {
+            "title": "Method Version",
+            "type": "string"
+          },
+          "not_a_stop_log": {
+            "title": "Not A Stop Log",
+            "type": "string"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedStopsRejected"
+            },
+            "title": "Rejected",
+            "type": "array"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedStopsStop"
+            },
+            "title": "Stops",
+            "type": "array"
+          },
+          "work_orders": {
+            "title": "Work Orders",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "not_a_stop_log",
+          "method_version",
+          "method_doc",
+          "method_labels",
+          "format",
+          "file_sha256",
+          "cap_minutes",
+          "line_checked",
+          "work_orders",
+          "breakdown_orders",
+          "method_counts",
+          "stops",
+          "considered",
+          "considered_truncated",
+          "rejected"
+        ],
+        "title": "DerivedStopsFound",
+        "type": "object"
+      },
+      "DerivedStopsImpactStop": {
+        "description": "The stop-log shape ``rules.impact`` takes (brief 140).",
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "machine",
+          "start",
+          "end",
+          "fault_code"
+        ],
+        "title": "DerivedStopsImpactStop",
+        "type": "object"
+      },
+      "DerivedStopsOrder": {
+        "properties": {
+          "asset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset"
+          },
+          "is_breakdown": {
+            "title": "Is Breakdown",
+            "type": "boolean"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedStopsReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "source_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provenance: 1-based line in the export (header is 1)",
+            "title": "Source Row"
+          },
+          "work_order_id": {
+            "title": "Work Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "work_order_id",
+          "asset",
+          "source_row",
+          "is_breakdown",
+          "reasons"
+        ],
+        "title": "DerivedStopsOrder",
+        "type": "object"
+      },
+      "DerivedStopsReason": {
+        "properties": {
+          "for_breakdown": {
+            "description": "True: points to a breakdown. False: points away (and excludes)",
+            "title": "For Breakdown",
+            "type": "boolean"
+          },
+          "rule": {
+            "description": "type | priority | words | pm_schedule | asset_not_on_line | no_asset | no_signal",
+            "title": "Rule",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "text",
+          "for_breakdown"
+        ],
+        "title": "DerivedStopsReason",
+        "type": "object"
+      },
+      "DerivedStopsRejected": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "reason"
+        ],
+        "title": "DerivedStopsRejected",
+        "type": "object"
+      },
+      "DerivedStopsStop": {
+        "properties": {
+          "capped": {
+            "title": "Capped",
+            "type": "boolean"
+          },
+          "duration_method": {
+            "description": "Least trusted method among the stop's work orders",
+            "enum": [
+              "downtime_field",
+              "started_completed",
+              "opened_completed_capped",
+              "no_end"
+            ],
+            "title": "Duration Method",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "downtime_field",
+                "started_completed",
+                "opened_completed_capped",
+                "no_end"
+              ],
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "notes": {
+            "description": "How each work order was timed, in plain words",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/DerivedStopsReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "ref": {
+            "description": "Stable id: wo: plus the work order ids it was built from",
+            "title": "Ref",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "work_orders": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Work Orders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ref",
+          "machine",
+          "start",
+          "end",
+          "minutes",
+          "fault_code",
+          "duration_method",
+          "capped",
+          "work_orders",
+          "methods",
+          "reasons",
+          "notes"
+        ],
+        "title": "DerivedStopsStop",
         "type": "object"
       },
       "Design": {
@@ -40329,6 +41571,645 @@
         "title": "PilotStartIn",
         "type": "object"
       },
+      "PilotWeek": {
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/PilotWeekAnswers"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekCriterion"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekFlag"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PilotWeekImpact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "method_version": {
+            "default": "pilot-week-1",
+            "title": "Method Version",
+            "type": "string"
+          },
+          "pilot_day": {
+            "title": "Pilot Day",
+            "type": "integer"
+          },
+          "pilot_days": {
+            "title": "Pilot Days",
+            "type": "integer"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "green",
+              "amber",
+              "red"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "title": "Status Reason",
+            "type": "string"
+          },
+          "stops": {
+            "$ref": "#/components/schemas/PilotWeekStops"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "to_raise": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekFlag"
+            },
+            "title": "To Raise",
+            "type": "array"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          },
+          "weeks_total": {
+            "title": "Weeks Total",
+            "type": "integer"
+          },
+          "window": {
+            "$ref": "#/components/schemas/PilotWeekWindow"
+          }
+        },
+        "required": [
+          "plan_id",
+          "line_id",
+          "tenant",
+          "plant",
+          "line",
+          "week",
+          "weeks_total",
+          "window",
+          "as_of",
+          "is_current",
+          "pilot_day",
+          "pilot_days",
+          "criteria",
+          "impact",
+          "stops",
+          "answers",
+          "gaps",
+          "flags",
+          "to_raise",
+          "status",
+          "status_reason"
+        ],
+        "title": "PilotWeek",
+        "type": "object"
+      },
+      "PilotWeekAnswers": {
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "integer"
+          },
+          "partly": {
+            "title": "Partly",
+            "type": "integer"
+          },
+          "previous_week_shown": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Week Shown"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "shown": {
+            "title": "Shown",
+            "type": "integer"
+          },
+          "unanswered": {
+            "title": "Unanswered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shown",
+          "confirmed",
+          "partly",
+          "rejected",
+          "unanswered",
+          "previous_week_shown"
+        ],
+        "title": "PilotWeekAnswers",
+        "type": "object"
+      },
+      "PilotWeekCriterion": {
+        "properties": {
+          "confirmed_met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed Met"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_evidence_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Evidence At"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "met",
+              "moving",
+              "off_track",
+              "not_started"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "trend": {
+            "enum": [
+              "up",
+              "down",
+              "flat",
+              "new",
+              "none"
+            ],
+            "title": "Trend",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "direction",
+          "target",
+          "value",
+          "previous",
+          "trend",
+          "state",
+          "confirmed_met",
+          "last_evidence_at",
+          "ref",
+          "reason"
+        ],
+        "title": "PilotWeekCriterion",
+        "type": "object"
+      },
+      "PilotWeekFlag": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "rule": {
+            "enum": [
+              "criterion_off_track",
+              "data_gap",
+              "rejected_answers",
+              "usage_dropped"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "red",
+              "amber"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "severity",
+          "message",
+          "ref"
+        ],
+        "title": "PilotWeekFlag",
+        "type": "object"
+      },
+      "PilotWeekGap": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "message",
+          "ref"
+        ],
+        "title": "PilotWeekGap",
+        "type": "object"
+      },
+      "PilotWeekImpact": {
+        "description": "What ``rules.impact`` computed for the pilot so far, as the caller passes it in.",
+        "properties": {
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "method_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method Version"
+          },
+          "mttr_after_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr After Minutes"
+          },
+          "mttr_before_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Before Minutes"
+          },
+          "notes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "recovered_minutes_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered Minutes Per Month"
+          },
+          "repeat_stops_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeat Stops After"
+          },
+          "repeat_stops_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repeat Stops Before"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "headline"
+        ],
+        "title": "PilotWeekImpact",
+        "type": "object"
+      },
+      "PilotWeekListItem": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "pilot_day": {
+            "title": "Pilot Day",
+            "type": "integer"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "title": "Status Reason",
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          },
+          "to_raise": {
+            "title": "To Raise",
+            "type": "integer"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          },
+          "weeks_total": {
+            "title": "Weeks Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan_id",
+          "tenant",
+          "plant",
+          "line",
+          "start",
+          "end",
+          "week",
+          "weeks_total",
+          "pilot_day",
+          "status",
+          "status_reason",
+          "to_raise"
+        ],
+        "title": "PilotWeekListItem",
+        "type": "object"
+      },
+      "PilotWeekListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PilotWeekListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PilotWeekListOut",
+        "type": "object"
+      },
+      "PilotWeekStops": {
+        "properties": {
+          "handled_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Handled Refs",
+            "type": "array"
+          },
+          "handled_with_racklore": {
+            "title": "Handled With Racklore",
+            "type": "integer"
+          },
+          "last_stop_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Stop At"
+          },
+          "logged": {
+            "title": "Logged",
+            "type": "integer"
+          },
+          "not_handled_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Handled Refs",
+            "type": "array"
+          },
+          "open_at_end": {
+            "title": "Open At End",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "logged",
+          "handled_with_racklore",
+          "open_at_end",
+          "last_stop_at",
+          "handled_refs",
+          "not_handled_refs"
+        ],
+        "title": "PilotWeekStops",
+        "type": "object"
+      },
+      "PilotWeekWindow": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "week",
+          "start",
+          "end"
+        ],
+        "title": "PilotWeekWindow",
+        "type": "object"
+      },
       "PipelineCountsOut": {
         "properties": {
           "by_stage": {
@@ -60283,6 +62164,865 @@
         "title": "SyncOut",
         "type": "object"
       },
+      "TableImportAiOut": {
+        "properties": {
+          "dropped": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TableImportDroppedOut"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "nothing_to_place",
+              "not_asked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "TableImportAiOut",
+        "type": "object"
+      },
+      "TableImportColumnOut": {
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "proposed field; null = no rule placed it (kept as a note unless a person chooses)",
+            "title": "Field"
+          },
+          "header": {
+            "title": "Header",
+            "type": "string"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "origin": {
+            "enum": [
+              "saved",
+              "header",
+              "values",
+              "unplaced",
+              "ai",
+              "person"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "samples": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Samples",
+            "type": "array"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "index",
+          "header",
+          "origin",
+          "reason",
+          "samples"
+        ],
+        "title": "TableImportColumnOut",
+        "type": "object"
+      },
+      "TableImportDroppedOut": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "header": {
+            "title": "Header",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "header",
+          "field",
+          "why"
+        ],
+        "title": "TableImportDroppedOut",
+        "type": "object"
+      },
+      "TableImportFieldOut": {
+        "properties": {
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "help",
+          "required"
+        ],
+        "title": "TableImportFieldOut",
+        "type": "object"
+      },
+      "TableImportFileOut": {
+        "properties": {
+          "file_type": {
+            "title": "File Type",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "layout": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layout"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/TableImportSheetOut"
+            },
+            "title": "Sheets",
+            "type": "array"
+          },
+          "unreadable_sheets": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TableImportUnreadableSheetOut"
+            },
+            "title": "Unreadable Sheets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "filename",
+          "file_type",
+          "sheets"
+        ],
+        "title": "TableImportFileOut",
+        "type": "object"
+      },
+      "TableImportMachineOut": {
+        "properties": {
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "raw": {
+            "title": "Raw",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "alias",
+              "auto",
+              "review",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw",
+          "machine",
+          "status",
+          "score",
+          "rows"
+        ],
+        "title": "TableImportMachineOut",
+        "type": "object"
+      },
+      "TableImportMappingOut": {
+        "properties": {
+          "confirmed_at": {
+            "title": "Confirmed At",
+            "type": "string"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Summary"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "mapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Mapping",
+            "type": "object"
+          },
+          "options": {
+            "additionalProperties": true,
+            "title": "Options",
+            "type": "object"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "stops",
+              "work_orders",
+              "production"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "use_count": {
+            "title": "Use Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "source_name",
+          "target",
+          "headers",
+          "mapping",
+          "options",
+          "confirmed_at",
+          "use_count"
+        ],
+        "title": "TableImportMappingOut",
+        "type": "object"
+      },
+      "TableImportMappingPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TableImportMappingOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "TableImportMappingPage",
+        "type": "object"
+      },
+      "TableImportPreviewOut": {
+        "properties": {
+          "ai": {
+            "$ref": "#/components/schemas/TableImportAiOut"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/TableImportColumnOut"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "date_order": {
+            "enum": [
+              "month_first",
+              "day_first"
+            ],
+            "title": "Date Order",
+            "type": "string"
+          },
+          "date_order_reason": {
+            "title": "Date Order Reason",
+            "type": "string"
+          },
+          "duration_units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Duration Units",
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/TableImportFieldOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "file": {
+            "$ref": "#/components/schemas/TableImportFileOut"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/TableImportMachineOut"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "method": {
+            "default": "table-mapping-2026-12",
+            "title": "Method",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "needs": {
+            "default": [],
+            "description": "options the import still needs, e.g. ideal_cycle_seconds",
+            "items": {
+              "type": "string"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "no_questions": {
+            "description": "a saved mapping fits these headers: nothing to confirm",
+            "title": "No Questions",
+            "type": "boolean"
+          },
+          "preview_rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Preview Rows",
+            "type": "array"
+          },
+          "ready": {
+            "description": "the import can run with this mapping as it is",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "saved": {
+            "$ref": "#/components/schemas/TableImportSavedOut"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TableImportSummaryOut"
+          },
+          "target": {
+            "enum": [
+              "stops",
+              "work_orders",
+              "production"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "target_reason": {
+            "title": "Target Reason",
+            "type": "string"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/TableImportTargetOut"
+            },
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "source_name",
+          "file",
+          "target",
+          "target_reason",
+          "targets",
+          "fields",
+          "columns",
+          "saved",
+          "locale",
+          "date_order",
+          "date_order_reason",
+          "missing",
+          "ready",
+          "no_questions",
+          "preview_rows",
+          "summary",
+          "machines",
+          "ai"
+        ],
+        "title": "TableImportPreviewOut",
+        "type": "object"
+      },
+      "TableImportReasonOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "stage": {
+            "enum": [
+              "file",
+              "rules"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "stage",
+          "reason",
+          "count",
+          "rows"
+        ],
+        "title": "TableImportReasonOut",
+        "type": "object"
+      },
+      "TableImportResultOut": {
+        "properties": {
+          "import_id": {
+            "format": "uuid",
+            "title": "Import Id",
+            "type": "string"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "integer"
+          },
+          "incidents_created": {
+            "title": "Incidents Created",
+            "type": "integer"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines_to_review": {
+            "items": {
+              "$ref": "#/components/schemas/TableImportMachineOut"
+            },
+            "title": "Machines To Review",
+            "type": "array"
+          },
+          "mapping_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Id"
+          },
+          "matched_machines": {
+            "title": "Matched Machines",
+            "type": "integer"
+          },
+          "saved": {
+            "enum": [
+              "new",
+              "updated",
+              "reused",
+              "not_saved"
+            ],
+            "title": "Saved",
+            "type": "string"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TableImportSummaryOut"
+          },
+          "target": {
+            "enum": [
+              "stops",
+              "work_orders",
+              "production"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "used_saved_mapping": {
+            "title": "Used Saved Mapping",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "line_id",
+          "source_name",
+          "target",
+          "import_id",
+          "imported",
+          "matched_machines",
+          "incidents_created",
+          "machines_to_review",
+          "summary",
+          "saved",
+          "used_saved_mapping"
+        ],
+        "title": "TableImportResultOut",
+        "type": "object"
+      },
+      "TableImportSavedOut": {
+        "properties": {
+          "added_headers": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Added Headers",
+            "type": "array"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "removed_headers": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Removed Headers",
+            "type": "array"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "status": {
+            "enum": [
+              "none",
+              "reused",
+              "changed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "TableImportSavedOut",
+        "type": "object"
+      },
+      "TableImportSheetOut": {
+        "properties": {
+          "data_rows": {
+            "title": "Data Rows",
+            "type": "integer"
+          },
+          "header_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Header Rows",
+            "type": "array"
+          },
+          "merged_header": {
+            "title": "Merged Header",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "name",
+          "data_rows",
+          "header_rows",
+          "merged_header"
+        ],
+        "title": "TableImportSheetOut",
+        "type": "object"
+      },
+      "TableImportSummaryOut": {
+        "properties": {
+          "data_rows": {
+            "title": "Data Rows",
+            "type": "integer"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "integer"
+          },
+          "notes_columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes Columns",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/TableImportReasonOut"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "skipped_columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped Columns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data_rows",
+          "imported",
+          "skipped",
+          "reasons",
+          "notes_columns",
+          "skipped_columns"
+        ],
+        "title": "TableImportSummaryOut",
+        "type": "object"
+      },
+      "TableImportTargetOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "enum": [
+              "stops",
+              "work_orders",
+              "production"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label"
+        ],
+        "title": "TableImportTargetOut",
+        "type": "object"
+      },
+      "TableImportUnreadableSheetOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "why"
+        ],
+        "title": "TableImportUnreadableSheetOut",
+        "type": "object"
+      },
       "TagChangeOut": {
         "properties": {
           "after": {
@@ -66567,6 +69307,191 @@
         ]
       }
     },
+    "/admin/pilots": {
+      "get": {
+        "operationId": "list_live_pilots_admin_pilots_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotWeekListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Live Pilots",
+        "tags": [
+          "pilot-week"
+        ]
+      }
+    },
+    "/admin/pilots/{plan_id}": {
+      "get": {
+        "operationId": "get_pilot_week_admin_pilots__plan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "week",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 60,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Week"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotWeek"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pilot Week",
+        "tags": [
+          "pilot-week"
+        ]
+      }
+    },
+    "/admin/pilots/{plan_id}/text": {
+      "get": {
+        "description": "Plain text to paste into the founder's own email. Racklore never sends it.",
+        "operationId": "get_pilot_week_text_admin_pilots__plan_id__text_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "week",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 60,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Week"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pilot Week Text",
+        "tags": [
+          "pilot-week"
+        ]
+      }
+    },
     "/admin/pipeline/export.csv": {
       "get": {
         "operationId": "export_csv_admin_pipeline_export_csv_get",
@@ -71656,6 +74581,48 @@
         "summary": "Copilot Ask"
       }
     },
+    "/derived-stops/confirm": {
+      "post": {
+        "operationId": "confirm_derived_stops_derived_stops_confirm_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivedStopsConfirmed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Confirm Derived Stops",
+        "tags": [
+          "derived-stops"
+        ]
+      }
+    },
+    "/derived-stops/find": {
+      "post": {
+        "operationId": "find_derived_stops_derived_stops_find_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivedStopsFound"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Find Derived Stops",
+        "tags": [
+          "derived-stops"
+        ]
+      }
+    },
     "/devices/{device_id}": {
       "get": {
         "operationId": "get_device_devices__device_id__get",
@@ -76392,6 +79359,75 @@
         "summary": "Line Activity",
         "tags": [
           "line-hub"
+        ]
+      }
+    },
+    "/lines/{line_id}/adoption": {
+      "get": {
+        "operationId": "line_adoption_lines__line_id__adoption_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 92,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "team",
+              "enum": [
+                "team",
+                "coaching"
+              ],
+              "title": "View",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdoptionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Adoption",
+        "tags": [
+          "adoption"
         ]
       }
     },
@@ -82531,6 +85567,181 @@
         "summary": "Put Away",
         "tags": [
           "line-hub"
+        ]
+      }
+    },
+    "/lines/{line_id}/table-import": {
+      "post": {
+        "operationId": "import_table_lines__line_id__table_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_table_lines__line_id__table_import_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableImportResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Table",
+        "tags": [
+          "table-import"
+        ]
+      }
+    },
+    "/lines/{line_id}/table-import/preview": {
+      "post": {
+        "operationId": "preview_table_lines__line_id__table_import_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_table_lines__line_id__table_import_preview_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableImportPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Table",
+        "tags": [
+          "table-import"
+        ]
+      }
+    },
+    "/lines/{line_id}/table-mappings": {
+      "get": {
+        "operationId": "list_mappings_lines__line_id__table_mappings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableImportMappingPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Mappings",
+        "tags": [
+          "table-import"
         ]
       }
     },
@@ -99452,6 +102663,42 @@
         "summary": "Replace Storeroom Items",
         "tags": [
           "storerooms"
+        ]
+      }
+    },
+    "/table-mappings/{mapping_id}": {
+      "delete": {
+        "operationId": "delete_mapping_table_mappings__mapping_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mapping_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mapping Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Mapping",
+        "tags": [
+          "table-import"
         ]
       }
     },
