@@ -1,0 +1,77 @@
+# Public benchmark figures used in demos and calculators (briefs 133 and 134).
+# Rules: quote each figure with its source and year, never round it up, and keep industry figures tied to
+# their industry. Add new sources at the end; do not rewrite existing entries (other code checks ids and URLs).
+# year: null means the year was not confirmed when this file was written (check the source page).
+sources:
+  - id: siemens-tcod-2024
+    publisher: Siemens
+    title: The True Cost of Downtime 2024
+    year: 2024
+    url: https://assets.new.siemens.com/siemens/assets/api/uuid:1b43afb5-2d07-47f7-9eb7-893fe7d0bc59/TCOD-2024_original.pdf
+    accessed: 2026-12-09
+    figures:
+      - key: global500_downtime_cost
+        text: Unplanned downtime costs the world's 500 largest companies about $1.4 trillion a year, 11% of revenue (8% in 2019).
+      - key: automotive_cost_per_hour
+        industry: automotive
+        text: "Automotive: $2.3 million per hour of downtime."
+        value_usd_per_hour: 2300000
+  - id: siemens-blog-2024-07
+    publisher: Siemens
+    title: "The true cost of an hour's downtime: an industry analysis (blog summary of TCOD 2024)"
+    year: 2024
+    url: https://blog.siemens.com/2024/07/the-true-cost-of-an-hours-downtime-an-industry-analysis/
+    accessed: 2026-12-09
+    figures:
+      - key: fmcg_cost_per_hour
+        industry: fmcg
+        text: "FMCG/CPG: about $36,000 per hour of downtime."
+        value_usd_per_hour: 36000
+  - id: abb-129763
+    publisher: ABB
+    title: ABB news release on the cost of unplanned downtime
+    year: null
+    url: https://new.abb.com/news/detail/129763
+    accessed: 2026-12-09
+    figures:
+      - key: industrial_cost_per_hour_range
+        industry: industrial
+        text: Most industrial respondents put sudden downtime at $10,000 to $500,000 per hour.
+        low_usd_per_hour: 10000
+        high_usd_per_hour: 500000
+  - id: copia-devops
+    publisher: Copia Automation (survey), reported by DevOps.com
+    title: Copia Automation survey on industrial code and downtime
+    year: null
+    url: https://devops.com/?p=171518
+    accessed: 2026-12-09
+    figures:
+      - key: code_related_downtime_share
+        text: About half of downtime in surveyed large manufacturers tied to industrial code changes, code confusion or PLC issues.
+  - id: servicemax-cte
+    publisher: ServiceMax / Vanson Bourne, reported by CTE
+    title: ServiceMax / Vanson Bourne survey on unplanned downtime
+    year: null
+    url: https://ctemag.com/node/26528
+    accessed: 2026-12-09
+    figures:
+      - key: user_error_downtime_share
+        text: User error causes 23% of unplanned downtime in manufacturing (9% in some other sectors).
+  - id: rockwell-1756-enbt
+    publisher: Rockwell Automation
+    title: 1756-ENBT product page
+    year: null
+    url: https://www.rockwellautomation.com/en-us/products/details.1756-enbt.html
+    accessed: 2026-12-09
+    figures:
+      - key: enbt_discontinued
+        text: 1756-ENBT discontinued Dec 31, 2021; functional replacement 1756-EN2T.
+  - id: deloitte-mi-2024
+    publisher: Deloitte and The Manufacturing Institute
+    title: US manufacturing could need new employees by 2033
+    year: 2024
+    url: https://www2.deloitte.com/us/en/pages/about-deloitte/articles/press-releases/us-manufacturing-could-need-new-employees-by-2033.html
+    accessed: 2026-12-09
+    figures:
+      - key: workforce_gap_2033
+        text: US manufacturing may need 3.8 million workers 2024-2033; about 1.9 million could stay unfilled.
