@@ -11,6 +11,7 @@ const rec = (over: Partial<PmRecommendation>): PmRecommendation => ({ ...DEMO_PM
 test("views default to recommendations", () => {
   assert.equal(pmView(null), "recommendations");
   assert.equal(pmView("pfmea"), "pfmea");
+  assert.equal(pmView("audit"), "audit");
   assert.equal(pmView("nope"), "recommendations");
 });
 

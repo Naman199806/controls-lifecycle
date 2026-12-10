@@ -44981,6 +44981,622 @@
         "title": "PlcVersionOut",
         "type": "object"
       },
+      "PmAuditCiteOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "machine",
+          "rule"
+        ],
+        "title": "PmAuditCiteOut",
+        "type": "object"
+      },
+      "PmAuditEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "kind": {
+            "enum": [
+              "pm_done",
+              "stop",
+              "task",
+              "manual_page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Label",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "ref": {
+            "default": "",
+            "title": "Ref",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a stop: incident | work_order",
+            "title": "Source"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "PmAuditEvidence",
+        "type": "object"
+      },
+      "PmAuditFlag": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/PmAuditEvidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "id": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "failure_despite_pm",
+              "longer_than_oem",
+              "low_completion",
+              "never_finds"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "proposed_interval_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Interval Days"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "suggested_change": {
+            "title": "Suggested Change",
+            "type": "string"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "task_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Title"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "kind",
+          "rule",
+          "machine_id",
+          "machine_name",
+          "title",
+          "why",
+          "suggested_change",
+          "evidence"
+        ],
+        "title": "PmAuditFlag",
+        "type": "object"
+      },
+      "PmAuditLine": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "completion_window_start": {
+            "format": "date-time",
+            "title": "Completion Window Start",
+            "type": "string"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/PmAuditMachine"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "policy_version": {
+            "default": "pm-audit-1.0",
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "rules": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Rules",
+            "type": "object"
+          },
+          "source": {
+            "default": "PM compliance (completed / scheduled PMs, 80 % floor at 90 days): SMRP Best Practice metric 5.4.15 (PM schedule compliance). Failures soon after a PM and PMs that find nothing as signs of an ineffective task or interval: F. S. Nowlan and H. F. Heap, Reliability-Centered Maintenance (1978); SAE JA1011 / JA1012. OEM intervals only as stated on a cited manual page.",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "as_of",
+          "completion_window_start",
+          "machines",
+          "counts"
+        ],
+        "title": "PmAuditLine",
+        "type": "object"
+      },
+      "PmAuditMachine": {
+        "additionalProperties": false,
+        "properties": {
+          "completion": {
+            "items": {
+              "$ref": "#/components/schemas/PmAuditTaskCompletion"
+            },
+            "title": "Completion",
+            "type": "array"
+          },
+          "completion_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Pct"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/PmAuditFlag"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "oem_checks": {
+            "items": {
+              "$ref": "#/components/schemas/PmAuditOemCheck"
+            },
+            "title": "Oem Checks",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "flagged",
+              "ok",
+              "no_pm"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "suggested_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Change"
+          },
+          "unmatched_pm_work_orders": {
+            "title": "Unmatched Pm Work Orders",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name",
+          "status",
+          "completion_pct",
+          "completion",
+          "flags",
+          "oem_checks",
+          "suggested_change",
+          "unmatched_pm_work_orders"
+        ],
+        "title": "PmAuditMachine",
+        "type": "object"
+      },
+      "PmAuditOemCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "oem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PmAuditOemInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "longer_than_oem",
+              "within_oem",
+              "different_unit",
+              "not_found",
+              "no_interval"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          },
+          "task_title": {
+            "title": "Task Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "task_title",
+          "status",
+          "message"
+        ],
+        "title": "PmAuditOemCheck",
+        "type": "object"
+      },
+      "PmAuditOemInterval": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "page",
+          "line",
+          "quote"
+        ],
+        "title": "PmAuditOemInterval",
+        "type": "object"
+      },
+      "PmAuditOut": {
+        "properties": {
+          "audit": {
+            "$ref": "#/components/schemas/PmAuditLine"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "manual_notes": {
+            "description": "Manuals that could not be read",
+            "items": {
+              "type": "string"
+            },
+            "title": "Manual Notes",
+            "type": "array"
+          },
+          "note": {
+            "default": "Fixed rules raise every flag from the PM work orders, stops and manuals shown with it. Nothing is changed automatically: a person decides, then edits the PM task or the CMMS.",
+            "title": "Note",
+            "type": "string"
+          },
+          "window_end": {
+            "format": "date-time",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "window_start",
+          "window_end",
+          "audit"
+        ],
+        "title": "PmAuditOut",
+        "type": "object"
+      },
+      "PmAuditSummaryOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_flags"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "cites": {
+            "items": {
+              "$ref": "#/components/schemas/PmAuditCiteOut"
+            },
+            "title": "Cites",
+            "type": "array"
+          },
+          "label": {
+            "default": "AI suggestion · needs review · cites the rule flags",
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "ai_status"
+        ],
+        "title": "PmAuditSummaryOut",
+        "type": "object"
+      },
+      "PmAuditTaskCompletion": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "due": {
+            "title": "Due",
+            "type": "integer"
+          },
+          "interval_days": {
+            "title": "Interval Days",
+            "type": "integer"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "title",
+          "interval_days",
+          "due",
+          "done"
+        ],
+        "title": "PmAuditTaskCompletion",
+        "type": "object"
+      },
+      "PmAuditWindowIn": {
+        "properties": {
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          },
+          "window_days": {
+            "default": 365,
+            "maximum": 3650.0,
+            "minimum": 90.0,
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "title": "PmAuditWindowIn",
+        "type": "object"
+      },
       "PmCitation": {
         "properties": {
           "document_id": {
@@ -83312,6 +83928,131 @@
           }
         },
         "summary": "Analyse Line",
+        "tags": [
+          "pm"
+        ]
+      }
+    },
+    "/lines/{line_id}/pm/audit": {
+      "get": {
+        "operationId": "line_pm_audit_lines__line_id__pm_audit_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "window_days",
+            "required": false,
+            "schema": {
+              "default": 365,
+              "maximum": 3650,
+              "minimum": 90,
+              "title": "Window Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PmAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Pm Audit",
+        "tags": [
+          "pm"
+        ]
+      }
+    },
+    "/lines/{line_id}/pm/audit/summary": {
+      "post": {
+        "operationId": "line_pm_audit_summary_lines__line_id__pm_audit_summary_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PmAuditWindowIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PmAuditSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Pm Audit Summary",
         "tags": [
           "pm"
         ]

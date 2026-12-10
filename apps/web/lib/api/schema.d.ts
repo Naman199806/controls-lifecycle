@@ -4153,6 +4153,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/pm/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Pm Audit */
+        get: operations["line_pm_audit_lines__line_id__pm_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/pm/audit/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Line Pm Audit Summary */
+        post: operations["line_pm_audit_summary_lines__line_id__pm_audit_summary_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/pm/export.csv": {
         parameters: {
             query?: never;
@@ -26261,6 +26295,243 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** PmAuditCiteOut */
+        PmAuditCiteOut: {
+            /** Id */
+            id: string;
+            /** Machine */
+            machine: string;
+            /** Rule */
+            rule: string;
+        };
+        /** PmAuditEvidence */
+        PmAuditEvidence: {
+            /** At */
+            at?: string | null;
+            /** Document Id */
+            document_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pm_done" | "stop" | "task" | "manual_page";
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Page */
+            page?: number | null;
+            /** Quote */
+            quote?: string | null;
+            /**
+             * Ref
+             * @default
+             */
+            ref: string;
+            /**
+             * Source
+             * @description For a stop: incident | work_order
+             */
+            source?: string | null;
+        };
+        /** PmAuditFlag */
+        PmAuditFlag: {
+            /** Evidence */
+            evidence: components["schemas"]["PmAuditEvidence"][];
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "failure_despite_pm" | "longer_than_oem" | "low_completion" | "never_finds";
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Proposed Interval Days */
+            proposed_interval_days?: number | null;
+            /** Rule */
+            rule: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Suggested Change */
+            suggested_change: string;
+            /** Task Id */
+            task_id?: string | null;
+            /** Task Title */
+            task_title?: string | null;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+        };
+        /** PmAuditLine */
+        PmAuditLine: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /**
+             * Completion Window Start
+             * Format: date-time
+             */
+            completion_window_start: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Machines */
+            machines: components["schemas"]["PmAuditMachine"][];
+            /**
+             * Policy Version
+             * @default pm-audit-1.0
+             */
+            policy_version: string;
+            /** Rules */
+            rules?: {
+                [key: string]: string;
+            };
+            /**
+             * Source
+             * @default PM compliance (completed / scheduled PMs, 80 % floor at 90 days): SMRP Best Practice metric 5.4.15 (PM schedule compliance). Failures soon after a PM and PMs that find nothing as signs of an ineffective task or interval: F. S. Nowlan and H. F. Heap, Reliability-Centered Maintenance (1978); SAE JA1011 / JA1012. OEM intervals only as stated on a cited manual page.
+             */
+            source: string;
+        };
+        /** PmAuditMachine */
+        PmAuditMachine: {
+            /** Completion */
+            completion: components["schemas"]["PmAuditTaskCompletion"][];
+            /** Completion Pct */
+            completion_pct: number | null;
+            /** Flags */
+            flags: components["schemas"]["PmAuditFlag"][];
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Oem Checks */
+            oem_checks: components["schemas"]["PmAuditOemCheck"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "flagged" | "ok" | "no_pm";
+            /** Suggested Change */
+            suggested_change: string | null;
+            /** Unmatched Pm Work Orders */
+            unmatched_pm_work_orders: number;
+        };
+        /** PmAuditOemCheck */
+        PmAuditOemCheck: {
+            /** Message */
+            message: string;
+            oem?: components["schemas"]["PmAuditOemInterval"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "longer_than_oem" | "within_oem" | "different_unit" | "not_found" | "no_interval";
+            /** Task Id */
+            task_id: string;
+            /** Task Title */
+            task_title: string;
+        };
+        /** PmAuditOemInterval */
+        PmAuditOemInterval: {
+            /** Days */
+            days?: number | null;
+            /** Document Id */
+            document_id: string;
+            /** Hours */
+            hours?: number | null;
+            /** Line */
+            line: number;
+            /** Page */
+            page: number;
+            /** Quote */
+            quote: string;
+        };
+        /** PmAuditOut */
+        PmAuditOut: {
+            audit: components["schemas"]["PmAuditLine"];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Manual Notes
+             * @description Manuals that could not be read
+             */
+            manual_notes?: string[];
+            /**
+             * Note
+             * @default Fixed rules raise every flag from the PM work orders, stops and manuals shown with it. Nothing is changed automatically: a person decides, then edits the PM task or the CMMS.
+             */
+            note: string;
+            /**
+             * Window End
+             * Format: date-time
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date-time
+             */
+            window_start: string;
+        };
+        /** PmAuditSummaryOut */
+        PmAuditSummaryOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed" | "no_flags";
+            /** Cites */
+            cites?: components["schemas"]["PmAuditCiteOut"][];
+            /**
+             * Label
+             * @default AI suggestion · needs review · cites the rule flags
+             */
+            label: string;
+            /** Message */
+            message?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Text */
+            text?: string | null;
+        };
+        /** PmAuditTaskCompletion */
+        PmAuditTaskCompletion: {
+            /** Done */
+            done: number;
+            /** Due */
+            due: number;
+            /** Interval Days */
+            interval_days: number;
+            /** Task Id */
+            task_id: string;
+            /** Title */
+            title: string;
+        };
+        /** PmAuditWindowIn */
+        PmAuditWindowIn: {
+            /** Until */
+            until?: string | null;
+            /**
+             * Window Days
+             * @default 365
+             */
+            window_days: number;
+        };
         /** PmCitation */
         PmCitation: {
             /** Document Id */
@@ -43535,6 +43806,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_pm_audit_lines__line_id__pm_audit_get: {
+        parameters: {
+            query?: {
+                window_days?: number;
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PmAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_pm_audit_summary_lines__line_id__pm_audit_summary_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PmAuditWindowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PmAuditSummaryOut"];
                 };
             };
             /** @description Validation Error */

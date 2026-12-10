@@ -22,6 +22,8 @@ PUT    /pfmea/{id}                              an engineer edits a row (approve
 POST   /pfmea/{id}/status                       draft | approved (review:write; rules.pfmea.check_row must pass)
 DELETE /pfmea/{id}                              discard a proposed row
 GET    /lines/{id}/pfmea/export.xlsx            the PFMEA in the standard sheet layout
+GET    /lines/{id}/pm/audit                     PM audit (brief 156): rules.pm_audit flags per machine, with records
+POST   /lines/{id}/pm/audit/summary             AI: at most two sentences over the audit flags, citing them
 
 Fixed rules decide (rules.reliability, rules.pfmea); AI only reads manuals and proposes cited tasks; a person
 accepts. Read-only toward PLCs, MES and the CMMS: the CMMS gets a CSV people import themselves.
@@ -42,6 +44,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, ValidationError
 from rules import pfmea as pf
+from rules import pm_audit
 from rules import reliability as rel
 
 from ..db import tenant_db
@@ -927,3 +930,141 @@ def export_pfmea(line_id: UUID, principal=Depends(require("plant:read"))) -> Res
 Citation = PmCitation
 DecisionIn = PmDecisionIn
 DroppedOut = PmDroppedOut
+
+
+# ---- PM audit (brief 156) ---------------------------------------------------------------------
+# GET  /lines/{id}/pm/audit            rules.pm_audit on every machine of the line: flags with their records
+# POST /lines/{id}/pm/audit/summary    AI: at most two sentences over the flags, citing them (ai:use)
+# Fixed rules raise every flag; the summary only explains. Nothing is applied: people change PM tasks here or in
+# the CMMS themselves.
+
+AUDIT_MANUALS_PER_MACHINE = 3
+AUDIT_MAX_WORK_ORDERS = 2000
+AUDIT_NOTE = ("Fixed rules raise every flag from the PM work orders, stops and manuals shown with it. Nothing is "
+              "changed automatically: a person decides, then edits the PM task or the CMMS.")
+
+
+class PmAuditWindowIn(BaseModel):
+    window_days: int = Field(default=DEFAULT_WINDOW_DAYS, ge=90, le=MAX_WINDOW_DAYS)
+    until: Optional[datetime] = None
+
+
+class PmAuditOut(BaseModel):
+    line_id: UUID
+    line_name: str
+    window_start: datetime
+    window_end: datetime
+    audit: pm_audit.PmAuditLine
+    manual_notes: list[str] = Field(default_factory=list, description="Manuals that could not be read")
+    note: str = AUDIT_NOTE
+
+
+class PmAuditCiteOut(BaseModel):
+    id: str
+    machine: str
+    rule: str
+
+
+class PmAuditSummaryOut(BaseModel):
+    ai_status: Literal["ok", "not_configured", "failed", "no_flags"]
+    text: Optional[str] = None
+    cites: list[PmAuditCiteOut] = Field(default_factory=list)
+    message: Optional[str] = None
+    model: Optional[str] = None
+    label: str = "AI suggestion · needs review · cites the rule flags"
+
+
+def _audit_task(t: Any) -> pm_audit.PmAuditTask:
+    return pm_audit.PmAuditTask(id=str(t.id), title=t.title, kind=t.kind, interval_days=t.interval_days,
+                                interval_hours=t.interval_hours, fault_codes=list(t.fault_codes),
+                                external_id=t.external_id)
+
+
+def _audit_pm_done(s: Any, machine_id: UUID, start: datetime, end: datetime) -> list[pm_audit.PmAuditDone]:
+    """Completed preventive work orders of a machine in the window (CMMS copies, read-only): newest first pages."""
+    from store import work_orders
+
+    out: list[pm_audit.PmAuditDone] = []
+    cursor, seen = None, 0
+    while True:
+        page = work_orders.list_by_machine(s, machine_id, cursor=cursor, limit=200)
+        for w in page.items:
+            seen += 1
+            if w.type != "preventive" or w.closed_at is None or not (start <= w.closed_at <= end):
+                continue
+            out.append(pm_audit.PmAuditDone(
+                ref=(w.external_id or str(w.id))[:100], at=w.closed_at, description=(w.description or "")[:2000],
+                failure_code=w.failure_code, part_ref=(w.part_ref or w.raw_part_ref or None),
+                label=f"WO {w.external_id}: {w.description or ''}".strip()[:300]))
+        cursor = page.next_cursor
+        oldest = page.items[-1].opened_at if page.items else None
+        if not cursor or seen >= AUDIT_MAX_WORK_ORDERS or (oldest is not None and oldest < start):
+            return out
+
+
+def _audit_manual_pages(principal: Any, machine_id: UUID) -> tuple[list[pm_audit.PmAuditManualPage], list[str]]:
+    """Text of the machine's newest manuals (brief 66), for PMA-4. A manual that cannot be read is noted, not fatal."""
+    import store.manual_parts as manual_parts
+    from jobqueue import get_documents
+    from parser.documents import read_pdf
+    from store import documents
+
+    with tenant_db(principal) as s:
+        mans = manual_parts.list_manuals(s, machine_id)[:AUDIT_MANUALS_PER_MACHINE]
+        docs = [(m.document_id, m.filename, documents.get(s, m.document_id)) for m in mans]
+    pages: list[pm_audit.PmAuditManualPage] = []
+    notes: list[str] = []
+    for doc_id, name, doc in docs:
+        try:
+            pdf = read_pdf(get_documents().get(doc.storage_ref, principal.tenant_id))
+        except Exception as exc:  # noqa: BLE001 - one unreadable manual never fails the audit
+            log.warning("pm_audit_manual_unreadable", extra={"error_class": type(exc).__name__})
+            notes.append(f"{name}: could not be read, so its intervals were not checked")
+            continue
+        pages += [pm_audit.PmAuditManualPage(document_id=str(doc_id), page=p.number, text=p.text, filename=name)
+                  for p in list(pdf.pages)[:MAX_MANUAL_PAGES]]
+    return pages, notes
+
+
+def _run_audit(line_id: UUID, window_days: int, until: Optional[datetime], principal: Any) -> PmAuditOut:
+    start, end = _window(window_days, until)
+    repo = _repo()
+    with tenant_db(principal) as s:
+        line = _line_of(s, line_id)
+        rows = []
+        for m in repo.line_machines(s, line_id):
+            tasks = _all(repo.list_tasks, s, machine_id=m.id, status="active")
+            rows.append((m, tasks, _audit_pm_done(s, m.id, start, end),
+                         _failure_records(repo.failures(s, m.id, since=start, until=end))))
+    inputs, notes = [], []
+    for m, tasks, done, stops in rows:
+        pages, why = _audit_manual_pages(principal, m.id) if tasks else ([], [])
+        notes += [f"{m.name} · {n}" for n in why]
+        inputs.append(pm_audit.PmAuditMachineInput(
+            machine_id=str(m.id), machine_name=m.name, tasks=[_audit_task(t) for t in tasks], done=done,
+            stops=stops, manual_pages=pages))
+    return PmAuditOut(line_id=line_id, line_name=getattr(line, "name", ""), window_start=start, window_end=end,
+                      audit=pm_audit.audit_line(inputs, as_of=end), manual_notes=notes)
+
+
+@router.get("/lines/{line_id}/pm/audit", response_model=PmAuditOut)
+def line_pm_audit(line_id: UUID, window_days: int = Query(DEFAULT_WINDOW_DAYS, ge=90, le=MAX_WINDOW_DAYS),
+                  until: Optional[datetime] = None, principal=Depends(require("plant:read"))) -> PmAuditOut:
+    return _run_audit(line_id, window_days, until, principal)
+
+
+@router.post("/lines/{line_id}/pm/audit/summary", response_model=PmAuditSummaryOut)
+def line_pm_audit_summary(line_id: UUID, body: PmAuditWindowIn, principal=Depends(require("ai:use")),
+                          llm=Depends(get_pm_llm)) -> PmAuditSummaryOut:
+    from ai.features.pm_audit_summary import FEATURE, LABEL, FlagFact, summarize
+
+    out = _run_audit(line_id, body.window_days, body.until, principal)
+    facts = [FlagFact(id=f.id, machine=f.machine_name, rule=f.title, text=f.why)
+             for m in out.audit.machines for f in m.flags]
+    t0 = time.monotonic()
+    got = summarize(llm, facts, line=out.line_name)
+    _log_usage(principal, FEATURE, got.model, got.usage.input_tokens, got.usage.output_tokens,
+               int((time.monotonic() - t0) * 1000))
+    return PmAuditSummaryOut(ai_status=got.ai_status, text=got.text, message=got.message, model=got.model,
+                             cites=[PmAuditCiteOut(id=c.id, machine=c.machine, rule=c.rule) for c in got.cites],
+                             label=LABEL)

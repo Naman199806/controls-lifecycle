@@ -7,6 +7,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Stat, cx } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { PmAuditPanel } from "@/features/pm-audit/pm-audit-panel";
 import { getLinePm, listPfmea, listRecommendations, listTasks } from "./api";
 import { PM_VIEWS, lineTiles, type PmView } from "./logic";
 import { PfmeaPanel } from "./pfmea-panel";
@@ -40,6 +41,7 @@ export function PmLineView({ lineId, view, machineId }: { lineId: string; view: 
     recommendations: recs.data ? recs.data.map((r) => recEdits[r.id] ?? r).filter((r) => r.status === "proposed").length : null,
     tasks: tasks.data ? tasks.data.map((t) => taskEdits[t.id] ?? t).filter((t) => t.status === "suggested").length : null,
     pfmea: pfmea.data ? pfmea.data.items.length : null,
+    audit: null,
   };
   const base = machineId ? `/machines/${encodeURIComponent(machineId)}/pm` : `/lines/${encodeURIComponent(lineId)}/pm`;
   const href = (v: PmView) => `${base}${v === "recommendations" ? "" : `?view=${v}`}`;
@@ -88,6 +90,7 @@ export function PmLineView({ lineId, view, machineId }: { lineId: string; view: 
         : !pfmea.data ? <SkeletonRows rows={4} label="Loading PFMEA" />
         : <PfmeaPanel lineId={lineId} items={pfmea.data.items.map((i) => rowEdits[i.id] ?? i)} source={pfmea.data.source}
             onProposed={reloadAll} onChange={(i) => setRowEdits((e) => ({ ...e, [i.id]: i }))} />)}
+      {view === "audit" && <PmAuditPanel lineId={lineId} machineId={machineId} />}
     </div>
   );
 }
