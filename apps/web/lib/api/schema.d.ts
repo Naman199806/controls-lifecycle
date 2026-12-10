@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/admin/doctor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Doctor */
+        get: operations["doctor_admin_doctor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/lois": {
         parameters: {
             query?: never;
@@ -206,6 +223,183 @@ export interface paths {
         };
         /** Download Loi */
         get: operations["download_loi_admin_lois__loi_id___kind__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Csv */
+        get: operations["export_csv_admin_pipeline_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Csv */
+        post: operations["import_csv_admin_pipeline_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pipeline Options */
+        get: operations["pipeline_options_admin_pipeline_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Prospects */
+        get: operations["list_prospects_admin_pipeline_prospects_get"];
+        put?: never;
+        /** Create Prospect */
+        post: operations["create_prospect_admin_pipeline_prospects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Prospect */
+        get: operations["get_prospect_admin_pipeline_prospects__prospect_id__get"];
+        /** Update Prospect */
+        put: operations["update_prospect_admin_pipeline_prospects__prospect_id__put"];
+        post?: never;
+        /** Delete Prospect */
+        delete: operations["delete_prospect_admin_pipeline_prospects__prospect_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Message
+         * @description An AI draft of a short first message, from this record only. Shown to copy; Racklore never sends it.
+         */
+        post: operations["draft_message_admin_pipeline_prospects__prospect_id__draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Links */
+        put: operations["set_links_admin_pipeline_prospects__prospect_id__links_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}/not-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Park */
+        post: operations["park_admin_pipeline_prospects__prospect_id__not_now_post"];
+        /** Unpark */
+        delete: operations["unpark_admin_pipeline_prospects__prospect_id__not_now_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Stage */
+        post: operations["set_stage_admin_pipeline_prospects__prospect_id__stage_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pipeline Summary */
+        get: operations["pipeline_summary_admin_pipeline_summary_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2025,6 +2219,42 @@ export interface paths {
         put?: never;
         /** Accept Pfmea Suggestion */
         post: operations["accept_pfmea_suggestion_fmeas__fmea_id__suggestions__pfmea_item_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/focus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Focus */
+        get: operations["get_focus_focus_get"];
+        /** Put Focus */
+        put: operations["put_focus_focus_put"];
+        post?: never;
+        /** Delete Focus */
+        delete: operations["delete_focus_focus_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/focus/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Focus Home */
+        get: operations["focus_home_focus_home_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11987,7 +12217,7 @@ export interface components {
             ended_pilots: components["schemas"]["CaseStudyPilotOut"][];
             /**
              * Source
-             * @default Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).
+             * @default Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).
              */
             source: string;
             /** Studies */
@@ -12254,14 +12484,14 @@ export interface components {
             plan_id: string;
             /**
              * Rule Version
-             * @default case-study-1
+             * @default case-study-2
              */
             rule_version: string;
             /** Shown */
             shown: components["schemas"]["CaseStudyMetricOut"][];
             /**
              * Source
-             * @default Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).
+             * @default Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).
              */
             source: string;
         };
@@ -14206,6 +14436,30 @@ export interface components {
             key: "D0" | "D1" | "D2" | "D3" | "D4" | "D5" | "D6" | "D7" | "D8";
             /** Title */
             title: string;
+        };
+        /** DoctorCheckOut */
+        DoctorCheckOut: {
+            /** Detail */
+            detail: string;
+            /** Fix */
+            fix?: string | null;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** DoctorReportOut */
+        DoctorReportOut: {
+            /** Checks */
+            checks?: components["schemas"]["DoctorCheckOut"][];
+            /** Failed */
+            failed: number;
+            /** Ok */
+            ok: boolean;
+            /** Passed */
+            passed: number;
         };
         /** DocumentCheck */
         DocumentCheck: {
@@ -16348,6 +16602,161 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** FocusFixFirstOut */
+        FocusFixFirstOut: {
+            /** Basis */
+            basis: string;
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Evidence */
+            evidence: string[];
+            /** Fault */
+            fault: string;
+            /**
+             * Last Stop
+             * Format: date
+             */
+            last_stop: string;
+            /** Machine */
+            machine: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Stops */
+            stops: number;
+        };
+        /** FocusHomeOut */
+        FocusHomeOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            baseline: components["schemas"]["FocusWindowOut"];
+            /** Fix First */
+            fix_first: components["schemas"]["FocusFixFirstOut"][];
+            /**
+             * Fix First Rule
+             * @default Faults on this line in the last 30 days, grouped as the same fault on the same machine (rules.repeat_faults), ranked by downtime minutes, then by number of stops.
+             */
+            fix_first_rule: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Method
+             * @default A stop is a corrective work order (or one with a failure code) on a machine of this line, from the plant's CMMS. Downtime minutes: the sum of the stops' recorded downtime. MTTR: mean minutes from a stop's work order opening to closing (closed stops only). Repeat stop: a stop with the same fault on the same machine as one in the 14 days before it (rules.repeat_faults). This week is the last 7 days; the baseline week is the 30 days before the pilot started (or before this week when there is no pilot), scaled to 7 days. MTTR is an average, so it is not scaled.
+             */
+            method: string;
+            /** Notes */
+            notes: string[];
+            /** Numbers */
+            numbers: components["schemas"]["FocusNumberOut"][];
+            /** Open Stops */
+            open_stops: components["schemas"]["FocusOpenStopOut"][];
+            week: components["schemas"]["FocusWindowOut"];
+        };
+        /** FocusNumberOut */
+        FocusNumberOut: {
+            /** Baseline Week */
+            baseline_week: number | null;
+            /** Better */
+            better: boolean | null;
+            /**
+             * Change
+             * @description this_week - baseline_week; lower is better for all three
+             */
+            change: number | null;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "downtime_minutes" | "mttr_minutes" | "repeat_stops";
+            /** Label */
+            label: string;
+            /** This Week */
+            this_week: number | null;
+            /** Unit */
+            unit: string;
+        };
+        /** FocusOpenStopOut */
+        FocusOpenStopOut: {
+            /** Fault Code */
+            fault_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Machine */
+            machine: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Severity */
+            severity: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** FocusSettingIn */
+        FocusSettingIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** FocusSettingOut */
+        FocusSettingOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /** Enabled */
+            enabled: boolean;
+            /** Pilot Line Id */
+            pilot_line_id: string | null;
+            /** Pilot Line Name */
+            pilot_line_name: string | null;
+            /**
+             * Source
+             * @description admin: an owner/admin chose; pilot: on because the company has a pilot; default: off, no pilot
+             * @enum {string}
+             */
+            source: "admin" | "pilot" | "default";
+            /** Updated At */
+            updated_at: string | null;
+            /** Updated By */
+            updated_by: string | null;
+            /**
+             * Why
+             * @default Pilot focus keeps the menu to the one problem the pilot is measured on: stops on this line get fixed faster and come back less. Home shows the number, Stops is where a tech works a stop, Line main holds what the line knows, Results is the pilot against its baseline, Review is what waits for a person. Everything else is under More and every page still opens by its link. An owner or admin can turn focus off here for the whole company.
+             */
+            why: string;
+        };
+        /** FocusWindowOut */
+        FocusWindowOut: {
+            /** Days */
+            days: number;
+            /** Label */
+            label: string;
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Stops */
+            stops: number;
+            /**
+             * Until
+             * Format: date
+             */
+            until: string;
+        };
         /** FormatOut */
         FormatOut: {
             /** Label */
@@ -16862,6 +17271,132 @@ export interface components {
             stewards: components["schemas"]["StewardsOut"];
             /** Waiting On Me */
             waiting_on_me: number;
+        };
+        /** ImpactCheck */
+        ImpactCheck: {
+            /** Blocking */
+            blocking: boolean;
+            /** Key */
+            key: string;
+            /** Message */
+            message: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** ImpactCost */
+        ImpactCost: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "plant" | "benchmark";
+            /** Citation */
+            citation: string;
+            /** Cost Per Hour */
+            cost_per_hour: number;
+            /** Cost Per Minute */
+            cost_per_minute: number;
+            /** Url */
+            url: string | null;
+        };
+        /** ImpactFigure */
+        ImpactFigure: {
+            /** Formula */
+            formula: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** ImpactResult */
+        ImpactResult: {
+            baseline: components["schemas"]["ImpactSide"];
+            /** Checks */
+            checks: components["schemas"]["ImpactCheck"][];
+            cost: components["schemas"]["ImpactCost"];
+            /** Dollars Per Month */
+            dollars_per_month: number | null;
+            /** Figures */
+            figures: components["schemas"]["ImpactFigure"][];
+            /** Message */
+            message: string;
+            /**
+             * Method Doc
+             * @default docs/impact-method.md
+             */
+            method_doc: string;
+            /**
+             * Method Source
+             * @default Racklore impact rule impact-1 (docs/impact-method.md): MTTR is the mean minutes from stop to running again; a repeat stop is the same fault on the same machine within 14 days; downtime minutes recovered per month is baseline minus pilot stop minutes, each per 30 days. At least 10 stops in each window, or there is no comparison.
+             */
+            method_source: string;
+            /**
+             * Method Version
+             * @default impact-1
+             */
+            method_version: string;
+            /** Mttr After Minutes */
+            mttr_after_minutes: number | null;
+            /** Mttr Before Minutes */
+            mttr_before_minutes: number | null;
+            pilot: components["schemas"]["ImpactSide"];
+            /** Recovered From Faster Fixes */
+            recovered_from_faster_fixes: number | null;
+            /** Recovered From Fewer Stops */
+            recovered_from_fewer_stops: number | null;
+            /** Recovered Minutes Per Month */
+            recovered_minutes_per_month: number | null;
+            /** Repeat Stops After */
+            repeat_stops_after: number;
+            /** Repeat Stops Before */
+            repeat_stops_before: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "stops" | "work_orders" | "none";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "too_few_stops";
+        };
+        /** ImpactSide */
+        ImpactSide: {
+            /** Days */
+            days: number;
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Downtime Minutes Per Month */
+            downtime_minutes_per_month: number;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Excluded Missing End */
+            excluded_missing_end: number;
+            /** Label */
+            label: string;
+            /** Mttr Minutes */
+            mttr_minutes: number | null;
+            /** Records In */
+            records_in: number;
+            /** Repeat Stops */
+            repeat_stops: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Stops */
+            stops: number;
+            /** Stops Per Month */
+            stops_per_month: number;
         };
         /** ImportErrorOut */
         ImportErrorOut: {
@@ -23822,6 +24357,302 @@ export interface components {
              */
             start_date?: string | null;
         };
+        /** PipelineCountsOut */
+        PipelineCountsOut: {
+            /** By Stage */
+            by_stage: {
+                [key: string]: number;
+            };
+            /** Case Studies Approved */
+            case_studies_approved: number;
+            /** Conversations Held */
+            conversations_held: number;
+            /** Lois Sent */
+            lois_sent: number;
+            /** Lois Signed */
+            lois_signed: number;
+            /** Pilots Completed */
+            pilots_completed: number;
+            /** Pilots Live */
+            pilots_live: number;
+            /** Prospects */
+            prospects: number;
+        };
+        /** PipelineDraftOut */
+        PipelineDraftOut: {
+            /** Body */
+            body: string;
+            /** Label */
+            label: string;
+            /** Message */
+            message: string | null;
+            /**
+             * Sent By Racklore
+             * @description Always false: the founder copies and sends it
+             * @default false
+             */
+            sent_by_racklore: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "not_configured" | "failed" | "rejected";
+            /** Subject */
+            subject: string;
+        };
+        /** PipelineImportIn */
+        PipelineImportIn: {
+            /** Csv */
+            csv: string;
+        };
+        /** PipelineImportLineOut */
+        PipelineImportLineOut: {
+            /** Line */
+            line: number;
+            /** Reason */
+            reason: string;
+        };
+        /** PipelineImportOut */
+        PipelineImportOut: {
+            /** Created */
+            created: number;
+            /** Items */
+            items: components["schemas"]["PipelineProspectOut"][];
+            /** Notes */
+            notes: components["schemas"]["PipelineImportLineOut"][];
+            /** Skipped */
+            skipped: components["schemas"]["PipelineImportLineOut"][];
+        };
+        /** PipelineLabelOut */
+        PipelineLabelOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /** PipelineLinkOptionOut */
+        PipelineLinkOptionOut: {
+            /** Detail */
+            detail: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Linked To */
+            linked_to: string | null;
+            /** Status */
+            status: string;
+        };
+        /**
+         * PipelineLinksIn
+         * @description Give a field to link (an id) or unlink (null); leave it out to keep it.
+         */
+        PipelineLinksIn: {
+            /** Case Study Id */
+            case_study_id?: string | null;
+            /** Loi Id */
+            loi_id?: string | null;
+            /** Plan Id */
+            plan_id?: string | null;
+        };
+        /** PipelineLinksOut */
+        PipelineLinksOut: {
+            /**
+             * Case Study From Plan
+             * @description Found through the linked pilot plan, not linked by hand
+             */
+            case_study_from_plan: boolean;
+            /** Case Study Id */
+            case_study_id: string | null;
+            /** Case Study Label */
+            case_study_label: string | null;
+            /** Case Study Status */
+            case_study_status: string | null;
+            /** Loi Id */
+            loi_id: string | null;
+            /** Loi Label */
+            loi_label: string | null;
+            /** Loi Signed On */
+            loi_signed_on: string | null;
+            /** Loi Status */
+            loi_status: string | null;
+            /** Plan End */
+            plan_end: string | null;
+            /** Plan Id */
+            plan_id: string | null;
+            /** Plan Label */
+            plan_label: string | null;
+            /** Plan Start */
+            plan_start: string | null;
+            /** Plan Status */
+            plan_status: string | null;
+        };
+        /** PipelineNotNowIn */
+        PipelineNotNowIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** PipelineOptionsOut */
+        PipelineOptionsOut: {
+            /** Case Studies */
+            case_studies: components["schemas"]["PipelineLinkOptionOut"][];
+            /** Csv Columns */
+            csv_columns: string[];
+            /** Hand Stages */
+            hand_stages: string[];
+            /** Kinds */
+            kinds: components["schemas"]["PipelineLabelOut"][];
+            /** Lois */
+            lois: components["schemas"]["PipelineLinkOptionOut"][];
+            /** Plans */
+            plans: components["schemas"]["PipelineLinkOptionOut"][];
+            /** Stages */
+            stages: components["schemas"]["PipelineLabelOut"][];
+        };
+        /** PipelinePageOut */
+        PipelinePageOut: {
+            /** Items */
+            items: components["schemas"]["PipelineProspectOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** PipelineProspectIn */
+        PipelineProspectIn: {
+            /** City */
+            city?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "plant" | "manufacturing_group" | "integrator" | "investor_intro";
+            /** Next Action */
+            next_action?: string | null;
+            /** Next Action On */
+            next_action_on?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Organisation */
+            organisation: string;
+            /** Person Name */
+            person_name?: string | null;
+            /** Person Role */
+            person_role?: string | null;
+            /**
+             * Source
+             * @description Where the lead came from
+             */
+            source?: string | null;
+            /** State */
+            state?: string | null;
+        };
+        /** PipelineProspectOut */
+        PipelineProspectOut: {
+            /** City */
+            city: string | null;
+            /** Conversation On */
+            conversation_on: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Hand Stage
+             * @enum {string}
+             */
+            hand_stage: "contacted" | "conversation_held";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "plant" | "manufacturing_group" | "integrator" | "investor_intro";
+            links: components["schemas"]["PipelineLinksOut"];
+            /** Next Action */
+            next_action: string | null;
+            /** Next Action On */
+            next_action_on: string | null;
+            /** Not Now On */
+            not_now_on: string | null;
+            /** Not Now Reason */
+            not_now_reason: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Organisation */
+            organisation: string;
+            /** Overdue */
+            overdue: boolean;
+            /** Person Name */
+            person_name: string | null;
+            /** Person Role */
+            person_role: string | null;
+            /** Source */
+            source: string | null;
+            /**
+             * Stage
+             * @description Shown stage: the hand stage or what the linked records prove
+             * @enum {string}
+             */
+            stage: "contacted" | "conversation_held" | "loi_sent" | "loi_signed" | "pilot_live" | "case_study_approved" | "not_now";
+            /**
+             * Stage From Record
+             * @description True when a linked letter, pilot or case study set the stage
+             */
+            stage_from_record: boolean;
+            /** State */
+            state: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PipelineStageIn */
+        PipelineStageIn: {
+            /**
+             * On
+             * @description When the conversation was held; default today
+             */
+            on?: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "contacted" | "conversation_held";
+        };
+        /** PipelineSummaryOut */
+        PipelineSummaryOut: {
+            counts: components["schemas"]["PipelineCountsOut"];
+            /**
+             * Deck Lines
+             * @description One plain line per count, from records only
+             */
+            deck_lines: string[];
+            /**
+             * Deck Text
+             * @description deck_lines joined with newlines, for the copy button
+             */
+            deck_text: string;
+            /**
+             * Due
+             * @description Next actions due within 7 days, overdue first
+             */
+            due: components["schemas"]["PipelineProspectOut"][];
+            /** Due Days */
+            due_days: number;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
         /** Plan */
         Plan: {
             /** Assumptions */
@@ -25319,6 +26150,8 @@ export interface components {
         };
         /** ProjectResultOut */
         ProjectResultOut: {
+            /** @description rules.impact (brief 140): MTTR, repeat stops and downtime minutes recovered before vs after the change, with formulas and checks; null on older results */
+            downtime?: components["schemas"]["ImpactResult"] | null;
             impact: components["schemas"]["ProjectImpactOut"];
             /**
              * Label
@@ -25545,7 +26378,7 @@ export interface components {
         PublicCaseStudiesOut: {
             /**
              * Source
-             * @default Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).
+             * @default Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).
              */
             source: string;
             /** Studies */
@@ -30933,8 +31766,13 @@ export interface components {
             compare: components["schemas"]["KpiCompareOut"][];
             /** Confirmed */
             confirmed: number;
-            /** Downtime Cost Change */
+            /**
+             * Downtime Cost Change
+             * @description Minus the value recovered per month (rules.impact dollars); null without a comparison
+             */
             downtime_cost_change: number | null;
+            /** @description rules.impact: the baseline and pilot windows, every number with its formula, and the comparability checks */
+            impact: components["schemas"]["ImpactResult"];
             /** Line */
             line: string;
             now: components["schemas"]["KpiOut"];
@@ -32495,6 +33333,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    doctor_admin_doctor_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorReportOut"];
+                };
+            };
+        };
+    };
     list_lois_admin_lois_get: {
         parameters: {
             query?: {
@@ -32953,6 +33811,427 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_csv_admin_pipeline_export_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/csv": unknown;
+                };
+            };
+        };
+    };
+    import_csv_admin_pipeline_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pipeline_options_admin_pipeline_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineOptionsOut"];
+                };
+            };
+        };
+    };
+    list_prospects_admin_pipeline_prospects_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelinePageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_prospect_admin_pipeline_prospects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineProspectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_prospect_admin_pipeline_prospects__prospect_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_prospect_admin_pipeline_prospects__prospect_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineProspectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_prospect_admin_pipeline_prospects__prospect_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_message_admin_pipeline_prospects__prospect_id__draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_links_admin_pipeline_prospects__prospect_id__links_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineLinksIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    park_admin_pipeline_prospects__prospect_id__not_now_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineNotNowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpark_admin_pipeline_prospects__prospect_id__not_now_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_stage_admin_pipeline_prospects__prospect_id__stage_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineStageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pipeline_summary_admin_pipeline_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineSummaryOut"];
                 };
             };
         };
@@ -36675,6 +37954,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FmeaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_focus_focus_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSettingOut"];
+                };
+            };
+        };
+    };
+    put_focus_focus_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FocusSettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSettingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_focus_focus_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSettingOut"];
+                };
+            };
+        };
+    };
+    focus_home_focus_home_get: {
+        parameters: {
+            query?: {
+                /** @description Default: the pilot line */
+                line_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusHomeOut"];
                 };
             };
             /** @description Validation Error */

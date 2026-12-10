@@ -7,8 +7,9 @@ The rule, fixed and cited (``CASE_STUDY_SOURCE``):
   counterfactual, and money is a measured quantity priced at an assumed cost per hour.
 * Every shown result carries its DATA WINDOW (first and last day, at least ``MIN_WINDOW_DAYS``) and its SOURCE record.
   A before/after result carries the before window too.
-* Median time to fix needs at least ``MIN_REPAIRS_EACH_SIDE`` closed corrective repairs on each side; fewer and the
-  median is not shown (one long repair would swing it).
+* MTTR, repeat stops and downtime minutes recovered come from ``rules.impact`` (brief 140, the one rule for these
+  numbers everywhere): the 30 days before the pilot against its first 30 days, at least ``impact.MIN_STOPS`` stops
+  in each window, else "too few stops to compare" and nothing is shown. Their dollar value is never shown here.
 * An OEE change comes from a done project's ``rules.project_impact`` result; "not enough data" is not a number.
 * The words of the study (title, summary) may only use numbers a shown metric carries (value, before, after, the
   window's day count or year), and an anonymized study must not name the plant or its lines.
@@ -27,20 +28,23 @@ from typing import Any, Iterable, Literal, Mapping, Optional, Sequence
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-RULE_VERSION = "case-study-1"
+from . import impact as _impact
+
+RULE_VERSION = "case-study-2"
 MIN_WINDOW_DAYS = 7
-MIN_REPAIRS_EACH_SIDE = 5
 MAX_SHOWN = 12
 MIN_NAME_CHARS = 3
 CASE_STUDY_SOURCE = (
     "Racklore case study rule " + RULE_VERSION + ": a case study shows only measured results (CMMS work orders, MES "
     "production counts, or a result a person at the plant confirmed), each with its data window of at least "
     f"{MIN_WINDOW_DAYS} days and its source record. Estimates, avoided-stop counterfactuals and money priced at an "
-    f"assumed cost per hour are never shown. Median time to fix needs {MIN_REPAIRS_EACH_SIDE} closed corrective repairs "
-    "on each side; OEE change follows rules.project_impact (minimum 10 production days each side).")
+    "assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact "
+    f"({_impact.METHOD_DOC}: {_impact.MIN_STOPS} stops in each 30-day window); OEE change follows "
+    "rules.project_impact (minimum 10 production days each side).")
 
 Basis = Literal["measured", "estimate"]
-KEYS = ("faults_solved", "median_time_to_fix", "repeat_stops", "discontinued_parts", "oee_change")
+KEYS = ("faults_solved", "mttr", "repeat_stops_measured", "downtime_recovered", "repeat_stops", "discontinued_parts",
+        "oee_change")
 
 
 class _Frozen(BaseModel):
@@ -142,14 +146,6 @@ def select_metrics(candidates: Iterable[CaseMetric | Exclusion]) -> Selection:
 
 # ---- the metrics ---------------------------------------------------------------------------------------
 
-def median(values: Sequence[float]) -> float:
-    if not values:
-        raise ValueError("median of nothing")
-    v = sorted(float(x) for x in values)
-    mid = len(v) // 2
-    return v[mid] if len(v) % 2 else (v[mid - 1] + v[mid]) / 2
-
-
 def _r(x: float) -> float:
     return round(float(x), 2)
 
@@ -161,18 +157,31 @@ def faults_solved(count: int, *, window: Window, source: str, evidence: Sequence
                       note="Corrective work orders closed during the pilot, from the plant's CMMS.")
 
 
-def median_time_to_fix(before_hours: Sequence[float], after_hours: Sequence[float], *, before_window: Window,
-                       after_window: Window, source: str) -> CaseMetric | Exclusion:
-    """Median hours from a corrective work order opening to closing, before the pilot and during it."""
-    label = "Median time to fix"
-    nb, na = len(before_hours), len(after_hours)
-    if nb < MIN_REPAIRS_EACH_SIDE or na < MIN_REPAIRS_EACH_SIDE:
-        return Exclusion(key="median_time_to_fix", label=label,
-                         reason=f"fewer than {MIN_REPAIRS_EACH_SIDE} closed repairs on a side ({nb} before, {na} after)")
-    b, a = _r(median(before_hours)), _r(median(after_hours))
-    return CaseMetric(key="median_time_to_fix", label=label, value=_r(a - b), unit="hours", basis="measured",
-                      window=after_window, before_window=before_window, before=b, after=a, source=source,
-                      note=f"Median of {nb} repairs before and {na} after, from the plant's CMMS work orders.")
+def impact_metrics(r: _impact.ImpactResult, *, source: str) -> list[CaseMetric | Exclusion]:
+    """MTTR, repeat stops and downtime minutes recovered from a ``rules.impact`` result (never its dollars)."""
+    labels = (("mttr", "MTTR (mean minutes to running again)"), ("repeat_stops_measured", "Repeat stops"),
+              ("downtime_recovered", "Downtime minutes recovered per month"))
+    if r.status != "ok":
+        return [Exclusion(key=k, label=lbl, reason=r.message) for k, lbl in labels]
+    bw, aw = Window(start=r.baseline.start, end=r.baseline.end), Window(start=r.pilot.start, end=r.pilot.end)
+    f = {x.key: x.formula for x in r.figures}
+    where = "the line's stop log" if r.source == "stops" else "the plant's CMMS work orders"
+    assert r.mttr_before_minutes is not None and r.mttr_after_minutes is not None
+    assert r.recovered_minutes_per_month is not None
+    return [
+        CaseMetric(key="mttr", label=labels[0][1], value=_r(r.mttr_after_minutes - r.mttr_before_minutes),
+                   unit="minutes", basis="measured", window=aw, before_window=bw, before=r.mttr_before_minutes,
+                   after=r.mttr_after_minutes, source=source,
+                   note=f"From {where}: {f['mttr_before']}; {f['mttr_after']}."[:300]),
+        CaseMetric(key="repeat_stops_measured", label=labels[1][1],
+                   value=float(r.repeat_stops_after - r.repeat_stops_before), unit="stops", basis="measured",
+                   window=aw, before_window=bw, before=float(r.repeat_stops_before),
+                   after=float(r.repeat_stops_after), source=source,
+                   note=(f"Same fault on the same machine within {_impact.REPEAT_DAYS} days, from {where}.")),
+        CaseMetric(key="downtime_recovered", label=labels[2][1], value=r.recovered_minutes_per_month,
+                   unit="minutes/month", basis="measured", window=aw, before_window=bw, source=source,
+                   note=f["recovered"][:300]),
+    ]
 
 
 _RESULT_KEYS = {"parts_found": ("discontinued_parts", "Discontinued parts found"),
@@ -284,20 +293,6 @@ def publish_blocker(*, status: str, demo_data: bool, metrics: int, approved: boo
 
 # ---- from a pilot's raw facts ----------------------------------------------------------------------
 
-BASELINE_DAYS = 90
-
-
-def before_window(baseline: Mapping[str, Any], start: date) -> Window:
-    """The pilot's baseline window (since/until when captured before the start), else the 90 days before it."""
-    try:
-        since, until = _d(baseline["since"]), _d(baseline["until"])
-        if since <= until < start:
-            return Window(start=since, end=until)
-    except (KeyError, ValueError, TypeError):
-        pass
-    return Window(start=start - timedelta(days=BASELINE_DAYS), end=start - timedelta(days=1))
-
-
 def _when(v: Any) -> date:
     return v.date() if hasattr(v, "date") and callable(v.date) else _d(v)
 
@@ -308,28 +303,34 @@ def repairs(orders: Iterable[Any], w: Window) -> list[Any]:
             and o.closed_at >= o.opened_at and w.start <= _when(o.opened_at) <= w.end and _when(o.closed_at) <= w.end]
 
 
-def _hours(o: Any) -> float:
-    return (o.closed_at - o.opened_at).total_seconds() / 3600
+def impact_orders(orders: Iterable[Any]) -> list[_impact.ImpactWorkOrder]:
+    """Store work orders (id, opened_at, closed_at, type; machine, failure_code, downtime_minutes when known)."""
+    return [_impact.ImpactWorkOrder(
+        id=str(o.id), machine=getattr(o, "machine_id", None) and str(o.machine_id) or getattr(o, "machine", None),
+        opened_at=o.opened_at, closed_at=o.closed_at, failure_code=getattr(o, "failure_code", None),
+        downtime_minutes=getattr(o, "downtime_minutes", None), type=getattr(o, "type", None) or "other")
+        for o in orders]
 
 
 def metrics_from_facts(*, start: date, end: date, baseline: Mapping[str, Any], orders: Sequence[Any],
                        results: Sequence[Any], projects: Sequence[tuple[Any, Mapping[str, Any]]],
                        line_ref: str) -> Selection:
-    """Every candidate the brief lists, then the rule: faults solved and median time to fix (CMMS work orders),
-    confirmed pilot results (repeat stops, discontinued parts, ...), and a done project's OEE change."""
+    """Every candidate the brief lists, then the rule: faults solved (CMMS work orders); MTTR, repeat stops and
+    downtime minutes recovered (``rules.impact``); confirmed pilot results (repeat stops fixed, discontinued parts,
+    ...); and a done project's OEE change. ``baseline`` is kept for callers; the windows are ``rules.impact``'s."""
     window = Window(start=start, end=end)
-    bw = before_window(baseline, start)
     src = f"work_orders:{line_ref}"
     during = repairs(orders, window)
     cands: list[CaseMetric | Exclusion]
     if not orders:                       # no CMMS data is not "zero faults": say nothing
         why = "no CMMS work orders for this line in the before and pilot windows"
         cands = [Exclusion(key="faults_solved", label="Faults solved", reason=why),
-                 Exclusion(key="median_time_to_fix", label="Median time to fix", reason=why)]
+                 Exclusion(key="mttr", label="MTTR (mean minutes to running again)", reason=why)]
     else:
+        bw, pw = _impact.pilot_windows(start, end)
+        r = _impact.compute(baseline=bw, pilot=pw, work_orders=impact_orders(orders))
         cands = [faults_solved(len(during), window=window, source=src, evidence=[f"work_order:{o.id}" for o in during]),
-                 median_time_to_fix([_hours(o) for o in repairs(orders, bw)], [_hours(o) for o in during],
-                                    before_window=bw, after_window=window, source=src)]
+                 *impact_metrics(r, source=src)]
     for r in results:
         cands.append(pilot_result_metric(kind=r.kind, value=float(r.value), unit=r.unit, summary=r.summary,
                                          window=window, source=f"pilot_result:{r.id}",
@@ -360,8 +361,7 @@ def word_problems(*, title: str, summary: str, anonymized: bool, anonymized_labe
     return out
 
 
-__all__ = ["CASE_STUDY_SOURCE", "KEYS", "MIN_REPAIRS_EACH_SIDE", "MIN_WINDOW_DAYS", "RULE_VERSION", "CaseMetric",
-           "Exclusion", "Selection", "Window", "allowed_numbers", "before_window", "metrics_from_facts", "repairs",
-           "word_problems", "check_metric", "faults_solved", "median",
-           "median_time_to_fix", "name_leaks", "numbers_in", "oee_change", "pilot_result_metric", "publish_blocker",
+__all__ = ["CASE_STUDY_SOURCE", "KEYS", "MIN_WINDOW_DAYS", "RULE_VERSION", "CaseMetric",
+           "Exclusion", "Selection", "Window", "allowed_numbers", "impact_metrics", "impact_orders", "metrics_from_facts",
+           "repairs", "word_problems", "check_metric", "faults_solved", "name_leaks", "numbers_in", "oee_change", "pilot_result_metric", "publish_blocker",
            "select_metrics", "unbacked_numbers"]

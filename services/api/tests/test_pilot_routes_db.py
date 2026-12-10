@@ -101,7 +101,7 @@ def line(engine, tenants):
             catalog_number=l61, raw_catalog_number=f"{l61}/B", series="B", description=None,
             manufacturer="Rockwell Automation", qty_on_hand=1, bin_location="A1", min_qty=None, unit_cost=None)])
         recent = [(TODAY - timedelta(days=d)).isoformat() for d in (3, 10, 20)]
-        before = "2026-08-20"          # in the baseline window (90 days before the start), not in "now"
+        before = "2026-08-20"          # in the baseline window (30 days before the start), not in "now"
         csv = "Ticket,Opened,Machine,Kind,Minutes down,Code\n" + "".join(
             f"{tag}-{i},{d},Filler {tag},repair,{m},E-101\n" for i, (d, m) in enumerate(zip(recent, (120, 60, 30)))
         ) + f"{tag}-8,{before},Filler {tag},repair,300,E-101\n{tag}-9,{before},Filler {tag},repair,300,E-101\n" \
@@ -148,7 +148,7 @@ def test_pilot_lifecycle_report_and_results(client, line, tenants):
 
     c, who = client
     lid = line["line"]
-    r = c.post(f"/lines/{lid}/pilot", json={"start_date": "2026-11-01", "cost_per_hour": 30000,
+    r = c.post(f"/lines/{lid}/pilot", json={"start_date": "2026-09-15", "cost_per_hour": 30000,
                                             "cost_source": "Akron finance, 2026 budget",
                                             "goals": ["Find parts with no spare", "Cut repeat faults"]})
     assert r.status_code == 201, r.text
@@ -185,9 +185,16 @@ def test_pilot_lifecycle_report_and_results(client, line, tenants):
     assert res["confirmed"] is False
     t = c.get(f"/pilots/{p['id']}/tracker").json()
     assert (t["confirmed"], t["waiting"]) == (0, 1)
-    assert [x["key"] for x in t["compare"]] == ["downtime_hours", "mttr_hours", "repeat_faults"]
-    assert t["compare"][0]["baseline"] == 10.0 and t["compare"][0]["now"] == 3.5 + 0.0
-    assert t["downtime_cost_change"] == -195000
+    # rules.impact (brief 140): 16 Aug-14 Sep against 15 Sep-14 Oct. Two stops in the baseline (300 min each, same
+    # fault on the same machine the same day = 1 repeat), none in the pilot: too few to compare, so no money line.
+    assert [x["key"] for x in t["compare"]] == ["mttr_minutes", "repeat_stops", "downtime_minutes_per_month"]
+    assert [(x["baseline"], x["now"]) for x in t["compare"]] == [(300.0, None), (1.0, 0.0), (600.0, 0.0)]
+    assert t["downtime_cost_change"] is None
+    im = t["impact"]
+    assert im["status"] == "too_few_stops" and im["source"] == "work_orders"
+    assert (im["baseline"]["start"], im["pilot"]["end"]) == ("2026-08-16", "2026-10-14")
+    assert im["cost"]["basis"] == "plant" and im["cost"]["citation"] == "Akron finance, 2026 budget"
+    assert any(c["key"] == "min_sample" and not c["ok"] for c in im["checks"])
 
     ok = c.post(f"/pilot-results/{res['id']}/confirm").json()
     assert ok["confirmed"] is True and ok["confirmed_by"] == tenants[0][1]

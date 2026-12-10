@@ -31,6 +31,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from rules.impact import ImpactResult
 
 from ..db import tenant_db
 from ..deps import require
@@ -167,6 +168,9 @@ class ProjectPaybackOut(BaseModel):
 class ProjectResultOut(BaseModel):
     impact: ProjectImpactOut
     payback: ProjectPaybackOut
+    downtime: Optional[ImpactResult] = Field(
+        default=None, description="rules.impact (brief 140): MTTR, repeat stops and downtime minutes recovered "
+                                  "before vs after the change, with formulas and checks; null on older results")
     label: str = LABEL
 
 
@@ -287,7 +291,9 @@ def _result_out(s: Any, p: Any) -> Optional[ProjectResultOut]:
     impact = Impact.model_validate(p.result)
     cost = _repo().line_downtime_cost(s, p.line_id, p.machine_ids)
     pb = payback(impact, actual_cost=_f(p.actual_cost), downtime_cost_per_hour=_f(cost))
-    return ProjectResultOut(impact=_impact_out(impact), payback=ProjectPaybackOut(**pb.model_dump()))
+    dt = p.result.get("downtime") if isinstance(p.result, dict) else None
+    return ProjectResultOut(impact=_impact_out(impact), payback=ProjectPaybackOut(**pb.model_dump()),
+                            downtime=ImpactResult.model_validate(dt) if dt else None)
 
 
 def detail_out(s: Any, p: Any, today: date) -> ProjectDetailOut:
@@ -336,7 +342,23 @@ def run_result_check(s: Any, p: Any, as_of: datetime) -> Any:
                   ref=f"{e.source_file or 'MES import'} row {e.source_row}") for e in events]
     impact = assess(periods, stops, kpi=p.kpi, change_on=p.completed_on, as_of=as_of, line_id=str(p.line_id),
                     target=_f(p.kpi_target))
-    return _repo().save_result(s, p.id, impact.model_dump(mode="json"), CALCULATOR_VERSION)
+    result = impact.model_dump(mode="json")
+    # Downtime minutes recovered: the one rule (rules.impact), same windows length as the KPI check.
+    from rules import impact as im
+
+    from ..reports.impact import orders_from_work_orders, stops_from_events
+    from ..reports.line_health import orders_in
+
+    as_of_day = as_of.astimezone(timezone.utc).date() if as_of.tzinfo else as_of.date()
+    bw, aw = im.pilot_windows(p.completed_on, as_of_day, days=DEFAULT_WINDOW_DAYS)
+    cost = _f(_repo().line_downtime_cost(s, p.line_id, p.machine_ids))
+    result["downtime"] = im.compute(
+        baseline=bw, pilot=aw, stops=stops_from_events(events),
+        work_orders=orders_from_work_orders(orders_in(s, p.line_id, bw.start, aw.end)),
+        plant_cost_per_hour=cost if cost and cost > 0 else None,
+        plant_cost_source="The line's downtime cost setting." if cost and cost > 0 else None,
+    ).model_dump(mode="json")
+    return _repo().save_result(s, p.id, result, CALCULATOR_VERSION)
 
 
 # ---- routes -------------------------------------------------------------------------------------

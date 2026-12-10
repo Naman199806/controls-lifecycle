@@ -1,6 +1,7 @@
 /** Pilot onboarding shapes (brief 107), as services/api/src/api/routes/pilot.py returns them. The router is not in
  *  contracts/openapi.json until it is registered in api.main (see the PR's integration notes); these mirror its
  *  pydantic models field for field. Replace with `components["schemas"]` once regenerated. */
+import type { ImpactResult } from "@/features/impact/types";
 
 export type CardKey = "plc" | "robot_hmi" | "manuals" | "spares" | "work_orders";
 export type ResultKind = "parts_found" | "stop_avoided" | "downtime_reduced" | "repeat_fault_fixed" | "knowledge_added" | "other";
@@ -70,6 +71,8 @@ export interface PilotResult {
 export interface KpiCompare { key: string; label: string; baseline: number | null; now: number | null; change: number | null }
 export interface Tracker {
   pilot: Pilot; line: string; plant: string; as_of: string; now: Kpis; compare: KpiCompare[];
+  /** rules.impact (brief 140): windows, every number with its formula, and the comparability checks. */
+  impact: ImpactResult;
   downtime_cost_change: number | null; results: PilotResult[]; confirmed: number; waiting: number; report_filename: string;
 }
 

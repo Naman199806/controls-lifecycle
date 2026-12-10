@@ -175,6 +175,39 @@ jobs:
       - name: Build and deploy
         run: npx --yes netlify-cli@latest deploy --build --prod --site "$NETLIFY_SITE_ID" --message "staging ${GITHUB_SHA::7}"
 
+  # Last step of a free deploy (brief 138): /ready, then the go-live doctor. Runs after the web deploy so
+  # the "web target" check sees the new build. Fails with the doctor's list; prints names and results only.
+  # DOCTOR_API_KEY: the platform admin key whose hash is in API_KEYS_JSON on Render
+  # (python scripts/doctor.py --new-admin-key prints both).
+  go-live-doctor:
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.target == 'free'
+      && needs.deploy-render.result == 'success' && needs.deploy-netlify.result != 'failure'
+    needs: [deploy-render, deploy-netlify]
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+      DOCTOR_API_KEY: ${{ secrets.STAGING_ADMIN_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/doctor.py
+          sparse-checkout-cone-mode: false
+      - name: /ready, then the go-live doctor (GET /admin/doctor)
+        run: |
+          test -n "$STAGING_API_URL" || { echo "::error::variable STAGING_API_URL is not set"; exit 1; }
+          for i in $(seq 1 20); do
+            if curl -fsS --max-time 20 "$STAGING_API_URL/ready" | grep -q '"ready"'; then break; fi
+            if [ "$i" = 20 ]; then echo "::error::$STAGING_API_URL/ready never answered ready"; exit 1; fi
+            sleep 10
+          done
+          status=0
+          python3 scripts/doctor.py --api "$STAGING_API_URL" > doctor.txt || status=$?
+          cat doctor.txt
+          { echo '### Go-live doctor'; echo '```'; cat doctor.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then echo "::error::the go-live doctor found problems (list above)"; exit 1; fi
+
   # ---------------------------------------------------------------- fly: paid shape
   deploy-api:
     if: >-

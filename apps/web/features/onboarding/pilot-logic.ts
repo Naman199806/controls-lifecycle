@@ -34,12 +34,17 @@ export function progress(cards: Card[]): { done: number; total: number; label: s
   return { done, total: cards.length, label: `${done} of ${cards.length} files in` };
 }
 
-/** "Change" column: lower is better for downtime, MTTR and repeat faults. */
+/** "Change" column: lower is better for downtime, MTTR and repeat stops (rows from rules.impact, brief 140). */
 export function changeLabel(k: KpiCompare): { text: string; tone: "good" | "bad" | "neutral" } {
   if (k.change == null) return { text: k.baseline == null ? "No baseline" : "—", tone: "neutral" };
   if (k.change === 0) return { text: "No change", tone: "neutral" };
-  const n = k.key === "repeat_faults" ? String(Math.abs(k.change)) : hours(Math.abs(k.change));
+  const n = isCount(k.key) ? String(Math.abs(k.change)) : hours(Math.abs(k.change));
   return k.change < 0 ? { text: `Down ${n}`, tone: "good" } : { text: `Up ${n}`, tone: "bad" };
+}
+
+/** Repeat stops are whole counts; the other rows are minutes (or hours, older rows) to one decimal. */
+export function isCount(key: string): boolean {
+  return key === "repeat_faults" || key === "repeat_stops";
 }
 
 /** Human names for the rows a number cites (WO numbers, machine / device names); falls back to the id. */

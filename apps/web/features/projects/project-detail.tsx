@@ -16,6 +16,8 @@ import {
   paybackLine, parseAmount, pct, targetLine,
 } from "./logic";
 import { Timeline } from "./timeline";
+import { HowWeGotThis } from "@/features/impact/how-we-got-this";
+import { impactHeadline } from "@/features/impact/logic";
 import type { Impact, Milestone, ProjectDetail, Result, Status } from "./types";
 
 function Window({ impact }: { impact: Impact }) {
@@ -52,6 +54,12 @@ function ResultCard({ r, onRecheck, busy }: { r: Result; onRecheck: () => void; 
         )}
         {i.warnings.map((w) => <p key={w} className="text-xs text-ink-muted">Note: {w}</p>)}
         <p className="text-xs text-ink-faint">Source: {i.source}{i.data_sources.length > 0 && ` Data: ${i.data_sources.join(", ")}.`}</p>
+        {r.downtime && (
+          <div aria-label="Downtime minutes recovered" className="space-y-2 rounded-md border border-line px-3 py-2">
+            <p className="text-sm font-semibold text-ink">Downtime: <span data-testid="downtime-line">{impactHeadline(r.downtime)}</span></p>
+            <HowWeGotThis impact={r.downtime} />
+          </div>
+        )}
         <div aria-label="Payback" className="rounded-md border border-line px-3 py-2">
           <p className="text-sm font-semibold text-ink">Payback: <span data-testid="payback-line">{paybackLine(pb)}</span></p>
           {pb.status === "ok" && (

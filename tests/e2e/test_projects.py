@@ -182,6 +182,12 @@ def test_retrofit_marked_done_is_proven_from_data_and_pays_back(engine, plant, c
     pb = body["result"]["payback"]
     assert pb["status"] == "ok" and pb["downtime_cost_per_hour"] == 600 and pb["actual_cost"] == 20000
     assert 30_000 < pb["value_per_year"] < 50_000 and 5 < pb["payback_months"] < 8
+    # downtime minutes recovered: the one rule (rules.impact, brief 140), 28 days each side. Only planned
+    # changeovers were logged, which are not downtime, so it says there are too few stops instead of a number.
+    dt = body["result"]["downtime"]
+    assert dt["status"] == "too_few_stops" and dt["recovered_minutes_per_month"] is None
+    assert (dt["baseline"]["days"], dt["pilot"]["days"]) == (28, 28) and dt["pilot"]["start"] == DONE_ON.isoformat()
+    assert dt["cost"]["basis"] == "plant" and dt["cost"]["cost_per_hour"] == 600
     assert [u["kind"] for u in body["updates"]][0] == "status"
 
     # the project shows in the line list and the plant roll-up with budget vs actual

@@ -1,4 +1,6 @@
 /** Engineering projects (brief 124). Shapes of services/api/src/api/routes/projects.py. */
+import type { ImpactResult } from "@/features/impact/types";
+
 export type Kind = "quick_fix" | "improvement" | "retrofit" | "capex" | "npi";
 export type Status = "idea" | "planned" | "in_progress" | "done" | "dropped";
 export type Kpi = "oee" | "availability" | "performance" | "quality";
@@ -28,7 +30,8 @@ export interface Payback {
   value_per_day: number | null; production_days_per_year: number | null; value_per_year: number | null;
   payback_months: number | null; formula: string;
 }
-export interface Result { impact: Impact; payback: Payback; label: string }
+/** `downtime`: rules.impact (brief 140) before vs after the change; null on results checked before it existed. */
+export interface Result { impact: Impact; payback: Payback; downtime?: ImpactResult | null; label: string }
 export interface Link { id: string; kind: LinkKind; ref_id: string; title: string | null; href: string | null }
 export interface Milestone { id: string; title: string; due_date: string; done_on: string | null; overdue: boolean }
 export interface Update { id: string; kind: string; body: string; ai_drafted: boolean; ai_model: string | null; created_at: string }

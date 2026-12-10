@@ -1,0 +1,1504 @@
+[
+  {
+    "inputs": {
+      "name": "pilot cut MTTR and stops, plant cost",
+      "baseline": [
+        "2026-10-01",
+        "2026-10-30"
+      ],
+      "pilot": [
+        "2026-10-31",
+        "2026-11-29"
+      ],
+      "stops": [
+        {
+          "start": "2026-10-01T06:00:00+00:00",
+          "end": "2026-10-01T06:42:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-02T02:00:00+00:00",
+          "end": "2026-10-02T02:45:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-02T22:00:00+00:00",
+          "end": "2026-10-02T22:48:00+00:00",
+          "machine": "M3",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-03T18:00:00+00:00",
+          "end": "2026-10-03T18:51:00+00:00",
+          "machine": "M4",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-04T14:00:00+00:00",
+          "end": "2026-10-04T14:54:00+00:00",
+          "machine": "M1",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-10-05T10:00:00+00:00",
+          "end": "2026-10-05T10:42:00+00:00",
+          "machine": "M2",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-10-06T06:00:00+00:00",
+          "end": "2026-10-06T06:45:00+00:00",
+          "machine": "M3",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-10-07T02:00:00+00:00",
+          "end": "2026-10-07T02:48:00+00:00",
+          "machine": "M4",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-10-07T22:00:00+00:00",
+          "end": "2026-10-07T22:51:00+00:00",
+          "machine": "M1",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-10-08T18:00:00+00:00",
+          "end": "2026-10-08T18:54:00+00:00",
+          "machine": "M2",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-10-09T14:00:00+00:00",
+          "end": "2026-10-09T14:42:00+00:00",
+          "machine": "M3",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-10-10T10:00:00+00:00",
+          "end": "2026-10-10T10:45:00+00:00",
+          "machine": "M4",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-10-11T06:00:00+00:00",
+          "end": "2026-10-11T06:48:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-12T02:00:00+00:00",
+          "end": "2026-10-12T02:51:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-31T06:00:00+00:00",
+          "end": "2026-10-31T06:30:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-11-02T08:00:00+00:00",
+          "end": "2026-11-02T08:33:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-11-04T10:00:00+00:00",
+          "end": "2026-11-04T10:36:00+00:00",
+          "machine": "M3",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-11-06T12:00:00+00:00",
+          "end": "2026-11-06T12:39:00+00:00",
+          "machine": "M4",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-11-08T14:00:00+00:00",
+          "end": "2026-11-08T14:42:00+00:00",
+          "machine": "M1",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-11-10T16:00:00+00:00",
+          "end": "2026-11-10T16:30:00+00:00",
+          "machine": "M2",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-11-12T18:00:00+00:00",
+          "end": "2026-11-12T18:33:00+00:00",
+          "machine": "M3",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-11-14T20:00:00+00:00",
+          "end": "2026-11-14T20:36:00+00:00",
+          "machine": "M4",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-11-16T22:00:00+00:00",
+          "end": "2026-11-16T22:39:00+00:00",
+          "machine": "M1",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-11-19T00:00:00+00:00",
+          "end": "2026-11-19T00:42:00+00:00",
+          "machine": "M2",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-11-21T02:00:00+00:00",
+          "end": "2026-11-21T02:30:00+00:00",
+          "machine": "M3",
+          "fault_code": "F3"
+        }
+      ],
+      "plant_cost_per_hour": 12000,
+      "plant_cost_source": "Plant finance, 2026 budget"
+    },
+    "expected": {
+      "status": "ok",
+      "message": "276.0 downtime minutes recovered per month (baseline 2026-10-01 to 2026-10-30 (30 days), pilot 2026-10-31 to 2026-11-29 (30 days)).",
+      "source": "stops",
+      "baseline": {
+        "label": "Baseline",
+        "start": "2026-10-01",
+        "end": "2026-10-30",
+        "days": 30,
+        "records_in": 14,
+        "excluded_missing_end": 0,
+        "stops": 14,
+        "downtime_minutes": 666.0,
+        "mttr_minutes": 47.6,
+        "repeat_stops": 2,
+        "stops_per_month": 14.0,
+        "downtime_minutes_per_month": 666.0
+      },
+      "pilot": {
+        "label": "Pilot",
+        "start": "2026-10-31",
+        "end": "2026-11-29",
+        "days": 30,
+        "records_in": 11,
+        "excluded_missing_end": 0,
+        "stops": 11,
+        "downtime_minutes": 390.0,
+        "mttr_minutes": 35.5,
+        "repeat_stops": 0,
+        "stops_per_month": 11.0,
+        "downtime_minutes_per_month": 390.0
+      },
+      "mttr_before_minutes": 47.6,
+      "mttr_after_minutes": 35.5,
+      "repeat_stops_before": 2,
+      "repeat_stops_after": 0,
+      "recovered_minutes_per_month": 276.0,
+      "recovered_from_faster_fixes": 133.3,
+      "recovered_from_fewer_stops": 142.7,
+      "dollars_per_month": 55200.0,
+      "cost": {
+        "basis": "plant",
+        "cost_per_hour": 12000.0,
+        "cost_per_minute": 200.0,
+        "citation": "Plant finance, 2026 budget",
+        "url": null
+      },
+      "figures": [
+        {
+          "key": "mttr_before",
+          "label": "MTTR before",
+          "value": 47.6,
+          "unit": "minutes",
+          "formula": "666.0 stop minutes / 14 stops = 47.6 min (2026-10-01 to 2026-10-30)"
+        },
+        {
+          "key": "mttr_after",
+          "label": "MTTR during the pilot",
+          "value": 35.5,
+          "unit": "minutes",
+          "formula": "390.0 stop minutes / 11 stops = 35.5 min (2026-10-31 to 2026-11-29)"
+        },
+        {
+          "key": "repeat_before",
+          "label": "Repeat stops before",
+          "value": 2.0,
+          "unit": "stops",
+          "formula": "2 of 14 stops repeated the same fault on the same machine within 14 days"
+        },
+        {
+          "key": "repeat_after",
+          "label": "Repeat stops during the pilot",
+          "value": 0.0,
+          "unit": "stops",
+          "formula": "0 of 11 stops repeated the same fault on the same machine within 14 days"
+        },
+        {
+          "key": "recovered",
+          "label": "Downtime minutes recovered per month",
+          "value": 276.0,
+          "unit": "minutes/month",
+          "formula": "666.0 min / 30 days x 30 = 666.0 min/month before; 390.0 min / 30 days x 30 = 390.0 min/month during; 666.0 - 390.0 = 276.0 min/month"
+        },
+        {
+          "key": "from_faster_fixes",
+          "label": "of which from faster fixes",
+          "value": 133.3,
+          "unit": "minutes/month",
+          "formula": "11.0 pilot stops/month x (47.6 - 35.5) min = 133.3 min/month"
+        },
+        {
+          "key": "from_fewer_stops",
+          "label": "of which from fewer stops",
+          "value": 142.7,
+          "unit": "minutes/month",
+          "formula": "(14.0 - 11.0) stops/month x 47.6 min = 142.7 min/month"
+        },
+        {
+          "key": "dollars",
+          "label": "Value per month",
+          "value": 55200.0,
+          "unit": "usd/month",
+          "formula": "276.0 min/month x $12,000/h / 60 = $55,200/month (plant figure)"
+        }
+      ],
+      "checks": [
+        {
+          "key": "min_sample",
+          "ok": true,
+          "blocking": true,
+          "message": "14 stops in the baseline and 11 in the pilot (stops from the line's stop log); at least 10 needed in each."
+        },
+        {
+          "key": "equal_windows",
+          "ok": true,
+          "blocking": false,
+          "message": "Baseline 30 days, pilot 30 days. Same length."
+        },
+        {
+          "key": "run_hours",
+          "ok": true,
+          "blocking": false,
+          "message": "Run hours not given for both windows: not checked."
+        },
+        {
+          "key": "volume",
+          "ok": true,
+          "blocking": false,
+          "message": "Production volume not given for both windows: not checked."
+        },
+        {
+          "key": "missing_end",
+          "ok": true,
+          "blocking": false,
+          "message": "0 stop(s) in the baseline and 0 in the pilot had no end time and are left out of every number."
+        }
+      ],
+      "method_version": "impact-1",
+      "method_source": "Racklore impact rule impact-1 (docs/impact-method.md): MTTR is the mean minutes from stop to running again; a repeat stop is the same fault on the same machine within 14 days; downtime minutes recovered per month is baseline minus pilot stop minutes, each per 30 days. At least 10 stops in each window, or there is no comparison.",
+      "method_doc": "docs/impact-method.md"
+    }
+  },
+  {
+    "inputs": {
+      "name": "benchmark cost, one missing end",
+      "baseline": [
+        "2026-09-01",
+        "2026-09-30"
+      ],
+      "pilot": [
+        "2026-10-01",
+        "2026-10-30"
+      ],
+      "stops": [
+        {
+          "start": "2026-09-01T00:00:00+00:00",
+          "end": "2026-09-01T00:25:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-02T16:00:00+00:00",
+          "end": "2026-09-02T16:28:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-04T08:00:00+00:00",
+          "end": "2026-09-04T08:31:00+00:00",
+          "machine": "M3",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-06T00:00:00+00:00",
+          "end": "2026-09-06T00:34:00+00:00",
+          "machine": "M4",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-07T16:00:00+00:00",
+          "end": "2026-09-07T16:37:00+00:00",
+          "machine": "M1",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-09-09T08:00:00+00:00",
+          "end": "2026-09-09T08:25:00+00:00",
+          "machine": "M2",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-09-11T00:00:00+00:00",
+          "end": null,
+          "machine": "M3",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-09-12T16:00:00+00:00",
+          "end": "2026-09-12T16:31:00+00:00",
+          "machine": "M4",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-09-14T08:00:00+00:00",
+          "end": "2026-09-14T08:34:00+00:00",
+          "machine": "M1",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-09-16T00:00:00+00:00",
+          "end": "2026-09-16T00:37:00+00:00",
+          "machine": "M2",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-09-17T16:00:00+00:00",
+          "end": "2026-09-17T16:25:00+00:00",
+          "machine": "M3",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-09-19T08:00:00+00:00",
+          "end": "2026-09-19T08:28:00+00:00",
+          "machine": "M4",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-09-21T00:00:00+00:00",
+          "end": "2026-09-21T00:31:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-01T00:00:00+00:00",
+          "end": "2026-10-01T00:21:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-02T16:00:00+00:00",
+          "end": "2026-10-02T16:24:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-04T08:00:00+00:00",
+          "end": "2026-10-04T08:27:00+00:00",
+          "machine": "M3",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-06T00:00:00+00:00",
+          "end": "2026-10-06T00:30:00+00:00",
+          "machine": "M4",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-07T16:00:00+00:00",
+          "end": "2026-10-07T16:33:00+00:00",
+          "machine": "M1",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-10-09T08:00:00+00:00",
+          "end": "2026-10-09T08:21:00+00:00",
+          "machine": "M2",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-10-11T00:00:00+00:00",
+          "end": "2026-10-11T00:24:00+00:00",
+          "machine": "M3",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-10-12T16:00:00+00:00",
+          "end": "2026-10-12T16:27:00+00:00",
+          "machine": "M4",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-10-14T08:00:00+00:00",
+          "end": "2026-10-14T08:30:00+00:00",
+          "machine": "M1",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-10-16T00:00:00+00:00",
+          "end": "2026-10-16T00:33:00+00:00",
+          "machine": "M2",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-10-17T16:00:00+00:00",
+          "end": "2026-10-17T16:21:00+00:00",
+          "machine": "M3",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-10-19T08:00:00+00:00",
+          "end": "2026-10-19T08:24:00+00:00",
+          "machine": "M4",
+          "fault_code": "F3"
+        }
+      ]
+    },
+    "expected": {
+      "status": "ok",
+      "message": "51.0 downtime minutes recovered per month (baseline 2026-09-01 to 2026-09-30 (30 days), pilot 2026-10-01 to 2026-10-30 (30 days)).",
+      "source": "stops",
+      "baseline": {
+        "label": "Baseline",
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "days": 30,
+        "records_in": 13,
+        "excluded_missing_end": 1,
+        "stops": 12,
+        "downtime_minutes": 366.0,
+        "mttr_minutes": 30.5,
+        "repeat_stops": 0,
+        "stops_per_month": 12.0,
+        "downtime_minutes_per_month": 366.0
+      },
+      "pilot": {
+        "label": "Pilot",
+        "start": "2026-10-01",
+        "end": "2026-10-30",
+        "days": 30,
+        "records_in": 12,
+        "excluded_missing_end": 0,
+        "stops": 12,
+        "downtime_minutes": 315.0,
+        "mttr_minutes": 26.3,
+        "repeat_stops": 0,
+        "stops_per_month": 12.0,
+        "downtime_minutes_per_month": 315.0
+      },
+      "mttr_before_minutes": 30.5,
+      "mttr_after_minutes": 26.3,
+      "repeat_stops_before": 0,
+      "repeat_stops_after": 0,
+      "recovered_minutes_per_month": 51.0,
+      "recovered_from_faster_fixes": 51.0,
+      "recovered_from_fewer_stops": 0.0,
+      "dollars_per_month": 30600.0,
+      "cost": {
+        "basis": "benchmark",
+        "cost_per_hour": 36000.0,
+        "cost_per_minute": 600.0,
+        "citation": "Public benchmark, not this plant's figure: Siemens, The True Cost of Downtime 2024 (blog summary, July 2024): FMCG/CPG, about $36,000 per hour of downtime.",
+        "url": "https://blog.siemens.com/2024/07/the-true-cost-of-an-hours-downtime-an-industry-analysis/"
+      },
+      "figures": [
+        {
+          "key": "mttr_before",
+          "label": "MTTR before",
+          "value": 30.5,
+          "unit": "minutes",
+          "formula": "366.0 stop minutes / 12 stops = 30.5 min (2026-09-01 to 2026-09-30)"
+        },
+        {
+          "key": "mttr_after",
+          "label": "MTTR during the pilot",
+          "value": 26.3,
+          "unit": "minutes",
+          "formula": "315.0 stop minutes / 12 stops = 26.3 min (2026-10-01 to 2026-10-30)"
+        },
+        {
+          "key": "repeat_before",
+          "label": "Repeat stops before",
+          "value": 0.0,
+          "unit": "stops",
+          "formula": "0 of 12 stops repeated the same fault on the same machine within 14 days"
+        },
+        {
+          "key": "repeat_after",
+          "label": "Repeat stops during the pilot",
+          "value": 0.0,
+          "unit": "stops",
+          "formula": "0 of 12 stops repeated the same fault on the same machine within 14 days"
+        },
+        {
+          "key": "recovered",
+          "label": "Downtime minutes recovered per month",
+          "value": 51.0,
+          "unit": "minutes/month",
+          "formula": "366.0 min / 30 days x 30 = 366.0 min/month before; 315.0 min / 30 days x 30 = 315.0 min/month during; 366.0 - 315.0 = 51.0 min/month"
+        },
+        {
+          "key": "from_faster_fixes",
+          "label": "of which from faster fixes",
+          "value": 51.0,
+          "unit": "minutes/month",
+          "formula": "12.0 pilot stops/month x (30.5 - 26.3) min = 51.0 min/month"
+        },
+        {
+          "key": "from_fewer_stops",
+          "label": "of which from fewer stops",
+          "value": 0.0,
+          "unit": "minutes/month",
+          "formula": "(12.0 - 12.0) stops/month x 30.5 min = 0.0 min/month"
+        },
+        {
+          "key": "dollars",
+          "label": "Value per month (public benchmark)",
+          "value": 30600.0,
+          "unit": "usd/month",
+          "formula": "51.0 min/month x $36,000/h / 60 = $30,600/month (benchmark)"
+        }
+      ],
+      "checks": [
+        {
+          "key": "min_sample",
+          "ok": true,
+          "blocking": true,
+          "message": "12 stops in the baseline and 12 in the pilot (stops from the line's stop log); at least 10 needed in each."
+        },
+        {
+          "key": "equal_windows",
+          "ok": true,
+          "blocking": false,
+          "message": "Baseline 30 days, pilot 30 days. Same length."
+        },
+        {
+          "key": "run_hours",
+          "ok": true,
+          "blocking": false,
+          "message": "Run hours not given for both windows: not checked."
+        },
+        {
+          "key": "volume",
+          "ok": true,
+          "blocking": false,
+          "message": "Production volume not given for both windows: not checked."
+        },
+        {
+          "key": "missing_end",
+          "ok": false,
+          "blocking": false,
+          "message": "1 stop(s) in the baseline and 0 in the pilot had no end time and are left out of every number."
+        }
+      ],
+      "method_version": "impact-1",
+      "method_source": "Racklore impact rule impact-1 (docs/impact-method.md): MTTR is the mean minutes from stop to running again; a repeat stop is the same fault on the same machine within 14 days; downtime minutes recovered per month is baseline minus pilot stop minutes, each per 30 days. At least 10 stops in each window, or there is no comparison.",
+      "method_doc": "docs/impact-method.md"
+    }
+  },
+  {
+    "inputs": {
+      "name": "too few stops",
+      "baseline": [
+        "2026-09-01",
+        "2026-09-30"
+      ],
+      "pilot": [
+        "2026-10-01",
+        "2026-10-30"
+      ],
+      "stops": [
+        {
+          "start": "2026-09-01T00:00:00+00:00",
+          "end": "2026-09-01T00:20:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-03T02:00:00+00:00",
+          "end": "2026-09-03T02:23:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-05T04:00:00+00:00",
+          "end": "2026-09-05T04:26:00+00:00",
+          "machine": "M3",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-07T06:00:00+00:00",
+          "end": "2026-09-07T06:29:00+00:00",
+          "machine": "M4",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-09T08:00:00+00:00",
+          "end": "2026-09-09T08:32:00+00:00",
+          "machine": "M1",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-09-11T10:00:00+00:00",
+          "end": "2026-09-11T10:20:00+00:00",
+          "machine": "M2",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-09-13T12:00:00+00:00",
+          "end": "2026-09-13T12:23:00+00:00",
+          "machine": "M3",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-09-15T14:00:00+00:00",
+          "end": "2026-09-15T14:26:00+00:00",
+          "machine": "M4",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-09-17T16:00:00+00:00",
+          "end": "2026-09-17T16:29:00+00:00",
+          "machine": "M1",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-09-19T18:00:00+00:00",
+          "end": "2026-09-19T18:32:00+00:00",
+          "machine": "M2",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-09-21T20:00:00+00:00",
+          "end": "2026-09-21T20:20:00+00:00",
+          "machine": "M3",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-09-23T22:00:00+00:00",
+          "end": "2026-09-23T22:23:00+00:00",
+          "machine": "M4",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-10-01T00:00:00+00:00",
+          "end": "2026-10-01T00:20:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-03T02:00:00+00:00",
+          "end": "2026-10-03T02:23:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-05T04:00:00+00:00",
+          "end": "2026-10-05T04:26:00+00:00",
+          "machine": "M3",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-07T06:00:00+00:00",
+          "end": "2026-10-07T06:29:00+00:00",
+          "machine": "M4",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-10-09T08:00:00+00:00",
+          "end": "2026-10-09T08:32:00+00:00",
+          "machine": "M1",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-10-11T10:00:00+00:00",
+          "end": "2026-10-11T10:20:00+00:00",
+          "machine": "M2",
+          "fault_code": "F2"
+        }
+      ]
+    },
+    "expected": {
+      "status": "too_few_stops",
+      "message": "Too few stops to compare: 12 in the baseline and 6 in the pilot, need 10 in each.",
+      "source": "stops",
+      "baseline": {
+        "label": "Baseline",
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "days": 30,
+        "records_in": 12,
+        "excluded_missing_end": 0,
+        "stops": 12,
+        "downtime_minutes": 303.0,
+        "mttr_minutes": 25.3,
+        "repeat_stops": 0,
+        "stops_per_month": 12.0,
+        "downtime_minutes_per_month": 303.0
+      },
+      "pilot": {
+        "label": "Pilot",
+        "start": "2026-10-01",
+        "end": "2026-10-30",
+        "days": 30,
+        "records_in": 6,
+        "excluded_missing_end": 0,
+        "stops": 6,
+        "downtime_minutes": 150.0,
+        "mttr_minutes": 25.0,
+        "repeat_stops": 0,
+        "stops_per_month": 6.0,
+        "downtime_minutes_per_month": 150.0
+      },
+      "mttr_before_minutes": 25.3,
+      "mttr_after_minutes": 25.0,
+      "repeat_stops_before": 0,
+      "repeat_stops_after": 0,
+      "recovered_minutes_per_month": null,
+      "recovered_from_faster_fixes": null,
+      "recovered_from_fewer_stops": null,
+      "dollars_per_month": null,
+      "cost": {
+        "basis": "benchmark",
+        "cost_per_hour": 36000.0,
+        "cost_per_minute": 600.0,
+        "citation": "Public benchmark, not this plant's figure: Siemens, The True Cost of Downtime 2024 (blog summary, July 2024): FMCG/CPG, about $36,000 per hour of downtime.",
+        "url": "https://blog.siemens.com/2024/07/the-true-cost-of-an-hours-downtime-an-industry-analysis/"
+      },
+      "figures": [
+        {
+          "key": "mttr_before",
+          "label": "MTTR before",
+          "value": 25.3,
+          "unit": "minutes",
+          "formula": "303.0 stop minutes / 12 stops = 25.3 min (2026-09-01 to 2026-09-30)"
+        },
+        {
+          "key": "mttr_after",
+          "label": "MTTR during the pilot",
+          "value": 25.0,
+          "unit": "minutes",
+          "formula": "150.0 stop minutes / 6 stops = 25.0 min (2026-10-01 to 2026-10-30)"
+        },
+        {
+          "key": "repeat_before",
+          "label": "Repeat stops before",
+          "value": 0.0,
+          "unit": "stops",
+          "formula": "0 of 12 stops repeated the same fault on the same machine within 14 days"
+        },
+        {
+          "key": "repeat_after",
+          "label": "Repeat stops during the pilot",
+          "value": 0.0,
+          "unit": "stops",
+          "formula": "0 of 6 stops repeated the same fault on the same machine within 14 days"
+        }
+      ],
+      "checks": [
+        {
+          "key": "min_sample",
+          "ok": false,
+          "blocking": true,
+          "message": "12 stops in the baseline and 6 in the pilot (stops from the line's stop log); at least 10 needed in each. Too few stops to compare."
+        },
+        {
+          "key": "equal_windows",
+          "ok": true,
+          "blocking": false,
+          "message": "Baseline 30 days, pilot 30 days. Same length."
+        },
+        {
+          "key": "run_hours",
+          "ok": true,
+          "blocking": false,
+          "message": "Run hours not given for both windows: not checked."
+        },
+        {
+          "key": "volume",
+          "ok": true,
+          "blocking": false,
+          "message": "Production volume not given for both windows: not checked."
+        },
+        {
+          "key": "missing_end",
+          "ok": true,
+          "blocking": false,
+          "message": "0 stop(s) in the baseline and 0 in the pilot had no end time and are left out of every number."
+        }
+      ],
+      "method_version": "impact-1",
+      "method_source": "Racklore impact rule impact-1 (docs/impact-method.md): MTTR is the mean minutes from stop to running again; a repeat stop is the same fault on the same machine within 14 days; downtime minutes recovered per month is baseline minus pilot stop minutes, each per 30 days. At least 10 stops in each window, or there is no comparison.",
+      "method_doc": "docs/impact-method.md"
+    }
+  },
+  {
+    "inputs": {
+      "name": "unequal windows, volume moved, worse",
+      "baseline": [
+        "2026-08-01",
+        "2026-08-30"
+      ],
+      "pilot": [
+        "2026-08-31",
+        "2026-09-19"
+      ],
+      "stops": [
+        {
+          "start": "2026-08-01T08:00:00+00:00",
+          "end": "2026-08-01T08:30:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-08-04T06:00:00+00:00",
+          "end": "2026-08-04T06:33:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-08-07T04:00:00+00:00",
+          "end": "2026-08-07T04:36:00+00:00",
+          "machine": "M3",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-08-10T02:00:00+00:00",
+          "end": "2026-08-10T02:39:00+00:00",
+          "machine": "M4",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-08-13T00:00:00+00:00",
+          "end": "2026-08-13T00:42:00+00:00",
+          "machine": "M1",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-08-15T22:00:00+00:00",
+          "end": "2026-08-15T22:30:00+00:00",
+          "machine": "M2",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-08-18T20:00:00+00:00",
+          "end": "2026-08-18T20:33:00+00:00",
+          "machine": "M3",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-08-21T18:00:00+00:00",
+          "end": "2026-08-21T18:36:00+00:00",
+          "machine": "M4",
+          "fault_code": "F2"
+        },
+        {
+          "start": "2026-08-24T16:00:00+00:00",
+          "end": "2026-08-24T16:39:00+00:00",
+          "machine": "M1",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-08-27T14:00:00+00:00",
+          "end": "2026-08-27T14:42:00+00:00",
+          "machine": "M2",
+          "fault_code": "F3"
+        },
+        {
+          "start": "2026-08-31T08:00:00+00:00",
+          "end": "2026-08-31T08:33:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-02T05:00:00+00:00",
+          "end": "2026-09-02T05:36:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-04T02:00:00+00:00",
+          "end": "2026-09-04T02:39:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-05T23:00:00+00:00",
+          "end": "2026-09-05T23:42:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-07T20:00:00+00:00",
+          "end": "2026-09-07T20:45:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-09T17:00:00+00:00",
+          "end": "2026-09-09T17:33:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-11T14:00:00+00:00",
+          "end": "2026-09-11T14:36:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-13T11:00:00+00:00",
+          "end": "2026-09-13T11:39:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-15T08:00:00+00:00",
+          "end": "2026-09-15T08:42:00+00:00",
+          "machine": "M1",
+          "fault_code": "F1"
+        },
+        {
+          "start": "2026-09-17T05:00:00+00:00",
+          "end": "2026-09-17T05:45:00+00:00",
+          "machine": "M2",
+          "fault_code": "F1"
+        }
+      ],
+      "baseline_volume": 300000,
+      "pilot_volume": 260000,
+      "baseline_run_hours": 600,
+      "pilot_run_hours": 400
+    },
+    "expected": {
+      "status": "ok",
+      "message": "-225.0 downtime minutes recovered per month (baseline 2026-08-01 to 2026-08-30 (30 days), pilot 2026-08-31 to 2026-09-19 (20 days)).",
+      "source": "stops",
+      "baseline": {
+        "label": "Baseline",
+        "start": "2026-08-01",
+        "end": "2026-08-30",
+        "days": 30,
+        "records_in": 10,
+        "excluded_missing_end": 0,
+        "stops": 10,
+        "downtime_minutes": 360.0,
+        "mttr_minutes": 36.0,
+        "repeat_stops": 0,
+        "stops_per_month": 10.0,
+        "downtime_minutes_per_month": 360.0
+      },
+      "pilot": {
+        "label": "Pilot",
+        "start": "2026-08-31",
+        "end": "2026-09-19",
+        "days": 20,
+        "records_in": 10,
+        "excluded_missing_end": 0,
+        "stops": 10,
+        "downtime_minutes": 390.0,
+        "mttr_minutes": 39.0,
+        "repeat_stops": 8,
+        "stops_per_month": 15.0,
+        "downtime_minutes_per_month": 585.0
+      },
+      "mttr_before_minutes": 36.0,
+      "mttr_after_minutes": 39.0,
+      "repeat_stops_before": 0,
+      "repeat_stops_after": 8,
+      "recovered_minutes_per_month": -225.0,
+      "recovered_from_faster_fixes": -45.0,
+      "recovered_from_fewer_stops": -180.0,
+      "dollars_per_month": -135000.0,
+      "cost": {
+        "basis": "benchmark",
+        "cost_per_hour": 36000.0,
+        "cost_per_minute": 600.0,
+        "citation": "Public benchmark, not this plant's figure: Siemens, The True Cost of Downtime 2024 (blog summary, July 2024): FMCG/CPG, about $36,000 per hour of downtime.",
+        "url": "https://blog.siemens.com/2024/07/the-true-cost-of-an-hours-downtime-an-industry-analysis/"
+      },
+      "figures": [
+        {
+          "key": "mttr_before",
+          "label": "MTTR before",
+          "value": 36.0,
+          "unit": "minutes",
+          "formula": "360.0 stop minutes / 10 stops = 36.0 min (2026-08-01 to 2026-08-30)"
+        },
+        {
+          "key": "mttr_after",
+          "label": "MTTR during the pilot",
+          "value": 39.0,
+          "unit": "minutes",
+          "formula": "390.0 stop minutes / 10 stops = 39.0 min (2026-08-31 to 2026-09-19)"
+        },
+        {
+          "key": "repeat_before",
+          "label": "Repeat stops before",
+          "value": 0.0,
+          "unit": "stops",
+          "formula": "0 of 10 stops repeated the same fault on the same machine within 14 days"
+        },
+        {
+          "key": "repeat_after",
+          "label": "Repeat stops during the pilot",
+          "value": 8.0,
+          "unit": "stops",
+          "formula": "8 of 10 stops repeated the same fault on the same machine within 14 days"
+        },
+        {
+          "key": "recovered",
+          "label": "Downtime minutes recovered per month",
+          "value": -225.0,
+          "unit": "minutes/month",
+          "formula": "360.0 min / 30 days x 30 = 360.0 min/month before; 390.0 min / 20 days x 30 = 585.0 min/month during; 360.0 - 585.0 = -225.0 min/month"
+        },
+        {
+          "key": "from_faster_fixes",
+          "label": "of which from faster fixes",
+          "value": -45.0,
+          "unit": "minutes/month",
+          "formula": "15.0 pilot stops/month x (36.0 - 39.0) min = -45.0 min/month"
+        },
+        {
+          "key": "from_fewer_stops",
+          "label": "of which from fewer stops",
+          "value": -180.0,
+          "unit": "minutes/month",
+          "formula": "(10.0 - 15.0) stops/month x 36.0 min = -180.0 min/month"
+        },
+        {
+          "key": "dollars",
+          "label": "Value per month (public benchmark)",
+          "value": -135000.0,
+          "unit": "usd/month",
+          "formula": "-225.0 min/month x $36,000/h / 60 = $-135,000/month (benchmark)"
+        }
+      ],
+      "checks": [
+        {
+          "key": "min_sample",
+          "ok": true,
+          "blocking": true,
+          "message": "10 stops in the baseline and 10 in the pilot (stops from the line's stop log); at least 10 needed in each."
+        },
+        {
+          "key": "equal_windows",
+          "ok": false,
+          "blocking": false,
+          "message": "Baseline 30 days, pilot 20 days. Not the same length: totals are compared per 30 days, repeat-stop counts are raw counts."
+        },
+        {
+          "key": "run_hours",
+          "ok": true,
+          "blocking": false,
+          "message": "Run hours: 20.0 h/day in the baseline, 20.0 h/day in the pilot (no change)."
+        },
+        {
+          "key": "volume",
+          "ok": false,
+          "blocking": false,
+          "message": "Production volume: 10,000.0 units/day in the baseline, 13,000.0 units/day in the pilot (+30%). More than 20% apart: part of the change may come from running the line differently, not from faster fixes."
+        },
+        {
+          "key": "missing_end",
+          "ok": true,
+          "blocking": false,
+          "message": "0 stop(s) in the baseline and 0 in the pilot had no end time and are left out of every number."
+        }
+      ],
+      "method_version": "impact-1",
+      "method_source": "Racklore impact rule impact-1 (docs/impact-method.md): MTTR is the mean minutes from stop to running again; a repeat stop is the same fault on the same machine within 14 days; downtime minutes recovered per month is baseline minus pilot stop minutes, each per 30 days. At least 10 stops in each window, or there is no comparison.",
+      "method_doc": "docs/impact-method.md"
+    }
+  },
+  {
+    "inputs": {
+      "name": "work orders only",
+      "baseline": [
+        "2026-10-01",
+        "2026-10-30"
+      ],
+      "pilot": [
+        "2026-10-31",
+        "2026-11-29"
+      ],
+      "work_orders": [
+        {
+          "id": "b0",
+          "machine": "M0",
+          "opened_at": "2026-10-01T07:00:00+00:00",
+          "closed_at": "2026-10-01T09:00:00+00:00",
+          "failure_code": "E0",
+          "downtime_minutes": 50,
+          "type": "corrective"
+        },
+        {
+          "id": "b1",
+          "machine": "M1",
+          "opened_at": "2026-10-02T07:00:00+00:00",
+          "closed_at": "2026-10-02T09:10:00+00:00",
+          "failure_code": "E1",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "b2",
+          "machine": "M2",
+          "opened_at": "2026-10-03T07:00:00+00:00",
+          "closed_at": "2026-10-03T09:20:00+00:00",
+          "failure_code": "E0",
+          "downtime_minutes": 52,
+          "type": "corrective"
+        },
+        {
+          "id": "b3",
+          "machine": "M0",
+          "opened_at": "2026-10-04T07:00:00+00:00",
+          "closed_at": "2026-10-04T09:30:00+00:00",
+          "failure_code": "E1",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "b4",
+          "machine": "M1",
+          "opened_at": "2026-10-05T07:00:00+00:00",
+          "closed_at": "2026-10-05T09:40:00+00:00",
+          "failure_code": "E0",
+          "downtime_minutes": 54,
+          "type": "corrective"
+        },
+        {
+          "id": "b5",
+          "machine": "M2",
+          "opened_at": "2026-10-06T07:00:00+00:00",
+          "closed_at": "2026-10-06T09:50:00+00:00",
+          "failure_code": "E1",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "b6",
+          "machine": "M0",
+          "opened_at": "2026-10-07T07:00:00+00:00",
+          "closed_at": "2026-10-07T09:00:00+00:00",
+          "failure_code": "E0",
+          "downtime_minutes": 56,
+          "type": "corrective"
+        },
+        {
+          "id": "b7",
+          "machine": "M1",
+          "opened_at": "2026-10-08T07:00:00+00:00",
+          "closed_at": "2026-10-08T09:10:00+00:00",
+          "failure_code": "E1",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "b8",
+          "machine": "M2",
+          "opened_at": "2026-10-09T07:00:00+00:00",
+          "closed_at": "2026-10-09T09:20:00+00:00",
+          "failure_code": "E0",
+          "downtime_minutes": 58,
+          "type": "corrective"
+        },
+        {
+          "id": "b9",
+          "machine": "M0",
+          "opened_at": "2026-10-10T07:00:00+00:00",
+          "closed_at": "2026-10-10T09:30:00+00:00",
+          "failure_code": "E1",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "b10",
+          "machine": "M1",
+          "opened_at": "2026-10-11T07:00:00+00:00",
+          "closed_at": "2026-10-11T09:40:00+00:00",
+          "failure_code": "E0",
+          "downtime_minutes": 60,
+          "type": "corrective"
+        },
+        {
+          "id": "b11",
+          "machine": "M2",
+          "opened_at": "2026-10-12T07:00:00+00:00",
+          "closed_at": "2026-10-12T09:50:00+00:00",
+          "failure_code": "E1",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "p0",
+          "machine": "M0",
+          "opened_at": "2026-11-01T07:00:00+00:00",
+          "closed_at": "2026-11-01T08:00:00+00:00",
+          "failure_code": "E0",
+          "downtime_minutes": 35,
+          "type": "corrective"
+        },
+        {
+          "id": "p1",
+          "machine": "M1",
+          "opened_at": "2026-11-02T07:00:00+00:00",
+          "closed_at": "2026-11-02T08:10:00+00:00",
+          "failure_code": "E1",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "p2",
+          "machine": "M2",
+          "opened_at": "2026-11-03T07:00:00+00:00",
+          "closed_at": "2026-11-03T08:20:00+00:00",
+          "failure_code": "E2",
+          "downtime_minutes": 37,
+          "type": "corrective"
+        },
+        {
+          "id": "p3",
+          "machine": "M0",
+          "opened_at": "2026-11-04T07:00:00+00:00",
+          "closed_at": "2026-11-04T08:30:00+00:00",
+          "failure_code": "E3",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "p4",
+          "machine": "M1",
+          "opened_at": "2026-11-05T07:00:00+00:00",
+          "closed_at": "2026-11-05T08:40:00+00:00",
+          "failure_code": "E0",
+          "downtime_minutes": 39,
+          "type": "corrective"
+        },
+        {
+          "id": "p5",
+          "machine": "M2",
+          "opened_at": "2026-11-06T07:00:00+00:00",
+          "closed_at": "2026-11-06T08:50:00+00:00",
+          "failure_code": "E1",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "p6",
+          "machine": "M0",
+          "opened_at": "2026-11-07T07:00:00+00:00",
+          "closed_at": "2026-11-07T08:00:00+00:00",
+          "failure_code": "E2",
+          "downtime_minutes": 41,
+          "type": "corrective"
+        },
+        {
+          "id": "p7",
+          "machine": "M1",
+          "opened_at": "2026-11-08T07:00:00+00:00",
+          "closed_at": "2026-11-08T08:10:00+00:00",
+          "failure_code": "E3",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "p8",
+          "machine": "M2",
+          "opened_at": "2026-11-09T07:00:00+00:00",
+          "closed_at": "2026-11-09T08:20:00+00:00",
+          "failure_code": "E0",
+          "downtime_minutes": 43,
+          "type": "corrective"
+        },
+        {
+          "id": "p9",
+          "machine": "M0",
+          "opened_at": "2026-11-10T07:00:00+00:00",
+          "closed_at": "2026-11-10T08:30:00+00:00",
+          "failure_code": "E1",
+          "downtime_minutes": null,
+          "type": "corrective"
+        },
+        {
+          "id": "p10",
+          "machine": "M1",
+          "opened_at": "2026-11-11T07:00:00+00:00",
+          "closed_at": "2026-11-11T08:40:00+00:00",
+          "failure_code": "E2",
+          "downtime_minutes": 45,
+          "type": "corrective"
+        },
+        {
+          "id": "pm1",
+          "machine": "M1",
+          "opened_at": "2026-11-05T07:00:00+00:00",
+          "closed_at": null,
+          "failure_code": null,
+          "downtime_minutes": 240,
+          "type": "preventive"
+        }
+      ]
+    },
+    "expected": {
+      "status": "ok",
+      "message": "560.0 downtime minutes recovered per month (baseline 2026-10-01 to 2026-10-30 (30 days), pilot 2026-10-31 to 2026-11-29 (30 days)).",
+      "source": "work_orders",
+      "baseline": {
+        "label": "Baseline",
+        "start": "2026-10-01",
+        "end": "2026-10-30",
+        "days": 30,
+        "records_in": 12,
+        "excluded_missing_end": 0,
+        "stops": 12,
+        "downtime_minutes": 1230.0,
+        "mttr_minutes": 102.5,
+        "repeat_stops": 6,
+        "stops_per_month": 12.0,
+        "downtime_minutes_per_month": 1230.0
+      },
+      "pilot": {
+        "label": "Pilot",
+        "start": "2026-10-31",
+        "end": "2026-11-29",
+        "days": 30,
+        "records_in": 11,
+        "excluded_missing_end": 0,
+        "stops": 11,
+        "downtime_minutes": 670.0,
+        "mttr_minutes": 60.9,
+        "repeat_stops": 0,
+        "stops_per_month": 11.0,
+        "downtime_minutes_per_month": 670.0
+      },
+      "mttr_before_minutes": 102.5,
+      "mttr_after_minutes": 60.9,
+      "repeat_stops_before": 6,
+      "repeat_stops_after": 0,
+      "recovered_minutes_per_month": 560.0,
+      "recovered_from_faster_fixes": 457.5,
+      "recovered_from_fewer_stops": 102.5,
+      "dollars_per_month": 336000.0,
+      "cost": {
+        "basis": "benchmark",
+        "cost_per_hour": 36000.0,
+        "cost_per_minute": 600.0,
+        "citation": "Public benchmark, not this plant's figure: Siemens, The True Cost of Downtime 2024 (blog summary, July 2024): FMCG/CPG, about $36,000 per hour of downtime.",
+        "url": "https://blog.siemens.com/2024/07/the-true-cost-of-an-hours-downtime-an-industry-analysis/"
+      },
+      "figures": [
+        {
+          "key": "mttr_before",
+          "label": "MTTR before",
+          "value": 102.5,
+          "unit": "minutes",
+          "formula": "1,230.0 stop minutes / 12 stops = 102.5 min (2026-10-01 to 2026-10-30)"
+        },
+        {
+          "key": "mttr_after",
+          "label": "MTTR during the pilot",
+          "value": 60.9,
+          "unit": "minutes",
+          "formula": "670.0 stop minutes / 11 stops = 60.9 min (2026-10-31 to 2026-11-29)"
+        },
+        {
+          "key": "repeat_before",
+          "label": "Repeat stops before",
+          "value": 6.0,
+          "unit": "stops",
+          "formula": "6 of 12 stops repeated the same fault on the same machine within 14 days"
+        },
+        {
+          "key": "repeat_after",
+          "label": "Repeat stops during the pilot",
+          "value": 0.0,
+          "unit": "stops",
+          "formula": "0 of 11 stops repeated the same fault on the same machine within 14 days"
+        },
+        {
+          "key": "recovered",
+          "label": "Downtime minutes recovered per month",
+          "value": 560.0,
+          "unit": "minutes/month",
+          "formula": "1,230.0 min / 30 days x 30 = 1,230.0 min/month before; 670.0 min / 30 days x 30 = 670.0 min/month during; 1,230.0 - 670.0 = 560.0 min/month"
+        },
+        {
+          "key": "from_faster_fixes",
+          "label": "of which from faster fixes",
+          "value": 457.5,
+          "unit": "minutes/month",
+          "formula": "11.0 pilot stops/month x (102.5 - 60.9) min = 457.5 min/month"
+        },
+        {
+          "key": "from_fewer_stops",
+          "label": "of which from fewer stops",
+          "value": 102.5,
+          "unit": "minutes/month",
+          "formula": "(12.0 - 11.0) stops/month x 102.5 min = 102.5 min/month"
+        },
+        {
+          "key": "dollars",
+          "label": "Value per month (public benchmark)",
+          "value": 336000.0,
+          "unit": "usd/month",
+          "formula": "560.0 min/month x $36,000/h / 60 = $336,000/month (benchmark)"
+        }
+      ],
+      "checks": [
+        {
+          "key": "min_sample",
+          "ok": true,
+          "blocking": true,
+          "message": "12 stops in the baseline and 11 in the pilot (failure work orders (no stop log)); at least 10 needed in each."
+        },
+        {
+          "key": "equal_windows",
+          "ok": true,
+          "blocking": false,
+          "message": "Baseline 30 days, pilot 30 days. Same length."
+        },
+        {
+          "key": "run_hours",
+          "ok": true,
+          "blocking": false,
+          "message": "Run hours not given for both windows: not checked."
+        },
+        {
+          "key": "volume",
+          "ok": true,
+          "blocking": false,
+          "message": "Production volume not given for both windows: not checked."
+        },
+        {
+          "key": "missing_end",
+          "ok": true,
+          "blocking": false,
+          "message": "0 stop(s) in the baseline and 0 in the pilot had no end time and are left out of every number."
+        }
+      ],
+      "method_version": "impact-1",
+      "method_source": "Racklore impact rule impact-1 (docs/impact-method.md): MTTR is the mean minutes from stop to running again; a repeat stop is the same fault on the same machine within 14 days; downtime minutes recovered per month is baseline minus pilot stop minutes, each per 30 days. At least 10 stops in each window, or there is no comparison.",
+      "method_doc": "docs/impact-method.md"
+    }
+  }
+]

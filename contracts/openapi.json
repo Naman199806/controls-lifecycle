@@ -5543,7 +5543,7 @@
             "type": "array"
           },
           "source": {
-            "default": "Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).",
+            "default": "Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).",
             "title": "Source",
             "type": "string"
           },
@@ -6307,7 +6307,7 @@
             "type": "string"
           },
           "rule_version": {
-            "default": "case-study-1",
+            "default": "case-study-2",
             "title": "Rule Version",
             "type": "string"
           },
@@ -6319,7 +6319,7 @@
             "type": "array"
           },
           "source": {
-            "default": "Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).",
+            "default": "Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).",
             "title": "Source",
             "type": "string"
           }
@@ -11754,6 +11754,75 @@
           "title"
         ],
         "title": "DisciplineSpec",
+        "type": "object"
+      },
+      "DoctorCheckOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "ok",
+          "detail"
+        ],
+        "title": "DoctorCheckOut",
+        "type": "object"
+      },
+      "DoctorReportOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/DoctorCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "passed",
+          "failed"
+        ],
+        "title": "DoctorReportOut",
         "type": "object"
       },
       "DocumentCheck": {
@@ -17674,6 +17743,423 @@
         "title": "FmeaUpdateIn",
         "type": "object"
       },
+      "FocusFixFirstOut": {
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "fault": {
+            "title": "Fault",
+            "type": "string"
+          },
+          "last_stop": {
+            "format": "date",
+            "title": "Last Stop",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine",
+          "fault",
+          "basis",
+          "stops",
+          "downtime_minutes",
+          "last_stop",
+          "evidence"
+        ],
+        "title": "FocusFixFirstOut",
+        "type": "object"
+      },
+      "FocusHomeOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/FocusWindowOut"
+          },
+          "fix_first": {
+            "items": {
+              "$ref": "#/components/schemas/FocusFixFirstOut"
+            },
+            "title": "Fix First",
+            "type": "array"
+          },
+          "fix_first_rule": {
+            "default": "Faults on this line in the last 30 days, grouped as the same fault on the same machine (rules.repeat_faults), ranked by downtime minutes, then by number of stops.",
+            "title": "Fix First Rule",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "method": {
+            "default": "A stop is a corrective work order (or one with a failure code) on a machine of this line, from the plant's CMMS. Downtime minutes: the sum of the stops' recorded downtime. MTTR: mean minutes from a stop's work order opening to closing (closed stops only). Repeat stop: a stop with the same fault on the same machine as one in the 14 days before it (rules.repeat_faults). This week is the last 7 days; the baseline week is the 30 days before the pilot started (or before this week when there is no pilot), scaled to 7 days. MTTR is an average, so it is not scaled.",
+            "title": "Method",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "numbers": {
+            "items": {
+              "$ref": "#/components/schemas/FocusNumberOut"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "open_stops": {
+            "items": {
+              "$ref": "#/components/schemas/FocusOpenStopOut"
+            },
+            "title": "Open Stops",
+            "type": "array"
+          },
+          "week": {
+            "$ref": "#/components/schemas/FocusWindowOut"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "as_of",
+          "week",
+          "baseline",
+          "numbers",
+          "open_stops",
+          "fix_first",
+          "notes"
+        ],
+        "title": "FocusHomeOut",
+        "type": "object"
+      },
+      "FocusNumberOut": {
+        "properties": {
+          "baseline_week": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Week"
+          },
+          "better": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Better"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "this_week - baseline_week; lower is better for all three",
+            "title": "Change"
+          },
+          "key": {
+            "enum": [
+              "downtime_minutes",
+              "mttr_minutes",
+              "repeat_stops"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "this_week": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "This Week"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "this_week",
+          "baseline_week",
+          "change",
+          "better"
+        ],
+        "title": "FocusNumberOut",
+        "type": "object"
+      },
+      "FocusOpenStopOut": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "severity",
+          "status",
+          "started_at",
+          "machine_id",
+          "machine",
+          "fault_code"
+        ],
+        "title": "FocusOpenStopOut",
+        "type": "object"
+      },
+      "FocusSettingIn": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "FocusSettingIn",
+        "type": "object"
+      },
+      "FocusSettingOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "pilot_line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pilot Line Id"
+          },
+          "pilot_line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pilot Line Name"
+          },
+          "source": {
+            "description": "admin: an owner/admin chose; pilot: on because the company has a pilot; default: off, no pilot",
+            "enum": [
+              "admin",
+              "pilot",
+              "default"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "why": {
+            "default": "Pilot focus keeps the menu to the one problem the pilot is measured on: stops on this line get fixed faster and come back less. Home shows the number, Stops is where a tech works a stop, Line main holds what the line knows, Results is the pilot against its baseline, Review is what waits for a person. Everything else is under More and every page still opens by its link. An owner or admin can turn focus off here for the whole company.",
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "source",
+          "pilot_line_id",
+          "pilot_line_name",
+          "updated_by",
+          "updated_at",
+          "can_edit"
+        ],
+        "title": "FocusSettingOut",
+        "type": "object"
+      },
+      "FocusWindowOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "until",
+          "days",
+          "label",
+          "stops"
+        ],
+        "title": "FocusWindowOut",
+        "type": "object"
+      },
       "FormatOut": {
         "properties": {
           "label": {
@@ -19128,6 +19614,352 @@
           "covering_note"
         ],
         "title": "HubOut",
+        "type": "object"
+      },
+      "ImpactCheck": {
+        "properties": {
+          "blocking": {
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "ok",
+          "blocking",
+          "message"
+        ],
+        "title": "ImpactCheck",
+        "type": "object"
+      },
+      "ImpactCost": {
+        "properties": {
+          "basis": {
+            "enum": [
+              "plant",
+              "benchmark"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "cost_per_hour": {
+            "title": "Cost Per Hour",
+            "type": "number"
+          },
+          "cost_per_minute": {
+            "title": "Cost Per Minute",
+            "type": "number"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "basis",
+          "cost_per_hour",
+          "cost_per_minute",
+          "citation",
+          "url"
+        ],
+        "title": "ImpactCost",
+        "type": "object"
+      },
+      "ImpactFigure": {
+        "properties": {
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value",
+          "unit",
+          "formula"
+        ],
+        "title": "ImpactFigure",
+        "type": "object"
+      },
+      "ImpactResult": {
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/ImpactSide"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/ImpactCost"
+          },
+          "dollars_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dollars Per Month"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactFigure"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "method_doc": {
+            "default": "docs/impact-method.md",
+            "title": "Method Doc",
+            "type": "string"
+          },
+          "method_source": {
+            "default": "Racklore impact rule impact-1 (docs/impact-method.md): MTTR is the mean minutes from stop to running again; a repeat stop is the same fault on the same machine within 14 days; downtime minutes recovered per month is baseline minus pilot stop minutes, each per 30 days. At least 10 stops in each window, or there is no comparison.",
+            "title": "Method Source",
+            "type": "string"
+          },
+          "method_version": {
+            "default": "impact-1",
+            "title": "Method Version",
+            "type": "string"
+          },
+          "mttr_after_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr After Minutes"
+          },
+          "mttr_before_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Before Minutes"
+          },
+          "pilot": {
+            "$ref": "#/components/schemas/ImpactSide"
+          },
+          "recovered_from_faster_fixes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered From Faster Fixes"
+          },
+          "recovered_from_fewer_stops": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered From Fewer Stops"
+          },
+          "recovered_minutes_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered Minutes Per Month"
+          },
+          "repeat_stops_after": {
+            "title": "Repeat Stops After",
+            "type": "integer"
+          },
+          "repeat_stops_before": {
+            "title": "Repeat Stops Before",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "stops",
+              "work_orders",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "too_few_stops"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "source",
+          "baseline",
+          "pilot",
+          "mttr_before_minutes",
+          "mttr_after_minutes",
+          "repeat_stops_before",
+          "repeat_stops_after",
+          "recovered_minutes_per_month",
+          "recovered_from_faster_fixes",
+          "recovered_from_fewer_stops",
+          "dollars_per_month",
+          "cost",
+          "figures",
+          "checks"
+        ],
+        "title": "ImpactResult",
+        "type": "object"
+      },
+      "ImpactSide": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "downtime_minutes_per_month": {
+            "title": "Downtime Minutes Per Month",
+            "type": "number"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "excluded_missing_end": {
+            "title": "Excluded Missing End",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mttr_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Minutes"
+          },
+          "records_in": {
+            "title": "Records In",
+            "type": "integer"
+          },
+          "repeat_stops": {
+            "title": "Repeat Stops",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "stops_per_month": {
+            "title": "Stops Per Month",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "start",
+          "end",
+          "days",
+          "records_in",
+          "excluded_missing_end",
+          "stops",
+          "downtime_minutes",
+          "mttr_minutes",
+          "repeat_stops",
+          "stops_per_month",
+          "downtime_minutes_per_month"
+        ],
+        "title": "ImpactSide",
         "type": "object"
       },
       "ImportErrorOut": {
@@ -39237,6 +40069,981 @@
         "title": "PilotStartIn",
         "type": "object"
       },
+      "PipelineCountsOut": {
+        "properties": {
+          "by_stage": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Stage",
+            "type": "object"
+          },
+          "case_studies_approved": {
+            "title": "Case Studies Approved",
+            "type": "integer"
+          },
+          "conversations_held": {
+            "title": "Conversations Held",
+            "type": "integer"
+          },
+          "lois_sent": {
+            "title": "Lois Sent",
+            "type": "integer"
+          },
+          "lois_signed": {
+            "title": "Lois Signed",
+            "type": "integer"
+          },
+          "pilots_completed": {
+            "title": "Pilots Completed",
+            "type": "integer"
+          },
+          "pilots_live": {
+            "title": "Pilots Live",
+            "type": "integer"
+          },
+          "prospects": {
+            "title": "Prospects",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prospects",
+          "conversations_held",
+          "lois_sent",
+          "lois_signed",
+          "pilots_live",
+          "pilots_completed",
+          "case_studies_approved",
+          "by_stage"
+        ],
+        "title": "PipelineCountsOut",
+        "type": "object"
+      },
+      "PipelineDraftOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "sent_by_racklore": {
+            "default": false,
+            "description": "Always false: the founder copies and sends it",
+            "title": "Sent By Racklore",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "subject",
+          "body",
+          "message",
+          "label"
+        ],
+        "title": "PipelineDraftOut",
+        "type": "object"
+      },
+      "PipelineImportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "csv": {
+            "maxLength": 1000000,
+            "minLength": 1,
+            "title": "Csv",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csv"
+        ],
+        "title": "PipelineImportIn",
+        "type": "object"
+      },
+      "PipelineImportLineOut": {
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "reason"
+        ],
+        "title": "PipelineImportLineOut",
+        "type": "object"
+      },
+      "PipelineImportOut": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineProspectOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineImportLineOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineImportLineOut"
+            },
+            "title": "Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "created",
+          "items",
+          "skipped",
+          "notes"
+        ],
+        "title": "PipelineImportOut",
+        "type": "object"
+      },
+      "PipelineLabelOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "PipelineLabelOut",
+        "type": "object"
+      },
+      "PipelineLinkOptionOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "linked_to": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked To"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "status",
+          "detail",
+          "linked_to"
+        ],
+        "title": "PipelineLinkOptionOut",
+        "type": "object"
+      },
+      "PipelineLinksIn": {
+        "additionalProperties": false,
+        "description": "Give a field to link (an id) or unlink (null); leave it out to keep it.",
+        "properties": {
+          "case_study_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Study Id"
+          },
+          "loi_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loi Id"
+          },
+          "plan_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id"
+          }
+        },
+        "title": "PipelineLinksIn",
+        "type": "object"
+      },
+      "PipelineLinksOut": {
+        "properties": {
+          "case_study_from_plan": {
+            "description": "Found through the linked pilot plan, not linked by hand",
+            "title": "Case Study From Plan",
+            "type": "boolean"
+          },
+          "case_study_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Study Id"
+          },
+          "case_study_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Study Label"
+          },
+          "case_study_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Study Status"
+          },
+          "loi_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loi Id"
+          },
+          "loi_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loi Label"
+          },
+          "loi_signed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loi Signed On"
+          },
+          "loi_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loi Status"
+          },
+          "plan_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan End"
+          },
+          "plan_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id"
+          },
+          "plan_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Label"
+          },
+          "plan_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Start"
+          },
+          "plan_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Status"
+          }
+        },
+        "required": [
+          "loi_id",
+          "loi_status",
+          "loi_label",
+          "loi_signed_on",
+          "plan_id",
+          "plan_status",
+          "plan_label",
+          "plan_start",
+          "plan_end",
+          "case_study_id",
+          "case_study_status",
+          "case_study_label",
+          "case_study_from_plan"
+        ],
+        "title": "PipelineLinksOut",
+        "type": "object"
+      },
+      "PipelineNotNowIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "PipelineNotNowIn",
+        "type": "object"
+      },
+      "PipelineOptionsOut": {
+        "properties": {
+          "case_studies": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineLinkOptionOut"
+            },
+            "title": "Case Studies",
+            "type": "array"
+          },
+          "csv_columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Csv Columns",
+            "type": "array"
+          },
+          "hand_stages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hand Stages",
+            "type": "array"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineLabelOut"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "lois": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineLinkOptionOut"
+            },
+            "title": "Lois",
+            "type": "array"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineLinkOptionOut"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineLabelOut"
+            },
+            "title": "Stages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kinds",
+          "stages",
+          "hand_stages",
+          "lois",
+          "plans",
+          "case_studies",
+          "csv_columns"
+        ],
+        "title": "PipelineOptionsOut",
+        "type": "object"
+      },
+      "PipelinePageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineProspectOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PipelinePageOut",
+        "type": "object"
+      },
+      "PipelineProspectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "kind": {
+            "enum": [
+              "plant",
+              "manufacturing_group",
+              "integrator",
+              "investor_intro"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action"
+          },
+          "next_action_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action On"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "organisation": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Organisation",
+            "type": "string"
+          },
+          "person_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Name"
+          },
+          "person_role": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Role"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the lead came from",
+            "title": "Source"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "required": [
+          "organisation",
+          "kind"
+        ],
+        "title": "PipelineProspectIn",
+        "type": "object"
+      },
+      "PipelineProspectOut": {
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "conversation_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation On"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "hand_stage": {
+            "enum": [
+              "contacted",
+              "conversation_held"
+            ],
+            "title": "Hand Stage",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "plant",
+              "manufacturing_group",
+              "integrator",
+              "investor_intro"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "links": {
+            "$ref": "#/components/schemas/PipelineLinksOut"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action"
+          },
+          "next_action_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action On"
+          },
+          "not_now_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Now On"
+          },
+          "not_now_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Now Reason"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "organisation": {
+            "title": "Organisation",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "person_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Name"
+          },
+          "person_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Role"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "stage": {
+            "description": "Shown stage: the hand stage or what the linked records prove",
+            "enum": [
+              "contacted",
+              "conversation_held",
+              "loi_sent",
+              "loi_signed",
+              "pilot_live",
+              "case_study_approved",
+              "not_now"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_from_record": {
+            "description": "True when a linked letter, pilot or case study set the stage",
+            "title": "Stage From Record",
+            "type": "boolean"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organisation",
+          "kind",
+          "person_name",
+          "person_role",
+          "city",
+          "state",
+          "source",
+          "notes",
+          "stage",
+          "stage_from_record",
+          "hand_stage",
+          "conversation_on",
+          "not_now_reason",
+          "not_now_on",
+          "next_action",
+          "next_action_on",
+          "overdue",
+          "links",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PipelineProspectOut",
+        "type": "object"
+      },
+      "PipelineStageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the conversation was held; default today",
+            "title": "On"
+          },
+          "stage": {
+            "enum": [
+              "contacted",
+              "conversation_held"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage"
+        ],
+        "title": "PipelineStageIn",
+        "type": "object"
+      },
+      "PipelineSummaryOut": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/PipelineCountsOut"
+          },
+          "deck_lines": {
+            "description": "One plain line per count, from records only",
+            "items": {
+              "type": "string"
+            },
+            "title": "Deck Lines",
+            "type": "array"
+          },
+          "deck_text": {
+            "description": "deck_lines joined with newlines, for the copy button",
+            "title": "Deck Text",
+            "type": "string"
+          },
+          "due": {
+            "description": "Next actions due within 7 days, overdue first",
+            "items": {
+              "$ref": "#/components/schemas/PipelineProspectOut"
+            },
+            "title": "Due",
+            "type": "array"
+          },
+          "due_days": {
+            "title": "Due Days",
+            "type": "integer"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "counts",
+          "deck_lines",
+          "deck_text",
+          "due",
+          "due_days",
+          "today"
+        ],
+        "title": "PipelineSummaryOut",
+        "type": "object"
+      },
       "Plan": {
         "additionalProperties": false,
         "properties": {
@@ -43563,6 +45370,17 @@
       },
       "ProjectResultOut": {
         "properties": {
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImpactResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "rules.impact (brief 140): MTTR, repeat stops and downtime minutes recovered before vs after the change, with formulas and checks; null on older results"
+          },
           "impact": {
             "$ref": "#/components/schemas/ProjectImpactOut"
           },
@@ -44109,7 +45927,7 @@
       "PublicCaseStudiesOut": {
         "properties": {
           "source": {
-            "default": "Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).",
+            "default": "Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).",
             "title": "Source",
             "type": "string"
           },
@@ -59496,7 +61314,12 @@
                 "type": "null"
               }
             ],
+            "description": "Minus the value recovered per month (rules.impact dollars); null without a comparison",
             "title": "Downtime Cost Change"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/ImpactResult",
+            "description": "rules.impact: the baseline and pilot windows, every number with its formula, and the comparability checks"
           },
           "line": {
             "title": "Line",
@@ -59536,6 +61359,7 @@
           "now",
           "compare",
           "downtime_cost_change",
+          "impact",
           "results",
           "confirmed",
           "waiting",
@@ -63783,6 +65607,27 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/doctor": {
+      "get": {
+        "operationId": "doctor_admin_doctor_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Doctor",
+        "tags": [
+          "doctor"
+        ]
+      }
+    },
     "/admin/lois": {
       "get": {
         "operationId": "list_lois_admin_lois_get",
@@ -64459,6 +66304,582 @@
         "summary": "Download Loi",
         "tags": [
           "loi"
+        ]
+      }
+    },
+    "/admin/pipeline/export.csv": {
+      "get": {
+        "operationId": "export_csv_admin_pipeline_export_csv_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/csv": {}
+            },
+            "description": "CSV"
+          }
+        },
+        "summary": "Export Csv",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/admin/pipeline/import": {
+      "post": {
+        "operationId": "import_csv_admin_pipeline_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipelineImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Csv",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/admin/pipeline/options": {
+      "get": {
+        "operationId": "pipeline_options_admin_pipeline_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pipeline Options",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/admin/pipeline/prospects": {
+      "get": {
+        "operationId": "list_prospects_admin_pipeline_prospects_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelinePageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Prospects",
+        "tags": [
+          "pipeline"
+        ]
+      },
+      "post": {
+        "operationId": "create_prospect_admin_pipeline_prospects_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipelineProspectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineProspectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Prospect",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/admin/pipeline/prospects/{prospect_id}": {
+      "delete": {
+        "operationId": "delete_prospect_admin_pipeline_prospects__prospect_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Prospect",
+        "tags": [
+          "pipeline"
+        ]
+      },
+      "get": {
+        "operationId": "get_prospect_admin_pipeline_prospects__prospect_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineProspectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Prospect",
+        "tags": [
+          "pipeline"
+        ]
+      },
+      "put": {
+        "operationId": "update_prospect_admin_pipeline_prospects__prospect_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipelineProspectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineProspectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Prospect",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/admin/pipeline/prospects/{prospect_id}/draft": {
+      "post": {
+        "description": "An AI draft of a short first message, from this record only. Shown to copy; Racklore never sends it.",
+        "operationId": "draft_message_admin_pipeline_prospects__prospect_id__draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Message",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/admin/pipeline/prospects/{prospect_id}/links": {
+      "put": {
+        "operationId": "set_links_admin_pipeline_prospects__prospect_id__links_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipelineLinksIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineProspectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Links",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/admin/pipeline/prospects/{prospect_id}/not-now": {
+      "delete": {
+        "operationId": "unpark_admin_pipeline_prospects__prospect_id__not_now_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineProspectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unpark",
+        "tags": [
+          "pipeline"
+        ]
+      },
+      "post": {
+        "operationId": "park_admin_pipeline_prospects__prospect_id__not_now_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipelineNotNowIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineProspectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Park",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/admin/pipeline/prospects/{prospect_id}/stage": {
+      "post": {
+        "operationId": "set_stage_admin_pipeline_prospects__prospect_id__stage_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "prospect_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prospect Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipelineStageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineProspectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Stage",
+        "tags": [
+          "pipeline"
+        ]
+      }
+    },
+    "/admin/pipeline/summary": {
+      "get": {
+        "operationId": "pipeline_summary_admin_pipeline_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pipeline Summary",
+        "tags": [
+          "pipeline"
         ]
       }
     },
@@ -70589,6 +73010,137 @@
         "summary": "Accept Pfmea Suggestion",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/focus": {
+      "delete": {
+        "operationId": "delete_focus_focus_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Focus",
+        "tags": [
+          "focus"
+        ]
+      },
+      "get": {
+        "operationId": "get_focus_focus_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Focus",
+        "tags": [
+          "focus"
+        ]
+      },
+      "put": {
+        "operationId": "put_focus_focus_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FocusSettingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Focus",
+        "tags": [
+          "focus"
+        ]
+      }
+    },
+    "/focus/home": {
+      "get": {
+        "operationId": "focus_home_focus_home_get",
+        "parameters": [
+          {
+            "description": "Default: the pilot line",
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the pilot line",
+              "title": "Line Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusHomeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Focus Home",
+        "tags": [
+          "focus"
         ]
       }
     },
