@@ -1,0 +1,25 @@
+{
+  "line_id": "34cd2955-bec0-4f84-97ab-905a8f3d735c",
+  "checked": 1,
+  "flags": [
+    {
+      "ref": "form",
+      "kind": "stop",
+      "rule": "stop_too_long",
+      "rule_label": "Stop longer than this line's stops",
+      "message": "900 min is longer than any stop on this line (max 210). It is also more than 8 hours (480 min).",
+      "before_save": "This looks unusual: 900 min is longer than any stop on this line (max 210). It is also more than 8 hours (480 min). Save anyway or fix it.",
+      "numbers": {
+        "minutes": 900,
+        "limit_minutes": 480,
+        "history_stops": 30,
+        "p99": 210,
+        "history_max": 210
+      },
+      "source": "Racklore input check input-checks-1: the line's own stop history, 99th percentile by nearest rank with the stop itself left out (needs 20 stops), or more than 480 minutes (one 8-hour shift)."
+    }
+  ],
+  "notes": [],
+  "blocking": false,
+  "method": "input-checks-1"
+}

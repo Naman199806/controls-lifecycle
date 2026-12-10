@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "kind": "mes",
+      "import_id": "01a25f23-6871-7fc6-baaf-ecebee301cbc",
+      "filename": "Line 3 stops",
+      "detail": "downtime",
+      "created_at": "2026-12-10T08:48:05.722718+00:00",
+      "rows": 5
+    },
+    {
+      "kind": "mes",
+      "import_id": "01a25f23-66ff-712d-b82e-b015f22a6190",
+      "filename": "history.csv",
+      "detail": "downtime",
+      "created_at": "2026-12-10T08:48:05.335722+00:00",
+      "rows": 30
+    }
+  ],
+  "next_cursor": null
+}
