@@ -14,8 +14,9 @@ browser ──> Netlify (apps/web, Next.js) ──NEXT_PUBLIC_INGEST_URL──> 
 
 **No Redis and no worker.** The API runs with `JOBS_MODE=inline`. Uploads still return
 `202 + job_id`. The job runs in a bounded thread pool inside the API process, using the same
-worker code (`worker.local:run_inline`), and `GET /jobs/{id}` works as before. Job status is held
-in memory. See `services/api/src/api/core/inline_jobs.py`.
+worker code (`worker.local:run_inline`), and `GET /jobs/{id}` works as before. Job status is kept in
+Supabase Postgres (table `job_status`, migration 0067) because `DATABASE_URL` is set and `REDIS_URL` is
+not, so a restart knows which jobs were running. See `services/api/src/api/core/inline_jobs.py`.
 
 ## Why Render, not Koyeb
 
@@ -39,11 +40,20 @@ Koyeb's longer idle window is better for a demo, but it allows only one free ins
 publishes no cold-start figure.
 
 **What the free tier means for a pilot:**
-- The first request after 15 idle minutes takes about a minute. Open the API URL (or `/health`) a minute before a demo.
-- Jobs that are running when the service sleeps, restarts or redeploys are lost. Their status
-  is lost too, because it is held in memory. Upload the file again. Uploaded documents are
-  safe: they are in Supabase Storage, not on the Render disk.
-- Keep exactly **one** instance. Inline jobs and their status live in one process.
+- The first request after 15 idle minutes takes about a minute. During plant hours the
+  [keep-warm workflow](#keep-warm-during-plant-hours) stops that from happening. Outside them, the web app
+  says "Waking the server, about a minute" with a progress hint and retries on its own; it never shows a
+  generic error for a cold start (`apps/web/lib/api/wake.ts`).
+- Jobs that are running when the service sleeps, restarts or redeploys stop with the process, but their
+  status survives in Postgres. On the next start the API looks at every job left `queued` or `running`:
+  - file imports that are idempotent by file hash (`ingest_file`, `ingest_into_machine`,
+    `import_work_orders`) are **re-queued once** automatically, under the same job id, so the uploader's
+    screen simply finishes;
+  - everything else (and a re-queued job that dies a second time) becomes `interrupted` with code
+    `JOB_INTERRUPTED`, and the uploader sees "Interrupted ... Upload again" with one button.
+  Uploaded documents are safe: they are in Supabase Storage, not on the Render disk.
+- Keep exactly **one** instance. Inline jobs run in one process, and the start-up sweep assumes no other
+  process is running them.
 - The weekly alerts scan (`celery beat`) does not run on this staging setup. Use the paid
   shape if a pilot needs it.
 - Too much load gets a clean failure: once 16 jobs are queued or running, new jobs fail at
@@ -156,7 +166,8 @@ below. Never put one in the repo, in an issue or PR, or in a chat with anyone (C
 | `API_KEYS_JSON` | **yes** | optional: SHA-256 *hashes* of collector keys |
 | `ANTHROPIC_API_KEY` (+ `AI_PROVIDER`, `AI_MODEL`) | **yes** | optional |
 
-`REDIS_URL` must stay **unset**. Without it, job status is kept in memory.
+`REDIS_URL` must stay **unset**. Without it (and with `DATABASE_URL` set), job status is kept in Postgres.
+Without `DATABASE_URL` too, it falls back to memory and is lost on restart.
 
 **Netlify (web):** `NEXT_PUBLIC_INGEST_URL`, `NEXT_PUBLIC_SUPABASE_URL` and
 `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Leave all three unset for mock mode. They are built into the
@@ -181,6 +192,7 @@ You can also deploy the API from the Render dashboard with **Manual Deploy**.
 ## Smoke test (about 3 minutes)
 
 1. `curl https://<api>/health` returns `{"status":"ok"}`. Expect about 60 s if the service was asleep.
+   After the first deploy with migration 0067, check Supabase has a `job_status` table.
 2. `curl https://<api>/ready` returns `{"status":"ready","checks":["jobs"]}`.
 3. Open the Netlify URL. You should see a sign-in screen, not sample data. Sign up or sign in
    (Supabase sends the email), then create a tenant.
@@ -189,6 +201,46 @@ You can also deploy the API from the Render dashboard with **Manual Deploy**.
 5. In Supabase, go to Storage, then `documents`. A new object appears under `<tenant_id>/`.
 6. In the Render logs, filter by the response's `X-Request-ID`. You should see the request and
    the job lines.
+
+## Keep warm during plant hours
+
+`.github/workflows/keep-warm.yml` pings `STAGING_API_URL/health` every 10 minutes while the plant is
+working, so a tech never meets a cold start on shift. Outside the window it does nothing and the service
+sleeps. It needs no secrets.
+
+Set these **repository** variables (Settings, then Secrets and variables, then Actions, then Variables).
+Repository level, not the `staging` environment: 144 runs a day would each create a deployment record.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `STAGING_API_URL` | (none: the job does nothing) | The Render service URL. Same value as the staging variable; not a secret |
+| `KEEP_WARM_TZ` | `America/Chicago` | The plant's IANA time zone. Daylight saving is handled; no cron edits |
+| `KEEP_WARM_START_HOUR` | `5` | First local hour to keep awake (0-23) |
+| `KEEP_WARM_END_HOUR` | `23` | Local hour it may sleep again (1-24). Lower than the start means an overnight window |
+
+**The arithmetic** (Render: 750 free instance-hours a month per workspace; a sleeping service uses none):
+
+| Window | Awake per day | Longest month (31 days) | Fits 750 h? |
+|---|---|---|---|
+| 05:00-23:00 (default) | 18 h + 0.25 h idle tail before sleep = 18.25 h | 565.75 h | yes, ~184 h left for off-hours visits and other free services |
+| 06:00-18:00 (day shift) | 12.25 h | 379.75 h | yes |
+| all day (0 to 24) | 24 h | 744 h | only for this one service, with 6 h to spare: not recommended |
+
+Visits outside the window wake the service too and count against the rest. The workflow's first step
+prints the month's figure and warns if a window would go over 750 h.
+
+**Limits to know.** The cron is every 10 minutes because Render sleeps after 15; GitHub may delay a
+scheduled run by a few minutes, and 10 leaves that margin. This repository is public, so Actions minutes are
+free; a private repository would spend about 4,320 minutes a month on this (144 runs a day). GitHub pauses
+scheduled workflows after 60 days without repository activity: re-enable it from the Actions tab.
+Run it by hand (Actions, then keep-warm, then Run workflow) to check the variables.
+
+## Server status in the web app
+
+The footer shows the server's state: **Server up** with the last sync time, **Waking the server**, or
+**Server not answering**. While the server is waking or down, pages show one line: "Showing data from
+14:02, the last successful sync". In mock mode (no `NEXT_PUBLIC_INGEST_URL`) the footer says
+**Sample data**. Code: `apps/web/features/server-status/` and `apps/web/lib/api/server-status.ts`.
 
 ## Roll back
 
@@ -211,6 +263,9 @@ You can also deploy the API from the Render dashboard with **Manual Deploy**.
 | Browser shows CORS errors | `CORS_ORIGINS` does not list the exact Netlify origin (scheme and host, no trailing slash) |
 | Jobs fail with `STORAGE_NOT_CONFIGURED` | `S3_BUCKET` or the S3 endpoint vars are missing |
 | Jobs fail with `JOBS_INLINE_BUSY` | More than 16 jobs at once. Wait and retry. This is the designed limit |
-| A job stays `queued` forever | The service slept or restarted mid-job. Upload again |
+| A job ends `interrupted` (`JOB_INTERRUPTED`) | The service slept or restarted mid-job and the job was not safe to repeat. Upload again. Render logs show `JOBS_RECOVERED` with counts at start-up |
+| A job stays `queued` forever | `job_status` is missing (migration 0067 not applied) so status fell back to memory, or `REDIS_URL` is set. Run the `migrate` option |
+| The web app says "Waking the server" at 2 a.m. | Outside the keep-warm window. Expected; it loads in about a minute. Widen the window if night shifts need it (mind the arithmetic below) |
+| Logs show `JOBS_RECOVERY_FAILED` at start-up | The database was unreachable at boot. The API still serves; jobs left from before stay as they were until the next restart |
 | Web shows sample data | The `NEXT_PUBLIC_*` vars are missing on that Netlify site, or it was not redeployed after you set them |
 | Free services suspended mid-month | 750 instance-hour cap or bandwidth limit reached. See Render's billing page |

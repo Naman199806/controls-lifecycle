@@ -1,6 +1,10 @@
 /** Small typed fetch wrapper over the generated OpenAPI types. Server errors follow
  *  `{ error: { code, message, request_id } }`; legacy `{ detail }` bodies are tolerated. */
 import type { paths } from "./schema";
+import { markServerUp } from "./server-status";
+import {
+  FIRST_CALL_TIMEOUT_MS, DOWN_MESSAGE, WOKE_RESEND_MESSAGE, healthProbe, isColdSignal, isFirstContact, waitForWake,
+} from "./wake";
 
 export type { paths };
 
@@ -27,6 +31,8 @@ export interface ClientOptions {
   getAccessToken?: () => Promise<string | null>;
   /** Tenant for `X-Tenant-ID`; defaults to the one set with setActiveTenantId. */
   getTenantId?: () => string | null;
+  /** Detect a sleeping free-tier host and wait for it (default true). See ./wake.ts. */
+  wakeOnColdStart?: boolean;
 }
 
 let defaultTokenProvider: (() => Promise<string | null>) | undefined;
@@ -86,9 +92,39 @@ export function createClient(opts: ClientOptions = {}) {
       body = JSON.stringify(o.body);
     }
 
+    const fullTimeout = o.timeoutMs ?? opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const isRead = method === "get";
+    if (opts.wakeOnColdStart === false) return send<T>(method, url, headers, body, fullTimeout, requestId, o.signal);
+
+    // Brief 151: a sleeping host holds the first request ~60 s. Keep the first read short, then ask /health.
+    const firstTimeout = isRead && isFirstContact() ? Math.min(fullTimeout, FIRST_CALL_TIMEOUT_MS) : fullTimeout;
+    try {
+      return await send<T>(method, url, headers, body, firstTimeout, requestId, o.signal);
+    } catch (e) {
+      if (!isColdSignal(e) || o.signal?.aborted) throw e;
+      const probe = healthProbe(baseUrl, doFetch);
+      if (await probe()) {
+        markServerUp();
+        // Up after all: our shortened first read was just too impatient. Anything else is a real error.
+        if (isRead && firstTimeout < fullTimeout && e instanceof ApiError && e.code === "CLIENT_TIMEOUT") {
+          return send<T>(method, url, headers, body, fullTimeout, requestId, o.signal);
+        }
+        throw e;
+      }
+      if (!(await waitForWake(probe))) throw new ApiError("SERVER_DOWN", DOWN_MESSAGE, 0, requestId);
+      // Reads are safe to send again. A write may have reached the server before it slept: let the person resend.
+      if (isRead) return send<T>(method, url, headers, body, fullTimeout, requestId, o.signal);
+      throw new ApiError("SERVER_WOKE", WOKE_RESEND_MESSAGE, 0, requestId);
+    }
+  }
+
+  async function send<T>(
+    method: Method, url: string, headers: Record<string, string>, body: BodyInit | undefined,
+    timeoutMs: number, requestId: string, signal?: AbortSignal,
+  ): Promise<T> {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(new DOMException("timeout", "TimeoutError")), o.timeoutMs ?? opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-    o.signal?.addEventListener("abort", () => ctrl.abort(o.signal?.reason), { once: true });
+    const timer = setTimeout(() => ctrl.abort(new DOMException("timeout", "TimeoutError")), timeoutMs);
+    signal?.addEventListener("abort", () => ctrl.abort(signal?.reason), { once: true });
     let res: Response;
     try {
       res = await doFetch(url, { method: method.toUpperCase(), headers, body, signal: ctrl.signal });
@@ -101,6 +137,8 @@ export function createClient(opts: ClientOptions = {}) {
     }
 
     const rid = res.headers.get("X-Request-ID") ?? requestId;
+    // Any HTTP answer from our API (not the host's proxy) means the server is awake.
+    if (res.status !== 502 && res.status !== 503 && res.status !== 504) markServerUp();
     if (!res.ok) {
       let code = `HTTP_${res.status}`;
       let message = `Request failed (${res.status})`;
