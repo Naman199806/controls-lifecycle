@@ -33,16 +33,18 @@ export function mockSaveRules(lineId: string, rules: AlertRuleBody[]): AlertRule
   return mockRules(lineId);
 }
 
+// Brief 144: each alert opens a page the offline demo has (the line is line-a1; the stop is use case 1, E-415 on the
+// cap press; the review alert opens the review queue).
 const BASE: AlertEvent[] = [
-  { id: "al-1", line_id: "line-1", line_name: "Filler line 1", kind: "line_down", label: "Line down",
-    title: "No response: Filler line 1 was down 40 min", detail: "The line owner has not responded in 16 minutes.",
-    deep_link: "/incidents/inc-1", change_request_id: null, escalated: true, reason_note: "", rule: "ALERT-ESCALATE-1",
+  { id: "al-1", line_id: "line-a1", line_name: "Filler line 1", kind: "line_down", label: "Line down",
+    title: "No response: Filler line 1 was down 40 min", detail: "Cap press stopped on E-415. The line owner has not responded in 16 minutes.",
+    deep_link: "/machines/mach-press/troubleshoot?code=E-415", change_request_id: null, escalated: true, reason_note: "", rule: "ALERT-ESCALATE-1",
     source: "Alerting rules alerting-1.0.0 (packages/rules/src/rules/alerting.py)", created_at: hoursAgo(0.3), acknowledged_at: null },
-  { id: "al-2", line_id: "line-1", line_name: "Filler line 1", kind: "review_waiting", label: "Review waiting",
-    title: "Review waiting: E21 guide", detail: "Filler line 1, 9 h", deep_link: "/lines/line-1/hub/changes/cr-1",
+  { id: "al-2", line_id: "line-a1", line_name: "Filler line 1", kind: "review_waiting", label: "Review waiting",
+    title: "Review waiting: E21 guide", detail: "Filler line 1, 9 h", deep_link: "/review",
     change_request_id: "cr-1", escalated: false, reason_note: "", rule: "ALERT-THRESHOLD-1",
     source: "Alerting rules alerting-1.0.0 (packages/rules/src/rules/alerting.py)", created_at: hoursAgo(0.5), acknowledged_at: null },
-  { id: "al-3", line_id: "line-1", line_name: "Filler line 1", kind: "critical_spare_below_min", label: "Critical spare below minimum",
+  { id: "al-3", line_id: "line-a1", line_name: "Filler line 1", kind: "critical_spare_below_min", label: "Critical spare below minimum",
     title: "Critical spare low: 1756-IB16", detail: "0 on the shelf, minimum 2 (Filler line 1)", deep_link: "/spares",
     change_request_id: null, escalated: false, reason_note: "", rule: "ALERT-THRESHOLD-1",
     source: "Alerting rules alerting-1.0.0 (packages/rules/src/rules/alerting.py)", created_at: hoursAgo(26), acknowledged_at: hoursAgo(25) },

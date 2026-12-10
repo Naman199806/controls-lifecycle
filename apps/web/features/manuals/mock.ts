@@ -3,6 +3,7 @@
 import { ApiError } from "../../lib/api/client";
 import type { Manual, ManualJobResult, ManualPageText, ManualPart } from "./types";
 import { AI_LABEL, RULE_LABEL } from "./logic";
+import { DEMO_FAULT } from "../demo/line";
 
 const DOC = "doc-manual-cp200";
 const H = "Item         Part No.                         Description                                 Qty        Mfr";
@@ -21,6 +22,9 @@ export const MOCK_PAGES: Record<number, string[]> = {
   12: ["9 Wear parts",
     "Replace the drive belt (order no. BLT-5521-A, 1 pc) every 2000 hours.",
     "The light curtain receiver uses part SICK C4P-EA06030A00 as spare."],
+  // Brief 144: the fault table that troubleshoot answers cite ("CP-200 manual.pdf p.14"), so the cited page opens.
+  14: ["14 Fault codes", "Code    Meaning                        Cause                                                       Remedy",
+    DEMO_FAULT.quote],
 };
 
 function row(id: string, page: number, line: number, p: Partial<ManualPart>): ManualPart {

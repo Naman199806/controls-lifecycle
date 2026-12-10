@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -14,7 +15,7 @@ import { useLoad } from "@/features/plants/use-load";
 import type { JobState } from "@/lib/types";
 import { confirmManualPart, listManualParts, listManuals, rejectManualPart, uploadManual } from "./api";
 import {
-  confidencePct, confirmProblem, counts, displayPartNumber, fileProblem, fmtBytes, jobSummary, splitRows, trustLabel,
+  citedPage, confidencePct, confirmProblem, counts, displayPartNumber, fileProblem, fmtBytes, jobSummary, splitRows, trustLabel,
 } from "./logic";
 import { PageViewer } from "./page-viewer";
 import type { Manual, ManualJobResult, ManualPart } from "./types";
@@ -201,7 +202,9 @@ export function ManualsView({ machineId }: { machineId: string }) {
   const parts = useLoad(() => listManualParts(machineId), [machineId]);
   const [job, setJob] = useState<JobState | null>(null);
   const [upload, setUpload] = useState<{ result?: ManualJobResult; error?: unknown; filename?: string }>({});
-  const [open, setOpen] = useState<ManualPart | null>(null);
+  // A citation link (?document=…&page=…, or ?doc=…) opens that page of the manual straight away (brief 144).
+  const search = useSearchParams();
+  const [open, setOpen] = useState<ManualPart | null>(() => citedPage(search?.get("document") ?? search?.get("doc"), search?.get("page")));
   const [rows, setRows] = useState<ManualPart[] | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 

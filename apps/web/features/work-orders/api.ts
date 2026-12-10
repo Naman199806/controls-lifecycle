@@ -46,8 +46,13 @@ export async function listDeviceWorkOrders(deviceId: string): Promise<WorkOrder[
   return (await api.get<WorkOrderPage>(`/devices/${enc(deviceId)}/work-orders`, { query: { limit: 100 } })).items;
 }
 
+/** The offline demo machine whose devices the sample work orders name. */
+export const DEMO_HISTORY_MACHINE = "mach-filler";
+
 export async function listMachineWorkOrders(machineId: string): Promise<WorkOrder[]> {
-  if (!API_CONFIGURED) { await pause(250); return mockHistory(); }
+  // Brief 144: the demo history is the filler cell's Ethernet bridge (1756-ENBT); every machine used to get the same
+  // three orders with no machine, so My work listed them once per machine as "Machine" and opened the import page.
+  if (!API_CONFIGURED) { await pause(250); return machineId === DEMO_HISTORY_MACHINE ? mockHistory().map((o) => ({ ...o, machine_id: machineId })) : []; }
   return (await api.get<WorkOrderPage>(`/machines/${enc(machineId)}/work-orders`, { query: { limit: 100 } })).items;
 }
 
