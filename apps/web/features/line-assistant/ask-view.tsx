@@ -52,7 +52,8 @@ function MissingList({ items }: { items: MissingData[] }) {
   );
 }
 
-function AnswerView({ a }: { a: LineAnswer }) {
+/** One answer with its trust label, evidence and numbered sources. Also used by Machine › Now (brief 143). */
+export function AnswerView({ a }: { a: LineAnswer }) {
   const nums = useMemo(() => citationNumbers(a), [a]);
   const labels = useMemo(() => new Map(a.citations.map((c) => [c.id, c.label])), [a]);
   if (a.refused) {

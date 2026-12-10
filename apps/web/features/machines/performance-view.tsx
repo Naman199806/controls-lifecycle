@@ -14,12 +14,12 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import type { Line, Machine } from "@/lib/types";
 import { machinePerformance } from "./performance";
-import { machineSections } from "./tabs";
+import { machineMore } from "./tabs";
 
 export function MachinePerformanceView({ machine, line }: { machine: Machine; line: Line }) {
   const [days, setDays] = useState(30);
   const kpis = useLoad(() => getLineKpis(line.id, line.name, days), [line.id, line.name, days]);
-  const href = Object.fromEntries(machineSections(machine.id, line.id).flatMap((s) => s.subs).map((p) => [p.key, p.href]));
+  const href = Object.fromEntries(machineMore(machine.id, line.id).flatMap((g) => g.items).map((p) => [p.key, p.href]));
   if (kpis.error != null) return <ErrorNotice error={kpis.error} />;
   if (!kpis.data) return <SkeletonRows rows={5} label="Loading KPIs" />;
   const p = machinePerformance(kpis.data, machine.id, machine.name);

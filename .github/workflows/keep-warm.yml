@@ -1,0 +1,85 @@
+# Keep the free Render API awake during the plant's working hours (brief 151, docs/runbooks/deploy-free.md).
+#
+# Render's free web service sleeps after 15 minutes with no inbound traffic and takes about a minute to wake.
+# A tech at 2 a.m. on a night shift should not wait for that, so during plant hours this pings /health every
+# 10 minutes (5 minutes of margin for GitHub's schedule delays). Outside the window the job exits at once and
+# the service sleeps, which costs no instance-hours.
+#
+# Monthly arithmetic (Render: 750 free instance-hours per workspace; a sleeping service uses none):
+#   default window 05:00-23:00 = 18 h/day awake + 0.25 h idle tail before it sleeps = 18.25 h/day
+#   18.25 h x 31 days = 565.75 h  <=  750 h, leaving ~184 h for other free services and off-hours visits.
+#   24 h x 31 days = 744 h fits a single service but leaves almost nothing; the check step warns above 750.
+#
+# Configure as repository variables, Settings -> Secrets and variables -> Actions -> Variables (no secrets needed;
+# repository level, not the staging environment, so 144 runs a day do not each create a deployment record):
+#   STAGING_API_URL       the Render service URL (the same value deploy-staging uses; not a secret)
+#   KEEP_WARM_TZ          the plant's IANA time zone, default America/Chicago
+#   KEEP_WARM_START_HOUR  first hour to keep awake, default 5   (local, 0-23)
+#   KEEP_WARM_END_HOUR    hour it may sleep again,  default 23  (local, 1-24; may be < start for overnight)
+# The cron runs every 10 minutes in UTC and the first step decides by local time, so daylight saving needs no edits.
+# Public repo: Actions minutes are free. A private repo would spend ~4,320 minutes a month on this (144 runs a day).
+# GitHub pauses schedules after 60 days without repository activity; re-enable it from the Actions tab.
+name: keep-warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-warm
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      API_URL: ${{ vars.STAGING_API_URL }}
+      KEEP_WARM_TZ: ${{ vars.KEEP_WARM_TZ || 'America/Chicago' }}
+      KEEP_WARM_START_HOUR: ${{ vars.KEEP_WARM_START_HOUR || '5' }}
+      KEEP_WARM_END_HOUR: ${{ vars.KEEP_WARM_END_HOUR || '23' }}
+    steps:
+      - name: Inside plant hours?
+        id: window
+        shell: python
+        run: |
+          import os
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+
+          BUDGET_H = 750      # Render free instance-hours per workspace per month
+          IDLE_TAIL_H = 0.25  # Render sleeps 15 minutes after the last request
+          DAYS = 31           # the longest month
+
+          tz = ZoneInfo(os.environ.get("KEEP_WARM_TZ") or "America/Chicago")
+          start = int(os.environ.get("KEEP_WARM_START_HOUR") or 5)
+          end = int(os.environ.get("KEEP_WARM_END_HOUR") or 23)
+          if not (0 <= start <= 23 and 1 <= end <= 24):
+              raise SystemExit(f"KEEP_WARM_START_HOUR must be 0-23 and KEEP_WARM_END_HOUR 1-24 (got {start}, {end})")
+
+          raw_now = os.environ.get("KEEP_WARM_NOW")  # tests only: an ISO 8601 time
+          now = datetime.fromisoformat(raw_now) if raw_now else datetime.now(timezone.utc)
+          local = now.astimezone(tz)
+          hour = local.hour + local.minute / 60
+
+          window_h = (end - start) % 24 or 24
+          inside = (start <= hour < end) if start < end else (hour >= start or hour < end)
+          awake_h_day = window_h + (IDLE_TAIL_H if window_h < 24 else 0)
+          monthly_h = round(awake_h_day * DAYS, 2)
+
+          print(f"plant time {local:%Y-%m-%d %H:%M %Z}; window {start:02d}:00-{end:02d}:00 ({window_h} h); inside={inside}")
+          print(f"monthly instance-hours at most {monthly_h} of {BUDGET_H}")
+          if monthly_h > BUDGET_H:
+              print(f"::warning::Keep-warm window needs {monthly_h} h a month, over Render's free {BUDGET_H} h. Shorten it.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"ping={'true' if inside else 'false'}\n")
+              out.write(f"monthly_hours={monthly_h}\n")
+
+      - name: Ping /health
+        if: steps.window.outputs.ping == 'true' && env.API_URL != ''
+        run: |
+          # First ping of the day wakes the service: allow Render's ~1 minute cold start.
+          curl --fail --silent --show-error --max-time 100 --retry 2 --retry-delay 10 "${API_URL%/}/health"

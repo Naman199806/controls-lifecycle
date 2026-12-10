@@ -9,8 +9,8 @@
  */
 import { ADD_DATA_CARDS, cardHref } from "../../components/shell/add-data-cards";
 import { NAV_ITEMS } from "../../components/shell/nav-items";
-import { lineSections } from "../lines/tabs";
-import { machineSections } from "../machines/tabs";
+import { lineDestinations } from "../lines/tabs";
+import { machineDestinations } from "../machines/tabs";
 
 export type SearchKind = "page" | "machine" | "line" | "plant" | "fault" | "catalog" | "incident";
 
@@ -87,9 +87,11 @@ export function rankSearch(items: SearchItem[], query: string, { limit = 30, per
 
 const EXTRA_KEYWORDS: Record<string, string[]> = {
   "Shift report": ["handover", "shift"], "Daily meeting": ["standup", "tier meeting", "huddle"],
-  "KPIs & losses": ["oee", "downtime", "pareto", "kpi"], Improvements: ["proposals", "kaizen", "payback"],
+  "KPIs and losses": ["oee", "downtime", "pareto", "kpi"], "Ideas to improve": ["proposals", "improvements", "kaizen", "payback"],
+  "All work": ["work orders", "stops", "pm", "to do"], Equipment: ["machines", "assets", "tree"],
   "PM plan": ["pm", "preventive", "fmea", "maintenance plan"], "PMs due": ["pm", "preventive", "maintenance"],
-  "Safety & quality": ["loto", "lockout", "audit"], LOTO: ["lockout", "tagout"], "OEE & downtime": ["oee", "mtbf", "mttr", "kpi"],
+  "Safety and quality": ["loto", "lockout", "audit"], "Lockout (LOTO)": ["lockout", "tagout"], "OEE and downtime": ["oee", "mtbf", "mttr", "kpi"],
+  "PLC program": ["devices", "hardware", "io", "risk"], Stops: ["incidents", "breakdowns"],
   "Line story": ["narrative", "weekly", "why"], "My work": ["today", "tasks", "technician"], Reports: ["scorecard", "export"],
   SOPs: ["sop", "procedure", "standard work"], Library: ["fmea", "doe", "drawings", "designs", "engineering"],
   History: ["timeline", "what happened", "log"], "Downtime log": ["stops", "downtime"], Notes: ["knowledge", "tips", "known issues"],
@@ -114,16 +116,13 @@ export function pageEntries(ctx: { lineId?: string | null; machineId?: string | 
   add({ kind: "page", label: "Installed base", href: "/installed-base", sublabel: "Find a part", keywords: ["devices", "inventory"] });
   add({ kind: "page", label: "Voice mode", href: ctx.lineId ? `/voice/${encodeURIComponent(ctx.lineId)}` : "/voice", sublabel: "Lines", keywords: ["voice", "speak", "hands free"] });
   for (const c of ADD_DATA_CARDS) add({ kind: "page", label: c.title, href: cardHref(c, ctx.lineId ?? null), sublabel: "Add data", keywords: c.keywords });
-  for (const s of lineSections(ctx.lineId ?? "_")) {
-    const pages = s.subs.length ? s.subs : [{ key: s.key, label: `Line ${s.label.toLowerCase()}`, href: s.href }];
-    for (const p of pages) {
-      add({ kind: "page", label: p.label, href: ctx.lineId ? p.href : "/lines", sublabel: `Line › ${s.label}`, keywords: EXTRA_KEYWORDS[p.label] });
-    }
+  // Brief 143: every line and machine page, the four line tabs, the three machine tabs and their More menus.
+  for (const p of lineDestinations(ctx.lineId ?? "_")) {
+    add({ kind: "page", label: p.label, href: ctx.lineId ? p.href : "/lines", sublabel: `Line › ${p.section}`, keywords: EXTRA_KEYWORDS[p.label] });
   }
   if (ctx.machineId) {
-    for (const s of machineSections(ctx.machineId, ctx.machineLineId ?? ctx.lineId)) {
-      const pages = s.subs.length ? s.subs : [{ key: s.key, label: `Machine ${s.label.toLowerCase()}`, href: s.href }];
-      for (const p of pages) add({ kind: "page", label: p.label, href: p.href, sublabel: `Machine › ${s.label}`, keywords: EXTRA_KEYWORDS[p.label] });
+    for (const p of machineDestinations(ctx.machineId, ctx.machineLineId ?? ctx.lineId)) {
+      add({ kind: "page", label: p.label, href: p.href, sublabel: `Machine › ${p.section}`, keywords: EXTRA_KEYWORDS[p.label] });
     }
   }
   return out;

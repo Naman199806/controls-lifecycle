@@ -1,0 +1,52 @@
+/**
+ * The answer first (brief 143): the sentences at the top of the line Overview. Formatting only: every number
+ * comes from the server's fixed rule (brief 141 `/focus/home`, the plant's own CMMS history). Pure: unit-tested.
+ */
+import type { FocusNumber } from "../focus/types";
+
+const whole = (v: number) => Math.round(v).toLocaleString("en-US");
+const short = (v: number) => (Math.round(v * 10) / 10).toLocaleString("en-US");
+
+export type AnswerTone = "good" | "bad" | "neutral";
+
+/** "62 minutes lost to stops this week, down from 95 in the baseline week." */
+export function lineAnswer(numbers: FocusNumber[], stopsThisWeek: number): { text: string; tone: AnswerTone } {
+  const d = numbers.find((x) => x.key === "downtime_minutes");
+  if (!d || d.this_week == null) return { text: stopsThisWeek ? `${stopsThisWeek} stops this week.` : "No stop data for this line yet.", tone: "neutral" };
+  const mins = Math.round(d.this_week);
+  const lead = mins === 0 ? "No minutes" : `${whole(mins)} ${mins === 1 ? "minute" : "minutes"}`;
+  if (d.baseline_week == null || d.change == null) return { text: `${lead} lost to stops this week. No baseline to compare with yet.`, tone: "neutral" };
+  if (Math.round(d.change) === 0) return { text: `${lead} lost to stops this week, the same as the baseline week.`, tone: "neutral" };
+  const dir = d.change < 0 ? "down" : "up";
+  return { text: `${lead} lost to stops this week, ${dir} from ${whole(d.baseline_week)} in the baseline week.`, tone: d.change < 0 ? "good" : "bad" };
+}
+
+/** The small line under a key number: "down from 95 min". Lower is better for all three. */
+export function numberChange(n: FocusNumber): string {
+  if (n.baseline_week == null || n.change == null) return "no baseline yet";
+  if (n.change === 0) return "same as baseline";
+  const unit = n.unit === "minutes" ? "min" : n.unit;
+  return `${n.change < 0 ? "down" : "up"} from ${short(n.baseline_week)} ${unit}`;
+}
+
+type Live = "running" | "stopped" | "faulted" | "idle" | "unknown";
+
+/** "3 of 4 machines running · stopped: Cap press". The dot follows the worst state. */
+export function liveSummary(machines: { name: string; state: Live | string }[]): { text: string; state: "running" | "stopped" | "idle" | "unknown" } {
+  if (!machines.length) return { text: "No live signal from this line", state: "unknown" };
+  const running = machines.filter((m) => m.state === "running").length;
+  const down = machines.filter((m) => m.state === "stopped" || m.state === "faulted").map((m) => m.name);
+  if (running === machines.length) return { text: `All ${machines.length} machine${machines.length === 1 ? "" : "s"} running`, state: "running" };
+  const text = `${running} of ${machines.length} machines running${down.length ? ` · stopped: ${down.join(", ")}` : ""}`;
+  return { text, state: down.length ? "stopped" : machines.some((m) => m.state === "idle") ? "idle" : "unknown" };
+}
+
+/** What is being done about the biggest loss: the first open work item on that machine, or a plain "nothing yet". */
+export function lossAction(
+  loss: { machine_id: string | null; machine: string; fault: string } | null,
+  open: { title: string; machine_id: string | null; href: string }[],
+): { text: string; href: string | null } | null {
+  if (!loss) return null;
+  const hit = open.find((o) => o.machine_id != null && o.machine_id === loss.machine_id);
+  return hit ? { text: `Being worked on: ${hit.title}`, href: hit.href } : { text: `Nothing open on ${loss.machine} for this yet.`, href: null };
+}

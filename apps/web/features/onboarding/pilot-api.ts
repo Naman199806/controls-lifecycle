@@ -1,7 +1,7 @@
 /** /onboard services (brief 107). Files go through the existing importers (machine ingest, manuals, storeroom,
  *  work orders); the pilot endpoints only read what they stored. Read-only toward plant systems. Without an API
  *  (sample mode) everything runs on the synthetic data in ./pilot-demo and nothing leaves the browser. */
-import { api, API_CONFIGURED, createClient } from "@/lib/api";
+import { api, ApiError, API_CONFIGURED, createClient } from "@/lib/api";
 import { createMachine, createStoreroom, ingestIntoMachine, listMachines, listStorerooms } from "@/features/plants/api";
 import { uploadManual } from "@/features/manuals/api";
 import { importWorkOrders } from "@/features/work-orders/api";
@@ -104,7 +104,8 @@ export async function withdrawResult(resultId: string): Promise<void> {
 
 /** Downloads a PDF / XLSX through the shared client (auth headers) and saves it with the server's filename. */
 export async function download(path: string, fallback: string): Promise<string> {
-  if (!API_CONFIGURED) return fallback;
+  // Brief 144: offline, say why no file comes instead of a button that silently does nothing (same as cad, loi, compliance).
+  if (!API_CONFIGURED) throw new ApiError("OFFLINE", `Sample data: ${fallback} is built by the API from your files. Connect the app to download it.`, 0, null);
   let blob: Blob | null = null;
   let name = fallback;
   const client = createClient({

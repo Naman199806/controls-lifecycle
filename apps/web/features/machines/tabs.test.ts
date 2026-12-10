@@ -1,111 +1,133 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { appRoutes, sample } from "../../components/shell/route-list";
-import { activeMachineSection, badgeText, MACHINE_SECTION_KEYS, machineSections } from "./tabs";
+import { activeMachineSection, badgeText, MACHINE_SECTION_KEYS, machineDestinations, machineMore, machineSections } from "./tabs";
 import { placeOf } from "../lines/hierarchy";
-import { activeLineSection, activePlantSection, LINE_SECTION_KEYS, lineSections, plantSections } from "../lines/tabs";
+import { activeLineSection, activePlantSection, LINE_SECTION_KEYS, lineDestinations, lineMore, lineSections, plantSections } from "../lines/tabs";
 
-test("line hub: 5 sections, fixed order, sub-pages as in brief 104", () => {
+test("line: four tabs (Overview, Equipment, Work, Improve), pills as in brief 143", () => {
   const s = lineSections("line-a1");
-  assert.deepEqual(s.map((x) => x.label), ["Overview", "Run", "Improve", "Plan", "Engineering"]);
+  assert.deepEqual(s.map((x) => x.label), ["Overview", "Equipment", "Work", "Improve"]);
   assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [
-    [],
-    ["Live", "Shift report", "Daily meeting", "PMs due"],
-    ["KPIs & losses", "Line story", "Improvements", "Simulate", "Ask the line", "Answer accuracy", "Readiness", "Projects", "Adoption"],
-    ["Roadmap", "Sourcing", "From the OEM"],
-    ["Line main", "Members", "Library", "FMEAs", "DOE", "Designs & fixtures", "SOPs", "Skills", "Safety & quality", "Changes"],
+    [], [], ["All work", "PM plan"], ["KPIs and losses", "Projects", "Changes", "Ideas to improve", "Line story", "Adoption"],
   ]);
-  assert.equal(s[0].href, "/lines/line-a1");
-  assert.equal(s[1].href, "/lines/line-a1/live", "a section opens on its first sub-page");
-  assert.equal(s[4].href, "/lines/line-a1/hub");
-  assert.equal(s[4].subs.find((p) => p.key === "safety")!.href, "/lines/line-a1/loto");
-  assert.equal(lineSections("l 1")[2].subs[0].href, "/lines/l%201/kpis");
+  assert.deepEqual(s.map((x) => x.href), ["/lines/line-a1", "/lines/line-a1/equipment", "/lines/line-a1/work", "/lines/line-a1/kpis"]);
+  assert.equal(lineSections("l 1")[3].subs[0].href, "/lines/l%201/kpis");
 });
 
-test("line hub: active section and sub-page from the URL", () => {
+test("line: everything else sits under one grouped More menu, one click away", () => {
+  const m = lineMore("line-a1");
+  assert.deepEqual(m.map((g) => g.label), ["Run the shift", "What the line knows", "Safety and people", "Plan and buy", "Check the setup"]);
+  const labels = m.flatMap((g) => g.items.map((p) => p.label));
+  for (const want of ["Library", "FMEAs", "DOE", "Designs and fixtures", "SOPs", "Skills", "Safety and quality", "Roadmap", "Sourcing", "From the OEM",
+    "Simulate", "Readiness", "Answer accuracy", "Members", "Daily meeting", "Shift report", "Live"]) assert.ok(labels.includes(want), want);
+  const href = Object.fromEntries(m.flatMap((g) => g.items).map((p) => [p.key, p.href]));
+  assert.equal(href.safety, "/lines/line-a1/loto");
+  assert.equal(href.library, "/lines/line-a1/engineering");
+  assert.equal(href.hub, "/lines/line-a1/hub");
+  const keys = [...s(lineSections("x")), ...m.flatMap((g) => g.items.map((p) => p.key))];
+  assert.equal(new Set(keys).size, keys.length, "every page in exactly one place");
+  function s(secs: ReturnType<typeof lineSections>) { return secs.flatMap((x) => x.subs.map((p) => p.key)); }
+});
+
+test("line: active tab, pill or More item from the URL", () => {
   const a = (p: string) => activeLineSection(p, "line-a1");
   assert.deepEqual(a("/lines/line-a1"), { section: "overview", sub: null });
   assert.deepEqual(a("/lines/line-a1/"), { section: "overview", sub: null });
-  assert.deepEqual(a("/lines/line-a1/shift"), { section: "run", sub: "shift" });
-  assert.deepEqual(a("/lines/line-a1/story"), { section: "improve", sub: "story" });
+  assert.deepEqual(a("/lines/line-a1/equipment?machine=m1"), { section: "equipment", sub: null });
+  assert.deepEqual(a("/lines/line-a1/work"), { section: "work", sub: "work" });
+  assert.deepEqual(a("/lines/line-a1/pm"), { section: "work", sub: "pm" });
   assert.deepEqual(a("/lines/line-a1/kpis"), { section: "improve", sub: "kpis" });
-  assert.deepEqual(a("/lines/line-a1/pm"), { section: "run", sub: "pm" });
-  assert.deepEqual(a("/lines/line-a1/engineering"), { section: "engineering", sub: "library" });
+  assert.deepEqual(a("/lines/line-a1/projects/p1"), { section: "improve", sub: "projects" });
+  assert.deepEqual(a("/lines/line-a1/changes/new"), { section: "improve", sub: "changes" });
   assert.deepEqual(a("/lines/line-a1/proposals?id=3"), { section: "improve", sub: "improvements" });
-  assert.deepEqual(a("/lines/line-a1/sops/sop-1"), { section: "engineering", sub: "sops" });
-  assert.deepEqual(a("/lines/line-a1/loto/audit"), { section: "engineering", sub: "safety" });
-  assert.deepEqual(a("/lines/line-a1/oem"), { section: "plan", sub: "oem" });
+  assert.deepEqual(a("/lines/line-a1/shift"), { section: "more", sub: "shift" });
+  assert.deepEqual(a("/lines/line-a1/engineering"), { section: "more", sub: "library" });
+  assert.deepEqual(a("/lines/line-a1/engineering/fmea/f1"), { section: "more", sub: "fmea" });
+  assert.deepEqual(a("/lines/line-a1/sops/sop-1"), { section: "more", sub: "sops" });
+  assert.deepEqual(a("/lines/line-a1/loto/audit"), { section: "more", sub: "safety" });
+  assert.deepEqual(a("/lines/line-a1/oem"), { section: "more", sub: "oem" });
   assert.equal(a("/lines/other/kpis"), null);
   assert.equal(a("/lines/line-a1x/kpis"), null);
 });
 
-test("every existing /lines/[id] route maps to exactly one line section", () => {
+test("every existing /lines/[id] route maps to exactly one tab or More item (no URL was removed)", () => {
   const routes = appRoutes().filter((r) => r.startsWith("/lines/[id]"));
-  assert.ok(routes.length >= 16, `found ${routes.length}`);
+  assert.ok(routes.length >= 38, `found ${routes.length}`);
+  const more = lineMore("x1").flatMap((g) => g.items);
   for (const r of routes) {
     const hit = activeLineSection(sample(r), "x1");
-    assert.ok(hit && LINE_SECTION_KEYS.includes(hit.section), r);
-    // Hits that are not the overview name a sub-page of that same section.
+    assert.ok(hit && [...LINE_SECTION_KEYS, "more"].includes(hit.section), r);
+    if (hit!.section === "more") { assert.ok(more.some((p) => p.key === hit!.sub), `${r} more ${hit!.sub}`); continue; }
     const sec = lineSections("x1").find((s) => s.key === hit!.section)!;
-    if (hit!.section !== "overview") assert.ok(sec.subs.some((p) => p.key === hit!.sub), `${r} sub ${hit!.sub}`);
+    if (sec.subs.length) assert.ok(sec.subs.some((p) => p.key === hit!.sub), `${r} sub ${hit!.sub}`);
   }
 });
 
-test("machine hub: 6 sections with the addendum's sub-pages", () => {
+test("machine: three tabs (Now, Parts and documents, History)", () => {
   const s = machineSections("mach-press", "line-a1");
-  assert.deepEqual(s.map((x) => x.label), ["Overview", "Performance", "Maintenance & history", "Troubleshoot", "Parts", "Knowledge"]);
-  assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [
-    [],
-    ["OEE & downtime", "Live", "Process"],
-    ["History", "PM plan", "Work orders", "Incidents", "Downtime log", "LOTO", "PLC changes"],
-    ["Ask / fault code", "PLC logic"],
-    ["Parts and spares", "Retrofit", "Fixtures", "Quotes"],
-    ["Notes", "Manuals", "SOPs", "HMI view"],
-  ]);
-  const href = Object.fromEntries(s.flatMap((x) => x.subs).map((p) => [p.key, p.href]));
-  assert.equal(href.kpis, "/machines/mach-press/performance");
-  assert.equal(href.live, "/lines/line-a1/live?machine=mach-press");
-  assert.equal(href.pm, "/machines/mach-press/pm");
+  assert.deepEqual(s.map((x) => x.label), ["Now", "Parts and documents", "History"]);
+  assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [[], ["Parts and spares", "PLC program", "Manuals"], []]);
+  assert.deepEqual(s.map((x) => x.href), ["/machines/mach-press", "/machines/mach-press/parts", "/machines/mach-press/history"]);
+  assert.equal(s[1].subs[1].href, "/machines/mach-press/devices");
+});
+
+test("machine: the other pages are in its grouped More menu", () => {
+  const m = machineMore("mach-press", "line-a1");
+  assert.deepEqual(m.map((g) => g.label), ["Fix a fault", "Performance", "Maintenance", "Upgrade and buy", "On the floor"]);
+  const href = Object.fromEntries(m.flatMap((g) => g.items).map((p) => [p.key, p.href]));
+  assert.equal(href.logic, "/machines/mach-press/fault-trace");
+  assert.equal(href.process, "/machines/mach-press/process");
+  assert.equal(href.retrofit, "/machines/mach-press/retrofit");
   assert.equal(href.loto, "/machines/mach-press/loto");
-  assert.equal(href.workorders, "/machines/mach-press/work-orders");
+  assert.equal(href.kpis, "/machines/mach-press/performance");
+  assert.equal(href.notes, "/machines/mach-press/knowledge");
+  assert.equal(href.live, "/lines/line-a1/live?machine=mach-press");
   assert.equal(href.fixtures, "/cad?machine=mach-press");
   assert.equal(href.quotes, "/sourcing/new?machine=mach-press&line=line-a1");
   assert.equal(href.sops, "/lines/line-a1/sops");
-  assert.equal(href.history, "/machines/mach-press/history");
-  assert.equal(href.notes, "/machines/mach-press/knowledge");
   assert.equal(href.hmi, "/hmi/setup/mach-press");
-  assert.equal(machineSections("m 1")[1].subs.find((p) => p.key === "live")!.href, "/machines/m%201/performance",
+  assert.equal(machineMore("m 1").flatMap((g) => g.items).find((p) => p.key === "live")!.href, "/machines/m%201/performance",
     "without a line, Live falls back to Performance (there is no machine-only live view)");
 });
 
-test("machine hub: active section from the URL", () => {
+test("machine: active tab or More item from the URL", () => {
   const a = (p: string) => activeMachineSection(p, "mach-press");
-  assert.deepEqual(a("/machines/mach-press"), { section: "overview", sub: null });
-  assert.deepEqual(a("/machines/mach-press/performance"), { section: "performance", sub: "kpis" });
-  assert.deepEqual(a("/machines/mach-press/process"), { section: "performance", sub: "process" });
-  assert.deepEqual(a("/machines/mach-press/pm"), { section: "maintenance", sub: "pm" });
-  assert.deepEqual(a("/machines/mach-press/incidents"), { section: "maintenance", sub: "incidents" });
-  assert.deepEqual(a("/machines/mach-press/troubleshoot"), { section: "troubleshoot", sub: "ask" });
-  assert.deepEqual(a("/machines/mach-press/changes"), { section: "maintenance", sub: "changes" });
-  assert.deepEqual(a("/machines/mach-press/downtime"), { section: "maintenance", sub: "downtime" });
-  assert.deepEqual(a("/machines/mach-press/knowledge"), { section: "knowledge", sub: "notes" });
-  assert.deepEqual(a("/machines/mach-press/retrofit"), { section: "parts", sub: "retrofit" });
-  assert.deepEqual(a("/machines/mach-press/manuals"), { section: "knowledge", sub: "manuals" });
-  assert.deepEqual(a("/cad?machine=mach-press"), { section: "parts", sub: "fixtures" });
-  assert.deepEqual(a("/sourcing/new?machine=mach-press&line=l"), { section: "parts", sub: "quotes" });
-  assert.deepEqual(a("/hmi/setup/mach-press"), { section: "knowledge", sub: "hmi" });
+  assert.deepEqual(a("/machines/mach-press"), { section: "now", sub: null });
+  assert.deepEqual(a("/machines/mach-press/parts"), { section: "parts", sub: "spares" });
+  assert.deepEqual(a("/machines/mach-press/devices"), { section: "parts", sub: "program" });
+  assert.deepEqual(a("/machines/mach-press/manuals"), { section: "parts", sub: "manuals" });
+  assert.deepEqual(a("/machines/mach-press/history"), { section: "history", sub: null });
+  assert.deepEqual(a("/machines/mach-press/performance"), { section: "more", sub: "kpis" });
+  assert.deepEqual(a("/machines/mach-press/troubleshoot"), { section: "more", sub: "ask" });
+  assert.deepEqual(a("/machines/mach-press/fault-trace"), { section: "more", sub: "logic" });
+  assert.deepEqual(a("/machines/mach-press/pm"), { section: "more", sub: "pm" });
+  assert.deepEqual(a("/cad?machine=mach-press"), { section: "more", sub: "fixtures" });
+  assert.deepEqual(a("/sourcing/new?machine=mach-press&line=l"), { section: "more", sub: "quotes" });
+  assert.deepEqual(a("/hmi/setup/mach-press"), { section: "more", sub: "hmi" });
   assert.equal(a("/machines/other/process"), null);
 });
 
-test("every existing /machines/[id] route maps to exactly one machine section", () => {
+test("every existing /machines/[id] route maps to exactly one tab or More item", () => {
   const routes = appRoutes().filter((r) => r.startsWith("/machines/[id]") || r.startsWith("/hmi/"));
-  assert.ok(routes.length >= 17, `found ${routes.length}`);
+  assert.ok(routes.length >= 18, `found ${routes.length}`);
+  const more = machineMore("x1", "l1").flatMap((g) => g.items);
   for (const r of routes) {
     const hit = activeMachineSection(sample(r), "x1");
-    assert.ok(hit && MACHINE_SECTION_KEYS.includes(hit.section), r);
+    assert.ok(hit && [...MACHINE_SECTION_KEYS, "more"].includes(hit.section), r);
+    if (hit!.section === "more") { assert.ok(more.some((p) => p.key === hit!.sub), `${r} more ${hit!.sub}`); continue; }
     const sec = machineSections("x1", "l1").find((s) => s.key === hit!.section)!;
-    if (hit!.section !== "overview") assert.ok(sec.subs.some((p) => p.key === hit!.sub), `${r} sub ${hit!.sub}`);
+    if (sec.subs.length) assert.ok(sec.subs.some((p) => p.key === hit!.sub), `${r} sub ${hit!.sub}`);
   }
+});
+
+test("search lists every line and machine page, More ones included", () => {
+  const d = lineDestinations("l1");
+  assert.ok(d.some((x) => x.label === "FMEAs" && x.section === "More › What the line knows"));
+  assert.ok(d.some((x) => x.label === "Equipment" && x.href === "/lines/l1/equipment"));
+  const m = machineDestinations("m1", "l1");
+  assert.ok(m.some((x) => x.label === "PLC logic" && x.section === "More › Fix a fault"));
+  assert.ok(m.some((x) => x.label === "Machine now" && x.href === "/machines/m1"));
 });
 
 test("plant hub: Overview, Roadmap, Sharing, Add data", () => {
@@ -129,15 +151,16 @@ test("strict hierarchy: every app route maps to exactly one place (plant, line, 
     if (r.startsWith("/machines/[id]") || r.startsWith("/hmi/")) assert.equal(place.level, "machine", r);
   }
   // Machine-specific tools never sit on a line: PM plans, machine KPIs, incidents and LOTO of one machine.
-  assert.deepEqual(placeOf("/machines/m1/pm"), { level: "machine", id: "m1", section: "maintenance", sub: "pm" });
-  assert.deepEqual(placeOf("/cad?machine=m1"), { level: "machine", id: "m1", section: "parts", sub: "fixtures" });
+  assert.deepEqual(placeOf("/machines/m1/pm"), { level: "machine", id: "m1", section: "more", sub: "pm" });
+  assert.deepEqual(placeOf("/cad?machine=m1"), { level: "machine", id: "m1", section: "more", sub: "fixtures" });
+  assert.deepEqual(placeOf("/lines/l1/work"), { level: "line", id: "l1", section: "work", sub: "work" });
   assert.deepEqual(placeOf("/my-work"), { level: "app", area: "Incidents" });
   assert.deepEqual(placeOf("/plants/p1/sharing"), { level: "plant", id: "p1", section: "sharing", sub: null });
 });
 
-test("no hub ever shows more than 6 primary tabs", () => {
-  assert.ok(lineSections("l").length <= 6);
-  assert.ok(machineSections("m", "l").length <= 6);
+test("brief 143: a line shows 4 tabs, a machine 3, a plant at most 6", () => {
+  assert.equal(lineSections("l").length, 4);
+  assert.equal(machineSections("m", "l").length, 3);
   assert.ok(plantSections("p").length <= 6);
 });
 

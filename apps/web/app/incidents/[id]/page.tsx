@@ -1,10 +1,10 @@
 "use client";
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, PageHeader } from "@/components/ui/primitives";
 import { getIncident } from "@/features/incidents/api";
+import { RecordChain } from "@/features/lines/record-chain";
 import { IncidentDetail, IncidentHeader } from "@/features/incidents/incident-view";
 import { POLL_MS } from "@/features/incidents/logic";
 import { usePoll } from "@/features/live/use-poll";
@@ -33,7 +33,8 @@ function IncidentInner() {
   }
   return (
     <div className="mx-auto max-w-[1400px]">
-      <Breadcrumbs items={[{ label: "Incidents", href: "/incidents" }, { label: view.title }]} />
+      {/* Brief 143: Plant › Line › Machine › the stop, every level a link up. */}
+      <RecordChain lineId={view.line_id} machineId={view.machine_id} tail={[{ label: "Stops", href: "/incidents" }, { label: view.title }]} />
       <PageHeader title={view.title} description={<IncidentHeader view={view} />}
         actions={
           <div className="flex flex-wrap items-center gap-2">

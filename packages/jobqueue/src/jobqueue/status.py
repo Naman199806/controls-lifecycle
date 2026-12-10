@@ -33,7 +33,7 @@ class JobError(BaseModel):
 
 class JobStatus(BaseModel):
     job_id: str
-    state: Literal["queued", "running", "succeeded", "failed"]
+    state: Literal["queued", "running", "succeeded", "failed", "interrupted"]
     result: Optional[dict[str, Any]] = None
     error: Optional[JobError] = None
     request_id: str

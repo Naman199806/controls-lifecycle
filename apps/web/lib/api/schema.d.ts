@@ -18981,7 +18981,7 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "queued" | "running" | "succeeded" | "failed";
+            state: "queued" | "running" | "succeeded" | "failed" | "interrupted";
             /**
              * Tenant Id
              * @default

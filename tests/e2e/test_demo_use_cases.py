@@ -110,50 +110,48 @@ def test_off_industry_citation_is_refused():
         seed_demo.check_use_cases(b, [ghost])
 
 
-def _filler_cost() -> float:
-    return next(cost for specs in seed_demo.LAYOUT.values() for name, _c, cost, *_ in specs
-                if name == "Filler PLC Cell")
-
-
-def test_results_use_the_filler_downtime_setting_and_label_every_number():
-    cost = _filler_cost()
+def test_results_use_the_plants_own_cost_and_label_every_number():
+    """Brief 150: the numbers come from the one demo story's stops and the plant's own cost of downtime."""
+    cost = seed_demo.COST_PER_HOUR
+    assert cost == 21600
     results = seed_demo.use_case_results(cost)
     by_id = {r["id"]: r for r in results}
     assert len(results) == 5
     for r in results:
         assert r["numbers"], r["id"]
+        assert seed_demo.STORY["pilot"]["start"] <= r["date"][:10] <= seed_demo.STORY["pilot"]["end"], r["id"]
         for n in r["numbers"]:
             assert n["source"] == seed_demo.DEMO_LABEL or n["source"] in seed_demo.load_benchmarks(), n
 
-    night = {n["key"]: n for n in by_id["night-shift-filler-stop"]["numbers"]}
-    assert night["minutes_with"]["value"] == 18
-    assert night["minutes_saved"]["value"] == night["minutes_without"]["value"] - 18
-    assert night["dollars_saved"]["value"] == round(night["minutes_saved"]["value"] / 60 * cost)
-    assert night["dollars_saved"]["source"] == seed_demo.DEMO_LABEL
+    night = {n["key"]: n["value"] for n in by_id["night-shift-filler-stop"]["numbers"]}
+    assert night == {"minutes_with": 45, "minutes_before": 102.5, "minutes_saved": 57.5, "dollars_saved": 20700}
 
     enbt = {n["key"]: n for n in by_id["discontinued-ethernet-bridge"]["numbers"]}
     assert enbt["discontinued_on"]["value"] == "2021-12-31"
     assert enbt["discontinued_on"]["source"] == "rockwell-1756-enbt"
+    assert enbt["on_shelf"]["value"] == 0 and enbt["exposure_dollars"]["value"] == 172800
 
-    retro = {n["key"]: n for n in by_id["retrofit-proves-itself"]["numbers"]}
-    assert retro["oee_gain_points"]["value"] == 3.1
-    assert retro["days_each_side"]["value"] == 10
-    assert retro["payback_days"]["value"] == round(
-        seed_demo.RETROFIT_COST / (3.1 / 100 * seed_demo.PLANNED_HOURS_PER_DAY * cost), 1)
+    retro = {n["key"]: n["value"] for n in by_id["retrofit-proves-itself"]["numbers"]}
+    assert retro == {"head4_before": 3, "head4_before_minutes": 230, "head4_after": 0,
+                     "downtime_cost_before": 82800, "part_cost": 310}
+
+    new = {n["key"]: n["value"] for n in by_id["new-tech-expert-retired"]["numbers"]}
+    assert new["minutes_with"] == 40 and new["minutes_saved"] == 62.5 and new["cited_sources"] == 2
 
 
-def test_oee_gain_comes_from_ten_production_days_each_side():
-    assert len(seed_demo.OEE_BEFORE) == len(seed_demo.OEE_AFTER) == 10
-    assert seed_demo.oee_gain(seed_demo.OEE_BEFORE, seed_demo.OEE_AFTER) == 3.1
+def test_baseline_mean_is_the_same_fault_before_the_pilot():
+    assert seed_demo.baseline_mean("Filler", "F201") == 102.5   # (95 + 110 + 100 + 105) / 4
     with pytest.raises(ValueError):
-        seed_demo.oee_gain([], [70.0])
+        seed_demo.baseline_mean("Filler", "NOPE")
 
 
 def test_enbt_scenario_matches_the_parsed_filler():
-    """The discontinued bridge in story 2 is really installed in the demo filler (real L5X parser)."""
+    """The discontinued bridge in story 2 is really installed in the story's filler (real L5X parser) and the
+    storeroom (real importer) has none on the shelf."""
     data = seed_demo.load_demo_data()
-    filler = next(m for specs in data.machines.values() for m in specs if m[0] == "Filler PLC Cell")
+    filler = next(m for specs in data.machines.values() for m in specs if m[0] == "Filler")
     assert any(d.catalog_number == "1756-ENBT" for d in filler[3])
+    assert [i.qty_on_hand for i in data.items if i.catalog_number == "1756-ENBT"] == [0]
 
 
 def test_talk_track_covers_every_story():

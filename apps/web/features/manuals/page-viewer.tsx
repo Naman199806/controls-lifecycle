@@ -34,7 +34,7 @@ export function PageViewer({ machineId, part, filename, onClose }:
     <Card className="rounded-none border-0 shadow-none">
       <CardHeader
         title={<span id="page-viewer-h">Page {part.page}{page.data ? <span className="font-normal text-ink-muted"> of {page.data.page_count}</span> : null}</span>}
-        subtitle={<>{filename ?? "Manual"} · evidence for <span className="font-mono">{part.part_number}</span></>}
+        subtitle={<>{filename ?? "Manual"} · {part.part_number ? <>evidence for <span className="font-mono">{part.part_number}</span></> : "the page an answer cites"}</>}
         actions={<Button ref={closeBtn} variant="secondary" onClick={onClose} aria-label="Close page">Close</Button>}
       />
       <div className="px-4 py-3">
@@ -52,7 +52,7 @@ export function PageViewer({ machineId, part, filename, onClose }:
               ))}
             </ol>
             <p className="mt-2 text-xs text-ink-muted">
-              {hit >= 0 ? <>Line {hit + 1} is the quoted line this row came from.</> : <>The quoted line was not found on this page. Reject the row if it does not match the manual.</>}
+              {hit >= 0 ? <>Line {hit + 1} is the quoted line this row came from.</> : part.quote ? <>The quoted line was not found on this page. Reject the row if it does not match the manual.</> : <>The page as it is in the manual.</>}
             </p>
           </>
         )}

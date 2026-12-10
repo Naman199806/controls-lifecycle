@@ -56,7 +56,10 @@ function Losses({ c }: { c: Cockpit }) {
           {l.rows.map((r, n) => (
             <li key={r.key} className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
               <span className="min-w-0">
-                <span className="text-sm font-medium text-ink">{n + 1}. {r.label}</span>
+                {/* Brief 144: the loss opens where it is explained (the machine's downtime by reason). */}
+                {r.machine_id
+                  ? <Link href={`/machines/${encodeURIComponent(r.machine_id)}/performance`} className="text-sm font-medium text-ink underline-offset-2 hover:underline">{n + 1}. {r.label}</Link>
+                  : <span className="text-sm font-medium text-ink">{n + 1}. {r.label}</span>}
                 {r.machine_name && (
                   <span className="ml-2 text-xs text-ink-muted">
                     <Link href={r.machine_href ?? "#"} className="underline">{r.machine_name}</Link>

@@ -1,4 +1,5 @@
 "use client";
+import { ServerStatusFooter, StaleDataNote } from "@/features/server-status";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -61,12 +62,14 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
       <Drawer open={drawerOpen} onClose={closeDrawer} />
 
-      <div className="min-w-0 flex-1">
+      <div className="flex min-h-[calc(100vh-3.5rem)] min-w-0 flex-1 flex-col md:min-h-screen">
         <style>{HIDE_PAGE_CRUMBS}</style>
         <Suspense fallback={<div data-shell-chrome className="h-12 border-b border-line bg-surface" />}><ContextBar /></Suspense>
-        <main id="main" className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-5 md:px-8 md:py-7">
+        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-6 pt-5 md:px-8 md:py-7">
+          <StaleDataNote />
           {children}
         </main>
+        <ServerStatusFooter className="mb-24 md:mb-0" />
       </div>
 
       <Suspense fallback={null}><ShellExtras /></Suspense>

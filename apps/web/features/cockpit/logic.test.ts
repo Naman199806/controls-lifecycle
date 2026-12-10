@@ -48,3 +48,14 @@ test("an unknown line gets the empty cockpit that says what to connect", () => {
   assert.match(c.health.empty ?? "", /Upload a MES/);
   assert.equal(c.projects, null);
 });
+
+// Brief 144: Home (this cockpit) and the line story read the same week, so OEE and the top loss agree page to page.
+test("demo cockpit shows the same OEE and top losses as the line's KPI week", async () => {
+  const { DEMO_LINE_KPIS } = await import("../kpis/demo-data");
+  const c = mockCockpit("line-a1");
+  assert.equal(c.health.week.oee, DEMO_LINE_KPIS.current.oee);
+  assert.equal(c.health.today.oee, DEMO_LINE_KPIS.trend[DEMO_LINE_KPIS.trend.length - 1].oee);
+  assert.deepEqual(c.losses.rows.map((r) => [r.label, r.minutes]),
+    DEMO_LINE_KPIS.top_losses.slice(0, 3).map((l) => [l.reason_text, l.minutes]));
+  for (const i of c.do_today.items) assert.doesNotMatch(i.href, /\/incidents\/i\d|changes\/cr1$/);
+});

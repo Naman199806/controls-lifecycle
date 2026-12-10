@@ -102,3 +102,22 @@ test("mock: uploading twice adds the rows once", () => {
   assert.equal(again.rule_rows + again.ai_rows, 0);
   assert.equal(mockManuals.parts(db, "mach-wrap").length, 8);
 });
+
+// Brief 144: a citation link (?document=…&page=…) opens the cited page; anything else opens nothing.
+test("citedPage turns a citation link into a page to open", async () => {
+  const { citedPage } = await import("./logic");
+  const p = citedPage("doc-manual-cp200", "14");
+  assert.equal(p?.document_id, "doc-manual-cp200");
+  assert.equal(p?.page, 14);
+  assert.equal(p?.part_number, "");
+  assert.equal(p?.quote, null);
+  assert.equal(citedPage(null, "14"), null);
+  assert.equal(citedPage("d", null), null);
+  assert.equal(citedPage("d", "0"), null);
+  assert.equal(citedPage("d", "x"), null);
+});
+
+test("the demo manual has the fault-table page that answers cite (p.14)", () => {
+  const page = mockManuals.page("doc-manual-cp200", 14);
+  assert.ok(page.lines.some((l) => l.includes("E-415")));
+});
