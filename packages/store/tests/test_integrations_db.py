@@ -112,6 +112,10 @@ def test_config_is_checked(a):
             integrations.connect(s, "fiix", secret_ref="env:CMMS_F", config={"plant_id": str(uuid.uuid4())})
         with pytest.raises(StoreInvalidInput):
             integrations.connect(s, "maximo", secret_ref="env:CMMS_F")
+        with pytest.raises(StoreInvalidInput):
+            integrations.connect(s, "maintainx", secret_ref="env:CMMS_M", config={"organization_id": "acme"})
+        m, _ = integrations.connect(s, "maintainx", secret_ref="env:CMMS_M", config={"organization_id": "4242"})
+        assert m.config == {"organization_id": "4242"}      # non-secret: a multi-organization key's org
 
 
 def test_rls_isolates_tenants(a, b):

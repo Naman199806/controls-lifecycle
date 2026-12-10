@@ -1,12 +1,31 @@
 /** Offline integrations: same shapes and rules as the API, synthetic data, never a real key. */
 import { ApiError } from "../../lib/api/client";
-import type { ConnectIn, Integration, IntegrationKindInfo, IntegrationPage } from "./types";
-import { KIND_LABEL, validateConnect } from "./logic";
+import type { ConnectIn, Integration, IntegrationKind, IntegrationKindInfo, IntegrationPage, IntegrationTestIn, IntegrationTestOut, IntegrationTestReason } from "./types";
+import { KIND_LABEL, REASON_TEXT, validateConnect } from "./logic";
 
 export const KINDS: IntegrationKindInfo[] = [
-  { kind: "maintainx", label: "MaintainX", needs_base_url: false, key_hint: "API key from MaintainX Settings > Integrations > API keys (read access is enough)" },
-  { kind: "fiix", label: "Fiix", needs_base_url: true, key_hint: "appKey:accessKey:secretKey from Fiix Settings > API applications" },
+  { kind: "maintainx", label: "MaintainX", needs_base_url: false, key_hint: "REST API key from MaintainX Settings > Organization Settings > Integrations > API Keys > + New Key (shown once)" },
+  { kind: "fiix", label: "Fiix", needs_base_url: true, key_hint: "appKey:accessKey:secretKey from Fiix Settings > Connect Management > MA Connect API Application Settings > New Api Application" },
 ];
+
+/** Offline "Test connection": a key containing a reason word (wrong, denied, slow, multi) shows that failure. */
+const MOCK_FAILS: [string, IntegrationTestReason, number | null][] = [
+  ["wrong", "wrong_key", 401], ["denied", "no_permission", 403], ["slow", "rate_limited", 429], ["multi", "needs_organization", 400],
+];
+
+const MOCK_RESOURCES: Record<IntegrationKind, IntegrationTestOut["resources"]> = {
+  maintainx: [
+    { resource: "locations", count: 3, complete: true, fields: ["address", "createdAt", "description", "id", "name", "parentId", "updatedAt"], found: ["id", "line name"], missing: [], missing_required: [] },
+    { resource: "assets", count: 24, complete: true, fields: ["assetTypes", "createdAt", "criticalityId", "description", "extraFields", "id", "locationId", "manufacturer", "model", "name", "parentId", "serialNumber", "updatedAt"], found: ["id", "name", "location", "parent", "manufacturer", "model", "serial", "criticality", "category", "updated at"], missing: [], missing_required: [] },
+    { resource: "parts", count: 40, complete: true, fields: ["barcode", "createdAt", "extraFields", "id", "name", "updatedAt", "vendors"], found: ["id", "part number"], missing: [], missing_required: [] },
+    { resource: "work_orders", count: 18, complete: true, fields: ["asset", "categories", "completedAt", "createdAt", "description", "extraFields", "id", "parts", "priority", "sequentialId", "status", "title", "type", "updatedAt"], found: ["id", "opened", "closed", "asset", "parts", "type", "title", "updated at"], missing: [], missing_required: [] },
+  ],
+  fiix: [
+    { resource: "locations", count: 2, complete: true, fields: ["bolIsSite", "id", "intKind", "intUpdated", "strCode", "strName"], found: ["id", "line name"], missing: [], missing_required: [] },
+    { resource: "assets", count: 31, complete: true, fields: ["bolIsSite", "id", "intAssetLocationID", "intAssetParentID", "intCategoryID", "intKind", "intSiteID", "intUpdated", "strCode", "strCriticality", "strMake", "strModel", "strName", "strSerialNumber"], found: ["code", "name", "make", "model", "serial", "location", "parent", "category", "criticality", "kind", "updated at"], missing: [], missing_required: [] },
+    { resource: "work_orders", count: 22, complete: true, fields: ["dtmDateCompleted", "dtmDateCreated", "id", "intMaintenanceTypeID", "intPriorityID", "intUpdated", "strCode", "strDescription"], found: ["code", "opened", "closed", "type", "updated at"], missing: [], missing_required: [] },
+  ],
+};
 
 export type MockIntegrationDb = { items: Integration[]; seq: number; vault: boolean };
 
@@ -40,6 +59,7 @@ export const mockIntegrations = {
     const existing = db.items.find((i) => i.kind === body.kind);
     const host = body.base_url ? `https://${body.base_url.replace(/^https:\/\//i, "").replace(/\/(api\/?)?$/i, "").toLowerCase()}` : null;
     const next = base({
+      organization_id: body.organization_id?.trim() || null,
       id: existing?.id ?? `0193c000-0000-7000-8000-0000000c${String(++db.seq).padStart(4, "0")}`,
       kind: body.kind, label: KIND_LABEL[body.kind], base_url: host,
       secret_source: mode === "paste" ? "vault" : "env", secret_env: mode === "env" ? body.secret_env!.trim() : null,
@@ -47,6 +67,26 @@ export const mockIntegrations = {
     });
     db.items = [...db.items.filter((i) => i.kind !== body.kind), next].sort((a, b) => a.kind.localeCompare(b.kind));
     return next;
+  },
+  test(db: MockIntegrationDb, body: IntegrationTestIn): IntegrationTestOut {
+    const item = body.integration_id ? db.items.find((i) => i.id === body.integration_id) : undefined;
+    if (body.integration_id && !item) throw new ApiError("NOT_FOUND", "integration not found", 404, null);
+    const kind = item?.kind ?? body.kind;
+    if (!kind) throw new ApiError("REQUEST_INVALID", "Say which CMMS to test (kind)", 422, null);
+    const given = [body.api_key, body.secret_env, body.integration_id].filter(Boolean).length;
+    if (given !== 1) throw new ApiError("REQUEST_INVALID", "Give one of: the API key, the name of a host secret, or an existing connection", 422, null);
+    const checked_at = new Date().toISOString();
+    const fail = (reason: IntegrationTestReason, status: number | null): IntegrationTestOut =>
+      ({ kind, ok: false, mapping_ok: false, reason, message: REASON_TEXT[reason].fix[kind], status, resources: [], requests: 1, checked_at });
+    if (kind === "fiix" && !item) {
+      const bad = validateConnect("fiix", body.api_key ? "paste" : "env", { apiKey: body.api_key ?? "", secretEnv: body.secret_env ?? "", baseUrl: body.base_url ?? "" });
+      if (bad?.includes("address")) return fail("wrong_address", null);
+      if (bad?.includes("appKey")) return fail("wrong_key", null);
+    }
+    const key = (body.api_key ?? body.secret_env ?? "").toLowerCase();
+    for (const [word, reason, status] of MOCK_FAILS) if (key.includes(word)) return fail(reason, status);
+    const resources = MOCK_RESOURCES[kind].map((r) => ({ ...r, fields: [...r.fields], found: [...r.found] }));
+    return { kind, ok: true, mapping_ok: true, reason: null, message: null, status: null, resources, requests: resources.length + 1, checked_at };
   },
   sync(db: MockIntegrationDb, id: string): { job_id: string; state: string } {
     const i = db.items.find((x) => x.id === id);

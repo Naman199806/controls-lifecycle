@@ -101,6 +101,16 @@ def changed_since(items: list[dict], since: Optional[str], key: str) -> list[dic
     return out
 
 
+def _refusal_reason(status: int, body: Any) -> Optional[str]:
+    """Why a 4xx happened, as a fixed word (never the vendor's text, which could echo input)."""
+    text = str(body.get("error") or body.get("message") or "") if isinstance(body, Mapping) else ""
+    if status == 400 and "organization" in text.lower():
+        return "needs_organization"        # MaintainX: a multi-organization key needs x-organization-id
+    if status in (404, 405):
+        return "not_found"                 # usually a wrong address
+    return None
+
+
 class ReadOnlyClient:
     """Base: sends through the transport with bounded retries. Subclasses only build read requests."""
     kind = "cmms"
@@ -130,21 +140,38 @@ class ReadOnlyClient:
                 attempt += 1
                 continue
             if 200 <= resp.status < 300:
-                return resp.body
+                wait = self._check_body(resp.body)          # vendor errors inside a 200 (Fiix) raise here
+                if wait is None:
+                    return resp.body
+                if attempt >= self._retry.max_retries:
+                    raise CmmsRateLimited(f"{self.kind} still throttles after {attempt} retries",
+                                          details={"status": resp.status, "retries": attempt})
+                self._sleep(min(self._retry.max_retry_after_s, max(0.0, wait)))
+                attempt += 1
+                continue
             if resp.status in (401, 403):
                 raise CmmsAuthError(f"{self.kind} refused the key (HTTP {resp.status}); check it in "
                                     "Settings > Integrations", details={"status": resp.status})
             retryable = resp.status == 429 or resp.status >= 500
             if not retryable:
-                raise CmmsRequestError(f"{self.kind} refused the request (HTTP {resp.status})",
-                                       details={"status": resp.status})
+                details: dict[str, Any] = {"status": resp.status}
+                reason = _refusal_reason(resp.status, resp.body)
+                if reason:
+                    details["reason"] = reason
+                raise CmmsRequestError(f"{self.kind} refused the request (HTTP {resp.status})", details=details)
             if attempt >= self._retry.max_retries:
                 err = CmmsRateLimited if resp.status == 429 else CmmsUnavailable
                 raise err(f"{self.kind} still answers HTTP {resp.status} after {attempt} retries",
                           details={"status": resp.status, "retries": attempt})
             headers = {k.lower(): v for k, v in (resp.headers or {}).items()}
-            self._sleep(self._retry.delay(attempt, headers.get("retry-after") if resp.status == 429 else None))
+            # 429: Retry-After when sent; MaintainX documents X-Rate-Limit-Reset (seconds) instead.
+            hint = (headers.get("retry-after") or headers.get("x-rate-limit-reset")) if resp.status == 429 else None
+            self._sleep(self._retry.delay(attempt, hint))
             attempt += 1
+
+    def _check_body(self, body: Any) -> Optional[float]:
+        """A 2xx body that is really an error raises here; a throttle answer returns seconds to wait."""
+        return None
 
     def _check_limits(self, resource: str, pages: int, items: int) -> None:
         if pages > self.max_pages or items > self.max_items:

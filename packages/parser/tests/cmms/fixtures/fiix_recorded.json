@@ -1,44 +1,167 @@
 {
-  "_note": "Synthetic Fiix FindResponse bodies (no customer data), keyed by className. Shapes follow docs/integrations/cmms.md; fields marked unverified there are best-effort.",
-  "Asset": [
-    {"_maCn": "FindResponse", "totalObjects": 4, "objects": [
-      {"id": 11, "strName": "Packaging hall", "strCode": "SITE-PK", "bolIsSite": 1, "intSiteID": null,
-       "dtmDateLastModified": "2026-11-01 08:00:00"},
-      {"id": 12, "strName": "Packaging line 1 case packer", "strCode": "FX-100", "strMake": "Bosch",
-       "strModel": "CUT 120", "strSerialNumber": "BP-1", "intSiteID": 11, "intAssetParentID": null,
-       "strCategory": "Packaging", "intPriority": 2, "dtmDateLastModified": "2026-11-20 10:00:00"}
-    ]},
-    {"_maCn": "FindResponse", "totalObjects": 4, "objects": [
-      {"id": 13, "strName": "Vision inspection camera", "strCode": "FX-101", "strMake": "Keyence",
-       "strModel": "CV-X480", "strSerialNumber": "KY-55", "intSiteID": 11, "intAssetParentID": 12,
-       "dtmDateLastModified": "2026-11-21 10:00:00"},
-      {"id": 14, "strName": "Spare motor", "strCode": "", "dtmDateLastModified": "2026-11-21 10:00:00"}
-    ]}
-  ],
-  "MaintenanceType": [
-    {"_maCn": "FindResponse", "totalObjects": 2, "objects": [
-      {"id": 1, "strName": "Corrective"}, {"id": 2, "strName": "Preventive"}
-    ]}
-  ],
-  "Part": [
-    {"_maCn": "FindResponse", "totalObjects": 1, "objects": [
-      {"id": 81, "strName": "Power supply 1769-PA4", "strCode": "1769-PA4", "dtmDateLastModified": "2026-11-01 08:00:00"}
-    ]}
-  ],
-  "WorkOrder": [
-    {"_maCn": "FindResponse", "totalObjects": 2, "objects": [
-      {"id": 401, "strCode": "WO#00412", "strDescription": "Case packer jammed", "intMaintenanceTypeID": 1,
-       "dtmDateCreated": "2026-11-22 06:15:00", "dtmDateCompleted": "2026-11-22 07:00:00",
-       "dtmDateLastModified": "2026-11-22 07:00:00"},
-      {"id": 402, "strCode": "WO#00413", "strDescription": "Monthly PM", "intMaintenanceTypeID": 2,
-       "dtmDateCreated": "2026-11-25 06:00:00", "dtmDateCompleted": null,
-       "dtmDateLastModified": "2026-11-25 06:00:00"}
-    ]}
-  ],
-  "WorkOrderAsset": [
-    {"_maCn": "FindResponse", "totalObjects": 2, "objects": [
-      {"id": 901, "intWorkOrderID": 401, "intAssetID": 12},
-      {"id": 902, "intWorkOrderID": 402, "intAssetID": 13}
-    ]}
-  ]
+ "_note": "Synthetic Fiix FindRequest answers (no customer data), keyed by className. Shapes follow Fiix's API reference as checked on 2026-12-10 (docs/integrations/cmms.md): one Asset class for places (intKind 1 / bolIsSite), equipment (2), tools (3) and parts (4); intUpdated is epoch milliseconds.",
+ "Asset": [
+  {
+   "_maCn": "FindResponse",
+   "totalObjects": 7,
+   "objects": [
+    {
+     "id": 11,
+     "strName": "Packaging hall",
+     "strCode": "SITE-PK",
+     "bolIsSite": 1,
+     "intKind": 1,
+     "intSiteID": null,
+     "intUpdated": 1793520000000
+    },
+    {
+     "id": 15,
+     "strName": "Line 1",
+     "strCode": "LOC-L1",
+     "bolIsSite": 0,
+     "intKind": 1,
+     "intSiteID": 11,
+     "intUpdated": 1793520000000
+    },
+    {
+     "id": 12,
+     "strName": "Packaging line 1 case packer",
+     "strCode": "FX-100",
+     "strMake": "Bosch",
+     "strModel": "CUT 120",
+     "strSerialNumber": "BP-1",
+     "intSiteID": 11,
+     "intAssetLocationID": 15,
+     "intAssetParentID": null,
+     "intCategoryID": 201,
+     "intKind": 2,
+     "bolIsSite": 0,
+     "strCriticality": "High",
+     "intUpdated": 1795168800000
+    },
+    {
+     "id": 13,
+     "strName": "Vision inspection camera",
+     "strCode": "FX-101",
+     "strMake": "Keyence",
+     "strModel": "CV-X480",
+     "strSerialNumber": "KY-55",
+     "intSiteID": 11,
+     "intAssetLocationID": null,
+     "intAssetParentID": 12,
+     "intCategoryID": null,
+     "intKind": 2,
+     "bolIsSite": 0,
+     "strCriticality": null,
+     "intUpdated": 1795255200000
+    },
+    {
+     "id": 14,
+     "strName": "Spare motor",
+     "strCode": "",
+     "intKind": 2,
+     "bolIsSite": 0,
+     "intUpdated": 1795255200000
+    },
+    {
+     "id": 16,
+     "strName": "Power supply 1769-PA4",
+     "strCode": "1769-PA4",
+     "intKind": 4,
+     "bolIsSite": 0,
+     "intUpdated": 1793520000000
+    },
+    {
+     "id": 17,
+     "strName": "Torque wrench",
+     "strCode": "TL-9",
+     "intKind": 3,
+     "bolIsSite": 0,
+     "intUpdated": 1793520000000
+    }
+   ]
+  }
+ ],
+ "AssetCategory": [
+  {
+   "_maCn": "FindResponse",
+   "totalObjects": 2,
+   "objects": [
+    {
+     "id": 201,
+     "strName": "Packaging",
+     "intSysCode": null
+    },
+    {
+     "id": 2,
+     "strName": "Equipment",
+     "intSysCode": 2
+    }
+   ]
+  }
+ ],
+ "MaintenanceType": [
+  {
+   "_maCn": "FindResponse",
+   "totalObjects": 2,
+   "objects": [
+    {
+     "id": 1,
+     "strName": "Breakdown",
+     "intSysCode": 3
+    },
+    {
+     "id": 2,
+     "strName": "PM",
+     "intSysCode": 1
+    }
+   ]
+  }
+ ],
+ "WorkOrder": [
+  {
+   "_maCn": "FindResponse",
+   "totalObjects": 2,
+   "objects": [
+    {
+     "id": 401,
+     "strCode": "WO#00412",
+     "strDescription": "Case packer jammed",
+     "intMaintenanceTypeID": 1,
+     "intPriorityID": 2,
+     "dtmDateCreated": "2026-11-22 06:15:00",
+     "dtmDateCompleted": "2026-11-22 07:00:00",
+     "intUpdated": 1795330800000
+    },
+    {
+     "id": 402,
+     "strCode": "WO#00413",
+     "strDescription": "Monthly PM",
+     "intMaintenanceTypeID": 2,
+     "intPriorityID": 3,
+     "dtmDateCreated": "2026-11-25 06:00:00",
+     "dtmDateCompleted": null,
+     "intUpdated": 1795586400000
+    }
+   ]
+  }
+ ],
+ "WorkOrderAsset": [
+  {
+   "_maCn": "FindResponse",
+   "totalObjects": 2,
+   "objects": [
+    {
+     "id": 901,
+     "intWorkOrderID": 401,
+     "intAssetID": 12
+    },
+    {
+     "id": 902,
+     "intWorkOrderID": 402,
+     "intAssetID": 13
+    }
+   ]
+  }
+ ]
 }
