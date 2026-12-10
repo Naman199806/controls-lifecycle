@@ -5529,6 +5529,879 @@
         "title": "CardOut",
         "type": "object"
       },
+      "CaseStudiesOut": {
+        "properties": {
+          "demo_data": {
+            "title": "Demo Data",
+            "type": "boolean"
+          },
+          "ended_pilots": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStudyPilotOut"
+            },
+            "title": "Ended Pilots",
+            "type": "array"
+          },
+          "source": {
+            "default": "Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).",
+            "title": "Source",
+            "type": "string"
+          },
+          "studies": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStudyOut"
+            },
+            "title": "Studies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "studies",
+          "ended_pilots",
+          "demo_data"
+        ],
+        "title": "CaseStudiesOut",
+        "type": "object"
+      },
+      "CaseStudyAnswerOut": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "sent_for_approval",
+              "approved",
+              "published",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "title": "CaseStudyAnswerOut",
+        "type": "object"
+      },
+      "CaseStudyApprovalOut": {
+        "properties": {
+          "approved_at": {
+            "title": "Approved At",
+            "type": "string"
+          },
+          "approver_name": {
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "approver_role": {
+            "title": "Approver Role",
+            "type": "string"
+          },
+          "plant_name_approved": {
+            "title": "Plant Name Approved",
+            "type": "boolean"
+          },
+          "quote_given": {
+            "title": "Quote Given",
+            "type": "boolean"
+          },
+          "shown_as": {
+            "title": "Shown As",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approver_name",
+          "approver_role",
+          "approved_at",
+          "plant_name_approved",
+          "shown_as",
+          "quote_given"
+        ],
+        "title": "CaseStudyApprovalOut",
+        "type": "object"
+      },
+      "CaseStudyApprovalViewOut": {
+        "description": "What the plant contact sees on the signed link: exactly what would be published.",
+        "properties": {
+          "anonymized": {
+            "title": "Anonymized",
+            "type": "boolean"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Expires At"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStudyMetricOut"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "notice": {
+            "default": "Only measured results with their data window and source are shown; never an estimate. Anonymized unless the plant approves its name. Nothing is published until the plant approves it.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "plant_display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Display Name"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "who",
+          "title",
+          "summary",
+          "anonymized",
+          "plant_display_name",
+          "metrics",
+          "contact_name",
+          "link_expires_at"
+        ],
+        "title": "CaseStudyApprovalViewOut",
+        "type": "object"
+      },
+      "CaseStudyApproveIn": {
+        "properties": {
+          "approver_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "approver_role": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Approver Role",
+            "type": "string"
+          },
+          "plant_name_approved": {
+            "default": false,
+            "title": "Plant Name Approved",
+            "type": "boolean"
+          },
+          "quote_text": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In the approver's own words",
+            "title": "Quote Text"
+          }
+        },
+        "required": [
+          "approver_name",
+          "approver_role"
+        ],
+        "title": "CaseStudyApproveIn",
+        "type": "object"
+      },
+      "CaseStudyChangesIn": {
+        "properties": {
+          "approver_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approver_name",
+          "note"
+        ],
+        "title": "CaseStudyChangesIn",
+        "type": "object"
+      },
+      "CaseStudyCreateIn": {
+        "properties": {
+          "anonymized_label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "e.g. \"A packaging plant in the Southeast\"",
+            "title": "Anonymized Label"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CaseStudyCreateIn",
+        "type": "object"
+      },
+      "CaseStudyExcludedOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "reason"
+        ],
+        "title": "CaseStudyExcludedOut",
+        "type": "object"
+      },
+      "CaseStudyMetricOut": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "before_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseStudyWindowOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseStudyWindowOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "CaseStudyMetricOut",
+        "type": "object"
+      },
+      "CaseStudyOut": {
+        "properties": {
+          "anonymized": {
+            "title": "Anonymized",
+            "type": "boolean"
+          },
+          "anonymized_label": {
+            "title": "Anonymized Label",
+            "type": "string"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseStudyApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "change_request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Request"
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "demo_data": {
+            "title": "Demo Data",
+            "type": "boolean"
+          },
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStudyExcludedOut"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Expires At"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStudyMetricOut"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "notice": {
+            "default": "Only measured results with their data window and source are shown; never an estimate. Anonymized unless the plant approves its name. Nothing is published until the plant approves it.",
+            "title": "Notice",
+            "type": "string"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant_display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Display Name"
+          },
+          "public": {
+            "title": "Public",
+            "type": "boolean"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "quote_approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Approved At"
+          },
+          "quote_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote By"
+          },
+          "quote_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Text"
+          },
+          "rule_version": {
+            "title": "Rule Version",
+            "type": "string"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "sent_for_approval",
+              "approved",
+              "published",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          }
+        },
+        "required": [
+          "id",
+          "plan_id",
+          "status",
+          "title",
+          "summary",
+          "anonymized",
+          "anonymized_label",
+          "plant_display_name",
+          "who",
+          "metrics",
+          "excluded",
+          "rule_version",
+          "quote_text",
+          "quote_by",
+          "quote_approved_at",
+          "contact_name",
+          "contact_email",
+          "sent_at",
+          "link_expires_at",
+          "change_request",
+          "approval",
+          "approved_at",
+          "published_at",
+          "withdrawn_at",
+          "demo_data",
+          "public",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CaseStudyOut",
+        "type": "object"
+      },
+      "CaseStudyPatchIn": {
+        "properties": {
+          "anonymized": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anonymized"
+          },
+          "anonymized_label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anonymized Label"
+          },
+          "plant_display_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Display Name"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 1200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "CaseStudyPatchIn",
+        "type": "object"
+      },
+      "CaseStudyPilotOut": {
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "studies": {
+            "title": "Studies",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan_id",
+          "plant_id",
+          "start_date",
+          "end_date",
+          "studies"
+        ],
+        "title": "CaseStudyPilotOut",
+        "type": "object"
+      },
+      "CaseStudyPreviewOut": {
+        "properties": {
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStudyExcludedOut"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "rule_version": {
+            "default": "case-study-1",
+            "title": "Rule Version",
+            "type": "string"
+          },
+          "shown": {
+            "items": {
+              "$ref": "#/components/schemas/CaseStudyMetricOut"
+            },
+            "title": "Shown",
+            "type": "array"
+          },
+          "source": {
+            "default": "Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_id",
+          "shown",
+          "excluded"
+        ],
+        "title": "CaseStudyPreviewOut",
+        "type": "object"
+      },
+      "CaseStudySendIn": {
+        "properties": {
+          "contact_email": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Email"
+          },
+          "contact_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Contact Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contact_name"
+        ],
+        "title": "CaseStudySendIn",
+        "type": "object"
+      },
+      "CaseStudySentOut": {
+        "properties": {
+          "approval_path": {
+            "title": "Approval Path",
+            "type": "string"
+          },
+          "study": {
+            "$ref": "#/components/schemas/CaseStudyOut"
+          },
+          "token": {
+            "description": "Shown once. Only its SHA-256 is stored.",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "token",
+          "approval_path"
+        ],
+        "title": "CaseStudySentOut",
+        "type": "object"
+      },
+      "CaseStudyWindowOut": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "CaseStudyWindowOut",
+        "type": "object"
+      },
       "Cause": {
         "additionalProperties": false,
         "properties": {
@@ -25732,6 +26605,579 @@
         "title": "LiveWatchOut",
         "type": "object"
       },
+      "LoiCriterion": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "enum": [
+              "time_to_fix",
+              "repeat_stops",
+              "discontinued_parts",
+              "oee_change"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "target": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Target",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "target"
+        ],
+        "title": "LoiCriterion",
+        "type": "object"
+      },
+      "LoiCriterionOptionOut": {
+        "properties": {
+          "key": {
+            "enum": [
+              "time_to_fix",
+              "repeat_stops",
+              "discontinued_parts",
+              "oee_change"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_target": {
+            "title": "Max Target",
+            "type": "number"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "sentence",
+          "unit",
+          "max_target"
+        ],
+        "title": "LoiCriterionOptionOut",
+        "type": "object"
+      },
+      "LoiEmailOut": {
+        "properties": {
+          "attachment": {
+            "description": "File name of the PDF to attach",
+            "title": "Attachment",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "body",
+          "link",
+          "attachment"
+        ],
+        "title": "LoiEmailOut",
+        "type": "object"
+      },
+      "LoiIn": {
+        "additionalProperties": false,
+        "properties": {
+          "contact_email": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "contact_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Title"
+          },
+          "line_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Line Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "pilot_start": {
+            "format": "date",
+            "title": "Pilot Start",
+            "type": "string"
+          },
+          "plant_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "price_after_pilot": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "USD a year; omitted = the published price for one line",
+            "title": "Price After Pilot"
+          },
+          "success_criteria": {
+            "items": {
+              "$ref": "#/components/schemas/LoiCriterion"
+            },
+            "maxItems": 4,
+            "title": "Success Criteria",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_name",
+          "contact_name",
+          "contact_email",
+          "line_name",
+          "pilot_start"
+        ],
+        "title": "LoiIn",
+        "type": "object"
+      },
+      "LoiNotesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "title": "LoiNotesIn",
+        "type": "object"
+      },
+      "LoiOptionsOut": {
+        "properties": {
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/LoiCriterionOptionOut"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "footer": {
+            "title": "Footer",
+            "type": "string"
+          },
+          "link_days": {
+            "title": "Link Days",
+            "type": "integer"
+          },
+          "pilot_days": {
+            "title": "Pilot Days",
+            "type": "integer"
+          },
+          "published_price": {
+            "title": "Published Price",
+            "type": "integer"
+          },
+          "remind_after_days": {
+            "title": "Remind After Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "criteria",
+          "published_price",
+          "currency",
+          "pilot_days",
+          "remind_after_days",
+          "link_days",
+          "footer"
+        ],
+        "title": "LoiOptionsOut",
+        "type": "object"
+      },
+      "LoiOut": {
+        "properties": {
+          "contact_email": {
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "contact_name": {
+            "title": "Contact Name",
+            "type": "string"
+          },
+          "contact_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Title"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "days_since_sent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Since Sent"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Path of the plant's signed link, while it works",
+            "title": "Link"
+          },
+          "link_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Expires At"
+          },
+          "needs_reminder": {
+            "description": "Still in 'sent' after 7 days: follow up by hand",
+            "title": "Needs Reminder",
+            "type": "boolean"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "pilot_days": {
+            "title": "Pilot Days",
+            "type": "integer"
+          },
+          "pilot_start": {
+            "format": "date",
+            "title": "Pilot Start",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "price_after_pilot": {
+            "title": "Price After Pilot",
+            "type": "integer"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "signed_file_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed File Ref"
+          },
+          "signed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed On"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "sent",
+              "signed",
+              "declined",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "success_criteria": {
+            "items": {
+              "$ref": "#/components/schemas/LoiCriterion"
+            },
+            "title": "Success Criteria",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plant_name",
+          "contact_name",
+          "contact_title",
+          "contact_email",
+          "line_name",
+          "pilot_start",
+          "pilot_days",
+          "success_criteria",
+          "price_after_pilot",
+          "currency",
+          "status",
+          "sent_at",
+          "signed_on",
+          "decided_at",
+          "signed_file_ref",
+          "notes",
+          "link",
+          "link_expires_at",
+          "days_since_sent",
+          "needs_reminder",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LoiOut",
+        "type": "object"
+      },
+      "LoiPageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LoiOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "LoiPageOut",
+        "type": "object"
+      },
+      "LoiSentOut": {
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/LoiEmailOut"
+          },
+          "loi": {
+            "$ref": "#/components/schemas/LoiOut"
+          },
+          "sent_by_racklore": {
+            "default": false,
+            "description": "Always false: the founder sends the email",
+            "title": "Sent By Racklore",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "loi",
+          "email"
+        ],
+        "title": "LoiSentOut",
+        "type": "object"
+      },
+      "LoiSignedIn": {
+        "additionalProperties": false,
+        "properties": {
+          "signed_file_ref": {
+            "description": "Where the signed copy is kept, for example a drive path or document id",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Signed File Ref",
+            "type": "string"
+          },
+          "signed_on": {
+            "format": "date",
+            "title": "Signed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signed_file_ref",
+          "signed_on"
+        ],
+        "title": "LoiSignedIn",
+        "type": "object"
+      },
+      "LoiSummaryOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "deck_line": {
+            "description": "For the deck, for example \"3 signed LOIs\"",
+            "title": "Deck Line",
+            "type": "string"
+          },
+          "remind_after_days": {
+            "title": "Remind After Days",
+            "type": "integer"
+          },
+          "reminders": {
+            "items": {
+              "$ref": "#/components/schemas/LoiOut"
+            },
+            "title": "Reminders",
+            "type": "array"
+          },
+          "signed": {
+            "title": "Signed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "counts",
+          "signed",
+          "deck_line",
+          "reminders",
+          "remind_after_days"
+        ],
+        "title": "LoiSummaryOut",
+        "type": "object"
+      },
       "LossRef": {
         "properties": {
           "events": {
@@ -42660,6 +44106,159 @@
         "title": "ProviderOut",
         "type": "object"
       },
+      "PublicCaseStudiesOut": {
+        "properties": {
+          "source": {
+            "default": "Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).",
+            "title": "Source",
+            "type": "string"
+          },
+          "studies": {
+            "items": {
+              "$ref": "#/components/schemas/PublicCaseStudyOut"
+            },
+            "title": "Studies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "studies"
+        ],
+        "title": "PublicCaseStudiesOut",
+        "type": "object"
+      },
+      "PublicCaseStudyMetricOut": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "before_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseStudyWindowOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseStudyWindowOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "PublicCaseStudyMetricOut",
+        "type": "object"
+      },
+      "PublicCaseStudyOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/PublicCaseStudyMetricOut"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "published_on": {
+            "format": "date",
+            "title": "Published On",
+            "type": "string"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "quote_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote By"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "who",
+          "title",
+          "summary",
+          "metrics",
+          "quote",
+          "quote_by",
+          "published_on"
+        ],
+        "title": "PublicCaseStudyOut",
+        "type": "object"
+      },
       "PublicLookupOut": {
         "properties": {
           "catalog_number": {
@@ -48513,6 +50112,525 @@
           "direction"
         ],
         "title": "RobotSignalOut",
+        "type": "object"
+      },
+      "RoiAssumption": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": "assumption, adjust to your plant",
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "unit": {
+            "const": "percent",
+            "default": "percent",
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "value"
+        ],
+        "title": "RoiAssumption",
+        "type": "object"
+      },
+      "RoiBenchmarks": {
+        "additionalProperties": false,
+        "properties": {
+          "assumption_label": {
+            "default": "assumption, adjust to your plant",
+            "title": "Assumption Label",
+            "type": "string"
+          },
+          "calculator_version": {
+            "default": "roi-1.0",
+            "title": "Calculator Version",
+            "type": "string"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/RoiDefaults"
+          },
+          "industries": {
+            "items": {
+              "$ref": "#/components/schemas/RoiIndustryOut"
+            },
+            "title": "Industries",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/RoiSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "industries",
+          "defaults",
+          "sources",
+          "notes"
+        ],
+        "title": "RoiBenchmarks",
+        "type": "object"
+      },
+      "RoiCostSource": {
+        "additionalProperties": false,
+        "properties": {
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "source_id",
+          "citation",
+          "url"
+        ],
+        "title": "RoiCostSource",
+        "type": "object"
+      },
+      "RoiDefaults": {
+        "additionalProperties": false,
+        "properties": {
+          "fix_time_reduction_pct": {
+            "default": 20.0,
+            "title": "Fix Time Reduction Pct",
+            "type": "number"
+          },
+          "industry": {
+            "default": "industrial",
+            "title": "Industry",
+            "type": "string"
+          },
+          "lines": {
+            "default": 1,
+            "title": "Lines",
+            "type": "integer"
+          },
+          "minutes_to_fix": {
+            "default": 30,
+            "title": "Minutes To Fix",
+            "type": "number"
+          },
+          "note": {
+            "default": "Example plant figures: replace them with your own. The two reductions are assumptions.",
+            "title": "Note",
+            "type": "string"
+          },
+          "repeat_reduction_pct": {
+            "default": 25.0,
+            "title": "Repeat Reduction Pct",
+            "type": "number"
+          },
+          "repeat_share_pct": {
+            "default": 30,
+            "title": "Repeat Share Pct",
+            "type": "number"
+          },
+          "stops_per_month": {
+            "default": 20,
+            "title": "Stops Per Month",
+            "type": "number"
+          }
+        },
+        "title": "RoiDefaults",
+        "type": "object"
+      },
+      "RoiFormula": {
+        "additionalProperties": false,
+        "properties": {
+          "filled": {
+            "title": "Filled",
+            "type": "string"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "formula",
+          "filled"
+        ],
+        "title": "RoiFormula",
+        "type": "object"
+      },
+      "RoiIn": {
+        "additionalProperties": false,
+        "description": "All per line except ``lines``. Leave ``cost_per_hour`` empty to use the industry's cited benchmark.",
+        "properties": {
+          "cost_per_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your own cost per downtime hour (USD)",
+            "title": "Cost Per Hour"
+          },
+          "fix_time_reduction_pct": {
+            "default": 20.0,
+            "description": "Assumption, adjust to your plant: minutes to fix reduced by",
+            "title": "Fix Time Reduction Pct",
+            "type": "number"
+          },
+          "industry": {
+            "default": "industrial",
+            "description": "industrial, fmcg, automotive or custom",
+            "title": "Industry",
+            "type": "string"
+          },
+          "lines": {
+            "default": 1,
+            "description": "Number of lines",
+            "title": "Lines",
+            "type": "integer"
+          },
+          "minutes_to_fix": {
+            "description": "Average minutes to fix a stop",
+            "title": "Minutes To Fix",
+            "type": "number"
+          },
+          "repeat_reduction_pct": {
+            "default": 25.0,
+            "description": "Assumption, adjust to your plant: repeat stops reduced by",
+            "title": "Repeat Reduction Pct",
+            "type": "number"
+          },
+          "repeat_share_pct": {
+            "description": "Share of stops that are repeats, 0 to 100",
+            "title": "Repeat Share Pct",
+            "type": "number"
+          },
+          "stops_per_month": {
+            "description": "Unplanned stops per month, per line",
+            "title": "Stops Per Month",
+            "type": "number"
+          }
+        },
+        "required": [
+          "stops_per_month",
+          "minutes_to_fix",
+          "repeat_share_pct"
+        ],
+        "title": "RoiIn",
+        "type": "object"
+      },
+      "RoiIndustryOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_per_hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Hour"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoiCostSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "cost_per_hour",
+          "source"
+        ],
+        "title": "RoiIndustryOut",
+        "type": "object"
+      },
+      "RoiResult": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/RoiAssumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "calculator_version": {
+            "default": "roi-1.0",
+            "title": "Calculator Version",
+            "type": "string"
+          },
+          "cost_per_hour": {
+            "title": "Cost Per Hour",
+            "type": "number"
+          },
+          "cost_source": {
+            "$ref": "#/components/schemas/RoiCostSource"
+          },
+          "downtime_cost_today": {
+            "title": "Downtime Cost Today",
+            "type": "integer"
+          },
+          "downtime_hours_after": {
+            "title": "Downtime Hours After",
+            "type": "number"
+          },
+          "downtime_hours_today": {
+            "title": "Downtime Hours Today",
+            "type": "number"
+          },
+          "formulas": {
+            "items": {
+              "$ref": "#/components/schemas/RoiFormula"
+            },
+            "title": "Formulas",
+            "type": "array"
+          },
+          "hours_saved": {
+            "title": "Hours Saved",
+            "type": "number"
+          },
+          "industry": {
+            "title": "Industry",
+            "type": "string"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "minutes_to_fix_after": {
+            "title": "Minutes To Fix After",
+            "type": "number"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "payback_text": {
+            "title": "Payback Text",
+            "type": "string"
+          },
+          "payback_weeks": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payback Weeks"
+          },
+          "price_note": {
+            "title": "Price Note",
+            "type": "string"
+          },
+          "price_per_year": {
+            "title": "Price Per Year",
+            "type": "integer"
+          },
+          "price_plan": {
+            "const": "line",
+            "default": "line",
+            "title": "Price Plan",
+            "type": "string"
+          },
+          "saving_per_year": {
+            "title": "Saving Per Year",
+            "type": "integer"
+          },
+          "sensitivity": {
+            "$ref": "#/components/schemas/RoiSensitivity"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/RoiSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "stops_after": {
+            "title": "Stops After",
+            "type": "number"
+          },
+          "stops_per_year": {
+            "title": "Stops Per Year",
+            "type": "number"
+          }
+        },
+        "required": [
+          "industry",
+          "cost_per_hour",
+          "cost_source",
+          "lines",
+          "stops_per_year",
+          "downtime_hours_today",
+          "downtime_cost_today",
+          "stops_after",
+          "minutes_to_fix_after",
+          "downtime_hours_after",
+          "hours_saved",
+          "saving_per_year",
+          "price_per_year",
+          "price_note",
+          "payback_weeks",
+          "payback_text",
+          "sensitivity",
+          "assumptions",
+          "formulas",
+          "notes",
+          "sources"
+        ],
+        "title": "RoiResult",
+        "type": "object"
+      },
+      "RoiSensitivity": {
+        "additionalProperties": false,
+        "properties": {
+          "fix_time_reduction_pct": {
+            "title": "Fix Time Reduction Pct",
+            "type": "number"
+          },
+          "payback_weeks": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payback Weeks"
+          },
+          "repeat_reduction_pct": {
+            "title": "Repeat Reduction Pct",
+            "type": "number"
+          },
+          "saving_per_year": {
+            "title": "Saving Per Year",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fix_time_reduction_pct",
+          "repeat_reduction_pct",
+          "saving_per_year",
+          "payback_weeks",
+          "text"
+        ],
+        "title": "RoiSensitivity",
+        "type": "object"
+      },
+      "RoiSource": {
+        "additionalProperties": false,
+        "properties": {
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "source_id",
+          "publisher",
+          "title",
+          "year",
+          "url"
+        ],
+        "title": "RoiSource",
         "type": "object"
       },
       "Rollup": {
@@ -61665,6 +63783,685 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/lois": {
+      "get": {
+        "operationId": "list_lois_admin_lois_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "sent",
+                    "signed",
+                    "declined",
+                    "expired"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Lois",
+        "tags": [
+          "loi"
+        ]
+      },
+      "post": {
+        "operationId": "create_loi_admin_lois_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoiIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Loi",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/options": {
+      "get": {
+        "operationId": "loi_options_admin_lois_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Loi Options",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/summary": {
+      "get": {
+        "operationId": "loi_summary_admin_lois_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Loi Summary",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/{loi_id}": {
+      "get": {
+        "operationId": "get_loi_admin_lois__loi_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Loi",
+        "tags": [
+          "loi"
+        ]
+      },
+      "put": {
+        "operationId": "update_loi_admin_lois__loi_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoiIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Loi",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/{loi_id}/declined": {
+      "post": {
+        "operationId": "mark_loi_declined_admin_lois__loi_id__declined_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Loi Declined",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/{loi_id}/email": {
+      "get": {
+        "operationId": "loi_email_admin_lois__loi_id__email_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiEmailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Loi Email",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/{loi_id}/expired": {
+      "post": {
+        "operationId": "mark_loi_expired_admin_lois__loi_id__expired_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Loi Expired",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/{loi_id}/link": {
+      "delete": {
+        "operationId": "stop_loi_link_admin_lois__loi_id__link_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop Loi Link",
+        "tags": [
+          "loi"
+        ]
+      },
+      "post": {
+        "operationId": "new_loi_link_admin_lois__loi_id__link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "New Loi Link",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/{loi_id}/notes": {
+      "put": {
+        "operationId": "set_loi_notes_admin_lois__loi_id__notes_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoiNotesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Loi Notes",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/{loi_id}/send": {
+      "post": {
+        "description": "Mark the letter sent and prepare the email. Racklore does not send it: copy the text, attach the PDF.",
+        "operationId": "send_loi_admin_lois__loi_id__send_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiSentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Loi",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/{loi_id}/signed": {
+      "post": {
+        "operationId": "mark_loi_signed_admin_lois__loi_id__signed_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoiSignedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Loi Signed",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/admin/lois/{loi_id}/{kind}": {
+      "get": {
+        "operationId": "download_loi_admin_lois__loi_id___kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "loi_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Loi Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "pdf",
+                "docx"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            },
+            "description": "The letter as PDF or Word"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Loi",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
     "/ai-usage": {
       "get": {
         "operationId": "get_usage_ai_usage_get",
@@ -64205,6 +67002,303 @@
         "summary": "List Templates",
         "tags": [
           "cad"
+        ]
+      }
+    },
+    "/case-studies": {
+      "get": {
+        "operationId": "list_case_studies_case_studies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudiesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Case Studies",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
+    "/case-studies/{study_id}": {
+      "get": {
+        "operationId": "get_case_study_case_studies__study_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case Study",
+        "tags": [
+          "case-studies"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_case_study_case_studies__study_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseStudyPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Case Study",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
+    "/case-studies/{study_id}/pdf": {
+      "get": {
+        "operationId": "case_study_pdf_case_studies__study_id__pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Case Study Pdf",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
+    "/case-studies/{study_id}/publish": {
+      "post": {
+        "operationId": "publish_case_study_case_studies__study_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Case Study",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
+    "/case-studies/{study_id}/send": {
+      "post": {
+        "description": "Draft -> sent for approval. Every number must be a shown measured result and an anonymized study must not name\nthe plant (rules.case_study). The token is returned once; the plant contact opens the approval page with it.",
+        "operationId": "send_case_study_case_studies__study_id__send_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseStudySendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudySentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Case Study",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
+    "/case-studies/{study_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_case_study_case_studies__study_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Case Study",
+        "tags": [
+          "case-studies"
         ]
       }
     },
@@ -85751,6 +88845,103 @@
         ]
       }
     },
+    "/plans/{plan_id}/case-studies": {
+      "post": {
+        "description": "A draft from the ended pilot's measured results, chosen by rules.case_study (the body carries words only).",
+        "operationId": "create_case_study_plans__plan_id__case_studies_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseStudyCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Case Study",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
+    "/plans/{plan_id}/case-study/preview": {
+      "get": {
+        "operationId": "preview_plans__plan_id__case_study_preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudyPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
     "/plans/{plan_id}/clock": {
       "get": {
         "operationId": "get_pilot_clock_plans__plan_id__clock_get",
@@ -89401,6 +92592,174 @@
         ]
       }
     },
+    "/public/case-studies": {
+      "get": {
+        "description": "Published studies for the references library and the landing customers page. No login. Withdrawn ones are\ngone at once; demo data never appears.",
+        "operationId": "public_case_studies_public_case_studies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCaseStudiesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Public Case Studies",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
+    "/public/case-study-approvals/{token}": {
+      "get": {
+        "operationId": "approval_view_public_case_study_approvals__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudyApprovalViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approval View",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
+    "/public/case-study-approvals/{token}/approve": {
+      "post": {
+        "operationId": "approve_public_case_study_approvals__token__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseStudyApproveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudyAnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
+    "/public/case-study-approvals/{token}/request-changes": {
+      "post": {
+        "operationId": "request_changes_public_case_study_approvals__token__request_changes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseStudyChangesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStudyAnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Changes",
+        "tags": [
+          "case-studies"
+        ]
+      }
+    },
     "/public/it-review/{token}": {
       "get": {
         "operationId": "public_it_review_public_it_review__token__get",
@@ -89587,6 +92946,115 @@
         ]
       }
     },
+    "/public/loi/{token}": {
+      "get": {
+        "operationId": "public_loi_page_public_loi__token__get",
+        "parameters": [
+          {
+            "description": "The signed LOI link token",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "description": "The signed LOI link token",
+              "maxLength": 120,
+              "pattern": "^[0-9a-f]{32}\\.[0-9]{9,11}\\.[0-9a-f]{64}$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Bad or replaced link"
+          },
+          "404": {
+            "description": "Malformed link"
+          },
+          "410": {
+            "description": "Link expired"
+          },
+          "422": {
+            "description": "Not a link token"
+          }
+        },
+        "summary": "Public Loi Page",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
+    "/public/loi/{token}/{kind}": {
+      "get": {
+        "operationId": "public_loi_file_public_loi__token___kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "pdf",
+                "docx"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed LOI link token",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "description": "The signed LOI link token",
+              "maxLength": 120,
+              "pattern": "^[0-9a-f]{32}\\.[0-9]{9,11}\\.[0-9a-f]{64}$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Bad or replaced link"
+          },
+          "404": {
+            "description": "Malformed link"
+          },
+          "410": {
+            "description": "Link expired"
+          },
+          "422": {
+            "description": "Not a link token"
+          }
+        },
+        "summary": "Public Loi File",
+        "tags": [
+          "loi"
+        ]
+      }
+    },
     "/public/parts/lookup": {
       "get": {
         "description": "Lifecycle status, cited source and rule-verdict replacements for one catalog number. No login.",
@@ -89652,6 +93120,111 @@
         "summary": "Public References",
         "tags": [
           "references"
+        ]
+      }
+    },
+    "/public/roi": {
+      "post": {
+        "description": "Downtime cost a year, the estimated saving, the price for these lines, payback and the half-effect line.",
+        "operationId": "public_roi_public_roi_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoiIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoiResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Roi",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/public/roi/benchmarks": {
+      "get": {
+        "description": "Industries with their cited cost per downtime hour, the example defaults and the assumption label.",
+        "operationId": "public_roi_benchmarks_public_roi_benchmarks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoiBenchmarks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Public Roi Benchmarks",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/public/roi/pdf": {
+      "post": {
+        "description": "The estimate as a one-page PDF for the budget holder. Nothing is stored.",
+        "operationId": "public_roi_pdf_public_roi_pdf_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoiIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {}
+            },
+            "description": "A one-page PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Roi Pdf",
+        "tags": [
+          "public"
         ]
       }
     },

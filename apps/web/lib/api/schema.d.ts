@@ -4,6 +4,216 @@
  */
 
 export interface paths {
+    "/admin/lois": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Lois */
+        get: operations["list_lois_admin_lois_get"];
+        put?: never;
+        /** Create Loi */
+        post: operations["create_loi_admin_lois_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loi Options */
+        get: operations["loi_options_admin_lois_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loi Summary */
+        get: operations["loi_summary_admin_lois_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/{loi_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Loi */
+        get: operations["get_loi_admin_lois__loi_id__get"];
+        /** Update Loi */
+        put: operations["update_loi_admin_lois__loi_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/{loi_id}/declined": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Loi Declined */
+        post: operations["mark_loi_declined_admin_lois__loi_id__declined_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/{loi_id}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loi Email */
+        get: operations["loi_email_admin_lois__loi_id__email_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/{loi_id}/expired": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Loi Expired */
+        post: operations["mark_loi_expired_admin_lois__loi_id__expired_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/{loi_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** New Loi Link */
+        post: operations["new_loi_link_admin_lois__loi_id__link_post"];
+        /** Stop Loi Link */
+        delete: operations["stop_loi_link_admin_lois__loi_id__link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/{loi_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Loi Notes */
+        put: operations["set_loi_notes_admin_lois__loi_id__notes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/{loi_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Loi
+         * @description Mark the letter sent and prepare the email. Racklore does not send it: copy the text, attach the PDF.
+         */
+        post: operations["send_loi_admin_lois__loi_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/{loi_id}/signed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Loi Signed */
+        post: operations["mark_loi_signed_admin_lois__loi_id__signed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/lois/{loi_id}/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Loi */
+        get: operations["download_loi_admin_lois__loi_id___kind__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai-usage": {
         parameters: {
             query?: never;
@@ -660,6 +870,113 @@ export interface paths {
         get: operations["list_templates_cad_templates_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/case-studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Case Studies */
+        get: operations["list_case_studies_case_studies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/case-studies/{study_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Case Study */
+        get: operations["get_case_study_case_studies__study_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Case Study */
+        patch: operations["patch_case_study_case_studies__study_id__patch"];
+        trace?: never;
+    };
+    "/case-studies/{study_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Case Study Pdf */
+        get: operations["case_study_pdf_case_studies__study_id__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/case-studies/{study_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish Case Study */
+        post: operations["publish_case_study_case_studies__study_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/case-studies/{study_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Case Study
+         * @description Draft -> sent for approval. Every number must be a shown measured result and an anonymized study must not name
+         *     the plant (rules.case_study). The token is returned once; the plant contact opens the approval page with it.
+         */
+        post: operations["send_case_study_case_studies__study_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/case-studies/{study_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Case Study */
+        post: operations["withdraw_case_study_case_studies__study_id__withdraw_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6642,6 +6959,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plans/{plan_id}/case-studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Case Study
+         * @description A draft from the ended pilot's measured results, chosen by rules.case_study (the body carries words only).
+         */
+        post: operations["create_case_study_plans__plan_id__case_studies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plans/{plan_id}/case-study/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview */
+        get: operations["preview_plans__plan_id__case_study_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plans/{plan_id}/clock": {
         parameters: {
             query?: never;
@@ -7727,6 +8081,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/case-studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Case Studies
+         * @description Published studies for the references library and the landing customers page. No login. Withdrawn ones are
+         *     gone at once; demo data never appears.
+         */
+        get: operations["public_case_studies_public_case_studies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/case-study-approvals/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approval View */
+        get: operations["approval_view_public_case_study_approvals__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/case-study-approvals/{token}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve */
+        post: operations["approve_public_case_study_approvals__token__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/case-study-approvals/{token}/request-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Changes */
+        post: operations["request_changes_public_case_study_approvals__token__request_changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/it-review/{token}": {
         parameters: {
             query?: never;
@@ -7781,6 +8207,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/loi/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public Loi Page */
+        get: operations["public_loi_page_public_loi__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/loi/{token}/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public Loi File */
+        get: operations["public_loi_file_public_loi__token___kind__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/parts/lookup": {
         parameters: {
             query?: never;
@@ -7815,6 +8275,66 @@ export interface paths {
         get: operations["public_references_public_references_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/roi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Roi
+         * @description Downtime cost a year, the estimated saving, the price for these lines, payback and the half-effect line.
+         */
+        post: operations["public_roi_public_roi_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/roi/benchmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Roi Benchmarks
+         * @description Industries with their cited cost per downtime hour, the example defaults and the assumption label.
+         */
+        get: operations["public_roi_benchmarks_public_roi_benchmarks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/roi/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Roi Pdf
+         * @description The estimate as a one-page PDF for the budget holder. Nothing is stored.
+         */
+        post: operations["public_roi_pdf_public_roi_pdf_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11458,6 +11978,323 @@ export interface components {
             wiring: "sinking" | "sourcing" | "sink_source" | "current" | "voltage" | "current_voltage";
             /** Wiring Label */
             wiring_label: string;
+        };
+        /** CaseStudiesOut */
+        CaseStudiesOut: {
+            /** Demo Data */
+            demo_data: boolean;
+            /** Ended Pilots */
+            ended_pilots: components["schemas"]["CaseStudyPilotOut"][];
+            /**
+             * Source
+             * @default Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).
+             */
+            source: string;
+            /** Studies */
+            studies: components["schemas"]["CaseStudyOut"][];
+        };
+        /** CaseStudyAnswerOut */
+        CaseStudyAnswerOut: {
+            /** Message */
+            message: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "sent_for_approval" | "approved" | "published" | "withdrawn";
+        };
+        /** CaseStudyApprovalOut */
+        CaseStudyApprovalOut: {
+            /** Approved At */
+            approved_at: string;
+            /** Approver Name */
+            approver_name: string;
+            /** Approver Role */
+            approver_role: string;
+            /** Plant Name Approved */
+            plant_name_approved: boolean;
+            /** Quote Given */
+            quote_given: boolean;
+            /** Shown As */
+            shown_as: string;
+        };
+        /**
+         * CaseStudyApprovalViewOut
+         * @description What the plant contact sees on the signed link: exactly what would be published.
+         */
+        CaseStudyApprovalViewOut: {
+            /** Anonymized */
+            anonymized: boolean;
+            /** Contact Name */
+            contact_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Link Expires At */
+            link_expires_at: string | null;
+            /** Metrics */
+            metrics: components["schemas"]["CaseStudyMetricOut"][];
+            /**
+             * Notice
+             * @default Only measured results with their data window and source are shown; never an estimate. Anonymized unless the plant approves its name. Nothing is published until the plant approves it.
+             */
+            notice: string;
+            /** Plant Display Name */
+            plant_display_name: string | null;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /** Who */
+            who: string;
+        };
+        /** CaseStudyApproveIn */
+        CaseStudyApproveIn: {
+            /** Approver Name */
+            approver_name: string;
+            /** Approver Role */
+            approver_role: string;
+            /**
+             * Plant Name Approved
+             * @default false
+             */
+            plant_name_approved: boolean;
+            /**
+             * Quote Text
+             * @description In the approver's own words
+             */
+            quote_text?: string | null;
+        };
+        /** CaseStudyChangesIn */
+        CaseStudyChangesIn: {
+            /** Approver Name */
+            approver_name: string;
+            /** Note */
+            note: string;
+        };
+        /** CaseStudyCreateIn */
+        CaseStudyCreateIn: {
+            /**
+             * Anonymized Label
+             * @description e.g. "A packaging plant in the Southeast"
+             */
+            anonymized_label?: string | null;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /** CaseStudyExcludedOut */
+        CaseStudyExcludedOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Reason */
+            reason: string;
+        };
+        /** CaseStudyMetricOut */
+        CaseStudyMetricOut: {
+            /** After */
+            after?: number | null;
+            /** Before */
+            before?: number | null;
+            before_window?: components["schemas"]["CaseStudyWindowOut"] | null;
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: string[];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Source */
+            source?: string | null;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
+            window?: components["schemas"]["CaseStudyWindowOut"] | null;
+        };
+        /** CaseStudyOut */
+        CaseStudyOut: {
+            /** Anonymized */
+            anonymized: boolean;
+            /** Anonymized Label */
+            anonymized_label: string;
+            approval: components["schemas"]["CaseStudyApprovalOut"] | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Change Request */
+            change_request: string | null;
+            /** Contact Email */
+            contact_email: string | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Demo Data */
+            demo_data: boolean;
+            /** Excluded */
+            excluded: components["schemas"]["CaseStudyExcludedOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Link Expires At */
+            link_expires_at: string | null;
+            /** Metrics */
+            metrics: components["schemas"]["CaseStudyMetricOut"][];
+            /**
+             * Notice
+             * @default Only measured results with their data window and source are shown; never an estimate. Anonymized unless the plant approves its name. Nothing is published until the plant approves it.
+             */
+            notice: string;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /** Plant Display Name */
+            plant_display_name: string | null;
+            /** Public */
+            public: boolean;
+            /** Published At */
+            published_at: string | null;
+            /** Quote Approved At */
+            quote_approved_at: string | null;
+            /** Quote By */
+            quote_by: string | null;
+            /** Quote Text */
+            quote_text: string | null;
+            /** Rule Version */
+            rule_version: string;
+            /** Sent At */
+            sent_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "sent_for_approval" | "approved" | "published" | "withdrawn";
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Who */
+            who: string;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
+        /** CaseStudyPatchIn */
+        CaseStudyPatchIn: {
+            /** Anonymized */
+            anonymized?: boolean | null;
+            /** Anonymized Label */
+            anonymized_label?: string | null;
+            /** Plant Display Name */
+            plant_display_name?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** CaseStudyPilotOut */
+        CaseStudyPilotOut: {
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Studies */
+            studies: number;
+        };
+        /** CaseStudyPreviewOut */
+        CaseStudyPreviewOut: {
+            /** Excluded */
+            excluded: components["schemas"]["CaseStudyExcludedOut"][];
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /**
+             * Rule Version
+             * @default case-study-1
+             */
+            rule_version: string;
+            /** Shown */
+            shown: components["schemas"]["CaseStudyMetricOut"][];
+            /**
+             * Source
+             * @default Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).
+             */
+            source: string;
+        };
+        /** CaseStudySendIn */
+        CaseStudySendIn: {
+            /** Contact Email */
+            contact_email?: string | null;
+            /** Contact Name */
+            contact_name: string;
+        };
+        /** CaseStudySentOut */
+        CaseStudySentOut: {
+            /** Approval Path */
+            approval_path: string;
+            study: components["schemas"]["CaseStudyOut"];
+            /**
+             * Token
+             * @description Shown once. Only its SHA-256 is stored.
+             */
+            token: string;
+        };
+        /** CaseStudyWindowOut */
+        CaseStudyWindowOut: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
         };
         /** Cause */
         Cause: {
@@ -18670,6 +19507,216 @@ export interface components {
             /** Unit */
             unit?: string | null;
         };
+        /** LoiCriterion */
+        LoiCriterion: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "time_to_fix" | "repeat_stops" | "discontinued_parts" | "oee_change";
+            /** Target */
+            target: number;
+        };
+        /** LoiCriterionOptionOut */
+        LoiCriterionOptionOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "time_to_fix" | "repeat_stops" | "discontinued_parts" | "oee_change";
+            /** Label */
+            label: string;
+            /** Max Target */
+            max_target: number;
+            /** Sentence */
+            sentence: string;
+            /** Unit */
+            unit: string;
+        };
+        /** LoiEmailOut */
+        LoiEmailOut: {
+            /**
+             * Attachment
+             * @description File name of the PDF to attach
+             */
+            attachment: string;
+            /** Body */
+            body: string;
+            /** Link */
+            link: string;
+            /** Subject */
+            subject: string;
+            /** To */
+            to: string;
+        };
+        /** LoiIn */
+        LoiIn: {
+            /** Contact Email */
+            contact_email: string;
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Title */
+            contact_title?: string | null;
+            /** Line Name */
+            line_name: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Pilot Start
+             * Format: date
+             */
+            pilot_start: string;
+            /** Plant Name */
+            plant_name: string;
+            /**
+             * Price After Pilot
+             * @description USD a year; omitted = the published price for one line
+             */
+            price_after_pilot?: number | null;
+            /** Success Criteria */
+            success_criteria?: components["schemas"]["LoiCriterion"][];
+        };
+        /** LoiNotesIn */
+        LoiNotesIn: {
+            /** Notes */
+            notes?: string | null;
+        };
+        /** LoiOptionsOut */
+        LoiOptionsOut: {
+            /** Criteria */
+            criteria: components["schemas"]["LoiCriterionOptionOut"][];
+            /** Currency */
+            currency: string;
+            /** Footer */
+            footer: string;
+            /** Link Days */
+            link_days: number;
+            /** Pilot Days */
+            pilot_days: number;
+            /** Published Price */
+            published_price: number;
+            /** Remind After Days */
+            remind_after_days: number;
+        };
+        /** LoiOut */
+        LoiOut: {
+            /** Contact Email */
+            contact_email: string;
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Title */
+            contact_title: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Days Since Sent */
+            days_since_sent: number | null;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Link
+             * @description Path of the plant's signed link, while it works
+             */
+            link: string | null;
+            /** Link Expires At */
+            link_expires_at: string | null;
+            /**
+             * Needs Reminder
+             * @description Still in 'sent' after 7 days: follow up by hand
+             */
+            needs_reminder: boolean;
+            /** Notes */
+            notes: string | null;
+            /** Pilot Days */
+            pilot_days: number;
+            /**
+             * Pilot Start
+             * Format: date
+             */
+            pilot_start: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Price After Pilot */
+            price_after_pilot: number;
+            /** Sent At */
+            sent_at: string | null;
+            /** Signed File Ref */
+            signed_file_ref: string | null;
+            /** Signed On */
+            signed_on: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "sent" | "signed" | "declined" | "expired";
+            /** Success Criteria */
+            success_criteria: components["schemas"]["LoiCriterion"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** LoiPageOut */
+        LoiPageOut: {
+            /** Items */
+            items: components["schemas"]["LoiOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** LoiSentOut */
+        LoiSentOut: {
+            email: components["schemas"]["LoiEmailOut"];
+            loi: components["schemas"]["LoiOut"];
+            /**
+             * Sent By Racklore
+             * @description Always false: the founder sends the email
+             * @default false
+             */
+            sent_by_racklore: boolean;
+        };
+        /** LoiSignedIn */
+        LoiSignedIn: {
+            /**
+             * Signed File Ref
+             * @description Where the signed copy is kept, for example a drive path or document id
+             */
+            signed_file_ref: string;
+            /**
+             * Signed On
+             * Format: date
+             */
+            signed_on: string;
+        };
+        /** LoiSummaryOut */
+        LoiSummaryOut: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Deck Line
+             * @description For the deck, for example "3 signed LOIs"
+             */
+            deck_line: string;
+            /** Remind After Days */
+            remind_after_days: number;
+            /** Reminders */
+            reminders: components["schemas"]["LoiOut"][];
+            /** Signed */
+            signed: number;
+        };
         /** LossRef */
         LossRef: {
             /** Events */
@@ -24494,6 +25541,56 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** PublicCaseStudiesOut */
+        PublicCaseStudiesOut: {
+            /**
+             * Source
+             * @default Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).
+             */
+            source: string;
+            /** Studies */
+            studies: components["schemas"]["PublicCaseStudyOut"][];
+        };
+        /** PublicCaseStudyMetricOut */
+        PublicCaseStudyMetricOut: {
+            /** After */
+            after?: number | null;
+            /** Before */
+            before?: number | null;
+            before_window?: components["schemas"]["CaseStudyWindowOut"] | null;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
+            window?: components["schemas"]["CaseStudyWindowOut"] | null;
+        };
+        /** PublicCaseStudyOut */
+        PublicCaseStudyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Metrics */
+            metrics: components["schemas"]["PublicCaseStudyMetricOut"][];
+            /**
+             * Published On
+             * Format: date
+             */
+            published_on: string;
+            /** Quote */
+            quote: string | null;
+            /** Quote By */
+            quote_by: string | null;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /** Who */
+            who: string;
+        };
         /** PublicLookupOut */
         PublicLookupOut: {
             /** Catalog Number */
@@ -26469,6 +27566,249 @@ export interface components {
             used_by: string[];
             /** Vendor */
             vendor: string;
+        };
+        /** RoiAssumption */
+        RoiAssumption: {
+            /** Key */
+            key: string;
+            /**
+             * Label
+             * @default assumption, adjust to your plant
+             */
+            label: string;
+            /** Name */
+            name: string;
+            /**
+             * Unit
+             * @default percent
+             * @constant
+             */
+            unit: "percent";
+            /** Value */
+            value: number;
+        };
+        /** RoiBenchmarks */
+        RoiBenchmarks: {
+            /**
+             * Assumption Label
+             * @default assumption, adjust to your plant
+             */
+            assumption_label: string;
+            /**
+             * Calculator Version
+             * @default roi-1.0
+             */
+            calculator_version: string;
+            defaults: components["schemas"]["RoiDefaults"];
+            /** Industries */
+            industries: components["schemas"]["RoiIndustryOut"][];
+            /** Notes */
+            notes: string[];
+            /** Sources */
+            sources: components["schemas"]["RoiSource"][];
+        };
+        /** RoiCostSource */
+        RoiCostSource: {
+            /** Citation */
+            citation: string;
+            /** Source Id */
+            source_id: string;
+            /** Url */
+            url: string | null;
+        };
+        /** RoiDefaults */
+        RoiDefaults: {
+            /**
+             * Fix Time Reduction Pct
+             * @default 20
+             */
+            fix_time_reduction_pct: number;
+            /**
+             * Industry
+             * @default industrial
+             */
+            industry: string;
+            /**
+             * Lines
+             * @default 1
+             */
+            lines: number;
+            /**
+             * Minutes To Fix
+             * @default 30
+             */
+            minutes_to_fix: number;
+            /**
+             * Note
+             * @default Example plant figures: replace them with your own. The two reductions are assumptions.
+             */
+            note: string;
+            /**
+             * Repeat Reduction Pct
+             * @default 25
+             */
+            repeat_reduction_pct: number;
+            /**
+             * Repeat Share Pct
+             * @default 30
+             */
+            repeat_share_pct: number;
+            /**
+             * Stops Per Month
+             * @default 20
+             */
+            stops_per_month: number;
+        };
+        /** RoiFormula */
+        RoiFormula: {
+            /** Filled */
+            filled: string;
+            /** Formula */
+            formula: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /**
+         * RoiIn
+         * @description All per line except ``lines``. Leave ``cost_per_hour`` empty to use the industry's cited benchmark.
+         */
+        RoiIn: {
+            /**
+             * Cost Per Hour
+             * @description Your own cost per downtime hour (USD)
+             */
+            cost_per_hour?: number | null;
+            /**
+             * Fix Time Reduction Pct
+             * @description Assumption, adjust to your plant: minutes to fix reduced by
+             * @default 20
+             */
+            fix_time_reduction_pct: number;
+            /**
+             * Industry
+             * @description industrial, fmcg, automotive or custom
+             * @default industrial
+             */
+            industry: string;
+            /**
+             * Lines
+             * @description Number of lines
+             * @default 1
+             */
+            lines: number;
+            /**
+             * Minutes To Fix
+             * @description Average minutes to fix a stop
+             */
+            minutes_to_fix: number;
+            /**
+             * Repeat Reduction Pct
+             * @description Assumption, adjust to your plant: repeat stops reduced by
+             * @default 25
+             */
+            repeat_reduction_pct: number;
+            /**
+             * Repeat Share Pct
+             * @description Share of stops that are repeats, 0 to 100
+             */
+            repeat_share_pct: number;
+            /**
+             * Stops Per Month
+             * @description Unplanned stops per month, per line
+             */
+            stops_per_month: number;
+        };
+        /** RoiIndustryOut */
+        RoiIndustryOut: {
+            /** Cost Per Hour */
+            cost_per_hour: number | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            source: components["schemas"]["RoiCostSource"] | null;
+        };
+        /** RoiResult */
+        RoiResult: {
+            /** Assumptions */
+            assumptions: components["schemas"]["RoiAssumption"][];
+            /**
+             * Calculator Version
+             * @default roi-1.0
+             */
+            calculator_version: string;
+            /** Cost Per Hour */
+            cost_per_hour: number;
+            cost_source: components["schemas"]["RoiCostSource"];
+            /** Downtime Cost Today */
+            downtime_cost_today: number;
+            /** Downtime Hours After */
+            downtime_hours_after: number;
+            /** Downtime Hours Today */
+            downtime_hours_today: number;
+            /** Formulas */
+            formulas: components["schemas"]["RoiFormula"][];
+            /** Hours Saved */
+            hours_saved: number;
+            /** Industry */
+            industry: string;
+            /** Lines */
+            lines: number;
+            /** Minutes To Fix After */
+            minutes_to_fix_after: number;
+            /** Notes */
+            notes: string[];
+            /** Payback Text */
+            payback_text: string;
+            /** Payback Weeks */
+            payback_weeks: number | null;
+            /** Price Note */
+            price_note: string;
+            /** Price Per Year */
+            price_per_year: number;
+            /**
+             * Price Plan
+             * @default line
+             * @constant
+             */
+            price_plan: "line";
+            /** Saving Per Year */
+            saving_per_year: number;
+            sensitivity: components["schemas"]["RoiSensitivity"];
+            /** Sources */
+            sources: components["schemas"]["RoiSource"][];
+            /** Stops After */
+            stops_after: number;
+            /** Stops Per Year */
+            stops_per_year: number;
+        };
+        /** RoiSensitivity */
+        RoiSensitivity: {
+            /** Fix Time Reduction Pct */
+            fix_time_reduction_pct: number;
+            /** Payback Weeks */
+            payback_weeks: number | null;
+            /** Repeat Reduction Pct */
+            repeat_reduction_pct: number;
+            /** Saving Per Year */
+            saving_per_year: number;
+            /** Text */
+            text: string;
+        };
+        /** RoiSource */
+        RoiSource: {
+            /** Publisher */
+            publisher: string;
+            /** Source Id */
+            source_id: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Year */
+            year: number | null;
         };
         /** Rollup */
         Rollup: {
@@ -31155,6 +32495,468 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_lois_admin_lois_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "sent" | "signed" | "declined" | "expired") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_loi_admin_lois_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoiIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    loi_options_admin_lois_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOptionsOut"];
+                };
+            };
+        };
+    };
+    loi_summary_admin_lois_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiSummaryOut"];
+                };
+            };
+        };
+    };
+    get_loi_admin_lois__loi_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_loi_admin_lois__loi_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoiIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_loi_declined_admin_lois__loi_id__declined_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    loi_email_admin_lois__loi_id__email_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiEmailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_loi_expired_admin_lois__loi_id__expired_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_loi_link_admin_lois__loi_id__link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_loi_link_admin_lois__loi_id__link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_loi_notes_admin_lois__loi_id__notes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoiNotesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_loi_admin_lois__loi_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiSentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_loi_signed_admin_lois__loi_id__signed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoiSignedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_loi_admin_lois__loi_id___kind__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                loi_id: string;
+                kind: "pdf" | "docx";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The letter as PDF or Word */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_usage_ai_usage_get: {
         parameters: {
             query?: {
@@ -32556,6 +34358,221 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateList"];
+                };
+            };
+        };
+    };
+    list_case_studies_case_studies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudiesOut"];
+                };
+            };
+        };
+    };
+    get_case_study_case_studies__study_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_case_study_case_studies__study_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseStudyPatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    case_study_pdf_case_studies__study_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_case_study_case_studies__study_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_case_study_case_studies__study_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseStudySendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudySentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_case_study_case_studies__study_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -45605,6 +47622,72 @@ export interface operations {
             };
         };
     };
+    create_case_study_plans__plan_id__case_studies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseStudyCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_plans__plan_id__case_study_preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_pilot_clock_plans__plan_id__clock_get: {
         parameters: {
             query?: never;
@@ -47961,6 +50044,127 @@ export interface operations {
             };
         };
     };
+    public_case_studies_public_case_studies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCaseStudiesOut"];
+                };
+            };
+        };
+    };
+    approval_view_public_case_study_approvals__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyApprovalViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_public_case_study_approvals__token__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseStudyApproveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyAnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_changes_public_case_study_approvals__token__request_changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseStudyChangesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStudyAnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_it_review_public_it_review__token__get: {
         parameters: {
             query?: never;
@@ -48128,6 +50332,111 @@ export interface operations {
             };
         };
     };
+    public_loi_page_public_loi__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The signed LOI link token */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Bad or replaced link */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Malformed link */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link expired */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a link token */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    public_loi_file_public_loi__token___kind__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "pdf" | "docx";
+                /** @description The signed LOI link token */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Bad or replaced link */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Malformed link */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Link expired */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a link token */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     public_part_lookup_public_parts_lookup_get: {
         parameters: {
             query: {
@@ -48176,6 +50485,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicReferencesOut"];
+                };
+            };
+        };
+    };
+    public_roi_public_roi_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoiIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoiResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_roi_benchmarks_public_roi_benchmarks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoiBenchmarks"];
+                };
+            };
+        };
+    };
+    public_roi_pdf_public_roi_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoiIn"];
+            };
+        };
+        responses: {
+            /** @description A one-page PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
