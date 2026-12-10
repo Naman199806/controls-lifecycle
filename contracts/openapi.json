@@ -5543,7 +5543,7 @@
             "type": "array"
           },
           "source": {
-            "default": "Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).",
+            "default": "Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).",
             "title": "Source",
             "type": "string"
           },
@@ -6307,7 +6307,7 @@
             "type": "string"
           },
           "rule_version": {
-            "default": "case-study-1",
+            "default": "case-study-2",
             "title": "Rule Version",
             "type": "string"
           },
@@ -6319,7 +6319,7 @@
             "type": "array"
           },
           "source": {
-            "default": "Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).",
+            "default": "Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).",
             "title": "Source",
             "type": "string"
           }
@@ -19128,6 +19128,352 @@
           "covering_note"
         ],
         "title": "HubOut",
+        "type": "object"
+      },
+      "ImpactCheck": {
+        "properties": {
+          "blocking": {
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "ok",
+          "blocking",
+          "message"
+        ],
+        "title": "ImpactCheck",
+        "type": "object"
+      },
+      "ImpactCost": {
+        "properties": {
+          "basis": {
+            "enum": [
+              "plant",
+              "benchmark"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "cost_per_hour": {
+            "title": "Cost Per Hour",
+            "type": "number"
+          },
+          "cost_per_minute": {
+            "title": "Cost Per Minute",
+            "type": "number"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "basis",
+          "cost_per_hour",
+          "cost_per_minute",
+          "citation",
+          "url"
+        ],
+        "title": "ImpactCost",
+        "type": "object"
+      },
+      "ImpactFigure": {
+        "properties": {
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value",
+          "unit",
+          "formula"
+        ],
+        "title": "ImpactFigure",
+        "type": "object"
+      },
+      "ImpactResult": {
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/ImpactSide"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/ImpactCost"
+          },
+          "dollars_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dollars Per Month"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactFigure"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "method_doc": {
+            "default": "docs/impact-method.md",
+            "title": "Method Doc",
+            "type": "string"
+          },
+          "method_source": {
+            "default": "Racklore impact rule impact-1 (docs/impact-method.md): MTTR is the mean minutes from stop to running again; a repeat stop is the same fault on the same machine within 14 days; downtime minutes recovered per month is baseline minus pilot stop minutes, each per 30 days. At least 10 stops in each window, or there is no comparison.",
+            "title": "Method Source",
+            "type": "string"
+          },
+          "method_version": {
+            "default": "impact-1",
+            "title": "Method Version",
+            "type": "string"
+          },
+          "mttr_after_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr After Minutes"
+          },
+          "mttr_before_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Before Minutes"
+          },
+          "pilot": {
+            "$ref": "#/components/schemas/ImpactSide"
+          },
+          "recovered_from_faster_fixes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered From Faster Fixes"
+          },
+          "recovered_from_fewer_stops": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered From Fewer Stops"
+          },
+          "recovered_minutes_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered Minutes Per Month"
+          },
+          "repeat_stops_after": {
+            "title": "Repeat Stops After",
+            "type": "integer"
+          },
+          "repeat_stops_before": {
+            "title": "Repeat Stops Before",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "stops",
+              "work_orders",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "too_few_stops"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "source",
+          "baseline",
+          "pilot",
+          "mttr_before_minutes",
+          "mttr_after_minutes",
+          "repeat_stops_before",
+          "repeat_stops_after",
+          "recovered_minutes_per_month",
+          "recovered_from_faster_fixes",
+          "recovered_from_fewer_stops",
+          "dollars_per_month",
+          "cost",
+          "figures",
+          "checks"
+        ],
+        "title": "ImpactResult",
+        "type": "object"
+      },
+      "ImpactSide": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "downtime_minutes_per_month": {
+            "title": "Downtime Minutes Per Month",
+            "type": "number"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "excluded_missing_end": {
+            "title": "Excluded Missing End",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mttr_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mttr Minutes"
+          },
+          "records_in": {
+            "title": "Records In",
+            "type": "integer"
+          },
+          "repeat_stops": {
+            "title": "Repeat Stops",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "stops_per_month": {
+            "title": "Stops Per Month",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "start",
+          "end",
+          "days",
+          "records_in",
+          "excluded_missing_end",
+          "stops",
+          "downtime_minutes",
+          "mttr_minutes",
+          "repeat_stops",
+          "stops_per_month",
+          "downtime_minutes_per_month"
+        ],
+        "title": "ImpactSide",
         "type": "object"
       },
       "ImportErrorOut": {
@@ -43563,6 +43909,17 @@
       },
       "ProjectResultOut": {
         "properties": {
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImpactResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "rules.impact (brief 140): MTTR, repeat stops and downtime minutes recovered before vs after the change, with formulas and checks; null on older results"
+          },
           "impact": {
             "$ref": "#/components/schemas/ProjectImpactOut"
           },
@@ -44109,7 +44466,7 @@
       "PublicCaseStudiesOut": {
         "properties": {
           "source": {
-            "default": "Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).",
+            "default": "Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).",
             "title": "Source",
             "type": "string"
           },
@@ -59496,7 +59853,12 @@
                 "type": "null"
               }
             ],
+            "description": "Minus the value recovered per month (rules.impact dollars); null without a comparison",
             "title": "Downtime Cost Change"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/ImpactResult",
+            "description": "rules.impact: the baseline and pilot windows, every number with its formula, and the comparability checks"
           },
           "line": {
             "title": "Line",
@@ -59536,6 +59898,7 @@
           "now",
           "compare",
           "downtime_cost_change",
+          "impact",
           "results",
           "confirmed",
           "waiting",

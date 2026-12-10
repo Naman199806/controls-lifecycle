@@ -11987,7 +11987,7 @@ export interface components {
             ended_pilots: components["schemas"]["CaseStudyPilotOut"][];
             /**
              * Source
-             * @default Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).
+             * @default Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).
              */
             source: string;
             /** Studies */
@@ -12254,14 +12254,14 @@ export interface components {
             plan_id: string;
             /**
              * Rule Version
-             * @default case-study-1
+             * @default case-study-2
              */
             rule_version: string;
             /** Shown */
             shown: components["schemas"]["CaseStudyMetricOut"][];
             /**
              * Source
-             * @default Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).
+             * @default Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).
              */
             source: string;
         };
@@ -16862,6 +16862,132 @@ export interface components {
             stewards: components["schemas"]["StewardsOut"];
             /** Waiting On Me */
             waiting_on_me: number;
+        };
+        /** ImpactCheck */
+        ImpactCheck: {
+            /** Blocking */
+            blocking: boolean;
+            /** Key */
+            key: string;
+            /** Message */
+            message: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** ImpactCost */
+        ImpactCost: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "plant" | "benchmark";
+            /** Citation */
+            citation: string;
+            /** Cost Per Hour */
+            cost_per_hour: number;
+            /** Cost Per Minute */
+            cost_per_minute: number;
+            /** Url */
+            url: string | null;
+        };
+        /** ImpactFigure */
+        ImpactFigure: {
+            /** Formula */
+            formula: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** ImpactResult */
+        ImpactResult: {
+            baseline: components["schemas"]["ImpactSide"];
+            /** Checks */
+            checks: components["schemas"]["ImpactCheck"][];
+            cost: components["schemas"]["ImpactCost"];
+            /** Dollars Per Month */
+            dollars_per_month: number | null;
+            /** Figures */
+            figures: components["schemas"]["ImpactFigure"][];
+            /** Message */
+            message: string;
+            /**
+             * Method Doc
+             * @default docs/impact-method.md
+             */
+            method_doc: string;
+            /**
+             * Method Source
+             * @default Racklore impact rule impact-1 (docs/impact-method.md): MTTR is the mean minutes from stop to running again; a repeat stop is the same fault on the same machine within 14 days; downtime minutes recovered per month is baseline minus pilot stop minutes, each per 30 days. At least 10 stops in each window, or there is no comparison.
+             */
+            method_source: string;
+            /**
+             * Method Version
+             * @default impact-1
+             */
+            method_version: string;
+            /** Mttr After Minutes */
+            mttr_after_minutes: number | null;
+            /** Mttr Before Minutes */
+            mttr_before_minutes: number | null;
+            pilot: components["schemas"]["ImpactSide"];
+            /** Recovered From Faster Fixes */
+            recovered_from_faster_fixes: number | null;
+            /** Recovered From Fewer Stops */
+            recovered_from_fewer_stops: number | null;
+            /** Recovered Minutes Per Month */
+            recovered_minutes_per_month: number | null;
+            /** Repeat Stops After */
+            repeat_stops_after: number;
+            /** Repeat Stops Before */
+            repeat_stops_before: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "stops" | "work_orders" | "none";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "too_few_stops";
+        };
+        /** ImpactSide */
+        ImpactSide: {
+            /** Days */
+            days: number;
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Downtime Minutes Per Month */
+            downtime_minutes_per_month: number;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Excluded Missing End */
+            excluded_missing_end: number;
+            /** Label */
+            label: string;
+            /** Mttr Minutes */
+            mttr_minutes: number | null;
+            /** Records In */
+            records_in: number;
+            /** Repeat Stops */
+            repeat_stops: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Stops */
+            stops: number;
+            /** Stops Per Month */
+            stops_per_month: number;
         };
         /** ImportErrorOut */
         ImportErrorOut: {
@@ -25319,6 +25445,8 @@ export interface components {
         };
         /** ProjectResultOut */
         ProjectResultOut: {
+            /** @description rules.impact (brief 140): MTTR, repeat stops and downtime minutes recovered before vs after the change, with formulas and checks; null on older results */
+            downtime?: components["schemas"]["ImpactResult"] | null;
             impact: components["schemas"]["ProjectImpactOut"];
             /**
              * Label
@@ -25545,7 +25673,7 @@ export interface components {
         PublicCaseStudiesOut: {
             /**
              * Source
-             * @default Racklore case study rule case-study-1: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. Median time to fix needs 5 closed corrective repairs on each side; OEE change follows rules.project_impact (minimum 10 production days each side).
+             * @default Racklore case study rule case-study-2: a case study shows only measured results (CMMS work orders, MES production counts, or a result a person at the plant confirmed), each with its data window of at least 7 days and its source record. Estimates, avoided-stop counterfactuals and money priced at an assumed cost per hour are never shown. MTTR, repeat stops and downtime minutes recovered follow rules.impact (docs/impact-method.md: 10 stops in each 30-day window); OEE change follows rules.project_impact (minimum 10 production days each side).
              */
             source: string;
             /** Studies */
@@ -30933,8 +31061,13 @@ export interface components {
             compare: components["schemas"]["KpiCompareOut"][];
             /** Confirmed */
             confirmed: number;
-            /** Downtime Cost Change */
+            /**
+             * Downtime Cost Change
+             * @description Minus the value recovered per month (rules.impact dollars); null without a comparison
+             */
             downtime_cost_change: number | null;
+            /** @description rules.impact: the baseline and pilot windows, every number with its formula, and the comparability checks */
+            impact: components["schemas"]["ImpactResult"];
             /** Line */
             line: string;
             now: components["schemas"]["KpiOut"];

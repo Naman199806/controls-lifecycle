@@ -1,6 +1,7 @@
 /** Offline stand-in for the projects API (no API configured), so the screens can be seen. It does NOT measure
  *  anything: marking a project done returns a fixed sample result that says it is sample data. On the real app
  *  rules.project_impact computes the result from the line's MES data. */
+import { DEMO_PROJECT_IMPACT } from "../impact/demo";
 import type {
   Impact, Link, Linkable, LinkKind, Milestone, Project, ProjectDetail, ProjectIn, ProjectList, Result, Status, Update,
 } from "./types";
@@ -37,7 +38,7 @@ function sampleResult(cost: number | null): Result {
   const perYear = 38_800;
   const ok = cost != null;
   return {
-    impact, label: "Rules and your MES data · deterministic · a person decides",
+    impact, label: "Rules and your MES data · deterministic · a person decides", downtime: DEMO_PROJECT_IMPACT,
     payback: ok ? {
       status: "ok", message: "Payback from the measured change.", actual_cost: cost, downtime_cost_per_hour: 600,
       minutes_gained_per_day: 14.9, value_per_day: 149, production_days_per_year: 260.7, value_per_year: perYear,

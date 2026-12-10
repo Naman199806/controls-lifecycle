@@ -51,7 +51,7 @@ def env(monkeypatch):
             pilots.confirm_result(s, est.id)                # confirmed, but an avoided stop is still an estimate
             pilots.add_result(s, p.id, kind="parts_found", value=99, unit="parts", summary="Unconfirmed")
         if orders:
-            cs.orders[line] = orders_for(date(2027, 1, 4), before_hours=[4, 5, 6, 7, 8], after_hours=[1, 2, 3, 2, 2, 4])
+            cs.orders[line] = orders_for(date(2027, 1, 4), before_hours=[6] * 10, after_hours=[2] * 10)
         if end:
             c.post(f"/plans/{plan_id}/status", json={"status": "ended"})
         return plan_id
@@ -60,8 +60,8 @@ def env(monkeypatch):
 
 
 def draft(c, plan_id, **kw):
-    body = {"title": "14 discontinued parts found; median time to fix from 6 to 2 hours",
-            "summary": "In a 30 day pilot the line solved 6 faults.", **kw}
+    body = {"title": "14 discontinued parts found; MTTR from 360 to 120 minutes",
+            "summary": "In a 30 day pilot the line solved 10 faults.", **kw}
     r = c.post(f"/plans/{plan_id}/case-studies", json=body)
     assert r.status_code == 201, r.text
     return r.json()
@@ -72,9 +72,10 @@ def test_preview_shows_measured_results_and_explains_estimates(env):
     plan_id = ended_pilot()
     pv = c.get(f"/plans/{plan_id}/case-study/preview").json()
     keys = [m["key"] for m in pv["shown"]]
-    assert keys == ["faults_solved", "median_time_to_fix", "discontinued_parts"]
+    assert keys == ["faults_solved", "mttr", "repeat_stops_measured", "downtime_recovered", "discontinued_parts"]
     ttf = pv["shown"][1]
-    assert (ttf["before"], ttf["after"]) == (6.0, 2.0) and ttf["window"] and ttf["before_window"]
+    assert (ttf["before"], ttf["after"]) == (360.0, 120.0) and ttf["window"] and ttf["before_window"]
+    assert pv["shown"][3]["value"] == 2400.0          # 3600 - 1200 minutes a month (rules.impact)
     assert all(m["window"] and m["source"] for m in pv["shown"])
     assert [e["key"] for e in pv["excluded"]] == ["result_stop_avoided"]
     assert "estimate" in pv["excluded"][0]["reason"]
@@ -105,7 +106,7 @@ def test_send_refuses_invented_numbers_and_plant_names(env):
     c.patch(f"/case-studies/{sid}", json={"summary": "Downtime fell 40% in a 30 day pilot."})
     r = c.post(f"/case-studies/{sid}/send", json={"contact_name": "Dana Ruiz"})
     assert r.status_code == 422 and "40" in r.json()["error"]["message"]
-    c.patch(f"/case-studies/{sid}", json={"summary": "Acme Foods Dayton solved 6 faults."})
+    c.patch(f"/case-studies/{sid}", json={"summary": "Acme Foods Dayton solved 10 faults."})
     r = c.post(f"/case-studies/{sid}/send", json={"contact_name": "Dana Ruiz"})
     assert r.status_code == 422 and "names the plant" in r.json()["error"]["message"]
 

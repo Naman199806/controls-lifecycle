@@ -189,7 +189,7 @@ def _end(d: date) -> datetime:
 def _before_start(baseline: dict[str, Any], start: date) -> date:
     try:
         since = date.fromisoformat(str(baseline["since"])[:10])
-        return min(since, start - timedelta(days=1))
+        return min(since, start - timedelta(days=30))     # rules.impact compares the 30 days before the start
     except (KeyError, ValueError):
         return start - timedelta(days=BASELINE_DAYS)
 

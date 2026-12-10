@@ -239,7 +239,12 @@ def test_onboard_a_line_through_the_api(api, engine, tenants):
         "evidence_ids": h["obsolete"]["no_spare_evidence"]}).json()
     t = c.get(f"/pilots/{p['id']}/tracker").json()
     assert (t["confirmed"], t["waiting"]) == (0, 1)
-    assert t["compare"][2] == {"key": "repeat_faults", "label": "Repeat faults", "baseline": 0, "now": 1, "change": 1}
+    # rules.impact (brief 140): 15 Sep-14 Oct against 15 Oct-13 Nov. One comms stop each side (60 min, 90 min):
+    # shown, but too few stops to compare, so no money line, and the check that says so travels with it.
+    assert [(k["key"], k["baseline"], k["now"]) for k in t["compare"]] == [
+        ("mttr_minutes", 60.0, 90.0), ("repeat_stops", 0.0, 0.0), ("downtime_minutes_per_month", 60.0, 90.0)]
+    assert t["impact"]["status"] == "too_few_stops" and t["downtime_cost_change"] is None
+    assert t["impact"]["cost"]["basis"] == "plant"
     before = c.get(f"/pilots/{p['id']}/report.pdf").content
     assert b"Found 1 discontinued part" not in before
     ok = c.post(f"/pilot-results/{r['id']}/confirm").json()

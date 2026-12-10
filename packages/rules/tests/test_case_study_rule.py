@@ -7,8 +7,7 @@ from datetime import date
 import pytest
 
 from rules.case_study import (
-    CASE_STUDY_SOURCE, MIN_REPAIRS_EACH_SIDE, MIN_WINDOW_DAYS, CaseMetric, Window, check_metric, faults_solved,
-    median, median_time_to_fix, name_leaks, numbers_in, oee_change, publish_blocker, pilot_result_metric,
+    CASE_STUDY_SOURCE, MIN_WINDOW_DAYS, CaseMetric, Window, check_metric, faults_solved, impact_metrics, name_leaks, numbers_in, oee_change, publish_blocker, pilot_result_metric,
     select_metrics, unbacked_numbers,
 )
 
@@ -56,7 +55,7 @@ def test_non_finite_or_negative_values_are_not_shown():
 
 
 def test_a_before_after_metric_needs_its_before_window_too():
-    m = measured(key="median_time_to_fix", before=3.0, after=1.5, value=-1.5)
+    m = measured(key="mttr", before=3.0, after=1.5, value=-1.5)
     assert "before" in check_metric(m)
     assert check_metric(m.model_copy(update={"before_window": BEFORE})) is None
 
@@ -71,28 +70,34 @@ def test_select_keeps_order_drops_duplicates_and_explains_every_exclusion():
 
 # ---- the metrics the brief asks for ----------------------------------------------------------------
 
-def test_median_is_the_middle_value():
-    assert median([3, 1, 2]) == 2
-    assert median([4, 1, 2, 3]) == 2.5
-    with pytest.raises(ValueError):
-        median([])
+def _impact(after_minutes: float, after_n: int = 10):
+    from datetime import datetime, timedelta, timezone
+
+    from rules import impact
+
+    def stops(first: date, n: int, minutes: float):
+        t0 = datetime(first.year, first.month, first.day, 6, tzinfo=timezone.utc)
+        return [impact.ImpactStop(start=t0 + timedelta(days=2 * i), end=t0 + timedelta(days=2 * i, minutes=minutes),
+                                  machine=f"M{i}", fault_code="F") for i in range(n)]
+    bw, pw = impact.pilot_windows(PILOT.start, PILOT.end)
+    return impact.compute(baseline=bw, pilot=pw, stops=stops(bw.start, 10, 60) + stops(pw.start, after_n, after_minutes))
 
 
-def test_median_time_to_fix_before_and_after():
-    before = [4.0, 5.0, 6.0, 3.0, 8.0]
-    after = [2.0, 1.0, 3.0, 2.5, 1.5]
-    m = median_time_to_fix(before, after, before_window=BEFORE, after_window=PILOT, source="work_orders:line-1")
-    assert isinstance(m, CaseMetric)
-    assert (m.before, m.after, m.value, m.unit) == (5.0, 2.0, -3.0, "hours")
-    assert m.basis == "measured" and check_metric(m) is None
-    assert "5 repairs before" in m.note and "5 after" in m.note
+def test_mttr_repeat_stops_and_recovered_minutes_come_from_rules_impact():
+    # 10 x 60 min before, 10 x 45 min during (30 days each): MTTR 60 -> 45, 150 minutes recovered per month.
+    ms = impact_metrics(_impact(45), source="stops:line-1")
+    by = {m.key: m for m in ms}
+    assert list(by) == ["mttr", "repeat_stops_measured", "downtime_recovered"]
+    assert (by["mttr"].before, by["mttr"].after, by["mttr"].value, by["mttr"].unit) == (60.0, 45.0, -15.0, "minutes")
+    assert by["downtime_recovered"].value == 150.0 and "150.0 min/month" in by["downtime_recovered"].note
+    assert all(isinstance(m, CaseMetric) and m.basis == "measured" and check_metric(m) is None for m in ms)
+    assert by["mttr"].before_window == Window(start=date(2026, 12, 5), end=date(2027, 1, 3))
 
 
-def test_median_time_to_fix_needs_enough_repairs_each_side():
-    few = [1.0] * (MIN_REPAIRS_EACH_SIDE - 1)
-    out = median_time_to_fix(few, [1.0] * 10, before_window=BEFORE, after_window=PILOT, source="wo")
-    assert not isinstance(out, CaseMetric)
-    assert "fewer than" in out.reason
+def test_too_few_stops_shows_none_of_the_impact_metrics():
+    out = impact_metrics(_impact(45, after_n=4), source="stops:line-1")
+    assert [o.key for o in out] == ["mttr", "repeat_stops_measured", "downtime_recovered"]
+    assert all(not isinstance(o, CaseMetric) and o.reason.startswith("Too few stops to compare") for o in out)
 
 
 def test_faults_solved_counts_closed_corrective_orders():
@@ -136,7 +141,7 @@ def test_oee_without_enough_data_is_not_a_metric():
 # ---- words, names, publishing ----------------------------------------------------------------------
 
 def test_every_number_in_the_words_must_come_from_a_shown_metric():
-    ms = [measured(value=12), measured(key="median_time_to_fix", label="Median time to fix", value=-3, unit="hours",
+    ms = [measured(value=12), measured(key="mttr", label="MTTR", value=-3, unit="minutes",
                                        before=5, after=2, before_window=BEFORE)]
     assert numbers_in("12 faults, 5 to 2 hours") == ["12", "5", "2"]
     assert unbacked_numbers("12 faults solved; time to fix fell from 5 to 2 hours", ms) == []
@@ -169,7 +174,7 @@ def test_only_an_approved_non_demo_study_with_a_shown_metric_may_publish():
 from dataclasses import dataclass, field  # noqa: E402
 from datetime import datetime, timedelta, timezone  # noqa: E402
 
-from rules.case_study import before_window, metrics_from_facts, word_problems  # noqa: E402
+from rules.case_study import metrics_from_facts, word_problems  # noqa: E402
 
 
 @dataclass
@@ -194,15 +199,11 @@ def _at(d: date, hours: float = 0) -> datetime:
     return datetime(d.year, d.month, d.day, 8, tzinfo=timezone.utc) + timedelta(hours=hours)
 
 
-def test_before_window_uses_the_captured_baseline_else_the_90_days_before():
-    assert before_window({"since": "2026-11-01", "until": "2026-12-31"}, date(2027, 1, 4)) == \
-        Window(start=date(2026, 11, 1), end=date(2026, 12, 31))
-    assert before_window({}, date(2027, 1, 4)) == Window(start=date(2026, 10, 6), end=date(2027, 1, 3))
-
-
 def test_metrics_from_facts_selects_measured_and_explains_the_rest():
-    before = [Order(f"b{i}", _at(date(2026, 11, 2 + i)), _at(date(2026, 11, 2 + i), 4 + i)) for i in range(5)]
-    during = [Order(f"a{i}", _at(date(2027, 1, 10 + i)), _at(date(2027, 1, 10 + i), 1 + i)) for i in range(6)]
+    # rules.impact windows: 5 Dec to 3 Jan before, 4 Jan to 2 Feb during. 10 x 6 h before, 12 x 3 h during.
+    before = [Order(f"b{i}", _at(date(2026, 12, 6 + i)), _at(date(2026, 12, 6 + i), 6)) for i in range(10)]
+    old = [Order("old", _at(date(2026, 11, 2)), _at(date(2026, 11, 2), 50))]          # outside both windows
+    during = [Order(f"a{i}", _at(date(2027, 1, 10 + i)), _at(date(2027, 1, 10 + i), 3)) for i in range(12)]
     noise = [Order("pm", _at(date(2027, 1, 9)), _at(date(2027, 1, 9), 9), type="preventive"),
              Order("open", _at(date(2027, 1, 9)), None)]
     results = [Result("r1", "parts_found", 14, "parts", "Found 14 discontinued parts", ["device:a"]),
@@ -210,12 +211,15 @@ def test_metrics_from_facts_selects_measured_and_explains_the_rest():
     impact = {"kpi": "oee", "label": "improved", "delta_points": 3.5,
               "before": {"start": "2026-12-01", "end": "2027-01-04", "value": 60.0},
               "after": {"start": "2027-01-04", "end": "2027-02-03", "value": 63.5}}
-    sel = metrics_from_facts(start=date(2027, 1, 4), end=date(2027, 2, 2), baseline={}, orders=before + during + noise,
+    sel = metrics_from_facts(start=date(2027, 1, 4), end=date(2027, 2, 2), baseline={}, orders=old + before + during + noise,
                              results=results, projects=[("p1", impact)], line_ref="line:L1")
     shown = {m.key: m for m in sel.shown}
-    assert list(shown) == ["faults_solved", "median_time_to_fix", "discontinued_parts", "oee_change"]
-    assert shown["faults_solved"].value == 6
-    assert (shown["median_time_to_fix"].before, shown["median_time_to_fix"].after) == (6.0, 3.5)
+    assert list(shown) == ["faults_solved", "mttr", "repeat_stops_measured", "downtime_recovered", "discontinued_parts",
+                           "oee_change"]
+    assert shown["faults_solved"].value == 12
+    assert (shown["mttr"].before, shown["mttr"].after) == (360.0, 180.0)
+    # 3600 - 2160 = 1440 minutes a month
+    assert shown["downtime_recovered"].value == 1440.0
     assert shown["oee_change"].value == 3.5
     assert [e.key for e in sel.excluded] == ["result_stop_avoided"]
 
@@ -237,5 +241,5 @@ def test_no_work_orders_is_not_zero_faults():
     sel = metrics_from_facts(start=date(2027, 1, 4), end=date(2027, 2, 2), baseline={}, orders=[], results=[],
                              projects=[], line_ref="line:L1")
     assert sel.shown == []
-    assert [e.key for e in sel.excluded] == ["faults_solved", "median_time_to_fix"]
+    assert [e.key for e in sel.excluded] == ["faults_solved", "mttr"]
     assert all("no CMMS work orders" in e.reason for e in sel.excluded)

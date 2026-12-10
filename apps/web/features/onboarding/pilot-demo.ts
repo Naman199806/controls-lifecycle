@@ -1,6 +1,8 @@
 /** Synthetic sample data for /onboard when no API is configured (screenshots, demos). Not a real plant.
  *  Numbers follow rules.line_health on this data: 3 obsolete parts with no spare, COMMLOSS 3 times (4.5 h) and
  *  a capper torque jam 2 times (3 h) in 90 days, at $25K an hour. */
+import { DEMO_IMPACT } from "../impact/demo";
+import { impactCompare } from "../impact/logic";
 import type { LineHealth, Onboarding, PilotLayout, ReviewQueue, Tracker } from "./pilot-types";
 
 const NEVER = "Read-only: we read this file and never write anything back to your systems.";
@@ -121,12 +123,10 @@ export const DEMO_HEALTH: LineHealth = {
 export const DEMO_TRACKER: Tracker = {
   pilot: PILOT, line: "Filler line 1", plant: "Akron bottling", as_of: "2026-12-08",
   now: DEMO_HEALTH.kpis,
-  compare: [
-    { key: "downtime_hours", label: "Downtime hours (90 days)", baseline: 14, now: 9.25, change: -4.75 },
-    { key: "mttr_hours", label: "MTTR (hours)", baseline: 2.1, now: 1.4, change: -0.7 },
-    { key: "repeat_faults", label: "Repeat faults", baseline: 3, now: 2, change: -1 },
-  ],
-  downtime_cost_change: -118750,
+  // rules.impact (brief 140) via its tested mirror: the API builds these rows the same way.
+  compare: impactCompare(DEMO_IMPACT),
+  impact: DEMO_IMPACT,
+  downtime_cost_change: DEMO_IMPACT.dollars_per_month == null ? null : -DEMO_IMPACT.dollars_per_month,
   results: [
     { id: "r1", pilot_id: PILOT.id, kind: "parts_found", value: 3, unit: "parts", summary: "Found 3 discontinued or end-of-life parts with no spare",
       evidence_ids: ["device:d1", "device:d3", "device:d4"], created_at: "2026-11-03T10:00:00Z", confirmed: true,

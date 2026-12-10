@@ -67,7 +67,7 @@ def ended_pilot(c, cs, pilots):
     assert c.post(f"/pilot-results/{est.json()['id']}/confirm").status_code == 200    # confirmed, still an estimate
     c.post(f"/pilots/{p.id}/results", json={"kind": "parts_found", "value": 77, "unit": "parts",
                                             "summary": "Not confirmed"})
-    cs.orders[line] = orders_for(date(2027, 1, 4), before_hours=[5, 6, 7, 6, 8], after_hours=[2, 3, 2, 4, 1])
+    cs.orders[line] = orders_for(date(2027, 1, 4), before_hours=[6] * 10, after_hours=[2] * 10)
     cs.projects[line] = [("project-1", {
         "kpi": "oee", "label": "improved", "delta_points": 4.5,
         "before": {"start": "2026-12-01", "end": "2027-01-04", "value": 61.0},
@@ -84,9 +84,11 @@ def test_measured_results_to_an_approved_published_case_study_then_withdrawn(env
     # preview: measured only, each with a data window and a source; the avoided stop is an estimate
     pv = c.get(f"/plans/{plan_id}/case-study/preview").json()
     shown = {m["key"]: m for m in pv["shown"]}
-    assert list(shown) == ["faults_solved", "median_time_to_fix", "discontinued_parts", "oee_change"]
-    assert shown["faults_solved"]["value"] == 5
-    assert (shown["median_time_to_fix"]["before"], shown["median_time_to_fix"]["after"]) == (6.0, 2.0)
+    assert list(shown) == ["faults_solved", "mttr", "repeat_stops_measured", "downtime_recovered", "discontinued_parts",
+                           "oee_change"]
+    assert shown["faults_solved"]["value"] == 10
+    assert (shown["mttr"]["before"], shown["mttr"]["after"]) == (360.0, 120.0)        # rules.impact, minutes
+    assert shown["downtime_recovered"]["value"] == 2400.0
     assert (shown["oee_change"]["before"], shown["oee_change"]["after"], shown["oee_change"]["value"]) == (61, 65.5, 4.5)
     assert shown["oee_change"]["window"] == {"start": "2027-01-04", "end": "2027-02-02"}
     assert all(m["window"] and m["source"] for m in pv["shown"])
@@ -94,7 +96,7 @@ def test_measured_results_to_an_approved_published_case_study_then_withdrawn(env
 
     # draft: anonymized by default, words only from the client
     d = c.post(f"/plans/{plan_id}/case-studies", json={
-        "title": "Median time to fix fell from 6 to 2 hours", "anonymized_label": LABEL,
+        "title": "MTTR fell from 360 to 120 minutes", "anonymized_label": LABEL,
         "summary": "Racklore found 14 discontinued parts and OEE rose 4.5 points in a 30 day pilot."})
     assert d.status_code == 201, d.text
     st = d.json()

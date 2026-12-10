@@ -12,8 +12,8 @@ POST   /pilots/{id}/baseline              capture the baseline again (the 30 day
 GET    /lines/{id}/review-queue           matches that need a person (machines, parts), biggest impact first
 GET    /lines/{id}/health                 line health report: ?format=json | pdf | xlsx (PDF / XLSX co-branded
                                           with the plant's system integrator when it was referred, brief 115)
-GET    /pilots/{id}/tracker               baseline (30 days before the start) vs now (since the start, at most
-                                          the 90-day window), results (confirmed or waiting)
+GET    /pilots/{id}/tracker               baseline vs pilot from ``rules.impact`` (MTTR, repeat stops, downtime
+                                          minutes recovered, with how each was computed), results
 POST   /pilots/{id}/results               record a result (waits for a person to confirm)
 POST   /pilot-results/{id}/confirm        a person confirms it (review:write); only then it counts, and it
                                           becomes evidence on the matching criterion of the line's active
@@ -22,8 +22,9 @@ DELETE /pilot-results/{id}                withdraw a result nobody confirmed
 GET    /pilots/{id}/report.pdf            one-page pilot report for the plant manager
 
 Files arrive through the existing importers (PLC / robot / HMI, manuals, storeroom, work orders); this
-router only reads what they stored. Every number comes from ``rules.line_health``; the headline is one of
-its fixed sentences, never written by an AI. Read-only toward PLCs, robots, HMIs, MES and CMMS.
+router only reads what they stored. The line health numbers come from ``rules.line_health``; the pilot's
+before/after numbers (tracker and pilot report) come from ``rules.impact`` (brief 140), the same rule the case study
+and project impact use. Headlines are fixed sentences, never written by an AI. Read-only toward PLCs, robots, HMIs, MES and CMMS.
 """
 from __future__ import annotations
 
@@ -34,10 +35,12 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from rules import line_health as lh
+from rules.impact import ImpactResult
 
 from ..db import tenant_db
 from ..deps import require
 from .reports import get_company_namer
+from ..reports.impact import pilot_impact
 from ..reports.line_health import (
     LineTooLarge, ResultRow, build_pilot_report, gather_line, health_filename, line_context, orders_in,
     render_health_pdf, render_health_xlsx, render_pilot_pdf,
@@ -369,7 +372,10 @@ class TrackerOut(BaseModel):
     as_of: date
     now: KpiOut
     compare: list[KpiCompareOut]
-    downtime_cost_change: Optional[int]
+    downtime_cost_change: Optional[int] = Field(
+        description="Minus the value recovered per month (rules.impact dollars); null without a comparison")
+    impact: ImpactResult = Field(description="rules.impact: the baseline and pilot windows, every number with "
+                                             "its formula, and the comparability checks")
     results: list[ResultOut]
     confirmed: int
     waiting: int
@@ -548,14 +554,16 @@ def line_health(line_id: UUID, format: Literal["json", "pdf", "xlsx"] = "json", 
                          pdf_filename=pdf_name, xlsx_filename=xlsx_name)
 
 
-def _tracker(s: Any, pilot_id: UUID, today: date) -> tuple[Any, Any, list, lh.Kpis]:
+def _tracker(s: Any, pilot_id: UUID, today: date) -> tuple[Any, Any, list, lh.Kpis, ImpactResult]:
     st = _store()
     p = st.get_pilot(s, pilot_id)
     ctx = line_context(s, p.line_id)
     # "now" is the pilot's own days (at most the window): it must not overlap the baseline before the start
     since = max(today - timedelta(days=lh.WINDOW_DAYS), p.start_date)
     now = lh.compute_kpis(orders_in(s, p.line_id, since, today), since=since, until=today)
-    return p, ctx, st.list_results(s, p.id), now
+    imp = pilot_impact(s, p.line_id, start=p.start_date, as_of=today, cost_per_hour=p.cost_per_hour,
+                       cost_source=p.cost_source)
+    return p, ctx, st.list_results(s, p.id), now, imp
 
 
 def _rows(results: list) -> tuple[ResultRow, ...]:
@@ -568,16 +576,16 @@ def _rows(results: list) -> tuple[ResultRow, ...]:
 def tracker(pilot_id: UUID, principal=Depends(require("plant:read")),
             today: date = Depends(get_pilot_today)) -> TrackerOut:
     with tenant_db(principal) as s:
-        p, ctx, results, now = _tracker(s, pilot_id, today)
+        p, ctx, results, now, imp = _tracker(s, pilot_id, today)
     rep = build_pilot_report(line=ctx.line, plant=ctx.plant, company="", start_date=p.start_date, goals=p.goals,
                              cost_per_hour=p.cost_per_hour, cost_source=p.cost_source, baseline=p.baseline, now=now,
-                             results=_rows(results), headline="", report_date=today)
+                             results=_rows(results), headline="", report_date=today, impact=imp)
     confirmed = sum(1 for r in results if r.confirmed)
     return TrackerOut(
         pilot=_pilot_out(p), line=ctx.line, plant=ctx.plant, as_of=today, now=_kpi_out(now),
         compare=[KpiCompareOut(key=k.key, label=k.label, baseline=k.baseline, now=k.now, change=k.change)
                  for k in rep.kpis],
-        downtime_cost_change=rep.downtime_cost_change, results=[_result_out(r) for r in results],
+        downtime_cost_change=rep.downtime_cost_change, impact=imp, results=[_result_out(r) for r in results],
         confirmed=confirmed, waiting=len(results) - confirmed,
         report_filename=health_filename(ctx.plant, ctx.line, today, "pdf", kind="pilot"))
 
@@ -609,7 +617,7 @@ def withdraw_result(result_id: UUID, principal=Depends(require("plant:write"))) 
 def pilot_report(pilot_id: UUID, principal=Depends(require("plant:read")),
                  today: date = Depends(get_pilot_today), namer=Depends(get_company_namer)) -> Response:
     with tenant_db(principal) as s:
-        p, ctx, results, now = _tracker(s, pilot_id, today)
+        p, ctx, results, now, imp = _tracker(s, pilot_id, today)
         try:
             g = gather_line(s, p.line_id, as_of=today)
         except LineTooLarge as exc:
@@ -618,7 +626,7 @@ def pilot_report(pilot_id: UUID, principal=Depends(require("plant:read")),
     rep = build_pilot_report(line=ctx.line, plant=ctx.plant, company=namer(principal), start_date=p.start_date,
                              goals=p.goals, cost_per_hour=p.cost_per_hour, cost_source=p.cost_source,
                              baseline=p.baseline, now=now, results=_rows(results), headline=headline,
-                             report_date=today)
+                             report_date=today, impact=imp)
     name = health_filename(ctx.plant, ctx.line, today, "pdf", kind="pilot")
     return Response(render_pilot_pdf(rep), media_type=PDF,
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
