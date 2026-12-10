@@ -1,5 +1,6 @@
 -e packages/parser
 -e packages/rules
+-e packages/reports
 -e packages/ai
 -e packages/jobqueue
 -e packages/store

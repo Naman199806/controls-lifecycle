@@ -1,0 +1,20 @@
+[project]
+name = "reports"
+version = "0.1.0"
+description = "Document templates rendered to PDF and DOCX (pure Python, no network): design-partner LOI (brief 135)"
+requires-python = ">=3.12"
+dependencies = ["reportlab>=4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "defusedxml>=0.7"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

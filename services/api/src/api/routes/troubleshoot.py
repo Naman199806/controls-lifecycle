@@ -107,6 +107,11 @@ class RejectIn(BaseModel):
 class TroubleshootIn(BaseModel):
     fault_code: Optional[str] = Field(default=None, max_length=40)
     question: Optional[str] = Field(default=None, max_length=1000)
+    language: Optional[str] = Field(default=None, max_length=16,
+                                    description="Answer language the screen asks for (en | es; region tags like es-MX "
+                                                "are fine). Wins over user_locale. Unsupported -> en.")
+    user_locale: Optional[str] = Field(default=None, max_length=16,
+                                       description="The member's saved locale (brief 131), used when language is unset")
 
     @model_validator(mode="after")
     def _one(self):
@@ -145,8 +150,10 @@ class LastTimeOut(BaseModel):
 
 class SafetyLineOut(BaseModel):
     key: Literal["loto", "guards", "high_voltage", "stored_energy", "read_only"]
-    text: str
+    text: str = Field(description="Source-language text (always shown)")
     source: str
+    translation: Optional[str] = Field(default=None, description="Fixed translation shown beside the source text")
+    translation_language: Optional[str] = None
 
 
 class CitationOut(BaseModel):
@@ -155,7 +162,9 @@ class CitationOut(BaseModel):
     label: str
     document_id: Optional[str] = None
     page: Optional[int] = None
-    quote: Optional[str] = None
+    quote: Optional[str] = Field(default=None, description="The source's own words, in the source language")
+    gist: Optional[str] = Field(default=None, description="Translated gist of the quote (answers in another language)")
+    gist_label: Optional[str] = Field(default=None, description="Label marking the gist as a translation")
 
 
 class TroubleshootOut(BaseModel):
@@ -173,6 +182,9 @@ class TroubleshootOut(BaseModel):
     citations: list[CitationOut]
     not_covered: Optional[str] = Field(description="Set when the sources on file do not cover the question")
     ai_status: Literal["used", "not_needed", "failed", "unparsed", "not_configured"]
+    language: Literal["en", "es"] = Field(default="en", description="Language of the model-written text")
+    refusal_translated: Optional[str] = Field(default=None, description="Fixed translation beside the refusal")
+    not_covered_translated: Optional[str] = Field(default=None, description="Fixed translation beside not_covered")
     label: str = Field(default="AI explanation · cites its sources · a person decides",
                        description="Trust label to show with the answer")
 
@@ -334,7 +346,17 @@ def answer_out(machine_id: UUID, a: Any, ai_status: Optional[str] = None) -> Tro
         machine_id=machine_id, fault_code=d["fault_code"], question=d["question"], refused=d["refused"],
         refusal=d["refusal"], causes=d["causes"], checks=d["checks"], fix_steps=d["fix_steps"], parts=d["parts"],
         last_time=d["last_time"], safety=d["safety"], citations=d["citations"], not_covered=d["not_covered"],
-        ai_status=ai_status or d["ai_status"])
+        ai_status=ai_status or d["ai_status"], language=d.get("language", "en"),
+        refusal_translated=d.get("refusal_translated"), not_covered_translated=d.get("not_covered_translated"))
+
+
+def answer_language(language: Optional[str], user_locale: Optional[str]) -> str:
+    """The answer language: the screen's ``language`` when given, else the member's ``user_locale``, else English.
+    Unsupported values fall back to English (``ai.features.troubleshoot.locale.normalize_language``)."""
+    from ai.features.troubleshoot import locale
+
+    chosen = (language or "").strip() or (user_locale or "").strip() or None
+    return locale.normalize_language(chosen)
 
 
 def _log_usage(principal: Any, a: Any, latency_ms: int) -> None:
@@ -475,16 +497,17 @@ def troubleshoot_machine(machine_id: UUID, body: TroubleshootIn, principal=Depen
         raise HTTPException(403, "Missing scope: plant:read")
     question = (body.question or "").strip()
     code = (body.fault_code or "").strip() or None
+    lang = answer_language(body.language, body.user_locale)
     screen = screen_question(" ".join(x for x in (question, code) if x))
     if screen.refused:            # refused before anything is loaded or any model is called
         _require_machine(principal, machine_id)
-        return answer_out(machine_id, troubleshoot(None, None, question=question, fault_code=code))
+        return answer_out(machine_id, troubleshoot(None, None, question=question, fault_code=code, language=lang))
     ctx = loader(principal, machine_id)
     started = time.monotonic()
-    a = troubleshoot(llm, ctx, question=question, fault_code=code)
+    a = troubleshoot(llm, ctx, question=question, fault_code=code, language=lang)
     _log_usage(principal, a, int((time.monotonic() - started) * 1000))
     return answer_out(machine_id, a, "not_configured" if llm is None else None)
 
 
-__all__ = ["AI_LABEL", "JOB_KIND", "RULE_LABEL", "TroubleshootOut", "answer_out", "build_context",
+__all__ = ["AI_LABEL", "JOB_KIND", "RULE_LABEL", "TroubleshootOut", "answer_language", "answer_out", "build_context",
            "get_context_loader", "get_troubleshoot_llm", "load_context", "proposal_out", "router"]

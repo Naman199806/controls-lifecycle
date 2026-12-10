@@ -17,8 +17,11 @@ POST /chat/teams/messages    Bot Framework activity. Authorization: Bearer JWT s
                              = the activity's serviceUrl). In a channel Teams sends the bot only messages that
                              @mention it.
 
-Each platform request is acknowledged at once; the answer runs after the response (FastAPI background task)
-and is posted as a reply in the asker's thread: chat.postMessage with thread_ts (Slack), or a reply activity to
+Each platform request is acknowledged at once; the answer runs after the response and is posted as a reply in the
+asker's thread. With ``CHAT_ANSWER_QUEUE=1`` (and the ``chat_answer`` kind registered in jobqueue KINDS) it runs as a
+``chat_answer`` job in the worker, so it outlives the webhook timeout and an API restart, and a platform retry of the
+same event maps to the same job (idempotency key); otherwise, or when the queue refuses, it runs here as a FastAPI
+background task. Either way the reply goes out as chat.postMessage with thread_ts (Slack), or a reply activity to
 the asker's message through the Bot Connector (Teams). The bot posts nothing else: no channel messages of its own,
 no edits, no reactions. Signing secrets and bot credentials come from env vars only; the database stores at most
 an env var *name* per workspace.
@@ -76,6 +79,7 @@ class ChatSettings(BaseSettings):
     TEAMS_APP_TENANT: str = "botframework.com"   # the bot's own Entra tenant for single-tenant bots
     CHAT_WEB_BASE_URL: str = ""         # the web app's origin, for "Open in Racklore" links
     CHAT_ASKS_PER_MIN: int = 20         # questions answered per workspace per minute
+    CHAT_ANSWER_QUEUE: bool = False     # brief 137: answer in the worker (chat_answer job) instead of in the API
 
 
 @lru_cache(maxsize=1)
@@ -413,6 +417,56 @@ def handle(msg: Incoming, backend: ChatBackend, llm: Any) -> Optional[str]:
     return status
 
 
+# ---- the chat_answer job (brief 137) ---------------------------------------------------------
+
+CHAT_JOB_KIND = "chat_answer"
+
+
+def _queue_on() -> bool:
+    import jobqueue.client as jc
+
+    return bool(get_chat_settings().CHAT_ANSWER_QUEUE) and CHAT_JOB_KIND in jc.KINDS
+
+
+def _allowed(grant: Any, platform: str) -> bool:
+    per_min = get_chat_settings().CHAT_ASKS_PER_MIN
+    if per_min <= 0:
+        return True
+    ok, _ = _bucket().take(f"chat:{grant.install_id}", per_min, per_min / 60.0)
+    if not ok:
+        log.warning("chat_rate_limited", extra={"platform": platform})
+    return ok
+
+
+def enqueue_answer(backend: ChatBackend, *, platform: str, workspace_id: str, channel_id: str, event_id: str,
+                   text: str, asked_by: Optional[str], reply: dict[str, str], flavor: str) -> Optional[bool]:
+    """Hand the question to the worker. True: queued (or a retry of a queued event). False: ignored here (unknown
+    workspace or rate limited). None: the queue is off or refused, so the caller answers inline. Secrets never ride
+    the queue: the worker reads its own bot token and app password from its own env."""
+    if not _queue_on():
+        return None
+    from jobqueue import submit
+
+    from ..core import get_request_id
+
+    grant = backend.find_install(platform, workspace_id)
+    if grant is None:
+        log.info("chat_ignored", extra={"reason": "no_install", "platform": platform})
+        return False
+    if not _allowed(grant, platform):
+        return False
+    params = {"platform": platform, "workspace_id": workspace_id, "channel_id": channel_id, "event_id": event_id,
+              "text": text[:4000], "asked_by": asked_by, "reply": reply, "flavor": flavor}
+    try:
+        submit(CHAT_JOB_KIND, params, request_id=get_request_id() or "", tenant_id=str(grant.tenant_id),
+               idempotency_key=f"chat:{platform}:{workspace_id}:{event_id}"[:200])
+    except Exception as exc:  # noqa: BLE001 - broker down: answer here instead of not at all
+        log.warning("chat_enqueue_failed", extra={"error_class": type(exc).__name__, "platform": platform})
+        return None
+    log.info("chat_queued", extra={"platform": platform})
+    return True
+
+
 # ---- platform endpoints ---------------------------------------------------------------------
 
 def _slack_token(grant: Any) -> str:
@@ -445,6 +499,11 @@ async def slack_events(request: Request, background: BackgroundTasks,
     team, channel, ts = str(d.get("team_id") or ""), str(ev.get("channel") or ""), str(ev.get("ts") or "")
     thread = str(ev.get("thread_ts") or ts)
     user = str(ev.get("user") or "")
+    event_id = str(d.get("event_id") or ts)
+    if enqueue_answer(backend, platform="slack", workspace_id=team, channel_id=channel, event_id=event_id,
+                      text=str(ev.get("text") or ""), asked_by=None,
+                      reply={"channel": channel, "thread_ts": thread, "user": user}, flavor="slack") is not None:
+        return {"ok": True}
 
     def run() -> None:
         grant = backend.find_install("slack", team)
@@ -461,7 +520,7 @@ async def slack_events(request: Request, background: BackgroundTasks,
                 raise RuntimeError("no Slack bot token configured")
             return sender.slack_reply(token, channel, thread, text)
 
-        handle(Incoming("slack", team, channel, str(d.get("event_id") or ts), str(ev.get("text") or ""), name,
+        handle(Incoming("slack", team, channel, event_id, str(ev.get("text") or ""), name,
                         deliver, flavor="slack"), backend, llm)
 
     background.add_task(run)
@@ -494,6 +553,11 @@ async def teams_messages(request: Request, background: BackgroundTasks,
     if not (tenant and channel and service and conv and act_id):
         return {"ok": True}                          # a 1:1 or group chat: the bot answers in line channels only
     name = str((act.get("from") or {}).get("name") or "")[:200] or None
+    if enqueue_answer(backend, platform="teams", workspace_id=tenant, channel_id=channel, event_id=act_id,
+                      text=str(act.get("text") or ""), asked_by=name,
+                      reply={"service_url": service, "conversation_id": conv, "reply_to_id": act_id},
+                      flavor="markdown") is not None:
+        return {"ok": True}
 
     def run() -> None:
         handle(Incoming("teams", tenant, channel, act_id, str(act.get("text") or ""), name,
