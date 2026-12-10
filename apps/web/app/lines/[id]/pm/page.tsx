@@ -9,6 +9,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, PageHeader } from "@/components/ui/primitives";
 import { LinePmRollup } from "@/features/lines/pm-rollup";
 import { LineTabs } from "@/features/lines/line-tabs";
+import { PmAuditPanel } from "@/features/pm-audit/pm-audit-panel";
 import { getLine, listMachines } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
@@ -40,6 +41,11 @@ function LinePmInner() {
         actions={!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : undefined} />
       <LineTabs lineId={line.id} />
       <LinePmRollup lineId={line.id} machines={machines.map((m) => ({ id: m.id, name: m.name }))} />
+      <section aria-labelledby="pm-audit" className="mt-8">
+        <h2 id="pm-audit" className="text-sm font-semibold text-ink">PM audit</h2>
+        <p className="mb-3 text-xs text-ink-muted">Every machine against four fixed rules: completion, failures despite PM, PMs that never find anything, and intervals longer than the manual.</p>
+        <PmAuditPanel lineId={line.id} />
+      </section>
     </div>
   );
 }
