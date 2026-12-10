@@ -2572,6 +2572,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/incidents/{incident_id}/job-brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Incident Job Brief */
+        get: operations["incident_job_brief_incidents__incident_id__job_brief_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident_id}/job-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Incident Job Summary */
+        get: operations["incident_job_summary_incidents__incident_id__job_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/incidents/{incident_id}/job-summary/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft Job Summary */
+        post: operations["draft_job_summary_incidents__incident_id__job_summary_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/incidents/{incident_id}/loto": {
         parameters: {
             query?: never;
@@ -2865,6 +2916,23 @@ export interface paths {
         put?: never;
         /** Accept Invite */
         post: operations["accept_invite_invites__token__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/job-summaries/{summary_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Job Summary */
+        post: operations["confirm_job_summary_job_summaries__summary_id__confirm_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4751,6 +4819,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/sop-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Sop Candidates */
+        get: operations["line_sop_candidates_lines__line_id__sop_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/sops": {
         parameters: {
             query?: never;
@@ -4822,6 +4907,26 @@ export interface paths {
          */
         put: operations["put_away_lines__line_id__stewards__user_id__away_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/suggestions/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Line Suggestions
+         * @description Queue the producers for one line, run as the person who asked (RLS). Same line within the hour: same job.
+         */
+        post: operations["run_line_suggestions_lines__line_id__suggestions_run_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6138,6 +6243,40 @@ export interface paths {
         get: operations["machine_robot_machines__machine_id__robot_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/sop-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Sop Candidates */
+        get: operations["machine_sop_candidates_machines__machine_id__sop_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/sop-candidates/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft Sop From Fix */
+        post: operations["draft_sop_from_fix_machines__machine_id__sop_candidates_draft_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10115,6 +10254,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Suggestions */
+        get: operations["list_suggestions_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suggestions/{suggestion_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Suggestion */
+        get: operations["get_suggestion_suggestions__suggestion_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suggestions/{suggestion_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Suggestion */
+        post: operations["accept_suggestion_suggestions__suggestion_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suggestions/{suggestion_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Suggestion */
+        post: operations["reject_suggestion_suggestions__suggestion_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/table-mappings/{mapping_id}": {
         parameters: {
             query?: never;
@@ -10512,6 +10719,23 @@ export interface paths {
         };
         /** List Unmatched Work Orders */
         get: operations["list_unmatched_work_orders_work_orders_unmatched_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/work-orders/{work_order_id}/job-brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Work Order Job Brief */
+        get: operations["work_order_job_brief_work_orders__work_order_id__job_brief_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -19621,6 +19845,96 @@ export interface components {
             /** State */
             state: string;
         };
+        /** JobBriefLineOut */
+        JobBriefLineOut: {
+            /**
+             * Cites
+             * @description refs of the records this line rests on; always among `records`
+             */
+            cites: string[];
+            /**
+             * Origin
+             * @description ai: written by AI from the records; rules: fixed template
+             * @enum {string}
+             */
+            origin: "ai" | "rules";
+            /**
+             * Slot
+             * @enum {string}
+             */
+            slot: "meaning" | "fixes" | "part" | "back_up" | "safety";
+            /** Slot Label */
+            slot_label: string;
+            /**
+             * Source Text
+             * @description Safety in Spanish: the English source sentence
+             */
+            source_text?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** JobBriefOut */
+        JobBriefOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed" | "no_records";
+            /** Dropped */
+            dropped: string[];
+            /** Fault Code */
+            fault_code: string | null;
+            /** Is Open */
+            is_open: boolean;
+            /** Label */
+            label: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "es";
+            /** Lines */
+            lines: components["schemas"]["JobBriefLineOut"][];
+            /** Machine Name */
+            machine_name: string | null;
+            /** Message */
+            message: string | null;
+            /** Records */
+            records: components["schemas"]["JobBriefRecordOut"][];
+            /** Rule */
+            rule: string;
+            /**
+             * Stop Id
+             * Format: uuid
+             */
+            stop_id: string;
+            /**
+             * Stop Kind
+             * @enum {string}
+             */
+            stop_kind: "incident" | "work_order";
+            /** Title */
+            title: string;
+        };
+        /** JobBriefRecordOut */
+        JobBriefRecordOut: {
+            /** Href */
+            href: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Ref
+             * @description kind:id of the record, e.g. incident:<id>, storeroom_item:<id>
+             */
+            ref: string;
+            /**
+             * Slot
+             * @enum {string}
+             */
+            slot: "meaning" | "fixes" | "part" | "back_up" | "safety";
+            /** Title */
+            title: string;
+        };
         /** JobError */
         JobError: {
             /** Code */
@@ -19664,6 +19978,118 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** JobSummaryConfirmIn */
+        JobSummaryConfirmIn: {
+            /**
+             * Text
+             * @description The edited text; omit to confirm the draft as it is
+             */
+            text?: string | null;
+            /** Your Name */
+            your_name: string;
+        };
+        /** JobSummaryDraftIn */
+        JobSummaryDraftIn: {
+            /**
+             * Language
+             * @description en | es (es-MX etc. accepted)
+             */
+            language?: string | null;
+        };
+        /** JobSummaryDraftOut */
+        JobSummaryDraftOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed" | "no_events";
+            /** Dropped */
+            dropped: string[];
+            /** Message */
+            message: string | null;
+            summary: components["schemas"]["JobSummaryOut"] | null;
+        };
+        /** JobSummaryOut */
+        JobSummaryOut: {
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Confirmed By Name */
+            confirmed_by_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Draft Text */
+            draft_text: string;
+            /** Edited */
+            edited: boolean;
+            /**
+             * Filed
+             * @description True once filed to line main (only a confirmed summary is)
+             */
+            filed: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Incident Id
+             * Format: uuid
+             */
+            incident_id: string;
+            /** Label */
+            label: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "es";
+            /** Line Main Href */
+            line_main_href: string | null;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "ai" | "rules";
+            /** Sentences */
+            sentences: components["schemas"]["JobSummarySentenceOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "confirmed" | "superseded";
+            /**
+             * Text
+             * @description The confirmed text (null while a draft)
+             */
+            text: string | null;
+        };
+        /** JobSummarySentenceOut */
+        JobSummarySentenceOut: {
+            /**
+             * Cites
+             * @description incident event ids
+             */
+            cites: string[];
+            /** Text */
+            text: string;
+        };
+        /** JobSummaryView */
+        JobSummaryView: {
+            /**
+             * Incident Id
+             * Format: uuid
+             */
+            incident_id: string;
+            /**
+             * Stop Closed
+             * @description A summary can be drafted once the stop is resolved or closed
+             */
+            stop_closed: boolean;
+            summary: components["schemas"]["JobSummaryOut"] | null;
         };
         /**
          * KeyPartOut
@@ -31887,6 +32313,144 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** SopFromFixCandidateList */
+        SopFromFixCandidateList: {
+            /** Items */
+            items: components["schemas"]["SopFromFixCandidateOut"][];
+            /** Min Fixes */
+            min_fixes: number;
+            /** Rule Id */
+            rule_id: string;
+            /** Rule Source */
+            rule_source: string;
+            /** Window Days */
+            window_days: number;
+        };
+        /** SopFromFixCandidateOut */
+        SopFromFixCandidateOut: {
+            /** Count */
+            count: number;
+            /** Fault Code */
+            fault_code: string;
+            /**
+             * First At
+             * Format: date-time
+             */
+            first_at: string;
+            /** Fixes */
+            fixes: components["schemas"]["SopFromFixFixOut"][];
+            /** Has Loto */
+            has_loto: boolean;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Line Id */
+            line_id?: string | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name?: string | null;
+            /** Median Minutes */
+            median_minutes?: number | null;
+            /** Reason */
+            reason: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Rule Source */
+            rule_source: string;
+            /**
+             * Way
+             * @enum {string}
+             */
+            way: "part" | "summary";
+            /** Way Value */
+            way_value: string;
+        };
+        /** SopFromFixDraftIn */
+        SopFromFixDraftIn: {
+            /** Fault Code */
+            fault_code: string;
+        };
+        /** SopFromFixDraftOut */
+        SopFromFixDraftOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed" | "no_evidence" | "skipped";
+            /** Cited Fixes */
+            cited_fixes: number;
+            /** Dropped */
+            dropped: number;
+            /** Fault Code */
+            fault_code: string;
+            /** Has Loto */
+            has_loto: boolean;
+            /** Href */
+            href: string;
+            /** Label */
+            label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Manual Pages */
+            manual_pages: number;
+            /** Message */
+            message?: string | null;
+            /**
+             * Sop Id
+             * Format: uuid
+             */
+            sop_id: string;
+            /**
+             * Status
+             * @description Always draft: an engineer edits and approves it in the SOP editor
+             * @constant
+             */
+            status: "draft";
+            /** Steps */
+            steps: number;
+            /** Title */
+            title: string;
+        };
+        /** SopFromFixFixOut */
+        SopFromFixFixOut: {
+            /**
+             * Fixed At
+             * Format: date-time
+             */
+            fixed_at: string;
+            /** Href */
+            href?: string | null;
+            /**
+             * Id
+             * @description What a draft cites: inc:<uuid> or wo:<uuid>
+             */
+            id: string;
+            /** Minutes */
+            minutes?: number | null;
+            /** Parts */
+            parts?: string[];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "incident" | "work_order";
+            /** Title */
+            title: string;
+        };
         /** SopLayoutOut */
         SopLayoutOut: {
             /** Fix Level */
@@ -33050,6 +33614,132 @@ export interface components {
              * @description Keep this template; the AI fills it
              */
             template?: ("sensor_bracket" | "mounting_plate" | "sensor_clamp" | "guard_panel" | "v_block") | null;
+        };
+        /** SuggestionAcceptOut */
+        SuggestionAcceptOut: {
+            /**
+             * Href
+             * @description Open this page: the action, pre-filled. Nothing else changed.
+             */
+            href: string;
+            item: components["schemas"]["SuggestionsInboxItem"];
+        };
+        /** SuggestionActionOut */
+        SuggestionActionOut: {
+            /**
+             * Href
+             * @description An app page, pre-filled through its query string
+             */
+            href: string;
+            /** Label */
+            label: string;
+        };
+        /** SuggestionCitationOut */
+        SuggestionCitationOut: {
+            /** Label */
+            label: string;
+            /**
+             * Ref
+             * @description <table>:<id> of the record the card rests on
+             */
+            ref: string;
+        };
+        /** SuggestionCounts */
+        SuggestionCounts: {
+            /** All */
+            all: number;
+            /** Pm Change */
+            pm_change: number;
+            /** Repeat Stop */
+            repeat_stop: number;
+            /** Spare At Risk */
+            spare_at_risk: number;
+            /** Week Change */
+            week_change: number;
+        };
+        /** SuggestionPage */
+        SuggestionPage: {
+            /** @description Open cards per kind, across every line */
+            counts: components["schemas"]["SuggestionCounts"];
+            /** Items */
+            items: components["schemas"]["SuggestionsInboxItem"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** SuggestionRejectIn */
+        SuggestionRejectIn: {
+            /**
+             * Reason
+             * @description Why not; kept with the card
+             */
+            reason: string;
+        };
+        /** SuggestionRunOut */
+        SuggestionRunOut: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+        };
+        /** SuggestionsInboxItem */
+        SuggestionsInboxItem: {
+            action: components["schemas"]["SuggestionActionOut"];
+            /** Citations */
+            citations: components["schemas"]["SuggestionCitationOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at?: string | null;
+            /** Expired Reason */
+            expired_reason?: string | null;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "repeat_stop" | "pm_change" | "spare_at_risk" | "week_change";
+            /** Kind Label */
+            kind_label: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name?: string | null;
+            /** Reject Reason */
+            reject_reason?: string | null;
+            /** Rule */
+            rule: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "accepted" | "rejected" | "expired";
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
         };
         /** SuggestionsOut */
         SuggestionsOut: {
@@ -41156,6 +41846,105 @@ export interface operations {
             };
         };
     };
+    incident_job_brief_incidents__incident_id__job_brief_get: {
+        parameters: {
+            query?: {
+                language?: string | null;
+            };
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobBriefOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    incident_job_summary_incidents__incident_id__job_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSummaryView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_job_summary_incidents__incident_id__job_summary_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobSummaryDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSummaryDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     incident_loto_incidents__incident_id__loto_get: {
         parameters: {
             query?: never;
@@ -41768,6 +42557,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TenantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_job_summary_job_summaries__summary_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                summary_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobSummaryConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSummaryOut"];
                 };
             };
             /** @description Validation Error */
@@ -46081,6 +46905,37 @@ export interface operations {
             };
         };
     };
+    line_sop_candidates_lines__line_id__sop_candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SopFromFixCandidateList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_line_sops_lines__line_id__sops_get: {
         parameters: {
             query?: {
@@ -46277,6 +47132,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StewardsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_line_suggestions_lines__line_id__suggestions_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionRunOut"];
                 };
             };
             /** @description Validation Error */
@@ -49125,6 +50011,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RobotSection"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_sop_candidates_machines__machine_id__sop_candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SopFromFixCandidateList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_sop_from_fix_machines__machine_id__sop_candidates_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SopFromFixDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SopFromFixDraftOut"];
                 };
             };
             /** @description Validation Error */
@@ -57527,6 +58479,138 @@ export interface operations {
             };
         };
     };
+    list_suggestions_suggestions_get: {
+        parameters: {
+            query?: {
+                status?: "open" | "accepted" | "rejected" | "expired";
+                line_id?: string | null;
+                kind?: ("repeat_stop" | "pm_change" | "spare_at_risk" | "week_change") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_suggestion_suggestions__suggestion_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionsInboxItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_suggestion_suggestions__suggestion_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionAcceptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_suggestion_suggestions__suggestion_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suggestion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionRejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionsInboxItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_mapping_table_mappings__mapping_id__delete: {
         parameters: {
             query?: never;
@@ -58324,6 +59408,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOrderPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    work_order_job_brief_work_orders__work_order_id__job_brief_get: {
+        parameters: {
+            query?: {
+                language?: string | null;
+            };
+            header?: never;
+            path: {
+                work_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobBriefOut"];
                 };
             };
             /** @description Validation Error */

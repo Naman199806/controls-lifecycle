@@ -25190,6 +25190,231 @@
         "title": "JobAccepted",
         "type": "object"
       },
+      "JobBriefLineOut": {
+        "properties": {
+          "cites": {
+            "description": "refs of the records this line rests on; always among `records`",
+            "items": {
+              "type": "string"
+            },
+            "title": "Cites",
+            "type": "array"
+          },
+          "origin": {
+            "description": "ai: written by AI from the records; rules: fixed template",
+            "enum": [
+              "ai",
+              "rules"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "slot": {
+            "enum": [
+              "meaning",
+              "fixes",
+              "part",
+              "back_up",
+              "safety"
+            ],
+            "title": "Slot",
+            "type": "string"
+          },
+          "slot_label": {
+            "title": "Slot Label",
+            "type": "string"
+          },
+          "source_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Safety in Spanish: the English source sentence",
+            "title": "Source Text"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "slot_label",
+          "text",
+          "origin",
+          "cites"
+        ],
+        "title": "JobBriefLineOut",
+        "type": "object"
+      },
+      "JobBriefOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_records"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "dropped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "is_open": {
+            "title": "Is Open",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "es"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/JobBriefLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/JobBriefRecordOut"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "stop_id": {
+            "format": "uuid",
+            "title": "Stop Id",
+            "type": "string"
+          },
+          "stop_kind": {
+            "enum": [
+              "incident",
+              "work_order"
+            ],
+            "title": "Stop Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stop_kind",
+          "stop_id",
+          "title",
+          "machine_name",
+          "fault_code",
+          "is_open",
+          "language",
+          "label",
+          "rule",
+          "ai_status",
+          "message",
+          "lines",
+          "records",
+          "dropped"
+        ],
+        "title": "JobBriefOut",
+        "type": "object"
+      },
+      "JobBriefRecordOut": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref": {
+            "description": "kind:id of the record, e.g. incident:<id>, storeroom_item:<id>",
+            "title": "Ref",
+            "type": "string"
+          },
+          "slot": {
+            "enum": [
+              "meaning",
+              "fixes",
+              "part",
+              "back_up",
+              "safety"
+            ],
+            "title": "Slot",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "slot",
+          "kind",
+          "title",
+          "href"
+        ],
+        "title": "JobBriefRecordOut",
+        "type": "object"
+      },
       "JobError": {
         "properties": {
           "code": {
@@ -25280,6 +25505,290 @@
           "updated_at"
         ],
         "title": "JobStatus",
+        "type": "object"
+      },
+      "JobSummaryConfirmIn": {
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The edited text; omit to confirm the draft as it is",
+            "title": "Text"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "JobSummaryConfirmIn",
+        "type": "object"
+      },
+      "JobSummaryDraftIn": {
+        "properties": {
+          "language": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "en | es (es-MX etc. accepted)",
+            "title": "Language"
+          }
+        },
+        "title": "JobSummaryDraftIn",
+        "type": "object"
+      },
+      "JobSummaryDraftOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_events"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "dropped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ai_status",
+          "message",
+          "dropped",
+          "summary"
+        ],
+        "title": "JobSummaryDraftOut",
+        "type": "object"
+      },
+      "JobSummaryOut": {
+        "properties": {
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "confirmed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed By Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "draft_text": {
+            "title": "Draft Text",
+            "type": "string"
+          },
+          "edited": {
+            "title": "Edited",
+            "type": "boolean"
+          },
+          "filed": {
+            "description": "True once filed to line main (only a confirmed summary is)",
+            "title": "Filed",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "es"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "line_main_href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Main Href"
+          },
+          "origin": {
+            "enum": [
+              "ai",
+              "rules"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "$ref": "#/components/schemas/JobSummarySentenceOut"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "confirmed",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The confirmed text (null while a draft)",
+            "title": "Text"
+          }
+        },
+        "required": [
+          "id",
+          "incident_id",
+          "status",
+          "origin",
+          "label",
+          "language",
+          "draft_text",
+          "sentences",
+          "text",
+          "edited",
+          "confirmed_by_name",
+          "confirmed_at",
+          "filed",
+          "line_main_href",
+          "created_at"
+        ],
+        "title": "JobSummaryOut",
+        "type": "object"
+      },
+      "JobSummarySentenceOut": {
+        "properties": {
+          "cites": {
+            "description": "incident event ids",
+            "items": {
+              "type": "string"
+            },
+            "title": "Cites",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "cites"
+        ],
+        "title": "JobSummarySentenceOut",
+        "type": "object"
+      },
+      "JobSummaryView": {
+        "properties": {
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "stop_closed": {
+            "description": "A summary can be drafted once the stop is resolved or closed",
+            "title": "Stop Closed",
+            "type": "boolean"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobSummaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "incident_id",
+          "stop_closed",
+          "summary"
+        ],
+        "title": "JobSummaryView",
         "type": "object"
       },
       "KeyPartOut": {
@@ -60170,6 +60679,333 @@
         "title": "SopDroppedOut",
         "type": "object"
       },
+      "SopFromFixCandidateList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SopFromFixCandidateOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "min_fixes": {
+            "title": "Min Fixes",
+            "type": "integer"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_source": {
+            "title": "Rule Source",
+            "type": "string"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "rule_id",
+          "rule_source",
+          "min_fixes",
+          "window_days"
+        ],
+        "title": "SopFromFixCandidateList",
+        "type": "object"
+      },
+      "SopFromFixCandidateOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fault_code": {
+            "title": "Fault Code",
+            "type": "string"
+          },
+          "first_at": {
+            "format": "date-time",
+            "title": "First At",
+            "type": "string"
+          },
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/SopFromFixFixOut"
+            },
+            "title": "Fixes",
+            "type": "array"
+          },
+          "has_loto": {
+            "title": "Has Loto",
+            "type": "boolean"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "median_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Minutes"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_source": {
+            "title": "Rule Source",
+            "type": "string"
+          },
+          "way": {
+            "enum": [
+              "part",
+              "summary"
+            ],
+            "title": "Way",
+            "type": "string"
+          },
+          "way_value": {
+            "title": "Way Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "fault_code",
+          "way",
+          "way_value",
+          "count",
+          "first_at",
+          "last_at",
+          "reason",
+          "has_loto",
+          "rule_id",
+          "rule_source",
+          "fixes"
+        ],
+        "title": "SopFromFixCandidateOut",
+        "type": "object"
+      },
+      "SopFromFixDraftIn": {
+        "properties": {
+          "fault_code": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Fault Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fault_code"
+        ],
+        "title": "SopFromFixDraftIn",
+        "type": "object"
+      },
+      "SopFromFixDraftOut": {
+        "properties": {
+          "ai_status": {
+            "enum": [
+              "ok",
+              "not_configured",
+              "failed",
+              "no_evidence",
+              "skipped"
+            ],
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "cited_fixes": {
+            "title": "Cited Fixes",
+            "type": "integer"
+          },
+          "dropped": {
+            "title": "Dropped",
+            "type": "integer"
+          },
+          "fault_code": {
+            "title": "Fault Code",
+            "type": "string"
+          },
+          "has_loto": {
+            "title": "Has Loto",
+            "type": "boolean"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "manual_pages": {
+            "title": "Manual Pages",
+            "type": "integer"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "sop_id": {
+            "format": "uuid",
+            "title": "Sop Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "draft",
+            "description": "Always draft: an engineer edits and approves it in the SOP editor",
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "title": "Steps",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sop_id",
+          "line_id",
+          "machine_id",
+          "fault_code",
+          "title",
+          "status",
+          "href",
+          "ai_status",
+          "label",
+          "steps",
+          "cited_fixes",
+          "dropped",
+          "has_loto",
+          "manual_pages"
+        ],
+        "title": "SopFromFixDraftOut",
+        "type": "object"
+      },
+      "SopFromFixFixOut": {
+        "properties": {
+          "fixed_at": {
+            "format": "date-time",
+            "title": "Fixed At",
+            "type": "string"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "id": {
+            "description": "What a draft cites: inc:<uuid> or wo:<uuid>",
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "parts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "incident",
+              "work_order"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "title",
+          "fixed_at"
+        ],
+        "title": "SopFromFixFixOut",
+        "type": "object"
+      },
       "SopLayoutOut": {
         "properties": {
           "fix_level": {
@@ -63519,6 +64355,299 @@
           }
         },
         "title": "SuggestIn",
+        "type": "object"
+      },
+      "SuggestionAcceptOut": {
+        "properties": {
+          "href": {
+            "description": "Open this page: the action, pre-filled. Nothing else changed.",
+            "title": "Href",
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/SuggestionsInboxItem"
+          }
+        },
+        "required": [
+          "item",
+          "href"
+        ],
+        "title": "SuggestionAcceptOut",
+        "type": "object"
+      },
+      "SuggestionActionOut": {
+        "properties": {
+          "href": {
+            "description": "An app page, pre-filled through its query string",
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "href"
+        ],
+        "title": "SuggestionActionOut",
+        "type": "object"
+      },
+      "SuggestionCitationOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "ref": {
+            "description": "<table>:<id> of the record the card rests on",
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "label"
+        ],
+        "title": "SuggestionCitationOut",
+        "type": "object"
+      },
+      "SuggestionCounts": {
+        "properties": {
+          "all": {
+            "title": "All",
+            "type": "integer"
+          },
+          "pm_change": {
+            "title": "Pm Change",
+            "type": "integer"
+          },
+          "repeat_stop": {
+            "title": "Repeat Stop",
+            "type": "integer"
+          },
+          "spare_at_risk": {
+            "title": "Spare At Risk",
+            "type": "integer"
+          },
+          "week_change": {
+            "title": "Week Change",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "all",
+          "repeat_stop",
+          "pm_change",
+          "spare_at_risk",
+          "week_change"
+        ],
+        "title": "SuggestionCounts",
+        "type": "object"
+      },
+      "SuggestionPage": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/SuggestionCounts",
+            "description": "Open cards per kind, across every line"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionsInboxItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "counts"
+        ],
+        "title": "SuggestionPage",
+        "type": "object"
+      },
+      "SuggestionRejectIn": {
+        "properties": {
+          "reason": {
+            "description": "Why not; kept with the card",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "SuggestionRejectIn",
+        "type": "object"
+      },
+      "SuggestionRunOut": {
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "line_id"
+        ],
+        "title": "SuggestionRunOut",
+        "type": "object"
+      },
+      "SuggestionsInboxItem": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/SuggestionActionOut"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionCitationOut"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "expired_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expired Reason"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "repeat_stop",
+              "pm_change",
+              "spare_at_risk",
+              "week_change"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "kind_label": {
+            "title": "Kind Label",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "reject_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "accepted",
+              "rejected",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "kind",
+          "kind_label",
+          "title",
+          "why",
+          "citations",
+          "action",
+          "rule",
+          "status",
+          "expires_at",
+          "last_seen_at",
+          "created_at"
+        ],
+        "title": "SuggestionsInboxItem",
         "type": "object"
       },
       "SuggestionsOut": {
@@ -79705,6 +80834,162 @@
         ]
       }
     },
+    "/incidents/{incident_id}/job-brief": {
+      "get": {
+        "operationId": "incident_job_brief_incidents__incident_id__job_brief_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobBriefOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Incident Job Brief",
+        "tags": [
+          "job-notes"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/job-summary": {
+      "get": {
+        "operationId": "incident_job_summary_incidents__incident_id__job_summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSummaryView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Incident Job Summary",
+        "tags": [
+          "job-notes"
+        ]
+      }
+    },
+    "/incidents/{incident_id}/job-summary/draft": {
+      "post": {
+        "operationId": "draft_job_summary_incidents__incident_id__job_summary_draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobSummaryDraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSummaryDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Job Summary",
+        "tags": [
+          "job-notes"
+        ]
+      }
+    },
     "/incidents/{incident_id}/loto": {
       "get": {
         "operationId": "incident_loto_incidents__incident_id__loto_get",
@@ -80583,6 +81868,59 @@
         "summary": "Accept Invite",
         "tags": [
           "tenants"
+        ]
+      }
+    },
+    "/job-summaries/{summary_id}/confirm": {
+      "post": {
+        "operationId": "confirm_job_summary_job_summaries__summary_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "summary_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Summary Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobSummaryConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Job Summary",
+        "tags": [
+          "job-notes"
         ]
       }
     },
@@ -88091,6 +89429,49 @@
         ]
       }
     },
+    "/lines/{line_id}/sop-candidates": {
+      "get": {
+        "operationId": "line_sop_candidates_lines__line_id__sop_candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SopFromFixCandidateList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Sop Candidates",
+        "tags": [
+          "sop-from-fix"
+        ]
+      }
+    },
     "/lines/{line_id}/sops": {
       "get": {
         "operationId": "list_line_sops_lines__line_id__sops_get",
@@ -88523,6 +89904,50 @@
         "summary": "Put Away",
         "tags": [
           "line-hub"
+        ]
+      }
+    },
+    "/lines/{line_id}/suggestions/run": {
+      "post": {
+        "description": "Queue the producers for one line, run as the person who asked (RLS). Same line within the hour: same job.",
+        "operationId": "run_line_suggestions_lines__line_id__suggestions_run_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Line Suggestions",
+        "tags": [
+          "suggestions"
         ]
       }
     },
@@ -93494,6 +94919,102 @@
         "summary": "Machine Robot",
         "tags": [
           "machines"
+        ]
+      }
+    },
+    "/machines/{machine_id}/sop-candidates": {
+      "get": {
+        "operationId": "machine_sop_candidates_machines__machine_id__sop_candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SopFromFixCandidateList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Sop Candidates",
+        "tags": [
+          "sop-from-fix"
+        ]
+      }
+    },
+    "/machines/{machine_id}/sop-candidates/draft": {
+      "post": {
+        "operationId": "draft_sop_from_fix_machines__machine_id__sop_candidates_draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SopFromFixDraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SopFromFixDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Draft Sop From Fix",
+        "tags": [
+          "sop-from-fix"
         ]
       }
     },
@@ -105804,6 +107325,261 @@
         ]
       }
     },
+    "/suggestions": {
+      "get": {
+        "operationId": "list_suggestions_suggestions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "open",
+              "enum": [
+                "open",
+                "accepted",
+                "rejected",
+                "expired"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "repeat_stop",
+                    "pm_change",
+                    "spare_at_risk",
+                    "week_change"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Suggestions",
+        "tags": [
+          "suggestions"
+        ]
+      }
+    },
+    "/suggestions/{suggestion_id}": {
+      "get": {
+        "operationId": "get_suggestion_suggestions__suggestion_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionsInboxItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Suggestion",
+        "tags": [
+          "suggestions"
+        ]
+      }
+    },
+    "/suggestions/{suggestion_id}/accept": {
+      "post": {
+        "operationId": "accept_suggestion_suggestions__suggestion_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionAcceptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Suggestion",
+        "tags": [
+          "suggestions"
+        ]
+      }
+    },
+    "/suggestions/{suggestion_id}/reject": {
+      "post": {
+        "operationId": "reject_suggestion_suggestions__suggestion_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "suggestion_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Suggestion Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestionRejectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionsInboxItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Suggestion",
+        "tags": [
+          "suggestions"
+        ]
+      }
+    },
     "/table-mappings/{mapping_id}": {
       "delete": {
         "operationId": "delete_mapping_table_mappings__mapping_id__delete",
@@ -106977,6 +108753,66 @@
         "summary": "List Unmatched Work Orders",
         "tags": [
           "work-orders"
+        ]
+      }
+    },
+    "/work-orders/{work_order_id}/job-brief": {
+      "get": {
+        "operationId": "work_order_job_brief_work_orders__work_order_id__job_brief_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "work_order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Work Order Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 16,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobBriefOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Work Order Job Brief",
+        "tags": [
+          "job-notes"
         ]
       }
     },

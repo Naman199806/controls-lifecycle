@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CatalogNo, cx, EmptyState, Input, PageHeader, Skeleton, StatusPill } from "@/components/ui/primitives";
+import { SuggestionsChip, SuggestionsInbox } from "@/features/suggestions/suggestions-inbox";
 import { Notice } from "@/features/tenants/settings-ui";
 import type { ReviewItem } from "@/lib/types";
 import { confirmProposal, listPending, rejectProposal } from "./api";
@@ -330,6 +331,12 @@ const EMPTY: Record<KindFilter, { title: string; body: string }> = {
 
 export function ReviewView() {
   const [kind, setKind] = useState<KindFilter>("all");
+  // /review?kind=suggestions opens the suggestions inbox (brief 154); a chip click overrides it.
+  const inboxFromUrl = useSyncExternalStore(() => () => {},
+    () => new URLSearchParams(window.location.search).get("kind") === "suggestions", () => false);
+  const [inboxPicked, setInbox] = useState<boolean | null>(null);
+  const inbox = inboxPicked ?? inboxFromUrl;
+  const [suggestionCount, setSuggestionCount] = useState<number | undefined>(undefined);
   const [items, setItems] = useState<ReviewItem[] | null>(null);
   const [counts, setCounts] = useState<Counts>(NO_COUNTS);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -354,6 +361,7 @@ export function ReviewView() {
   }, [kind]);
 
   function changeKind(k: KindFilter) {
+    setInbox(false);
     if (k === kind) return;
     setItems(null); setSelectedId(null); setMobileOpen(false); setNotice(null); setActionError(null); setKind(k);
   }
@@ -440,7 +448,11 @@ export function ReviewView() {
       <PageHeader title="Review queue"
         description="Suggestions waiting for a person: lifecycle facts from vendor pages, asset details from register imports, and spare parts read from manuals. Nothing is applied until someone confirms it."
         actions={counts.all > 0 ? <Badge tone="neutral"><span className="tabular-nums">{counts.all}</span>&nbsp;waiting</Badge> : undefined} />
-      <KindChips kind={kind} counts={counts} onChange={changeKind} />
+      <div className="flex flex-wrap items-start gap-2">
+        <KindChips kind={inbox ? ("" as KindFilter) : kind} counts={counts} onChange={changeKind} />
+        <SuggestionsChip on={inbox} count={suggestionCount} onSelect={() => setInbox(true)} />
+      </div>
+      {inbox ? <SuggestionsInbox onCounts={(c) => setSuggestionCount(c.all)} /> : <>
       {notice && <Notice tone="success">{notice}</Notice>}
       {actionError != null && <ErrorNotice error={actionError} />}
       {loadError != null ? <ErrorNotice error={loadError} /> : !items ? <QueueSkeleton /> : items.length === 0 ? (
@@ -476,6 +488,7 @@ export function ReviewView() {
           )}
         </div>
       )}
+      </>}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 /** Line › Line main (brief 121): the line's one official place. Released guides, SOPs, drawings, FMEAs, settings,
  *  contacts and PM notes, each with who approved it and why; who owns the line and who is covering today; what
  *  changed this week; change requests waiting for review. Everyone on the line reads it at any hour. */
+import { MakeSopCard } from "@/features/sop-from-fix/make-sop-card";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -151,6 +152,7 @@ function HubBody({ lineId, tick }: { lineId: string; tick: number }) {
       </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
+          <MakeSopCard lineId={lineId} />
           <MainList lineId={lineId} />
           <Requests lineId={lineId} tick={tick} />
         </div>
