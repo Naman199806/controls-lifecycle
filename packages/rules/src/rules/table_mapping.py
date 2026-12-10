@@ -1,0 +1,771 @@
+"""Which column is which in any table, and the rows as they will be stored (brief 145). Deterministic.
+
+A plant without a CMMS stop log keeps its stops somewhere: an Excel sheet, a SQL table behind a homegrown
+dashboard, an MES report. ``parser.tables`` reads it as it is; this module decides, with fixed rules that
+each say why:
+
+1. **Saved mapping**: the same source for the same line with the same headers maps the same way (a person
+   confirmed it before). A changed header asks again.
+2. **Header words** in English, Spanish, German, French and Portuguese (``parser.tables.vocabulary``).
+3. **Value shapes**: timestamps, times of day next to a date column, durations with a unit ("1:30" in a
+   duration column, "90 min", "1.5 h"), fault-code-like values ("E-102", "F004"), and machine names that match
+   the line's machines.
+
+Columns no rule could place are left for the AI to propose (``ai.features.table_mapping``) and a person to
+confirm. Unknown columns are kept as notes, never dropped silently; a person may skip one, and the import
+summary lists it.
+
+``convert`` turns the confirmed mapping into records (stops, work orders, production counts) and lists every
+row it did not import, with the reason. Pure: no I/O, no clock, no AI.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any, Literal, Mapping, Optional, Sequence
+
+from parser.messy import match_machine_names, name_score, normalise_machine_name
+from parser.messy import MachineRef as NameRef
+from parser.mes import DowntimeEvent, ProductionRun
+from parser.tables import (
+    LANGUAGES, SKIP_REASONS, AnyTable, as_text, column_date_order, combine, concept_of, duration_unit_for_header, fold_header,
+    guess_plain_unit, has_time, is_blank, read_count, read_datetime, read_duration, read_number, read_time_of_day,
+)
+from parser import WorkOrder, normalize_catalog_number
+
+Target = Literal["stops", "work_orders", "production"]
+TARGETS: tuple[Target, ...] = ("stops", "work_orders", "production")
+NOTES = "notes"
+SKIP = "skip"
+METHOD_VERSION = "table-mapping-2026-12"
+PREVIEW_ROWS = 20
+MAX_SAMPLES = 5
+VALUE_SHARE = 0.8          # share of non-blank values that must have a shape for a value rule to place a column
+MACHINE_SHARE = 0.6        # share of distinct values that must match the line's machines
+MAX_STOP_MINUTES = 60 * 24 * 7   # a stop longer than a week is a typo or an open stop, reported, not imported
+MAX_ROWS_LISTED = 200      # skipped rows listed one by one per import; the counts are always complete
+
+TARGET_LABELS = {"stops": "Stops / downtime events", "work_orders": "Work orders",
+                 "production": "Production counts"}
+
+#: target -> field -> the vocabulary concepts that name it, most specific first
+TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
+    "stops": {"start": ("start",), "end": ("end",), "duration": ("duration",), "date": ("date",),
+              "machine": ("machine",), "line": ("line",), "fault_code": ("fault_code",), "reason": ("reason",),
+              "action": ("action",), "shift": ("shift",), "planned": ("planned",), NOTES: ("notes",)},
+    "work_orders": {"external_id": ("external_id",), "opened_at": ("opened", "start"), "closed_at": ("closed", "end"),
+                    "machine": ("machine",), "line": ("line",), "description": ("reason",),
+                    "failure_code": ("fault_code",), "downtime": ("duration",), "type": ("wo_type", "planned"),
+                    "part": ("part",), NOTES: ("notes", "action")},
+    "production": {"start": ("start",), "end": ("end",), "date": ("date",), "shift": ("shift",),
+                   "machine": ("machine",), "line": ("line",), "good": ("good",), "bad": ("bad",),
+                   "total": ("total",), "interval": ("duration",), "ideal_cycle_seconds": ("ideal_cycle",),
+                   "ideal_rate_per_hour": ("ideal_rate",), NOTES: ("notes",)},
+}
+
+FIELD_LABELS: dict[str, str] = {
+    "start": "Start", "end": "End", "duration": "Duration", "date": "Date", "machine": "Machine", "line": "Line",
+    "fault_code": "Fault code", "reason": "Reason", "action": "Action taken", "shift": "Shift",
+    "planned": "Planned / unplanned", NOTES: "Keep as note", SKIP: "Skip (not imported)",
+    "external_id": "Work order number", "opened_at": "Opened", "closed_at": "Closed", "description": "Description",
+    "failure_code": "Failure code", "downtime": "Downtime", "type": "Work type", "part": "Part used",
+    "good": "Good parts", "bad": "Bad / scrap parts", "total": "Total parts", "interval": "Interval length",
+    "ideal_cycle_seconds": "Ideal cycle time (s)", "ideal_rate_per_hour": "Rated speed (per hour)",
+}
+
+FIELD_HELP: dict[str, str] = {
+    "start": "when the stop (or interval) began", "end": "when it ended / the machine ran again",
+    "duration": "how long it lasted (1:30, 90 min, 1.5 h)", "date": "the day, when start and end are times only",
+    "machine": "which machine", "line": "which line (rows of other lines are skipped)",
+    "fault_code": "the fault, alarm or stop code", "reason": "the reason or description in words",
+    "action": "what was done to fix it", "shift": "shift or crew", "planned": "planned or unplanned stop",
+    "external_id": "the work order number", "opened_at": "when the work order was opened",
+    "closed_at": "when it was completed", "description": "the problem in words", "failure_code": "failure code",
+    "downtime": "downtime it caused", "type": "corrective, preventive, ...", "part": "part number used",
+    "good": "good parts in the interval", "bad": "rejected / scrap parts", "total": "all parts made",
+    "interval": "length of the counting interval", "ideal_cycle_seconds": "seconds per part at rated speed",
+    "ideal_rate_per_hour": "parts per hour at rated speed",
+}
+
+#: at least one field of each group is needed (and they are what the import cannot do without)
+REQUIRED: dict[str, tuple[tuple[str, ...], ...]] = {
+    "stops": (("start",), ("end", "duration")),
+    "work_orders": (("opened_at",),),
+    "production": (("start", "date"), ("good", "total")),
+}
+
+_DATE_FIELDS = {"start", "end", "date", "opened_at", "closed_at"}
+_CODE = re.compile(r"^(?=.*\d)(?=.*[A-Za-z])[A-Za-z]{0,5}[-_ .]?\d{1,5}[A-Za-z]?$")
+
+
+class MappingInvalid(ValueError):
+    """The confirmed mapping cannot be imported (unknown field, a field twice, a required field missing)."""
+
+    def __init__(self, message: str, *, missing: Sequence[str] = (), field_name: Optional[str] = None):
+        super().__init__(message)
+        self.missing = list(missing)
+        self.field = field_name
+
+
+# ---- proposal ------------------------------------------------------------------------------------------
+
+Origin = Literal["saved", "header", "values", "unplaced", "ai", "person"]
+
+
+@dataclass(frozen=True)
+class ColumnProposal:
+    index: int
+    header: str
+    field: Optional[str]            # None: no rule could place it (the AI may propose; default is a note)
+    origin: Origin
+    reason: str
+    samples: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class MappingProposal:
+    target: str
+    columns: tuple[ColumnProposal, ...]
+    signature: str
+    date_order: str
+    date_order_reason: str
+    missing: tuple[str, ...]        # required groups no column fills, as "end or duration"
+    target_reason: str
+
+    @property
+    def unplaced(self) -> list[ColumnProposal]:
+        return [c for c in self.columns if c.field is None]
+
+    def as_mapping(self) -> dict[str, str]:
+        """header -> field with unplaced columns kept as notes (what a person confirms, column by column)."""
+        return {c.header: c.field or NOTES for c in self.columns}
+
+
+def header_signature(headers: Sequence[str]) -> str:
+    """The shape of a table: its folded headers in order. A changed header changes the signature."""
+    return hashlib.sha256("|".join(fold_header(h) or f"#{i}" for i, h in enumerate(headers)).encode()).hexdigest()[:32]
+
+
+def fields_for(target: str) -> list[str]:
+    return [f for f in TARGET_FIELDS[target] if f != NOTES]
+
+
+def _samples(t: AnyTable, i: int) -> tuple[str, ...]:
+    out: list[str] = []
+    for v in t.column(i):
+        s = as_text(v)
+        if s and s not in out:
+            out.append(s[:60])
+        if len(out) >= MAX_SAMPLES:
+            break
+    return tuple(out)
+
+
+def _values(t: AnyTable, i: int) -> list[Any]:
+    return [v for v in t.column(i) if not is_blank(v)]
+
+
+def _share(vals: Sequence[Any], pred) -> float:
+    return sum(1 for v in vals if pred(v)) / len(vals) if vals else 0.0
+
+
+def _is_timestamp(v: Any, order: str) -> bool:
+    return read_datetime(v, order=order).value is not None
+
+
+def _is_date_only(v: Any, order: str) -> bool:
+    return read_datetime(v, order=order).value is not None and not has_time(v)
+
+
+def _is_time_only(v: Any) -> bool:
+    return read_time_of_day(v) is not None and read_datetime(v).value is None
+
+
+def _is_unit_duration(v: Any) -> bool:
+    if not isinstance(v, str):
+        return False
+    r = read_duration(v)
+    return r.minutes is not None and r.rule in ("unit_in_cell", "seconds")
+
+
+def _concept_field(target: str, concept: str) -> Optional[str]:
+    for fld, concepts in TARGET_FIELDS[target].items():
+        if concept in concepts:
+            return fld
+    return None
+
+
+def detect_target(t: AnyTable) -> tuple[str, str]:
+    """The target the headers point to, with why. Counts first (good / bad / total: production), then
+    work-order words (a work-order number, opened / closed), else stops."""
+    concepts = [c[0] for c in (concept_of(h) for h in t.headers) if c]
+    have = Counter(concepts)
+    if have["good"] or have["bad"] or (have["total"] and not have["duration"]):
+        return "production", "the headers carry part counts (good / bad / total)"
+    if have["external_id"] or have["opened"] or have["closed"] or have["wo_type"]:
+        return "work_orders", "the headers carry a work-order number or opened / closed dates"
+    return "stops", "the headers carry start, end, duration or reason: a stop log"
+
+
+def propose_mapping(t: AnyTable, target: str, *, machines: Sequence[str] = (), locale: Optional[str] = None,
+                    saved: Optional[Mapping[str, str]] = None, saved_reason: str = "") -> MappingProposal:
+    """One proposal per column. ``saved``: header -> field confirmed before for this source and line, used
+    as is when the headers have not changed (the caller compares ``header_signature``)."""
+    if target not in TARGET_FIELDS:
+        raise MappingInvalid(f"unknown target {target!r}; one of {', '.join(TARGETS)}")
+    sig = header_signature(t.headers)
+    n = len(t.headers)
+    field_of: dict[int, tuple[Optional[str], Origin, str, list[str]]] = {}
+    taken: dict[str, int] = {}
+    _, target_reason = detect_target(t)
+
+    if saved is not None:
+        for i, h in enumerate(t.headers):
+            f = saved.get(h)
+            if f is None:
+                f = NOTES
+            field_of[i] = (f, "saved", saved_reason or "saved mapping for this source", [])
+            if f not in (NOTES, SKIP):
+                taken[f] = i
+    else:
+        # 2. header words
+        for i, h in enumerate(t.headers):
+            c = concept_of(h)
+            if not c:
+                continue
+            concept, lang, how = c
+            f = _concept_field(target, concept)
+            words = f"{LANGUAGES[lang]} header" if lang != "en" else "header"
+            if f is None:
+                if concept in ("action", "part", "external_id", "opened", "closed", "wo_type", "good", "bad",
+                               "total", "ideal_cycle", "ideal_rate", "line", "shift", "planned"):
+                    field_of[i] = (NOTES, "header", f"{words} {h!r} names {concept.replace('_', ' ')}, which "
+                                                     f"{TARGET_LABELS[target].lower()} do not store: kept as a note", [])
+                continue
+            if f == NOTES:
+                field_of[i] = (NOTES, "header", f"{words} {h!r} means notes", [])
+                continue
+            if f in taken:
+                field_of[i] = (None, "unplaced", f"{words} {h!r} also reads as {FIELD_LABELS[f].lower()}, already "
+                                                 f"taken by {t.headers[taken[f]]!r}", [])
+                continue
+            hint = "" if how == "exact" else " (starts with it)"
+            field_of[i] = (f, "header", f"{words} {h!r} means {FIELD_LABELS[f].lower()}{hint}", [])
+            taken[f] = i
+
+    # date order from every date-ish column
+    date_cols = [i for i, (f, *_rest) in field_of.items() if f in _DATE_FIELDS]
+    if not date_cols:
+        date_cols = list(range(n))
+    order = column_date_order([v for i in date_cols for v in _values(t, i)], locale)
+
+    if saved is None:
+        # "Start Date" + "Start Time": the date-only one is the date
+        for f in ("start", "end", "opened_at", "closed_at"):
+            if f not in taken:
+                continue
+            i = taken[f]
+            vals = _values(t, i)
+            if vals and _share(vals, lambda v: _is_date_only(v, order.order)) >= VALUE_SHARE:
+                twin = next((j for j, (g, o, *_r) in field_of.items() if g is None and o == "unplaced"
+                             and j != i and concept_of(t.headers[j]) and concept_of(t.headers[j])[0]
+                             in TARGET_FIELDS[target][f]), None)
+                if twin is not None and "date" in TARGET_FIELDS[target] and "date" not in taken:
+                    tv = _values(t, twin)
+                    if tv and _share(tv, _is_time_only) >= VALUE_SHARE:
+                        field_of[i] = ("date", "values", f"{t.headers[i]!r} holds dates only and "
+                                                         f"{t.headers[twin]!r} the times: it is the date", [])
+                        taken["date"] = i
+                        field_of[twin] = (f, "values", f"{t.headers[twin]!r} holds the {FIELD_LABELS[f].lower()} "
+                                                       "times of day", [])
+                        taken[f] = twin
+
+        # 3. value shapes for what the headers did not place
+        refs = [NameRef(str(k), m) for k, m in enumerate(machines)]
+        for i in range(n):
+            if i in field_of and field_of[i][0] is not None:
+                continue
+            vals = _values(t, i)
+            if not vals:
+                continue
+            got = _by_values(t, i, vals, target, taken, refs, order.order)
+            if got:
+                f, why = got
+                field_of[i] = (f, "values", why, [])
+                taken[f] = i
+
+    # shape checks on placed columns (warnings, never silent changes)
+    cols: list[ColumnProposal] = []
+    for i, h in enumerate(t.headers):
+        f, origin, why, warn = field_of.get(i, (None, "unplaced", "no header word or value shape places it", []))
+        vals = _values(t, i)
+        w = list(warn)
+        if f in ("start", "end", "opened_at", "closed_at") and vals:
+            ok = _share(vals, lambda v: _is_timestamp(v, order.order) or _is_time_only(v))
+            if ok < VALUE_SHARE:
+                w.append(f"only {round(ok * 100)}% of the values read as dates or times")
+            if _share(vals, _is_time_only) >= VALUE_SHARE and "date" not in taken:
+                w.append("times of day only and no date column: map a date column")
+        if f in ("duration", "downtime", "interval") and vals:
+            unit = duration_unit_for_header(h)
+            ok = _share(vals, lambda v: read_duration(v, unit=unit or "minutes").minutes is not None)
+            if ok < VALUE_SHARE:
+                w.append(f"only {round(ok * 100)}% of the values read as durations")
+        if f in ("good", "bad", "total") and vals:
+            ok = _share(vals, lambda v: read_count(v)[0] is not None)
+            if ok < VALUE_SHARE:
+                w.append(f"only {round(ok * 100)}% of the values read as whole counts")
+        cols.append(ColumnProposal(i, h, f, origin, why, _samples(t, i), tuple(w)))
+
+    placed = {c.field for c in cols}
+    missing = tuple(" or ".join(g) for g in REQUIRED[target] if not placed & set(g))
+    return MappingProposal(target, tuple(cols), sig, order.order, order.reason, missing, target_reason)
+
+
+def _by_values(t: AnyTable, i: int, vals: Sequence[Any], target: str, taken: Mapping[str, int],
+               refs: Sequence[NameRef], order: str) -> Optional[tuple[str, str]]:
+    fields = TARGET_FIELDS[target]
+    h = t.headers[i]
+    # machine names of this line
+    if "machine" in fields and "machine" not in taken and refs:
+        distinct = sorted({str(as_text(v)) for v in vals})
+        if distinct:
+            hits = [d for d in distinct
+                    if max(name_score(normalise_machine_name(d), normalise_machine_name(r.name)) for r in refs) >= 0.5]
+            if len(hits) / len(distinct) >= MACHINE_SHARE:
+                return "machine", (f"{len(hits)} of {len(distinct)} values match this line's machines "
+                                   f"({', '.join(sorted({r.name for r in refs})[:3])}...)")
+    # timestamps
+    if _share(vals, lambda v: _is_timestamp(v, order)) >= VALUE_SHARE:
+        for f in ("start", "end") if target != "work_orders" else ("opened_at", "closed_at"):
+            if f not in taken:
+                return f, f"{h!r} holds timestamps; first free time field: {FIELD_LABELS[f].lower()}"
+    if _share(vals, _is_time_only) >= VALUE_SHARE and "date" in taken:
+        for f in ("start", "end"):
+            if f in fields and f not in taken:
+                return f, f"{h!r} holds times of day next to the date column: {FIELD_LABELS[f].lower()}"
+    # durations written with a unit
+    dur = {"stops": "duration", "work_orders": "downtime", "production": "interval"}[target]
+    if dur not in taken and _share(vals, _is_unit_duration) >= VALUE_SHARE:
+        return dur, f"{h!r} holds durations with a unit (such as {as_text(vals[0])!r})"
+    # fault codes
+    code = {"stops": "fault_code", "work_orders": "failure_code"}.get(target)
+    if code and code not in taken and _share(vals, lambda v: isinstance(v, str) and bool(_CODE.match(v.strip()))) \
+            >= VALUE_SHARE:
+        return code, f"{h!r} holds short codes such as {as_text(vals[0])!r}"
+    return None
+
+
+# ---- confirmed mapping ---------------------------------------------------------------------------------
+
+def check_mapping(headers: Sequence[str], mapping: Mapping[str, str], target: str) -> dict[int, str]:
+    """index -> field for a person's confirmed mapping (header -> field). Every header must be confirmed;
+    each field once (notes and skip any number of times); the required fields present."""
+    if target not in TARGET_FIELDS:
+        raise MappingInvalid(f"unknown target {target!r}")
+    allowed = set(TARGET_FIELDS[target]) | {SKIP}
+    out: dict[int, str] = {}
+    used: dict[str, str] = {}
+    for i, h in enumerate(headers):
+        if h not in mapping:
+            raise MappingInvalid(f"column {h!r} is not confirmed: choose a field, keep it as a note or skip it",
+                                 field_name=h)
+        f = mapping[h]
+        if f not in allowed:
+            raise MappingInvalid(f"{f!r} is not a field of {TARGET_LABELS[target].lower()}", field_name=h)
+        if f not in (NOTES, SKIP):
+            if f in used:
+                raise MappingInvalid(f"{FIELD_LABELS[f]} is mapped twice ({used[f]!r} and {h!r})", field_name=f)
+            used[f] = h
+        out[i] = f
+    missing = [" or ".join(g) for g in REQUIRED[target] if not set(used) & set(g)]
+    if missing:
+        raise MappingInvalid(f"map a column to: {'; '.join(missing)}", missing=missing)
+    return out
+
+
+# ---- convert -------------------------------------------------------------------------------------------
+
+ROW_SKIPS: dict[str, str] = {
+    "no_start": "no start time",
+    "unreadable_start": "start time not readable",
+    "no_end": "no end time and no duration (an open stop): not counted",
+    "unreadable_end": "end time not readable",
+    "end_before_start": "ends before it starts",
+    "too_long": "lasts more than 7 days (a typo or an open stop)",
+    "unreadable_duration": "duration not readable",
+    "other_line": "belongs to another line",
+    "duplicate_event": "same machine and start as an earlier row",
+    "no_counts": "no good or total count",
+    "bad_count": "a count that is not a whole number",
+    "no_interval": "no end of the counting interval",
+    "no_opened": "no opened date",
+    "unreadable_opened": "opened date not readable",
+}
+
+
+@dataclass(frozen=True)
+class RowSkip:
+    row: int
+    code: str                       # parser.tables SKIP_REASONS key (file) or ROW_SKIPS key (rules)
+    reason: str
+    stage: str                      # file | rules
+
+
+@dataclass(frozen=True)
+class StopRecord:
+    source_row: int
+    start: datetime
+    end: datetime
+    minutes: int
+    end_rule: str                   # end | duration | next_day (end time after midnight)
+    machine: Optional[str]
+    line: Optional[str]
+    fault_code: Optional[str]
+    reason: Optional[str]
+    action: Optional[str]
+    shift: Optional[str]
+    planned: bool
+    notes: Optional[str]
+
+    def reason_text(self) -> Optional[str]:
+        """What the stop log said in words, with the action, shift and notes kept (nothing dropped)."""
+        parts = [p for p in (self.reason, f"Action: {self.action}" if self.action else None,
+                             f"Shift: {self.shift}" if self.shift else None, self.notes) if p]
+        return " · ".join(parts)[:4000] or None
+
+    def as_downtime_event(self, line_ref: Optional[str]) -> DowntimeEvent:
+        return DowntimeEvent(start=self.start, end=self.end, machine_ref=self.machine, line_ref=line_ref,
+                             reason_code=self.fault_code, reason_text=self.reason_text(), planned=self.planned,
+                             source_row=self.source_row)
+
+
+@dataclass(frozen=True)
+class CountRecord:
+    source_row: int
+    start: datetime
+    end: datetime
+    shift: Optional[str]
+    machine: Optional[str]
+    line: Optional[str]
+    good: int
+    bad: int
+    ideal_cycle_seconds: Optional[float]
+    notes: Optional[str]
+
+    def as_production_run(self, line_ref: Optional[str], ideal_cycle_seconds: float) -> ProductionRun:
+        return ProductionRun(start=self.start, end=self.end, shift=self.shift, line_ref=line_ref,
+                             machine_ref=self.machine, good=self.good, scrap=self.bad,
+                             ideal_cycle_seconds=self.ideal_cycle_seconds or ideal_cycle_seconds,
+                             source_row=self.source_row)
+
+
+@dataclass
+class Conversion:
+    target: str
+    stops: list[StopRecord] = field(default_factory=list)
+    work_orders: list[WorkOrder] = field(default_factory=list)
+    counts: list[CountRecord] = field(default_factory=list)
+    skipped: list[RowSkip] = field(default_factory=list)
+    notes_columns: list[str] = field(default_factory=list)
+    skipped_columns: list[str] = field(default_factory=list)
+    date_order: str = "month_first"
+    duration_units: dict[str, str] = field(default_factory=dict)   # header -> unit and why
+    data_rows: int = 0
+
+    @property
+    def records(self) -> list[Any]:
+        return {"stops": self.stops, "work_orders": self.work_orders, "production": self.counts}[self.target]
+
+    def summary(self) -> dict[str, Any]:
+        """Counts by reason, file-level and row-level, so nothing is hidden."""
+        by: dict[str, dict[str, Any]] = {}
+        for s in self.skipped:
+            base = ROW_SKIPS.get(s.code) or SKIP_REASONS.get(s.code) or s.code
+            e = by.setdefault(s.code, {"code": s.code, "stage": s.stage, "reason": base,
+                                       "count": 0, "rows": []})
+            e["count"] += 1
+            if len(e["rows"]) < MAX_ROWS_LISTED:
+                e["rows"].append(s.row)
+        return {"data_rows": self.data_rows, "imported": len(self.records), "skipped": sum(
+            e["count"] for e in by.values()), "reasons": sorted(by.values(), key=lambda e: (-e["count"], e["code"])),
+            "notes_columns": list(self.notes_columns), "skipped_columns": list(self.skipped_columns)}
+
+
+def _text(v: Any, limit: int = 500) -> Optional[str]:
+    s = as_text(v)
+    return s[:limit] if s else None
+
+
+_PLANNED_NO = ("unplanned", "not planned", "no planificado", "no programado", "ungeplant", "non planifie",
+               "nao planejado", "breakdown", "failure", "fault", "falla", "averia", "no", "n", "false", "0", "u")
+_PLANNED_YES = ("planned", "scheduled", "planificado", "programado", "geplant", "planifie", "planejado",
+                "changeover", "setup", "cip", "break", "yes", "y", "si", "sí", "true", "1", "p", "cambio de formato")
+
+
+def read_planned(v: Any) -> bool:
+    """Planned stop? Unplanned words are checked first; anything else (and blank) is unplanned, the
+    conservative reading for downtime (a stop is not taken out of the count unless the log says planned)."""
+    t = (as_text(v) or "").strip().lower()
+    if not t or t in _PLANNED_NO or t.startswith(("unplanned", "not planned", "no plan", "un")):
+        return False
+    return t in _PLANNED_YES or t.startswith(("planned", "scheduled", "planif", "program", "geplant"))
+
+
+def _when(v: Any, day: Optional[datetime], order: str) -> tuple[Optional[datetime], str]:
+    """(timestamp, how): a full date-time, or a time of day on the row's date."""
+    if is_blank(v):
+        return None, "empty"
+    d = read_datetime(v, order=order)
+    if d.value is not None:
+        if day is not None and not has_time(v) and d.value.date() == day.date():
+            return d.value, "datetime"
+        return d.value, "datetime"
+    at = read_time_of_day(v)
+    if at is not None and day is not None:
+        return combine(day, at), "time_on_date"
+    return None, "unreadable"
+
+
+def _line_ok(value: Optional[str], line_name: Optional[str]) -> bool:
+    if not value or not line_name:
+        return True
+    return name_score(normalise_machine_name(value), normalise_machine_name(line_name)) >= 0.75
+
+
+def _wo_type(v: Any) -> str:
+    t = (as_text(v) or "").lower()
+    if not t:
+        return "corrective"
+    if re.search(r"\b(pm|prev|preventiv|preventive|preventivo|wartung|inspection|insp|lub)", t):
+        return "preventive" if "insp" not in t else "inspection"
+    if re.search(r"\b(cm|em|brk|corr|correctiv|breakdown|emerg|repair|falla|averia|stoer|stor)", t):
+        return "corrective"
+    return "other"
+
+
+def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Optional[str] = None,
+            line_name: Optional[str] = None, source_name: str = "table",
+            duration_units: Optional[Mapping[str, str]] = None) -> Conversion:
+    """Records from a confirmed mapping (``check_mapping``). Rows that cannot be imported are listed with
+    their reason; the file's own skipped rows (titles, totals, blanks, duplicates) are listed first."""
+    cols: dict[str, int] = {f: i for i, f in mapping.items() if f not in (NOTES, SKIP)}
+    note_cols = [i for i, f in mapping.items() if f == NOTES]
+    out = Conversion(target=target, data_rows=len(t.rows))
+    out.notes_columns = [t.headers[i] for i in note_cols]
+    out.skipped_columns = [t.headers[i] for i, f in mapping.items() if f == SKIP]
+    out.skipped = [RowSkip(s.row, s.code, s.reason, "file") for s in t.skipped]
+    date_idx = [cols[f] for f in ("start", "end", "date", "opened_at", "closed_at") if f in cols]
+    order = column_date_order([v for i in date_idx for v in t.column(i) if not is_blank(v)], locale).order
+    out.date_order = order
+    units: dict[str, str] = {}
+    for f in ("duration", "downtime", "interval"):
+        if f in cols:
+            h = t.headers[cols[f]]
+            u = (duration_units or {}).get(h) or duration_unit_for_header(h)
+            why = "named in the header" if u else ""
+            if not u:
+                u, why = guess_plain_unit(t.column(cols[f]))
+            units[f] = u
+            out.duration_units[h] = f"{u} ({why})" if why else u
+
+    def get(row, f):
+        i = cols.get(f)
+        return row.cells[i] if i is not None and i < len(row.cells) else None
+
+    def notes(row) -> Optional[str]:
+        bits = [f"{t.headers[i]}: {_text(row.cells[i], 300)}" for i in note_cols
+                if i < len(row.cells) and not is_blank(row.cells[i])]
+        return "; ".join(bits)[:2000] or None
+
+    def skip(row, code, detail: Optional[str] = None):
+        reason = ROW_SKIPS[code] + (f" ({detail})" if detail else "")
+        out.skipped.append(RowSkip(row.source_row, code, reason, "rules"))
+
+    seen: dict[tuple, int] = {}
+    for row in t.rows:
+        line = _text(get(row, "line"), 200)
+        if line and not _line_ok(line, line_name):
+            skip(row, "other_line", line[:40])
+            continue
+        day_v = get(row, "date")
+        day = read_datetime(day_v, order=order).value if not is_blank(day_v) else None
+        if target == "work_orders":
+            _work_order(out, row, get, notes, skip, day, order, units, source_name)
+            continue
+        start_v = get(row, "start")
+        if is_blank(start_v) and target == "production" and day is not None:
+            start, how = day, "date"
+        else:
+            start, how = _when(start_v, day, order)
+        if start is None:
+            skip(row, "no_start" if how == "empty" else "unreadable_start",
+                 None if how == "empty" else str(_text(start_v, 30)))
+            continue
+        end_v = get(row, "end")
+        end, end_how = _when(end_v, day or start.replace(hour=0, minute=0, second=0), order)
+        if end_how == "unreadable":
+            skip(row, "unreadable_end", str(_text(end_v, 30)))
+            continue
+        end_rule = "end"
+        if end is not None and end < start and end_how == "time_on_date":
+            end, end_rule = end + timedelta(days=1), "next_day"
+        dur_f = {"stops": "duration", "production": "interval"}[target]
+        if end is None and dur_f in cols and not is_blank(get(row, dur_f)):
+            d = read_duration(get(row, dur_f), unit=units.get(dur_f, "minutes"))
+            if d.minutes is None:
+                skip(row, "unreadable_duration", str(_text(get(row, dur_f), 30)))
+                continue
+            end, end_rule = start + timedelta(minutes=d.minutes), "duration"
+        if end is None:
+            if target == "production" and how == "date":
+                end, end_rule = start + timedelta(days=1), "duration"
+            else:
+                skip(row, "no_end" if target == "stops" else "no_interval")
+                continue
+        if end < start:
+            skip(row, "end_before_start")
+            continue
+        minutes = int(round((end - start).total_seconds() / 60))
+        machine = _text(get(row, "machine"), 200)
+        if target == "stops":
+            if minutes > MAX_STOP_MINUTES:
+                skip(row, "too_long")
+                continue
+            key = ((machine or "").lower(), start)
+            if key in seen:
+                skip(row, "duplicate_event", f"row {seen[key]}")
+                continue
+            seen[key] = row.source_row
+            out.stops.append(StopRecord(
+                source_row=row.source_row, start=start, end=end, minutes=minutes, end_rule=end_rule,
+                machine=machine, line=line, fault_code=_text(get(row, "fault_code"), 40),
+                reason=_text(get(row, "reason"), 1000), action=_text(get(row, "action"), 1000),
+                shift=_text(get(row, "shift"), 40), planned=read_planned(get(row, "planned")), notes=notes(row)))
+        else:
+            good, p1 = read_count(get(row, "good"))
+            bad, p2 = read_count(get(row, "bad"))
+            total, p3 = read_count(get(row, "total"))
+            if p1 or p2 or p3:
+                skip(row, "bad_count", p1 or p2 or p3)
+                continue
+            if good is None and total is not None:
+                good = max(total - (bad or 0), 0)
+            if good is None:
+                skip(row, "no_counts")
+                continue
+            ideal = read_number(get(row, "ideal_cycle_seconds"))
+            rate = read_number(get(row, "ideal_rate_per_hour"))
+            if ideal is None and rate:
+                ideal = 3600 / rate
+            out.counts.append(CountRecord(row.source_row, start, end, _text(get(row, "shift"), 40), machine, line,
+                                          good, bad or 0, ideal if ideal and ideal > 0 else None, notes(row)))
+    return out
+
+
+def _work_order(out: Conversion, row, get, notes, skip, day, order, units, source_name) -> None:
+    opened_v = get(row, "opened_at")
+    opened, how = _when(opened_v, day, order)
+    if opened is None:
+        skip(row, "no_opened" if how == "empty" else "unreadable_opened",
+             None if how == "empty" else str(_text(opened_v, 30)))
+        return
+    closed, c_how = _when(get(row, "closed_at"), day or opened, order)
+    if closed is not None and closed < opened:
+        if c_how == "time_on_date":
+            closed += timedelta(days=1)
+        else:
+            skip(row, "end_before_start")
+            return
+    dt = None
+    if not is_blank(get(row, "downtime")):
+        d = read_duration(get(row, "downtime"), unit=units.get("downtime", "hours"))
+        dt = d.minutes
+    machine = _text(get(row, "machine"), 200)
+    desc = _text(get(row, "description"), 2000)
+    extra = notes(row)
+    description = " · ".join(p for p in (desc, extra) if p)[:4000] or None
+    ext = _text(get(row, "external_id"), 100)
+    if not ext:
+        h = hashlib.sha256(f"{source_name}|{machine}|{opened.isoformat()}|{desc}".encode()).hexdigest()[:12]
+        ext = f"T-{h.upper()}"
+    part_raw = _text(get(row, "part"), 100)
+    part = None
+    if part_raw:
+
+        part = normalize_catalog_number(part_raw)[0] or None
+    out.work_orders.append(WorkOrder(
+        external_id=ext, opened_at=opened, closed_at=closed, asset_ref=machine, part_ref=part, description=description,
+        failure_code=_text(get(row, "failure_code"), 40), downtime_minutes=dt, type=_wo_type(get(row, "type")),
+        source_row=row.source_row, raw_part_ref=part_raw))
+
+
+# ---- machines ------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class MachineMatch:
+    raw: str
+    machine: Optional[str]          # the line's machine name when applied
+    status: str                     # alias | auto | review | none
+    score: float
+    rows: int
+    machine_id: Optional[str] = None
+
+
+def match_machines(raw_names: Sequence[Optional[str]], machines: Sequence[tuple[str, str]],
+                   aliases: Mapping[str, str] | None = None) -> dict[str, MachineMatch]:
+    """raw name -> match against the line's machines ((id, name) pairs) with ``parser.messy``'s fixed scoring;
+    a person's confirmed alias wins. Only alias and high-score matches are applied; the rest are kept as
+    written and listed for review."""
+    counts = Counter(n for n in raw_names if n)
+    refs = [NameRef(i, n) for i, n in machines]
+    got = match_machine_names(counts, refs, aliases=aliases or {}, rows=counts)
+    return {m.raw: MachineMatch(m.raw, m.machine if m.applied else None, m.status, m.score, m.rows,
+                                m.machine_id if m.applied else None) for m in got}
+
+
+# ---- preview -------------------------------------------------------------------------------------------
+
+def _iso(d: Optional[datetime]) -> Optional[str]:
+    return d.isoformat().replace("+00:00", "Z") if d else None
+
+
+def preview_rows(conv: Conversion, *, machines: Mapping[str, MachineMatch] | None = None,
+                 ideal_cycle_seconds: Optional[float] = None, n: int = PREVIEW_ROWS) -> list[dict[str, Any]]:
+    """The first ``n`` records exactly as they will be stored."""
+    ms = machines or {}
+
+    def mach(raw: Optional[str]) -> dict[str, Any]:
+        m = ms.get(raw or "")
+        return {"machine_raw": raw, "machine": m.machine if m and m.machine else None,
+                "machine_status": m.status if m else ("none" if raw else "missing")}
+
+    out: list[dict[str, Any]] = []
+    for r in conv.records[:n]:
+        if conv.target == "stops":
+            out.append({"source_row": r.source_row, "started_at": _iso(r.start), "ended_at": _iso(r.end),
+                        "minutes": r.minutes, "end_rule": r.end_rule, **mach(r.machine), "fault_code": r.fault_code,
+                        "reason_text": r.reason_text(), "planned": r.planned})
+        elif conv.target == "work_orders":
+            out.append({"source_row": r.source_row, "external_id": r.external_id, "opened_at": _iso(r.opened_at),
+                        "closed_at": _iso(r.closed_at), **mach(r.asset_ref), "description": r.description,
+                        "failure_code": r.failure_code, "downtime_minutes": r.downtime_minutes, "type": r.type,
+                        "part": r.raw_part_ref})
+        else:
+            out.append({"source_row": r.source_row, "started_at": _iso(r.start), "ended_at": _iso(r.end),
+                        "shift": r.shift, **mach(r.machine), "good": r.good, "bad": r.bad,
+                        "ideal_cycle_seconds": r.ideal_cycle_seconds or ideal_cycle_seconds, "notes": r.notes})
+    return out
+
+
+__all__ = [
+    "FIELD_HELP", "FIELD_LABELS", "METHOD_VERSION", "NOTES", "PREVIEW_ROWS", "REQUIRED", "ROW_SKIPS", "SKIP",
+    "TARGETS", "TARGET_FIELDS", "TARGET_LABELS", "ColumnProposal", "Conversion", "CountRecord", "MachineMatch",
+    "MappingInvalid", "MappingProposal", "RowSkip", "StopRecord", "Target", "check_mapping", "convert",
+    "detect_target", "fields_for", "header_signature", "match_machines", "preview_rows", "propose_mapping",
+    "read_planned",
+]
