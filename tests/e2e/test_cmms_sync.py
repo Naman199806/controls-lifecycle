@@ -155,7 +155,7 @@ def test_connect_sync_review_and_incremental_resync(flow):
         {"id": 30005, "title": "Compressor overheating", "assetId": 9003, "categories": ["Corrective"],
          "createdAt": "2026-12-01T05:00:00Z", "updatedAt": "2026-12-01T05:00:00Z"})
     assert c.post(f"/integrations/{iid}/sync").status_code == 202
-    assert flow.transports[1].sent[-1].params["updatedAtFrom"] == "2026-11-27T06:00:00+00:00"
+    assert flow.transports[1].sent[-1].params["updatedAt[gte]"] == "2026-11-27T06:00:00.000Z"   # MaintainX filter (OpenAPI)
     i2 = c.get(f"/integrations/{iid}").json()
     assert i2["counts"]["work_orders_read"] == 2            # the boundary record + the new one
     assert i2["counts"]["machines_created"] == 0 and i2["synced_until"] == "2026-12-01T05:00:00+00:00"

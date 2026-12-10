@@ -94,6 +94,10 @@ from .routes.roi import router as roi_router
 from .routes.doctor import router as doctor_router
 from .routes.focus import router as focus_router
 from .routes.pipeline import router as pipeline_router
+from .routes.table_import import router as table_import_router
+from .routes.pilot_week import router as pilot_week_router
+from .routes.adoption import router as adoption_router
+from .routes.derived_stops import router as derived_stops_router
 
 
 def create_app() -> FastAPI:
@@ -121,6 +125,7 @@ def create_app() -> FastAPI:
         line_hub_router, sandbox_router, cockpit_router, ai_usage_router, moc_router, projects_router,
         readiness_router, line_members_router, alerts_rules_router,
         case_studies_router, loi_router, roi_router, doctor_router, focus_router, pipeline_router,
+        table_import_router, pilot_week_router, adoption_router, derived_stops_router,
     ):
         app.include_router(r)
     register_readiness(app)

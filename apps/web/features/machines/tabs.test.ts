@@ -11,7 +11,7 @@ test("line hub: 5 sections, fixed order, sub-pages as in brief 104", () => {
   assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [
     [],
     ["Live", "Shift report", "Daily meeting", "PMs due"],
-    ["KPIs & losses", "Line story", "Improvements", "Simulate", "Ask the line", "Answer accuracy", "Readiness", "Projects"],
+    ["KPIs & losses", "Line story", "Improvements", "Simulate", "Ask the line", "Answer accuracy", "Readiness", "Projects", "Adoption"],
     ["Roadmap", "Sourcing", "From the OEM"],
     ["Line main", "Members", "Library", "FMEAs", "DOE", "Designs & fixtures", "SOPs", "Skills", "Safety & quality", "Changes"],
   ]);

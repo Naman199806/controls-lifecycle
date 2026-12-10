@@ -19,6 +19,7 @@ export interface Integration {
   label: string;
   status: IntegrationStatus;
   base_url: string | null;
+  organization_id?: string | null;
   plant_id: string | null;
   /** Where the key lives. The key itself is never returned by the API. */
   secret_source: "env" | "vault" | null;
@@ -47,7 +48,45 @@ export interface ConnectIn {
   api_key?: string;
   secret_env?: string;
   base_url?: string;
+  organization_id?: string;
   plant_id?: string;
+}
+
+/** Test a connection (POST /integrations/test): one of api_key, secret_env or integration_id. */
+export interface IntegrationTestIn {
+  kind?: IntegrationKind;
+  api_key?: string;
+  secret_env?: string;
+  integration_id?: string;
+  base_url?: string;
+  organization_id?: string;
+}
+
+export type IntegrationTestReason =
+  | "wrong_key" | "no_permission" | "rate_limited" | "wrong_address" | "needs_organization"
+  | "unavailable" | "unexpected_response" | "refused" | "too_large";
+
+export interface IntegrationTestResource {
+  resource: string;
+  count: number;
+  complete: boolean;
+  /** Field names of the first record; never values. */
+  fields: string[];
+  found: string[];
+  missing: string[];
+  missing_required: string[];
+}
+
+export interface IntegrationTestOut {
+  kind: IntegrationKind;
+  ok: boolean;
+  mapping_ok: boolean;
+  reason: IntegrationTestReason | null;
+  message: string | null;
+  status: number | null;
+  resources: IntegrationTestResource[];
+  requests: number;
+  checked_at: string;
 }
 
 export interface SyncAccepted { job_id: string; state: string }

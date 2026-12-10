@@ -65,6 +65,7 @@ modules =
     ai.features.rfq_parse
     ai.features.roadmap_summary
     ai.features.plc_diff_summary
+    ai.features.table_mapping
 
 [importlinter:contract:ai-core-below-features]
 name = ai.core and ai.providers never import ai.features

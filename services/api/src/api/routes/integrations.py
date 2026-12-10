@@ -3,6 +3,7 @@
 GET    /integrations                  connections of the tenant (status, last sync, counts) + what can connect
 POST   /integrations                  connect (or reconnect) one CMMS with a key or a host-secret name
 GET    /integrations/{id}             one connection
+POST   /integrations/test             test a key before (or after) connecting: read-only, counts + field names
 POST   /integrations/{id}/sync        sync now: a `sync_cmms` job (202 + job_id)
 DELETE /integrations/{id}             disconnect: stop syncing, delete the stored key; synced records stay
 
@@ -14,8 +15,9 @@ address (`parser.cmms.check_base_url`). We never write to a CMMS: the connectors
 from __future__ import annotations
 
 import logging
+import os
 from datetime import datetime
-from typing import Any, Literal, Optional
+from typing import Any, Callable, Literal, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
@@ -47,6 +49,8 @@ class ConnectIn(BaseModel):
     secret_env: Optional[str] = Field(default=None, max_length=105, description="Name of a host secret "
                                       "(environment variable) holding the key; must start with CMMS_")
     base_url: Optional[str] = Field(default=None, max_length=200, description="Fiix only: https://<company>.macmms.com")
+    organization_id: Optional[str] = Field(default=None, max_length=20, description="MaintainX only: the "
+                                           "organization id a key made for several organizations needs")
     plant_id: Optional[UUID] = Field(default=None, description="Plant for synced machines; default 'Asset register'")
 
 
@@ -63,6 +67,7 @@ class IntegrationOut(BaseModel):
     label: str
     status: Status
     base_url: Optional[str] = None
+    organization_id: Optional[str] = None
     plant_id: Optional[UUID] = None
     secret_source: Optional[SecretSource] = Field(description="Where the key lives; the key itself is never returned")
     secret_env: Optional[str] = Field(default=None, description="Host secret name, for env-backed connections")
@@ -85,18 +90,62 @@ class IntegrationPage(BaseModel):
     vault_available: bool = Field(description="True when pasted keys can be stored in Supabase Vault")
 
 
+class IntegrationTestIn(BaseModel):
+    """Test a connection with read-only calls. Give one of `api_key` (used once, never stored), `secret_env`
+    (a host secret's name) or `integration_id` (the key of an existing connection)."""
+    kind: Optional[Kind] = Field(default=None, description="Needed unless integration_id is given")
+    api_key: Optional[SecretStr] = Field(default=None, description="Write-only; used for this test and dropped")
+    secret_env: Optional[str] = Field(default=None, max_length=105)
+    integration_id: Optional[UUID] = None
+    base_url: Optional[str] = Field(default=None, max_length=200)
+    organization_id: Optional[str] = Field(default=None, max_length=20)
+
+
+class IntegrationTestResource(BaseModel):
+    resource: str
+    count: int = Field(description="Records read (the test reads one page per resource)")
+    complete: bool = Field(description="False when more pages exist than the test read")
+    fields: list[str] = Field(description="Field names of the first record (never values)")
+    found: list[str] = Field(description="What we map, present in the records read")
+    missing: list[str] = Field(description="What we map, absent from every record read")
+    missing_required: list[str]
+
+
+IntegrationTestReason = Literal["wrong_key", "no_permission", "rate_limited", "wrong_address",
+                                "needs_organization", "unavailable", "unexpected_response", "refused", "too_large"]
+
+
+class IntegrationTestOut(BaseModel):
+    kind: Kind
+    ok: bool
+    mapping_ok: bool = Field(description="Connection works and every needed field was found")
+    reason: Optional[IntegrationTestReason] = None
+    message: Optional[str] = Field(default=None, description="What to do about the failure, in plain words")
+    status: Optional[int] = Field(default=None, description="The vendor's HTTP status, when there was one")
+    resources: list[IntegrationTestResource] = Field(default_factory=list)
+    requests: int = 0
+    checked_at: str
+
+
 KINDS_OUT = [
     KindOut(kind="maintainx", label="MaintainX", needs_base_url=False,
-            key_hint="API key from MaintainX Settings > Integrations > API keys (read access is enough)"),
+            key_hint="REST API key from MaintainX Settings > Organization Settings > Integrations > API Keys > "
+                     "+ New Key (shown once)"),
     KindOut(kind="fiix", label="Fiix", needs_base_url=True,
-            key_hint="appKey:accessKey:secretKey from Fiix Settings > API applications"),
+            key_hint="appKey:accessKey:secretKey from Fiix Settings > Connect Management > MA Connect API "
+                     "Application Settings > New Api Application"),
 ]
+TEST_PAGES = 1                       # one page per resource keeps "Test connection" to a few seconds
+TEST_TIMEOUT_S = 15.0
+# Tests replace this with a replay transport; None means real HTTPS (urllib, timeout above).
+check_transport: Optional[Callable[[], Any]] = None
 LABELS = {k.kind: k.label for k in KINDS_OUT}
 
 
 def _out(i: Any) -> IntegrationOut:
     return IntegrationOut(
         id=i.id, kind=i.kind, label=LABELS.get(i.kind, i.kind), status=i.status, base_url=i.config.get("base_url"),
+        organization_id=i.config.get("organization_id"),
         plant_id=i.config.get("plant_id"), secret_source=i.secret_source, secret_env=i.secret_env,
         last_sync_at=i.last_sync_at, last_sync_started_at=i.last_sync_started_at,
         last_error_code=i.last_error_code, last_error=i.last_error,
@@ -135,7 +184,7 @@ def list_integrations(request: Request) -> IntegrationPage:
 
 @router.post("/integrations", response_model=IntegrationOut, status_code=201)
 def connect_integration(body: ConnectIn, request: Request) -> IntegrationOut:
-    from parser.cmms import check_base_url
+    from parser.cmms import check_base_url, check_organization_id
     from store import integrations
 
     p = _member(request)
@@ -144,8 +193,10 @@ def connect_integration(body: ConnectIn, request: Request) -> IntegrationOut:
     if bool(key) == bool(env):
         raise HTTPException(422, "Give either the API key or the name of a host secret, not both")
     base_url = check_base_url(body.kind, body.base_url)        # PARSER_CMMS_REQUEST_REFUSED -> 422
+    org = check_organization_id(body.kind, body.organization_id)
     ref = integrations.env_ref(env) if env else None              # STORE_INVALID_INPUT -> 422
-    config: dict[str, Any] = {"base_url": base_url, "plant_id": str(body.plant_id) if body.plant_id else None}
+    config: dict[str, Any] = {"base_url": base_url, "plant_id": str(body.plant_id) if body.plant_id else None,
+                              "organization_id": org}
     if key:
         if body.kind == "fiix":
             from parser.cmms import split_credentials
@@ -164,6 +215,57 @@ def connect_integration(body: ConnectIn, request: Request) -> IntegrationOut:
     log.info("integration connected", extra={"event": "integration_connected", "integration_kind": body.kind,
                                              "secret_source": integ.secret_source, "tenant_id": p.tenant_id})
     return _out(integ)
+
+
+def _run_test(kind: str, secret: str, config: dict[str, Any]) -> IntegrationTestOut:
+    from parser.cmms import CmmsError, RetryPolicy, UrllibTransport, explain, make_client, run_check
+    from parser.cmms.check import CheckReport
+
+    transport = check_transport() if check_transport else UrllibTransport(timeout_s=TEST_TIMEOUT_S)
+    try:
+        client = make_client(kind, secret, config, transport=transport,
+                             retry=RetryPolicy(max_retries=1, cap_s=5.0, max_retry_after_s=10.0))
+        report = run_check(client, pages=TEST_PAGES)
+    except CmmsError as exc:                                      # bad address or malformed key: nothing sent
+        reason, message, status = explain(exc, kind)
+        report = CheckReport(kind=kind, ok=False, reason=reason, message=message, status=status)
+    return IntegrationTestOut(**report.to_dict())
+
+
+@router.post("/integrations/test", response_model=IntegrationTestOut)
+def check_integration(body: IntegrationTestIn, request: Request) -> IntegrationTestOut:
+    """Read-only check of a key: one page of each resource the sync reads, counts and field names only.
+    A failure is a 200 with `ok: false` and a `reason` + `message` (the vendor answered; our request was fine)."""
+    from store import integrations
+
+    p = _member(request)
+    given = [x for x in (body.api_key, (body.secret_env or "").strip(), body.integration_id) if x]
+    if len(given) != 1:
+        raise HTTPException(422, "Give one of: the API key, the name of a host secret, or an existing connection")
+    if body.integration_id:
+        with tenant_db(p) as s:
+            integ = integrations.get(s, body.integration_id)
+        if integ.status == "disconnected":
+            raise HTTPException(409, "This integration is disconnected; connect it again first")
+        kind, config = integ.kind, dict(integ.config)
+        secret = (_vault(lambda svc: integrations.resolve_secret(svc, integ.secret_ref, os.environ))
+                  if integ.secret_ref and integ.secret_ref.startswith("vault:")
+                  else integrations.resolve_secret(None, integ.secret_ref, os.environ))
+    else:
+        if not body.kind:
+            raise HTTPException(422, "Say which CMMS to test (kind)")
+        kind = body.kind
+        config = {"base_url": body.base_url, "organization_id": body.organization_id}
+        if body.api_key:
+            secret = body.api_key.get_secret_value().strip()
+        else:
+            ref = integrations.env_ref((body.secret_env or "").strip())    # only CMMS_... names
+            secret = integrations.resolve_secret(None, ref, os.environ)
+    out = _run_test(kind, secret, config)
+    del secret
+    log.info("integration tested", extra={"event": "integration_tested", "integration_kind": kind, "ok": out.ok,
+                                          "code": out.reason, "tenant_id": p.tenant_id})
+    return out
 
 
 @router.get("/integrations/{integration_id}", response_model=IntegrationOut)
@@ -215,4 +317,4 @@ def disconnect_integration(integration_id: UUID, request: Request) -> Integratio
     return _out(integ)
 
 
-__all__ = ["JOB_KIND", "router"]
+__all__ = ["JOB_KIND", "TEST_PAGES", "router"]

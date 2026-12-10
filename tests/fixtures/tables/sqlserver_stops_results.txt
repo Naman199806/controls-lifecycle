@@ -1,0 +1,10 @@
+StopID      EquipmentName   StartTime                EndTime                  StopCode StopReason
+----------- --------------- ------------------------ ------------------------ -------- ------------------
+1001        FILLER_01       2026-11-02 06:10:00.000  2026-11-02 06:40:00.000  E102     Bowl low level
+1002        CAPPER_02       2026-11-02 09:05:00.000  2026-11-02 10:35:00.000  J17      Cap chute jam
+1003        LABELER_03      2026-11-03 14:00:00.000  2026-11-03 15:30:00.000  W03      Label web break
+1005        FILLER_01       2026-11-05 07:15:00.000  NULL                     E102     Bowl low level
+
+(4 rows affected)
+
+Completion time: 2026-11-07T08:00:00.0000000+00:00

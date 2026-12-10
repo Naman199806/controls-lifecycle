@@ -14,11 +14,12 @@ Every request goes through `check_read_only` before it is sent:
 from __future__ import annotations
 
 import json
+import socket
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Any, Literal, Mapping, Optional, Protocol
+from typing import Any, Literal, Mapping, Optional, Protocol, Sequence, Union
 
 from .errors import CmmsInvalidResponse, CmmsUnavailable, CmmsWriteRefused
 
@@ -27,11 +28,14 @@ DEFAULT_TIMEOUT_S = 30.0
 MAX_BODY_BYTES = 20 * 1024 * 1024
 
 
+ParamValue = Union[str, Sequence[str]]
+
+
 @dataclass(frozen=True)
 class HttpRequest:
     method: Literal["GET", "POST"]
     url: str
-    params: Mapping[str, str] = field(default_factory=dict)
+    params: Mapping[str, ParamValue] = field(default_factory=dict)   # a list repeats the key (expand=a&expand=b)
     headers: Mapping[str, str] = field(default_factory=dict, repr=False)   # carries the key: never printed
     json: Optional[Mapping[str, Any]] = None
 
@@ -68,13 +72,12 @@ class UrllibTransport:
         check_read_only(request)
         url = request.url
         if request.params:
-            url += ("&" if "?" in url else "?") + urllib.parse.urlencode(dict(request.params))
+            url += ("&" if "?" in url else "?") + urllib.parse.urlencode(dict(request.params), doseq=True)
         if not url.startswith("https://"):
             raise CmmsWriteRefused("CMMS URLs must use https", details={"scheme": url.split(":", 1)[0]})
         data = json.dumps(request.json).encode() if request.json is not None else None
-        headers = {"Accept": "application/json", **dict(request.headers)}
-        if data is not None:
-            headers["Content-Type"] = "application/json"
+        headers = {"Accept": "application/json", **({"Content-Type": "application/json"} if data is not None else {}),
+                   **dict(request.headers)}                      # a client may set its own Content-Type (Fiix)
         req = urllib.request.Request(url, data=data, headers=headers, method=request.method)
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:  # noqa: S310 - https only, above
@@ -83,7 +86,10 @@ class UrllibTransport:
             body = e.read(64 * 1024) if e.fp else b""
             return HttpResponse(e.code, dict(e.headers or {}), _json(body, strict=False))
         except (urllib.error.URLError, TimeoutError, OSError) as e:
-            raise CmmsUnavailable(f"CMMS not reachable: {type(e).__name__}") from None
+            reason = getattr(e, "reason", e)
+            dns = isinstance(reason, socket.gaierror) or isinstance(e, socket.gaierror)
+            raise CmmsUnavailable(f"CMMS not reachable: {type(e).__name__}",
+                                  details={"reason": "dns" if dns else "network"}) from None
 
 
 def _json(raw: bytes, *, strict: bool = True) -> Any:

@@ -3,88 +3,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { JobProgress } from "@/components/ui/job-progress";
-import { Badge, Button, Card, cx, Field, Input } from "@/components/ui/primitives";
+import { Badge, Button, ButtonLink, Card, CardHeader } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
-import { ConfirmDialog, Dialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
+import { ConfirmDialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
 import type { JobState } from "@/lib/types";
-import { connectIntegration, disconnectIntegration, listIntegrations, runSync } from "./api";
-import { agoLabel, connectBody, countRows, isConnected, statusBadge, validateConnect, type KeyMode } from "./logic";
-import type { Integration, IntegrationKindInfo } from "./types";
+import { disconnectIntegration, listIntegrations, runSync, testConnection } from "./api";
+import { agoLabel, countRows, isConnected, statusBadge } from "./logic";
+import { TestResult } from "./setup-view";
+import type { Integration, IntegrationKindInfo, IntegrationTestOut } from "./types";
+import { FILE_GUIDES, FILE_VENDORS } from "./vendors";
 
 const READ_ONLY = "Read-only: we read assets, locations, parts and work orders. Nothing is ever written back to your CMMS.";
-
-function ConnectDialog({ info, vault, replacing, onClose, onDone }: {
-  info: IntegrationKindInfo | null; vault: boolean; replacing: boolean; onClose: () => void; onDone: () => void;
-}) {
-  const [mode, setMode] = useState<KeyMode>(vault ? "paste" : "env");
-  const [apiKey, setApiKey] = useState("");
-  const [secretEnv, setSecretEnv] = useState("");
-  const [baseUrl, setBaseUrl] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  if (!info) return null;
-  const form = { apiKey, secretEnv, baseUrl };
-  const invalid = validateConnect(info.kind, mode, form);
-
-  function close() {
-    setApiKey(""); setSecretEnv(""); setBaseUrl(""); setError(null); setBusy(false); setMode(vault ? "paste" : "env");
-    onClose();
-  }
-
-  const modes: { id: KeyMode; label: string; hint: string; disabled?: boolean }[] = [
-    { id: "paste", label: "Paste the key", hint: vault ? "Stored encrypted in Supabase Vault." : "Not available: this server has no Supabase Vault.", disabled: !vault },
-    { id: "env", label: "Use a host secret", hint: "Your operator sets an environment variable on the server; you enter its name." },
-  ];
-
-  return (
-    <Dialog open onClose={close} title={`${replacing ? "Replace key for" : "Connect"} ${info.label}`} description={READ_ONLY}>
-      <form className="space-y-4" onSubmit={async (e) => {
-        e.preventDefault();
-        if (invalid) { setError(new Error(invalid)); return; }
-        setBusy(true); setError(null);
-        try {
-          await connectIntegration(connectBody(info.kind, mode, form));
-          setApiKey("");
-          close();
-          onDone();
-        } catch (err) { setError(err); } finally { setBusy(false); }
-      }}>
-        {info.needs_base_url && (
-          <Field label="Fiix address" hint="The address you sign in at, for example https://acme.macmms.com.">
-            <Input required value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://acme.macmms.com" inputMode="url" autoComplete="off" />
-          </Field>
-        )}
-        <fieldset>
-          <legend className="mb-1 text-xs font-medium text-ink">Where the key lives</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {modes.map((m) => (
-              <label key={m.id} className={cx("flex min-h-10 cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-sm",
-                m.disabled ? "cursor-not-allowed border-line text-ink-faint" : mode === m.id ? "border-accent bg-accent-soft text-ink" : "border-line text-ink-muted hover:bg-surface-sunken")}>
-                <input type="radio" name="key-mode" className="mt-1 accent-accent" checked={mode === m.id} disabled={m.disabled} onChange={() => setMode(m.id)} />
-                <span><span className="block font-medium">{m.label}</span><span className="block text-xs">{m.hint}</span></span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        {mode === "paste" ? (
-          <Field label={`${info.label} API key`} hint={info.key_hint}>
-            <Input required type="password" autoComplete="off" spellCheck={false} className="font-mono" value={apiKey} onChange={(e) => setApiKey(e.target.value)} />
-          </Field>
-        ) : (
-          <Field label="Host secret name" hint="Must start with CMMS_. The key itself never passes through this page.">
-            <Input required autoComplete="off" spellCheck={false} className="font-mono" value={secretEnv} onChange={(e) => setSecretEnv(e.target.value.toUpperCase())} placeholder={`CMMS_${info.kind.toUpperCase()}_PLANT`} />
-          </Field>
-        )}
-        <Notice tone="info">After you connect, the key is never shown again, not even to admins. To change it, replace it.</Notice>
-        {error != null && <ErrorNotice error={error} />}
-        <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-3">
-          <Button onClick={close}>Cancel</Button>
-          <Button type="submit" variant="primary" disabled={busy || !!invalid} title={invalid ?? ""}>{busy ? "Connecting…" : replacing ? "Replace key" : "Connect"}</Button>
-        </div>
-      </form>
-    </Dialog>
-  );
-}
 
 function KeySource({ i }: { i: Integration }) {
   if (i.secret_source === "vault") return <span>Key stored in Supabase Vault</span>;
@@ -108,8 +37,10 @@ function Counts({ i }: { i: Integration }) {
   );
 }
 
-function IntegrationCard({ info, item, vault, onChanged }: { info: IntegrationKindInfo; item?: Integration; vault: boolean; onChanged: () => void }) {
-  const [connecting, setConnecting] = useState(false);
+export const setupHref = (vendor: string) => `/settings/integrations?setup=${vendor}`;
+
+function IntegrationCard({ info, item, onChanged }: { info: IntegrationKindInfo; item?: Integration; onChanged: () => void }) {
+  const [tested, setTested] = useState<IntegrationTestOut | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [job, setJob] = useState<JobState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -122,6 +53,12 @@ function IntegrationCard({ info, item, vault, onChanged }: { info: IntegrationKi
     if (!item) return;
     setBusy(true); setError(null); setJob("queued");
     try { await runSync(item.id, setJob); } catch (e) { setError(e); setJob("failed"); } finally { setBusy(false); onChanged(); }
+  }
+
+  async function test() {
+    if (!item) return;
+    setBusy(true); setError(null); setTested(null);
+    try { setTested(await testConnection({ integration_id: item.id })); } catch (e) { setError(e); } finally { setBusy(false); }
   }
 
   async function disconnect() {
@@ -147,11 +84,12 @@ function IntegrationCard({ info, item, vault, onChanged }: { info: IntegrationKi
           {connected ? (
             <>
               <Button variant="primary" onClick={sync} disabled={syncing}>{syncing ? "Syncing…" : "Sync now"}</Button>
-              <Button onClick={() => setConnecting(true)} disabled={busy}>Replace key</Button>
+              <Button onClick={test} disabled={busy}>Test connection</Button>
+              <ButtonLink href={setupHref(info.kind)}>Replace key</ButtonLink>
               <Button variant="danger" onClick={() => setConfirming(true)} disabled={busy}>Disconnect</Button>
             </>
           ) : (
-            <Button variant="primary" onClick={() => setConnecting(true)}>Connect {info.label}</Button>
+            <ButtonLink variant="primary" href={setupHref(info.kind)}>Set up {info.label}</ButtonLink>
           )}
         </div>
       </div>
@@ -159,6 +97,7 @@ function IntegrationCard({ info, item, vault, onChanged }: { info: IntegrationKi
         <div className="space-y-3 px-4 py-3">
           {job && job !== "succeeded" && <JobProgress state={job} />}
           {error != null && <ErrorNotice error={error} />}
+          {tested && <TestResult result={tested} />}
           {item.status === "error" && (
             <Notice tone="danger">
               Last sync failed{item.last_error_code ? <> (<span className="font-mono text-xs">{item.last_error_code}</span>)</> : null}: {item.last_error ?? "see the worker log"}. Synced records are unchanged.
@@ -175,11 +114,28 @@ function IntegrationCard({ info, item, vault, onChanged }: { info: IntegrationKi
       {!connected && item?.status === "disconnected" && (
         <div className="px-4 py-3 text-xs text-ink-muted">Disconnected {agoLabel(item.updated_at)}. Machines and work orders it brought in stay; connect again to resume syncing.</div>
       )}
-      {connecting && <ConnectDialog info={info} vault={vault} replacing={connected} onClose={() => setConnecting(false)} onDone={onChanged} />}
       <ConfirmDialog open={confirming} busy={busy} onClose={() => setConfirming(false)} onConfirm={disconnect}
         title={`Disconnect ${info.label}?`}
         body="Daily syncs stop and the stored key is deleted. Machines and work orders already brought in stay. Nothing changes in your CMMS."
         confirmLabel="Disconnect" />
+    </Card>
+  );
+}
+
+function FileVendors() {
+  return (
+    <Card>
+      <CardHeader title="Other CMMS: bring a file" subtitle="No live connection for these yet. Export two reports and upload them; nothing is written back." />
+      <ul className="grid gap-2 px-4 py-3 sm:grid-cols-2 lg:grid-cols-3">
+        {FILE_VENDORS.map((v) => (
+          <li key={v}>
+            <Link href={setupHref(v)} className="flex min-h-10 items-center justify-between gap-2 rounded-md border border-line px-3 py-2 text-sm text-ink hover:bg-surface-sunken">
+              <span className="font-medium">{FILE_GUIDES[v].label}</span>
+              <span className="text-xs text-ink-muted">How to export →</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </Card>
   );
 }
@@ -190,13 +146,14 @@ export function IntegrationsView() {
     <div className="space-y-4">
       <div>
         <h2 className="text-base font-semibold text-ink">Integrations</h2>
-        <p className="mt-0.5 text-sm text-ink-muted">Connect your CMMS so machines and work orders stay current without exports. {READ_ONLY} Owners and admins only.</p>
+        <p className="mt-0.5 text-sm text-ink-muted">Connect your CMMS so machines and work orders stay current without exports. {READ_ONLY} Owners and admins only. Live: MaintainX and Fiix. Others: a file export.</p>
       </div>
       {error != null ? <ErrorNotice error={error} /> : !data ? <ListSkeleton rows={3} label="Loading integrations" /> : (
         data.kinds.map((k) => (
-          <IntegrationCard key={k.kind} info={k} item={data.items.find((i) => i.kind === k.kind)} vault={data.vault_available} onChanged={reload} />
+          <IntegrationCard key={k.kind} info={k} item={data.items.find((i) => i.kind === k.kind)} onChanged={reload} />
         ))
       )}
+      <FileVendors />
     </div>
   );
 }

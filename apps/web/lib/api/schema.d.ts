@@ -231,6 +231,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/pilots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Live Pilots */
+        get: operations["list_live_pilots_admin_pilots_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pilots/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pilot Week */
+        get: operations["get_pilot_week_admin_pilots__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pilots/{plan_id}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pilot Week Text
+         * @description Plain text to paste into the founder's own email. Racklore never sends it.
+         */
+        get: operations["get_pilot_week_text_admin_pilots__plan_id__text_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/pipeline/export.csv": {
         parameters: {
             query?: never;
@@ -1707,6 +1761,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/derived-stops/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Derived Stops */
+        post: operations["confirm_derived_stops_derived_stops_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/derived-stops/find": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find Derived Stops */
+        post: operations["find_derived_stops_derived_stops_find_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/devices/{device_id}": {
         parameters: {
             query?: never;
@@ -2659,6 +2747,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/integrations/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Integration
+         * @description Read-only check of a key: one page of each resource the sync reads, counts and field names only.
+         *     A failure is a 200 with `ok: false` and a `reason` + `message` (the vendor answered; our request was fine).
+         */
+        post: operations["check_integration_integrations_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrations/{integration_id}": {
         parameters: {
             query?: never;
@@ -3171,6 +3280,23 @@ export interface paths {
         };
         /** Line Activity */
         get: operations["line_activity_lines__line_id__activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/adoption": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Adoption */
+        get: operations["line_adoption_lines__line_id__adoption_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4542,6 +4668,57 @@ export interface paths {
          *     the backup automatically while the owner is away.
          */
         put: operations["put_away_lines__line_id__stewards__user_id__away_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/table-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Table */
+        post: operations["import_table_lines__line_id__table_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/table-import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Table */
+        post: operations["preview_table_lines__line_id__table_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/table-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Mappings */
+        get: operations["list_mappings_lines__line_id__table_mappings_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -9734,6 +9911,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/table-mappings/{mapping_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Mapping */
+        delete: operations["delete_mapping_table_mappings__mapping_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tenant/deletion-requests": {
         parameters: {
             query?: never;
@@ -10414,6 +10608,187 @@ export interface components {
             quality: number | null;
             /** Total Count */
             total_count: number;
+        };
+        /** AdoptionChannelOut */
+        AdoptionChannelOut: {
+            /** Channel */
+            channel: string;
+            /** Failures */
+            failures: number;
+            /** Label */
+            label: string;
+            /** People */
+            people: number;
+            /** Uses */
+            uses: number;
+        };
+        /** AdoptionGroupOut */
+        AdoptionGroupOut: {
+            /** Handled */
+            handled: number;
+            /** Key */
+            key: string;
+            /** Median Minutes */
+            median_minutes: number | null;
+            /** Share */
+            share: number | null;
+            /** Stops */
+            stops: number;
+            /** Uses */
+            uses: number;
+        };
+        /** AdoptionHandledOut */
+        AdoptionHandledOut: {
+            /** Handled */
+            handled: number;
+            /** Handled Ids */
+            handled_ids: string[];
+            /** Share */
+            share: number | null;
+            /** Stops */
+            stops: number;
+            /** Unhandled Ids */
+            unhandled_ids: string[];
+        };
+        /** AdoptionKindOut */
+        AdoptionKindOut: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Uses */
+            uses: number;
+        };
+        /** AdoptionNudgeOut */
+        AdoptionNudgeOut: {
+            /**
+             * Audience
+             * @enum {string}
+             */
+            audience: "team" | "coach";
+            /** Detail */
+            detail: string;
+            /** Refs */
+            refs: string[];
+            /** Rule */
+            rule: string;
+            /** Source */
+            source: string;
+            /** Title */
+            title: string;
+            /** Try This */
+            try_this: components["schemas"]["AdoptionTryOut"][];
+        };
+        /** AdoptionOut */
+        AdoptionOut: {
+            /** By Channel */
+            by_channel: components["schemas"]["AdoptionChannelOut"][];
+            /** By Day */
+            by_day: components["schemas"]["AdoptionGroupOut"][];
+            /** By Role */
+            by_role: components["schemas"]["AdoptionRoleOut"][];
+            /** By Shift */
+            by_shift: components["schemas"]["AdoptionGroupOut"][];
+            /** Coaching Available */
+            coaching_available: boolean;
+            /** Days */
+            days: number;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            handled: components["schemas"]["AdoptionHandledOut"];
+            /** Has Chat Channel */
+            has_chat_channel: boolean;
+            /** Has Shift Calendar */
+            has_shift_calendar: boolean;
+            /** Kinds */
+            kinds: components["schemas"]["AdoptionKindOut"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Median Minutes */
+            median_minutes: number | null;
+            /** Nudges */
+            nudges: components["schemas"]["AdoptionNudgeOut"][];
+            /** People */
+            people: components["schemas"]["AdoptionPersonOut"][] | null;
+            /** Source */
+            source: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Stops */
+            stops: components["schemas"]["AdoptionStopOut"][];
+            /**
+             * View
+             * @enum {string}
+             */
+            view: "team" | "coaching";
+        };
+        /** AdoptionPersonOut */
+        AdoptionPersonOut: {
+            /** Channels */
+            channels: string[];
+            /** Display Name */
+            display_name: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Role */
+            role: string;
+            /** Stops Helped */
+            stops_helped: number;
+            /** Uses */
+            uses: number;
+        };
+        /** AdoptionRoleOut */
+        AdoptionRoleOut: {
+            /** Active */
+            active: number;
+            /** Members */
+            members: number;
+            /** Role */
+            role: string;
+            /** Uses */
+            uses: number;
+        };
+        /** AdoptionStopOut */
+        AdoptionStopOut: {
+            /** Channels */
+            channels: string[];
+            /** Day */
+            day: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** First Use At */
+            first_use_at: string | null;
+            /** Handled */
+            handled: boolean;
+            /** Id */
+            id: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Minutes To First Use */
+            minutes_to_first_use: number | null;
+            /** Shift */
+            shift: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+        };
+        /** AdoptionTryOut */
+        AdoptionTryOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
         };
         /** AiUsageBudgetIn */
         AiUsageBudgetIn: {
@@ -11692,6 +12067,58 @@ export interface components {
             spares?: string | null;
             /** Work Orders */
             work_orders?: string | null;
+        };
+        /** Body_import_table_lines__line_id__table_import_post */
+        Body_import_table_lines__line_id__table_import_post: {
+            /** Duration Units */
+            duration_units?: string | null;
+            /** File */
+            file?: string | null;
+            /** Ideal Cycle Seconds */
+            ideal_cycle_seconds?: number | null;
+            /** Locale */
+            locale?: string | null;
+            /** Mapping */
+            mapping?: string | null;
+            /**
+             * Save Mapping
+             * @default true
+             */
+            save_mapping: boolean;
+            /** Sheet */
+            sheet?: string | null;
+            /** Source Name */
+            source_name?: string | null;
+            /** Target */
+            target?: ("stops" | "work_orders" | "production") | null;
+            /** Text */
+            text?: string | null;
+        };
+        /** Body_preview_table_lines__line_id__table_import_preview_post */
+        Body_preview_table_lines__line_id__table_import_preview_post: {
+            /** Duration Units */
+            duration_units?: string | null;
+            /** File */
+            file?: string | null;
+            /** Ideal Cycle Seconds */
+            ideal_cycle_seconds?: number | null;
+            /** Locale */
+            locale?: string | null;
+            /** Mapping */
+            mapping?: string | null;
+            /** Sheet */
+            sheet?: string | null;
+            /** Source Name */
+            source_name?: string | null;
+            /** Target */
+            target?: ("stops" | "work_orders" | "production") | null;
+            /** Text */
+            text?: string | null;
+            /**
+             * Use Ai
+             * @default true
+             */
+            use_ai: boolean;
         };
         /** Body_replace_storeroom_items_storerooms__storeroom_id__items_put */
         Body_replace_storeroom_items_storerooms__storeroom_id__items_put: {
@@ -13603,6 +14030,11 @@ export interface components {
              */
             kind: "maintainx" | "fiix";
             /**
+             * Organization Id
+             * @description MaintainX only: the organization id a key made for several organizations needs
+             */
+            organization_id?: string | null;
+            /**
              * Plant Id
              * @description Plant for synced machines; default 'Asset register'
              */
@@ -14156,6 +14588,189 @@ export interface components {
             text: string;
             /** Value */
             value: number;
+        };
+        /** DerivedStopsConfirmed */
+        DerivedStopsConfirmed: {
+            /** Excluded Refs */
+            excluded_refs: string[];
+            /** File Sha256 */
+            file_sha256: string;
+            /** Impact Stops */
+            impact_stops: components["schemas"]["DerivedStopsImpactStop"][];
+            /** Included */
+            included: components["schemas"]["DerivedStopsStop"][];
+            /** Label */
+            label: string;
+            /**
+             * Method Note
+             * @description The sentence the pilot report prints next to numbers built on these
+             */
+            method_note: string;
+            /** Method Version */
+            method_version: string;
+            /** Not A Stop Log */
+            not_a_stop_log: string;
+            /**
+             * Reviewed At
+             * Format: date-time
+             */
+            reviewed_at: string;
+            /** Reviewed By */
+            reviewed_by: string;
+            /** Storage Note */
+            storage_note: string;
+            /** Stored */
+            stored: boolean;
+            /**
+             * Unknown Refs
+             * @description Exclusions that matched no stop (the file changed?)
+             */
+            unknown_refs: string[];
+        };
+        /** DerivedStopsFound */
+        DerivedStopsFound: {
+            /** Breakdown Orders */
+            breakdown_orders: number;
+            /** Cap Minutes */
+            cap_minutes: number;
+            /**
+             * Considered
+             * @description Every work order with its decision and reasons
+             */
+            considered: components["schemas"]["DerivedStopsOrder"][];
+            /** Considered Truncated */
+            considered_truncated: boolean;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Format */
+            format: string;
+            /**
+             * Label
+             * @description Always "Stops found in work orders": never a stop log
+             */
+            label: string;
+            /**
+             * Line Checked
+             * @description True when the line's assets were given and checked
+             */
+            line_checked: boolean;
+            /** Method Counts */
+            method_counts: {
+                [key: string]: number;
+            };
+            /** Method Doc */
+            method_doc: string;
+            /** Method Labels */
+            method_labels: {
+                [key: string]: string;
+            };
+            /** Method Version */
+            method_version: string;
+            /** Not A Stop Log */
+            not_a_stop_log: string;
+            /** Rejected */
+            rejected: components["schemas"]["DerivedStopsRejected"][];
+            /** Stops */
+            stops: components["schemas"]["DerivedStopsStop"][];
+            /** Work Orders */
+            work_orders: number;
+        };
+        /**
+         * DerivedStopsImpactStop
+         * @description The stop-log shape ``rules.impact`` takes (brief 140).
+         */
+        DerivedStopsImpactStop: {
+            /** End */
+            end: string | null;
+            /** Fault Code */
+            fault_code: string | null;
+            /** Machine */
+            machine: string;
+            /** Ref */
+            ref: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** DerivedStopsOrder */
+        DerivedStopsOrder: {
+            /** Asset */
+            asset: string | null;
+            /** Is Breakdown */
+            is_breakdown: boolean;
+            /** Reasons */
+            reasons: components["schemas"]["DerivedStopsReason"][];
+            /**
+             * Source Row
+             * @description Provenance: 1-based line in the export (header is 1)
+             */
+            source_row: number | null;
+            /** Work Order Id */
+            work_order_id: string;
+        };
+        /** DerivedStopsReason */
+        DerivedStopsReason: {
+            /**
+             * For Breakdown
+             * @description True: points to a breakdown. False: points away (and excludes)
+             */
+            for_breakdown: boolean;
+            /**
+             * Rule
+             * @description type | priority | words | pm_schedule | asset_not_on_line | no_asset | no_signal
+             */
+            rule: string;
+            /** Text */
+            text: string;
+        };
+        /** DerivedStopsRejected */
+        DerivedStopsRejected: {
+            /** Reason */
+            reason: string;
+            /** Row */
+            row: number;
+        };
+        /** DerivedStopsStop */
+        DerivedStopsStop: {
+            /** Capped */
+            capped: boolean;
+            /**
+             * Duration Method
+             * @description Least trusted method among the stop's work orders
+             * @enum {string}
+             */
+            duration_method: "downtime_field" | "started_completed" | "opened_completed_capped" | "no_end";
+            /** End */
+            end: string | null;
+            /** Fault Code */
+            fault_code: string | null;
+            /** Machine */
+            machine: string;
+            /** Methods */
+            methods: ("downtime_field" | "started_completed" | "opened_completed_capped" | "no_end")[];
+            /** Minutes */
+            minutes: number | null;
+            /**
+             * Notes
+             * @description How each work order was timed, in plain words
+             */
+            notes: string[];
+            /** Reasons */
+            reasons: components["schemas"]["DerivedStopsReason"][];
+            /**
+             * Ref
+             * @description Stable id: wo: plus the work order ids it was built from
+             */
+            ref: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Work Orders */
+            work_orders: string[];
         };
         /** Design */
         Design: {
@@ -17789,6 +18404,8 @@ export interface components {
             last_sync_started_at?: string | null;
             /** Last Work Order Import Id */
             last_work_order_import_id?: string | null;
+            /** Organization Id */
+            organization_id?: string | null;
             /** Plant Id */
             plant_id?: string | null;
             /**
@@ -17827,6 +18444,99 @@ export interface components {
              * @description True when pasted keys can be stored in Supabase Vault
              */
             vault_available: boolean;
+        };
+        /**
+         * IntegrationTestIn
+         * @description Test a connection with read-only calls. Give one of `api_key` (used once, never stored), `secret_env`
+         *     (a host secret's name) or `integration_id` (the key of an existing connection).
+         */
+        IntegrationTestIn: {
+            /**
+             * Api Key
+             * @description Write-only; used for this test and dropped
+             */
+            api_key?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+            /** Integration Id */
+            integration_id?: string | null;
+            /**
+             * Kind
+             * @description Needed unless integration_id is given
+             */
+            kind?: ("maintainx" | "fiix") | null;
+            /** Organization Id */
+            organization_id?: string | null;
+            /** Secret Env */
+            secret_env?: string | null;
+        };
+        /** IntegrationTestOut */
+        IntegrationTestOut: {
+            /** Checked At */
+            checked_at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "maintainx" | "fiix";
+            /**
+             * Mapping Ok
+             * @description Connection works and every needed field was found
+             */
+            mapping_ok: boolean;
+            /**
+             * Message
+             * @description What to do about the failure, in plain words
+             */
+            message?: string | null;
+            /** Ok */
+            ok: boolean;
+            /** Reason */
+            reason?: ("wrong_key" | "no_permission" | "rate_limited" | "wrong_address" | "needs_organization" | "unavailable" | "unexpected_response" | "refused" | "too_large") | null;
+            /**
+             * Requests
+             * @default 0
+             */
+            requests: number;
+            /** Resources */
+            resources?: components["schemas"]["IntegrationTestResource"][];
+            /**
+             * Status
+             * @description The vendor's HTTP status, when there was one
+             */
+            status?: number | null;
+        };
+        /** IntegrationTestResource */
+        IntegrationTestResource: {
+            /**
+             * Complete
+             * @description False when more pages exist than the test read
+             */
+            complete: boolean;
+            /**
+             * Count
+             * @description Records read (the test reads one page per resource)
+             */
+            count: number;
+            /**
+             * Fields
+             * @description Field names of the first record (never values)
+             */
+            fields: string[];
+            /**
+             * Found
+             * @description What we map, present in the records read
+             */
+            found: string[];
+            /**
+             * Missing
+             * @description What we map, absent from every record read
+             */
+            missing: string[];
+            /** Missing Required */
+            missing_required: string[];
+            /** Resource */
+            resource: string;
         };
         /** InviteCreate */
         InviteCreate: {
@@ -24356,6 +25066,233 @@ export interface components {
              * @description Day 1 of the pilot; today when empty
              */
             start_date?: string | null;
+        };
+        /** PilotWeek */
+        PilotWeek: {
+            answers: components["schemas"]["PilotWeekAnswers"];
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Criteria */
+            criteria: components["schemas"]["PilotWeekCriterion"][];
+            /** Flags */
+            flags: components["schemas"]["PilotWeekFlag"][];
+            /** Gaps */
+            gaps: components["schemas"]["PilotWeekGap"][];
+            impact: components["schemas"]["PilotWeekImpact"] | null;
+            /** Is Current */
+            is_current: boolean;
+            /** Line */
+            line: string;
+            /** Line Id */
+            line_id: string;
+            /**
+             * Method Version
+             * @default pilot-week-1
+             */
+            method_version: string;
+            /** Pilot Day */
+            pilot_day: number;
+            /** Pilot Days */
+            pilot_days: number;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant */
+            plant: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "green" | "amber" | "red";
+            /** Status Reason */
+            status_reason: string;
+            stops: components["schemas"]["PilotWeekStops"];
+            /** Tenant */
+            tenant: string;
+            /** To Raise */
+            to_raise: components["schemas"]["PilotWeekFlag"][];
+            /** Week */
+            week: number;
+            /** Weeks Total */
+            weeks_total: number;
+            window: components["schemas"]["PilotWeekWindow"];
+        };
+        /** PilotWeekAnswers */
+        PilotWeekAnswers: {
+            /** Confirmed */
+            confirmed: number;
+            /** Partly */
+            partly: number;
+            /** Previous Week Shown */
+            previous_week_shown: number | null;
+            /** Rejected */
+            rejected: number;
+            /** Shown */
+            shown: number;
+            /** Unanswered */
+            unanswered: number;
+        };
+        /** PilotWeekCriterion */
+        PilotWeekCriterion: {
+            /** Confirmed Met */
+            confirmed_met: boolean | null;
+            /** Direction */
+            direction: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Last Evidence At */
+            last_evidence_at: string | null;
+            /** Previous */
+            previous: number | null;
+            /** Reason */
+            reason: string;
+            /** Ref */
+            ref: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "met" | "moving" | "off_track" | "not_started";
+            /** Target */
+            target: number;
+            /**
+             * Trend
+             * @enum {string}
+             */
+            trend: "up" | "down" | "flat" | "new" | "none";
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** PilotWeekFlag */
+        PilotWeekFlag: {
+            /** Message */
+            message: string;
+            /** Ref */
+            ref: string;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "criterion_off_track" | "data_gap" | "rejected_answers" | "usage_dropped";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "red" | "amber";
+        };
+        /** PilotWeekGap */
+        PilotWeekGap: {
+            /** Days */
+            days?: number | null;
+            /** Key */
+            key: string;
+            /** Message */
+            message: string;
+            /** Ref */
+            ref: string;
+        };
+        /**
+         * PilotWeekImpact
+         * @description What ``rules.impact`` computed for the pilot so far, as the caller passes it in.
+         */
+        PilotWeekImpact: {
+            /** Headline */
+            headline: string;
+            /** Method Version */
+            method_version?: string | null;
+            /** Mttr After Minutes */
+            mttr_after_minutes?: number | null;
+            /** Mttr Before Minutes */
+            mttr_before_minutes?: number | null;
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+            /** Recovered Minutes Per Month */
+            recovered_minutes_per_month?: number | null;
+            /** Repeat Stops After */
+            repeat_stops_after?: number | null;
+            /** Repeat Stops Before */
+            repeat_stops_before?: number | null;
+            /** Status */
+            status: string;
+        };
+        /** PilotWeekListItem */
+        PilotWeekListItem: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Line */
+            line: string;
+            /** Pilot Day */
+            pilot_day: number;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant */
+            plant: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Status */
+            status: string;
+            /** Status Reason */
+            status_reason: string;
+            /** Tenant */
+            tenant: string;
+            /** To Raise */
+            to_raise: number;
+            /** Week */
+            week: number;
+            /** Weeks Total */
+            weeks_total: number;
+        };
+        /** PilotWeekListOut */
+        PilotWeekListOut: {
+            /** Items */
+            items: components["schemas"]["PilotWeekListItem"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** PilotWeekStops */
+        PilotWeekStops: {
+            /** Handled Refs */
+            handled_refs: string[];
+            /** Handled With Racklore */
+            handled_with_racklore: number;
+            /** Last Stop At */
+            last_stop_at: string | null;
+            /** Logged */
+            logged: number;
+            /** Not Handled Refs */
+            not_handled_refs: string[];
+            /** Open At End */
+            open_at_end: number;
+        };
+        /** PilotWeekWindow */
+        PilotWeekWindow: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Week */
+            week: number;
         };
         /** PipelineCountsOut */
         PipelineCountsOut: {
@@ -31339,6 +32276,340 @@ export interface components {
             /** Versions */
             versions: components["schemas"]["PlcVersionOut"][];
         };
+        /** TableImportAiOut */
+        TableImportAiOut: {
+            /**
+             * Dropped
+             * @default []
+             */
+            dropped: components["schemas"]["TableImportDroppedOut"][];
+            /** Label */
+            label?: string | null;
+            /** Message */
+            message?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "not_configured" | "failed" | "nothing_to_place" | "not_asked";
+        };
+        /** TableImportColumnOut */
+        TableImportColumnOut: {
+            /**
+             * Field
+             * @description proposed field; null = no rule placed it (kept as a note unless a person chooses)
+             */
+            field?: string | null;
+            /** Header */
+            header: string;
+            /** Index */
+            index: number;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "saved" | "header" | "values" | "unplaced" | "ai" | "person";
+            /** Reason */
+            reason: string;
+            /** Samples */
+            samples: string[];
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+        };
+        /** TableImportDroppedOut */
+        TableImportDroppedOut: {
+            /** Field */
+            field: string;
+            /** Header */
+            header: string;
+            /** Why */
+            why: string;
+        };
+        /** TableImportFieldOut */
+        TableImportFieldOut: {
+            /** Help */
+            help: string;
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Required */
+            required: boolean;
+        };
+        /** TableImportFileOut */
+        TableImportFileOut: {
+            /** File Type */
+            file_type: string;
+            /** Filename */
+            filename: string;
+            /** Layout */
+            layout?: string | null;
+            /** Sheet */
+            sheet?: string | null;
+            /** Sheets */
+            sheets: components["schemas"]["TableImportSheetOut"][];
+            /**
+             * Unreadable Sheets
+             * @default []
+             */
+            unreadable_sheets: components["schemas"]["TableImportUnreadableSheetOut"][];
+        };
+        /** TableImportMachineOut */
+        TableImportMachineOut: {
+            /** Machine */
+            machine: string | null;
+            /** Raw */
+            raw: string;
+            /** Rows */
+            rows: number;
+            /** Score */
+            score: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "alias" | "auto" | "review" | "none";
+        };
+        /** TableImportMappingOut */
+        TableImportMappingOut: {
+            /** Confirmed At */
+            confirmed_at: string;
+            /** Headers */
+            headers: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Summary */
+            last_summary?: {
+                [key: string]: unknown;
+            } | null;
+            /** Last Used At */
+            last_used_at?: string | null;
+            /** Mapping */
+            mapping: {
+                [key: string]: string;
+            };
+            /** Options */
+            options: {
+                [key: string]: unknown;
+            };
+            /** Source Name */
+            source_name: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "stops" | "work_orders" | "production";
+            /** Use Count */
+            use_count: number;
+        };
+        /** TableImportMappingPage */
+        TableImportMappingPage: {
+            /** Items */
+            items: components["schemas"]["TableImportMappingOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** TableImportPreviewOut */
+        TableImportPreviewOut: {
+            ai: components["schemas"]["TableImportAiOut"];
+            /** Columns */
+            columns: components["schemas"]["TableImportColumnOut"][];
+            /**
+             * Date Order
+             * @enum {string}
+             */
+            date_order: "month_first" | "day_first";
+            /** Date Order Reason */
+            date_order_reason: string;
+            /**
+             * Duration Units
+             * @default {}
+             */
+            duration_units: {
+                [key: string]: string;
+            };
+            /** Fields */
+            fields: components["schemas"]["TableImportFieldOut"][];
+            file: components["schemas"]["TableImportFileOut"];
+            /** Line */
+            line: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Locale */
+            locale: string;
+            /** Machines */
+            machines: components["schemas"]["TableImportMachineOut"][];
+            /**
+             * Method
+             * @default table-mapping-2026-12
+             */
+            method: string;
+            /** Missing */
+            missing: string[];
+            /**
+             * Needs
+             * @description options the import still needs, e.g. ideal_cycle_seconds
+             * @default []
+             */
+            needs: string[];
+            /**
+             * No Questions
+             * @description a saved mapping fits these headers: nothing to confirm
+             */
+            no_questions: boolean;
+            /** Preview Rows */
+            preview_rows: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Ready
+             * @description the import can run with this mapping as it is
+             */
+            ready: boolean;
+            saved: components["schemas"]["TableImportSavedOut"];
+            /** Source Name */
+            source_name: string;
+            summary: components["schemas"]["TableImportSummaryOut"];
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "stops" | "work_orders" | "production";
+            /** Target Reason */
+            target_reason: string;
+            /** Targets */
+            targets: components["schemas"]["TableImportTargetOut"][];
+        };
+        /** TableImportReasonOut */
+        TableImportReasonOut: {
+            /** Code */
+            code: string;
+            /** Count */
+            count: number;
+            /** Reason */
+            reason: string;
+            /** Rows */
+            rows: number[];
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "file" | "rules";
+        };
+        /** TableImportResultOut */
+        TableImportResultOut: {
+            /**
+             * Import Id
+             * Format: uuid
+             */
+            import_id: string;
+            /** Imported */
+            imported: number;
+            /** Incidents Created */
+            incidents_created: number;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Machines To Review */
+            machines_to_review: components["schemas"]["TableImportMachineOut"][];
+            /** Mapping Id */
+            mapping_id?: string | null;
+            /** Matched Machines */
+            matched_machines: number;
+            /**
+             * Saved
+             * @enum {string}
+             */
+            saved: "new" | "updated" | "reused" | "not_saved";
+            /** Source Name */
+            source_name: string;
+            summary: components["schemas"]["TableImportSummaryOut"];
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "stops" | "work_orders" | "production";
+            /** Used Saved Mapping */
+            used_saved_mapping: boolean;
+        };
+        /** TableImportSavedOut */
+        TableImportSavedOut: {
+            /**
+             * Added Headers
+             * @default []
+             */
+            added_headers: string[];
+            /** Confirmed At */
+            confirmed_at?: string | null;
+            /** Id */
+            id?: string | null;
+            /**
+             * Removed Headers
+             * @default []
+             */
+            removed_headers: string[];
+            /** Source Name */
+            source_name?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "reused" | "changed";
+        };
+        /** TableImportSheetOut */
+        TableImportSheetOut: {
+            /** Data Rows */
+            data_rows: number;
+            /** Header Rows */
+            header_rows: number[];
+            /** Merged Header */
+            merged_header: boolean;
+            /** Name */
+            name: string | null;
+        };
+        /** TableImportSummaryOut */
+        TableImportSummaryOut: {
+            /** Data Rows */
+            data_rows: number;
+            /** Imported */
+            imported: number;
+            /** Notes Columns */
+            notes_columns: string[];
+            /** Reasons */
+            reasons: components["schemas"]["TableImportReasonOut"][];
+            /** Skipped */
+            skipped: number;
+            /** Skipped Columns */
+            skipped_columns: string[];
+        };
+        /** TableImportTargetOut */
+        TableImportTargetOut: {
+            /** Label */
+            label: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "stops" | "work_orders" | "production";
+        };
+        /** TableImportUnreadableSheetOut */
+        TableImportUnreadableSheetOut: {
+            /** Name */
+            name: string;
+            /** Why */
+            why: string;
+        };
         /** TagChangeOut */
         TagChangeOut: {
             /** After */
@@ -33802,6 +35073,104 @@ export interface operations {
                     "application/json": unknown;
                     "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_live_pilots_admin_pilots_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotWeekListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pilot_week_admin_pilots__plan_id__get: {
+        parameters: {
+            query?: {
+                week?: number | null;
+            };
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotWeek"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pilot_week_text_admin_pilots__plan_id__text_get: {
+        parameters: {
+            query?: {
+                week?: number | null;
+            };
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
                 };
             };
             /** @description Validation Error */
@@ -36939,6 +38308,46 @@ export interface operations {
             };
         };
     };
+    confirm_derived_stops_derived_stops_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivedStopsConfirmed"];
+                };
+            };
+        };
+    };
+    find_derived_stops_derived_stops_find_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivedStopsFound"];
+                };
+            };
+        };
+    };
     get_device_devices__device_id__get: {
         parameters: {
             query?: never;
@@ -38929,6 +40338,39 @@ export interface operations {
             };
         };
     };
+    check_integration_integrations_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_integration_integrations__integration_id__get: {
         parameters: {
             query?: never;
@@ -39968,6 +41410,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_adoption_lines__line_id__adoption_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                view?: "team" | "coaching";
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdoptionOut"];
                 };
             };
             /** @description Validation Error */
@@ -43315,6 +44791,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StewardsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_table_lines__line_id__table_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_table_lines__line_id__table_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableImportResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_table_lines__line_id__table_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_table_lines__line_id__table_import_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableImportPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_mappings_lines__line_id__table_mappings_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableImportMappingPage"];
                 };
             };
             /** @description Validation Error */
@@ -54349,6 +55929,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StoreroomItemsWritten"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_mapping_table_mappings__mapping_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mapping_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

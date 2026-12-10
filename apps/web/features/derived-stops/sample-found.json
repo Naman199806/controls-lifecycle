@@ -1,0 +1,288 @@
+{
+  "label": "Stops found in work orders",
+  "not_a_stop_log": "Found in CMMS work orders by fixed rules and confirmed by a person. Not a stop log: times come from work-order fields, so they are less exact than a stop log from the line.",
+  "method_version": "wo-stops-1",
+  "method_doc": "docs/impact-method.md#stops-found-in-work-orders",
+  "method_labels": {
+    "downtime_field": "downtime field on the work order",
+    "started_completed": "work started to work completed",
+    "opened_completed_capped": "opened to completed, capped at 8 hours",
+    "no_end": "no end time (left out of the impact numbers)"
+  },
+  "format": "maximo",
+  "file_sha256": "781ffe6fa39ee39d0f3e61bda5fb99d86f84df1cebe44d1544273b2cc013ae6a",
+  "cap_minutes": 480,
+  "line_checked": true,
+  "work_orders": 7,
+  "breakdown_orders": 5,
+  "method_counts": {
+    "downtime_field": 1,
+    "started_completed": 1,
+    "opened_completed_capped": 1,
+    "no_end": 1
+  },
+  "stops": [
+    {
+      "ref": "wo:WO1001+WO1006",
+      "machine": "FILLER",
+      "start": "2026-11-02T02:20:00Z",
+      "end": "2026-11-02T03:40:00Z",
+      "minutes": 80.0,
+      "fault_code": "JAM",
+      "duration_method": "opened_completed_capped",
+      "capped": false,
+      "work_orders": [
+        "WO1001",
+        "WO1006"
+      ],
+      "methods": [
+        "started_completed",
+        "opened_completed_capped"
+      ],
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"EM\" is breakdown work",
+          "for_breakdown": true
+        },
+        {
+          "rule": "words",
+          "text": "title says \"down\" (English stop word)",
+          "for_breakdown": true
+        },
+        {
+          "rule": "type",
+          "text": "type \"CM\" is breakdown work",
+          "for_breakdown": true
+        },
+        {
+          "rule": "words",
+          "text": "title says \"stopped\" (English stop word)",
+          "for_breakdown": true
+        }
+      ],
+      "notes": [
+        "WO1001: work started to work completed",
+        "WO1006: opened to completed"
+      ]
+    },
+    {
+      "ref": "wo:WO1003",
+      "machine": "LABELER",
+      "start": "2026-11-03T10:05:00Z",
+      "end": "2026-11-03T10:50:00Z",
+      "minutes": 45.0,
+      "fault_code": "GLUE",
+      "duration_method": "downtime_field",
+      "capped": false,
+      "work_orders": [
+        "WO1003"
+      ],
+      "methods": [
+        "downtime_field"
+      ],
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"CM\" is breakdown work",
+          "for_breakdown": true
+        },
+        {
+          "rule": "words",
+          "text": "title says \"faulted\" (English stop word)",
+          "for_breakdown": true
+        }
+      ],
+      "notes": [
+        "WO1003: 45 min downtime recorded, from work started"
+      ]
+    },
+    {
+      "ref": "wo:WO1004",
+      "machine": "CASEPACKER",
+      "start": "2026-11-04T09:30:00Z",
+      "end": "2026-11-04T09:45:00Z",
+      "minutes": 15.0,
+      "fault_code": null,
+      "duration_method": "started_completed",
+      "capped": false,
+      "work_orders": [
+        "WO1004"
+      ],
+      "methods": [
+        "started_completed"
+      ],
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"CM\" is breakdown work",
+          "for_breakdown": true
+        }
+      ],
+      "notes": [
+        "WO1004: work started to work completed"
+      ]
+    },
+    {
+      "ref": "wo:WO1007",
+      "machine": "CAPPER",
+      "start": "2026-11-05T08:00:00Z",
+      "end": null,
+      "minutes": null,
+      "fault_code": null,
+      "duration_method": "no_end",
+      "capped": false,
+      "work_orders": [
+        "WO1007"
+      ],
+      "methods": [
+        "no_end"
+      ],
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"CM\" is breakdown work",
+          "for_breakdown": true
+        },
+        {
+          "rule": "words",
+          "text": "title says \"not running\" (English stop word)",
+          "for_breakdown": true
+        }
+      ],
+      "notes": [
+        "WO1007: no downtime, no completion time"
+      ]
+    }
+  ],
+  "considered": [
+    {
+      "work_order_id": "WO1001",
+      "asset": "FILLER",
+      "source_row": 2,
+      "is_breakdown": true,
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"EM\" is breakdown work",
+          "for_breakdown": true
+        },
+        {
+          "rule": "words",
+          "text": "title says \"down\" (English stop word)",
+          "for_breakdown": true
+        }
+      ]
+    },
+    {
+      "work_order_id": "WO1002",
+      "asset": "CAPPER",
+      "source_row": 3,
+      "is_breakdown": false,
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"PM\" is planned work",
+          "for_breakdown": false
+        },
+        {
+          "rule": "pm_schedule",
+          "text": "opened by a PM schedule (\"PM200\")",
+          "for_breakdown": false
+        }
+      ]
+    },
+    {
+      "work_order_id": "WO1003",
+      "asset": "LABELER",
+      "source_row": 4,
+      "is_breakdown": true,
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"CM\" is breakdown work",
+          "for_breakdown": true
+        },
+        {
+          "rule": "words",
+          "text": "title says \"faulted\" (English stop word)",
+          "for_breakdown": true
+        }
+      ]
+    },
+    {
+      "work_order_id": "WO1004",
+      "asset": "CASEPACKER",
+      "source_row": 5,
+      "is_breakdown": true,
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"CM\" is breakdown work",
+          "for_breakdown": true
+        }
+      ]
+    },
+    {
+      "work_order_id": "WO1005",
+      "asset": "BOILER",
+      "source_row": 6,
+      "is_breakdown": false,
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"EM\" is breakdown work",
+          "for_breakdown": true
+        },
+        {
+          "rule": "asset_not_on_line",
+          "text": "asset \"BOILER\" is not on this line",
+          "for_breakdown": false
+        },
+        {
+          "rule": "words",
+          "text": "title says \"tripped\" (English stop word)",
+          "for_breakdown": true
+        }
+      ]
+    },
+    {
+      "work_order_id": "WO1006",
+      "asset": "FILLER",
+      "source_row": 7,
+      "is_breakdown": true,
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"CM\" is breakdown work",
+          "for_breakdown": true
+        },
+        {
+          "rule": "words",
+          "text": "title says \"stopped\" (English stop word)",
+          "for_breakdown": true
+        }
+      ]
+    },
+    {
+      "work_order_id": "WO1007",
+      "asset": "CAPPER",
+      "source_row": 8,
+      "is_breakdown": true,
+      "reasons": [
+        {
+          "rule": "type",
+          "text": "type \"CM\" is breakdown work",
+          "for_breakdown": true
+        },
+        {
+          "rule": "words",
+          "text": "title says \"not running\" (English stop word)",
+          "for_breakdown": true
+        }
+      ]
+    }
+  ],
+  "considered_truncated": false,
+  "rejected": []
+}

@@ -239,3 +239,83 @@ def test_sync_without_registered_job_kind_is_503(env, monkeypatch):
         assert env.client.post(f"/integrations/{iid}/sync").status_code == 503
     finally:
         set_store(None)
+
+
+# ---- test connection (brief 146) ------------------------------------------------------------
+
+FIX = REPO / "packages" / "parser" / "tests" / "cmms" / "fixtures"
+
+
+@pytest.fixture
+def replay(monkeypatch):
+    from parser.cmms.testing import RecordedTransport
+
+    made: list = []
+
+    def use(recording=None, fail=None):
+        def factory():
+            t = RecordedTransport(recording or (FIX / "maintainx_recorded.json"), fail=fail)
+            made.append(t)
+            return t
+        monkeypatch.setattr(routes, "check_transport", factory)
+        return made
+    return use
+
+
+def test_test_connection_with_a_pasted_key_reads_only_and_never_stores_it(env, engine, replay, caplog):
+    caplog.set_level(logging.DEBUG)
+    made = replay()
+    r = env.client.post("/integrations/test", json={"kind": "maintainx", "api_key": KEY})
+    assert r.status_code == 200, r.text
+    b = r.json()
+    assert b["ok"] and b["mapping_ok"] and b["reason"] is None and KEY not in r.text
+    counts = {x["resource"]: x["count"] for x in b["resources"]}
+    assert counts["assets"] == 2 and counts["work_orders"] == 4          # one page per resource
+    assert "manufacturer" in next(x for x in b["resources"] if x["resource"] == "assets")["fields"]
+    assert "Case packer" not in r.text                                    # field names, never values
+    assert {q.method for q in made[0].sent} == {"GET"}
+    assert all(KEY not in rec.getMessage() and KEY not in str(rec.__dict__) for rec in caplog.records)
+    with engine.begin() as conn:                                          # a test connects nothing
+        assert conn.execute(text("select count(*) from integration where tenant_id = :t"),
+                            {"t": env.tenants[0][0]}).scalar_one() == 0
+
+
+def test_test_connection_failure_is_a_reason_and_a_fix(env, replay):
+    replay(fail=[401])
+    b = env.client.post("/integrations/test", json={"kind": "maintainx", "api_key": KEY}).json()
+    assert (b["ok"], b["reason"], b["status"]) == (False, "wrong_key", 401) and "API Keys" in b["message"]
+    b = env.client.post("/integrations/test", json={"kind": "fiix", "api_key": "a:b:c",
+                                                    "base_url": "https://acme.example.com"}).json()
+    assert (b["ok"], b["reason"]) == (False, "wrong_address") and "macmms.com" in b["message"]
+    b = env.client.post("/integrations/test", json={"kind": "fiix", "api_key": "only-one",
+                                                    "base_url": "acme.macmms.com"}).json()
+    assert b["reason"] == "wrong_key" and "appKey:accessKey:secretKey" in b["message"]
+
+
+def test_test_connection_input_rules(env, replay, monkeypatch):
+    replay()
+    assert env.client.post("/integrations/test", json={"kind": "maintainx"}).status_code == 422
+    assert env.client.post("/integrations/test", json={"api_key": KEY}).status_code == 422
+    r = env.client.post("/integrations/test", json={"kind": "maintainx", "secret_env": "DATABASE_URL"})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "STORE_INVALID_INPUT"
+    r = env.client.post("/integrations/test", json={"kind": "maintainx", "secret_env": "CMMS_NOT_SET_HERE"})
+    assert r.status_code == 422 and "not set on this server" in r.text
+    monkeypatch.setenv("CMMS_MX_TEST", KEY)
+    r = env.client.post("/integrations/test", json={"kind": "maintainx", "secret_env": "CMMS_MX_TEST"})
+    assert r.status_code == 200 and r.json()["ok"] and KEY not in r.text
+    _as(env, scopes=("read",))
+    assert env.client.post("/integrations/test", json={"kind": "maintainx", "api_key": KEY}).status_code == 403
+
+
+def test_test_an_existing_connection_and_organization_id(env, replay, monkeypatch):
+    made = replay()
+    monkeypatch.setenv("CMMS_MX_ORG", KEY)
+    c = env.client.post("/integrations", json={"kind": "maintainx", "secret_env": "CMMS_MX_ORG",
+                                               "organization_id": "4242"})
+    assert c.status_code == 201 and c.json()["organization_id"] == "4242"
+    b = env.client.post("/integrations/test", json={"integration_id": c.json()["id"]}).json()
+    assert b["ok"] and b["kind"] == "maintainx"
+    assert made[-1].sent[0].headers["x-organization-id"] == "4242"
+    bad = env.client.post("/integrations", json={"kind": "maintainx", "secret_env": "CMMS_MX_ORG",
+                                                 "organization_id": "acme"})
+    assert bad.status_code == 422 and bad.json()["error"]["code"] == "PARSER_CMMS_REQUEST_REFUSED"

@@ -28,7 +28,7 @@ KINDS = ("maintainx", "fiix")
 STATUSES = ("connected", "syncing", "ok", "error", "disconnected")
 ENV_NAME = re.compile(r"^CMMS_[A-Z0-9_]{1,100}$")
 VAULT_REF = re.compile(r"^vault:[0-9a-f-]{36}$")
-CONFIG_KEYS = ("base_url", "plant_id")
+CONFIG_KEYS = ("base_url", "plant_id", "organization_id")   # non-secret settings only
 MAX_ERROR = 500
 MAX_DUE = 10_000
 
@@ -150,6 +150,8 @@ def _clean_config(config: Optional[Mapping[str, Any]]) -> dict[str, Any]:
             raise _bad("config", f"unknown integration setting {k!r}", allowed=list(CONFIG_KEYS))
         if v in (None, ""):
             continue
+        if k == "organization_id" and not re.fullmatch(r"[0-9]{1,20}", str(v).strip()):
+            raise _bad("organization_id", "organization_id must be a number (MaintainX organization id)")
         if k == "plant_id":
             try:
                 v = str(UUID(str(v)))
