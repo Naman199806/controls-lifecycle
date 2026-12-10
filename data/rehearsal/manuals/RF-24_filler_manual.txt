@@ -1,0 +1,15 @@
+RF-24 Rotary Filler - Operation and Maintenance Manual (synthetic text fixture, invented OEM)
+Section 1  Safety
+Lock out the filler main disconnect and bleed the CO2 supply before opening any guard.
+Never reach into the infeed starwheel while the machine is in Auto.
+Section 7  Alarms and faults
+Fault code    Meaning                     Cause                                  Remedy
+F201          Bottle jam at infeed        Loose infeed guide rail; fallen bottle  Clear jam, check guide rail bolts, reset in Manual then Auto
+F202          Starwheel overload          Starwheel clutch tripped                Inspect clutch, reset clutch pin
+F310          Low CO2 pressure            CO2 supply below 60 psi; regulator      Check bulk tank level, then the CO2 regulator
+F311          Bowl level high             Level probe fouled                      Clean level probe
+Section 9  Spare parts list
+Item    Part number          Description                   Qty
+1       FL-GUIDE-RAIL-12     Infeed guide rail 1200mm      2
+2       CO2-REG-250          CO2 pressure regulator        1
+3       1756-ENBT/A          EtherNet/IP bridge module     1

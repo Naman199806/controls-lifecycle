@@ -298,6 +298,10 @@ def _fmt(v: Optional[float], unit: str = "") -> str:
     return f"{lh.format_hours(v) if isinstance(v, float) else v}{unit}"
 
 
+def _fmt2(v: Optional[float]) -> str:
+    return "Not captured" if v is None else f"{v:.2f}"
+
+
 def _change(v: Optional[float]) -> str:
     if v is None:
         return "—"
@@ -320,10 +324,16 @@ def render_pilot_pdf(rep: PilotReport) -> bytes:
         Paragraph("Goals agreed up front", H2),
     ]
     story += [_p(f"• {g}", BODY) for g in rep.goals] or [_p("No goals recorded.", MUTED)]
-    story.append(Paragraph(f"Baseline vs now (each over {rep.window_days} days of work orders)", H2))
+    if rep.baseline_window and rep.now_window:
+        story.append(Paragraph("Baseline vs now (work orders)", H2))
+        story.append(_p(f"Baseline {rep.baseline_window[0]} to {rep.baseline_window[1]} (before the start) · "
+                        f"now {rep.now_window[0]} to {rep.now_window[1]} (since the start)", MUTED))
+    else:
+        story.append(Paragraph(f"Baseline vs now (each over {rep.window_days} days of work orders)", H2))
     data = [[_p(h, HEAD) for h in ("Measure", "Baseline", "Now", "Change")]]
     for k in rep.kpis:
-        data.append([_p(k.label), _p(_fmt(k.baseline)), _p(_fmt(k.now)), _p(_change(k.change))])
+        f = _fmt2 if k.key == "mttr_hours" else _fmt     # MTTR as the tracker and a hand check give it
+        data.append([_p(k.label), _p(f(k.baseline)), _p(f(k.now)), _p(_change(k.change))])
     story.append(_table(data, [width * w for w in (0.4, 0.2, 0.2, 0.2)]))
     if rep.downtime_cost_change is not None:
         verb = "saved" if rep.downtime_cost_change < 0 else "added"

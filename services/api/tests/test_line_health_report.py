@@ -71,7 +71,7 @@ def test_pilot_report_baseline_vs_now_and_only_confirmed_results():
     assert isinstance(rep, PilotReport)
     assert [r.summary for r in rep.results] == ["Found 14 parts"]
     assert [(k.label, k.baseline, k.now, k.change) for k in rep.kpis] == [
-        ("Downtime hours (90 days)", 10.0, 6.0, -4.0), ("MTTR (hours)", 2.0, 1.0, -1.0), ("Repeat faults", 3, 1, -2)]
+        ("Downtime hours", 10.0, 6.0, -4.0), ("MTTR (hours)", 2.0, 1.0, -1.0), ("Repeat faults", 3, 1, -2)]
     assert rep.downtime_cost_change == -100_000
     a = render_pilot_pdf(rep)
     assert a == render_pilot_pdf(rep) and a[:5] == b"%PDF-"

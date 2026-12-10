@@ -8,11 +8,12 @@ POST   /lines/{id}/pilot                  start the line's pilot (cost of downti
 GET    /lines/{id}/pilot                  the line's pilot
 GET    /pilots                            pilots of the tenant (cursor paged)
 PATCH  /pilots/{id}                       cost of downtime and its source, goals, start date, status
-POST   /pilots/{id}/baseline              capture the baseline again (90 days before the start date)
+POST   /pilots/{id}/baseline              capture the baseline again (the 30 days before the start date)
 GET    /lines/{id}/review-queue           matches that need a person (machines, parts), biggest impact first
 GET    /lines/{id}/health                 line health report: ?format=json | pdf | xlsx (PDF / XLSX co-branded
                                           with the plant's system integrator when it was referred, brief 115)
-GET    /pilots/{id}/tracker               baseline vs now, results (confirmed or waiting)
+GET    /pilots/{id}/tracker               baseline (30 days before the start) vs now (since the start, at most
+                                          the 90-day window), results (confirmed or waiting)
 POST   /pilots/{id}/results               record a result (waits for a person to confirm)
 POST   /pilot-results/{id}/confirm        a person confirms it (review:write); only then it counts, and it
                                           becomes evidence on the matching criterion of the line's active
@@ -73,6 +74,8 @@ RESULT_CRITERIA: dict[tuple[str, str], str] = {
     ("stop_avoided", "hours"): "stop_hours_avoided",
 }
 MAX_PLANS = 500
+#: Goal doc (Q1 2027): the 30 days before the pilot against the 30 days of the pilot, on the same line.
+BASELINE_DAYS = 30
 
 
 def _integrator(s: Any, plant_id: UUID) -> Optional[str]:
@@ -393,9 +396,9 @@ def _kpi_out(k: lh.Kpis) -> KpiOut:
 
 
 def _baseline_from(s: Any, line_id: UUID, start: date, captured: date) -> dict[str, Any]:
-    """KPIs of the 90 days before the pilot started, from the line's work orders."""
+    """KPIs of the 30 days before the pilot started (``BASELINE_DAYS``), from the line's work orders."""
     until = start - timedelta(days=1)
-    since = until - timedelta(days=lh.WINDOW_DAYS)
+    since = start - timedelta(days=BASELINE_DAYS)
     k = lh.compute_kpis(orders_in(s, line_id, since, until), since=since, until=until)
     return {"downtime_hours": k.downtime_hours, "mttr_hours": k.mttr_hours, "repeat_faults": k.repeat_faults,
             "failures": k.failures, "since": since.isoformat(), "until": until.isoformat(),
@@ -549,7 +552,8 @@ def _tracker(s: Any, pilot_id: UUID, today: date) -> tuple[Any, Any, list, lh.Kp
     st = _store()
     p = st.get_pilot(s, pilot_id)
     ctx = line_context(s, p.line_id)
-    since = today - timedelta(days=lh.WINDOW_DAYS)
+    # "now" is the pilot's own days (at most the window): it must not overlap the baseline before the start
+    since = max(today - timedelta(days=lh.WINDOW_DAYS), p.start_date)
     now = lh.compute_kpis(orders_in(s, p.line_id, since, today), since=since, until=today)
     return p, ctx, st.list_results(s, p.id), now
 
