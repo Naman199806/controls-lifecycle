@@ -1,0 +1,6 @@
+Fecha inicio;Fecha fin;Máquina;Código de falla;Motivo;Duración;Turno;Observaciones
+02/11/2026 06:10;02/11/2026 06:40;Llenadora 1;E-102;Nivel bajo de tazón;30 min;A;Se rellenó el tazón
+02/11/2026 09:05;;Taponadora 2;J-17;Atasco en canal de tapas;1,5 h;A;
+13/11/2026 14:00;13/11/2026 15:30;Etiquetadora 3;W-03;Rotura de banda de etiquetas;1:30;B;Operador nuevo
+03/11/2026 23:40;04/11/2026 00:25;Encajonadora 4;G-08;Falla de pistola de cola;45 minutos;C;
+05/11/2026 07:15;;Llenadora 1;E-102;Nivel bajo de tazón;;A;Sigue abierta
