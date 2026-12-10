@@ -11,7 +11,11 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function getLineKpis(lineId: string, lineName: string, days = 7): Promise<LineKpis> {
   if (!API_CONFIGURED) {
     await pause(200);
-    if (lineId === DEMO_LINE_ID) return { ...DEMO_LINE_KPIS, line: { id: lineId, name: lineName } };
+    if (lineId === DEMO_LINE_ID) {
+      const k = { ...DEMO_LINE_KPIS, line: { id: lineId, name: lineName } };
+      // Brief 144: a one-day window is the demo week's last day ("OEE today"), as the API returns, not the whole week.
+      return days === 1 ? { ...k, current: k.trend[k.trend.length - 1] } : k;
+    }
     return emptyLineKpis(lineId, lineName, DEMO_LINE_KPIS.window.end, days);
   }
   return api.get<LineKpis>(`/lines/${enc(lineId)}/kpis`, { query: { days } });

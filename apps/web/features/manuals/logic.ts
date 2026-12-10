@@ -93,3 +93,14 @@ export function fmtBytes(b: number | null): string {
   if (b < 1024 * 1024) return `${Math.max(1, Math.round(b / 1024))} KB`;
   return `${(b / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** The page a citation link names (?document=…&page=…), as a row the page viewer can open; null when the link names none. */
+export function citedPage(documentId: string | null | undefined, page: string | null | undefined): ManualPart | null {
+  const n = Number(page);
+  if (!documentId || !Number.isInteger(n) || n < 1) return null;
+  return {
+    id: `cited-${documentId}-${n}`, status: "confirmed", origin: "rule", label: `Page ${n}`, part_number: "", catalog_number: null,
+    series: null, description: null, quantity: null, manufacturer: null, document_id: documentId, page: n, line: null, quote: null,
+    confidence: 1, model: null, catalog_part_id: null,
+  };
+}

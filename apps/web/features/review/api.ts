@@ -15,14 +15,21 @@ export async function listPending(cursor?: string, kind: KindFilter = "all"): Pr
   return api.get<ReviewPage>("/review/pending", { query: { limit: 50, cursor, kind } });
 }
 
+/** Fired on window after a proposal is confirmed or rejected, so counts elsewhere (the nav badge) can refetch (brief 144). */
+export const REVIEW_CHANGED_EVENT = "review:changed";
+const changed = <T,>(v: T): T => {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(REVIEW_CHANGED_EVENT));
+  return v;
+};
+
 /** Confirm through the proposal's own deterministic path. `fix.manufacturer` names a missing manufacturer. */
 export async function confirmProposal(id: string, fix: Corrections = {}): Promise<ConfirmResult> {
   const body = fix.manufacturer?.trim() ? { manufacturer: fix.manufacturer.trim() } : undefined;
-  if (!API_CONFIGURED) { await pause(300); return mockReview.confirm(mock(), id, body ?? {}); }
-  return api.post<ConfirmResult>(`/review/${enc(id)}/confirm`, body ? { body } : undefined);
+  if (!API_CONFIGURED) { await pause(300); return changed(mockReview.confirm(mock(), id, body ?? {})); }
+  return changed(await api.post<ConfirmResult>(`/review/${enc(id)}/confirm`, body ? { body } : undefined));
 }
 
 export async function rejectProposal(id: string, reason: string): Promise<ReviewItem> {
-  if (!API_CONFIGURED) { await pause(300); return mockReview.reject(mock(), id, reason); }
-  return api.post<ReviewItem>(`/review/${enc(id)}/reject`, { body: { reason } });
+  if (!API_CONFIGURED) { await pause(300); return changed(mockReview.reject(mock(), id, reason)); }
+  return changed(await api.post<ReviewItem>(`/review/${enc(id)}/reject`, { body: { reason } }));
 }

@@ -44,7 +44,9 @@ function Refs({ ids, nums }: { ids: string[]; nums: Map<string, number> }) {
   return (
     <span className="ml-1 inline-flex flex-wrap gap-1 align-baseline">
       {shown.map((id) => (
-        <a key={id} href={`#src-${nums.get(id)}`} aria-label={t("troubleshoot.source_aria", { n: nums.get(id) ?? 0 })}
+        <a key={id} href={`#src-${nums.get(id)}`} // Brief 144: scroll to the source without a history entry; Back to a #src URL left the previous page on screen.
+          onClick={(e) => { const el = document.getElementById(`src-${nums.get(id)}`); if (el) { e.preventDefault(); el.scrollIntoView({ block: "start" }); } }}
+          aria-label={t("troubleshoot.source_aria", { n: nums.get(id) ?? 0 })}
           className="inline-flex min-w-6 items-center justify-center rounded bg-surface-sunken px-1 font-mono text-xs text-accent-strong hover:underline">
           {nums.get(id)}
         </a>
