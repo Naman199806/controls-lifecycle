@@ -33,7 +33,8 @@ Spacing: 4px grid. Card padding `px-4 py-3`. Gap between cards `gap-4`. Page con
 `CopyOnce`, `ErrorBoundary`.
 
 If a screen needs something missing, build it inside your feature folder and list it under
-"Promote to components/ui" in the PR. Only brief 47 edits `components/ui/**`.
+"Promote to components/ui" in the PR. Only brief 47 edits `components/ui/**` (brief 143 added `page-parts.tsx`: `PageQuestion`, `Answer`, `KeyNumber(s)`,
+`Details`, `Chip`, `StatusDot`; a `group` heading item for `Menu`; and the grouped `more` menu on `SectionNav`).
 
 ## Patterns
 - **Every list has four states:** loading (Skeleton rows, not a spinner), empty (EmptyState that says what
@@ -66,3 +67,47 @@ Each UI PR adds PNGs under `docs/screenshots/<brief-number>/` at 1440×900 and 3
 - `toLifecycleStatus` and the status labels live in `components/ui/lifecycle.ts` (unit-tested) and
   are still exported from `primitives.tsx`.
 - Sizes: `Button` md and `Input`/`Select` are 40px tall below `md` (tap targets), 36px from `md` up.
+
+## Tidy pages (brief 143)
+A line owner should understand any page in five seconds. These rules hold on every page in `docs/page-audit.md`
+and on every new page. The pieces are in `components/ui/page-parts.tsx`; `/design` will show them once the
+gallery is updated (integration note in the brief 143 PR).
+
+**Same order on every page.**
+1. `PageQuestion`: the one question the page answers, as the `h1` ("How is Filler line 1 doing this week?"),
+   with the line or machine it is about above it. One primary action beside it; secondary actions in one
+   `Menu` ("More actions").
+2. The tabs (`LineTabs`, `MachineTabs`) when the page belongs to a line or machine.
+3. `Answer`: the answer first, in one sentence or one number with its unit and period
+   ("212 minutes lost to stops this week, down from 386 in the baseline week"). Says where the number comes from.
+4. `KeyNumbers` with at most three `KeyNumber` tiles above the fold, each with unit, period and the change
+   against the baseline. `KeyNumbers` drops a fourth tile rather than render it.
+5. The main list.
+6. `Details` ("Show details", closed by default) for everything else: secondary charts, roll-ups, settings.
+
+**Rules.**
+- At most three key numbers above the fold. Everything else under "Show details" or a tab.
+- One primary action per page. Secondary actions in a menu.
+- Plain words. No internal terms in titles or labels ("proposal", "extraction", "ingest", "hub"): say what it is
+  for the person ("Ideas to improve", "Upload PLC project", "Stops").
+- Empty states say what to do next and link to it ("No open stops. Log a stop").
+- Badges only where they change what someone does (a stop is red; a count above zero). No zero badges.
+- Status is a dot plus words (`StatusDot`): colour is never the only signal.
+- Filters are `Chip`s (toggle buttons with `aria-pressed` and the count you get by tapping).
+
+## Hierarchy and tabs (brief 143)
+Everything sits in one hierarchy: **Plant › Line › Machine › Component**. The shell's context bar shows it on
+plant, line and machine pages; a record page outside those URLs (a stop, a work order, a part) shows the chain it
+belongs to with `RecordChain` (`features/lines/record-chain.tsx`), every level a link up.
+
+- **Line: four tabs**, Overview · Equipment · Work · Improve (`features/lines/tabs.ts`). Overview is the answer;
+  Equipment is the machine tree with the selected machine beside it (list and detail side by side, stacked on a
+  phone); Work is one list of stops, work orders, PMs due and actions with chips; Improve holds KPIs and losses,
+  projects and changes as pills.
+- **Machine: three tabs**, Now · Parts and documents · History (`features/machines/tabs.ts`).
+- **Everything else is under one grouped "More" menu** at the end of the tab row (`SectionNav` `more`). On a page
+  from that menu the More tab is active and names the page ("More · Shift report"). Nothing is removed: every old
+  URL still opens.
+- A page belongs to exactly one tab or More item; `features/machines/tabs.test.ts` checks every route in `app/`.
+- Where we differ from a CMMS on purpose: line first (the line owner's question leads), answers inline with their
+  sources, and read-only toward the plant's systems.

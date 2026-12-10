@@ -61,7 +61,7 @@ test.describe("personas", () => {
     await expect(await sidebar(page)).toHaveText(["Home", "Lines", "Incidents", /^Review/, /^Alerts/, "Spares", "Find a part", "Sourcing", "Fixtures and brackets", "Add data", "Settings"]);
     await expect(page.getByRole("combobox", { name: "Switch workspace" })).toHaveValue("engineer");
     await expect(page.getByRole("navigation", { name: "Line sections" }).getByRole("link"))
-      .toHaveText(["Overview", "Run", "Improve", "Plan", "Engineering"]);
+      .toHaveText(["Overview", "Equipment", "Work", "Improve"]);                  // brief 143
     await shoot(page, "engineer");
   });
 
@@ -129,7 +129,7 @@ test.describe("personas", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
     // A manager can still open any machine page they may see (search, links): personas shape, never block.
     await page.goto("/machines/mach-press/troubleshoot");
-    await expect(page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Troubleshoot" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("button", { name: "More · Ask / fault code" })).toBeVisible();             // brief 143: under More
     await page.getByRole("combobox", { name: "Switch workspace" }).selectOption("maintenance");
     await expect(page).toHaveURL(/\/my-work$/);
   });
@@ -141,7 +141,7 @@ test.describe("personas", () => {
     await crumbs.getByRole("button", { name: "Switch machine" }).click();
     await page.getByRole("menu", { name: "Switch machine" }).getByRole("menuitem", { name: "Filler PLC cell" }).click();
     await expect(page).toHaveURL(/\/machines\/mach-filler\/pm$/);
-    await expect(page.getByRole("navigation", { name: "Maintenance & history pages" }).getByRole("link", { name: "PM plan" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("button", { name: "More · PM plan" })).toBeVisible();                       // brief 143: under More
 
     await crumbs.getByRole("button", { name: "Switch line" }).click();
     await expect(page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: "Packaging line 2" })).toBeVisible();
@@ -155,10 +155,15 @@ test.describe("personas", () => {
     await page.goto("/machines/mach-filler/performance");
     await expect(page.getByRole("heading", { level: 1, name: "OEE & downtime" })).toBeVisible();
     await expect(page.getByText("Downtime by reason")).toBeVisible();
-    for (const [path, title] of [["history", "History"], ["downtime", "Downtime log"], ["loto", "LOTO"], ["work-orders", "Work orders"], ["incidents", "Incidents"], ["changes", /PLC changes|Program changes/]] as const) {
+    await page.goto("/machines/mach-filler/history");
+    await expect(page.getByRole("heading", { level: 1, name: "What has happened to this machine?" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "History" })).toHaveAttribute("aria-current", "page");
+    // Brief 143: the other maintenance pages moved under the machine's More menu; their URLs did not change.
+    for (const [path, title, item] of [["downtime", "Downtime log", "Downtime log"], ["loto", "LOTO", "Lockout (LOTO)"], ["work-orders", "Work orders", "Work orders"],
+      ["incidents", "Incidents", "Stops"], ["changes", /PLC changes|Program changes/, "PLC changes"]] as const) {
       await page.goto(`/machines/mach-filler/${path}`);
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-      await expect(page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Maintenance & history" })).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("button", { name: `More · ${item}` })).toBeVisible();
     }
     await page.goto(`/lines/${LINE.id}/pm`);
     await expect(page.getByRole("heading", { level: 1, name: "PMs due" })).toBeVisible();
@@ -203,7 +208,7 @@ test.describe("personas", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Choose a line" })).toBeVisible();
   });
 
-  test("manager line filter is remembered; Knowledge and Engineering tabs open their pages", async ({ page }) => {
+  test("manager line filter is remembered; Notes and Line main open from the More menus", async ({ page }) => {
     await as(page, { persona: "manager" });
     await page.goto("/");
     const cards = page.locator("[data-line-card]");
@@ -219,11 +224,13 @@ test.describe("personas", () => {
     await expect(cards).toHaveCount(4);
 
     await page.goto("/machines/mach-press");
-    await page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Knowledge" }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menu", { name: "More machine sections" }).getByRole("menuitem", { name: "Notes" }).click();
     await expect(page).toHaveURL(/\/machines\/mach-press\/knowledge$/);
     await expect(page.getByRole("heading", { level: 1, name: "Knowledge" })).toBeVisible();
     await page.goto(`/lines/${LINE.id}`);
-    await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Engineering" }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menu", { name: "More line sections" }).getByRole("menuitem", { name: "Line main" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/hub$`));
     await expect(page.getByRole("heading", { level: 1, name: "Line main" })).toBeVisible();
   });

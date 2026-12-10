@@ -6,7 +6,7 @@
 import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { PageHeader } from "@/components/ui/primitives";
+import { PageQuestion } from "@/components/ui/page-parts";
 import { getLine, getMachine } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
@@ -29,7 +29,7 @@ export function MachinePage({ title, description, action, children }: {
   const { machine, line } = ctx.data;
   return (
     <div className="mx-auto max-w-[1400px]">
-      <PageHeader eyebrow={machine.name} title={title} description={description} actions={action?.(machine)} />
+      <PageQuestion context={<>{line.name} › {machine.name}</>} question={title} note={description} action={action?.(machine)} />
       <MachineTabs machineId={machine.id} lineId={line.id} />
       {children({ machine, line })}
     </div>

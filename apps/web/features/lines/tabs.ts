@@ -1,62 +1,84 @@
 /**
- * Line hub map (briefs 103, 104): five sections, each with its sub-pages. Brief 104 made the hierarchy strict:
- * a line page shows the line and roll-ups of its machines (with links down), never a machine-specific tool. PM
- * plans, machine KPIs, incidents and LOTO records of one machine live under that machine.
- * Every `/lines/[id]/...` route belongs to exactly one section; the active section and pill come from the URL.
+ * Line hub map (brief 143, after briefs 103 and 104): Plant › Line › Machine › Component. A line has four tabs,
+ * Overview · Equipment · Work · Improve, and one grouped "More" menu with every other line page, one click away.
+ * Nothing was removed: every old URL still opens, and maps to the tab or More group it now lives under.
+ * A line page shows the line and roll-ups of its machines (with links down), never a machine-specific tool.
+ * Every `/lines/[id]/...` route belongs to exactly one tab or More item; the active one comes from the URL.
  * Pure: unit-tested in features/machines/tabs.test.ts together with the machine map.
  */
-export type LineSectionKey = "overview" | "run" | "improve" | "plan" | "engineering";
+export type LineSectionKey = "overview" | "equipment" | "work" | "improve" | "more";
 export type LineSubKey =
-  | "live" | "shift" | "meeting" | "pm"
-  | "kpis" | "story" | "improvements" | "simulate" | "ask"
+  | "work" | "pm"
+  | "kpis" | "projects" | "changes" | "improvements" | "story"
+  | "live" | "shift" | "meeting"
+  | "hub" | "ask" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills"
+  | "safety" | "members"
   | "roadmap" | "sourcing" | "oem"
-  | "accuracy" | "readiness" | "projects" | "hub" | "members" | "changes" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills" | "safety";
+  | "simulate" | "readiness" | "accuracy";
 
 export interface SubPage<K extends string = string> { key: K; label: string; href: string }
 export interface Section<S extends string = string, K extends string = string> {
   key: S; label: string; href: string; description: string; subs: SubPage<K>[];
 }
+export interface MoreGroup<K extends string = string> { label: string; items: SubPage<K>[] }
 
-export const LINE_SECTION_KEYS: LineSectionKey[] = ["overview", "run", "improve", "plan", "engineering"];
+/** The four tabs, in order. "more" is the More menu, not a tab. */
+export const LINE_SECTION_KEYS: LineSectionKey[] = ["overview", "equipment", "work", "improve"];
 
-/** [key, label, url segment]. The segment is the existing route: URLs never change. Brief 104 addendum (Dec 8). */
-const LINE_MAP: { key: LineSectionKey; label: string; description: string; subs: [LineSubKey, string, string][] }[] = [
-  { key: "overview", label: "Overview", description: "Machines, OEE today, top loss, open incidents and shift status", subs: [] },
-  { key: "run", label: "Run", description: "What is happening on the line now and this shift, and the PMs due", subs: [
-    ["live", "Live", "live"], ["shift", "Shift report", "shift"], ["meeting", "Daily meeting", "meeting"], ["pm", "PMs due", "pm"],
+/** [key, label, url segment]. The segment is the existing route: URLs never change. */
+type Row = [LineSubKey, string, string];
+const LINE_MAP: { key: Exclude<LineSectionKey, "more">; label: string; description: string; seg: string | null; subs: Row[] }[] = [
+  { key: "overview", label: "Overview", description: "The answer: status now, this week against the baseline, open stops and the biggest loss", seg: null, subs: [] },
+  { key: "equipment", label: "Equipment", description: "Every machine on the line with its status; pick one to see it beside the list", seg: "equipment", subs: [] },
+  { key: "work", label: "Work", description: "One list of stops, work orders and PMs due on this line", seg: "work", subs: [
+    ["work", "All work", "work"], ["pm", "PM plan", "pm"],
   ] },
-  { key: "improve", label: "Improve", description: "Where the line loses time, the story behind it and what to change", subs: [
-    ["kpis", "KPIs & losses", "kpis"], ["story", "Line story", "story"], ["improvements", "Improvements", "proposals"],
-    ["simulate", "Simulate", "simulate"], ["ask", "Ask the line", "ask"], ["accuracy", "Answer accuracy", "accuracy"], ["readiness", "Readiness", "readiness"], ["projects", "Projects", "projects"],
+  { key: "improve", label: "Improve", description: "Where the line loses time, the projects and the changes that fix it", seg: "kpis", subs: [
+    ["kpis", "KPIs and losses", "kpis"], ["projects", "Projects", "projects"], ["changes", "Changes", "changes"],
+    ["improvements", "Ideas to improve", "proposals"], ["story", "Line story", "story"],
   ] },
-  { key: "plan", label: "Plan", description: "Obsolescence, buying and what the OEMs publish", subs: [
-    ["roadmap", "Roadmap", "roadmap"], ["sourcing", "Sourcing", "sourcing"], ["oem", "From the OEM", "oem"],
+];
+
+/** The More menu, grouped. Labels in plain words. */
+const MORE_MAP: { label: string; items: Row[] }[] = [
+  { label: "Run the shift", items: [["live", "Live", "live"], ["shift", "Shift report", "shift"], ["meeting", "Daily meeting", "meeting"]] },
+  { label: "What the line knows", items: [
+    ["hub", "Line main", "hub"], ["ask", "Ask the line", "ask"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"],
+    ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"], ["designs", "Designs and fixtures", "engineering/designs"],
   ] },
-  { key: "engineering", label: "Engineering", description: "The line's library (FMEAs, DOE, designs and fixtures), SOPs, skills and safety", subs: [
-    ["hub", "Line main", "hub"], ["members", "Members", "members"], ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"],
-    ["designs", "Designs & fixtures", "engineering/designs"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"], ["safety", "Safety & quality", "loto"], ["changes", "Changes", "changes"],
-  ] },
+  { label: "Safety and people", items: [["safety", "Safety and quality", "loto"], ["members", "Members", "members"]] },
+  { label: "Plan and buy", items: [["roadmap", "Roadmap", "roadmap"], ["sourcing", "Sourcing", "sourcing"], ["oem", "From the OEM", "oem"]] },
+  { label: "Check the setup", items: [["simulate", "Simulate", "simulate"], ["readiness", "Readiness", "readiness"], ["accuracy", "Answer accuracy", "accuracy"]] },
 ];
 
 const enc = encodeURIComponent;
 
 export function lineSections(lineId: string): Section<LineSectionKey, LineSubKey>[] {
   const base = `/lines/${enc(lineId)}`;
-  return LINE_MAP.map((s) => {
-    const subs = s.subs.map(([key, label, seg]) => ({ key, label, href: `${base}/${seg}` }));
-    return { key: s.key, label: s.label, description: s.description, href: subs[0]?.href ?? base, subs };
-  });
+  return LINE_MAP.map((s) => ({
+    key: s.key, label: s.label, description: s.description,
+    href: s.seg ? `${base}/${s.seg}` : base,
+    subs: s.subs.map(([key, label, seg]) => ({ key, label, href: `${base}/${seg}` })),
+  }));
 }
 
-const SEG_TO: Record<string, { section: LineSectionKey; sub: LineSubKey }> = Object.fromEntries(
-  LINE_MAP.flatMap((s) => s.subs.map(([key, , seg]) => [seg, { section: s.key, sub: key }])),
-);
+/** The line's More menu: every page that is not one of the four tabs, grouped. */
+export function lineMore(lineId: string): MoreGroup<LineSubKey>[] {
+  const base = `/lines/${enc(lineId)}`;
+  return MORE_MAP.map((g) => ({ label: g.label, items: g.items.map(([key, label, seg]) => ({ key, label, href: `${base}/${seg}` })) }));
+}
+
+const SEG_TO: Record<string, { section: LineSectionKey; sub: LineSubKey | null }> = Object.fromEntries([
+  ...LINE_MAP.filter((s) => s.seg && !s.subs.length).map((s) => [s.seg!, { section: s.key, sub: null }]),
+  ...LINE_MAP.flatMap((s) => s.subs.map(([key, , seg]) => [seg, { section: s.key, sub: key }])),
+  ...MORE_MAP.flatMap((g) => g.items.map(([key, , seg]) => [seg, { section: "more" as const, sub: key }])),
+]);
 
 export interface ActiveSection<S, K> { section: S; sub: K | null }
 
 const clean = (p: string) => p.split(/[?#]/)[0].replace(/\/+$/, "");
 
-/** The section (and pill) a path belongs to on this line's hub, or null when the path is not on this line. */
+/** The tab (and pill, or More item) a path belongs to on this line, or null when the path is not on this line. */
 export function activeLineSection(pathname: string, lineId: string): ActiveSection<LineSectionKey, LineSubKey> | null {
   const p = clean(pathname);
   for (const base of new Set([`/lines/${enc(lineId)}`, `/lines/${lineId}`])) {
@@ -69,10 +91,13 @@ export function activeLineSection(pathname: string, lineId: string): ActiveSecti
   return null;
 }
 
-/** Every sub-page as "Section › Page" for search, with its URL for one line. */
+/** Every page as "Tab › Page" (or "More › Group") for search, with its URL for one line. */
 export function lineDestinations(lineId: string): { label: string; section: string; href: string }[] {
-  return lineSections(lineId).flatMap((s) =>
-    s.subs.length ? s.subs.map((p) => ({ label: p.label, section: s.label, href: p.href })) : [{ label: s.label, section: s.label, href: s.href }]);
+  return [
+    ...lineSections(lineId).flatMap((s) =>
+      s.subs.length ? s.subs.map((p) => ({ label: p.label, section: s.label, href: p.href })) : [{ label: s.label, section: s.label, href: s.href }]),
+    ...lineMore(lineId).flatMap((g) => g.items.map((p) => ({ label: p.label, section: `More › ${g.label}`, href: p.href }))),
+  ];
 }
 
 // ---- plant hub (brief 104) -----------------------------------------------------------------

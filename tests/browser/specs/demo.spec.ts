@@ -17,8 +17,15 @@ async function openFillerMachine(page: Page, d: ReturnType<typeof demoData>) {
   await main(page).getByRole("link", { name: new RegExp(`^${escape(d.line)}`) }).click();
   await expect(page.getByRole("heading", { level: 1, name: d.line })).toBeVisible();
 
-  await main(page).getByRole("link", { name: d.machine, exact: true }).first().click();
+  // Brief 143: Line › Equipment lists the machines beside the selected one; "Open machine" goes down a level.
+  await page.getByRole("navigation", { name: "Line sections" }).filter({ visible: true }).getByRole("link", { name: "Equipment" }).click();
+  await main(page).getByRole("button", { name: new RegExp(escape(d.machine)) }).first().click();
+  await main(page).getByRole("region", { name: d.machine }).getByRole("link", { name: "Open machine" }).click();
   await expect(page.getByRole("heading", { level: 1, name: d.machine })).toBeVisible();
+  // The devices with risk and spare coverage are on Parts and documents › PLC program.
+  await page.getByRole("navigation", { name: "Machine sections" }).filter({ visible: true }).getByRole("link", { name: "Parts and documents" }).click();
+  await page.getByRole("navigation", { name: "Parts and documents pages" }).filter({ visible: true }).getByRole("link", { name: "PLC program" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "What is in this machine's PLC program?" })).toBeVisible();
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -39,7 +46,8 @@ test.describe("investor demo", () => {
     const riskCell = table.getByRole("row").filter({ has: page.getByRole("link", { name: d.noSpareDevice, exact: true }) }).getByRole("cell").last();
     await expect(riskCell).toHaveText(/^\d+\D*(critical|high|medium|low)$/i);
 
-    // Spare coverage: exactly one series mismatch, and at least one device with no spare.
+    // Spare coverage: exactly one series mismatch, and at least one device with no spare (under "Show details").
+    await page.locator("summary").filter({ hasText: "Risk, spare coverage and sub-assemblies" }).click();
     await expect(page.getByText(/· 1 series mismatch · [1-9]\d* with no spare/)).toBeVisible();
     const mismatchRow = table.getByRole("row").filter({ has: page.getByRole("link", { name: d.seriesMismatchDevice, exact: true }) });
     await expect(mismatchRow.getByText(/Series mismatch: has \/[A-Z]/)).toBeVisible();
