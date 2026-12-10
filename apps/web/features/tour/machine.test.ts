@@ -4,25 +4,27 @@ import {
   DEFAULT_DEVICE_PATH, IDLE, SEEN_KEY, activeSteps, devicePathFrom, keyAction, placePopover, progressLabel, readSeen, reduce,
   routeFound, routeMatches, startRequested, stepPath, writeSeen, type TourState, type TourStep,
 } from "./machine";
-import { TOUR_STEPS } from "./steps";
-import {
-  DEMO_DRIFT, DEMO_FAULT, DEMO_FIX_PART, DEMO_LINE, DEMO_MACHINES, DEMO_PLANT, DEMO_PROPOSALS_PATH, DEMO_TOP_LOSS,
-} from "../demo";
+import { TOUR_STEPS, USE_CASES_PATH } from "./steps";
+import { DEMO_FAULT, DEMO_FIX_PART, DEMO_LINE, DEMO_MACHINES, DEMO_PLANT } from "../demo";
+import { DEMO_PROFILE_KEY, clearDemoState, demoHomeProfile, isDemoKey } from "./demo-state";
+import { readFileSync } from "node:fs";
 
 const N = TOUR_STEPS.length;
-const run = (index: number, device: string | null = null): TourState => ({ status: "running", index, device });
+const run = (index: number, device: string | null = null, dir?: 1 | -1): TourState =>
+  (dir ? { status: "running", index, device, dir } : { status: "running", index, device });
 
 const ALL = TOUR_STEPS;
 const ctx = { devicePath: null };
 const paths = (steps: TourStep[]) => steps.map((s) => stepPath(s, ctx));
+const ids = (steps: TourStep[]) => steps.map((s) => s.id);
 
-test("the tour has 7 core steps plus the optional proposal step, each with a short title, plain body, a path and a target", () => {
+test("Show me Racklore: 7 core steps plus the optional use-cases page, each short and plain", () => {
   assert.equal(ALL.length, 8);
   assert.equal(activeSteps(ALL, () => false).length, 7);
-  const ids = new Set<string>();
+  const seen = new Set<string>();
   for (const s of ALL) {
-    assert.ok(!ids.has(s.id), `duplicate id ${s.id}`);
-    ids.add(s.id);
+    assert.ok(!seen.has(s.id), `duplicate id ${s.id}`);
+    seen.add(s.id);
     assert.ok(s.title.length > 0 && s.title.length <= 40, s.title);
     assert.ok(!s.title.includes("!") && !s.body.includes("!"), "no exclamation marks");
     const sentences = s.body.split(/(?<=\.)\s+/).filter(Boolean);
@@ -31,34 +33,45 @@ test("the tour has 7 core steps plus the optional proposal step, each with a sho
   }
 });
 
-test("one story on the demo line: KPIs -> capper -> troubleshoot -> process -> spares -> review -> report -> proposal", () => {
-  const capper = `/machines/${DEMO_MACHINES.capper.id}`;
+test("it starts on Home (the line cockpit) and follows the five use cases in order", () => {
+  const line = `/lines/${DEMO_LINE.id}`;
   assert.deepEqual(paths(ALL), [
-    `/lines/${DEMO_LINE.id}/kpis`, capper, `${capper}/troubleshoot`, `${capper}/process`,
-    `/spares?plant=${DEMO_PLANT.id}`, "/review", `/reports/plant/${DEMO_PLANT.id}`, DEMO_PROPOSALS_PATH,
+    "/", `/machines/${DEMO_MACHINES.capper.id}/troubleshoot`, `/spares?plant=${DEMO_PLANT.id}`, `${line}/changes`,
+    `${line}/projects`, `${line}/hub`, "/review", USE_CASES_PATH,
   ]);
-  assert.match(ALL[0].body, new RegExp(DEMO_TOP_LOSS.reasonText, "i"));
-  assert.match(ALL[0].body, new RegExp(DEMO_MACHINES.capper.name));
-  assert.match(ALL[2].body, new RegExp(DEMO_FAULT.code));
-  assert.match(ALL[3].body, /Nelson/);
-  assert.match(ALL[3].body, new RegExp(DEMO_DRIFT.name, "i"));
-  assert.match(ALL[4].body, new RegExp(DEMO_FIX_PART.catalogNumber));
+  assert.equal(ALL[0].id, "home");
+  assert.match(ALL[0].target[0], /Line cockpit/);
+  assert.match(ALL[0].body, new RegExp(DEMO_LINE.name));
+  assert.deepEqual(ALL.slice(1, 6).map((s) => s.title.slice(0, 1)), ["1", "2", "3", "4", "5"]);
+  assert.match(ALL[1].body, new RegExp(DEMO_FAULT.code));
+  assert.match(ALL[2].body, new RegExp(DEMO_FIX_PART.catalogNumber));
+  assert.match(ALL[3].title, /PLC change/);
+  assert.match(ALL[4].body, /OEE before and after/);
+  assert.match(ALL[5].body, /line main/);
+});
+
+test("Home and the first two use cases always show; the others are skipped when their page or data is missing", () => {
+  assert.deepEqual(ids(ALL.filter((s) => !s.skipUnless && !s.requires)), ["home", "night-stop", "discontinued", "review"]);
+  for (const s of ALL.filter((x) => x.skipUnless)) {
+    assert.ok(s.skipUnless!.length > 0);
+    assert.ok(!s.skipUnless!.some((sel) => /main h1|^main$/.test(sel)), `${s.id}: a 404 page must not count as found`);
+  }
 });
 
 test("the troubleshoot step looks up the demo fault code (read-only), no other step fills anything", () => {
   const withFill = ALL.filter((s) => s.fill);
-  assert.deepEqual(withFill.map((s) => s.id), ["troubleshoot"]);
+  assert.deepEqual(withFill.map((s) => s.id), ["night-stop"]);
   assert.equal(withFill[0].fill!.value, DEMO_FAULT.code);
 });
 
-test("the proposal step shows only when its page exists", () => {
+test("the use-cases step shows only when its page exists (brief 133)", () => {
   const last = ALL[ALL.length - 1];
-  assert.equal(last.requires, DEMO_PROPOSALS_PATH);
+  assert.equal(last.requires, USE_CASES_PATH);
   assert.ok(ALL.slice(0, -1).every((s) => !s.requires));
-  assert.equal(activeSteps(ALL, (p) => p === DEMO_PROPOSALS_PATH).length, 8);
-  assert.deepEqual(activeSteps(ALL, () => false).map((s) => s.id), ALL.slice(0, -1).map((s) => s.id));
-  assert.match(last.body, /payback/i);
-  assert.match(last.body, /person/i);
+  assert.equal(activeSteps(ALL, (p) => p === USE_CASES_PATH).length, 8);
+  assert.deepEqual(ids(activeSteps(ALL, () => false)), ids(ALL.slice(0, -1)));
+  assert.match(last.body, /source/i);
+  assert.match(last.body, /demo scenario on sample data/);
 });
 
 test("routeFound: a page that answers below 400 exists; 404 and network errors do not", () => {
@@ -82,9 +95,9 @@ test("start, next, back and exit move through the steps and stop at the ends", (
   s = reduce(s, { type: "back" }, N);
   assert.equal(s.index, 0, "back on the first step stays");
   s = reduce(s, { type: "next" }, N);
-  assert.equal(s.index, 1);
+  assert.deepEqual(s, run(1, null, 1));
   s = reduce(s, { type: "back" }, N);
-  assert.equal(s.index, 0);
+  assert.deepEqual(s, run(0, null, -1));
   for (let i = 0; i < N - 1; i++) s = reduce(s, { type: "next" }, N);
   assert.equal(s.index, N - 1);
   assert.deepEqual(reduce(s, { type: "next" }, N), IDLE, "next on the last step finishes");
@@ -98,6 +111,20 @@ test("next/back/device do nothing while idle; start keeps the found device", () 
   const s = reduce(run(1), { type: "device", path: "/devices/DO_Slot3" }, N);
   assert.equal(s.device, "/devices/DO_Slot3");
   assert.deepEqual(reduce(run(1), { type: "device", path: "javascript:alert(1)" }, N), run(1), "unsafe paths are ignored");
+});
+
+test("skip keeps going the way the visitor was going", () => {
+  assert.deepEqual(reduce(run(3, null, 1), { type: "skip" }, N), run(4, null, 1));
+  assert.deepEqual(reduce(run(3, null, -1), { type: "skip" }, N), run(2, null, -1));
+  assert.deepEqual(reduce(run(3), { type: "skip" }, N), run(4, null, 1), "forward by default");
+  assert.deepEqual(reduce(run(N - 1, null, 1), { type: "skip" }, N), IDLE, "a missing last step ends the tour");
+  assert.deepEqual(reduce(run(0, null, -1), { type: "skip" }, N), run(1, null, 1), "a missing first step goes forward");
+  assert.deepEqual(reduce(IDLE, { type: "skip" }, N), IDLE);
+  // two missing use cases in a row while going back land on the one before them
+  let s = run(5, null, -1);
+  s = reduce(s, { type: "skip" }, N);
+  s = reduce(s, { type: "skip" }, N);
+  assert.deepEqual(s, run(3, null, -1));
 });
 
 test("goto clamps to the step range", () => {
@@ -120,7 +147,7 @@ test("stepPath uses the found device for function paths and returns fixed paths 
   const dev = { ...ALL[0], path: (c: { devicePath: string | null }) => `${c.devicePath ?? DEFAULT_DEVICE_PATH}?tab=x` };
   assert.equal(stepPath(dev, { devicePath: "/devices/DO_Slot3" }), "/devices/DO_Slot3?tab=x");
   assert.equal(stepPath(dev, { devicePath: null }), `${DEFAULT_DEVICE_PATH}?tab=x`);
-  assert.equal(stepPath(ALL[1], { devicePath: "/devices/X" }), `/machines/${DEMO_MACHINES.capper.id}`);
+  assert.equal(stepPath(ALL[1], { devicePath: "/devices/X" }), `/machines/${DEMO_MACHINES.capper.id}/troubleshoot`);
 });
 
 test("routeMatches compares path (decoded, no trailing slash) and the step's query params only", () => {
@@ -186,4 +213,30 @@ test("placePopover: bottom sheet below md, else below the target, above when no 
   if (right.mode === "popover") assert.equal(right.left, 1440 - 16 - 340); else assert.fail("expected popover");
   const tall = placePopover({ top: -200, left: 300, width: 900, height: 2000 }, { width: 1440, height: 900 }, pop);
   if (tall.mode === "popover") { assert.ok(tall.top >= 16 && tall.top + 180 <= 900 - 16); } else assert.fail("expected popover");
+});
+
+test("reset demo clears only the demo's own keys, in every store, and survives a store that throws", () => {
+  assert.ok(isDemoKey("cl.persona.v1") && isDemoKey("racklore.tour.seen") && isDemoKey("rl.locale"));
+  assert.ok(!isDemoKey("sb-auth-token") && !isDemoKey("theme") && !isDemoKey("clipboard"));
+  const local = memoryStorage();
+  const session = memoryStorage();
+  for (const k of ["cl.persona.v1", "racklore.tour.seen", "rl.locale", "racklore.hub.mock.v1", "sb-auth-token"]) local.setItem(k, "1");
+  for (const k of ["cl.ingestResult", "cl.test.seeded", "other"]) session.setItem(k, "1");
+  const broken = { get length() { throw new Error("denied"); }, key: () => null, removeItem: () => {} } as unknown as Storage;
+  assert.equal(clearDemoState([local, session, broken, undefined]), 6);
+  assert.deepEqual([local.getItem("sb-auth-token"), local.getItem("cl.persona.v1"), session.getItem("other")], ["1", null, "1"]);
+});
+
+test("the tour makes the demo user the engineer on the demo line so Home is the cockpit, keeping their other choices", () => {
+  // Same key as features/personas/api.ts (read as text: that module needs the app's path aliases).
+  const personas = readFileSync(new URL("../personas/api.ts", import.meta.url), "utf8");
+  assert.match(personas, new RegExp(`PERSONA_STORAGE_KEY = "${DEMO_PROFILE_KEY.replace(/\./g, "\\.")}"`));
+  const line = DEMO_LINE.id;
+  assert.deepEqual(JSON.parse(demoHomeProfile(null, line)!), { persona: "engineer", home_line_id: line });
+  assert.deepEqual(JSON.parse(demoHomeProfile('{"persona":"manager","lines":["line-a3"]}', line)!),
+    { persona: "engineer", home_line_id: line, lines: ["line-a3"] });
+  assert.equal(demoHomeProfile(JSON.stringify({ persona: "engineer", home_line_id: line }), line), null, "already there");
+  assert.deepEqual(JSON.parse(demoHomeProfile("{not json", line)!), { persona: "engineer", home_line_id: line });
+  assert.deepEqual(JSON.parse(demoHomeProfile("[1,2]", line)!), { persona: "engineer", home_line_id: line });
+  assert.deepEqual(JSON.parse(demoHomeProfile("x".repeat(3000), line)!), { persona: "engineer", home_line_id: line });
 });
