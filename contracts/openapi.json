@@ -21766,7 +21766,8 @@
               "queued",
               "running",
               "succeeded",
-              "failed"
+              "failed",
+              "interrupted"
             ],
             "title": "State",
             "type": "string"
