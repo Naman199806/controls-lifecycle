@@ -106,7 +106,10 @@ def test_maintainx_pages_through_next_cursor_and_sends_bearer_key():
     asset_calls = [r for r in t.sent if r.url.endswith("/assets")]
     assert [r.params.get("cursor") for r in asset_calls] == [None, "assets-p2"]
     assert all(r.headers["Authorization"] == "Bearer mx-secret-key" for r in t.sent)
+    assert all("x-organization-id" not in r.headers for r in t.sent)      # single-organization key: none
     assert asset_calls[0].url == "https://api.getmaintainx.com/v1/assets" and asset_calls[0].params["limit"] == "100"
+    # manufacturer, model, asset types and custom fields are only returned when expanded (OpenAPI, 2026-12-10)
+    assert asset_calls[0].params["expand"] == ["manufacturer", "model", "asset_types", "extra_fields"]
 
 
 def test_maintainx_snapshot_reads_everything_and_sets_cursor():
@@ -115,14 +118,17 @@ def test_maintainx_snapshot_reads_everything_and_sets_cursor():
     assert s.counts() == {"assets": 4, "locations": 2, "parts": 2, "work_orders": 4}
     assert s.cursor["work_orders"] == "2026-11-27T06:00:00+00:00"
     assert s.cursor["assets"] == "2026-11-22T10:00:00+00:00"
-    assert s.requests == 5
+    assert s.requests == 6                          # + /assetcriticalities
+    assert [c["label"] for c in s.extra["criticalities"]] == ["High", "Normal"]
 
 
 def test_maintainx_incremental_sends_updated_since_and_filters_locally():
     c, t, _ = mx()
     s = c.snapshot(since={"work_orders": "2026-11-25T06:00:00+00:00", "assets": "2026-11-21T00:00:00Z"})
     wo_call = [r for r in t.sent if r.url.endswith("/workorders")][0]
-    assert wo_call.params["updatedAtFrom"] == "2026-11-25T06:00:00+00:00"
+    assert wo_call.params["updatedAt[gte]"] == "2026-11-25T06:00:00.000Z"
+    assert "updatedAtFrom" not in wo_call.params
+    assert wo_call.params["expand"] == ["categories", "parts", "asset", "extra_fields"]
     # The recording ignores the filter (as a server might): the client filters again.
     assert [w["id"] for w in s.work_orders] == [30002, 30003, 30004]
     assert len(s.assets) == 4                       # reference data is read in full
@@ -137,23 +143,43 @@ def test_cursor_never_goes_backwards():
 
 def test_fiix_pages_by_start_index_and_signs_requests():
     c, t, _ = fx()
-    assets = c.list_assets()
-    assert [a["id"] for a in assets] == [11, 12, 13, 14]
-    assert [r.json["startObjectIndex"] for r in t.sent] == [0, 2]   # stops at totalObjects
+    everything, complete = c.read_pages("Asset")
+    assert [a["id"] for a in everything] == [11, 15, 12, 13, 14, 16, 17] and complete
+    # Fiix's FindRequest pages with startIndex (FindRequest.java); a short page ends the read.
+    assert [r.json["startIndex"] for r in t.sent] == [0, 2, 4, 6]
+    assert all("startObjectIndex" not in r.json for r in t.sent)
     r = t.sent[0]
     assert r.url == "https://acme.macmms.com/api/" and r.params["appKey"] == "app" and r.params["accessKey"] == "access"
-    assert r.params["timestamp"] == "1700000000000" and re.fullmatch(r"[0-9a-f]{64}", r.headers["Authorization"])
-    assert r.json["className"] == "Asset" and "strCode" in r.json["fields"]
+    assert list(r.params) == ["action", "service", "accessKey", "appKey", "timestamp", "signatureVersion",
+                              "signatureMethod"]                    # the official client's order
+    assert r.params["action"] == "FindRequest" and r.params["timestamp"] == "1700000000000"
+    assert r.headers["Content-Type"] == "text/plain"
+    assert r.json["className"] == "Asset" and "strCode" in r.json["fields"] and "intKind" in r.json["fields"]
 
 
-def test_fiix_snapshot_splits_sites_and_joins_work_orders():
+def test_fiix_signature_is_hmac_of_the_uri_actually_sent():
+    import hashlib
+    import hmac
+    import urllib.parse
+
+    c, t, _ = fx()
+    c.read_pages("MaintenanceType")
+    r = t.sent[0]
+    sent_uri = r.url + "?" + urllib.parse.urlencode(dict(r.params), doseq=True)   # what UrllibTransport sends
+    want = hmac.new(b"s3cret", sent_uri.split("://", 1)[1].encode(), hashlib.sha256).hexdigest()
+    assert r.headers["Authorization"] == want and re.fullmatch(r"[0-9a-f]{64}", want)
+
+
+def test_fiix_snapshot_splits_places_parts_and_machines_and_joins_work_orders():
     c, t, _ = fx()
     s = c.snapshot(since={"work_orders": "2026-11-01T00:00:00Z"})
-    assert [x["strName"] for x in s.locations] == ["Packaging hall"]
-    assert [a["strCode"] for a in s.assets] == ["FX-100", "FX-101", ""]
+    assert [x["strName"] for x in s.locations] == ["Packaging hall", "Line 1"]
+    assert [a["strCode"] for a in s.assets] == ["FX-100", "FX-101", ""]          # the tool (intKind 3) is not a machine
+    assert [p["strCode"] for p in s.parts] == ["1769-PA4"]                         # parts are assets with intKind 4
+    assert "Part" not in {r.json["className"] for r in t.sent}                     # there is no Part class
     assert len(s.work_orders) == 2 and len(s.extra["work_order_assets"]) == 2
     wo = [r for r in t.sent if r.json["className"] == "WorkOrder"][0]
-    assert wo.json["filters"] == [{"ql": "dtmDateLastModified >= ?", "parameters": ["2026-11-01 00:00:00"]}]
+    assert wo.json["filters"] == [{"ql": "intUpdated >= ?", "parameters": [1793491200000]}]
     assert s.cursor["work_orders"] == "2026-11-25T06:00:00+00:00"
 
 
@@ -162,6 +188,90 @@ def test_fiix_skips_joins_when_no_work_order_changed():
     s = c.snapshot(since={"work_orders": "2027-01-01T00:00:00Z"})
     assert s.work_orders == [] and "work_order_assets" not in s.extra
     assert "WorkOrderAsset" not in {r.json["className"] for r in t.sent}
+
+
+class _FiixError:
+    """Fiix answers errors as HTTP 200 with an `error` object (API reference, error responses)."""
+
+    def __init__(self, errors):
+        self.errors = list(errors)
+        self.sent = []
+
+    def send(self, request):
+        from parser.cmms import HttpResponse
+        check_read_only(request)
+        self.sent.append(request)
+        if self.errors:
+            return HttpResponse(200, {}, {"_maCn": "FindResponse", "error": self.errors.pop(0)})
+        return HttpResponse(200, {}, {"_maCn": "FindResponse", "objects": [], "totalObjects": 0})
+
+
+def _fiix_with(errors, **kw):
+    t = _FiixError(errors)
+    sleeps: list[float] = []
+    return FiixClient("acme.macmms.com", "app", "access", "s3cret", t, sleep=sleeps.append, **kw), t, sleeps
+
+
+def test_fiix_error_inside_a_200_is_not_read_as_empty():
+    c, _, _ = _fiix_with([{"leg": "SERVER_REQUEST_PROCESS", "code": 32, "message": "Invalid signature for appKey"}])
+    with pytest.raises(CmmsAuthError) as e:
+        c.list_assets()
+    assert "Invalid signature" not in str(e.value) and e.value.details == {"fiix_code": 32}
+    c, _, _ = _fiix_with([{"code": 7, "message": "Unknown class"}])
+    with pytest.raises(CmmsRequestError):
+        c.list_assets()
+
+
+def test_fiix_throttle_waits_the_advised_time_then_retries():
+    throttled = {"code": 1100, "message": "throttled", "object": {"P_CLIENT_AUTO_RETRY_WAIT_ADVISORY_MS": 2500}}
+    c, t, sleeps = _fiix_with([throttled, throttled])
+    assert c.list_assets() == [] and sleeps == [2.5, 2.5] and len(t.sent) == 3
+    c, _, _ = _fiix_with([throttled] * 9, retry=RetryPolicy(max_retries=2))
+    with pytest.raises(CmmsRateLimited):
+        c.list_assets()
+
+
+def test_maintainx_multi_org_key_sends_the_organization_header():
+    c = make_client("maintainx", " k ", {"organization_id": "4242"}, transport=RecordedTransport(MX))
+    c.list_locations()
+    assert c._transport.sent[0].headers["x-organization-id"] == "4242"
+    assert c._transport.sent[0].headers["Authorization"] == "Bearer k"
+    with pytest.raises(CmmsRequestError):
+        make_client("maintainx", "k", {"organization_id": "acme"})
+    with pytest.raises(CmmsRequestError):
+        make_client("fiix", "a:b:c", {"base_url": "acme.macmms.com", "organization_id": "1"})
+
+
+class _Once:
+    def __init__(self, status, body, headers=None):
+        self.status, self.body, self.headers, self.sent = status, body, headers or {}, []
+
+    def send(self, request):
+        from parser.cmms import HttpResponse
+        self.sent.append(request)
+        if len(self.sent) == 1:
+            return HttpResponse(self.status, self.headers, self.body)
+        return HttpResponse(200, {}, {"locations": [], "nextCursor": None})
+
+
+def test_maintainx_missing_organization_is_named():
+    c = MaintainXClient("k", _Once(400, {"error": "Missing x-organization-id header."}))
+    with pytest.raises(CmmsRequestError) as e:
+        c.list_locations()
+    assert e.value.details == {"status": 400, "reason": "needs_organization"}
+
+
+def test_maintainx_429_honours_x_rate_limit_reset():
+    sleeps: list[float] = []
+    t = _Once(429, {}, {"X-Rate-Limit-Limit": "100", "X-Rate-Limit-Remaining": "0", "X-Rate-Limit-Reset": "12"})
+    MaintainXClient("k", t, sleep=sleeps.append).list_locations()
+    assert sleeps == [12.0]
+
+
+def test_maintainx_without_criticality_access_still_syncs():
+    rec = {k: v for k, v in MX.items() if k != "/assetcriticalities"}
+    s = MaintainXClient("k", RecordedTransport(rec)).snapshot()
+    assert s.extra["criticalities"] == [] and s.counts()["assets"] == 4
 
 
 # ---- backoff, errors ----------------------------------------------------------------------

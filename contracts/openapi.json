@@ -9449,6 +9449,19 @@
             "title": "Kind",
             "type": "string"
           },
+          "organization_id": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MaintainX only: the organization id a key made for several organizations needs",
+            "title": "Organization Id"
+          },
           "plant_id": {
             "anyOf": [
               {
@@ -20307,6 +20320,17 @@
             ],
             "title": "Last Work Order Import Id"
           },
+          "organization_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
+          },
           "plant_id": {
             "anyOf": [
               {
@@ -20432,6 +20456,242 @@
           "vault_available"
         ],
         "title": "IntegrationPage",
+        "type": "object"
+      },
+      "IntegrationTestIn": {
+        "description": "Test a connection with read-only calls. Give one of `api_key` (used once, never stored), `secret_env`\n(a host secret's name) or `integration_id` (the key of an existing connection).",
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "format": "password",
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Write-only; used for this test and dropped",
+            "title": "Api Key"
+          },
+          "base_url": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Url"
+          },
+          "integration_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Integration Id"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "maintainx",
+                  "fiix"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Needed unless integration_id is given",
+            "title": "Kind"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
+          },
+          "secret_env": {
+            "anyOf": [
+              {
+                "maxLength": 105,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Env"
+          }
+        },
+        "title": "IntegrationTestIn",
+        "type": "object"
+      },
+      "IntegrationTestOut": {
+        "properties": {
+          "checked_at": {
+            "title": "Checked At",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "maintainx",
+              "fiix"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mapping_ok": {
+            "description": "Connection works and every needed field was found",
+            "title": "Mapping Ok",
+            "type": "boolean"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to do about the failure, in plain words",
+            "title": "Message"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "wrong_key",
+                  "no_permission",
+                  "rate_limited",
+                  "wrong_address",
+                  "needs_organization",
+                  "unavailable",
+                  "unexpected_response",
+                  "refused",
+                  "too_large"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "requests": {
+            "default": 0,
+            "title": "Requests",
+            "type": "integer"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/IntegrationTestResource"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The vendor's HTTP status, when there was one",
+            "title": "Status"
+          }
+        },
+        "required": [
+          "kind",
+          "ok",
+          "mapping_ok",
+          "checked_at"
+        ],
+        "title": "IntegrationTestOut",
+        "type": "object"
+      },
+      "IntegrationTestResource": {
+        "properties": {
+          "complete": {
+            "description": "False when more pages exist than the test read",
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "count": {
+            "description": "Records read (the test reads one page per resource)",
+            "title": "Count",
+            "type": "integer"
+          },
+          "fields": {
+            "description": "Field names of the first record (never values)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "found": {
+            "description": "What we map, present in the records read",
+            "items": {
+              "type": "string"
+            },
+            "title": "Found",
+            "type": "array"
+          },
+          "missing": {
+            "description": "What we map, absent from every record read",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "missing_required": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Required",
+            "type": "array"
+          },
+          "resource": {
+            "title": "Resource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource",
+          "count",
+          "complete",
+          "fields",
+          "found",
+          "missing",
+          "missing_required"
+        ],
+        "title": "IntegrationTestResource",
         "type": "object"
       },
       "InviteCreate": {
@@ -71978,6 +72238,48 @@
           }
         },
         "summary": "Connect Integration",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
+    "/integrations/test": {
+      "post": {
+        "description": "Read-only check of a key: one page of each resource the sync reads, counts and field names only.\nA failure is a 200 with `ok: false` and a `reason` + `message` (the vendor answered; our request was fine).",
+        "operationId": "check_integration_integrations_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationTestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Integration",
         "tags": [
           "integrations"
         ]

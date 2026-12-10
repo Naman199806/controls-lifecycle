@@ -2429,6 +2429,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/integrations/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Integration
+         * @description Read-only check of a key: one page of each resource the sync reads, counts and field names only.
+         *     A failure is a 200 with `ok: false` and a `reason` + `message` (the vendor answered; our request was fine).
+         */
+        post: operations["check_integration_integrations_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrations/{integration_id}": {
         parameters: {
             query?: never;
@@ -13373,6 +13394,11 @@ export interface components {
              */
             kind: "maintainx" | "fiix";
             /**
+             * Organization Id
+             * @description MaintainX only: the organization id a key made for several organizations needs
+             */
+            organization_id?: string | null;
+            /**
              * Plant Id
              * @description Plant for synced machines; default 'Asset register'
              */
@@ -17254,6 +17280,8 @@ export interface components {
             last_sync_started_at?: string | null;
             /** Last Work Order Import Id */
             last_work_order_import_id?: string | null;
+            /** Organization Id */
+            organization_id?: string | null;
             /** Plant Id */
             plant_id?: string | null;
             /**
@@ -17292,6 +17320,99 @@ export interface components {
              * @description True when pasted keys can be stored in Supabase Vault
              */
             vault_available: boolean;
+        };
+        /**
+         * IntegrationTestIn
+         * @description Test a connection with read-only calls. Give one of `api_key` (used once, never stored), `secret_env`
+         *     (a host secret's name) or `integration_id` (the key of an existing connection).
+         */
+        IntegrationTestIn: {
+            /**
+             * Api Key
+             * @description Write-only; used for this test and dropped
+             */
+            api_key?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+            /** Integration Id */
+            integration_id?: string | null;
+            /**
+             * Kind
+             * @description Needed unless integration_id is given
+             */
+            kind?: ("maintainx" | "fiix") | null;
+            /** Organization Id */
+            organization_id?: string | null;
+            /** Secret Env */
+            secret_env?: string | null;
+        };
+        /** IntegrationTestOut */
+        IntegrationTestOut: {
+            /** Checked At */
+            checked_at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "maintainx" | "fiix";
+            /**
+             * Mapping Ok
+             * @description Connection works and every needed field was found
+             */
+            mapping_ok: boolean;
+            /**
+             * Message
+             * @description What to do about the failure, in plain words
+             */
+            message?: string | null;
+            /** Ok */
+            ok: boolean;
+            /** Reason */
+            reason?: ("wrong_key" | "no_permission" | "rate_limited" | "wrong_address" | "needs_organization" | "unavailable" | "unexpected_response" | "refused" | "too_large") | null;
+            /**
+             * Requests
+             * @default 0
+             */
+            requests: number;
+            /** Resources */
+            resources?: components["schemas"]["IntegrationTestResource"][];
+            /**
+             * Status
+             * @description The vendor's HTTP status, when there was one
+             */
+            status?: number | null;
+        };
+        /** IntegrationTestResource */
+        IntegrationTestResource: {
+            /**
+             * Complete
+             * @description False when more pages exist than the test read
+             */
+            complete: boolean;
+            /**
+             * Count
+             * @description Records read (the test reads one page per resource)
+             */
+            count: number;
+            /**
+             * Fields
+             * @description Field names of the first record (never values)
+             */
+            fields: string[];
+            /**
+             * Found
+             * @description What we map, present in the records read
+             */
+            found: string[];
+            /**
+             * Missing
+             * @description What we map, absent from every record read
+             */
+            missing: string[];
+            /** Missing Required */
+            missing_required: string[];
+            /** Resource */
+            resource: string;
         };
         /** InviteCreate */
         InviteCreate: {
@@ -37532,6 +37653,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_integration_integrations_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationTestOut"];
                 };
             };
             /** @description Validation Error */

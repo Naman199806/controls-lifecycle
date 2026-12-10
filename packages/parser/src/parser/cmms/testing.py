@@ -5,7 +5,7 @@ Recordings are JSON files:
 * MaintainX: ``{"/assets": [page, page, ...], "/workorders": [...], ...}``; page 1 answers the
   request without ``cursor``, page k answers the ``nextCursor`` of page k-1.
 * Fiix: ``{"Asset": [page, ...], "WorkOrder": [...], ...}``; the objects of all pages are served
-  as one list, sliced by the request's ``startObjectIndex`` and ``maxObjects``.
+  as one list, sliced by the request's ``startIndex`` and ``maxObjects``.
 
 `fail` queues HTTP statuses to answer before the recording (for retry tests). Every request is kept
 in `sent` so tests can assert it was a read.
@@ -60,7 +60,7 @@ class RecordedTransport:
         if pages is None:
             return HttpResponse(200, {}, {"_maCn": "FindResponse", "totalObjects": 0, "objects": []})
         objects = [o for page in pages for o in (page.get("objects") or [])]
-        start = int(body.get("startObjectIndex") or 0)
+        start = int(body.get("startIndex") or 0)
         size = int(body.get("maxObjects") or len(objects) or 1)
         return HttpResponse(200, {}, {"_maCn": "FindResponse", "totalObjects": len(objects),
                                       "objects": objects[start:start + size]})

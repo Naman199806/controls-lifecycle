@@ -1,7 +1,7 @@
 /** Integration services (scope `admin`). Offline they run on an in-memory mock. */
 import { api, API_CONFIGURED } from "@/lib/api";
 import { mockIntegrations, seedIntegrations, type MockIntegrationDb } from "./mock-integrations";
-import type { ConnectIn, Integration, IntegrationPage, SyncAccepted } from "./types";
+import type { ConnectIn, Integration, IntegrationPage, IntegrationTestIn, IntegrationTestOut, SyncAccepted } from "./types";
 import { runJob } from "@/lib/api/jobs";
 import type { JobState } from "@/lib/types";
 
@@ -16,6 +16,12 @@ export async function listIntegrations(): Promise<IntegrationPage> {
 export async function connectIntegration(body: ConnectIn): Promise<Integration> {
   if (!API_CONFIGURED) return mockIntegrations.connect(mock(), body);
   return api.post<Integration>("/integrations", { body });
+}
+
+/** Read-only test of a key (counts and field names only). A vendor refusal is `ok: false`, not a throw. */
+export async function testConnection(body: IntegrationTestIn): Promise<IntegrationTestOut> {
+  if (!API_CONFIGURED) return mockIntegrations.test(mock(), body);
+  return api.post<IntegrationTestOut>("/integrations/test", { body });
 }
 
 export async function syncNow(id: string): Promise<SyncAccepted> {

@@ -34,6 +34,7 @@ def test_maintainx_assets_map_to_asset_rows():
         ("Packaging hall", 5, 2017, "Packaging")
     assert (plc.parent, plc.manufacturer_raw, plc.criticality) == ("9001", "Allen-Bradley", 5)
     assert comp.location == "Utilities" and comp.source_row == 3
+    assert comp.criticality == 3                                 # criticalityId 2 -> label "Normal"
 
 
 def test_mapped_assets_plan_like_a_file_import():
@@ -60,8 +61,11 @@ def test_maintainx_work_orders_map_with_asset_names_and_parts():
     assert [(x.row_number, x.reason) for x in r.rejected] == [
         (3, "no asset or part reference to match on"), (4, "close date is before open date")]
     first, second = r.orders
+    # asset from the expanded `asset` object, part number from the part's vendor part number, type from
+    # `type: REACTIVE` (no category), failure code from a custom field.
     assert (first.external_id, first.asset_ref, first.raw_part_ref, first.part_ref, first.type) == \
         ("30001", "Case packer 1 PLC", "1769-PA4", "1769-PA4", "corrective")
+    assert first.failure_code == "PWR"
     assert first.opened_at == datetime(2026, 11, 22, 6, 15, tzinfo=UTC)
     assert first.closed_at == datetime(2026, 11, 22, 7, 0, tzinfo=UTC) and first.is_failure
     assert (second.asset_ref, second.type, second.closed_at) == ("Air compressor 2", "inspection", None)
@@ -73,17 +77,23 @@ def test_fiix_assets_use_the_record_code_like_a_fiix_csv():
     assert [a.external_id for a in r.assets] == ["FX-100", "FX-101"]
     assert [x.reason for x in r.rejected] == ["missing asset code"]
     packer, cam = r.assets
-    assert (packer.description, packer.manufacturer_raw, packer.location, packer.criticality) == \
-        ("Packaging line 1 case packer", "Bosch", "Packaging hall", 2)
-    assert cam.parent == "FX-100"
+    assert (packer.description, packer.manufacturer_raw, packer.location, packer.criticality, packer.category_raw) == \
+        ("Packaging line 1 case packer", "Bosch", "Line 1", 5, "Packaging")
+    assert cam.parent == "FX-100" and cam.location == "Packaging hall"      # no location: its site
 
 
 def test_fiix_work_orders_join_assets_and_types():
     r = to_work_order_result(fx_snap())
+    # Types by the fixed system code (3 corrective, 1 preventive), whatever the tenant renamed them to.
     assert [(o.external_id, o.asset_ref, o.type) for o in r.orders] == [
         ("WO#00412", "Packaging line 1 case packer", "corrective"),
         ("WO#00413", "Vision inspection camera", "preventive")]
     assert r.orders[0].opened_at == datetime(2026, 11, 22, 6, 15, tzinfo=UTC)
+
+
+def test_fiix_incremental_assets_use_int_updated():
+    r = to_asset_result(fx_snap(since={"assets": "2026-11-21T00:00:00Z"}))
+    assert [a.external_id for a in r.assets] == ["FX-100", "FX-101"]          # FX-101 changed; its parent comes along
 
 
 def test_odd_values_do_not_crash_mapping():
