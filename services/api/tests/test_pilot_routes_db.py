@@ -185,9 +185,16 @@ def test_pilot_lifecycle_report_and_results(client, line, tenants):
     assert res["confirmed"] is False
     t = c.get(f"/pilots/{p['id']}/tracker").json()
     assert (t["confirmed"], t["waiting"]) == (0, 1)
-    assert [x["key"] for x in t["compare"]] == ["downtime_hours", "mttr_hours", "repeat_faults"]
-    assert t["compare"][0]["baseline"] == 10.0 and t["compare"][0]["now"] == 3.5 + 0.0
-    assert t["downtime_cost_change"] == -195000
+    # rules.impact (brief 140): 2 Oct-31 Oct against 1-30 Nov. Two stops in the pilot (60 + 30 min, same fault on
+    # the same machine 10 days apart = 1 repeat), none in the baseline: too few to compare, so no money line.
+    assert [x["key"] for x in t["compare"]] == ["mttr_minutes", "repeat_stops", "downtime_minutes_per_month"]
+    assert [(x["baseline"], x["now"]) for x in t["compare"]] == [(None, 45.0), (0.0, 1.0), (0.0, 90.0)]
+    assert t["downtime_cost_change"] is None
+    im = t["impact"]
+    assert im["status"] == "too_few_stops" and im["source"] == "work_orders"
+    assert (im["baseline"]["start"], im["pilot"]["end"]) == ("2026-10-02", "2026-11-30")
+    assert im["cost"]["basis"] == "plant" and im["cost"]["citation"] == "Akron finance, 2026 budget"
+    assert any(c["key"] == "min_sample" and not c["ok"] for c in im["checks"])
 
     ok = c.post(f"/pilot-results/{res['id']}/confirm").json()
     assert ok["confirmed"] is True and ok["confirmed_by"] == tenants[0][1]

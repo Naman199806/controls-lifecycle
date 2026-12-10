@@ -33,14 +33,15 @@ class FakeOrder:
 
 
 def orders_for(start, *, before_hours, after_hours, day0=None):
-    """Corrective work orders: ``before_hours`` repairs in the 60 days before ``start``, ``after_hours`` after it."""
+    """Corrective work orders: ``before_hours`` repairs in the 30 days before ``start`` (every 2 days from day -28),
+    ``after_hours`` from day 1 after it (rules.impact compares those two 30-day windows)."""
     out = []
     t0 = datetime(start.year, start.month, start.day, 8, tzinfo=timezone.utc)
     for i, h in enumerate(before_hours):
-        o = t0 - timedelta(days=40 - i)
+        o = t0 - timedelta(days=28 - 2 * i)
         out.append(FakeOrder(f"b{i}", o, o + timedelta(hours=h)))
     for i, h in enumerate(after_hours):
-        o = t0 + timedelta(days=3 + i)
+        o = t0 + timedelta(days=1 + 2 * i)
         out.append(FakeOrder(f"a{i}", o, o + timedelta(hours=h)))
     return out
 

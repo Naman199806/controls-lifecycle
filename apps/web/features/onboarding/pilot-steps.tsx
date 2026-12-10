@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/primitives";
 import type { Machine } from "@/lib/types";
 import { download, healthPath, pilotPdfPath, uploadCardFile } from "./pilot-api";
-import { changeLabel, hours, missingLabel, money, parseCost, progress, rowsLabel, suggestedResults } from "./pilot-logic";
+import { changeLabel, hours, isCount, missingLabel, money, parseCost, progress, rowsLabel, suggestedResults } from "./pilot-logic";
+import { HowWeGotThis, ImpactTiles } from "@/features/impact/how-we-got-this";
 import type { Card as CardT, LineHealth, Onboarding, PilotIn, ResultIn, ReviewQueue, Tracker } from "./pilot-types";
 
 /* ---------- 1. Name the line and its cost of downtime ---------- */
@@ -259,29 +260,29 @@ export function TrackerStep({ t, h, onAdd, onConfirm }: { t: Tracker; h: LineHea
   const suggestions = h ? suggestedResults(h).filter((s) => !recorded.has(s.summary)) : [];
   return (
     <Card>
-      <CardHeader title="5. Pilot tracker" subtitle={`Started ${t.pilot.start_date} · baseline is the ${90} days before`}
+      <CardHeader title="5. Pilot tracker" subtitle={`Started ${t.pilot.start_date} · baseline ${t.impact.baseline.start} to ${t.impact.baseline.end}, pilot ${t.impact.pilot.start} to ${t.impact.pilot.end}`}
         actions={<Button size="sm" variant="primary" onClick={() => run("pdf", () => download(pilotPdfPath(t.pilot.id), t.report_filename))}>Download pilot report</Button>} />
       <div className="space-y-4 p-4">
         {error != null && <ErrorNotice error={error} />}
+        <ImpactTiles impact={t.impact} />
         <Table>
-          <thead><tr><Th>Measure</Th><Th>Baseline</Th><Th>Now</Th><Th>Change</Th></tr></thead>
+          <thead><tr><Th>Measure</Th><Th>Baseline</Th><Th>Pilot</Th><Th>Change</Th></tr></thead>
           <tbody>
             {t.compare.map((k) => {
               const c = changeLabel(k);
               return (
                 <tr key={k.key}>
                   <Td>{k.label}</Td>
-                  <Td className="tabular-nums">{k.baseline == null ? "Not captured" : k.key === "repeat_faults" ? k.baseline : hours(k.baseline)}</Td>
-                  <Td className="tabular-nums">{k.now == null ? "—" : k.key === "repeat_faults" ? k.now : hours(k.now)}</Td>
+                  <Td className="tabular-nums">{k.baseline == null ? "Not captured" : isCount(k.key) ? k.baseline : hours(k.baseline)}</Td>
+                  <Td className="tabular-nums">{k.now == null ? "—" : isCount(k.key) ? k.now : hours(k.now)}</Td>
                   <Td><Badge tone={c.tone === "good" ? "success" : c.tone === "bad" ? "danger" : "neutral"}>{c.text}</Badge></Td>
                 </tr>
               );
             })}
           </tbody>
         </Table>
-        {t.downtime_cost_change != null && (
-          <p className="text-sm text-ink">Downtime cost {t.downtime_cost_change < 0 ? "saved" : "added"}: <strong>{money(Math.abs(t.downtime_cost_change))}</strong> <span className="text-ink-muted">(change in downtime hours x {money(t.pilot.cost_per_hour)} an hour)</span></p>
-        )}
+        <p className="text-sm text-ink">{t.impact.message}</p>
+        <HowWeGotThis impact={t.impact} />
         <h3 className="text-sm font-semibold text-ink">Results ({t.confirmed} confirmed, {t.waiting} waiting)</h3>
         {t.results.length === 0 ? <p className="text-sm text-ink-muted">No results yet. Record one below; a person at the plant confirms it.</p> : (
           <ul className="divide-y divide-line rounded-lg border border-line">

@@ -320,12 +320,30 @@ def render_pilot_pdf(rep: PilotReport) -> bytes:
         Paragraph("Goals agreed up front", H2),
     ]
     story += [_p(f"• {g}", BODY) for g in rep.goals] or [_p("No goals recorded.", MUTED)]
-    story.append(Paragraph(f"Baseline vs now (each over {rep.window_days} days of work orders)", H2))
-    data = [[_p(h, HEAD) for h in ("Measure", "Baseline", "Now", "Change")]]
+    im = rep.impact
+    if im is not None:
+        b, pw = im.baseline, im.pilot
+        story.append(Paragraph(f"Baseline vs pilot ({b.start.isoformat()} to {b.end.isoformat()} against "
+                               f"{pw.start.isoformat()} to {pw.end.isoformat()})", H2))
+    else:
+        story.append(Paragraph(f"Baseline vs now (each over {rep.window_days} days of work orders)", H2))
+    data = [[_p(h, HEAD) for h in ("Measure", "Baseline", "Now" if im is None else "Pilot", "Change")]]
     for k in rep.kpis:
         data.append([_p(k.label), _p(_fmt(k.baseline)), _p(_fmt(k.now)), _p(_change(k.change))])
     story.append(_table(data, [width * w for w in (0.4, 0.2, 0.2, 0.2)]))
-    if rep.downtime_cost_change is not None:
+    if im is not None:
+        story.append(_p(im.message, LEAD))
+        if rep.downtime_cost_change is not None:
+            verb = "recovered" if rep.downtime_cost_change <= 0 else "lost"
+            basis = ("the plant's own cost per hour" if im.cost.basis == "plant"
+                     else "a public benchmark, not this plant's figure")
+            story.append(_p(f"Value {verb}: {lh.format_money(abs(rep.downtime_cost_change))} a month "
+                            f"({lh.format_money(im.cost.cost_per_hour)} an hour, {basis}).", MUTED))
+        story.append(Paragraph("How we got this number", H2))
+        story += [_p(f"{f.label}: {f.formula}", MUTED) for f in im.figures]
+        story += [_p(f"{'OK' if c.ok else 'Check'}: {c.message}", MUTED) for c in im.checks]
+        story.append(_p(f"Method {im.method_version}: {im.method_source}", MUTED))
+    elif rep.downtime_cost_change is not None:
         verb = "saved" if rep.downtime_cost_change < 0 else "added"
         story.append(_p(f"Downtime cost {verb}: {lh.format_money(abs(rep.downtime_cost_change))} "
                         f"(change in downtime hours x {lh.format_money(rep.cost_per_hour)} an hour).", MUTED))

@@ -24,13 +24,17 @@ const bad = (msg: string, status = 422) =>
 
 export function seedCaseStudies(): MockCaseStudiesDb {
   const pilot = { start: "2027-01-04", end: "2027-02-02" };
-  const before = { start: "2026-10-06", end: "2027-01-03" };
+  const impactBefore = { start: "2026-12-05", end: "2027-01-03" };
   const shown: CaseStudyMetric[] = [
     { key: "faults_solved", label: "Faults solved", value: 6, unit: "faults", window: pilot, source: "work_orders:plan:sample-pilot",
       evidence: [], note: "Corrective work orders closed during the pilot, from the plant's CMMS." },
-    { key: "median_time_to_fix", label: "Median time to fix", value: -4, unit: "hours", before: 6, after: 2, window: pilot,
-      before_window: before, source: "work_orders:plan:sample-pilot", evidence: [],
-      note: "Median of 5 repairs before and 6 after, from the plant's CMMS work orders." },
+    // rules.impact (brief 140): the 30 days before the pilot against its first 30 days, at least 10 stops each side
+    { key: "mttr", label: "MTTR (mean minutes to running again)", value: -21.5, unit: "minutes", before: 64.2, after: 42.7,
+      window: pilot, before_window: impactBefore, source: "work_orders:plan:sample-pilot", evidence: [],
+      note: "From the plant's CMMS work orders: 770.4 stop minutes / 12 stops = 64.2 min (2026-12-05 to 2027-01-03); 469.7 stop minutes / 11 stops = 42.7 min (2027-01-04 to 2027-02-02)." },
+    { key: "downtime_recovered", label: "Downtime minutes recovered per month", value: 300.7, unit: "minutes/month",
+      window: pilot, before_window: impactBefore, source: "work_orders:plan:sample-pilot", evidence: [],
+      note: "770.4 min / 30 days x 30 = 770.4 min/month before; 469.7 min / 30 days x 30 = 469.7 min/month during; 770.4 - 469.7 = 300.7 min/month" },
     { key: "discontinued_parts", label: "Discontinued parts found", value: 3, unit: "parts", window: pilot,
       source: "pilot_result:sample-r1", evidence: ["sample:line-health-report"], note: "Found 3 discontinued parts with no spare" },
   ];
