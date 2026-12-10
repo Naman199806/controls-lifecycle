@@ -98,6 +98,9 @@ from .routes.table_import import router as table_import_router
 from .routes.pilot_week import router as pilot_week_router
 from .routes.adoption import router as adoption_router
 from .routes.derived_stops import router as derived_stops_router
+from .routes.back_up_time import router as back_up_time_router
+from .routes.input_checks import router as input_checks_router
+from .routes.what_changed import router as what_changed_router
 
 
 def create_app() -> FastAPI:
@@ -126,6 +129,7 @@ def create_app() -> FastAPI:
         readiness_router, line_members_router, alerts_rules_router,
         case_studies_router, loi_router, roi_router, doctor_router, focus_router, pipeline_router,
         table_import_router, pilot_week_router, adoption_router, derived_stops_router,
+        back_up_time_router, input_checks_router, what_changed_router,
     ):
         app.include_router(r)
     register_readiness(app)

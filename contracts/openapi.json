@@ -4538,6 +4538,364 @@
         "title": "AwayIn",
         "type": "object"
       },
+      "BackUpTimeEstimate": {
+        "properties": {
+          "at": {
+            "description": "The stop's start: only stops before it count",
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "basis": {
+            "enum": [
+              "machine_fault",
+              "line_fault",
+              "machine_any_fault",
+              "none"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "basis_label": {
+            "title": "Basis Label",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "median_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when there is not enough history: never invented",
+            "title": "Median Minutes"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "method_version": {
+            "title": "Method Version",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "outliers": {
+            "title": "Outliers",
+            "type": "integer"
+          },
+          "p25_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P25 Minutes"
+          },
+          "p75_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P75 Minutes"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stop_log",
+                  "work_orders"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_cited": {
+            "default": "This line's own past stops (rules.back_up_time)",
+            "title": "Source Cited",
+            "type": "string"
+          },
+          "source_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Label"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/BackUpTimeStop"
+            },
+            "title": "Stops",
+            "type": "array"
+          },
+          "tried": {
+            "description": "Every step of the fallback, with how many stops it found",
+            "items": {
+              "$ref": "#/components/schemas/BackUpTimeTried"
+            },
+            "title": "Tried",
+            "type": "array"
+          },
+          "trust_label": {
+            "default": "Rule estimate",
+            "title": "Trust Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "machine_id",
+          "machine",
+          "fault_code",
+          "at",
+          "basis",
+          "basis_label",
+          "source",
+          "source_label",
+          "count",
+          "median_minutes",
+          "p25_minutes",
+          "p75_minutes",
+          "sentence",
+          "outliers",
+          "stops",
+          "tried",
+          "notes",
+          "rule",
+          "method_version",
+          "method"
+        ],
+        "title": "BackUpTimeEstimate",
+        "type": "object"
+      },
+      "BackUpTimeStop": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "fixed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What fixed it, as recorded (incident fix or work-order text)",
+            "title": "Fixed By"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "App path of the record",
+            "title": "Link"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "outlier": {
+            "description": "Far from the rest: kept in the numbers, marked",
+            "title": "Outlier",
+            "type": "boolean"
+          },
+          "ref": {
+            "description": "Provenance: downtime_event:<id> or work_order:<id>",
+            "title": "Ref",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "stop_log",
+              "work_orders"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "timing": {
+            "description": "How the minutes were measured",
+            "title": "Timing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "source",
+          "started_at",
+          "minutes",
+          "timing",
+          "machine_id",
+          "machine",
+          "fault_code",
+          "fixed_by",
+          "link",
+          "outlier"
+        ],
+        "title": "BackUpTimeStop",
+        "type": "object"
+      },
+      "BackUpTimeTried": {
+        "properties": {
+          "basis": {
+            "enum": [
+              "machine_fault",
+              "line_fault",
+              "machine_any_fault",
+              "none"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "stop_log",
+              "work_orders"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "source",
+          "count"
+        ],
+        "title": "BackUpTimeTried",
+        "type": "object"
+      },
       "BaselineIn": {
         "properties": {
           "end": {
@@ -22075,6 +22433,803 @@
           "warnings"
         ],
         "title": "IngestResponse",
+        "type": "object"
+      },
+      "InputChecksCountIn": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "good": {
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Good",
+            "type": "integer"
+          },
+          "ideal_cycle_seconds": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 86400.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ideal Cycle Seconds"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "scrap": {
+            "default": 0,
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Scrap",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "good"
+        ],
+        "title": "InputChecksCountIn",
+        "type": "object"
+      },
+      "InputChecksDecisionCounts": {
+        "properties": {
+          "exclude": {
+            "default": 0,
+            "title": "Exclude",
+            "type": "integer"
+          },
+          "fix": {
+            "default": 0,
+            "title": "Fix",
+            "type": "integer"
+          },
+          "keep": {
+            "default": 0,
+            "title": "Keep",
+            "type": "integer"
+          },
+          "undecided": {
+            "default": 0,
+            "title": "Undecided",
+            "type": "integer"
+          }
+        },
+        "title": "InputChecksDecisionCounts",
+        "type": "object"
+      },
+      "InputChecksDecisionIn": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "keep",
+              "fix",
+              "exclude"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "import_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Import Id"
+          },
+          "import_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mes",
+                  "work_orders",
+                  "process"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Import Kind"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "record_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Record Id",
+            "type": "string"
+          },
+          "record_kind": {
+            "enum": [
+              "stop",
+              "count",
+              "reading",
+              "work_order"
+            ],
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "rules": {
+            "default": [],
+            "items": {
+              "enum": [
+                "stop_too_long",
+                "stop_overlap",
+                "stop_other_line",
+                "reading_outlier",
+                "reading_physical",
+                "count_above_rated",
+                "end_before_start"
+              ],
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Rules",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the corrected value; only for a fix",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "record_kind",
+          "record_id",
+          "decision"
+        ],
+        "title": "InputChecksDecisionIn",
+        "type": "object"
+      },
+      "InputChecksDecisionOut": {
+        "properties": {
+          "decided_at": {
+            "title": "Decided At",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "keep",
+              "fix",
+              "exclude"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Value"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "old_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Value"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          },
+          "record_kind": {
+            "enum": [
+              "stop",
+              "count",
+              "reading",
+              "work_order"
+            ],
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "record_kind",
+          "record_id",
+          "decision",
+          "rules",
+          "decided_at"
+        ],
+        "title": "InputChecksDecisionOut",
+        "type": "object"
+      },
+      "InputChecksExcludedOut": {
+        "properties": {
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "stop_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Stop Ids",
+            "type": "array"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "stops",
+          "stop_ids",
+          "note"
+        ],
+        "title": "InputChecksExcludedOut",
+        "type": "object"
+      },
+      "InputChecksFlagOut": {
+        "properties": {
+          "before_save": {
+            "description": "'This looks unusual: ... Save anyway or fix it.'",
+            "title": "Before Save",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "stop",
+              "reading",
+              "count"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "description": "which numbers were compared, in a plain sentence",
+            "title": "Message",
+            "type": "string"
+          },
+          "numbers": {
+            "additionalProperties": true,
+            "title": "Numbers",
+            "type": "object"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "rule": {
+            "enum": [
+              "stop_too_long",
+              "stop_overlap",
+              "stop_other_line",
+              "reading_outlier",
+              "reading_physical",
+              "count_above_rated",
+              "end_before_start"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "rule_label": {
+            "title": "Rule Label",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "rule",
+          "rule_label",
+          "message",
+          "before_save",
+          "numbers",
+          "source"
+        ],
+        "title": "InputChecksFlagOut",
+        "type": "object"
+      },
+      "InputChecksImportItem": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "import_id": {
+            "format": "uuid",
+            "title": "Import Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "mes",
+              "work_orders",
+              "process"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "import_id",
+          "filename",
+          "detail",
+          "created_at",
+          "rows"
+        ],
+        "title": "InputChecksImportItem",
+        "type": "object"
+      },
+      "InputChecksImportOut": {
+        "properties": {
+          "checked": {
+            "title": "Checked",
+            "type": "integer"
+          },
+          "decisions": {
+            "$ref": "#/components/schemas/InputChecksDecisionCounts"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "integer"
+          },
+          "import_id": {
+            "format": "uuid",
+            "title": "Import Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "mes",
+              "work_orders",
+              "process"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "method": {
+            "default": "input-checks-1",
+            "title": "Method",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/InputChecksRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "import_id",
+          "filename",
+          "detail",
+          "line_id",
+          "line",
+          "checked",
+          "flagged",
+          "rows",
+          "decisions",
+          "notes"
+        ],
+        "title": "InputChecksImportOut",
+        "type": "object"
+      },
+      "InputChecksImportPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InputChecksImportItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "InputChecksImportPage",
+        "type": "object"
+      },
+      "InputChecksReadingIn": {
+        "properties": {
+          "parameter_id": {
+            "format": "uuid",
+            "title": "Parameter Id",
+            "type": "string"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "parameter_id",
+          "ts",
+          "value"
+        ],
+        "title": "InputChecksReadingIn",
+        "type": "object"
+      },
+      "InputChecksRequest": {
+        "properties": {
+          "counts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/InputChecksCountIn"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "readings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/InputChecksReadingIn"
+            },
+            "title": "Readings",
+            "type": "array"
+          },
+          "stops": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/InputChecksStopIn"
+            },
+            "title": "Stops",
+            "type": "array"
+          }
+        },
+        "title": "InputChecksRequest",
+        "type": "object"
+      },
+      "InputChecksResult": {
+        "properties": {
+          "blocking": {
+            "default": false,
+            "description": "always false: a flag never blocks a save",
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "checked": {
+            "title": "Checked",
+            "type": "integer"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/InputChecksFlagOut"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "method": {
+            "default": "input-checks-1",
+            "title": "Method",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "checked",
+          "flags",
+          "notes"
+        ],
+        "title": "InputChecksResult",
+        "type": "object"
+      },
+      "InputChecksRowOut": {
+        "properties": {
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InputChecksDecisionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/InputChecksFlagOut"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          },
+          "record_kind": {
+            "enum": [
+              "stop",
+              "count",
+              "reading",
+              "work_order"
+            ],
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "source_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Row"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "what a fix corrects: stop minutes, count, reading value or work-order downtime minutes",
+            "title": "Value"
+          },
+          "value_unit": {
+            "title": "Value Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_kind",
+          "record_id",
+          "source_row",
+          "label",
+          "value_unit",
+          "flags"
+        ],
+        "title": "InputChecksRowOut",
+        "type": "object"
+      },
+      "InputChecksStopIn": {
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "duration, when no end is given",
+            "title": "Minutes"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the form's own id for the row; echoed back",
+            "title": "Ref"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start"
+        ],
+        "title": "InputChecksStopIn",
         "type": "object"
       },
       "InstallIn": {
@@ -66256,6 +67411,649 @@
         "title": "WeibullFit",
         "type": "object"
       },
+      "WhatChangedCard": {
+        "properties": {
+          "change_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Key"
+          },
+          "driver_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Driver Refs",
+            "type": "array"
+          },
+          "label": {
+            "default": "Rule result",
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "change_key",
+          "driver_refs"
+        ],
+        "title": "WhatChangedCard",
+        "type": "object"
+      },
+      "WhatChangedChange": {
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "number"
+          },
+          "before": {
+            "title": "Before",
+            "type": "number"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "number"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "drivers": {
+            "items": {
+              "$ref": "#/components/schemas/WhatChangedDriver"
+            },
+            "title": "Drivers",
+            "type": "array"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "metric": {
+            "enum": [
+              "downtime",
+              "mttr",
+              "repeat_stops",
+              "machine_stops",
+              "fault_stops"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "no_driver": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Driver"
+          },
+          "pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct"
+          },
+          "refs": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "rise_at": {
+            "format": "date-time",
+            "title": "Rise At",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "line",
+              "machine",
+              "fault"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "stops_after": {
+            "title": "Stops After",
+            "type": "integer"
+          },
+          "stops_before": {
+            "title": "Stops Before",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "why_counted": {
+            "title": "Why Counted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "scope",
+          "metric",
+          "label",
+          "unit",
+          "before",
+          "after",
+          "delta",
+          "pct",
+          "direction",
+          "stops_before",
+          "stops_after",
+          "rise_at",
+          "why_counted",
+          "headline",
+          "drivers"
+        ],
+        "title": "WhatChangedChange",
+        "type": "object"
+      },
+      "WhatChangedDriver": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "citations": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "kind": {
+            "enum": [
+              "fault_code",
+              "plc_change",
+              "part_swap",
+              "new_shift",
+              "new_product"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "rungs": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Rungs",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "at",
+          "day",
+          "text",
+          "rule"
+        ],
+        "title": "WhatChangedDriver",
+        "type": "object"
+      },
+      "WhatChangedOut": {
+        "properties": {
+          "empty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Empty"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine_ids": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Machine name (as in the result) -> machine id, for links",
+            "title": "Machine Ids",
+            "type": "object"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "read_only_note": {
+            "default": "Read-only: computed from your records. Nothing is written to a PLC, MES or CMMS.",
+            "title": "Read Only Note",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/WhatChangedResult"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/WhatChangedSourceOut"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "stops_from": {
+            "enum": [
+              "stops",
+              "work_orders",
+              "none"
+            ],
+            "title": "Stops From",
+            "type": "string"
+          },
+          "stops_from_label": {
+            "title": "Stops From Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line",
+          "plant",
+          "stops_from",
+          "stops_from_label",
+          "result",
+          "machine_ids",
+          "sources"
+        ],
+        "title": "WhatChangedOut",
+        "type": "object"
+      },
+      "WhatChangedPhraseOut": {
+        "properties": {
+          "ai_status": {
+            "title": "Ai Status",
+            "type": "string"
+          },
+          "cites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cites",
+            "type": "array"
+          },
+          "dropped": {
+            "title": "Dropped",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "rule_text": {
+            "title": "Rule Text",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "label",
+          "ai_status",
+          "text",
+          "rule_text",
+          "cites",
+          "dropped"
+        ],
+        "title": "WhatChangedPhraseOut",
+        "type": "object"
+      },
+      "WhatChangedResult": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/WhatChangedWindow"
+          },
+          "card": {
+            "$ref": "#/components/schemas/WhatChangedCard"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/WhatChangedChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "excluded_missing_end": {
+            "title": "Excluded Missing End",
+            "type": "integer"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "method_source": {
+            "default": "Racklore what-changed rule what-changed-1: this week (7 days) against the 28 days before it as a weekly average; downtime, MTTR and repeat stops as in the impact rule impact-1 (docs/impact-method.md). A change needs at least 3 stops and a move of 30% or more (or 60 minutes or more for minute figures). Drivers are records: a fault code that rose on one machine, a PLC change or a part swap on that machine within 7 days before the rise, a new shift or product in the production runs.",
+            "title": "Method Source",
+            "type": "string"
+          },
+          "method_version": {
+            "default": "what-changed-1",
+            "title": "Method Version",
+            "type": "string"
+          },
+          "stops_baseline": {
+            "title": "Stops Baseline",
+            "type": "integer"
+          },
+          "stops_week": {
+            "title": "Stops Week",
+            "type": "integer"
+          },
+          "thresholds": {
+            "default": "No change passed the threshold this week (at least 3 stops and 30% or 60 minutes).",
+            "title": "Thresholds",
+            "type": "string"
+          },
+          "week": {
+            "$ref": "#/components/schemas/WhatChangedWindow"
+          }
+        },
+        "required": [
+          "line",
+          "as_of",
+          "week",
+          "baseline",
+          "stops_week",
+          "stops_baseline",
+          "excluded_missing_end",
+          "changes",
+          "card"
+        ],
+        "title": "WhatChangedResult",
+        "type": "object"
+      },
+      "WhatChangedSourceOut": {
+        "properties": {
+          "key": {
+            "enum": [
+              "stops",
+              "plc_changes",
+              "part_swaps",
+              "runs",
+              "members"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "rows"
+        ],
+        "title": "WhatChangedSourceOut",
+        "type": "object"
+      },
+      "WhatChangedSuggestion": {
+        "description": "The shape brief 154's suggestions inbox takes from a producer (kind, line, title, why, records, action).",
+        "properties": {
+          "action_href": {
+            "title": "Action Href",
+            "type": "string"
+          },
+          "action_label": {
+            "title": "Action Label",
+            "type": "string"
+          },
+          "cites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cites",
+            "type": "array"
+          },
+          "dedupe_key": {
+            "title": "Dedupe Key",
+            "type": "string"
+          },
+          "kind": {
+            "const": "what_changed",
+            "default": "what_changed",
+            "title": "Kind",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "week_end": {
+            "format": "date",
+            "title": "Week End",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "title",
+          "why",
+          "cites",
+          "action_label",
+          "action_href",
+          "dedupe_key",
+          "week_end"
+        ],
+        "title": "WhatChangedSuggestion",
+        "type": "object"
+      },
+      "WhatChangedSuggestionOut": {
+        "properties": {
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatChangedSuggestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "line_id",
+          "suggestion"
+        ],
+        "title": "WhatChangedSuggestionOut",
+        "type": "object"
+      },
+      "WhatChangedWindow": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "days"
+        ],
+        "title": "WhatChangedWindow",
+        "type": "object"
+      },
       "Why": {
         "additionalProperties": false,
         "properties": {
@@ -72410,6 +74208,147 @@
         ]
       }
     },
+    "/back-up-time": {
+      "get": {
+        "operationId": "back_up_time_back_up_time_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The stopped machine",
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The stopped machine",
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fault_code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fault Code"
+            }
+          },
+          {
+            "description": "When the stop started (default: now)",
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "When the stop started (default: now)",
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackUpTimeEstimate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Back Up Time",
+        "tags": [
+          "back-up-time"
+        ]
+      }
+    },
+    "/back-up-time/incidents/{incident_id}": {
+      "get": {
+        "operationId": "back_up_time_for_incident_back_up_time_incidents__incident_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackUpTimeEstimate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Back Up Time For Incident",
+        "tags": [
+          "back-up-time"
+        ]
+      }
+    },
     "/bulletin-alerts": {
       "get": {
         "operationId": "list_alerts_bulletin_alerts_get",
@@ -78319,6 +80258,47 @@
         ]
       }
     },
+    "/input-checks/decisions": {
+      "post": {
+        "operationId": "decide_input_checks_decisions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputChecksDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InputChecksDecisionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide",
+        "tags": [
+          "input-checks"
+        ]
+      }
+    },
     "/integrations": {
       "get": {
         "operationId": "list_integrations_integrations_get",
@@ -81471,6 +83451,240 @@
         "summary": "Adopt",
         "tags": [
           "line-hub"
+        ]
+      }
+    },
+    "/lines/{line_id}/input-checks": {
+      "post": {
+        "operationId": "check_before_save_lines__line_id__input_checks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InputChecksRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InputChecksResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Before Save",
+        "tags": [
+          "input-checks"
+        ]
+      }
+    },
+    "/lines/{line_id}/input-checks/excluded": {
+      "get": {
+        "operationId": "excluded_lines__line_id__input_checks_excluded_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InputChecksExcludedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Excluded",
+        "tags": [
+          "input-checks"
+        ]
+      }
+    },
+    "/lines/{line_id}/input-checks/imports": {
+      "get": {
+        "operationId": "list_imports_lines__line_id__input_checks_imports_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InputChecksImportPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Imports",
+        "tags": [
+          "input-checks"
+        ]
+      }
+    },
+    "/lines/{line_id}/input-checks/imports/{kind}/{import_id}": {
+      "get": {
+        "operationId": "import_flags_lines__line_id__input_checks_imports__kind___import_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "mes",
+                "work_orders",
+                "process"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InputChecksImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Flags",
+        "tags": [
+          "input-checks"
         ]
       }
     },
@@ -86537,6 +88751,188 @@
         "summary": "Voice",
         "tags": [
           "voice"
+        ]
+      }
+    },
+    "/lines/{line_id}/what-changed": {
+      "get": {
+        "operationId": "line_what_changed_lines__line_id__what_changed_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last day of the week",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day of the week",
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatChangedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line What Changed",
+        "tags": [
+          "what-changed"
+        ]
+      }
+    },
+    "/lines/{line_id}/what-changed/phrase": {
+      "post": {
+        "operationId": "line_what_changed_phrase_lines__line_id__what_changed_phrase_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatChangedPhraseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line What Changed Phrase",
+        "tags": [
+          "what-changed"
+        ]
+      }
+    },
+    "/lines/{line_id}/what-changed/suggestion": {
+      "get": {
+        "operationId": "line_what_changed_suggestion_lines__line_id__what_changed_suggestion_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatChangedSuggestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line What Changed Suggestion",
+        "tags": [
+          "what-changed"
         ]
       }
     },

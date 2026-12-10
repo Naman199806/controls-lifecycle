@@ -167,7 +167,7 @@ test.describe("personas", () => {
     }
     await page.goto(`/lines/${LINE.id}/pm`);
     await expect(page.getByRole("heading", { level: 1, name: "PMs due" })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("link", { name: "Cap press" })).toHaveAttribute("href", "/machines/mach-press/pm");
+    await expect(page.getByRole("main").getByRole("link", { name: "Cap press" }).first()).toHaveAttribute("href", "/machines/mach-press/pm");
     await page.goto(`/lines/${LINE.id}/pm?machine=mach-press`);
     await expect(page).toHaveURL(/\/machines\/mach-press\/pm$/);
     await page.goto(`/lines/${LINE.id}/kpis?machine=mach-press`);

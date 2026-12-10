@@ -9,6 +9,7 @@ import { STATUS_STYLE, citeLabels, liveDowntime } from "./logic";
 import { QuickLog } from "./quick-log";
 import { FactsCard, HandoverCard, PartsCard, SeenBefore } from "./side-panels";
 import { SummaryPanel } from "./summary-panel";
+import { BackUpTime } from "@/features/back-up-time/back-up-time";
 import { Timeline } from "./timeline";
 import type { IncidentEvent, IncidentView, Similar } from "./types";
 
@@ -76,6 +77,7 @@ export function IncidentDetail({ view, reload }: { view: IncidentView; reload: (
       </div>
       <div className="min-w-0 space-y-4">
         <Closeout view={view} onChanged={reload} />
+        {view.status !== "resolved" && view.status !== "closed" && <BackUpTime query={{ incidentId: view.id }} />}
         {view.status === "resolved" || view.status === "closed" ? (
           view.fix_text && <div className="rounded-lg border border-success/40 bg-success-soft px-4 py-3 text-sm text-ink"><span className="font-semibold">Fixed by: </span>{view.fix_text}</div>
         ) : null}
