@@ -131,8 +131,7 @@ def test_landing_pricing_page_has_no_plant_cap_before_a_pilot():
     page = (ROOT / "apps" / "landing" / "pricing.html").read_text(encoding="utf-8")
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
     assert 'data-price="plant_cap"' not in page and "capped" not in text.lower() and "cap for" not in page
-    assert text.count("$12,000") == 1 and 'data-example="3">$12,000' in page        # only the 3-line example
-    assert "first line $6,000 a year, each extra line $3,000" in text.lower()
-    assert "plant pricing after your pilot" in text.lower()
+    assert "$" not in text                                   # no list prices; quoted after the pilot
+    assert "first line free for 30 days" in text.lower()
     sec = (ROOT / "apps" / "landing" / "security.html").read_text(encoding="utf-8").lower()
     assert "before the first call" in sec and "clock" in sec and "read-only" in sec

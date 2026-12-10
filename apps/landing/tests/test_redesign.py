@@ -14,9 +14,9 @@ from test_landing import SITE, Collector, parse, visible_text
 CSS = (SITE / "styles.css").read_text(encoding="utf-8")
 JS = (SITE / "main.js").read_text(encoding="utf-8")
 INDEX = (SITE / "index.html").read_text(encoding="utf-8")
-ALL_PAGES = ["index.html", "pricing.html", "security.html", "about.html", "customers.html", "integrators.html",
+ALL_PAGES = ["index.html", "pricing.html", "security.html", "testing.html", "about.html", "customers.html", "integrators.html",
              "thanks.html", "404.html", "lookup/index.html"]
-NAV = ["Product", "Pricing", "Security", "Customers", "About"]
+NAV = ["Product", "Pilot program", "Security", "Customers", "About"]
 
 
 def html(name: str) -> str:
@@ -259,9 +259,9 @@ def test_page_copy_is_kept():
 
 FOOTER_COLUMNS = {
     "Racklore": ["About", "Customers", "Integrators"],
-    "Product": ["How it works", "Line main", "OEE and KPIs", "Troubleshooting", "Spares"],
+    "Product": ["How it works", "Line main", "OEE and KPIs", "Troubleshooting", "Spares", "How we test"],
     "Use cases": ["Line owners", "Maintenance", "Controls engineers"],
-    "Company": ["Security", "Pricing", "Contact"],
+    "Company": ["Security", "Pilot program", "Contact"],
 }
 
 
