@@ -1,17 +1,18 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useCallback, useEffect, useRef, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
 import { UnreadAlertsBadge } from "@/features/alerts/unread-badge";
+import { focusPhoneBar, useFocus } from "@/features/focus";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
 import { CommandPalette } from "@/features/search";
 import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
 import { Icon } from "./icons";
-import { isActive, navGroups, phoneBar, pendingLabel, type NavItem } from "./nav-items";
+import { isActive, phoneBar, pendingLabel, type NavItem } from "./nav-items";
 import { PersonaMenu } from "./persona-menu";
 import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
@@ -77,6 +78,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 function ShellExtras() {
   const { drawerOpen, setDrawerOpen, searchOpen, setSearchOpen, lastLine } = useShell();
   const { persona } = usePersona();
+  const focus = useFocus();
   const pathname = usePathname() ?? "/";
   const ref = useRouteContext();
   const { trail } = useTrail(ref?.kind === "machine" ? ref : null);
@@ -85,7 +87,7 @@ function ShellExtras() {
   const closeSearch = useCallback(() => setSearchOpen(false), [setSearchOpen]);
   return (
     <>
-      <PhoneBar items={phoneBar(persona)} pathname={pathname} onSearch={() => setSearchOpen(true)} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
+      <PhoneBar items={focus.enabled ? focusPhoneBar(focus.lineId) : phoneBar(persona)} pathname={pathname} onSearch={() => setSearchOpen(true)} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
       <VoiceFab lineId={lineId} onHub={onHub} pathname={pathname} />
       <CommandPalette open={searchOpen} onClose={closeSearch}
         context={{ lineId, machineId: ref?.kind === "machine" ? ref.id : null, machineLineId: trail?.line?.id ?? null }} />
@@ -139,10 +141,13 @@ function ActiveNavList({ onNavigate, collapsed }: { onNavigate?: () => void; col
 }
 
 function NavList({ pathname, pending, onNavigate, collapsed }: { pathname: string | null; pending: string | null; onNavigate?: () => void; collapsed?: boolean }) {
-  const { persona, admin } = usePersona();
+  const { persona } = usePersona();
+  const { sidebar } = useFocus();
+  // Pilot focus (brief 141): five items, everything else under one More item. Off or unknown: the usual groups.
+  const groups = sidebar.mode === "focus" ? [{ label: "Pilot", items: sidebar.items }] : sidebar.groups;
   return (
-    <div className="space-y-4" data-nav-persona={persona ?? "loading"}>
-      {navGroups(persona, { admin }).map((group) => (
+    <div className="space-y-4" data-nav-persona={persona ?? "loading"} data-nav-focus={sidebar.mode === "focus" ? "on" : "off"}>
+      {groups.map((group) => (
         <div key={group.label} role="group" aria-labelledby={`nav-group-${group.label}`}>
           <p id={`nav-group-${group.label}`}
             className={cx("mb-1 text-[11px] font-medium uppercase tracking-wider text-sidebar-ink/60", collapsed ? "sr-only" : "px-3")}>
@@ -150,35 +155,68 @@ function NavList({ pathname, pending, onNavigate, collapsed }: { pathname: strin
           </p>
           {collapsed && <div aria-hidden className="mx-2 mb-1 border-t border-white/10" />}
           <ul className="space-y-0.5">
-            {group.items.map((item) => {
-              const active = isActive(item, pathname);
-              return (
-                <li key={item.href}>
-                  <Link href={linesHref(item)} onClick={onNavigate} aria-current={active ? "page" : undefined}
-                    title={collapsed ? item.label : undefined}
-                    className={cx(
-                      "relative flex h-10 items-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
-                      collapsed ? "justify-center px-0" : "px-3",
-                      active ? "bg-sidebar-active font-medium text-white" : "text-sidebar-ink hover:bg-sidebar-active/60 hover:text-white",
-                    )}>
-                    {active && <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" />}
-                    <Icon name={item.icon} className={cx("size-4 shrink-0", active ? "text-accent" : "text-sidebar-ink/80")} />
-                    <span className={collapsed ? "sr-only" : "flex-1 truncate"}>{item.label}</span>
-                    {item.badge === "alerts" && !collapsed && <UnreadAlertsBadge />}
-                    {item.badge === "review" && pending && (
-                      <span className={cx("rounded-full bg-accent text-[11px] font-semibold leading-5 text-accent-ink tabular-nums",
-                        collapsed ? "absolute right-0.5 top-0.5 min-w-4 px-1 text-center text-[10px] leading-4" : "px-1.5")}>
-                        {pending}<span className="sr-only"> pending</span>
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
+            {group.items.map((item) => (
+              <NavLink key={item.href} item={item} pathname={pathname} pending={pending} onNavigate={onNavigate} collapsed={collapsed} />
+            ))}
+            {sidebar.mode === "focus" && (
+              <MoreItem items={sidebar.more} pathname={pathname} pending={pending} onNavigate={onNavigate} collapsed={collapsed} />
+            )}
           </ul>
         </div>
       ))}
     </div>
+  );
+}
+
+/** Pilot focus: one "More" item that opens the rest of the usual sidebar (open while the page is inside it). */
+function MoreItem({ items, pathname, pending, onNavigate, collapsed }: { items: NavItem[]; pathname: string | null; pending: string | null; onNavigate?: () => void; collapsed?: boolean }) {
+  const inside = items.some((i) => isActive(i, pathname));
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const open = toggled ?? inside;
+  return (
+    <li>
+      <button type="button" onClick={() => setToggled(!open)} aria-expanded={open} aria-controls="nav-more" title={collapsed ? "More" : undefined}
+        className={cx(
+          "relative flex h-10 w-full items-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
+          collapsed ? "justify-center px-0" : "px-3",
+          inside && !open ? "bg-sidebar-active font-medium text-white" : "text-sidebar-ink hover:bg-sidebar-active/60 hover:text-white",
+        )}>
+        <Icon name="more" className="size-4 shrink-0 text-sidebar-ink/80" />
+        <span className={collapsed ? "sr-only" : "flex-1 truncate text-left"}>More</span>
+        {!collapsed && <Icon name="chevron" className={cx("size-3.5 shrink-0 text-sidebar-ink/60 transition-transform", !open && "rotate-180")} />}
+      </button>
+      {open && (
+        <ul id="nav-more" className={cx("mt-0.5 space-y-0.5", !collapsed && "ml-3 border-l border-white/10 pl-2")}>
+          {items.map((item) => <NavLink key={item.href} item={item} pathname={pathname} pending={pending} onNavigate={onNavigate} collapsed={collapsed} />)}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+function NavLink({ item, pathname, pending, onNavigate, collapsed }: { item: NavItem; pathname: string | null; pending: string | null; onNavigate?: () => void; collapsed?: boolean }) {
+  const active = isActive(item, pathname);
+  return (
+    <li>
+      <Link href={linesHref(item)} onClick={onNavigate} aria-current={active ? "page" : undefined}
+        title={collapsed ? item.label : undefined}
+        className={cx(
+          "relative flex h-10 items-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
+          collapsed ? "justify-center px-0" : "px-3",
+          active ? "bg-sidebar-active font-medium text-white" : "text-sidebar-ink hover:bg-sidebar-active/60 hover:text-white",
+        )}>
+        {active && <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" />}
+        <Icon name={item.icon} className={cx("size-4 shrink-0", active ? "text-accent" : "text-sidebar-ink/80")} />
+        <span className={collapsed ? "sr-only" : "flex-1 truncate"}>{item.label}</span>
+        {item.badge === "alerts" && !collapsed && <UnreadAlertsBadge />}
+        {item.badge === "review" && pending && (
+          <span className={cx("rounded-full bg-accent text-[11px] font-semibold leading-5 text-accent-ink tabular-nums",
+            collapsed ? "absolute right-0.5 top-0.5 min-w-4 px-1 text-center text-[10px] leading-4" : "px-1.5")}>
+            {pending}<span className="sr-only"> pending</span>
+          </span>
+        )}
+      </Link>
+    </li>
   );
 }
 

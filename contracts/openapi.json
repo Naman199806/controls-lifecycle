@@ -11756,6 +11756,75 @@
         "title": "DisciplineSpec",
         "type": "object"
       },
+      "DoctorCheckOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "ok",
+          "detail"
+        ],
+        "title": "DoctorCheckOut",
+        "type": "object"
+      },
+      "DoctorReportOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/DoctorCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "passed",
+          "failed"
+        ],
+        "title": "DoctorReportOut",
+        "type": "object"
+      },
       "DocumentCheck": {
         "additionalProperties": false,
         "properties": {
@@ -17672,6 +17741,423 @@
           "rows"
         ],
         "title": "FmeaUpdateIn",
+        "type": "object"
+      },
+      "FocusFixFirstOut": {
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "integer"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "fault": {
+            "title": "Fault",
+            "type": "string"
+          },
+          "last_stop": {
+            "format": "date",
+            "title": "Last Stop",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine",
+          "fault",
+          "basis",
+          "stops",
+          "downtime_minutes",
+          "last_stop",
+          "evidence"
+        ],
+        "title": "FocusFixFirstOut",
+        "type": "object"
+      },
+      "FocusHomeOut": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/FocusWindowOut"
+          },
+          "fix_first": {
+            "items": {
+              "$ref": "#/components/schemas/FocusFixFirstOut"
+            },
+            "title": "Fix First",
+            "type": "array"
+          },
+          "fix_first_rule": {
+            "default": "Faults on this line in the last 30 days, grouped as the same fault on the same machine (rules.repeat_faults), ranked by downtime minutes, then by number of stops.",
+            "title": "Fix First Rule",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "method": {
+            "default": "A stop is a corrective work order (or one with a failure code) on a machine of this line, from the plant's CMMS. Downtime minutes: the sum of the stops' recorded downtime. MTTR: mean minutes from a stop's work order opening to closing (closed stops only). Repeat stop: a stop with the same fault on the same machine as one in the 14 days before it (rules.repeat_faults). This week is the last 7 days; the baseline week is the 30 days before the pilot started (or before this week when there is no pilot), scaled to 7 days. MTTR is an average, so it is not scaled.",
+            "title": "Method",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "numbers": {
+            "items": {
+              "$ref": "#/components/schemas/FocusNumberOut"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "open_stops": {
+            "items": {
+              "$ref": "#/components/schemas/FocusOpenStopOut"
+            },
+            "title": "Open Stops",
+            "type": "array"
+          },
+          "week": {
+            "$ref": "#/components/schemas/FocusWindowOut"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "as_of",
+          "week",
+          "baseline",
+          "numbers",
+          "open_stops",
+          "fix_first",
+          "notes"
+        ],
+        "title": "FocusHomeOut",
+        "type": "object"
+      },
+      "FocusNumberOut": {
+        "properties": {
+          "baseline_week": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Week"
+          },
+          "better": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Better"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "this_week - baseline_week; lower is better for all three",
+            "title": "Change"
+          },
+          "key": {
+            "enum": [
+              "downtime_minutes",
+              "mttr_minutes",
+              "repeat_stops"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "this_week": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "This Week"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "this_week",
+          "baseline_week",
+          "change",
+          "better"
+        ],
+        "title": "FocusNumberOut",
+        "type": "object"
+      },
+      "FocusOpenStopOut": {
+        "properties": {
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "severity",
+          "status",
+          "started_at",
+          "machine_id",
+          "machine",
+          "fault_code"
+        ],
+        "title": "FocusOpenStopOut",
+        "type": "object"
+      },
+      "FocusSettingIn": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "FocusSettingIn",
+        "type": "object"
+      },
+      "FocusSettingOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "pilot_line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pilot Line Id"
+          },
+          "pilot_line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pilot Line Name"
+          },
+          "source": {
+            "description": "admin: an owner/admin chose; pilot: on because the company has a pilot; default: off, no pilot",
+            "enum": [
+              "admin",
+              "pilot",
+              "default"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "why": {
+            "default": "Pilot focus keeps the menu to the one problem the pilot is measured on: stops on this line get fixed faster and come back less. Home shows the number, Stops is where a tech works a stop, Line main holds what the line knows, Results is the pilot against its baseline, Review is what waits for a person. Everything else is under More and every page still opens by its link. An owner or admin can turn focus off here for the whole company.",
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "source",
+          "pilot_line_id",
+          "pilot_line_name",
+          "updated_by",
+          "updated_at",
+          "can_edit"
+        ],
+        "title": "FocusSettingOut",
+        "type": "object"
+      },
+      "FocusWindowOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "until",
+          "days",
+          "label",
+          "stops"
+        ],
+        "title": "FocusWindowOut",
         "type": "object"
       },
       "FormatOut": {
@@ -65121,6 +65607,27 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/doctor": {
+      "get": {
+        "operationId": "doctor_admin_doctor_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Doctor",
+        "tags": [
+          "doctor"
+        ]
+      }
+    },
     "/admin/lois": {
       "get": {
         "operationId": "list_lois_admin_lois_get",
@@ -72503,6 +73010,137 @@
         "summary": "Accept Pfmea Suggestion",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/focus": {
+      "delete": {
+        "operationId": "delete_focus_focus_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Focus",
+        "tags": [
+          "focus"
+        ]
+      },
+      "get": {
+        "operationId": "get_focus_focus_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Focus",
+        "tags": [
+          "focus"
+        ]
+      },
+      "put": {
+        "operationId": "put_focus_focus_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FocusSettingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSettingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Focus",
+        "tags": [
+          "focus"
+        ]
+      }
+    },
+    "/focus/home": {
+      "get": {
+        "operationId": "focus_home_focus_home_get",
+        "parameters": [
+          {
+            "description": "Default: the pilot line",
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the pilot line",
+              "title": "Line Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusHomeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Focus Home",
+        "tags": [
+          "focus"
         ]
       }
     },

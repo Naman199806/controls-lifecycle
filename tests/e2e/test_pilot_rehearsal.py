@@ -216,5 +216,7 @@ def test_the_whole_pilot_on_the_real_stack(stack, tmp_path):
     pypdf = pytest.importorskip("pypdf")
     text = {k: " ".join(pg.extract_text() for pg in pypdf.PdfReader(io.BytesIO(v)).pages)
             for k, v in r.numbers["pdfs"].items()}
-    assert "1.35" in text["pilot_report"] and "0.78" in text["pilot_report"], text["pilot_report"][:600]
+    # The pilot report shows brief 140's rule (minutes): 1.35 h = 81.1 min before, 0.78 h = 47 min during.
+    rep = text["pilot_report"]
+    assert "81.1" in rep and "47" in rep and "571.0 downtime minutes recovered per month" in rep, rep[:600]
     assert "MTTR 1.35 h -> 0.78 h" in text["plan_results"], text["plan_results"][:600]

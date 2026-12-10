@@ -28,24 +28,25 @@ ORDERS = [_wo(START - timedelta(days=20), 120, "F201"), _wo(START - timedelta(da
 
 
 def _install(monkeypatch, start: date):
-    p = SimpleNamespace(id=uuid4(), line_id=uuid4(), start_date=start)
+    p = SimpleNamespace(id=uuid4(), line_id=uuid4(), start_date=start, cost_per_hour=25000.0, cost_source=None)
     monkeypatch.setattr(pilot, "_store", lambda: SimpleNamespace(get_pilot=lambda s, i: p, list_results=lambda s, i: []))
     monkeypatch.setattr(pilot, "line_context", lambda s, line_id: SimpleNamespace(line="Line 2", plant="Lakeside"))
     monkeypatch.setattr(pilot, "orders_in", lambda s, line_id, since, until: [
         o for o in ORDERS if since <= o.opened_at.date() <= until])
+    monkeypatch.setattr(pilot, "pilot_impact", lambda *a, **k: None)   # brief 140's numbers have their own tests
     return p
 
 
 def test_now_starts_on_the_pilot_start_date(monkeypatch):
     p = _install(monkeypatch, START)
-    _, _, _, now = pilot._tracker(object(), p.id, START + timedelta(days=24))
+    _, _, _, now, _ = pilot._tracker(object(), p.id, START + timedelta(days=24))
     assert (now.since, now.failures, now.mttr_hours, now.repeat_faults) == (START, 2, 0.75, 0)
 
 
 def test_a_long_pilot_still_looks_back_at_most_the_window(monkeypatch):
     p = _install(monkeypatch, START - timedelta(days=400))
     today = START + timedelta(days=24)
-    _, _, _, now = pilot._tracker(object(), p.id, today)
+    _, _, _, now, _ = pilot._tracker(object(), p.id, today)
     assert now.since == today - timedelta(days=lh.WINDOW_DAYS) and now.failures == 4
 
 

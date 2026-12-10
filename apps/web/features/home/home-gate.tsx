@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/primitives";
 import { homeRedirect, needsLinePick } from "@/features/personas/logic";
+import { FocusHome, useFocus } from "@/features/focus";
 import { usePersona } from "@/features/personas/persona-provider";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { EngineerHome } from "./engineer-home";
@@ -17,9 +18,13 @@ export function HomeGate({ dashboard }: { dashboard: ReactNode }) {
   const { persona, homeLineId, profile } = usePersona();
   const search = useSearchParams();
   const router = useRouter();
-  const to = homeRedirect(persona, homeLineId, { tour: search?.has("tour") ?? false });
+  const focus = useFocus();
+  const tour = search?.has("tour") ?? false;
+  // Pilot focus (brief 141): Home leads with the one number for everyone; no redirect while focus is on or loading.
+  const to = focus.loading || (focus.enabled && !tour) ? null : homeRedirect(persona, homeLineId, { tour });
   useEffect(() => { if (to) router.replace(to); }, [to, router]);
-  if (!persona || to) return <SkeletonRows rows={6} label="Opening your workspace" />;
+  if (!persona || focus.loading || to) return <SkeletonRows rows={6} label="Opening your workspace" />;
+  if (focus.enabled && !tour) return <FocusHome lineId={focus.lineId} />;
   if (persona === "manager") return <PlantScorecard />;
   if (persona === "engineer" && homeLineId && !search?.has("tour")) return <EngineerHome lineId={homeLineId} />;
   return (

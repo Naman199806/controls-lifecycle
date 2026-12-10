@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/admin/doctor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Doctor */
+        get: operations["doctor_admin_doctor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/lois": {
         parameters: {
             query?: never;
@@ -2202,6 +2219,42 @@ export interface paths {
         put?: never;
         /** Accept Pfmea Suggestion */
         post: operations["accept_pfmea_suggestion_fmeas__fmea_id__suggestions__pfmea_item_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/focus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Focus */
+        get: operations["get_focus_focus_get"];
+        /** Put Focus */
+        put: operations["put_focus_focus_put"];
+        post?: never;
+        /** Delete Focus */
+        delete: operations["delete_focus_focus_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/focus/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Focus Home */
+        get: operations["focus_home_focus_home_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -14384,6 +14437,30 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** DoctorCheckOut */
+        DoctorCheckOut: {
+            /** Detail */
+            detail: string;
+            /** Fix */
+            fix?: string | null;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** DoctorReportOut */
+        DoctorReportOut: {
+            /** Checks */
+            checks?: components["schemas"]["DoctorCheckOut"][];
+            /** Failed */
+            failed: number;
+            /** Ok */
+            ok: boolean;
+            /** Passed */
+            passed: number;
+        };
         /** DocumentCheck */
         DocumentCheck: {
             /** Counts */
@@ -16524,6 +16601,161 @@ export interface components {
             rows: components["schemas"]["FmeaRowIn"][];
             /** Title */
             title?: string | null;
+        };
+        /** FocusFixFirstOut */
+        FocusFixFirstOut: {
+            /** Basis */
+            basis: string;
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Evidence */
+            evidence: string[];
+            /** Fault */
+            fault: string;
+            /**
+             * Last Stop
+             * Format: date
+             */
+            last_stop: string;
+            /** Machine */
+            machine: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Stops */
+            stops: number;
+        };
+        /** FocusHomeOut */
+        FocusHomeOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            baseline: components["schemas"]["FocusWindowOut"];
+            /** Fix First */
+            fix_first: components["schemas"]["FocusFixFirstOut"][];
+            /**
+             * Fix First Rule
+             * @default Faults on this line in the last 30 days, grouped as the same fault on the same machine (rules.repeat_faults), ranked by downtime minutes, then by number of stops.
+             */
+            fix_first_rule: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Method
+             * @default A stop is a corrective work order (or one with a failure code) on a machine of this line, from the plant's CMMS. Downtime minutes: the sum of the stops' recorded downtime. MTTR: mean minutes from a stop's work order opening to closing (closed stops only). Repeat stop: a stop with the same fault on the same machine as one in the 14 days before it (rules.repeat_faults). This week is the last 7 days; the baseline week is the 30 days before the pilot started (or before this week when there is no pilot), scaled to 7 days. MTTR is an average, so it is not scaled.
+             */
+            method: string;
+            /** Notes */
+            notes: string[];
+            /** Numbers */
+            numbers: components["schemas"]["FocusNumberOut"][];
+            /** Open Stops */
+            open_stops: components["schemas"]["FocusOpenStopOut"][];
+            week: components["schemas"]["FocusWindowOut"];
+        };
+        /** FocusNumberOut */
+        FocusNumberOut: {
+            /** Baseline Week */
+            baseline_week: number | null;
+            /** Better */
+            better: boolean | null;
+            /**
+             * Change
+             * @description this_week - baseline_week; lower is better for all three
+             */
+            change: number | null;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "downtime_minutes" | "mttr_minutes" | "repeat_stops";
+            /** Label */
+            label: string;
+            /** This Week */
+            this_week: number | null;
+            /** Unit */
+            unit: string;
+        };
+        /** FocusOpenStopOut */
+        FocusOpenStopOut: {
+            /** Fault Code */
+            fault_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Machine */
+            machine: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Severity */
+            severity: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** FocusSettingIn */
+        FocusSettingIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** FocusSettingOut */
+        FocusSettingOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /** Enabled */
+            enabled: boolean;
+            /** Pilot Line Id */
+            pilot_line_id: string | null;
+            /** Pilot Line Name */
+            pilot_line_name: string | null;
+            /**
+             * Source
+             * @description admin: an owner/admin chose; pilot: on because the company has a pilot; default: off, no pilot
+             * @enum {string}
+             */
+            source: "admin" | "pilot" | "default";
+            /** Updated At */
+            updated_at: string | null;
+            /** Updated By */
+            updated_by: string | null;
+            /**
+             * Why
+             * @default Pilot focus keeps the menu to the one problem the pilot is measured on: stops on this line get fixed faster and come back less. Home shows the number, Stops is where a tech works a stop, Line main holds what the line knows, Results is the pilot against its baseline, Review is what waits for a person. Everything else is under More and every page still opens by its link. An owner or admin can turn focus off here for the whole company.
+             */
+            why: string;
+        };
+        /** FocusWindowOut */
+        FocusWindowOut: {
+            /** Days */
+            days: number;
+            /** Label */
+            label: string;
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Stops */
+            stops: number;
+            /**
+             * Until
+             * Format: date
+             */
+            until: string;
         };
         /** FormatOut */
         FormatOut: {
@@ -33101,6 +33333,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    doctor_admin_doctor_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorReportOut"];
+                };
+            };
+        };
+    };
     list_lois_admin_lois_get: {
         parameters: {
             query?: {
@@ -37702,6 +37954,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FmeaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_focus_focus_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSettingOut"];
+                };
+            };
+        };
+    };
+    put_focus_focus_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FocusSettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSettingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_focus_focus_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSettingOut"];
+                };
+            };
+        };
+    };
+    focus_home_focus_home_get: {
+        parameters: {
+            query?: {
+                /** @description Default: the pilot line */
+                line_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusHomeOut"];
                 };
             };
             /** @description Validation Error */

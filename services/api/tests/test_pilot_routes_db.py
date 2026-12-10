@@ -185,14 +185,14 @@ def test_pilot_lifecycle_report_and_results(client, line, tenants):
     assert res["confirmed"] is False
     t = c.get(f"/pilots/{p['id']}/tracker").json()
     assert (t["confirmed"], t["waiting"]) == (0, 1)
-    # rules.impact (brief 140): 2 Oct-31 Oct against 1-30 Nov. Two stops in the pilot (60 + 30 min, same fault on
-    # the same machine 10 days apart = 1 repeat), none in the baseline: too few to compare, so no money line.
+    # rules.impact (brief 140): 16 Aug-14 Sep against 15 Sep-14 Oct. Two stops in the baseline (300 min each, same
+    # fault on the same machine the same day = 1 repeat), none in the pilot: too few to compare, so no money line.
     assert [x["key"] for x in t["compare"]] == ["mttr_minutes", "repeat_stops", "downtime_minutes_per_month"]
-    assert [(x["baseline"], x["now"]) for x in t["compare"]] == [(None, 45.0), (0.0, 1.0), (0.0, 90.0)]
+    assert [(x["baseline"], x["now"]) for x in t["compare"]] == [(300.0, None), (1.0, 0.0), (600.0, 0.0)]
     assert t["downtime_cost_change"] is None
     im = t["impact"]
     assert im["status"] == "too_few_stops" and im["source"] == "work_orders"
-    assert (im["baseline"]["start"], im["pilot"]["end"]) == ("2026-10-02", "2026-11-30")
+    assert (im["baseline"]["start"], im["pilot"]["end"]) == ("2026-08-16", "2026-10-14")
     assert im["cost"]["basis"] == "plant" and im["cost"]["citation"] == "Akron finance, 2026 budget"
     assert any(c["key"] == "min_sample" and not c["ok"] for c in im["checks"])
 
