@@ -177,17 +177,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = RackloreRo
     set("out-hours", r.downtime_hours_today + " hours of unplanned downtime a year");
     set("out-saving", R.money(r.saving_per_year));
     set("out-saving-hours", r.hours_saved + " hours a year, on the assumptions below");
-    set("out-price", R.money(r.price_per_year));
-    set("out-price-lines", "a year for " + r.lines + " line" + (r.lines === 1 ? "" : "s") + ", after a free " +
-        R.BOOK.pilot_days + "-day pilot");
-    set("out-payback", r.payback_weeks === null ? "No payback" : r.payback_weeks + " " + (r.payback_weeks === 1 ? "week" : "weeks"));
-    set("out-sensitivity", r.sensitivity_text);
+    // No price or payback on the public site: prices are quoted after a pilot (investor and buyer feedback, Dec 9).
+    set("out-sensitivity", "At half these effects: saving " + R.money(r.half_saving_per_year) + " a year.");
     set("out-cost-source", "Cost per hour " + R.money(r.cost_per_hour) + ": " + r.cost_source.citation);
     var link = $("out-cost-link");
     if (r.cost_source.url) { link.href = r.cost_source.url; link.hidden = false; } else { link.hidden = true; }
     var list = $("out-formulas");
     while (list.firstChild) list.removeChild(list.firstChild);
-    r.formulas.forEach(function (f) {
+    r.formulas.filter(function (f) { return !/^(Racklore price|Payback)/.test(f); }).forEach(function (f) {
       var li = document.createElement("li");
       li.textContent = f;
       list.appendChild(li);
