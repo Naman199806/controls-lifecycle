@@ -214,6 +214,183 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/pipeline/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Csv */
+        get: operations["export_csv_admin_pipeline_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Csv */
+        post: operations["import_csv_admin_pipeline_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pipeline Options */
+        get: operations["pipeline_options_admin_pipeline_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Prospects */
+        get: operations["list_prospects_admin_pipeline_prospects_get"];
+        put?: never;
+        /** Create Prospect */
+        post: operations["create_prospect_admin_pipeline_prospects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Prospect */
+        get: operations["get_prospect_admin_pipeline_prospects__prospect_id__get"];
+        /** Update Prospect */
+        put: operations["update_prospect_admin_pipeline_prospects__prospect_id__put"];
+        post?: never;
+        /** Delete Prospect */
+        delete: operations["delete_prospect_admin_pipeline_prospects__prospect_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Message
+         * @description An AI draft of a short first message, from this record only. Shown to copy; Racklore never sends it.
+         */
+        post: operations["draft_message_admin_pipeline_prospects__prospect_id__draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Links */
+        put: operations["set_links_admin_pipeline_prospects__prospect_id__links_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}/not-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Park */
+        post: operations["park_admin_pipeline_prospects__prospect_id__not_now_post"];
+        /** Unpark */
+        delete: operations["unpark_admin_pipeline_prospects__prospect_id__not_now_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/prospects/{prospect_id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Stage */
+        post: operations["set_stage_admin_pipeline_prospects__prospect_id__stage_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pipeline/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pipeline Summary */
+        get: operations["pipeline_summary_admin_pipeline_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ai-usage": {
         parameters: {
             query?: never;
@@ -23948,6 +24125,302 @@ export interface components {
              */
             start_date?: string | null;
         };
+        /** PipelineCountsOut */
+        PipelineCountsOut: {
+            /** By Stage */
+            by_stage: {
+                [key: string]: number;
+            };
+            /** Case Studies Approved */
+            case_studies_approved: number;
+            /** Conversations Held */
+            conversations_held: number;
+            /** Lois Sent */
+            lois_sent: number;
+            /** Lois Signed */
+            lois_signed: number;
+            /** Pilots Completed */
+            pilots_completed: number;
+            /** Pilots Live */
+            pilots_live: number;
+            /** Prospects */
+            prospects: number;
+        };
+        /** PipelineDraftOut */
+        PipelineDraftOut: {
+            /** Body */
+            body: string;
+            /** Label */
+            label: string;
+            /** Message */
+            message: string | null;
+            /**
+             * Sent By Racklore
+             * @description Always false: the founder copies and sends it
+             * @default false
+             */
+            sent_by_racklore: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "not_configured" | "failed" | "rejected";
+            /** Subject */
+            subject: string;
+        };
+        /** PipelineImportIn */
+        PipelineImportIn: {
+            /** Csv */
+            csv: string;
+        };
+        /** PipelineImportLineOut */
+        PipelineImportLineOut: {
+            /** Line */
+            line: number;
+            /** Reason */
+            reason: string;
+        };
+        /** PipelineImportOut */
+        PipelineImportOut: {
+            /** Created */
+            created: number;
+            /** Items */
+            items: components["schemas"]["PipelineProspectOut"][];
+            /** Notes */
+            notes: components["schemas"]["PipelineImportLineOut"][];
+            /** Skipped */
+            skipped: components["schemas"]["PipelineImportLineOut"][];
+        };
+        /** PipelineLabelOut */
+        PipelineLabelOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /** PipelineLinkOptionOut */
+        PipelineLinkOptionOut: {
+            /** Detail */
+            detail: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Linked To */
+            linked_to: string | null;
+            /** Status */
+            status: string;
+        };
+        /**
+         * PipelineLinksIn
+         * @description Give a field to link (an id) or unlink (null); leave it out to keep it.
+         */
+        PipelineLinksIn: {
+            /** Case Study Id */
+            case_study_id?: string | null;
+            /** Loi Id */
+            loi_id?: string | null;
+            /** Plan Id */
+            plan_id?: string | null;
+        };
+        /** PipelineLinksOut */
+        PipelineLinksOut: {
+            /**
+             * Case Study From Plan
+             * @description Found through the linked pilot plan, not linked by hand
+             */
+            case_study_from_plan: boolean;
+            /** Case Study Id */
+            case_study_id: string | null;
+            /** Case Study Label */
+            case_study_label: string | null;
+            /** Case Study Status */
+            case_study_status: string | null;
+            /** Loi Id */
+            loi_id: string | null;
+            /** Loi Label */
+            loi_label: string | null;
+            /** Loi Signed On */
+            loi_signed_on: string | null;
+            /** Loi Status */
+            loi_status: string | null;
+            /** Plan End */
+            plan_end: string | null;
+            /** Plan Id */
+            plan_id: string | null;
+            /** Plan Label */
+            plan_label: string | null;
+            /** Plan Start */
+            plan_start: string | null;
+            /** Plan Status */
+            plan_status: string | null;
+        };
+        /** PipelineNotNowIn */
+        PipelineNotNowIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** PipelineOptionsOut */
+        PipelineOptionsOut: {
+            /** Case Studies */
+            case_studies: components["schemas"]["PipelineLinkOptionOut"][];
+            /** Csv Columns */
+            csv_columns: string[];
+            /** Hand Stages */
+            hand_stages: string[];
+            /** Kinds */
+            kinds: components["schemas"]["PipelineLabelOut"][];
+            /** Lois */
+            lois: components["schemas"]["PipelineLinkOptionOut"][];
+            /** Plans */
+            plans: components["schemas"]["PipelineLinkOptionOut"][];
+            /** Stages */
+            stages: components["schemas"]["PipelineLabelOut"][];
+        };
+        /** PipelinePageOut */
+        PipelinePageOut: {
+            /** Items */
+            items: components["schemas"]["PipelineProspectOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** PipelineProspectIn */
+        PipelineProspectIn: {
+            /** City */
+            city?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "plant" | "manufacturing_group" | "integrator" | "investor_intro";
+            /** Next Action */
+            next_action?: string | null;
+            /** Next Action On */
+            next_action_on?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Organisation */
+            organisation: string;
+            /** Person Name */
+            person_name?: string | null;
+            /** Person Role */
+            person_role?: string | null;
+            /**
+             * Source
+             * @description Where the lead came from
+             */
+            source?: string | null;
+            /** State */
+            state?: string | null;
+        };
+        /** PipelineProspectOut */
+        PipelineProspectOut: {
+            /** City */
+            city: string | null;
+            /** Conversation On */
+            conversation_on: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Hand Stage
+             * @enum {string}
+             */
+            hand_stage: "contacted" | "conversation_held";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "plant" | "manufacturing_group" | "integrator" | "investor_intro";
+            links: components["schemas"]["PipelineLinksOut"];
+            /** Next Action */
+            next_action: string | null;
+            /** Next Action On */
+            next_action_on: string | null;
+            /** Not Now On */
+            not_now_on: string | null;
+            /** Not Now Reason */
+            not_now_reason: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Organisation */
+            organisation: string;
+            /** Overdue */
+            overdue: boolean;
+            /** Person Name */
+            person_name: string | null;
+            /** Person Role */
+            person_role: string | null;
+            /** Source */
+            source: string | null;
+            /**
+             * Stage
+             * @description Shown stage: the hand stage or what the linked records prove
+             * @enum {string}
+             */
+            stage: "contacted" | "conversation_held" | "loi_sent" | "loi_signed" | "pilot_live" | "case_study_approved" | "not_now";
+            /**
+             * Stage From Record
+             * @description True when a linked letter, pilot or case study set the stage
+             */
+            stage_from_record: boolean;
+            /** State */
+            state: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PipelineStageIn */
+        PipelineStageIn: {
+            /**
+             * On
+             * @description When the conversation was held; default today
+             */
+            on?: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "contacted" | "conversation_held";
+        };
+        /** PipelineSummaryOut */
+        PipelineSummaryOut: {
+            counts: components["schemas"]["PipelineCountsOut"];
+            /**
+             * Deck Lines
+             * @description One plain line per count, from records only
+             */
+            deck_lines: string[];
+            /**
+             * Deck Text
+             * @description deck_lines joined with newlines, for the copy button
+             */
+            deck_text: string;
+            /**
+             * Due
+             * @description Next actions due within 7 days, overdue first
+             */
+            due: components["schemas"]["PipelineProspectOut"][];
+            /** Due Days */
+            due_days: number;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
         /** Plan */
         Plan: {
             /** Assumptions */
@@ -33086,6 +33559,427 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_csv_admin_pipeline_export_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/csv": unknown;
+                };
+            };
+        };
+    };
+    import_csv_admin_pipeline_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pipeline_options_admin_pipeline_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineOptionsOut"];
+                };
+            };
+        };
+    };
+    list_prospects_admin_pipeline_prospects_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelinePageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_prospect_admin_pipeline_prospects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineProspectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_prospect_admin_pipeline_prospects__prospect_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_prospect_admin_pipeline_prospects__prospect_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineProspectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_prospect_admin_pipeline_prospects__prospect_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_message_admin_pipeline_prospects__prospect_id__draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_links_admin_pipeline_prospects__prospect_id__links_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineLinksIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    park_admin_pipeline_prospects__prospect_id__not_now_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineNotNowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpark_admin_pipeline_prospects__prospect_id__not_now_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_stage_admin_pipeline_prospects__prospect_id__stage_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prospect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineStageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineProspectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pipeline_summary_admin_pipeline_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineSummaryOut"];
                 };
             };
         };
