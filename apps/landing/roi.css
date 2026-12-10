@@ -1,0 +1,75 @@
+/* Downtime cost and ROI calculator (brief 134). Uses the site tokens from styles.css; no colours of its own
+   except the print layout, which is black on white so the one-pager prints cleanly. */
+
+.roi-hero .section-lede { max-width: 64ch; }
+.roi-section { padding-top: clamp(48px, 6vw, 80px); }
+.roi-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
+
+.roi-h2 { font-size: 1.25rem; letter-spacing: -0.01em; margin-bottom: 8px; }
+.roi-h3 { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 24px 0 8px; }
+.roi-hint { color: var(--muted); font-size: 0.875rem; margin: 4px 0 0; max-width: 70ch; }
+.roi-fine { color: var(--muted); font-size: 0.8125rem; margin-top: 16px; }
+
+.roi-form, .roi-results { border: 1px solid var(--grid-strong); background: var(--panel); padding: 24px; }
+.roi-field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; min-width: 0; }
+.roi-field label, .roi-assumptions legend { font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+.roi-field input, .roi-field select {
+  width: 100%; max-width: 100%; min-width: 0; text-overflow: ellipsis;
+  min-height: 44px; padding: 0 12px; font: inherit; font-variant-numeric: tabular-nums; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--grid-strong); border-radius: 0;
+}
+.roi-field input:focus-visible, .roi-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.roi-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+
+.roi-assumptions { margin: 24px 0 0; padding: 16px; border: 1px dashed var(--accent); }
+.roi-assumptions legend { padding: 0 6px; }
+.roi-assumptions .btn { margin-top: 16px; }
+.roi-tag {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; font-size: 0.75rem; font-weight: 600;
+  color: var(--accent); border: 1px solid var(--accent);
+}
+.roi-error { margin-top: 16px; padding: 10px 12px; border: 1px solid var(--accent); color: var(--ink); }
+
+.roi-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--grid-strong); border: 1px solid var(--grid-strong); margin: 16px 0 0; }
+.roi-stat { background: var(--panel); padding: 16px; margin: 0; }
+.roi-stat dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.roi-stat dd { margin: 6px 0 0; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.roi-stat dd.roi-sub { font-size: 0.8125rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.roi-stat.is-accent dd:not(.roi-sub) { color: var(--accent); }
+.roi-sensitivity { margin-top: 16px; padding-left: 12px; border-left: 2px solid var(--accent); }
+.roi-source { margin-top: 12px; font-size: 0.875rem; color: var(--muted); }
+.roi-source a, .roi-fine a, .roi-hint a, .roi-sources a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.roi-formulas { margin: 0; padding-left: 20px; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
+.roi-formulas li { margin-top: 6px; overflow-wrap: anywhere; }
+.roi-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.roi-sources { margin: 16px 0; padding-left: 20px; }
+.roi-sources li { margin-top: 8px; max-width: 90ch; }
+.roi-print-only { display: none; }
+
+@media (max-width: 900px) {
+  .roi-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .roi-row, .roi-stats { grid-template-columns: minmax(0, 1fr); }
+  .roi-form, .roi-results { padding: 16px; }
+}
+
+/* The one-pager for the budget holder: the form (with its values), the estimate, the sources. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body, .roi-page { background: #fff; color: #000; font-size: 10pt; }
+  .site-header, .site-footer, .skip, .roi-hero, .roi-actions, .roi-no-print, #roi-reset, noscript { display: none; }
+  .section { padding: 0; border: 0; background: #fff; }
+  .roi-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .roi-form, .roi-results, .roi-stat, .roi-stats { background: #fff; border-color: #999; color: #000; padding: 8px; }
+  .roi-field { margin-top: 6px; }
+  .roi-field input, .roi-field select { min-height: 0; padding: 2px 4px; background: #fff; color: #000; border-color: #999; }
+  .roi-hint, .roi-fine, .roi-source, .roi-formulas, .roi-stat dt, .roi-stat dd.roi-sub, .roi-h3 { color: #333; }
+  .roi-stat dd { font-size: 14pt; }
+  .roi-stat.is-accent dd:not(.roi-sub) { color: #000; }
+  .roi-print-only { display: block; }
+  .roi-source a::after, .roi-sources a::after { content: " (" attr(href) ")"; font-size: 8pt; overflow-wrap: anywhere; }
+  .roi-source a, .roi-sources a, .roi-fine a, .roi-hint a, .roi-field label, .roi-assumptions legend, .roi-tag { color: #000; border-color: #000; }
+  .roi-assumptions { border-color: #000; padding: 8px; margin-top: 8px; }
+  #sources { break-inside: avoid; }
+}
