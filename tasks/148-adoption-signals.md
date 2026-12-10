@@ -2,7 +2,7 @@
 
 Why (buyer panel: "techs won't open another app at 2 a.m."; goal doc): a pilot only proves anything if the people at the line use Racklore when a stop happens. We need to see adoption per person and per shift, early enough to fix it, without turning it into surveillance.
 
-Own: `packages/rules/src/rules/adoption.py` (new), `services/api/src/api/routes/adoption.py` (new), `packages/store/src/store/adoption.py` (new, read-only queries over existing tables), `apps/web/features/adoption/**` (new), tests under your own names. No migration unless an index is needed (then 0067).
+Own: `packages/rules/src/rules/adoption.py` (new), `services/api/src/api/routes/adoption.py` (new), `packages/store/src/store/adoption.py` (new, read-only queries over existing tables), `apps/web/features/adoption/**` (new), tests under your own names. No migration unless an index is needed (then 0068).
 
 - **Signals from records we already keep**: stops on the line vs stops where someone opened troubleshooting, an answer was confirmed or rejected, or a fix was logged; by shift and by day; median minutes from stop start to first use. Channels counted separately (app, phone, Slack/Teams, floor tablet).
 - **Team level by default**: per shift and per role. Per-person view only for the line owner and admins, labelled as coaching, never ranked.
