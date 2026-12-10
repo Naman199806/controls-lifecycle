@@ -652,3 +652,8 @@ body.dark { min-height: 100vh; }
   .js .reveal:not(.is-in) { opacity: 1; transform: none; }
   .scanline { display: none; }
 }
+
+/* Q1 pilot cohort (pricing.html) */
+.cohort-list { list-style: none; margin: 24px 0 32px; padding: 0; border-top: 1px solid var(--grid); max-width: 80ch; }
+.cohort-list li { padding: 16px 0; border-bottom: 1px solid var(--grid); color: var(--muted); }
+.cohort-list strong { color: var(--ink); font-weight: 500; }

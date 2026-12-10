@@ -47,18 +47,19 @@ def test_every_page_with_a_price_leads_with_the_free_pilot_and_the_cmms():
         assert "CMMS" in text, page
 
 
-def test_pricing_page_numbers_come_from_the_price_book():
+def test_no_list_prices_on_the_site():
+    """Investor and buyer feedback (Dec 9): prices are quoted after a pilot, never listed on the public site."""
     b = book()
-    page = html("pricing.html")
-    for key in ("first_line", "extra_line"):  # brief 116: the plant cap is shown only after a pilot
-        m = re.search(rf'data-price="{key}">\$([\d,]+)', page)
-        assert m and m.group(1) == f"{b[key]:,}", key
-    for n, cell in re.findall(r'data-example="(\d+)">\$([\d,]+)', page):
-        n = int(n)
-        listed = b["first_line"] + (n - 1) * b["extra_line"]
-        expected = min(listed, b["plant_cap"]) if n > 3 else listed
-        assert cell == f"{expected:,}", n
-    assert usd(b["first_line"]) in visible_text(parse("integrators.html"))
+    for page in sorted(p.name for p in SITE.glob("*.html")):
+        text = visible_text(parse(page))
+        for key in ("first_line", "extra_line", "plant_cap"):
+            assert f"{usd(b[key])} a year" not in text and f"{usd(b[key])} for" not in text, (page, key)
+
+
+def test_pilot_page_has_the_q1_cohort():
+    text = visible_text(parse("pricing.html"))
+    assert "Q1 2027 pilot cohort: 5 plants" in text
+    assert "non-binding letter of intent" in text
 
 
 def test_pricing_page_h1_is_the_free_pilot():

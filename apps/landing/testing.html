@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How we test · Racklore</title>
+  <meta name="description" content="How Racklore is tested before it reaches a plant: Rockwell and Siemens file formats, thousands of automated tests, rules with cited sources, and what we have not done yet.">
+  <meta name="theme-color" content="#1e1e1e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="m15.5 11 2 2 4-4"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/><path d="M3 3l18 18"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 1.4-1.3a4 4 0 0 0-5-5L3 9.3 9.3 3l1.4 1.3a4 4 0 0 0 4 2Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  </svg>
+
+  <header class="site-header is-solid">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="index.html" aria-label="Racklore home">
+        <svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg>
+        <span>Racklore</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html#tour">Product</a>
+        <a href="pricing.html">Pilot program</a>
+        <a href="security.html" aria-current="page">Security</a>
+        <a href="customers.html">Customers</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="btn btn-outline btn-sm" href="index.html#waitlist">Join the waitlist</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section dark page-hero" aria-labelledby="testing-title">
+      <div class="wrap">
+        <p class="kicker">How we test</p>
+        <h1 id="testing-title">Tested before it reaches your line.</h1>
+        <p class="section-lede">Racklore gives answers people act on at 2 a.m. Here is how we check it, and what we have not done yet.</p>
+      </div>
+    </section>
+
+    <section class="section" id="formats" aria-labelledby="formats-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Real formats</p>
+          <h2 id="formats-title">Built on the files plants already have.</h2>
+        </div>
+        <div class="grid-3">
+          <div class="card"><h3>Controller projects</h3><p>Rockwell L5X, Siemens AML and Mitsubishi GX exports, plus robot backups. Each reader is tested on sample projects we write in those formats, including messy ones.</p></div>
+          <div class="card"><h3>Never customer files</h3><p>Our test data is synthetic: written by us to look like real plants, so no customer's project ever sits in our code or tests.</p></div>
+          <div class="card"><h3>Messy on purpose</h3><p>Spares sheets with typos, free-text work orders, odd tag names. Plants' data is messy, so our test data is too.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="automated" aria-labelledby="automated-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Every change</p>
+          <h2 id="automated-title">More than 4,500 automated tests run on every change.</h2>
+        </div>
+        <div class="grid-3">
+          <div class="card"><h3>Readers and rules</h3><p>File readers, part-number matching and every rule that decides cost or safety, each with its own tests.</p></div>
+          <div class="card"><h3>Data walls</h3><p>Database tests prove one plant can never see another plant's data, and that drafts stay private until published.</p></div>
+          <div class="card"><h3>Every page, two sizes</h3><p>A browser robot opens every page of the app at desktop and phone widths and fails the build on any broken page.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="rules" aria-labelledby="rules-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Who decides</p>
+          <h2 id="rules-title">Rules decide. AI explains, and cites its source.</h2>
+        </div>
+        <div class="grid-3">
+          <div class="card"><h3>Cited rules</h3><p>Whether a part is discontinued or a replacement fits is a fixed rule with a source, such as the maker's own lifecycle page. Example: the 1756-ENBT, discontinued December 31, 2021, with the 1756-EN2T as its functional replacement.</p></div>
+          <div class="card"><h3>Cited answers</h3><p>Every troubleshooting answer links the PLC rung, manual page or past work order it came from, so a person can check it.</p></div>
+          <div class="card"><h3>Read-only</h3><p>Racklore never writes to a PLC, robot, MES or CMMS. A person approves every change to the line's official knowledge.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="not-yet" aria-labelledby="not-yet-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Honestly</p>
+          <h2 id="not-yet-title">What we have not done yet.</h2>
+          <p class="section-lede">Racklore has not yet run on a live customer line. That starts with the Q1 2027 pilot cohort. We will publish each plant's measured results here as a case study, only with that plant's written approval.</p>
+        </div>
+        <a class="btn btn-primary" href="pricing.html#cohort">Apply for the Q1 pilot cohort</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer dark">
+    <div class="wrap footer-inner">
+      <div class="footer-cols">
+        <nav class="footer-col" aria-label="Racklore">
+          <p class="footer-head"><a class="wordmark" href="index.html" aria-label="Racklore home"><svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg><span>Racklore</span></a></p>
+          <a href="about.html">About</a>
+          <a href="customers.html">Customers</a>
+          <a href="integrators.html">Integrators</a>
+        </nav>
+        <nav class="footer-col" aria-label="Product">
+          <p class="footer-head">Product</p>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#line-main">Line main</a>
+          <a href="index.html#cap-kpis">OEE and KPIs</a>
+          <a href="index.html#cap-troubleshooting">Troubleshooting</a>
+          <a href="index.html#cap-spares">Spares</a>
+          <a href="testing.html">How we test</a>
+        </nav>
+        <nav class="footer-col" aria-label="Use cases">
+          <p class="footer-head">Use cases</p>
+          <a href="index.html#uc-tab-owners">Line owners</a>
+          <a href="index.html#uc-tab-maint">Maintenance</a>
+          <a href="index.html#uc-tab-controls">Controls engineers</a>
+        </nav>
+        <nav class="footer-col" aria-label="Company">
+          <p class="footer-head">Company</p>
+          <a href="security.html">Security</a>
+          <a href="pricing.html">Pilot program</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-fine">© 2026 Racklore · The AI partner for line owners · Read-only · No tracking, no cookies</p>
+        <p class="footer-legal"><a href="about.html#data">Privacy</a><span aria-hidden="true"> / </span><a href="pricing.html#terms">Terms</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
