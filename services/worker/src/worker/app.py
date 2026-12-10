@@ -19,7 +19,7 @@ def backoff_seconds(retries: int) -> float:
 def make_app() -> Celery:
     url = os.environ.get("REDIS_URL", "memory://")
     app = Celery("worker", broker=url, backend=url if url.startswith("redis") else "cache+memory://",
-                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad",
+                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cockpit_digest", "worker.jobs_chat",
                           "worker.tasks.bulletins", "worker.schedules.jobs",
                           "worker.tasks.partner_sync"])
     app.conf.update(
@@ -40,6 +40,8 @@ def make_app() -> Celery:
                                              "schedule": crontab(minute=15, hour=3)},
                        "notifications-tick": {"task": "worker.notifications_tick",
                                               "schedule": crontab(minute="*/5")},
+                       "cockpit-digest": {"task": "worker.send_cockpit_digest",
+                                          "schedule": crontab(minute="*/5")},
                        "daily-partner-sync": {"task": "worker.daily_partner_sync",
                                               "schedule": crontab(minute=45, hour=4)}},
     )

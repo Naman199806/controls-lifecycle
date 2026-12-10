@@ -13,6 +13,7 @@ dependencies = [
     "parser",  # local packages: pip install -e ../../packages/parser ../../packages/rules ../../packages/ai
     "ai",
     "cad",  # local: pip install -e ../../packages/cad (pure Python templates and checks)
+    "reports",  # local: pip install -e ../../packages/reports (LOI PDF, pure Python)
     "rules",
     "openpyxl>=3.1",  # risk report export (pure Python)
     "reportlab>=4.0",

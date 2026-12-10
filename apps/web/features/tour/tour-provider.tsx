@@ -5,11 +5,14 @@ import {
   useSyncExternalStore, type ReactNode,
 } from "react";
 import { Button, cx } from "@/components/ui/primitives";
+import { API_CONFIGURED } from "@/lib/api";
+import { DEMO_LINE } from "../demo";
+import { DEMO_PROFILE_KEY, clearDemoState, demoHomeProfile } from "./demo-state";
 import {
   IDLE, activeSteps, keyAction, placePopover, progressLabel, readSeen, reduce, routeFound, routeMatches, startRequested, stepPath,
   writeSeen, type Placement, type Rect, type TourAction, type TourStep,
 } from "./machine";
-import { TOUR_STEPS } from "./steps";
+import { TOUR_NAME, TOUR_STEPS } from "./steps";
 
 interface TourApi {
   start: () => void;
@@ -34,8 +37,42 @@ function markSeen() {
   window.dispatchEvent(new Event(SEEN_EVENT));
 }
 
+/** Offline demo only: wipe the demo's browser state and reload Home, as on a first visit. */
+export function resetDemo(): void {
+  if (API_CONFIGURED) return;
+  let session: Storage | undefined;
+  try { session = window.sessionStorage; } catch { session = undefined; }
+  clearDemoState([storage(), session]);
+  // A full reload on purpose: the offline mocks keep state in memory too, and only a reload resets them.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign("/");
+}
+
 /**
- * Guided demo tour (investor mode). Mounted once in app/layout.tsx around the app shell, so it survives
+ * The tour starts on Home showing the demo line's cockpit. In the offline demo, make the demo user the engineer who
+ * owns that line (their Home is the cockpit) and reload with `?tour=1` so the persona is read again. Returns true when
+ * a reload was started. With a real API, Home is whatever the signed-in person's Home is.
+ */
+function ensureDemoHome(): boolean {
+  if (API_CONFIGURED) return false;
+  const st = storage();
+  if (!st) return false;
+  try {
+    const next = demoHomeProfile(st.getItem(DEMO_PROFILE_KEY), DEMO_LINE.id);
+    if (next == null) return false;
+    st.setItem(DEMO_PROFILE_KEY, next);
+    if (st.getItem(DEMO_PROFILE_KEY) !== next) return false;      // storage refused: start here instead of looping
+  } catch {
+    return false;
+  }
+  // A full reload on purpose: the persona provider reads the stored profile once per load.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign("/?tour=1");
+  return true;
+}
+
+/**
+ * Guided demo tour (investor mode, "Show me Racklore"). Mounted once in app/layout.tsx around the app shell, so it survives
  * client-side navigation between the pages it walks through. Starts from `?tour=1` or `useTour().start()`.
  */
 export function TourProvider({ children }: { children: ReactNode }) {
@@ -53,16 +90,21 @@ export function TourProvider({ children }: { children: ReactNode }) {
   // focus fell to <body>). Taken at start, since the overlay remounts and moves focus on each step.
   const opener = useRef<HTMLElement | null>(null);
   const start = useCallback(() => {
+    if (ensureDemoHome()) return;
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dispatch({ type: "start" });
   }, [dispatch]);
   const running = state.status === "running";
+  const wasRunning = useRef(false);
   useEffect(() => {
-    if (running || !opener.current) return;
+    if (running) { wasRunning.current = true; return; }
+    if (!wasRunning.current) return;
+    wasRunning.current = false;
     const el = opener.current;
     opener.current = null;
     // Next keeps a left route mounted but hidden, so "connected" is not enough: it must be visible.
-    if (el.isConnected && el !== document.body && el.checkVisibility()) { el.focus({ preventScroll: true }); return; }
+    // No opener when the tour started from ?tour=1 (for example after the demo reload): use the heading.
+    if (el && el.isConnected && el !== document.body && el.checkVisibility()) { el.focus({ preventScroll: true }); return; }
     // The tour moved to other pages: land on this page's heading instead of <body>.
     const heading = document.querySelector<HTMLElement>("main h1") ?? document.querySelector<HTMLElement>("main");
     if (!heading) return;
@@ -113,14 +155,23 @@ function fillAndSubmit(field: HTMLInputElement | HTMLTextAreaElement, value: str
   requestAnimationFrame(() => field.form?.requestSubmit());
 }
 
+/** `?tour=1` starts the tour, then leaves the address bar (Home shows the person's own Home, not the dashboard). */
 function StartFromQuery({ onStart }: { onStart: () => void }) {
-  const search = useSearchParams().toString();
+  const params = useSearchParams();
+  const search = params.toString();
+  const pathname = usePathname();
+  const router = useRouter();
   const handled = useRef<string | null>(null);
   useEffect(() => {
     if (handled.current === search) return;
     handled.current = search;
-    if (startRequested(search)) onStart();
-  }, [search, onStart]);
+    if (!startRequested(search)) return;
+    onStart();
+    const rest = new URLSearchParams(search);
+    rest.delete("tour");
+    const q = rest.toString();
+    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+  }, [search, onStart, pathname, router]);
   return null;
 }
 
@@ -160,6 +211,11 @@ const PAD = 6;
 /** How long to wait for a page's data before showing the step without a highlight. */
 const FIND_TIMEOUT_MS = 8000;
 const FALLBACK_AFTER_MS = 2500;
+/** A use-case step whose demo data never shows up is skipped after this long. */
+const SKIP_AFTER_MS = 4000;
+
+const anyVisible = (selectors: string[]) =>
+  selectors.some((sel) => Array.from(document.querySelectorAll(sel)).some(visible));
 
 function TourOverlay({ steps, index, device, dispatch, onFinish }: {
   steps: TourStep[]; index: number; device: string | null; dispatch: (a: TourAction) => void; onFinish: () => void;
@@ -198,6 +254,11 @@ function TourOverlay({ steps, index, device, dispatch, onFinish }: {
         const field = Array.from(document.querySelectorAll<HTMLInputElement>(step.fill.field)).find(visible);
         if (field) { fillAndSubmit(field, step.fill.value); filled = true; }
         else if (Date.now() - started < FIND_TIMEOUT_MS) { timer = window.setTimeout(look, 120); return; }
+      }
+      if (step.skipUnless && !anyVisible(step.skipUnless)) {
+        if (Date.now() - started < SKIP_AFTER_MS) { timer = window.setTimeout(look, 120); return; }
+        dispatch({ type: "skip" });                   // this use case's page or demo data is not there yet
+        return;
       }
       const el = findTarget(step, Date.now() - started > FALLBACK_AFTER_MS);
       if (!el && Date.now() - started < FIND_TIMEOUT_MS) { timer = window.setTimeout(look, 120); return; }
@@ -285,7 +346,7 @@ function TourOverlay({ steps, index, device, dispatch, onFinish }: {
           }} />
       )}
 
-      <div ref={card} role="dialog" aria-modal="false" aria-labelledby={titleId} aria-describedby={bodyId} data-tour-card
+      <div ref={card} role="dialog" aria-modal="false" aria-roledescription={TOUR_NAME} aria-labelledby={titleId} aria-describedby={bodyId} data-tour-card
         className={cx(
           "fixed z-[60] border border-line bg-surface shadow-pop",
           sheet ? "inset-x-0 bottom-0 rounded-t-lg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3"
@@ -296,8 +357,14 @@ function TourOverlay({ steps, index, device, dispatch, onFinish }: {
         {sheet && <div aria-hidden className="mx-auto mb-2 h-1 w-10 rounded-full bg-line-strong" />}
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-medium uppercase tracking-wide text-accent-strong tabular-nums">{progress}</p>
-          <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "exit" })} aria-label="Exit tour"
-            className="-mr-2 h-10 md:h-8">Exit</Button>
+          <div className="-mr-2 flex items-center gap-1">
+            {!API_CONFIGURED && (
+              <Button variant="ghost" size="sm" onClick={resetDemo} className="h-10 md:h-8"
+                title="Clear the demo's changes in this browser and start again from Home">Reset demo</Button>
+            )}
+            <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "exit" })} aria-label="Exit tour"
+              className="h-10 md:h-8">Exit</Button>
+          </div>
         </div>
         <h2 id={titleId} className="mt-1 text-base font-semibold text-ink">{step.title}</h2>
         <p id={bodyId} className="mt-1 text-sm text-ink-muted">{ready ? step.body : "Loading this page…"}</p>

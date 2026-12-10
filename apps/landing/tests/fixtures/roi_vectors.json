@@ -1,0 +1,186 @@
+[
+  {
+    "inputs": {
+      "industry": "custom",
+      "cost_per_hour": 10000,
+      "stops_per_month": 20,
+      "minutes_to_fix": 30,
+      "repeat_share_pct": 40,
+      "lines": 2
+    },
+    "expected": {
+      "cost_per_hour": 10000.0,
+      "downtime_hours_today": 240.0,
+      "downtime_cost_today": 2400000,
+      "downtime_hours_after": 172.8,
+      "saving_per_year": 672000,
+      "price_per_year": 9000,
+      "payback_weeks": 0.7,
+      "half_saving_per_year": 348000,
+      "half_payback_weeks": 1.4,
+      "sensitivity_text": "At half these effects (10% shorter fixes, 12.5% fewer repeat stops): saving $348,000 a year, payback in 1.4 weeks.",
+      "payback_text": "Payback in 0.7 weeks."
+    }
+  },
+  {
+    "inputs": {
+      "industry": "industrial",
+      "stops_per_month": 20,
+      "minutes_to_fix": 30,
+      "repeat_share_pct": 30,
+      "lines": 1
+    },
+    "expected": {
+      "cost_per_hour": 10000.0,
+      "downtime_hours_today": 120.0,
+      "downtime_cost_today": 1200000,
+      "downtime_hours_after": 88.8,
+      "saving_per_year": 312000,
+      "price_per_year": 6000,
+      "payback_weeks": 1.0,
+      "half_saving_per_year": 160500,
+      "half_payback_weeks": 2.0,
+      "sensitivity_text": "At half these effects (10% shorter fixes, 12.5% fewer repeat stops): saving $160,500 a year, payback in 2 weeks.",
+      "payback_text": "Payback in 1 week."
+    }
+  },
+  {
+    "inputs": {
+      "industry": "fmcg",
+      "stops_per_month": 12,
+      "minutes_to_fix": 45,
+      "repeat_share_pct": 35,
+      "lines": 3
+    },
+    "expected": {
+      "cost_per_hour": 36000.0,
+      "downtime_hours_today": 324.0,
+      "downtime_cost_today": 11664000,
+      "downtime_hours_after": 236.52,
+      "saving_per_year": 3149280,
+      "price_per_year": 12000,
+      "payback_weeks": 0.2,
+      "half_saving_per_year": 1625670,
+      "half_payback_weeks": 0.4,
+      "sensitivity_text": "At half these effects (10% shorter fixes, 12.5% fewer repeat stops): saving $1,625,670 a year, payback in 0.4 weeks.",
+      "payback_text": "Payback in 0.2 weeks."
+    }
+  },
+  {
+    "inputs": {
+      "industry": "automotive",
+      "stops_per_month": 8,
+      "minutes_to_fix": 22,
+      "repeat_share_pct": 20,
+      "lines": 5
+    },
+    "expected": {
+      "cost_per_hour": 2300000.0,
+      "downtime_hours_today": 176.0,
+      "downtime_cost_today": 404800000,
+      "downtime_hours_after": 133.76,
+      "saving_per_year": 97152000,
+      "price_per_year": 18000,
+      "payback_weeks": 0.1,
+      "half_saving_per_year": 49588000,
+      "half_payback_weeks": 0.1,
+      "sensitivity_text": "At half these effects (10% shorter fixes, 12.5% fewer repeat stops): saving $49,588,000 a year, payback in 0.1 weeks.",
+      "payback_text": "Payback in 0.1 weeks."
+    }
+  },
+  {
+    "inputs": {
+      "industry": "custom",
+      "cost_per_hour": 1250.5,
+      "stops_per_month": 3.5,
+      "minutes_to_fix": 17,
+      "repeat_share_pct": 12.5,
+      "lines": 1,
+      "fix_time_reduction_pct": 7,
+      "repeat_reduction_pct": 33
+    },
+    "expected": {
+      "cost_per_hour": 1250.5,
+      "downtime_hours_today": 11.9,
+      "downtime_cost_today": 14881,
+      "downtime_hours_after": 10.61,
+      "saving_per_year": 1613,
+      "price_per_year": 6000,
+      "payback_weeks": 193.5,
+      "half_saving_per_year": 817,
+      "half_payback_weeks": 381.9,
+      "sensitivity_text": "At half these effects (3.5% shorter fixes, 16.5% fewer repeat stops): saving $817 a year, payback in 381.9 weeks.",
+      "payback_text": "Payback in 193.5 weeks."
+    }
+  },
+  {
+    "inputs": {
+      "industry": "custom",
+      "cost_per_hour": 900,
+      "stops_per_month": 1,
+      "minutes_to_fix": 5,
+      "repeat_share_pct": 0,
+      "lines": 12
+    },
+    "expected": {
+      "cost_per_hour": 900.0,
+      "downtime_hours_today": 12.0,
+      "downtime_cost_today": 10800,
+      "downtime_hours_after": 9.6,
+      "saving_per_year": 2160,
+      "price_per_year": 39000,
+      "payback_weeks": 938.9,
+      "half_saving_per_year": 1080,
+      "half_payback_weeks": 1877.8,
+      "sensitivity_text": "At half these effects (10% shorter fixes, 12.5% fewer repeat stops): saving $1,080 a year, payback in 1877.8 weeks.",
+      "payback_text": "Payback in 938.9 weeks."
+    }
+  },
+  {
+    "inputs": {
+      "industry": "fmcg",
+      "stops_per_month": 0,
+      "minutes_to_fix": 30,
+      "repeat_share_pct": 50,
+      "lines": 1
+    },
+    "expected": {
+      "cost_per_hour": 36000.0,
+      "downtime_hours_today": 0.0,
+      "downtime_cost_today": 0,
+      "downtime_hours_after": 0.0,
+      "saving_per_year": 0,
+      "price_per_year": 6000,
+      "payback_weeks": null,
+      "half_saving_per_year": 0,
+      "half_payback_weeks": null,
+      "sensitivity_text": "At half these effects (10% shorter fixes, 12.5% fewer repeat stops): saving $0 a year, no payback.",
+      "payback_text": "No payback: these assumptions give no saving."
+    }
+  },
+  {
+    "inputs": {
+      "industry": "industrial",
+      "cost_per_hour": 4000,
+      "stops_per_month": 40,
+      "minutes_to_fix": 60,
+      "repeat_share_pct": 100,
+      "lines": 200,
+      "fix_time_reduction_pct": 0,
+      "repeat_reduction_pct": 0
+    },
+    "expected": {
+      "cost_per_hour": 4000.0,
+      "downtime_hours_today": 96000.0,
+      "downtime_cost_today": 384000000,
+      "downtime_hours_after": 96000.0,
+      "saving_per_year": 0,
+      "price_per_year": 603000,
+      "payback_weeks": null,
+      "half_saving_per_year": 0,
+      "half_payback_weeks": null,
+      "sensitivity_text": "At half these effects (0% shorter fixes, 0% fewer repeat stops): saving $0 a year, no payback.",
+      "payback_text": "No payback: these assumptions give no saving."
+    }
+  }
+]

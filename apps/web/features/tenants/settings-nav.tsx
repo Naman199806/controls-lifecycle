@@ -13,6 +13,7 @@ const ITEMS = [
   { href: "/settings/integrations/partners", label: "Partners", hint: "Copia, SPARETECH" },
   { href: "/settings/plan", label: "Plan", hint: "Pilot, quotes, integrator" },
   { href: "/settings/references", label: "References", hint: "Stories and reference calls" },
+  { href: "/settings/case-studies", label: "Case studies", hint: "Pilot results the plant approves" },
   { href: "/settings/audit", label: "Audit trail", hint: "Who did what, when" },
   { href: "/settings/notifications", label: "Notifications", hint: "Reports and alerts" },
   { href: "/settings/security", label: "Security", hint: "SSO, export, deletion" },

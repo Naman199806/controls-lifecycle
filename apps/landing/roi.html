@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What downtime costs, and what Racklore could save · Racklore</title>
+  <meta name="description" content="Enter your stops, minutes to fix and cost per downtime hour. See the downtime cost a year, an estimated saving with every assumption shown, the price and the payback. Runs in your browser; nothing is sent or stored.">
+  <meta name="theme-color" content="#1e1e1e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-subset-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="roi.css">
+  <script src="roi.js" defer></script>
+</head>
+<body class="roi-page">
+  <a class="skip" href="#main">Skip to the calculator</a>
+
+  <header class="site-header is-solid">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="index.html" aria-label="Racklore home">
+        <svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg>
+        <span>Racklore</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html#tour">Product</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="security.html">Security</a>
+        <a href="customers.html">Customers</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="btn btn-outline btn-sm" href="index.html#waitlist">Join the waitlist</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section dark page-hero roi-hero" aria-labelledby="roi-title">
+      <div class="wrap">
+        <p class="kicker">Downtime cost and ROI</p>
+        <h1 id="roi-title">What unplanned downtime costs your plant</h1>
+        <p class="section-lede">Enter your stops, how long they take to fix and what an hour of downtime costs you. You see the cost a year, what Racklore could save on assumptions you can change, the price and the payback. Every number shows how it was worked out.</p>
+        <p class="lead-offer">Runs in your browser. Nothing you type is sent or stored, and this page sets no cookies.</p>
+      </div>
+    </section>
+
+    <section class="section roi-section" aria-labelledby="calc-title">
+      <div class="wrap roi-grid">
+        <form id="roi-form" class="roi-form" novalidate>
+          <h2 id="calc-title" class="roi-h2">Your plant</h2>
+          <p class="roi-hint">Example figures are filled in. Replace them with your own.</p>
+
+          <div class="roi-field">
+            <label for="industry">Industry</label>
+            <select id="industry" name="industry" aria-describedby="industry-hint">
+              <option value="industrial" selected>Other industrial ($10,000 an hour, ABB survey, low end)</option>
+              <option value="fmcg">FMCG / consumer packaged goods ($36,000 an hour, Siemens 2024)</option>
+              <option value="automotive">Automotive ($2.3 million an hour, Siemens 2024)</option>
+              <option value="custom">Your own figure</option>
+            </select>
+            <p id="industry-hint" class="roi-hint">Sets a cited default cost per hour. Industry figures are used only for their own industry.</p>
+          </div>
+          <div class="roi-field">
+            <label for="cost_per_hour">Your cost per downtime hour (USD)</label>
+            <input id="cost_per_hour" name="cost_per_hour" type="number" inputmode="decimal" min="0" step="any" placeholder="10000" aria-describedby="cost-hint">
+            <p id="cost-hint" class="roi-hint">Leave empty to use the industry figure. Lost margin, overtime and scrap for one hour of a stopped line.</p>
+          </div>
+          <div class="roi-row">
+            <div class="roi-field">
+              <label for="stops_per_month">Unplanned stops per month, per line</label>
+              <input id="stops_per_month" name="stops_per_month" type="number" inputmode="decimal" min="0" step="any" value="20" required>
+            </div>
+            <div class="roi-field">
+              <label for="minutes_to_fix">Average minutes to fix</label>
+              <input id="minutes_to_fix" name="minutes_to_fix" type="number" inputmode="decimal" min="0" step="any" value="30" required>
+            </div>
+          </div>
+          <div class="roi-row">
+            <div class="roi-field">
+              <label for="repeat_share_pct">Share of stops that are repeats (%)</label>
+              <input id="repeat_share_pct" name="repeat_share_pct" type="number" inputmode="decimal" min="0" max="100" step="any" value="30" required>
+            </div>
+            <div class="roi-field">
+              <label for="lines">Lines</label>
+              <input id="lines" name="lines" type="number" inputmode="numeric" min="1" max="200" step="1" value="1" required>
+            </div>
+          </div>
+
+          <fieldset class="roi-assumptions">
+            <legend>Racklore effect <span class="roi-tag">assumption, adjust to your plant</span></legend>
+            <p class="roi-hint">Conservative starting points, not measured results. Change them to what you believe for your plant.</p>
+            <div class="roi-row">
+              <div class="roi-field">
+                <label for="fix_time_reduction_pct">Minutes to fix reduced by (%)</label>
+                <input id="fix_time_reduction_pct" name="fix_time_reduction_pct" type="number" inputmode="decimal" min="0" max="100" step="any" value="20" required>
+              </div>
+              <div class="roi-field">
+                <label for="repeat_reduction_pct">Repeat stops reduced by (%)</label>
+                <input id="repeat_reduction_pct" name="repeat_reduction_pct" type="number" inputmode="decimal" min="0" max="100" step="any" value="25" required>
+              </div>
+            </div>
+            <button id="roi-reset" class="btn btn-sm btn-secondary" type="button">Reset assumptions</button>
+          </fieldset>
+          <p id="roi-error" class="roi-error" role="alert" hidden></p>
+        </form>
+
+        <div id="roi-results" class="roi-results" aria-live="polite" aria-labelledby="results-title">
+          <h2 id="results-title" class="roi-h2">The estimate</h2>
+          <p class="roi-print-only">Downtime cost and ROI estimate from racklore.ai/roi.html, <span id="print-date"></span>.</p>
+          <dl class="roi-stats">
+            <div class="roi-stat">
+              <dt>Downtime cost a year today</dt>
+              <dd id="out-cost">-</dd>
+              <dd class="roi-sub" id="out-hours"></dd>
+            </div>
+            <div class="roi-stat is-accent">
+              <dt>Estimated saving a year</dt>
+              <dd id="out-saving">-</dd>
+              <dd class="roi-sub" id="out-saving-hours"></dd>
+            </div>
+            <div class="roi-stat">
+              <dt>Racklore price</dt>
+              <dd id="out-price">-</dd>
+              <dd class="roi-sub" id="out-price-lines"></dd>
+            </div>
+            <div class="roi-stat">
+              <dt>Payback</dt>
+              <dd id="out-payback">-</dd>
+              <dd class="roi-sub">price a year / weekly saving</dd>
+            </div>
+          </dl>
+          <p class="roi-sensitivity" id="out-sensitivity"></p>
+          <p class="roi-source"><span id="out-cost-source"></span> <a id="out-cost-link" href="#sources" rel="noopener" hidden>Source</a></p>
+          <h3 class="roi-h3">How it is worked out</h3>
+          <ol class="roi-formulas" id="out-formulas"></ol>
+          <p class="roi-fine">An estimate for planning, not a guarantee. The Racklore effects are assumptions, not measured results. Price: first line free for 30 days, then the per-line price from our <a href="pricing.html">price list</a>; plant pricing after your pilot. Read-only: we never write to a PLC, MES or CMMS.</p>
+          <div class="roi-actions">
+            <button id="roi-pdf" class="btn btn-primary" type="button">Download as PDF</button>
+            <a class="btn btn-outline" href="index.html#waitlist">Start a free pilot</a>
+          </div>
+          <p class="roi-hint roi-no-print">Download as PDF opens your browser's print dialog: choose Save as PDF for a one-page copy for your budget holder.</p>
+        </div>
+      </div>
+      <noscript><div class="wrap"><p class="roi-hint">The calculator needs JavaScript. The formulas: downtime cost a year = stops per month x 12 x lines x minutes to fix / 60 x cost per hour.</p></div></noscript>
+    </section>
+
+    <section class="section section-alt" id="sources" aria-labelledby="sources-title">
+      <div class="wrap">
+        <h2 id="sources-title" class="roi-h2">Sources</h2>
+        <p class="roi-hint">Each figure is quoted as published, with its year, and used only for its own industry. These surveys cover large manufacturers; your own cost per hour may be far lower, so enter it when you have it.</p>
+        <ul class="roi-sources">
+          <li>Automotive: $2.3 million per hour of downtime. <a href="https://assets.new.siemens.com/siemens/assets/api/uuid:1b43afb5-2d07-47f7-9eb7-893fe7d0bc59/TCOD-2024_original.pdf" rel="noopener">Siemens, The True Cost of Downtime 2024</a>.</li>
+          <li>FMCG/CPG: about $36,000 per hour of downtime. <a href="https://blog.siemens.com/2024/07/the-true-cost-of-an-hours-downtime-an-industry-analysis/" rel="noopener">Siemens blog summary of The True Cost of Downtime 2024, July 2024</a>.</li>
+          <li>Most industrial respondents put sudden downtime at $10,000 to $500,000 per hour; the default here is the low end. <a href="https://new.abb.com/news/detail/129763" rel="noopener">ABB news release</a>.</li>
+          <li>Unplanned downtime costs the world's 500 largest companies about $1.4 trillion a year, 11% of revenue (8% in 2019). <a href="https://assets.new.siemens.com/siemens/assets/api/uuid:1b43afb5-2d07-47f7-9eb7-893fe7d0bc59/TCOD-2024_original.pdf" rel="noopener">Siemens, The True Cost of Downtime 2024</a>.</li>
+        </ul>
+        <p class="roi-hint">The price comes from our <a href="pricing.html">price list</a>. The Racklore effects (20% shorter fixes, 25% fewer repeat stops) are our assumptions for you to adjust; we will replace them with pilot results once plants have measured them.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer dark">
+    <div class="wrap footer-inner">
+      <div class="footer-cols">
+        <nav class="footer-col" aria-label="Racklore">
+          <p class="footer-head"><a class="wordmark" href="index.html" aria-label="Racklore home"><svg class="logo-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.75" y="0.75" width="22.5" height="22.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="10.6" y="6" width="2.8" height="12" fill="#e8890c"/><rect x="15.2" y="6" width="2.8" height="12" fill="currentColor"/></svg><span>Racklore</span></a></p>
+          <a href="about.html">About</a>
+          <a href="customers.html">Customers</a>
+          <a href="integrators.html">Integrators</a>
+        </nav>
+        <nav class="footer-col" aria-label="Product">
+          <p class="footer-head">Product</p>
+          <a href="index.html#how">How it works</a>
+          <a href="index.html#line-main">Line main</a>
+          <a href="index.html#cap-kpis">OEE and KPIs</a>
+          <a href="index.html#cap-troubleshooting">Troubleshooting</a>
+          <a href="index.html#cap-spares">Spares</a>
+        </nav>
+        <nav class="footer-col" aria-label="Use cases">
+          <p class="footer-head">Use cases</p>
+          <a href="index.html#uc-tab-owners">Line owners</a>
+          <a href="index.html#uc-tab-maint">Maintenance</a>
+          <a href="index.html#uc-tab-controls">Controls engineers</a>
+        </nav>
+        <nav class="footer-col" aria-label="Company">
+          <p class="footer-head">Company</p>
+          <a href="security.html">Security</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="index.html#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-fine">© 2026 Racklore · The AI partner for line owners · Read-only · No tracking, no cookies</p>
+        <p class="footer-legal"><a href="about.html#data">Privacy</a><span aria-hidden="true"> / </span><a href="pricing.html#terms">Terms</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
