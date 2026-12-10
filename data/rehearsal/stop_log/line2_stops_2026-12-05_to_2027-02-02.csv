@@ -1,0 +1,95 @@
+Start Time,End Time,Machine,Line,Reason Code,Reason,Category
+2026-12-05 05:00,2026-12-05 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-06 05:00,2026-12-06 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-06 07:10,2026-12-06 08:45,Filler,Line 2,F201,Bottle Jam Infeed,Unplanned
+2026-12-07 05:00,2026-12-07 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-08 05:00,2026-12-08 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-08 14:30,2026-12-08 15:40,Capper,Line 2,C22,Capper Torque Flt,Unplanned
+2026-12-09 05:00,2026-12-09 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-09 14:00,2026-12-09 14:50,Labeler,Line 2,CO,Changeover,Planned
+2026-12-10 05:00,2026-12-10 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-10 09:05,2026-12-10 10:55,Filler,Line 2,F201,Bottle Jam Infeed,Unplanned
+2026-12-11 05:00,2026-12-11 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-12 05:00,2026-12-12 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-12 22:40,2026-12-12 23:35,Labeler,Line 2,L05,Label Web Break,Unplanned
+2026-12-13 05:00,2026-12-13 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-14 03:15,2026-12-14 04:35,Case Packer,Line 2,CP31,Carton Jam,Unplanned
+2026-12-14 05:00,2026-12-14 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-15 05:00,2026-12-15 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-15 11:20,2026-12-15 13:20,Filler,Line 2,F310,Low Co2 Press,Unplanned
+2026-12-16 05:00,2026-12-16 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-16 14:00,2026-12-16 14:50,Labeler,Line 2,CO,Changeover,Planned
+2026-12-17 05:00,2026-12-17 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-17 16:45,2026-12-17 18:10,Capper,Line 2,C22,Capper Torque Flt,Unplanned
+2026-12-18 05:00,2026-12-18 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-19 05:00,2026-12-19 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-19 06:00,2026-12-19 06:40,Palletizer,Line 2,P08,Light Curtain Trip,Unplanned
+2026-12-20 05:00,2026-12-20 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-21 05:00,2026-12-21 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-21 13:10,2026-12-21 14:50,Filler,Line 2,F201,Bottle Jam Infeed,Unplanned
+2026-12-22 05:00,2026-12-22 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-23 05:00,2026-12-23 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-23 08:30,2026-12-23 09:35,Labeler,Line 2,L05,Label Web Break,Unplanned
+2026-12-23 14:00,2026-12-23 14:50,Labeler,Line 2,CO,Changeover,Planned
+2026-12-24 05:00,2026-12-24 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-25 05:00,2026-12-25 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-26 05:00,2026-12-26 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-26 19:55,2026-12-26 21:25,Case Packer,Line 2,CP31,Carton Jam,Unplanned
+2026-12-27 05:00,2026-12-27 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-28 05:00,2026-12-28 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-28 10:40,2026-12-28 11:25,Capper,Line 2,C14,Cap Chute Empty,Unplanned
+2026-12-29 05:00,2026-12-29 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-30 05:00,2026-12-30 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2026-12-30 05:25,2026-12-30 07:10,Filler,Line 2,F201,Bottle Jam Infeed,Unplanned
+2026-12-30 14:00,2026-12-30 14:50,Labeler,Line 2,CO,Changeover,Planned
+2026-12-31 05:00,2026-12-31 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-01 05:00,2027-01-01 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-02 05:00,2027-01-02 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-02 15:15,2027-01-02 16:30,Capper,Line 2,C22,Capper Torque Flt,Unplanned
+2027-01-03 05:00,2027-01-03 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-04 05:00,2027-01-04 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-05 05:00,2027-01-05 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-05 08:20,2027-01-05 09:20,Filler,Line 2,F201,Bottle Jam Infeed,Unplanned
+2027-01-06 05:00,2027-01-06 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-06 14:00,2027-01-06 14:50,Labeler,Line 2,CO,Changeover,Planned
+2027-01-07 05:00,2027-01-07 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-07 13:00,2027-01-07 13:50,Capper,Line 2,C22,Capper Torque Flt,Unplanned
+2027-01-08 05:00,2027-01-08 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-09 05:00,2027-01-09 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-09 21:35,2027-01-09 22:15,Labeler,Line 2,L05,Label Web Break,Unplanned
+2027-01-10 05:00,2027-01-10 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-11 05:00,2027-01-11 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-12 05:00,2027-01-12 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-12 06:50,2027-01-12 07:35,Filler,Line 2,F201,Bottle Jam Infeed,Unplanned
+2027-01-13 05:00,2027-01-13 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-13 14:00,2027-01-13 14:50,Labeler,Line 2,CO,Changeover,Planned
+2027-01-14 05:00,2027-01-14 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-14 10:10,2027-01-14 11:05,Case Packer,Line 2,CP31,Carton Jam,Unplanned
+2027-01-15 05:00,2027-01-15 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-16 05:00,2027-01-16 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-16 17:30,2027-01-16 18:00,Palletizer,Line 2,P08,Light Curtain Trip,Unplanned
+2027-01-17 05:00,2027-01-17 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-18 05:00,2027-01-18 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-19 05:00,2027-01-19 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-19 09:45,2027-01-19 10:55,Filler,Line 2,F310,Low Co2 Press,Unplanned
+2027-01-20 05:00,2027-01-20 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-20 14:00,2027-01-20 14:50,Labeler,Line 2,CO,Changeover,Planned
+2027-01-21 04:15,2027-01-21 04:50,Capper,Line 2,C14,Cap Chute Empty,Unplanned
+2027-01-21 05:00,2027-01-21 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-22 05:00,2027-01-22 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-23 05:00,2027-01-23 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-23 12:00,2027-01-23 12:35,Labeler,Line 2,L05,Label Web Break,Unplanned
+2027-01-24 05:00,2027-01-24 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-25 05:00,2027-01-25 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-26 05:00,2027-01-26 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-26 15:40,2027-01-26 16:30,Case Packer,Line 2,CP31,Carton Jam,Unplanned
+2027-01-27 05:00,2027-01-27 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-27 14:00,2027-01-27 14:50,Labeler,Line 2,CO,Changeover,Planned
+2027-01-28 05:00,2027-01-28 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-29 05:00,2027-01-29 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-29 07:05,2027-01-29 07:45,Filler,Line 2,F201,Bottle Jam Infeed,Unplanned
+2027-01-30 05:00,2027-01-30 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-01-31 05:00,2027-01-31 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-02-01 05:00,2027-02-01 05:45,Filler,Line 2,CIP,Clean in place,Planned
+2027-02-01 11:30,2027-02-01 12:15,Capper,Line 2,C22,Capper Torque Flt,Unplanned
+2027-02-02 05:00,2027-02-02 05:45,Filler,Line 2,CIP,Clean in place,Planned

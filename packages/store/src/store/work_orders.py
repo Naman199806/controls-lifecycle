@@ -2,17 +2,20 @@
 
 Each work order keeps its provenance (import -> file name, format; row in that file). A re-import
 of the same export updates rows by (format, external id) and never overrides a manual match.
+An asset name the rules cannot match falls back to the machine names a person confirmed on the
+day-one report (``machine_alias``, brief 118), so the plant settles each CMMS spelling once.
 """
 from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Optional
 from uuid import UUID
 
 from parser import normalize_catalog_number
+from parser.messy import normalise_machine_name
 from parser.workorders import (
     DeviceCandidate, MachineCandidate, WorkOrder, WorkOrderMatcher, WorkOrderResult, import_work_orders_csv,
 )
@@ -144,9 +147,15 @@ def save_import(s: TenantSession, filename: str, result: WorkOrderResult, *,
            "cast(:rejected as jsonb), :u) returning id",
         t=s.tenant_id, f=filename[:255], fmt=result.format, doc=document_id, tot=result.total_rows,
         imp=len(result.orders), rej=len(result.rejected), rejected=json.dumps(rejected), u=s.user_id)
+    aliases = _confirmed_aliases(s)
     matched = 0
     for o in result.orders:
         m = matcher.match(o)
+        if m.machine_id is None and o.asset_ref:
+            mid = aliases.get(normalise_machine_name(o.asset_ref))
+            if mid is not None:
+                m = replace(m, machine_id=mid, machine_method="alias", machine_score=1.0,  # type: ignore[arg-type]
+                            reason=f"asset {o.asset_ref!r} is a machine name a person confirmed; {m.reason}")
         matched += m.matched
         method = "+".join(x for x in (m.machine_method, m.device_method) if x) or None
         execute(s, _UPSERT, t=s.tenant_id, m=m.machine_id, on=o.opened_at.date(), descr=o.description,
@@ -156,6 +165,15 @@ def save_import(s: TenantSession, filename: str, result: WorkOrderResult, *,
                 status="matched" if m.matched else "unmatched", method=method, reason=m.reason)
     execute(s, "update work_order_import set matched_rows = :n where id = :id", n=matched, id=imp.id)
     return get_import(s, imp.id)
+
+
+def _confirmed_aliases(s: TenantSession) -> dict[str, str]:
+    """Normalised CMMS machine name -> machine id, from names a person confirmed (any line of the tenant). A
+    spelling confirmed for different machines on two lines is ambiguous here and left unmatched."""
+    seen: dict[str, set[str]] = {}
+    for r in rows(s, "select normalised, machine_id from machine_alias order by id limit :n", n=MAX_CANDIDATES):
+        seen.setdefault(r.normalised, set()).add(str(r.machine_id))
+    return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
 
 
 def import_csv(s: TenantSession, data: bytes, filename: str, *, format: Optional[str] = None,  # noqa: A002

@@ -101,7 +101,7 @@ def line(engine, tenants):
             catalog_number=l61, raw_catalog_number=f"{l61}/B", series="B", description=None,
             manufacturer="Rockwell Automation", qty_on_hand=1, bin_location="A1", min_qty=None, unit_cost=None)])
         recent = [(TODAY - timedelta(days=d)).isoformat() for d in (3, 10, 20)]
-        before = "2026-08-20"          # in the baseline window (90 days before the start), not in "now"
+        before = "2026-08-20"          # in the baseline window (30 days before the start), not in "now"
         csv = "Ticket,Opened,Machine,Kind,Minutes down,Code\n" + "".join(
             f"{tag}-{i},{d},Filler {tag},repair,{m},E-101\n" for i, (d, m) in enumerate(zip(recent, (120, 60, 30)))
         ) + f"{tag}-8,{before},Filler {tag},repair,300,E-101\n{tag}-9,{before},Filler {tag},repair,300,E-101\n" \
@@ -148,7 +148,7 @@ def test_pilot_lifecycle_report_and_results(client, line, tenants):
 
     c, who = client
     lid = line["line"]
-    r = c.post(f"/lines/{lid}/pilot", json={"start_date": "2026-11-01", "cost_per_hour": 30000,
+    r = c.post(f"/lines/{lid}/pilot", json={"start_date": "2026-09-15", "cost_per_hour": 30000,
                                             "cost_source": "Akron finance, 2026 budget",
                                             "goals": ["Find parts with no spare", "Cut repeat faults"]})
     assert r.status_code == 201, r.text

@@ -55,9 +55,11 @@ class PilotReport:
     downtime_cost_change: Optional[int]   # change in downtime hours x the line's rate
     results: tuple[ResultRow, ...]        # confirmed only
     window_days: int = lh.WINDOW_DAYS
+    baseline_window: Optional[tuple[str, str]] = None   # ISO dates the baseline covers, when captured with them
+    now_window: Optional[tuple[str, str]] = None        # ISO dates "now" covers
 
 
-_KPIS = (("downtime_hours", f"Downtime hours ({lh.WINDOW_DAYS} days)"), ("mttr_hours", "MTTR (hours)"),
+_KPIS = (("downtime_hours", "Downtime hours"), ("mttr_hours", "MTTR (hours)"),
          ("repeat_faults", "Repeat faults"))
 
 
@@ -80,7 +82,10 @@ def build_pilot_report(*, line: str, plant: str, company: str, start_date: date,
                        goals=tuple(goals), cost_per_hour=float(cost_per_hour), cost_source=cost_source,
                        headline=headline, kpis=tuple(rows),
                        downtime_cost_change=int(round(dt * cost_per_hour)) if dt is not None else None,
-                       results=confirmed)
+                       results=confirmed,
+                       baseline_window=(str(baseline["since"]), str(baseline["until"]))
+                       if baseline.get("since") and baseline.get("until") else None,
+                       now_window=(now.since.isoformat(), now.until.isoformat()))
 
 
 def _slug(text: Optional[str]) -> str:
