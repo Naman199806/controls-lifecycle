@@ -6,6 +6,8 @@
 !packages/jobqueue
 !packages/store
 !packages/integrations
+!packages/cad
+!packages/reports
 !services/api
 !data/sandbox
 **/tests
