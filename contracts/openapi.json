@@ -49277,8 +49277,32 @@
             "type": "string"
           },
           "text": {
+            "description": "Source-language text (always shown)",
             "title": "Text",
             "type": "string"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fixed translation shown beside the source text",
+            "title": "Translation"
+          },
+          "translation_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Language"
           }
         },
         "required": [
@@ -57443,6 +57467,19 @@
             ],
             "title": "Fault Code"
           },
+          "language": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Answer language the screen asks for (en | es; region tags like es-MX are fine). Wins over user_locale. Unsupported -> en.",
+            "title": "Language"
+          },
           "question": {
             "anyOf": [
               {
@@ -57454,6 +57491,19 @@
               }
             ],
             "title": "Question"
+          },
+          "user_locale": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member's saved locale (brief 131), used when language is unset",
+            "title": "User Locale"
           }
         },
         "title": "TroubleshootIn",
@@ -57520,6 +57570,16 @@
             "title": "Label",
             "type": "string"
           },
+          "language": {
+            "default": "en",
+            "description": "Language of the model-written text",
+            "enum": [
+              "en",
+              "es"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
           "last_time": {
             "description": "Similar past work orders: what fixed it last time",
             "items": {
@@ -57545,6 +57605,18 @@
             "description": "Set when the sources on file do not cover the question",
             "title": "Not Covered"
           },
+          "not_covered_translated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fixed translation beside not_covered",
+            "title": "Not Covered Translated"
+          },
           "parts": {
             "description": "Parts that may be needed, with lifecycle and spares on the shelf",
             "items": {
@@ -57567,6 +57639,18 @@
               }
             ],
             "title": "Refusal"
+          },
+          "refusal_translated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fixed translation beside the refusal",
+            "title": "Refusal Translated"
           },
           "refused": {
             "title": "Refused",
@@ -61334,6 +61418,30 @@
             ],
             "title": "Document Id"
           },
+          "gist": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Translated gist of the quote (answers in another language)",
+            "title": "Gist"
+          },
+          "gist_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Label marking the gist as a translation",
+            "title": "Gist Label"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -61374,6 +61482,7 @@
                 "type": "null"
               }
             ],
+            "description": "The source's own words, in the source language",
             "title": "Quote"
           }
         },

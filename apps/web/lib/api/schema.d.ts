@@ -26736,8 +26736,18 @@ export interface components {
             key: "loto" | "guards" | "high_voltage" | "stored_energy" | "read_only";
             /** Source */
             source: string;
-            /** Text */
+            /**
+             * Text
+             * @description Source-language text (always shown)
+             */
             text: string;
+            /**
+             * Translation
+             * @description Fixed translation shown beside the source text
+             */
+            translation?: string | null;
+            /** Translation Language */
+            translation_language?: string | null;
         };
         /** SafetyOut */
         SafetyOut: {
@@ -29614,8 +29624,18 @@ export interface components {
         TroubleshootIn: {
             /** Fault Code */
             fault_code?: string | null;
+            /**
+             * Language
+             * @description Answer language the screen asks for (en | es; region tags like es-MX are fine). Wins over user_locale. Unsupported -> en.
+             */
+            language?: string | null;
             /** Question */
             question?: string | null;
+            /**
+             * User Locale
+             * @description The member's saved locale (brief 131), used when language is unset
+             */
+            user_locale?: string | null;
         };
         /** TroubleshootOut */
         TroubleshootOut: {
@@ -29650,6 +29670,13 @@ export interface components {
              */
             label: string;
             /**
+             * Language
+             * @description Language of the model-written text
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "es";
+            /**
              * Last Time
              * @description Similar past work orders: what fixed it last time
              */
@@ -29665,6 +29692,11 @@ export interface components {
              */
             not_covered: string | null;
             /**
+             * Not Covered Translated
+             * @description Fixed translation beside not_covered
+             */
+            not_covered_translated?: string | null;
+            /**
              * Parts
              * @description Parts that may be needed, with lifecycle and spares on the shelf
              */
@@ -29673,6 +29705,11 @@ export interface components {
             question: string;
             /** Refusal */
             refusal: string | null;
+            /**
+             * Refusal Translated
+             * @description Fixed translation beside the refusal
+             */
+            refusal_translated?: string | null;
             /** Refused */
             refused: boolean;
             /** Safety */
@@ -31013,6 +31050,16 @@ export interface components {
         api__routes__troubleshoot__CitationOut: {
             /** Document Id */
             document_id?: string | null;
+            /**
+             * Gist
+             * @description Translated gist of the quote (answers in another language)
+             */
+            gist?: string | null;
+            /**
+             * Gist Label
+             * @description Label marking the gist as a translation
+             */
+            gist_label?: string | null;
             /** Id */
             id: string;
             /**
@@ -31024,7 +31071,10 @@ export interface components {
             label: string;
             /** Page */
             page?: number | null;
-            /** Quote */
+            /**
+             * Quote
+             * @description The source's own words, in the source language
+             */
             quote?: string | null;
         };
         /** ImportOut */
