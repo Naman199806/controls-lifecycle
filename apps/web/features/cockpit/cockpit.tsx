@@ -15,6 +15,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { getCockpit, getCockpitDigest } from "./api";
 import { KIND_LABEL, STATE_DOT, STATE_TEXT, STATE_TONE, dayLabel, minutesLabel, money, pct, todayCount, trendLabel } from "./logic";
 import type { Cockpit, CockpitChange } from "./types";
+import { WhatChangedCard } from "@/features/what-changed/what-changed-card";
 
 const ROW = "flex min-h-[44px] flex-col gap-1 px-4 py-2.5 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-accent sm:flex-row sm:items-center sm:justify-between";
 
@@ -204,6 +205,7 @@ export function LineCockpit({ lineId }: { lineId: string }) {
           <Projects c={c} />
         </div>
       </div>
+      <WhatChangedCard lineId={lineId} />
       <Changed c={c} />
       <DigestPreview lineId={lineId} />
     </section>

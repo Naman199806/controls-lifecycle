@@ -900,6 +900,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/back-up-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Back Up Time */
+        get: operations["back_up_time_back_up_time_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/back-up-time/incidents/{incident_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Back Up Time For Incident */
+        get: operations["back_up_time_for_incident_back_up_time_incidents__incident_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bulletin-alerts": {
         parameters: {
             query?: never;
@@ -2729,6 +2763,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/input-checks/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_input_checks_decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/integrations": {
         parameters: {
             query?: never;
@@ -3658,6 +3709,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/input-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Before Save */
+        post: operations["check_before_save_lines__line_id__input_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/input-checks/excluded": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Excluded */
+        get: operations["excluded_lines__line_id__input_checks_excluded_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/input-checks/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Imports */
+        get: operations["list_imports_lines__line_id__input_checks_imports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/input-checks/imports/{kind}/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Import Flags */
+        get: operations["import_flags_lines__line_id__input_checks_imports__kind___import_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/kpis": {
         parameters: {
             query?: never;
@@ -4147,6 +4266,40 @@ export interface paths {
         put?: never;
         /** Analyse Line */
         post: operations["analyse_line_lines__line_id__pm_analyse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/pm/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Pm Audit */
+        get: operations["line_pm_audit_lines__line_id__pm_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/pm/audit/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Line Pm Audit Summary */
+        post: operations["line_pm_audit_summary_lines__line_id__pm_audit_summary_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4737,6 +4890,57 @@ export interface paths {
         put?: never;
         /** Voice */
         post: operations["voice_lines__line_id__voice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/what-changed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line What Changed */
+        get: operations["line_what_changed_lines__line_id__what_changed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/what-changed/phrase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Line What Changed Phrase */
+        post: operations["line_what_changed_phrase_lines__line_id__what_changed_phrase_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/what-changed/suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line What Changed Suggestion */
+        get: operations["line_what_changed_suggestion_lines__line_id__what_changed_suggestion_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12045,6 +12249,140 @@ export interface components {
             /** Away Until */
             away_until?: string | null;
         };
+        /** BackUpTimeEstimate */
+        BackUpTimeEstimate: {
+            /**
+             * At
+             * Format: date-time
+             * @description The stop's start: only stops before it count
+             */
+            at: string;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "machine_fault" | "line_fault" | "machine_any_fault" | "none";
+            /** Basis Label */
+            basis_label: string;
+            /** Count */
+            count: number;
+            /** Fault Code */
+            fault_code: string | null;
+            /** Incident Id */
+            incident_id?: string | null;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Machine */
+            machine: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /**
+             * Median Minutes
+             * @description None when there is not enough history: never invented
+             */
+            median_minutes: number | null;
+            /** Method */
+            method: string;
+            /** Method Version */
+            method_version: string;
+            /** Notes */
+            notes: string[];
+            /** Outliers */
+            outliers: number;
+            /** P25 Minutes */
+            p25_minutes: number | null;
+            /** P75 Minutes */
+            p75_minutes: number | null;
+            /** Rule */
+            rule: string;
+            /** Sentence */
+            sentence: string;
+            /** Source */
+            source: ("stop_log" | "work_orders") | null;
+            /**
+             * Source Cited
+             * @default This line's own past stops (rules.back_up_time)
+             */
+            source_cited: string;
+            /** Source Label */
+            source_label: string | null;
+            /** Stops */
+            stops: components["schemas"]["BackUpTimeStop"][];
+            /**
+             * Tried
+             * @description Every step of the fallback, with how many stops it found
+             */
+            tried: components["schemas"]["BackUpTimeTried"][];
+            /**
+             * Trust Label
+             * @default Rule estimate
+             */
+            trust_label: string;
+        };
+        /** BackUpTimeStop */
+        BackUpTimeStop: {
+            /** Fault Code */
+            fault_code: string | null;
+            /**
+             * Fixed By
+             * @description What fixed it, as recorded (incident fix or work-order text)
+             */
+            fixed_by: string | null;
+            /**
+             * Link
+             * @description App path of the record
+             */
+            link: string | null;
+            /** Machine */
+            machine: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Minutes */
+            minutes: number;
+            /**
+             * Outlier
+             * @description Far from the rest: kept in the numbers, marked
+             */
+            outlier: boolean;
+            /**
+             * Ref
+             * @description Provenance: downtime_event:<id> or work_order:<id>
+             */
+            ref: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Timing
+             * @description How the minutes were measured
+             */
+            timing: string;
+        };
+        /** BackUpTimeTried */
+        BackUpTimeTried: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "machine_fault" | "line_fault" | "machine_any_fault" | "none";
+            /** Count */
+            count: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "stop_log" | "work_orders";
+        };
         /** BaselineIn */
         BaselineIn: {
             /** End */
@@ -18284,6 +18622,340 @@ export interface components {
             source_type: string;
             /** Warnings */
             warnings: string[];
+        };
+        /** InputChecksCountIn */
+        InputChecksCountIn: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Good */
+            good: number;
+            /** Ideal Cycle Seconds */
+            ideal_cycle_seconds?: number | null;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Ref */
+            ref?: string | null;
+            /**
+             * Scrap
+             * @default 0
+             */
+            scrap: number;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** InputChecksDecisionCounts */
+        InputChecksDecisionCounts: {
+            /**
+             * Exclude
+             * @default 0
+             */
+            exclude: number;
+            /**
+             * Fix
+             * @default 0
+             */
+            fix: number;
+            /**
+             * Keep
+             * @default 0
+             */
+            keep: number;
+            /**
+             * Undecided
+             * @default 0
+             */
+            undecided: number;
+        };
+        /** InputChecksDecisionIn */
+        InputChecksDecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "keep" | "fix" | "exclude";
+            /** Import Id */
+            import_id?: string | null;
+            /** Import Kind */
+            import_kind?: ("mes" | "work_orders" | "process") | null;
+            /** Note */
+            note?: string | null;
+            /** Record Id */
+            record_id: string;
+            /**
+             * Record Kind
+             * @enum {string}
+             */
+            record_kind: "stop" | "count" | "reading" | "work_order";
+            /**
+             * Rules
+             * @default []
+             */
+            rules: ("stop_too_long" | "stop_overlap" | "stop_other_line" | "reading_outlier" | "reading_physical" | "count_above_rated" | "end_before_start")[];
+            /**
+             * Value
+             * @description the corrected value; only for a fix
+             */
+            value?: number | null;
+        };
+        /** InputChecksDecisionOut */
+        InputChecksDecisionOut: {
+            /** Decided At */
+            decided_at: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "keep" | "fix" | "exclude";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** New Value */
+            new_value?: number | null;
+            /** Note */
+            note?: string | null;
+            /** Old Value */
+            old_value?: number | null;
+            /** Record Id */
+            record_id: string;
+            /**
+             * Record Kind
+             * @enum {string}
+             */
+            record_kind: "stop" | "count" | "reading" | "work_order";
+            /** Rules */
+            rules: string[];
+        };
+        /** InputChecksExcludedOut */
+        InputChecksExcludedOut: {
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Note */
+            note: string;
+            /** Stop Ids */
+            stop_ids: string[];
+            /** Stops */
+            stops: number;
+        };
+        /** InputChecksFlagOut */
+        InputChecksFlagOut: {
+            /**
+             * Before Save
+             * @description 'This looks unusual: ... Save anyway or fix it.'
+             */
+            before_save: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "stop" | "reading" | "count";
+            /**
+             * Message
+             * @description which numbers were compared, in a plain sentence
+             */
+            message: string;
+            /** Numbers */
+            numbers: {
+                [key: string]: unknown;
+            };
+            /** Ref */
+            ref: string;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "stop_too_long" | "stop_overlap" | "stop_other_line" | "reading_outlier" | "reading_physical" | "count_above_rated" | "end_before_start";
+            /** Rule Label */
+            rule_label: string;
+            /** Source */
+            source: string;
+        };
+        /** InputChecksImportItem */
+        InputChecksImportItem: {
+            /** Created At */
+            created_at: string;
+            /** Detail */
+            detail: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Import Id
+             * Format: uuid
+             */
+            import_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "mes" | "work_orders" | "process";
+            /** Rows */
+            rows: number;
+        };
+        /** InputChecksImportOut */
+        InputChecksImportOut: {
+            /** Checked */
+            checked: number;
+            decisions: components["schemas"]["InputChecksDecisionCounts"];
+            /** Detail */
+            detail: string;
+            /** Filename */
+            filename: string;
+            /** Flagged */
+            flagged: number;
+            /**
+             * Import Id
+             * Format: uuid
+             */
+            import_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "mes" | "work_orders" | "process";
+            /** Line */
+            line: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Method
+             * @default input-checks-1
+             */
+            method: string;
+            /** Notes */
+            notes: string[];
+            /** Rows */
+            rows: components["schemas"]["InputChecksRowOut"][];
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+        };
+        /** InputChecksImportPage */
+        InputChecksImportPage: {
+            /** Items */
+            items: components["schemas"]["InputChecksImportItem"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** InputChecksReadingIn */
+        InputChecksReadingIn: {
+            /**
+             * Parameter Id
+             * Format: uuid
+             */
+            parameter_id: string;
+            /** Ref */
+            ref?: string | null;
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Value */
+            value: number;
+        };
+        /** InputChecksRequest */
+        InputChecksRequest: {
+            /**
+             * Counts
+             * @default []
+             */
+            counts: components["schemas"]["InputChecksCountIn"][];
+            /**
+             * Readings
+             * @default []
+             */
+            readings: components["schemas"]["InputChecksReadingIn"][];
+            /**
+             * Stops
+             * @default []
+             */
+            stops: components["schemas"]["InputChecksStopIn"][];
+        };
+        /** InputChecksResult */
+        InputChecksResult: {
+            /**
+             * Blocking
+             * @description always false: a flag never blocks a save
+             * @default false
+             */
+            blocking: boolean;
+            /** Checked */
+            checked: number;
+            /** Flags */
+            flags: components["schemas"]["InputChecksFlagOut"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Method
+             * @default input-checks-1
+             */
+            method: string;
+            /** Notes */
+            notes: string[];
+        };
+        /** InputChecksRowOut */
+        InputChecksRowOut: {
+            decision?: components["schemas"]["InputChecksDecisionOut"] | null;
+            /** Flags */
+            flags: components["schemas"]["InputChecksFlagOut"][];
+            /** Label */
+            label: string;
+            /** Record Id */
+            record_id: string;
+            /**
+             * Record Kind
+             * @enum {string}
+             */
+            record_kind: "stop" | "count" | "reading" | "work_order";
+            /** Source Row */
+            source_row: number | null;
+            /**
+             * Value
+             * @description what a fix corrects: stop minutes, count, reading value or work-order downtime minutes
+             */
+            value?: number | null;
+            /** Value Unit */
+            value_unit: string;
+        };
+        /** InputChecksStopIn */
+        InputChecksStopIn: {
+            /** End */
+            end?: string | null;
+            /** Machine Id */
+            machine_id?: string | null;
+            /**
+             * Minutes
+             * @description duration, when no end is given
+             */
+            minutes?: number | null;
+            /**
+             * Ref
+             * @description the form's own id for the row; echoed back
+             */
+            ref?: string | null;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
         };
         /** InstallIn */
         InstallIn: {
@@ -26261,6 +26933,243 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** PmAuditCiteOut */
+        PmAuditCiteOut: {
+            /** Id */
+            id: string;
+            /** Machine */
+            machine: string;
+            /** Rule */
+            rule: string;
+        };
+        /** PmAuditEvidence */
+        PmAuditEvidence: {
+            /** At */
+            at?: string | null;
+            /** Document Id */
+            document_id?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pm_done" | "stop" | "task" | "manual_page";
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Page */
+            page?: number | null;
+            /** Quote */
+            quote?: string | null;
+            /**
+             * Ref
+             * @default
+             */
+            ref: string;
+            /**
+             * Source
+             * @description For a stop: incident | work_order
+             */
+            source?: string | null;
+        };
+        /** PmAuditFlag */
+        PmAuditFlag: {
+            /** Evidence */
+            evidence: components["schemas"]["PmAuditEvidence"][];
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "failure_despite_pm" | "longer_than_oem" | "low_completion" | "never_finds";
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Proposed Interval Days */
+            proposed_interval_days?: number | null;
+            /** Rule */
+            rule: string;
+            /** Rule Id */
+            rule_id: string;
+            /** Suggested Change */
+            suggested_change: string;
+            /** Task Id */
+            task_id?: string | null;
+            /** Task Title */
+            task_title?: string | null;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+        };
+        /** PmAuditLine */
+        PmAuditLine: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /**
+             * Completion Window Start
+             * Format: date-time
+             */
+            completion_window_start: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Machines */
+            machines: components["schemas"]["PmAuditMachine"][];
+            /**
+             * Policy Version
+             * @default pm-audit-1.0
+             */
+            policy_version: string;
+            /** Rules */
+            rules?: {
+                [key: string]: string;
+            };
+            /**
+             * Source
+             * @default PM compliance (completed / scheduled PMs, 80 % floor at 90 days): SMRP Best Practice metric 5.4.15 (PM schedule compliance). Failures soon after a PM and PMs that find nothing as signs of an ineffective task or interval: F. S. Nowlan and H. F. Heap, Reliability-Centered Maintenance (1978); SAE JA1011 / JA1012. OEM intervals only as stated on a cited manual page.
+             */
+            source: string;
+        };
+        /** PmAuditMachine */
+        PmAuditMachine: {
+            /** Completion */
+            completion: components["schemas"]["PmAuditTaskCompletion"][];
+            /** Completion Pct */
+            completion_pct: number | null;
+            /** Flags */
+            flags: components["schemas"]["PmAuditFlag"][];
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Oem Checks */
+            oem_checks: components["schemas"]["PmAuditOemCheck"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "flagged" | "ok" | "no_pm";
+            /** Suggested Change */
+            suggested_change: string | null;
+            /** Unmatched Pm Work Orders */
+            unmatched_pm_work_orders: number;
+        };
+        /** PmAuditOemCheck */
+        PmAuditOemCheck: {
+            /** Message */
+            message: string;
+            oem?: components["schemas"]["PmAuditOemInterval"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "longer_than_oem" | "within_oem" | "different_unit" | "not_found" | "no_interval";
+            /** Task Id */
+            task_id: string;
+            /** Task Title */
+            task_title: string;
+        };
+        /** PmAuditOemInterval */
+        PmAuditOemInterval: {
+            /** Days */
+            days?: number | null;
+            /** Document Id */
+            document_id: string;
+            /** Hours */
+            hours?: number | null;
+            /** Line */
+            line: number;
+            /** Page */
+            page: number;
+            /** Quote */
+            quote: string;
+        };
+        /** PmAuditOut */
+        PmAuditOut: {
+            audit: components["schemas"]["PmAuditLine"];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Manual Notes
+             * @description Manuals that could not be read
+             */
+            manual_notes?: string[];
+            /**
+             * Note
+             * @default Fixed rules raise every flag from the PM work orders, stops and manuals shown with it. Nothing is changed automatically: a person decides, then edits the PM task or the CMMS.
+             */
+            note: string;
+            /**
+             * Window End
+             * Format: date-time
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date-time
+             */
+            window_start: string;
+        };
+        /** PmAuditSummaryOut */
+        PmAuditSummaryOut: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "ok" | "not_configured" | "failed" | "no_flags";
+            /** Cites */
+            cites?: components["schemas"]["PmAuditCiteOut"][];
+            /**
+             * Label
+             * @default AI suggestion · needs review · cites the rule flags
+             */
+            label: string;
+            /** Message */
+            message?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Text */
+            text?: string | null;
+        };
+        /** PmAuditTaskCompletion */
+        PmAuditTaskCompletion: {
+            /** Done */
+            done: number;
+            /** Due */
+            due: number;
+            /** Interval Days */
+            interval_days: number;
+            /** Task Id */
+            task_id: string;
+            /** Title */
+            title: string;
+        };
+        /** PmAuditWindowIn */
+        PmAuditWindowIn: {
+            /** Until */
+            until?: string | null;
+            /**
+             * Window Days
+             * @default 365
+             */
+            window_days: number;
+        };
         /** PmCitation */
         PmCitation: {
             /** Document Id */
@@ -33551,6 +34460,281 @@ export interface components {
              */
             status: "ok" | "not_enough_data" | "invalid";
         };
+        /** WhatChangedCard */
+        WhatChangedCard: {
+            /** Change Key */
+            change_key: string | null;
+            /** Driver Refs */
+            driver_refs: string[];
+            /**
+             * Label
+             * @default Rule result
+             */
+            label: string;
+            /** Text */
+            text: string;
+        };
+        /** WhatChangedChange */
+        WhatChangedChange: {
+            /** After */
+            after: number;
+            /** Before */
+            before: number;
+            /** Delta */
+            delta: number;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /** Drivers */
+            drivers: components["schemas"]["WhatChangedDriver"][];
+            /** Fault Code */
+            fault_code?: string | null;
+            /** Headline */
+            headline: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Machine */
+            machine?: string | null;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "downtime" | "mttr" | "repeat_stops" | "machine_stops" | "fault_stops";
+            /** No Driver */
+            no_driver?: string | null;
+            /** Pct */
+            pct: number | null;
+            /**
+             * Refs
+             * @default []
+             */
+            refs: string[];
+            /**
+             * Rise At
+             * Format: date-time
+             */
+            rise_at: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "line" | "machine" | "fault";
+            /** Stops After */
+            stops_after: number;
+            /** Stops Before */
+            stops_before: number;
+            /** Unit */
+            unit: string;
+            /** Why Counted */
+            why_counted: string;
+        };
+        /** WhatChangedDriver */
+        WhatChangedDriver: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by?: string | null;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Fault Code */
+            fault_code?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fault_code" | "plc_change" | "part_swap" | "new_shift" | "new_product";
+            /** Machine */
+            machine?: string | null;
+            /** Part */
+            part?: string | null;
+            /** Ref */
+            ref: string;
+            /** Rule */
+            rule: string;
+            /**
+             * Rungs
+             * @default []
+             */
+            rungs: number[];
+            /** Text */
+            text: string;
+        };
+        /** WhatChangedOut */
+        WhatChangedOut: {
+            /** Empty */
+            empty?: string | null;
+            /** Line */
+            line: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Machine Ids
+             * @description Machine name (as in the result) -> machine id, for links
+             */
+            machine_ids: {
+                [key: string]: string;
+            };
+            /** Plant */
+            plant: string;
+            /**
+             * Read Only Note
+             * @default Read-only: computed from your records. Nothing is written to a PLC, MES or CMMS.
+             */
+            read_only_note: string;
+            result: components["schemas"]["WhatChangedResult"];
+            /** Sources */
+            sources: components["schemas"]["WhatChangedSourceOut"][];
+            /**
+             * Stops From
+             * @enum {string}
+             */
+            stops_from: "stops" | "work_orders" | "none";
+            /** Stops From Label */
+            stops_from_label: string;
+        };
+        /** WhatChangedPhraseOut */
+        WhatChangedPhraseOut: {
+            /** Ai Status */
+            ai_status: string;
+            /** Cites */
+            cites: string[];
+            /** Dropped */
+            dropped: number;
+            /** Label */
+            label: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Rule Text */
+            rule_text: string;
+            /** Text */
+            text: string;
+        };
+        /** WhatChangedResult */
+        WhatChangedResult: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            baseline: components["schemas"]["WhatChangedWindow"];
+            card: components["schemas"]["WhatChangedCard"];
+            /** Changes */
+            changes: components["schemas"]["WhatChangedChange"][];
+            /** Excluded Missing End */
+            excluded_missing_end: number;
+            /** Line */
+            line: string;
+            /**
+             * Method Source
+             * @default Racklore what-changed rule what-changed-1: this week (7 days) against the 28 days before it as a weekly average; downtime, MTTR and repeat stops as in the impact rule impact-1 (docs/impact-method.md). A change needs at least 3 stops and a move of 30% or more (or 60 minutes or more for minute figures). Drivers are records: a fault code that rose on one machine, a PLC change or a part swap on that machine within 7 days before the rise, a new shift or product in the production runs.
+             */
+            method_source: string;
+            /**
+             * Method Version
+             * @default what-changed-1
+             */
+            method_version: string;
+            /** Stops Baseline */
+            stops_baseline: number;
+            /** Stops Week */
+            stops_week: number;
+            /**
+             * Thresholds
+             * @default No change passed the threshold this week (at least 3 stops and 30% or 60 minutes).
+             */
+            thresholds: string;
+            week: components["schemas"]["WhatChangedWindow"];
+        };
+        /** WhatChangedSourceOut */
+        WhatChangedSourceOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "stops" | "plc_changes" | "part_swaps" | "runs" | "members";
+            /** Label */
+            label: string;
+            /** Note */
+            note?: string | null;
+            /** Rows */
+            rows: number;
+        };
+        /**
+         * WhatChangedSuggestion
+         * @description The shape brief 154's suggestions inbox takes from a producer (kind, line, title, why, records, action).
+         */
+        WhatChangedSuggestion: {
+            /** Action Href */
+            action_href: string;
+            /** Action Label */
+            action_label: string;
+            /** Cites */
+            cites: string[];
+            /** Dedupe Key */
+            dedupe_key: string;
+            /**
+             * Kind
+             * @default what_changed
+             * @constant
+             */
+            kind: "what_changed";
+            /** Line */
+            line: string;
+            /** Title */
+            title: string;
+            /**
+             * Week End
+             * Format: date
+             */
+            week_end: string;
+            /** Why */
+            why: string;
+        };
+        /** WhatChangedSuggestionOut */
+        WhatChangedSuggestionOut: {
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            suggestion: components["schemas"]["WhatChangedSuggestion"] | null;
+        };
+        /** WhatChangedWindow */
+        WhatChangedWindow: {
+            /** Days */
+            days: number;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+        };
         /** Why */
         Why: {
             /** Evidence */
@@ -36488,6 +37672,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SsoDiscoverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    back_up_time_back_up_time_get: {
+        parameters: {
+            query: {
+                line_id: string;
+                /** @description The stopped machine */
+                machine_id?: string | null;
+                fault_code?: string | null;
+                /** @description When the stop started (default: now) */
+                at?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackUpTimeEstimate"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    back_up_time_for_incident_back_up_time_incidents__incident_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackUpTimeEstimate"];
                 };
             };
             /** @description Validation Error */
@@ -40285,6 +41536,39 @@ export interface operations {
             };
         };
     };
+    decide_input_checks_decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputChecksDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InputChecksDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_integrations_integrations_get: {
         parameters: {
             query?: never;
@@ -42260,6 +43544,139 @@ export interface operations {
             };
         };
     };
+    check_before_save_lines__line_id__input_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InputChecksRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InputChecksResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    excluded_lines__line_id__input_checks_excluded_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InputChecksExcludedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_imports_lines__line_id__input_checks_imports_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InputChecksImportPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_flags_lines__line_id__input_checks_imports__kind___import_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+                kind: "mes" | "work_orders" | "process";
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InputChecksImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     line_kpis_lines__line_id__kpis_get: {
         parameters: {
             query?: {
@@ -43535,6 +44952,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_pm_audit_lines__line_id__pm_audit_get: {
+        parameters: {
+            query?: {
+                window_days?: number;
+                until?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PmAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_pm_audit_summary_lines__line_id__pm_audit_summary_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PmAuditWindowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PmAuditSummaryOut"];
                 };
             };
             /** @description Validation Error */
@@ -44930,6 +46416,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_what_changed_lines__line_id__what_changed_get: {
+        parameters: {
+            query?: {
+                /** @description Last day of the week */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatChangedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_what_changed_phrase_lines__line_id__what_changed_phrase_post: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatChangedPhraseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_what_changed_suggestion_lines__line_id__what_changed_suggestion_get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatChangedSuggestionOut"];
                 };
             };
             /** @description Validation Error */

@@ -54,7 +54,7 @@ test.describe("line owner cockpit", () => {
     await expect(today.getByRole("listitem").nth(1)).toContainText("waiting for your review");
 
     await expect(cockpit.getByRole("region", { name: "Projects" })).toContainText("Filler fixture retrofit");
-    const changed = cockpit.getByRole("region", { name: "What changed" });
+    const changed = cockpit.getByRole("region", { name: "What changed", exact: true });
     await expect(changed).toContainText("Filler stops on low air pressure");
     await expect(changed).toContainText("3 rungs changed");
     await expect(changed).toContainText("Fill temperature above limit");

@@ -2,15 +2,16 @@
  *  priority all come from rules.reliability / rules.pfmea on the API; this only orders and words them. */
 import type { AP, LinePm, PfmeaItem, PmAction, PmRecommendation, PmTask, TaskKind } from "./types";
 
-export type PmView = "recommendations" | "tasks" | "pfmea";
+export type PmView = "recommendations" | "tasks" | "pfmea" | "audit";
 export const PM_VIEWS: { key: PmView; label: string }[] = [
   { key: "recommendations", label: "Recommendations" },
   { key: "tasks", label: "PM tasks" },
   { key: "pfmea", label: "PFMEA" },
+  { key: "audit", label: "Audit" },
 ];
 
 export function pmView(v: string | null | undefined): PmView {
-  return v === "tasks" || v === "pfmea" ? v : "recommendations";
+  return v === "tasks" || v === "pfmea" || v === "audit" ? v : "recommendations";
 }
 
 export const ACTION_LABEL: Record<PmAction, string> = {

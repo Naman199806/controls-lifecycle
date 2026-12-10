@@ -1,0 +1,232 @@
+{
+  "line_id": "00000000-0000-0000-0000-000000000157",
+  "line": "Line 2",
+  "plant": "Akron",
+  "stops_from": "stops",
+  "stops_from_label": "the line's stop log",
+  "result": {
+    "line": "Line 2",
+    "as_of": "2026-12-10",
+    "week": {
+      "start": "2026-12-04",
+      "end": "2026-12-10",
+      "days": 7
+    },
+    "baseline": {
+      "start": "2026-11-06",
+      "end": "2026-12-03",
+      "days": 28
+    },
+    "stops_week": 9,
+    "stops_baseline": 24,
+    "excluded_missing_end": 0,
+    "changes": [
+      {
+        "key": "line|downtime",
+        "scope": "line",
+        "metric": "downtime",
+        "label": "Downtime",
+        "unit": "min",
+        "machine": null,
+        "fault_code": null,
+        "before": 212.0,
+        "after": 293.0,
+        "delta": 81.0,
+        "pct": 38.2,
+        "direction": "up",
+        "stops_before": 6.0,
+        "stops_after": 9,
+        "rise_at": "2026-12-04T08:00:00Z",
+        "why_counted": "212 to 293 is +38.2% (at least 30%), with 9 stops behind it (at least 3).",
+        "headline": "Downtime up 38% (212 to 293 min)",
+        "drivers": [
+          {
+            "kind": "fault_code",
+            "ref": "downtime_event:Filler1204",
+            "at": "2026-12-04T08:00:00Z",
+            "day": "2026-12-04",
+            "machine": "Filler",
+            "fault_code": "E-101",
+            "text": "E-101 on Filler: 6 stops this week, 2 in an average baseline week",
+            "rule": "A fault code on one machine that passed the threshold in the same direction.",
+            "rungs": [],
+            "citations": [],
+            "by": null,
+            "part": null
+          },
+          {
+            "kind": "plc_change",
+            "ref": "plc_change:p1",
+            "at": "2026-12-03T15:00:00Z",
+            "day": "2026-12-03",
+            "machine": "Filler",
+            "fault_code": null,
+            "text": "PLC change on Filler on Dec 3 (rung 14, by J. Diaz)",
+            "rule": "A PLC program change on this machine within 7 days before the rise.",
+            "rungs": [
+              14
+            ],
+            "citations": [],
+            "by": "J. Diaz",
+            "part": null
+          }
+        ],
+        "no_driver": null,
+        "refs": [
+          "downtime_event:Filler1204",
+          "downtime_event:Capper1204",
+          "downtime_event:Filler1205",
+          "downtime_event:Capper1205",
+          "downtime_event:Filler1206",
+          "downtime_event:Capper1206",
+          "downtime_event:Filler1207",
+          "downtime_event:Filler1208",
+          "downtime_event:Filler1209"
+        ]
+      },
+      {
+        "key": "machine|FILLER",
+        "scope": "machine",
+        "metric": "machine_stops",
+        "label": "Stops on Filler",
+        "unit": "stops",
+        "machine": "Filler",
+        "fault_code": null,
+        "before": 2.0,
+        "after": 6.0,
+        "delta": 4.0,
+        "pct": 200.0,
+        "direction": "up",
+        "stops_before": 2.0,
+        "stops_after": 6,
+        "rise_at": "2026-12-04T08:00:00Z",
+        "why_counted": "2 to 6 is +200.0% (at least 30%), with 6 stops behind it (at least 3).",
+        "headline": "Stops on Filler tripled (2 to 6 a week)",
+        "drivers": [
+          {
+            "kind": "fault_code",
+            "ref": "downtime_event:Filler1204",
+            "at": "2026-12-04T08:00:00Z",
+            "day": "2026-12-04",
+            "machine": "Filler",
+            "fault_code": "E-101",
+            "text": "E-101 on Filler: 6 stops this week, 2 in an average baseline week",
+            "rule": "A fault code on one machine that passed the threshold in the same direction.",
+            "rungs": [],
+            "citations": [],
+            "by": null,
+            "part": null
+          },
+          {
+            "kind": "plc_change",
+            "ref": "plc_change:p1",
+            "at": "2026-12-03T15:00:00Z",
+            "day": "2026-12-03",
+            "machine": "Filler",
+            "fault_code": null,
+            "text": "PLC change on Filler on Dec 3 (rung 14, by J. Diaz)",
+            "rule": "A PLC program change on this machine within 7 days before the rise.",
+            "rungs": [
+              14
+            ],
+            "citations": [],
+            "by": "J. Diaz",
+            "part": null
+          }
+        ],
+        "no_driver": null,
+        "refs": [
+          "downtime_event:Filler1204",
+          "downtime_event:Filler1205",
+          "downtime_event:Filler1206",
+          "downtime_event:Filler1207",
+          "downtime_event:Filler1208",
+          "downtime_event:Filler1209"
+        ]
+      },
+      {
+        "key": "fault|FILLER|E-101",
+        "scope": "fault",
+        "metric": "fault_stops",
+        "label": "E-101 on Filler",
+        "unit": "stops",
+        "machine": "Filler",
+        "fault_code": "E-101",
+        "before": 2.0,
+        "after": 6.0,
+        "delta": 4.0,
+        "pct": 200.0,
+        "direction": "up",
+        "stops_before": 2.0,
+        "stops_after": 6,
+        "rise_at": "2026-12-04T08:00:00Z",
+        "why_counted": "2 to 6 is +200.0% (at least 30%), with 6 stops behind it (at least 3).",
+        "headline": "E-101 on Filler tripled (2 to 6 stops a week)",
+        "drivers": [
+          {
+            "kind": "plc_change",
+            "ref": "plc_change:p1",
+            "at": "2026-12-03T15:00:00Z",
+            "day": "2026-12-03",
+            "machine": "Filler",
+            "fault_code": null,
+            "text": "PLC change on Filler on Dec 3 (rung 14, by J. Diaz)",
+            "rule": "A PLC program change on this machine within 7 days before the rise.",
+            "rungs": [
+              14
+            ],
+            "citations": [],
+            "by": "J. Diaz",
+            "part": null
+          }
+        ],
+        "no_driver": null,
+        "refs": [
+          "downtime_event:Filler1204",
+          "downtime_event:Filler1205",
+          "downtime_event:Filler1206",
+          "downtime_event:Filler1207",
+          "downtime_event:Filler1208",
+          "downtime_event:Filler1209"
+        ]
+      }
+    ],
+    "card": {
+      "text": "Downtime up 38% (212 to 293 min): Filler E-101 tripled after a PLC change on Dec 3 (rung 14, by J. Diaz).",
+      "change_key": "line|downtime",
+      "driver_refs": [
+        "downtime_event:Filler1204",
+        "plc_change:p1"
+      ],
+      "label": "Rule result"
+    },
+    "thresholds": "No change passed the threshold this week (at least 3 stops and 30% or 60 minutes).",
+    "method_version": "what-changed-1",
+    "method_source": "Racklore what-changed rule what-changed-1: this week (7 days) against the 28 days before it as a weekly average; downtime, MTTR and repeat stops as in the impact rule impact-1 (docs/impact-method.md). A change needs at least 3 stops and a move of 30% or more (or 60 minutes or more for minute figures). Drivers are records: a fault code that rose on one machine, a PLC change or a part swap on that machine within 7 days before the rise, a new shift or product in the production runs."
+  },
+  "machine_ids": {
+    "Filler": "m-1"
+  },
+  "sources": [
+    {
+      "key": "stops",
+      "label": "Stops from the line's stop log",
+      "rows": 33,
+      "note": null
+    },
+    {
+      "key": "plc_changes",
+      "label": "PLC program changes",
+      "rows": 1,
+      "note": null
+    },
+    {
+      "key": "part_swaps",
+      "label": "Work orders that recorded a part",
+      "rows": 0,
+      "note": null
+    }
+  ],
+  "empty": null,
+  "read_only_note": "Read-only: computed from your records. Nothing is written to a PLC, MES or CMMS."
+}
