@@ -1,12 +1,15 @@
 "use client";
 import Link from "next/link";
+import { Answer, Details } from "@/components/ui/page-parts";
 import { Badge, Card, CardHeader, EmptyState, Stat, Table, Td, Th } from "@/components/ui/primitives";
 import { OeeTrendChart, ParetoChart } from "./charts";
 import { changeText, formatCount, formatMinutes, formatPct, windowText } from "./logic";
 import type { KpiLoss, KpiOee, LineKpis } from "./types";
 
-/** Big numbers, OEE per day, loss Pareto, top losses (linked to the machine and its risk), per shift and
- *  per machine tables, and the formulas with this period's inputs. Every number is a rule-based calculation. */
+/** Brief 143 order: the answer (the biggest loss in this period), three key numbers (OEE, availability,
+ *  performance), the main list (top losses and downtime by reason), then under "Show details" OEE per day, downtime
+ *  by machine, per shift and per machine tables, reliability and the formulas with this period's inputs (quality is
+ *  there too). Every number is a rule-based calculation. */
 export function LineKpiView({ data }: { data: LineKpis }) {
   const c = data.current;
   const empty = data.data.runs === 0 && data.data.events === 0;
@@ -17,17 +20,20 @@ export function LineKpiView({ data }: { data: LineKpis }) {
     );
   }
   const i = c.inputs;
+  const top = data.top_losses[0] ?? null;
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <Answer tone={top ? "bad" : "good"} source={`${windowText(data.window)} · from the line's MES exports, read-only.`}>
+        {top ? <>Most time is lost to {top.reason_text ?? top.label}{top.machine_name ? <> on {top.machine_name}</> : null}: {formatMinutes(top.minutes)} in {top.events} stop{top.events === 1 ? "" : "s"}.</>
+          : "No unplanned stops in this period."}
+      </Answer>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stat label="OEE" value={formatPct(c.oee)} tone={data.change.direction === "down" ? "danger" : undefined}
           hint={changeText(data.change)} />
         <Stat label="Availability" value={formatPct(c.availability)}
           hint={`${formatMinutes(i.unplanned_downtime_minutes)} unplanned down of ${formatMinutes(i.planned_production_minutes)}`} />
         <Stat label="Performance" value={formatPct(c.performance)}
           hint={`${formatMinutes(i.ideal_output_minutes)} ideal output in ${formatMinutes(i.run_minutes)} run`} />
-        <Stat label="Quality" value={formatPct(c.quality)}
-          hint={`${formatCount(i.good_count)} good · ${formatCount(i.scrap_count)} scrap`} />
       </div>
       {c.warnings.length > 0 && (
         <ul className="rounded-lg border border-line bg-accent-soft px-4 py-2 text-sm text-ink">
@@ -36,12 +42,7 @@ export function LineKpiView({ data }: { data: LineKpis }) {
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card>
-          <CardHeader title="OEE per day" subtitle={`${windowText(data.window)} · previous period ${formatPct(data.previous.oee)}`} />
-          <div className="px-2 py-3 sm:px-4">
-            {data.trend.length ? <OeeTrendChart days={data.trend} /> : <p className="text-sm text-ink-muted">No production counts in this period.</p>}
-          </div>
-        </Card>
+        <TopLosses losses={data.top_losses} />
         <Card>
           <CardHeader title="Downtime by reason" subtitle={`Unplanned only · ${formatMinutes(data.planned_downtime_minutes)} planned downtime excluded`} />
           <div className="px-4 py-3">
@@ -50,8 +51,14 @@ export function LineKpiView({ data }: { data: LineKpis }) {
         </Card>
       </div>
 
+      <Details hint="OEE per day, downtime by machine, by shift, reliability, how it is computed">
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <TopLosses losses={data.top_losses} />
+        <Card>
+          <CardHeader title="OEE per day" subtitle={`${windowText(data.window)} · previous period ${formatPct(data.previous.oee)}`} />
+          <div className="px-2 py-3 sm:px-4">
+            {data.trend.length ? <OeeTrendChart days={data.trend} /> : <p className="text-sm text-ink-muted">No production counts in this period.</p>}
+          </div>
+        </Card>
         <Card>
           <CardHeader title="Downtime by machine" subtitle="Unplanned stop minutes per machine" />
           <div className="px-4 py-3">
@@ -59,7 +66,6 @@ export function LineKpiView({ data }: { data: LineKpis }) {
           </div>
         </Card>
       </div>
-
       {data.by_shift.length > 0 && <OeeTable title="By shift" rows={data.by_shift} />}
       {data.by_machine.length > 0 && <OeeTable title="By machine" rows={data.by_machine} />}
 
@@ -88,7 +94,9 @@ export function LineKpiView({ data }: { data: LineKpis }) {
         </section>
       )}
 
+      <p className="text-sm text-ink-muted">Quality {formatPct(c.quality)}: {formatCount(i.good_count)} good · {formatCount(i.scrap_count)} scrap.</p>
       <HowComputed oee={c} />
+      </Details>
     </div>
   );
 }

@@ -12,7 +12,9 @@ import { cx } from "./primitives";
 export type MenuItem =
   | { label: string; href: string; current?: boolean; hint?: string }
   | { label: string; onSelect: () => void; hint?: string; disabled?: boolean }
-  | { separator: true };
+  | { separator: true }
+  /** A small heading that groups the items after it (brief 143: the line's and machine's More menus). */
+  | { group: string };
 
 export function Menu({ label, buttonLabel, items, align = "start", className, buttonClassName, heading }: {
   /** Accessible name of the button (e.g. "Switch line"). */
@@ -89,6 +91,9 @@ export function Menu({ label, buttonLabel, items, align = "start", className, bu
           {heading && <p className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{heading}</p>}
           {items.map((it, i) => {
             if ("separator" in it) return <div key={i} role="separator" className="my-1 border-t border-line" />;
+            if ("group" in it) {
+              return <p key={i} role="presentation" className={cx("px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint", i > 0 ? "mt-1 border-t border-line pt-2" : "pt-1.5")}>{it.group}</p>;
+            }
             if ("href" in it) {
               return (
                 <Link key={i} href={it.href} role="menuitem" tabIndex={-1} aria-current={it.current ? "page" : undefined}

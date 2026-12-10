@@ -5,14 +5,18 @@ import { expect, test, type Page } from "@playwright/test";
  * strict Plant › Line › Machine hierarchy (the demo user is a line engineer; personas are in personas.spec.ts).
  * Home → Lines → switch line in the context bar → every line section → a machine → every machine section →
  * Ctrl+K to a fault code → back. Checks focus order and that no page shows more than 6 primary tabs.
+ * Brief 143: a line has four tabs (Overview · Equipment · Work · Improve), a machine three (Now · Parts and documents
+ * · History); every other page is one click away in each one's grouped More menu.
  */
 
 const LINE = { id: "line-a1", name: "Filler line 1" };
 const OTHER_LINE = { id: "line-a2", name: "Packaging line 2" };
 const MACHINE = { id: "mach-press", name: "Cap press" };
 
-const LINE_SECTIONS = ["Overview", "Run", "Improve", "Plan", "Engineering"];
-const MACHINE_SECTIONS = ["Overview", "Performance", "Maintenance & history", "Troubleshoot", "Parts", "Knowledge"];
+const LINE_SECTIONS = ["Overview", "Equipment", "Work", "Improve"];
+const MACHINE_SECTIONS = ["Now", "Parts and documents", "History"];
+/** Tabs whose pages show as pills under them. */
+const WITH_PILLS = new Set(["Work", "Improve", "Parts and documents"]);
 
 async function primaryTabsAtMostSix(page: Page) {
   const tabs = page.locator("[data-primary-tabs]:visible a");
@@ -28,7 +32,7 @@ async function visitSections(page: Page, nav: string, labels: string[]) {
     await tab(label).click();
     await expect(tab(label)).toHaveAttribute("aria-current", "page");
     await primaryTabsAtMostSix(page);
-    if (label !== "Overview") {
+    if (WITH_PILLS.has(label)) {
       // The section's pages show as pills, the first one active.
       const pills = page.getByRole("navigation", { name: `${label} pages` });
       await expect(pills).toBeVisible();
@@ -87,17 +91,25 @@ test.describe("navigation", () => {
 
     await visitSections(page, "Line sections", LINE_SECTIONS);
 
+    // Everything else on the line is in one grouped More menu, one click away.
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    const lineMore = page.getByRole("menu", { name: "More line sections" });
+    await expect(lineMore.getByRole("menuitem")).toHaveCount(19);
+    await lineMore.getByRole("menuitem", { name: "Shift report" }).click();
+    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/shift$`));
+    await expect(page.getByRole("button", { name: "More · Shift report" })).toBeVisible();
+
     // Into a machine from the context bar.
     await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Overview" }).click();
     await crumbs.getByRole("button", { name: "Machines" }).click();
     await page.getByRole("menu", { name: "Choose a machine" }).getByRole("menuitem", { name: MACHINE.name }).click();
     await expect(page.getByRole("heading", { level: 1, name: MACHINE.name })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Open incident" })).toBeVisible();
-    await page.getByRole("button", { name: "More" }).click();
+    await expect(page.getByRole("link", { name: "Log a stop" })).toBeVisible();
+    await page.getByRole("button", { name: "More actions" }).click();
     await expect(page.getByRole("menu", { name: "More actions" }).getByRole("menuitem")).toHaveText(
-      [/Upload PLC project/, "Export report", "HMI view", "Get quotes"]);
+      [/Upload PLC project/, "Export report", "HMI view", "Get quotes", "Onboard this line", "Open on the floor", "Labels"]);
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "More" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "More actions" })).toBeFocused();
 
     await visitSections(page, "Machine sections", MACHINE_SECTIONS);
 
@@ -111,8 +123,7 @@ test.describe("navigation", () => {
     await expect(option).toBeVisible();
     await option.click();
     await expect(page).toHaveURL(new RegExp(`/machines/${MACHINE.id}/troubleshoot`));
-    await expect(page.getByRole("navigation", { name: "Machine sections" }).getByRole("link", { name: "Troubleshoot" }))
-      .toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("button", { name: "More · Ask / fault code" })).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL(before);
   });

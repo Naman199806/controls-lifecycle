@@ -1,101 +1,150 @@
 "use client";
 /**
- * Line › Overview (brief 103): one screen with the line's pulse, each tile linking into its section.
- * OEE today, top loss, open incidents and actions, shift status, and machines with their live state.
- * Every source is loaded on its own and best effort: a failing one shows "Not available", never blocks
- * the rest. Read only.
+ * Line › Overview (brief 143): the answer first. "How is this line doing this week?" answered in one sentence
+ * (minutes lost to stops against the baseline week), status now, three key numbers, the open stops, and the
+ * biggest loss with what is being done about it. Everything else (OEE cockpit, do-today list, lifecycle roll-up,
+ * problem solving) sits under "Show details". Numbers come from the server's fixed rule (brief 141 /focus/home,
+ * the plant's own CMMS history); nothing here is written by an AI. Read-only toward plant systems.
  */
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { cx } from "@/components/ui/primitives";
-import { listIncidents, openActionItems } from "@/features/incidents/api";
-import { getLineKpis } from "@/features/kpis/api";
+import { ErrorNotice } from "@/components/ui/error-notice";
+import { Menu } from "@/components/ui/menu";
+import { Answer, Details, KeyNumber, KeyNumbers, PageQuestion, StatusDot } from "@/components/ui/page-parts";
+import { ButtonLink, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { LineCockpit } from "@/features/cockpit/cockpit";
+import { getFocusHome } from "@/features/focus/api";
+import { dayLabel, formatValue, severityLabel } from "@/features/focus/logic";
+import { openActionItems } from "@/features/incidents/api";
+import { newIncidentHref } from "@/features/incidents/logic";
 import { getLineLive } from "@/features/live/api";
-import type { LiveState } from "@/features/live/types";
-import { useLoad } from "@/features/plants/use-load";
-import { getShiftOverview } from "@/features/shift/api";
 import { lineHubLinks } from "@/features/machines/hub-links";
-import { HubLinks } from "@/features/machines/hub-links-view";
-import { lineSections } from "./tabs";
+import { HierarchyStats } from "@/features/plants/plant-stats";
+import { addCounts } from "@/features/plants/rollup";
+import { loadLineMachines } from "@/features/plants/rollup-load";
+import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { useLoad } from "@/features/plants/use-load";
+import { LineProblemSolvingCard } from "@/features/problem-reports/line-problem-solving-card";
+import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
+import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
+import type { LineCtx } from "./line-frame";
+import { LineTabs } from "./line-tabs";
 
-const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 1000) / 10}%`);
+const enc = encodeURIComponent;
 
-const STATE_DOT: Record<LiveState, string> = {
-  running: "bg-success", stopped: "bg-danger", faulted: "bg-danger", idle: "bg-status-mature", unknown: "bg-status-unknown",
-};
+export function LineOverviewPage({ line, plant, machines }: LineCtx) {
+  const home = useLoad(() => getFocusHome(line.id), [line.id]);
+  const ids = machines?.map((m) => m.id).join(",") ?? null;
+  const live = useLoad(async () => (machines ? getLineLive(line.id, line.name, 0, machines.map((m) => ({ id: m.id, name: m.name }))) : null), [line.id, line.name, ids]);
+  const top = home.data?.fix_first[0] ?? null;
+  const doing = useLoad(async () => {
+    if (!home.data) return null;
+    const actions = top?.machine_id ? await openActionItems(top.machine_id).catch(() => []) : [];
+    return lossAction(top, [
+      ...home.data.open_stops.map((s) => ({ title: s.title, machine_id: s.machine_id, href: `/incidents/${enc(s.id)}` })),
+      ...actions.map((a) => ({ title: a.title, machine_id: a.machine_id, href: a.incident_href })),
+    ]);
+  }, [home.data]);
 
-function Tile({ label, href, children, hint, loading }: { label: string; href: string; children: ReactNode; hint?: ReactNode; loading?: boolean }) {
+  const answer = home.data ? lineAnswer(home.data.numbers, home.data.week.stops) : null;
+  const now = live.data ? liveSummary(live.data.machines) : null;
+  const links = lineHubLinks(line.id);
   return (
-    <Link href={href} className="block rounded-lg border border-line bg-surface px-4 py-3 shadow-card hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-      <div className="text-xs font-medium text-ink-muted">{label}</div>
-      {loading ? <div className="mt-2 h-6 w-20 animate-pulse rounded bg-surface-sunken" /> : <div className="mt-1 text-lg font-semibold tabular-nums text-ink">{children}</div>}
-      {hint && !loading && <div className="mt-0.5 truncate text-xs text-ink-muted">{hint}</div>}
-    </Link>
+    <>
+      <PageQuestion context={<>{plant.name} · {line.name}</>} question={`How is ${line.name} doing this week?`}
+        action={<ButtonLink href={newIncidentHref({})} variant="primary">Log a stop</ButtonLink>}
+        secondary={<Menu label="More actions" align="end" buttonLabel={<span className="text-sm">More actions</span>}
+          buttonClassName="h-10 border border-line bg-surface px-3 font-medium text-ink shadow-card hover:border-line-strong"
+          items={[
+            { label: "Ask the line", href: `/lines/${enc(line.id)}/ask` },
+            { label: "Add a machine", href: `/lines/${enc(line.id)}/equipment#add-machine` },
+            { separator: true },
+            ...links.map((l) => ({ label: l.label, href: l.href })),
+          ]} />} />
+      <LineTabs lineId={line.id} />
+
+      {home.error != null ? <ErrorNotice error={home.error} /> : !answer ? <Skeleton className="mb-4 h-16" /> : (
+        <Answer tone={answer.tone} source={home.data ? <>Last 7 days ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()}, scaled to a week. From the plant&apos;s work orders.</> : null}>
+          {answer.text}
+        </Answer>
+      )}
+      <p className="-mt-2 mb-4 flex flex-wrap items-center gap-2 text-sm text-ink-muted" aria-label="Status now">
+        <span className="font-medium text-ink">Now:</span>
+        {now ? <Link href={`/lines/${enc(line.id)}/equipment`} className="hover:underline"><StatusDot state={now.state} label={now.text} /></Link>
+          : live.error != null ? "No live signal" : <span className="inline-block h-4 w-48 animate-pulse rounded bg-surface-sunken" />}
+      </p>
+
+      {home.data && (
+        <KeyNumbers label="This week against the baseline">
+          {home.data.numbers.slice(0, 3).map((n) => (
+            <KeyNumber key={n.key} label={n.label.replace(/ this week$/, "")} period="this week"
+              value={formatValue(n.this_week, n.unit).replace(/ (min|stops?)$/, "")} unit={n.unit === "minutes" ? "min" : n.this_week === 1 ? "stop" : n.unit}
+              change={numberChange(n)} tone={n.better == null ? undefined : n.better ? "good" : "bad"} />
+          ))}
+        </KeyNumbers>
+      )}
+
+      <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section aria-labelledby="open-stops-h" className="min-w-0 rounded-lg border border-line bg-surface shadow-card">
+          <h2 id="open-stops-h" className="border-b border-line px-4 py-3 text-sm font-semibold text-ink">Open stops</h2>
+          {!home.data ? <div className="p-4"><SkeletonRows rows={2} label="Loading open stops" /></div> : home.data.open_stops.length === 0 ? (
+            <div className="p-4"><EmptyState title="No open stops" body="When a machine stops, log it here so the fix and its cause are kept for next time."
+              action={<ButtonLink href={newIncidentHref({})} variant="secondary">Log a stop</ButtonLink>} /></div>
+          ) : (
+            <ul className="divide-y divide-line" aria-label="Open stops">
+              {home.data.open_stops.map((s) => (
+                <li key={s.id} className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="min-w-0">
+                    <Link href={`/incidents/${enc(s.id)}`} className="text-sm font-medium text-ink hover:underline">{s.title}</Link>
+                    <span className="block text-xs text-ink-muted">
+                      {severityLabel(s.severity)}{s.fault_code ? ` · ${s.fault_code}` : ""} · since {dayLabel(s.started_at)}
+                    </span>
+                  </span>
+                  {s.machine_id && <Link href={`/machines/${enc(s.machine_id)}`} className="text-xs text-ink-muted hover:text-ink hover:underline">{s.machine}</Link>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section aria-labelledby="loss-h" className="min-w-0 rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
+          <h2 id="loss-h" className="text-sm font-semibold text-ink">Biggest loss</h2>
+          {!home.data ? <SkeletonRows rows={2} label="Loading the biggest loss" /> : !top ? (
+            <p className="mt-2 text-sm text-ink-muted">No repeated fault yet. Import the line&apos;s work orders (<Link className="text-accent-strong underline" href="/add-data">Add data</Link>) to see what costs the most time.</p>
+          ) : (
+            <div className="mt-2 space-y-2">
+              <p className="text-sm text-ink">
+                <span className="font-medium">{top.fault}</span> on {top.machine_id ? <Link className="underline" href={`/machines/${enc(top.machine_id)}`}>{top.machine}</Link> : top.machine}
+                <span className="text-ink-muted"> · {top.stops} stops, {formatValue(top.downtime_minutes, "minutes")} down, last on {dayLabel(top.last_stop)}</span>
+              </p>
+              {doing.data && (doing.data.href
+                ? <p className="text-sm"><Link href={doing.data.href} className="text-accent-strong hover:underline">{doing.data.text}</Link></p>
+                : <p className="text-sm text-ink-muted">{doing.data.text} {top.machine_id && <Link className="text-accent-strong underline" href={`/machines/${enc(top.machine_id)}/history`}>See its history</Link>}</p>)}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <Details hint="OEE, today's list, lifecycle of the machines, problem solving">
+        <div className="flex justify-end"><LifecycleSourceNote /></div>
+        <LineCockpit lineId={line.id} />
+        <LineMachinesRollup lineId={line.id} />
+        <LineProblemSolvingCard lineId={line.id} />
+        {home.data && <p className="text-xs text-ink-muted">How the numbers are counted: {home.data.method}</p>}
+      </Details>
+    </>
   );
 }
 
-export function LineOverview({ lineId, lineName, machines }: { lineId: string; lineName: string; machines: { id: string; name: string }[] | null }) {
-  const href = Object.fromEntries(lineSections(lineId).flatMap((s) => s.subs).map((p) => [p.key, p.href]));
-  const kpis = useLoad(() => getLineKpis(lineId, lineName, 1), [lineId, lineName]);
-  const shift = useLoad(() => getShiftOverview(lineId, lineName), [lineId, lineName]);
-  const ids = machines?.map((m) => m.id).join(",") ?? null;
-  const live = useLoad(async () => (machines ? getLineLive(lineId, lineName, 0, machines) : null), [lineId, lineName, ids]);
-  const work = useLoad(async () => {
-    if (!machines) return null;
-    const mine = new Set(machines.map((m) => m.id));
-    const [incidents, actions] = await Promise.all([
-      listIncidents({ status: ["open", "monitoring"] }),
-      Promise.all(machines.map((m) => openActionItems(m.id).catch(() => []))),
-    ]);
-    return {
-      incidents: incidents.items.filter((i) => i.line_id === lineId || (i.machine_id && mine.has(i.machine_id))).length,
-      actions: actions.flat().length,
-    };
-  }, [lineId, ids]);
-
-  const top = kpis.data?.top_losses?.[0] ?? kpis.data?.pareto_reason?.[0] ?? null;
-  const current = shift.data?.current;
-  const report = shift.data?.last_report;
+function LineMachinesRollup({ lineId }: { lineId: string }) {
+  const rows = useLoad(() => loadLineMachines(lineId), [lineId]);
+  if (rows.error != null) return <ErrorNotice error={rows.error} />;
+  if (!rows.data) return <SkeletonRows rows={2} label="Loading the machines' lifecycle" />;
+  const r = rows.data;
   return (
-    <section aria-label="Line overview" className="space-y-3">
-      <HubLinks label="Line shortcuts" links={lineHubLinks(lineId)} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label="OEE today" href={href.kpis} loading={!kpis.data && kpis.error == null}
-          hint={kpis.error != null ? "Not available" : kpis.data ? `Availability ${pct(kpis.data.current.availability)}` : null}>
-          {kpis.error != null ? "—" : pct(kpis.data?.current.oee)}
-        </Tile>
-        <Tile label="Top loss" href={href.kpis} loading={!kpis.data && kpis.error == null}
-          hint={top ? `${top.machine_name ?? "Line"} · ${Math.round(top.minutes)} min` : "No downtime recorded"}>
-          <span className="block truncate">{top ? top.reason_text ?? top.label : "—"}</span>
-        </Tile>
-        <Tile label="Open incidents and actions" href="/incidents" loading={!work.data && work.error == null}
-          hint={work.data ? `${work.data.actions} open action${work.data.actions === 1 ? "" : "s"}` : work.error != null ? "Not available" : null}>
-          {work.data ? work.data.incidents : "—"}
-        </Tile>
-        <Tile label="Shift" href={href.shift} loading={!shift.data && shift.error == null}
-          hint={report ? `Last report: ${report.shift_name} · ${report.status}` : shift.data?.needs_build ? "Handover report not built yet" : shift.error != null ? "Not available" : null}>
-          {current ? current.name : "Between shifts"}
-        </Tile>
-      </div>
-      {live.data && live.data.machines.length > 0 && (
-        <div className="rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-ink">Machines now</h2>
-            <Link href={href.live} className="text-xs text-accent-strong hover:underline">Open Run › Live</Link>
-          </div>
-          <ul className="flex flex-wrap gap-2">
-            {live.data.machines.map((m) => (
-              <li key={m.id}>
-                <Link href={`/machines/${encodeURIComponent(m.id)}`}
-                  className="inline-flex h-9 items-center gap-2 rounded-full border border-line px-3 text-sm text-ink hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                  <span aria-hidden className={cx("size-2 rounded-full", STATE_DOT[m.state] ?? STATE_DOT.unknown)} />
-                  {m.name}<span className="text-ink-muted">· {m.state_label}{m.stale ? " (stale)" : ""}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
+    <HierarchyStats statuses={addCounts(r.map((m) => m.statuses))} items={[
+      { label: "Machines", value: r.length },
+      { label: "Devices", value: r.reduce((n, m) => n + m.devices, 0) },
+      { label: "Spares covered", value: r.reduce((n, m) => n + m.coverage.exact, 0) },
+    ]} />
   );
 }

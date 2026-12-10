@@ -3,7 +3,8 @@ import { useParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, PageHeader, Select } from "@/components/ui/primitives";
+import { PageQuestion } from "@/components/ui/page-parts";
+import { Badge, Select } from "@/components/ui/primitives";
 import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
@@ -37,9 +38,8 @@ function LineKpisInner() {
         { label: line.name, href: `/lines/${encodeURIComponent(line.id)}` },
         { label: "KPIs" },
       ]} />
-      <PageHeader eyebrow={line.name} title="KPIs & losses"
-        description="OEE, top losses and machine reliability from your MES exports. Imported read-only; nothing is written back."
-        actions={
+      <PageQuestion context={<>{plant.name} · {line.name}</>} question={`Where does ${line.name} lose time?`}
+        action={
           <div className="flex items-center gap-2">
             {!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}
             <label className="sr-only" htmlFor="kpi-days">Period</label>
@@ -50,6 +50,7 @@ function LineKpisInner() {
             </Select>
           </div>
         } />
+      {/* Brief 143: the import card is not the answer; it sits below the details. */}
       <LineTabs lineId={line.id} />
       <div className="space-y-6">
         {kpis.error != null ? <ErrorNotice error={kpis.error} />

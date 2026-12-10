@@ -17,11 +17,22 @@ const shot = async (page: Page, name: string) => {
   await page.setViewportSize(vp);
 };
 const visible = { visible: true } as const;
+/** Brief 143: the cockpit moved under the line Overview's "Show details" (the answer comes first). */
+async function openDetails(page: Page) {
+  // Wait for the page's answer first, so the click lands on the hydrated page, then make sure it opened.
+  await expect(page.locator("[data-answer]").filter(visible)).toBeVisible();
+  const details = page.locator("details[data-details]").filter({ hasText: "Show details" }).filter(visible).first();
+  await expect(async () => {
+    if (!(await details.evaluate((d) => (d as HTMLDetailsElement).open))) await details.locator(":scope > summary").click();
+    expect(await details.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
+  }).toPass();
+}
 
 test.describe("line owner cockpit", () => {
   test("desktop: health, top losses, do today with reasons, what changed", async ({ page }) => {
     await page.goto("/lines/line-a1");
-    await expect(page.getByRole("heading", { name: "Filler line 1", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "How is Filler line 1 doing this week?", level: 1 })).toBeVisible();
+    await openDetails(page);
     const cockpit = page.getByRole("region", { name: "Line cockpit" }).filter(visible);
 
     const health = cockpit.getByRole("region", { name: "Line health" });
@@ -55,6 +66,7 @@ test.describe("line owner cockpit", () => {
 
   test("a line with no data says exactly what to connect and hides the projects card", async ({ page }) => {
     await page.goto("/lines/line-a2");
+    await openDetails(page);
     const cockpit = page.getByRole("region", { name: "Line cockpit" }).filter(visible);
     await expect(cockpit.getByRole("region", { name: "Line health" })).toContainText("No data");
     await expect(cockpit).toContainText("Upload a MES production and downtime export");
@@ -67,6 +79,7 @@ test.describe("line owner cockpit", () => {
   test("phone: nothing scrolls sideways and every tap target is at least 40px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/lines/line-a1");
+    await openDetails(page);
     const cockpit = page.getByRole("region", { name: "Line cockpit" }).filter(visible);
     const today = cockpit.getByRole("list", { name: "Do today list" });
     await expect(today.getByRole("listitem")).toHaveCount(7);

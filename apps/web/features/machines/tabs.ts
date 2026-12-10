@@ -1,89 +1,114 @@
 /**
- * Machine hub map (briefs 103, 104 + addendum): Overview · Performance · Maintenance & history · Troubleshoot · Parts ·
- * Knowledge, each with
- * sub-pages. Brief 104 made the hierarchy strict: anything about one machine (its KPIs, PMs, process, incidents,
- * LOTO, parts, PLC) lives here. Same order and labels on every machine page. Pure: unit-tested.
+ * Machine hub map (brief 143, after briefs 103 and 104): three tabs, Now · Parts and documents · History, and one
+ * grouped "More" menu with every other machine page (fault trace, process, retrofit, LOTO, performance, notes...).
+ * Nothing was removed: every old URL still opens and maps to the tab or More item it now lives under.
+ * Anything about one machine lives here. Same order and labels on every machine page. Pure: unit-tested.
  */
 import { cadHref } from "../parts/links";
-import type { ActiveSection, Section } from "../lines/tabs";
+import type { ActiveSection, MoreGroup, Section } from "../lines/tabs";
 
-export type MachineSectionKey = "overview" | "performance" | "maintenance" | "troubleshoot" | "parts" | "knowledge";
+export type MachineSectionKey = "now" | "parts" | "history" | "more";
 export type MachineSubKey =
-  | "kpis" | "live" | "process"
-  | "history" | "pm" | "workorders" | "incidents" | "downtime" | "loto" | "changes"
-  | "ask" | "logic"
-  | "spares" | "retrofit" | "fixtures" | "quotes"
-  | "notes" | "manuals" | "sops" | "hmi";
+  | "spares" | "program" | "manuals"
+  | "ask" | "logic" | "notes"
+  | "kpis" | "live" | "process" | "downtime"
+  | "pm" | "workorders" | "incidents" | "loto" | "changes"
+  | "retrofit" | "fixtures" | "quotes"
+  | "sops" | "hmi";
 
-export const MACHINE_SECTION_KEYS: MachineSectionKey[] = ["overview", "performance", "maintenance", "troubleshoot", "parts", "knowledge"];
+/** The three tabs, in order. "more" is the More menu, not a tab. */
+export const MACHINE_SECTION_KEYS: MachineSectionKey[] = ["now", "parts", "history"];
 
 const enc = encodeURIComponent;
 
-/** Brief 104 addendum (Dec 8): Overview · Performance · Maintenance & history · Troubleshoot · Parts · Knowledge. */
-export function machineSections(machineId: string, lineId?: string | null): Section<MachineSectionKey, MachineSubKey>[] {
+/** `lineId` is accepted for symmetry with machineMore; the three tabs do not depend on the line. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function machineSections(machineId: string, _lineId?: string | null): Section<MachineSectionKey, MachineSubKey>[] {
   const m = `/machines/${enc(machineId)}`;
-  const line = lineId ? `/lines/${enc(lineId)}` : null;
-  const map: { key: MachineSectionKey; label: string; description: string; subs: [MachineSubKey, string, string][] }[] = [
-    { key: "overview", label: "Overview", description: "Facts, risk, devices and open actions", subs: [] },
-    { key: "performance", label: "Performance", description: "KPIs, downtime, live state and process", subs: [
-      ["kpis", "OEE & downtime", `${m}/performance`],
-      // Live is per line: open the line view focused on this machine. Without a line there is no live view.
-      ["live", "Live", line ? `${line}/live?machine=${enc(machineId)}` : `${m}/performance`],
-      ["process", "Process", `${m}/process`],
+  return [
+    { key: "now", label: "Now", description: "Status, stops over 30 days, open work and answers about this machine", href: m, subs: [] },
+    { key: "parts", label: "Parts and documents", description: "Its parts with spares, bin and lifecycle, the PLC program and its manuals", href: `${m}/parts`, subs: [
+      { key: "spares", label: "Parts and spares", href: `${m}/parts` },
+      { key: "program", label: "PLC program", href: `${m}/devices` },
+      { key: "manuals", label: "Manuals", href: `${m}/manuals` },
     ] },
-    { key: "maintenance", label: "Maintenance & history", description: "Everything that happened to this machine and the work on it", subs: [
-      ["history", "History", `${m}/history`], ["pm", "PM plan", `${m}/pm`], ["workorders", "Work orders", `${m}/work-orders`],
-      ["incidents", "Incidents", `${m}/incidents`], ["downtime", "Downtime log", `${m}/downtime`], ["loto", "LOTO", `${m}/loto`],
-      ["changes", "PLC changes", `${m}/changes`],
-    ] },
-    { key: "troubleshoot", label: "Troubleshoot", description: "Fault codes and PLC logic", subs: [
-      ["ask", "Ask / fault code", `${m}/troubleshoot`], ["logic", "PLC logic", `${m}/fault-trace`],
-    ] },
-    { key: "parts", label: "Parts", description: "Spares with stock, retrofit options, fixtures and quotes", subs: [
-      ["spares", "Parts and spares", `${m}/parts`], ["retrofit", "Retrofit", `${m}/retrofit`], ["fixtures", "Fixtures", cadHref(machineId)],
-      ["quotes", "Quotes", `/sourcing/new?machine=${enc(machineId)}${lineId ? `&line=${enc(lineId)}` : ""}`],
-    ] },
-    { key: "knowledge", label: "Knowledge", description: "Machine notes, manuals, SOPs, drawings and the HMI view", subs: [
-      ["notes", "Notes", `${m}/knowledge`], ["manuals", "Manuals", `${m}/manuals`],
-      // SOPs are written per line.
-      ["sops", "SOPs", line ? `${line}/sops` : `${m}/manuals`],
-      ["hmi", "HMI view", `/hmi/setup/${enc(machineId)}`],
-    ] },
+    { key: "history", label: "History", description: "One timeline: stops, work orders, fixes, PLC changes and part swaps", href: `${m}/history`, subs: [] },
   ];
-  return map.map((s) => {
-    const subs = s.subs.map(([key, label, href]) => ({ key, label, href }));
-    return { key: s.key, label: s.label, description: s.description, href: subs[0]?.href ?? m, subs };
-  });
 }
 
-const SEG_TO: Record<string, [MachineSectionKey, MachineSubKey]> = {
-  performance: ["performance", "kpis"], process: ["performance", "process"], live: ["performance", "live"],
-  history: ["maintenance", "history"], pm: ["maintenance", "pm"], "work-orders": ["maintenance", "workorders"],
-  incidents: ["maintenance", "incidents"], downtime: ["maintenance", "downtime"], loto: ["maintenance", "loto"],
-  changes: ["maintenance", "changes"],
-  troubleshoot: ["troubleshoot", "ask"], "fault-trace": ["troubleshoot", "logic"],
-  parts: ["parts", "spares"], retrofit: ["parts", "retrofit"],
-  knowledge: ["knowledge", "notes"], manuals: ["knowledge", "manuals"],
+/** The machine's More menu: every machine page that is not one of the three tabs, grouped. */
+export function machineMore(machineId: string, lineId?: string | null): MoreGroup<MachineSubKey>[] {
+  const m = `/machines/${enc(machineId)}`;
+  const line = lineId ? `/lines/${enc(lineId)}` : null;
+  return [
+    { label: "Fix a fault", items: [
+      { key: "ask", label: "Ask / fault code", href: `${m}/troubleshoot` },
+      { key: "logic", label: "PLC logic", href: `${m}/fault-trace` },
+      { key: "notes", label: "Notes", href: `${m}/knowledge` },
+    ] },
+    { label: "Performance", items: [
+      { key: "kpis", label: "OEE and downtime", href: `${m}/performance` },
+      // Live is per line: open the line view focused on this machine. Without a line there is no live view.
+      { key: "live", label: "Live", href: line ? `${line}/live?machine=${enc(machineId)}` : `${m}/performance` },
+      { key: "process", label: "Process", href: `${m}/process` },
+      { key: "downtime", label: "Downtime log", href: `${m}/downtime` },
+    ] },
+    { label: "Maintenance", items: [
+      { key: "pm", label: "PM plan", href: `${m}/pm` },
+      { key: "workorders", label: "Work orders", href: `${m}/work-orders` },
+      { key: "incidents", label: "Stops", href: `${m}/incidents` },
+      { key: "loto", label: "Lockout (LOTO)", href: `${m}/loto` },
+      { key: "changes", label: "PLC changes", href: `${m}/changes` },
+    ] },
+    { label: "Upgrade and buy", items: [
+      { key: "retrofit", label: "Retrofit", href: `${m}/retrofit` },
+      { key: "fixtures", label: "Fixtures", href: cadHref(machineId) },
+      { key: "quotes", label: "Quotes", href: `/sourcing/new?machine=${enc(machineId)}${lineId ? `&line=${enc(lineId)}` : ""}` },
+    ] },
+    { label: "On the floor", items: [
+      // SOPs are written per line.
+      { key: "sops", label: "SOPs", href: line ? `${line}/sops` : `${m}/manuals` },
+      { key: "hmi", label: "HMI view", href: `/hmi/setup/${enc(machineId)}` },
+    ] },
+  ];
+}
+
+const SEG_TO: Record<string, [MachineSectionKey, MachineSubKey | null]> = {
+  parts: ["parts", "spares"], devices: ["parts", "program"], manuals: ["parts", "manuals"],
+  history: ["history", null],
+  troubleshoot: ["more", "ask"], "fault-trace": ["more", "logic"], knowledge: ["more", "notes"],
+  performance: ["more", "kpis"], live: ["more", "live"], process: ["more", "process"], downtime: ["more", "downtime"],
+  pm: ["more", "pm"], "work-orders": ["more", "workorders"], incidents: ["more", "incidents"], loto: ["more", "loto"],
+  changes: ["more", "changes"], retrofit: ["more", "retrofit"],
 };
 
-/** Which section a path belongs to on this machine's hub (query string read for `/cad?machine=`, `/sourcing/new?machine=`). */
+/** Which tab or More item a path belongs to on this machine (query string read for `/cad?machine=`, `/sourcing/new?machine=`). */
 export function activeMachineSection(pathname: string, machineId: string): ActiveSection<MachineSectionKey, MachineSubKey> | null {
   const [rawPath, query = ""] = pathname.split("?");
   const p = rawPath.split("#")[0].replace(/\/+$/, "");
   const ids = new Set([enc(machineId), machineId]);
   const qMachine = new URLSearchParams(query).get("machine") ?? "";
-  if (p === "/cad" && ids.has(qMachine)) return { section: "parts", sub: "fixtures" };
-  if (p === "/sourcing/new" && ids.has(qMachine)) return { section: "parts", sub: "quotes" };
+  if (p === "/cad" && ids.has(qMachine)) return { section: "more", sub: "fixtures" };
+  if (p === "/sourcing/new" && ids.has(qMachine)) return { section: "more", sub: "quotes" };
   for (const id of ids) {
-    if (p === `/hmi/setup/${id}` || p === `/hmi/${id}`) return { section: "knowledge", sub: "hmi" };
+    if (p === `/hmi/setup/${id}` || p === `/hmi/${id}`) return { section: "more", sub: "hmi" };
     const base = `/machines/${id}`;
-    if (p === base) return { section: "overview", sub: null };
+    if (p === base) return { section: "now", sub: null };
     if (p.startsWith(base + "/")) {
       const hit = SEG_TO[p.slice(base.length + 1).split("/")[0]];
       return hit ? { section: hit[0], sub: hit[1] } : null;
     }
   }
   return null;
+}
+
+/** Every machine page as "Tab › Page" (or "More › Group") for search. */
+export function machineDestinations(machineId: string, lineId?: string | null): { label: string; section: string; href: string }[] {
+  return [
+    ...machineSections(machineId, lineId).flatMap((s) =>
+      s.subs.length ? s.subs.map((p) => ({ label: p.label, section: s.label, href: p.href })) : [{ label: `Machine ${s.label.toLowerCase()}`, section: s.label, href: s.href }]),
+    ...machineMore(machineId, lineId).flatMap((g) => g.items.map((p) => ({ label: p.label, section: `More › ${g.label}`, href: p.href }))),
+  ];
 }
 
 /** Badge text: a count above zero, nothing otherwise (a zero badge is noise). */
