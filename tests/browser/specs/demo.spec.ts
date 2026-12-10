@@ -97,9 +97,11 @@ test.describe("investor demo", () => {
     test.skip(info.project.name === "stack", "Needs an AI provider on the stack; covered in mock mode.");
     await page.goto("/capture");
     await expect(page.getByRole("heading", { level: 1, name: "Capture nameplate" })).toBeVisible();
-    await page.getByLabel("Nameplate image from library").setInputFiles({ name: "plate.png", mimeType: "image/png", buffer: TINY_PNG });
-
-    await expect(page.getByText("AI suggestion · needs review")).toBeVisible();
+    // A file picked before the page has hydrated is lost (no React handler yet): pick it again until it is read.
+    await expect(async () => {
+      await page.getByLabel("Nameplate image from library").setInputFiles({ name: "plate.png", mimeType: "image/png", buffer: TINY_PNG });
+      await expect(page.getByText("AI suggestion · needs review")).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 20_000 });
     await expect(page.getByRole("img", { name: "Uploaded nameplate" })).toBeVisible();
     await expect(page.getByRole("textbox").first()).toBeVisible();
     await expect(page.getByRole("textbox", { name: /Manufacturer/ })).toHaveValue("Rockwell Automation");

@@ -21,7 +21,7 @@ export function ServerStatusFooter({ className }: { className?: string }) {
     <>
       {s.state === "waking" && <WakingBanner wakingSince={s.wakingSince} now={now} />}
       <footer data-server-status={s.state} className={cx("border-t border-line px-4 py-2 text-xs text-ink-muted md:px-8", className)}>
-        <p role="status" aria-live="polite" className="mx-auto flex max-w-[1400px] items-center gap-2">
+        <p aria-live="polite" className="mx-auto flex max-w-[1400px] items-center gap-2">
           <span aria-hidden className={cx("inline-block h-2 w-2 shrink-0 rounded-full", DOT[view.tone])} />
           <span className="font-medium text-ink">{view.label}</span>
           {view.detail && <span className="tabular-nums">· {view.detail}</span>}
