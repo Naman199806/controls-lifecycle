@@ -95,12 +95,16 @@ export function TourProvider({ children }: { children: ReactNode }) {
     dispatch({ type: "start" });
   }, [dispatch]);
   const running = state.status === "running";
+  const wasRunning = useRef(false);
   useEffect(() => {
-    if (running || !opener.current) return;
+    if (running) { wasRunning.current = true; return; }
+    if (!wasRunning.current) return;
+    wasRunning.current = false;
     const el = opener.current;
     opener.current = null;
     // Next keeps a left route mounted but hidden, so "connected" is not enough: it must be visible.
-    if (el.isConnected && el !== document.body && el.checkVisibility()) { el.focus({ preventScroll: true }); return; }
+    // No opener when the tour started from ?tour=1 (for example after the demo reload): use the heading.
+    if (el && el.isConnected && el !== document.body && el.checkVisibility()) { el.focus({ preventScroll: true }); return; }
     // The tour moved to other pages: land on this page's heading instead of <body>.
     const heading = document.querySelector<HTMLElement>("main h1") ?? document.querySelector<HTMLElement>("main");
     if (!heading) return;
