@@ -1,0 +1,10 @@
+CH-12 Capper - Service Manual (synthetic text fixture, invented OEM)
+Safety: stop the capper and lock out air and power before changing chuck heads.
+Chapter 5  Fault messages
+Alarm no.     Message                     Possible cause                         Corrective action
+C14           Cap chute empty             Hopper sensor dirty; caps bridged      Clean hopper sensor, clear cap bridge
+C22           Chuck torque fault          Worn chuck clutch on the head shown    Replace the chuck clutch assembly; adjusting only lasts days
+C30           Elevator motor overload     Cap elevator belt jammed               Clear belt, reset motor protector
+Chapter 8  Spare parts
+Item    Part number          Description                   Qty
+1       CP-CLUTCH-H4         Chuck clutch assembly         4
