@@ -6,8 +6,12 @@
 !packages/jobqueue
 !packages/store
 !packages/integrations
+!packages/cad
+!packages/reports
 !services/api
 !services/worker
+!data/sandbox
+!db/migrations
 **/tests
 **/__pycache__
 **/*.pyc

@@ -1,7 +1,10 @@
 # Render Blueprint for free-tier staging: ONE web service (API + inline jobs).
 # In Render: New > Blueprint > this repo, and set "Blueprint Path" to infra/render/render.yaml.
-# Values marked `sync: false` are secrets: Render asks for them in its dashboard when the
-# Blueprint is created. Never put a value for them in this file. See docs/runbooks/deploy-free.md.
+# Values marked `sync: false` are typed in Render's dashboard: Render asks for them only when the
+# Blueprint first creates the service (later, set them on the service's Environment page).
+# Never put a value for them in this file. Step by step: docs/runbooks/go-live.md.
+# Render sets RENDER_EXTERNAL_URL (this service's onrender.com URL) itself; the go-live doctor uses it.
+# Checked against render.com/docs/blueprint-spec on 2026-12-09 (autoDeploy is deprecated there).
 services:
   - type: web
     name: controls-lifecycle-api-staging
@@ -11,7 +14,7 @@ services:
     dockerContext: .
     dockerfilePath: ./infra/render/Dockerfile
     healthCheckPath: /ready
-    autoDeploy: false            # deploys run from the manual GitHub workflow (deploy hook)
+    autoDeployTrigger: "off"     # deploys run from the manual GitHub workflow (deploy hook)
     envVars:
       # --- plain settings (not secret) ---
       - key: APP_ENV
@@ -43,7 +46,9 @@ services:
         sync: false
       - key: SUPABASE_JWT_ISS    # https://<project-ref>.supabase.co/auth/v1
         sync: false
-      - key: CORS_ORIGINS        # the Netlify site URL, e.g. https://<site>.netlify.app
+      - key: CORS_ORIGINS        # the Netlify site URL, e.g. https://<site>.netlify.app (no trailing slash)
+        sync: false
+      - key: PUBLIC_WEB_URL      # the same Netlify site URL: the doctor checks CORS and the web build against it
         sync: false
       # --- secrets, typed in the Render dashboard only ---
       - key: DATABASE_URL        # Supabase session pooler connection string
@@ -54,7 +59,7 @@ services:
         sync: false
       - key: SUPABASE_JWT_SECRET # only if the project still uses the legacy HS256 secret
         sync: false
-      - key: API_KEYS_JSON       # optional: SHA-256 hashes of collector keys, never the keys
-        sync: false
+      - key: API_KEYS_JSON       # SHA-256 hashes, never the keys: at least the platform admin key the
+        sync: false              # deploy workflow uses to run the doctor (scripts/doctor.py --new-admin-key)
       - key: ANTHROPIC_API_KEY   # optional: AI features degrade cleanly without it
         sync: false
