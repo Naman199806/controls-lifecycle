@@ -26,8 +26,8 @@ def test_default_output_is_docs_pilot_sample():
 
 def test_build_sample_report_covers_every_demo_machine():
     report = sample_report.build_sample_report()
-    assert report.summary.machines == 3
-    assert report.summary.devices == 14
+    assert report.summary.machines == 5          # brief 150: the demo story's Line 2 (Labeler, Palletizer have no PLC file)
+    assert report.summary.devices == 13
     assert report.summary.spares_checked is True
     vendors = {d.vendor for d in report.devices}
     assert vendors == {"Rockwell Automation", "Siemens", "Mitsubishi Electric"}
@@ -60,7 +60,7 @@ def test_main_writes_pdf_and_xlsx(tmp_path):
     wb = load_workbook(io.BytesIO(xlsxs[0].read_bytes()))
     assert "Devices" in wb.sheetnames
     ws = wb["Devices"]
-    assert ws.max_row - 1 == 14
+    assert ws.max_row - 1 == 13
     assert (tmp_path / "README.md").exists()
     assert "synthetic" in (tmp_path / "README.md").read_text(encoding="utf-8").lower()
 

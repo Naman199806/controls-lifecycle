@@ -3,11 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { BENCHMARKS, benchmark } from "./benchmarks";
-import {
-  DEMO_LABEL, FILLER_COST_PER_HOUR, OEE_AFTER, OEE_BEFORE, PLANNED_HOURS_PER_DAY, RETROFIT_COST, USE_CASES,
-  checkCitations, oeeGain, findUseCase, numbersFor,
-} from "./logic";
-import { seedDb } from "../plants/mock-db";
+import { DEMO_LABEL, STORY_COST_PER_HOUR, USE_CASES, checkCitations, findUseCase, numbersFor } from "./logic";
+import { PLANT } from "../../lib/mock/story";
 
 const REPO = new URL("../../../../", import.meta.url);
 const APP = new URL("apps/web/app/", REPO);
@@ -57,28 +54,28 @@ test("every number carries a source: a public benchmark or the demo label", () =
   assert.throws(() => numbersFor("nope"));
 });
 
-test("dollars follow the filler's downtime cost setting in the plant mock", () => {
-  const filler = seedDb().machines.find((m) => m.id === "mach-filler");
-  assert.equal(filler?.downtime_cost_per_hour, FILLER_COST_PER_HOUR);
+test("dollars follow the story plant's own cost of downtime", () => {
+  assert.equal(STORY_COST_PER_HOUR, 21_600);
   const night = Object.fromEntries(numbersFor("night-shift-filler-stop").map((n) => [n.key, n.value]));
-  assert.equal(night.minutes_with, "18 min");
-  assert.equal(night.minutes_saved, "117 min");
-  assert.equal(night.dollars_saved, "$9,360");
+  assert.equal(night.minutes_with, "45 min");
+  assert.equal(night.minutes_before, "102.5 min");
+  assert.equal(night.minutes_saved, "57.5 min");
+  assert.equal(night.dollars_saved, "$20,700");
   const enbt = Object.fromEntries(numbersFor("discontinued-ethernet-bridge").map((n) => [n.key, n.value]));
-  assert.equal(enbt.exposure_dollars, "$38,400");
-  assert.equal(Object.fromEntries(numbersFor("night-shift-filler-stop", 12000).map((n) => [n.key, n.value])).dollars_saved, "$23,400");
+  assert.equal(enbt.exposure_dollars, "$172,800");
+  assert.equal(Object.fromEntries(numbersFor("night-shift-filler-stop", 12000).map((n) => [n.key, n.value])).dollars_saved, "$11,500");
 });
 
-test("retrofit: +3.1 OEE points over 10 production days each side, with payback", () => {
-  assert.equal(OEE_BEFORE.length, 10);
-  assert.equal(OEE_AFTER.length, 10);
-  assert.equal(oeeGain(OEE_BEFORE, OEE_AFTER), 3.1);
-  assert.throws(() => oeeGain([], [1]));
+test("retrofit: head 4 torque faults before and after the clutch swap, from the work orders", () => {
   const r = Object.fromEntries(numbersFor("retrofit-proves-itself").map((n) => [n.key, n.value]));
-  assert.equal(r.oee_gain_points, "+3.1 points");
-  const days = RETROFIT_COST / (0.031 * PLANNED_HOURS_PER_DAY * FILLER_COST_PER_HOUR);
-  assert.equal(r.payback_days, `${days.toFixed(1)} production days`);
-  assert.equal(r.payback_days, "6.0 production days");
+  assert.equal(r.head4_before, "3 stops, 230 min");
+  assert.equal(r.head4_after, "0 stops");
+  assert.equal(r.downtime_cost_before, "$82,800");
+  assert.equal(r.part_cost, "$310");
+});
+
+test("every story happens on the one demo line, with a date", () => {
+  for (const u of USE_CASES) assert.match(u.situation, new RegExp(`^[A-Z][a-z]{2} \\d{1,2}, 2027, ${PLANT.label}\\. `), u.id);
 });
 
 test("every walkthrough step deep-links to a real app route", () => {

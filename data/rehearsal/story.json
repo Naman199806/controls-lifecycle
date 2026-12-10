@@ -1,0 +1,79 @@
+{
+  "_about": "The one demo story (brief 150): Lakeside Bottling, Line 2 (invented plant, invented people). The stops, machines and plant cost are in stops.json (brief 139); this file adds the cast, the two 30-day windows and the five demo use cases as dated events in that history. Every page of the demo (mock web app, tour, use cases, case study example, seeded demo database) takes its plant, people and numbers from these two files. docs/demo-story.md tells the story; apps/web/lib/mock/story-data.ts mirrors both files and apps/web/lib/mock/story.test.ts checks they agree.",
+  "label": "Sample data",
+  "industry": "fmcg",
+  "baseline": {"start": "2026-12-05", "end": "2027-01-03"},
+  "pilot": {"start": "2027-01-04", "end": "2027-02-02"},
+  "controller": {"machine": "Filler", "name": "L2_Filler", "file": "plc/L2_Filler.L5X"},
+  "storeroom": {"name": "Lakeside main storeroom", "file": "spares/lakeside_storeroom_2027-01-04.csv"},
+  "cast": [
+    {"key": "plant_manager", "name": "Priya Raman", "role": "Plant manager"},
+    {"key": "line_owner", "name": "Tom Becker", "role": "Maintenance lead, owner of Line 2"},
+    {"key": "night_tech", "name": "Luis Ortega", "role": "Night-shift maintenance tech"},
+    {"key": "senior_tech", "name": "Glen Hartley", "role": "Senior filler tech, retired 2026-12-31"},
+    {"key": "new_tech", "name": "Aisha Bello", "role": "Maintenance tech, joined 2027-01-04"},
+    {"key": "controls_engineer", "name": "Ken Mori", "role": "Controls engineer"}
+  ],
+  "use_cases": [
+    {
+      "id": "night-shift-filler-stop",
+      "date": "2027-01-12T06:50",
+      "machine": "Filler",
+      "fault_code": "F201",
+      "work_order": "WO-24209",
+      "people": ["night_tech", "line_owner"],
+      "fix_saved": {"date": "2027-01-05", "after": "WO-24190", "by": "line_owner"},
+      "event": "06:50, end of the night shift. The filler stops on F201, bottle jam at the infeed. Tom Becker is off shift; on January 5 he saved the F201 fix to line main. Luis Ortega follows it from the floor app (clear the jam, check the guide rail bolts, reset in Manual then Auto) and the line runs again in 45 minutes. Before the pilot an F201 stop took 102.5 minutes on average."
+    },
+    {
+      "id": "discontinued-ethernet-bridge",
+      "date": "2027-01-04",
+      "machine": "Filler",
+      "device": "ENET_1",
+      "catalog_number": "1756-ENBT",
+      "bin": "MR-A-04",
+      "people": ["line_owner"],
+      "exposure_hours": 8,
+      "event": "Day 1, the day-one report. The filler's EtherNet/IP bridge ENET_1 is a 1756-ENBT, discontinued, and the storeroom shows 0 on hand in bin MR-A-04. It is flagged before it fails, with 1756-EN2T as the replacement for a person to check."
+    },
+    {
+      "id": "unapproved-plc-change",
+      "date": "2027-01-18",
+      "machine": "Filler",
+      "controller": "L2_Filler",
+      "people": ["controls_engineer", "line_owner"],
+      "request_filed": "2027-01-19",
+      "event": "A rung in L2_Filler's MainRoutine changed with no approved change request. Ken Mori sees it flagged on the line and files the request after the fact on January 19, with the change attached. Racklore only reads the program."
+    },
+    {
+      "id": "retrofit-proves-itself",
+      "date": "2027-01-07T13:00",
+      "machine": "Capper",
+      "fault_code": "C22",
+      "work_order": "WO-24196",
+      "part": "CP-CLUTCH-H4",
+      "people": ["line_owner"],
+      "before": ["WO-24108", "WO-24136", "WO-24182"],
+      "after": [],
+      "not_this_head": ["WO-24258"],
+      "event": "The capper stops on C22, chuck torque fault on head 4, for the fourth time in a month. Each time before, the clutch was adjusted. The manual says adjusting only lasts days, so this time the head 4 clutch is replaced (CP-CLUTCH-H4, $310, on the shelf in CP-01). Head 4 does not fault again in the pilot; the one C22 after it (February 1) is head 2."
+    },
+    {
+      "id": "new-tech-expert-retired",
+      "date": "2027-01-29T07:05",
+      "machine": "Filler",
+      "fault_code": "F201",
+      "work_order": "WO-24251",
+      "people": ["new_tech", "senior_tech"],
+      "cited": ["RF-24 filler manual, page 2 (fault table)", "WO-24209 (January 12, the same fault, fixed in 45 minutes)"],
+      "event": "Glen Hartley, who knew the filler best, retired on December 31. Aisha Bello, on the line since day 1, gets F201 and asks the line. The answer cites the filler manual's fault table and the January 12 work order; she confirms it and the line runs again in 40 minutes."
+    }
+  ],
+  "rejected_answer": {
+    "date": "2027-01-19T09:45",
+    "machine": "Filler",
+    "fault_code": "F310",
+    "work_order": "WO-24226",
+    "event": "The answer for F310 pointed at the bowl level probe. The tech rejected it and wrote why: the cause was the CO2 supply. A person confirms before acting."
+  }
+}

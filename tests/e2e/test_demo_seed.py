@@ -50,10 +50,11 @@ grant execute on all functions in schema public to authenticated, service_role;
 def test_demo_files_parse_with_real_parsers():
     data = seed_demo.load_demo_data()
     counts = {m[0]: len(m[3]) for specs in data.machines.values() for m in specs}
-    assert counts == {"Filler PLC Cell": 6, "Capper (servo)": 3, "Case Packer (robot)": 5}
+    assert counts == {"Filler": 5, "Capper": 3, "Labeler": 0, "Case Packer": 5, "Palletizer": 0}
     vendors = {d.vendor for specs in data.machines.values() for m in specs for d in m[3]}
     assert vendors <= {"Rockwell Automation", "Siemens", "Mitsubishi Electric"}
     assert len(data.items) == 8
+    assert len(data.work_orders.orders) == 26 and not data.work_orders.rejected   # the story's 60 days of stops
 
 
 @pytest.fixture(scope="module")
@@ -92,15 +93,16 @@ def _counts(engine) -> dict:
     with engine.begin() as c:
         return {tbl: c.execute(text(f"select count(*) from {tbl} where tenant_id = :t"), t).scalar()
                 for tbl in ("plant", "line", "machine", "device", "storeroom",
-                            "storeroom_item", "extraction")}
+                            "storeroom_item", "extraction", "work_order")}
 
 
 def test_seed_twice_creates_no_duplicates(engine):
     first = seed_demo.seed(engine)
     assert first["created"] is True
     after_first = _counts(engine)
-    assert after_first == {"plant": 1, "line": 2, "machine": 3, "device": 14, "storeroom": 1,
-                           "storeroom_item": 8, "extraction": 2}
+    assert after_first == {"plant": 1, "line": 1, "machine": 5, "device": 13, "storeroom": 1,
+                           "storeroom_item": 8, "extraction": 2, "work_order": 26}
+    assert first["work_orders_matched"] == 26        # CMMS asset = machine name: every stop lands on its machine
 
     second = seed_demo.seed(engine)
     assert second["created"] is False

@@ -58,7 +58,7 @@ endobj
 9 0 obj
 <<
 /Author (Racklore) /CreationDate (D:20000101000000+00'00') /Creator (Racklore) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (\(unspecified\)) /Title (Lifecycle risk report: Demo Plant - Line 3 Bottling) /Trapped /False
+  /Subject (\(unspecified\)) /Title (Lifecycle risk report: Lakeside Bottling) /Trapped /False
 >>
 endobj
 10 0 obj
@@ -68,7 +68,7 @@ endobj
 endobj
 11 0 obj
 <<
-/Length 15020
+/Length 15100
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -76,14 +76,14 @@ q
 1 0 0 1 40.01575 543.2598 cm
 q
 .333333 .380392 .443137 rg
-BT 1 0 0 1 0 3 Tm /F1 9 Tf 12 TL (Demo Bottling Co. \267 Demo Plant - Line 3 Bottling) Tj T* ET
+BT 1 0 0 1 0 3 Tm /F1 9 Tf 12 TL (Lakeside Bottling \(sample data\) \267 Lakeside Bottling) Tj T* ET
 Q
 Q
 q
 1 0 0 1 40.01575 519.2598 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 4 Tm /F2 20 Tf 24 TL (Lifecycle risk report: Demo Plant - Line 3 Bottling) Tj T* ET
+BT 1 0 0 1 0 4 Tm /F2 20 Tf 24 TL (Lifecycle risk report: Lakeside Bottling) Tj T* ET
 Q
 Q
 q
@@ -140,7 +140,7 @@ q
 1 0 0 1 8 3 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 4 Tm /F2 16 Tf 20 TL (14) Tj T* ET
+BT 1 0 0 1 0 4 Tm /F2 16 Tf 20 TL (13) Tj T* ET
 Q
 Q
 q
@@ -161,7 +161,7 @@ q
 1 0 0 1 465.115 3 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 4 Tm /F2 16 Tf 20 TL (7) Tj T* ET
+BT 1 0 0 1 0 4 Tm /F2 16 Tf 20 TL (12) Tj T* ET
 Q
 Q
 q
@@ -206,164 +206,167 @@ BT 1 0 0 1 0 3 Tm /F2 12 Tf 15 TL (Devices by risk) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 77.08268 cm
+1 0 0 1 40.01575 58.08268 cm
 q
 .933333 .941176 .952941 rg
-n 0 310.5 773.8583 -15.5 re f*
+n 0 329.5 773.8583 -15.5 re f*
 .984314 .901961 .894118 rg
-n 38.69291 295 69.64724 -34.5 re f*
+n 38.69291 314 69.64724 -53.5 re f*
 .984314 .901961 .894118 rg
-n 38.69291 260.5 69.64724 -53.5 re f*
-.890196 .956863 .917647 rg
-n 38.69291 207 69.64724 -34.5 re f*
+n 38.69291 260.5 69.64724 -34.5 re f*
 .92549 .933333 .945098 rg
-n 38.69291 172.5 69.64724 -34.5 re f*
+n 38.69291 226 69.64724 -34.5 re f*
 .890196 .956863 .917647 rg
-n 38.69291 138 69.64724 -34.5 re f*
+n 38.69291 191.5 69.64724 -34.5 re f*
+.901961 .933333 .984314 rg
+n 38.69291 157 69.64724 -53.5 re f*
 .890196 .956863 .917647 rg
 n 38.69291 103.5 69.64724 -34.5 re f*
 .890196 .956863 .917647 rg
 n 38.69291 69 69.64724 -34.5 re f*
-.901961 .933333 .984314 rg
+.890196 .956863 .917647 rg
 n 38.69291 34.5 69.64724 -34.5 re f*
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 3 298 cm
+1 0 0 1 3 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Risk) Tj T* ET
 Q
 Q
 q
-1 0 0 1 41.69291 298 cm
+1 0 0 1 41.69291 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Status) Tj T* ET
 Q
 Q
 q
-1 0 0 1 111.3402 298 cm
+1 0 0 1 111.3402 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Catalog no.) Tj T* ET
 Q
 Q
 q
-1 0 0 1 196.4646 298 cm
+1 0 0 1 196.4646 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Description) Tj T* ET
 Q
 Q
 q
-1 0 0 1 297.0661 298 cm
+1 0 0 1 297.0661 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Vendor) Tj T* ET
 Q
 Q
 q
-1 0 0 1 374.452 298 cm
+1 0 0 1 374.452 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Machine) Tj T* ET
 Q
 Q
 q
-1 0 0 1 451.8378 298 cm
+1 0 0 1 451.8378 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Slot) Tj T* ET
 Q
 Q
 q
-1 0 0 1 482.7921 298 cm
+1 0 0 1 482.7921 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Lifecycle source / checked) Tj T* ET
 Q
 Q
 q
-1 0 0 1 622.0866 298 cm
+1 0 0 1 622.0866 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Spares) Tj T* ET
 Q
 Q
 q
-1 0 0 1 676.2567 298 cm
+1 0 0 1 676.2567 317 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Replacement candidates) Tj T* ET
 Q
 Q
 q
-1 0 0 1 3 273 cm
+1 0 0 1 3 292 cm
 q
 BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (100) Tj  T* (critical) Tj T* ET
 Q
 Q
 q
-1 0 0 1 41.69291 282.5 cm
+1 0 0 1 41.69291 301.5 cm
 q
 .760784 .203922 .168627 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Discontinued) Tj T* ET
 Q
 Q
 q
-1 0 0 1 111.3402 282.5 cm
+1 0 0 1 111.3402 301.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-L61) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-ENBT/A) Tj T* ET
 Q
 Q
 q
-1 0 0 1 196.4646 282.5 cm
+1 0 0 1 196.4646 301.5 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
 Q
 Q
 q
-1 0 0 1 297.0661 282.5 cm
+1 0 0 1 297.0661 301.5 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Rockwell Automation) Tj T* ET
 Q
 Q
 q
-1 0 0 1 374.452 273 cm
+1 0 0 1 374.452 292 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler PLC Cell) Tj  T* (Filler_L3) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler) Tj  T* (ENET_1) Tj T* ET
 Q
 Q
 q
-1 0 0 1 451.8378 292 cm
-Q
+1 0 0 1 451.8378 301.5 cm
 q
-1 0 0 1 482.7921 263.5 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/1) Tj  T* (756-L61) Tj  T* (Checked 2026-11-02) Tj T* ET
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (1) Tj T* ET
 Q
 Q
 q
-1 0 0 1 622.0866 263.5 cm
+1 0 0 1 482.7921 282.5 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/1) Tj  T* (756-ENBT) Tj  T* (Checked 2026-11-02) Tj T* ET
+Q
+Q
+q
+1 0 0 1 622.0866 282.5 cm
 q
 BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (No spare in) Tj T* (stock) Tj T* ET
 Q
 Q
 q
-1 0 0 1 676.2567 282.5 cm
+1 0 0 1 676.2567 263.5 cm
 q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
+BT 1 0 0 1 0 40 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (1756-EN2T: Rule verdict:) Tj T* (Needs review) Tj  T* (Cites ra-1756-en2t-fw-req, r) Tj  T* (a-keying-compatible-module) Tj T* (, ra-1756-enbt-successor) Tj T* ET
 Q
 Q
 q
 1 0 0 1 3 238.5 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (91) Tj  T* (critical) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (100) Tj  T* (critical) Tj T* ET
 Q
 Q
 q
@@ -377,7 +380,7 @@ q
 1 0 0 1 111.3402 248 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-ENBT/A) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-L61) Tj T* ET
 Q
 Q
 q
@@ -397,114 +400,559 @@ Q
 q
 1 0 0 1 374.452 238.5 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler PLC Cell) Tj  T* (ENET_Filler) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler) Tj  T* (L2_Filler) Tj T* ET
 Q
 Q
 q
-1 0 0 1 451.8378 248 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (1) Tj T* ET
-Q
+1 0 0 1 451.8378 257.5 cm
 Q
 q
 1 0 0 1 482.7921 229 cm
 q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/1) Tj  T* (756-ENBT) Tj  T* (Checked 2026-11-02) Tj T* ET
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/1) Tj  T* (756-L61) Tj  T* (Checked 2026-11-02) Tj T* ET
 Q
 Q
 q
-1 0 0 1 622.0866 210 cm
-q
-BT 1 0 0 1 0 40 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (1 in other) Tj T* (series \(B\);) Tj T* (check) Tj T* (compatibility) Tj T* ET
-Q
-Q
-q
-1 0 0 1 676.2567 210 cm
-q
-BT 1 0 0 1 0 40 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (1756-EN2T: Rule verdict:) Tj T* (Needs review) Tj  T* (Cites ra-1756-en2t-fw-req, r) Tj  T* (a-keying-compatible-module) Tj T* (, ra-1756-enbt-successor) Tj T* ET
-Q
-Q
-q
-1 0 0 1 3 185 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (49) Tj  T* (medium) Tj T* ET
-Q
-Q
-q
-1 0 0 1 41.69291 194.5 cm
-q
-.121569 .541176 .298039 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
-Q
-Q
-q
-1 0 0 1 111.3402 194.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (25B-D010N104) Tj T* ET
-Q
-Q
-q
-1 0 0 1 196.4646 194.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
-Q
-Q
-q
-1 0 0 1 297.0661 194.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Rockwell Automation) Tj T* ET
-Q
-Q
-q
-1 0 0 1 374.452 185 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler PLC Cell) Tj  T* (Bowl_VFD) Tj T* ET
-Q
-Q
-q
-1 0 0 1 451.8378 204 cm
-Q
-q
-1 0 0 1 482.7921 175.5 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/2) Tj  T* (5B-D010N104) Tj  T* (Checked 2026-11-02) Tj T* ET
-Q
-Q
-q
-1 0 0 1 622.0866 175.5 cm
+1 0 0 1 622.0866 229 cm
 q
 BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (No spare in) Tj T* (stock) Tj T* ET
 Q
 Q
 q
-1 0 0 1 676.2567 194.5 cm
+1 0 0 1 676.2567 248 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
 Q
 Q
 q
-1 0 0 1 3 150.5 cm
+1 0 0 1 3 204 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (45) Tj  T* (medium) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (50) Tj  T* (high) Tj T* ET
 Q
 Q
 q
-1 0 0 1 41.69291 160 cm
+1 0 0 1 41.69291 213.5 cm
 q
 .419608 .462745 .521569 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Unknown) Tj T* ET
 Q
 Q
 q
-1 0 0 1 111.3402 160 cm
+1 0 0 1 111.3402 213.5 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (R16RTCPU) Tj T* ET
+Q
+Q
+q
+1 0 0 1 196.4646 213.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
+Q
+Q
+q
+1 0 0 1 297.0661 213.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Mitsubishi Electric) Tj T* ET
+Q
+Q
+q
+1 0 0 1 374.452 204 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer) Tj  T* (R16RTCPU@3) Tj T* ET
+Q
+Q
+q
+1 0 0 1 451.8378 213.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (3) Tj T* ET
+Q
+Q
+q
+1 0 0 1 482.7921 213.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Not checked yet) Tj T* ET
+Q
+Q
+q
+1 0 0 1 622.0866 194.5 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (No spare in) Tj T* (stock) Tj T* ET
+Q
+Q
+q
+1 0 0 1 676.2567 213.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 169.5 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (49) Tj  T* (medium) Tj T* ET
+Q
+Q
+q
+1 0 0 1 41.69291 179 cm
+q
+.121569 .541176 .298039 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111.3402 169.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 11.5 Tm /F3 7.5 Tf 9.5 TL (20G1ANC022JN0NNNN) Tj T* (N) Tj T* ET
+Q
+Q
+q
+1 0 0 1 196.4646 179 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
+Q
+Q
+q
+1 0 0 1 297.0661 179 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Rockwell Automation) Tj T* ET
+Q
+Q
+q
+1 0 0 1 374.452 169.5 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler) Tj  T* (Filler_VFD) Tj T* ET
+Q
+Q
+q
+1 0 0 1 451.8378 188.5 cm
+Q
+q
+1 0 0 1 482.7921 160 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/2) Tj  T* (0G1ANC022JN0NNNNN) Tj  T* (Checked 2026-11-02) Tj T* ET
+Q
+Q
+q
+1 0 0 1 622.0866 160 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (No spare in) Tj T* (stock) Tj T* ET
+Q
+Q
+q
+1 0 0 1 676.2567 179 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 135 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (42) Tj  T* (medium) Tj T* ET
+Q
+Q
+q
+1 0 0 1 41.69291 144.5 cm
+q
+.184314 .435294 .815686 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active Mature) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111.3402 144.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-OB16E/A) Tj T* ET
+Q
+Q
+q
+1 0 0 1 196.4646 144.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
+Q
+Q
+q
+1 0 0 1 297.0661 144.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Rockwell Automation) Tj T* ET
+Q
+Q
+q
+1 0 0 1 374.452 135 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler) Tj  T* (DO_Slot3) Tj T* ET
+Q
+Q
+q
+1 0 0 1 451.8378 144.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (3) Tj T* ET
+Q
+Q
+q
+1 0 0 1 482.7921 125.5 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/1) Tj  T* (756-OB16E) Tj  T* (Checked 2026-11-02) Tj T* ET
+Q
+Q
+q
+1 0 0 1 622.0866 106.5 cm
+q
+BT 1 0 0 1 0 40 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (1 in other) Tj T* (series \(B\);) Tj T* (check) Tj T* (compatibility) Tj T* ET
+Q
+Q
+q
+1 0 0 1 676.2567 144.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 81.5 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (42) Tj  T* (medium) Tj T* ET
+Q
+Q
+q
+1 0 0 1 41.69291 91 cm
+q
+.121569 .541176 .298039 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111.3402 81.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 11.5 Tm /F3 7.5 Tf 9.5 TL (6SL3210-5FE10-4UF) Tj T* (0) Tj T* ET
+Q
+Q
+q
+1 0 0 1 196.4646 91 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
+Q
+Q
+q
+1 0 0 1 297.0661 91 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Siemens) Tj T* ET
+Q
+Q
+q
+1 0 0 1 374.452 81.5 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Capper) Tj  T* (CapHead_Servo) Tj T* ET
+Q
+Q
+q
+1 0 0 1 451.8378 91 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (0) Tj T* ET
+Q
+Q
+q
+1 0 0 1 482.7921 72 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/6) Tj  T* (SL3210-5FE10-4UF0) Tj  T* (Checked 2026-11-02) Tj T* ET
+Q
+Q
+q
+1 0 0 1 622.0866 72 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (No spare in) Tj T* (stock) Tj T* ET
+Q
+Q
+q
+1 0 0 1 676.2567 91 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 47 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (42) Tj  T* (medium) Tj T* ET
+Q
+Q
+q
+1 0 0 1 41.69291 56.5 cm
+q
+.121569 .541176 .298039 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111.3402 47 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 11.5 Tm /F3 7.5 Tf 9.5 TL (6ES7521-1BL00-0AB) Tj T* (0) Tj T* ET
+Q
+Q
+q
+1 0 0 1 196.4646 56.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
+Q
+Q
+q
+1 0 0 1 297.0661 56.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Siemens) Tj T* ET
+Q
+Q
+q
+1 0 0 1 374.452 47 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Capper) Tj  T* (DI 32x24VDC HF_1) Tj T* ET
+Q
+Q
+q
+1 0 0 1 451.8378 56.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (2) Tj T* ET
+Q
+Q
+q
+1 0 0 1 482.7921 37.5 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/6) Tj  T* (ES7521-1BL00-0AB0) Tj  T* (Checked 2026-11-02) Tj T* ET
+Q
+Q
+q
+1 0 0 1 622.0866 37.5 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (No spare in) Tj T* (stock) Tj T* ET
+Q
+Q
+q
+1 0 0 1 676.2567 56.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 12.5 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (42) Tj  T* (medium) Tj T* ET
+Q
+Q
+q
+1 0 0 1 41.69291 22 cm
+q
+.121569 .541176 .298039 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111.3402 12.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 11.5 Tm /F3 7.5 Tf 9.5 TL (6ES7515-2AM01-0AB) Tj T* (0) Tj T* ET
+Q
+Q
+q
+1 0 0 1 196.4646 22 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
+Q
+Q
+q
+1 0 0 1 297.0661 22 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Siemens) Tj T* ET
+Q
+Q
+q
+1 0 0 1 374.452 12.5 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Capper) Tj  T* (PLC_Capper) Tj T* ET
+Q
+Q
+q
+1 0 0 1 451.8378 22 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (1) Tj T* ET
+Q
+Q
+q
+1 0 0 1 482.7921 3 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/6) Tj  T* (ES7515-2AM01-0AB0) Tj  T* (Checked 2026-11-02) Tj T* ET
+Q
+Q
+q
+1 0 0 1 622.0866 3 cm
+q
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (No spare in) Tj T* (stock) Tj T* ET
+Q
+Q
+q
+1 0 0 1 676.2567 22 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.866667 .882353 .905882 RG
+.4 w
+n 0 314 m 773.8583 314 l S
+n 0 260.5 m 773.8583 260.5 l S
+n 0 226 m 773.8583 226 l S
+n 0 191.5 m 773.8583 191.5 l S
+n 0 157 m 773.8583 157 l S
+n 0 103.5 m 773.8583 103.5 l S
+n 0 69 m 773.8583 69 l S
+n 0 34.5 m 773.8583 34.5 l S
+n 0 0 m 773.8583 0 l S
+Q
+Q
+Q
+BT /F1 7.5 Tf 9 TL ET
+.333333 .380392 .443137 rg
+BT 1 0 0 1 34.01575 19.84252 Tm (Racklore \267 Lakeside Bottling \(sample data\) \267 Lakeside Bottling \267 2026-12-07) Tj T* ET
+BT 1 0 0 1 769.5115 19.84252 Tm (Page 1 of 3) Tj T* ET
+ 
+endstream
+endobj
+12 0 obj
+<<
+/Length 15336
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 40.01575 367.2598 cm
+q
+.933333 .941176 .952941 rg
+n 0 188 773.8583 -15.5 re f*
+.890196 .956863 .917647 rg
+n 38.69291 172.5 69.64724 -34.5 re f*
+.890196 .956863 .917647 rg
+n 38.69291 138 69.64724 -34.5 re f*
+.890196 .956863 .917647 rg
+n 38.69291 103.5 69.64724 -34.5 re f*
+.890196 .956863 .917647 rg
+n 38.69291 69 69.64724 -34.5 re f*
+.901961 .933333 .984314 rg
+n 38.69291 34.5 69.64724 -34.5 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 3 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Risk) Tj T* ET
+Q
+Q
+q
+1 0 0 1 41.69291 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Status) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111.3402 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Catalog no.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 196.4646 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Description) Tj T* ET
+Q
+Q
+q
+1 0 0 1 297.0661 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Vendor) Tj T* ET
+Q
+Q
+q
+1 0 0 1 374.452 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Machine) Tj T* ET
+Q
+Q
+q
+1 0 0 1 451.8378 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Slot) Tj T* ET
+Q
+Q
+q
+1 0 0 1 482.7921 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Lifecycle source / checked) Tj T* ET
+Q
+Q
+q
+1 0 0 1 622.0866 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Spares) Tj T* ET
+Q
+Q
+q
+1 0 0 1 676.2567 175.5 cm
+q
+.333333 .380392 .443137 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Replacement candidates) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 150.5 cm
+q
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (35) Tj  T* (medium) Tj T* ET
+Q
+Q
+q
+1 0 0 1 41.69291 160 cm
+q
+.121569 .541176 .298039 rg
+BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
+Q
+Q
+q
+1 0 0 1 111.3402 160 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (R04CPU) Tj T* ET
 Q
 Q
 q
@@ -524,21 +972,16 @@ Q
 q
 1 0 0 1 374.452 150.5 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer \(robot\)) Tj  T* (R16RTCPU@3) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer) Tj  T* (R04CPU@CPU) Tj T* ET
 Q
 Q
 q
-1 0 0 1 451.8378 160 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (3) Tj T* ET
-Q
+1 0 0 1 451.8378 169.5 cm
 Q
 q
-1 0 0 1 482.7921 160 cm
+1 0 0 1 482.7921 141 cm
 q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Not checked yet) Tj T* ET
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/) Tj  T* (R04CPU) Tj  T* (Checked 2026-11-02) Tj T* ET
 Q
 Q
 q
@@ -557,7 +1000,7 @@ Q
 q
 1 0 0 1 3 116 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (36) Tj  T* (medium) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (35) Tj  T* (medium) Tj T* ET
 Q
 Q
 q
@@ -568,10 +1011,10 @@ BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
 Q
 Q
 q
-1 0 0 1 111.3402 116 cm
+1 0 0 1 111.3402 125.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 11.5 Tm /F3 7.5 Tf 9.5 TL (6ES7515-2AM01-0AB) Tj T* (0) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (RJ71EN71) Tj T* ET
 Q
 Q
 q
@@ -585,26 +1028,26 @@ q
 1 0 0 1 297.0661 125.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Siemens) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Mitsubishi Electric) Tj T* ET
 Q
 Q
 q
 1 0 0 1 374.452 116 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Capper \(servo\)) Tj  T* (PLC_Capper) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer) Tj  T* (RJ71EN71@2) Tj T* ET
 Q
 Q
 q
 1 0 0 1 451.8378 125.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (1) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (2) Tj T* ET
 Q
 Q
 q
 1 0 0 1 482.7921 106.5 cm
 q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/6) Tj  T* (ES7515-2AM01-0AB0) Tj  T* (Checked 2026-11-02) Tj T* ET
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/) Tj  T* (RJ71EN71) Tj  T* (Checked 2026-11-02) Tj T* ET
 Q
 Q
 q
@@ -623,7 +1066,7 @@ Q
 q
 1 0 0 1 3 81.5 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (30) Tj  T* (medium) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (35) Tj  T* (medium) Tj T* ET
 Q
 Q
 q
@@ -637,7 +1080,7 @@ q
 1 0 0 1 111.3402 91 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (R04CPU) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (RX40C7) Tj T* ET
 Q
 Q
 q
@@ -657,16 +1100,20 @@ Q
 q
 1 0 0 1 374.452 81.5 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer \(robot\)) Tj  T* (R04CPU@CPU) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer) Tj  T* (RX40C7@0) Tj T* ET
 Q
 Q
 q
-1 0 0 1 451.8378 100.5 cm
+1 0 0 1 451.8378 91 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (0) Tj T* ET
+Q
 Q
 q
 1 0 0 1 482.7921 72 cm
 q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/) Tj  T* (R04CPU) Tj  T* (Checked 2026-11-02) Tj T* ET
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/) Tj  T* (RX40C7) Tj  T* (Checked 2026-11-02) Tj T* ET
 Q
 Q
 q
@@ -685,7 +1132,7 @@ Q
 q
 1 0 0 1 3 47 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (30) Tj  T* (medium) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (35) Tj  T* (medium) Tj T* ET
 Q
 Q
 q
@@ -699,7 +1146,7 @@ q
 1 0 0 1 111.3402 56.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (RJ71EN71) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (RY40NT5P) Tj T* ET
 Q
 Q
 q
@@ -719,20 +1166,20 @@ Q
 q
 1 0 0 1 374.452 47 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer \(robot\)) Tj  T* (RJ71EN71@2) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer) Tj  T* (RY40NT5P@1) Tj T* ET
 Q
 Q
 q
 1 0 0 1 451.8378 56.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (2) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (1) Tj T* ET
 Q
 Q
 q
 1 0 0 1 482.7921 37.5 cm
 q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/) Tj  T* (RJ71EN71) Tj  T* (Checked 2026-11-02) Tj T* ET
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/) Tj  T* (RY40NT5P) Tj  T* (Checked 2026-11-02) Tj T* ET
 Q
 Q
 q
@@ -785,7 +1232,7 @@ Q
 q
 1 0 0 1 374.452 12.5 cm
 q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler PLC Cell) Tj  T* (DI_Valves) Tj T* ET
+BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler) Tj  T* (DI_Slot2) Tj T* ET
 Q
 Q
 q
@@ -804,7 +1251,7 @@ Q
 q
 1 0 0 1 622.0866 3 cm
 q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (2) Tj  T* (2 exact) Tj T* (spare\(s\)) Tj T* ET
+BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (1) Tj  T* (1 exact) Tj T* (spare\(s\)) Tj T* ET
 Q
 Q
 q
@@ -819,519 +1266,7 @@ q
 1 j
 .866667 .882353 .905882 RG
 .4 w
-n 0 295 m 773.8583 295 l S
-n 0 260.5 m 773.8583 260.5 l S
-n 0 207 m 773.8583 207 l S
 n 0 172.5 m 773.8583 172.5 l S
-n 0 138 m 773.8583 138 l S
-n 0 103.5 m 773.8583 103.5 l S
-n 0 69 m 773.8583 69 l S
-n 0 34.5 m 773.8583 34.5 l S
-n 0 0 m 773.8583 0 l S
-Q
-Q
-Q
-BT /F1 7.5 Tf 9 TL ET
-.333333 .380392 .443137 rg
-BT 1 0 0 1 34.01575 19.84252 Tm (Racklore \267 Demo Bottling Co. \267 Demo Plant - Line 3 Bottling \267 2026-12-07) Tj T* ET
-BT 1 0 0 1 769.5115 19.84252 Tm (Page 1 of 3) Tj T* ET
- 
-endstream
-endobj
-12 0 obj
-<<
-/Length 15482
->>
-stream
-1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
-q
-1 0 0 1 40.01575 332.7598 cm
-q
-.933333 .941176 .952941 rg
-n 0 222.5 773.8583 -15.5 re f*
-.901961 .933333 .984314 rg
-n 38.69291 207 69.64724 -34.5 re f*
-.890196 .956863 .917647 rg
-n 38.69291 172.5 69.64724 -34.5 re f*
-.890196 .956863 .917647 rg
-n 38.69291 138 69.64724 -34.5 re f*
-.890196 .956863 .917647 rg
-n 38.69291 103.5 69.64724 -34.5 re f*
-.890196 .956863 .917647 rg
-n 38.69291 69 69.64724 -34.5 re f*
-.890196 .956863 .917647 rg
-n 38.69291 34.5 69.64724 -34.5 re f*
-0 0 0 rg
-BT /F1 10 Tf 12 TL ET
-q
-1 0 0 1 3 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Risk) Tj T* ET
-Q
-Q
-q
-1 0 0 1 41.69291 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Status) Tj T* ET
-Q
-Q
-q
-1 0 0 1 111.3402 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Catalog no.) Tj T* ET
-Q
-Q
-q
-1 0 0 1 196.4646 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Description) Tj T* ET
-Q
-Q
-q
-1 0 0 1 297.0661 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Vendor) Tj T* ET
-Q
-Q
-q
-1 0 0 1 374.452 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Machine) Tj T* ET
-Q
-Q
-q
-1 0 0 1 451.8378 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Slot) Tj T* ET
-Q
-Q
-q
-1 0 0 1 482.7921 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Lifecycle source / checked) Tj T* ET
-Q
-Q
-q
-1 0 0 1 622.0866 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Spares) Tj T* ET
-Q
-Q
-q
-1 0 0 1 676.2567 210 cm
-q
-.333333 .380392 .443137 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Replacement candidates) Tj T* ET
-Q
-Q
-q
-1 0 0 1 3 185 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (21) Tj  T* (low) Tj T* ET
-Q
-Q
-q
-1 0 0 1 41.69291 194.5 cm
-q
-.184314 .435294 .815686 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active Mature) Tj T* ET
-Q
-Q
-q
-1 0 0 1 111.3402 194.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-OB16E/A) Tj T* ET
-Q
-Q
-q
-1 0 0 1 196.4646 194.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
-Q
-Q
-q
-1 0 0 1 297.0661 194.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Rockwell Automation) Tj T* ET
-Q
-Q
-q
-1 0 0 1 374.452 185 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler PLC Cell) Tj  T* (DO_Valves) Tj T* ET
-Q
-Q
-q
-1 0 0 1 451.8378 194.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (3) Tj T* ET
-Q
-Q
-q
-1 0 0 1 482.7921 175.5 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/1) Tj  T* (756-OB16E) Tj  T* (Checked 2026-11-02) Tj T* ET
-Q
-Q
-q
-1 0 0 1 622.0866 175.5 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (1) Tj  T* (1 exact) Tj T* (spare\(s\)) Tj T* ET
-Q
-Q
-q
-1 0 0 1 676.2567 194.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
-Q
-Q
-q
-1 0 0 1 3 150.5 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (7) Tj  T* (low) Tj T* ET
-Q
-Q
-q
-1 0 0 1 41.69291 160 cm
-q
-.121569 .541176 .298039 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
-Q
-Q
-q
-1 0 0 1 111.3402 150.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 11.5 Tm /F3 7.5 Tf 9.5 TL (20G1ANC022JN0NNNN) Tj T* (N) Tj T* ET
-Q
-Q
-q
-1 0 0 1 196.4646 160 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
-Q
-Q
-q
-1 0 0 1 297.0661 160 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Rockwell Automation) Tj T* ET
-Q
-Q
-q
-1 0 0 1 374.452 150.5 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Filler PLC Cell) Tj  T* (Infeed_VFD) Tj T* ET
-Q
-Q
-q
-1 0 0 1 451.8378 169.5 cm
-Q
-q
-1 0 0 1 482.7921 141 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/2) Tj  T* (0G1ANC022JN0NNNNN) Tj  T* (Checked 2026-11-02) Tj T* ET
-Q
-Q
-q
-1 0 0 1 622.0866 141 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (1) Tj  T* (1 exact) Tj T* (spare\(s\)) Tj T* ET
-Q
-Q
-q
-1 0 0 1 676.2567 160 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
-Q
-Q
-q
-1 0 0 1 3 116 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (low) Tj T* ET
-Q
-Q
-q
-1 0 0 1 41.69291 125.5 cm
-q
-.121569 .541176 .298039 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
-Q
-Q
-q
-1 0 0 1 111.3402 116 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 11.5 Tm /F3 7.5 Tf 9.5 TL (6SL3210-5FE10-4UF) Tj T* (0) Tj T* ET
-Q
-Q
-q
-1 0 0 1 196.4646 125.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
-Q
-Q
-q
-1 0 0 1 297.0661 125.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Siemens) Tj T* ET
-Q
-Q
-q
-1 0 0 1 374.452 116 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Capper \(servo\)) Tj  T* (CapHead_Servo) Tj T* ET
-Q
-Q
-q
-1 0 0 1 451.8378 125.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (0) Tj T* ET
-Q
-Q
-q
-1 0 0 1 482.7921 106.5 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/6) Tj  T* (SL3210-5FE10-4UF0) Tj  T* (Checked 2026-11-02) Tj T* ET
-Q
-Q
-q
-1 0 0 1 622.0866 106.5 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (1) Tj  T* (1 exact) Tj T* (spare\(s\)) Tj T* ET
-Q
-Q
-q
-1 0 0 1 676.2567 125.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
-Q
-Q
-q
-1 0 0 1 3 81.5 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (low) Tj T* ET
-Q
-Q
-q
-1 0 0 1 41.69291 91 cm
-q
-.121569 .541176 .298039 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
-Q
-Q
-q
-1 0 0 1 111.3402 81.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 11.5 Tm /F3 7.5 Tf 9.5 TL (6ES7521-1BL00-0AB) Tj T* (0) Tj T* ET
-Q
-Q
-q
-1 0 0 1 196.4646 91 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
-Q
-Q
-q
-1 0 0 1 297.0661 91 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Siemens) Tj T* ET
-Q
-Q
-q
-1 0 0 1 374.452 81.5 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Capper \(servo\)) Tj  T* (DI 32x24VDC HF_1) Tj T* ET
-Q
-Q
-q
-1 0 0 1 451.8378 91 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (2) Tj T* ET
-Q
-Q
-q
-1 0 0 1 482.7921 72 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/6) Tj  T* (ES7521-1BL00-0AB0) Tj  T* (Checked 2026-11-02) Tj T* ET
-Q
-Q
-q
-1 0 0 1 622.0866 72 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (1) Tj  T* (1 exact) Tj T* (spare\(s\)) Tj T* ET
-Q
-Q
-q
-1 0 0 1 676.2567 91 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
-Q
-Q
-q
-1 0 0 1 3 47 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (low) Tj T* ET
-Q
-Q
-q
-1 0 0 1 41.69291 56.5 cm
-q
-.121569 .541176 .298039 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
-Q
-Q
-q
-1 0 0 1 111.3402 56.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (RX40C7) Tj T* ET
-Q
-Q
-q
-1 0 0 1 196.4646 56.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
-Q
-Q
-q
-1 0 0 1 297.0661 56.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Mitsubishi Electric) Tj T* ET
-Q
-Q
-q
-1 0 0 1 374.452 47 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer \(robot\)) Tj  T* (RX40C7@0) Tj T* ET
-Q
-Q
-q
-1 0 0 1 451.8378 56.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (0) Tj T* ET
-Q
-Q
-q
-1 0 0 1 482.7921 37.5 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/) Tj  T* (RX40C7) Tj  T* (Checked 2026-11-02) Tj T* ET
-Q
-Q
-q
-1 0 0 1 622.0866 37.5 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (3) Tj  T* (3 exact) Tj T* (spare\(s\)) Tj T* ET
-Q
-Q
-q
-1 0 0 1 676.2567 56.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
-Q
-Q
-q
-1 0 0 1 3 12.5 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (0) Tj  T* (low) Tj T* ET
-Q
-Q
-q
-1 0 0 1 41.69291 22 cm
-q
-.121569 .541176 .298039 rg
-BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Active) Tj T* ET
-Q
-Q
-q
-1 0 0 1 111.3402 22 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (RY40NT5P) Tj T* ET
-Q
-Q
-q
-1 0 0 1 196.4646 22 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (\227) Tj T* ET
-Q
-Q
-q
-1 0 0 1 297.0661 22 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Mitsubishi Electric) Tj T* ET
-Q
-Q
-q
-1 0 0 1 374.452 12.5 cm
-q
-BT 1 0 0 1 0 11.5 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (Case Packer \(robot\)) Tj  T* (RY40NT5P@1) Tj T* ET
-Q
-Q
-q
-1 0 0 1 451.8378 22 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (1) Tj T* ET
-Q
-Q
-q
-1 0 0 1 482.7921 3 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (https://example.test/synthetic-lifecycle/) Tj  T* (RY40NT5P) Tj  T* (Checked 2026-11-02) Tj T* ET
-Q
-Q
-q
-1 0 0 1 622.0866 3 cm
-q
-BT 1 0 0 1 0 21 Tm 9.5 TL /F1 7.5 Tf .070588 .094118 .12549 rg (2) Tj  T* (2 exact) Tj T* (spare\(s\)) Tj T* ET
-Q
-Q
-q
-1 0 0 1 676.2567 22 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (None documented) Tj T* ET
-Q
-Q
-q
-1 J
-1 j
-.866667 .882353 .905882 RG
-.4 w
-n 0 207 m 773.8583 207 l S
-n 0 207 m 773.8583 207 l S
 n 0 172.5 m 773.8583 172.5 l S
 n 0 138 m 773.8583 138 l S
 n 0 103.5 m 773.8583 103.5 l S
@@ -1342,108 +1277,178 @@ Q
 Q
 Q
 q
-1 0 0 1 40.01575 307.7598 cm
+1 0 0 1 40.01575 342.2598 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 3 Tm /F2 12 Tf 15 TL (How the score works) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 289.7598 cm
+1 0 0 1 40.01575 324.2598 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 3 Tm /F1 9 Tf 12 TL (Each device gets a risk score from 0 to 100. The score is a planning signal for spares and lifecycle exposure. It does not say whether a part is compatible or safe to install.) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 259.7598 cm
+1 0 0 1 40.01575 294.2598 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 15 Tm /F1 9 Tf 12 TL (Lifecycle status adds points \(Discontinued 45, End of Life 30, Active Mature 10, Unknown 15, Active 0\). Spare coverage adds points \(no spare 30, spare only in another series 15, exact spare) Tj T* (on the shelf 0\).) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 241.7598 cm
+1 0 0 1 40.01575 276.2598 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 3 Tm /F1 9 Tf 12 TL (Known downtime cost per hour adds up to 10 points. The subtotal is then multiplied by the machine's criticality \(1: x0.6, 2: x0.8, 3: x1, 4: x1.2, 5: x1.4; 3 when not set\) and capped at 100.) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 223.7598 cm
+1 0 0 1 40.01575 258.2598 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 3 Tm /F1 9 Tf 12 TL (Bands: low from 0, medium from 25, high from 50, critical from 75.) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 205.7598 cm
+1 0 0 1 40.01575 240.2598 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 3 Tm /F1 9 Tf 12 TL (Lifecycle status shows its source and the date it was checked. A device with no checked record reads Unknown and still adds points: unknown is not treated as safe.) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 175.7598 cm
+1 0 0 1 40.01575 210.2598 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 15 Tm /F1 9 Tf 12 TL (Replacement candidates are documented successors. Each one shows only the rules engine verdict and the rule it cites; anything a rule does not cover reads Needs review. Verify the cited) Tj T* (source before ordering or installing a part.) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 157.7598 cm
+1 0 0 1 40.01575 192.2598 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 3 Tm /F1 9 Tf 12 TL (Weights version risk-1.1.0. The same inputs always give the same scores.) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 132.7598 cm
+1 0 0 1 40.01575 167.2598 cm
 q
 .070588 .094118 .12549 rg
 BT 1 0 0 1 0 3 Tm /F2 12 Tf 15 TL (Sources) Tj T* ET
 Q
 Q
 q
-1 0 0 1 40.01575 51.25984 cm
+1 0 0 1 40.01575 54.75984 cm
 q
 .933333 .941176 .952941 rg
-n 0 77.5 773.8583 -15.5 re f*
+n 0 108.5 773.8583 -15.5 re f*
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 6 65 cm
+1 0 0 1 6 96 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Kind) Tj T* ET
 Q
 Q
 q
-1 0 0 1 67.90866 65 cm
+1 0 0 1 67.90866 96 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Reference) Tj T* ET
 Q
 Q
 q
-1 0 0 1 191.726 65 cm
+1 0 0 1 191.726 96 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Source) Tj T* ET
 Q
 Q
 q
-1 0 0 1 485.7921 65 cm
+1 0 0 1 485.7921 96 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Note) Tj T* ET
 Q
 Q
 q
-1 0 0 1 717.9496 65 cm
+1 0 0 1 717.9496 96 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Checked) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 80.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (lifecycle) Tj T* ET
+Q
+Q
+q
+1 0 0 1 67.90866 80.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-ENBT/A) Tj T* ET
+Q
+Q
+q
+1 0 0 1 191.726 80.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/1756-ENBT) Tj T* ET
+Q
+Q
+q
+1 0 0 1 485.7921 80.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Lifecycle status Discontinued) Tj T* ET
+Q
+Q
+q
+1 0 0 1 717.9496 80.5 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (2026-11-02) Tj T* ET
+Q
+Q
+q
+1 0 0 1 6 65 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (lifecycle) Tj T* ET
+Q
+Q
+q
+1 0 0 1 67.90866 65 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-IB16/A) Tj T* ET
+Q
+Q
+q
+1 0 0 1 191.726 65 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/1756-IB16) Tj T* ET
+Q
+Q
+q
+1 0 0 1 485.7921 65 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Lifecycle status Active Mature) Tj T* ET
+Q
+Q
+q
+1 0 0 1 717.9496 65 cm
+q
+.070588 .094118 .12549 rg
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (2026-11-02) Tj T* ET
 Q
 Q
 q
@@ -1457,14 +1462,14 @@ q
 1 0 0 1 67.90866 49.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-ENBT/A) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-L61) Tj T* ET
 Q
 Q
 q
 1 0 0 1 191.726 49.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/1756-ENBT) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/1756-L61) Tj T* ET
 Q
 Q
 q
@@ -1492,14 +1497,14 @@ q
 1 0 0 1 67.90866 34 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-IB16/A) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-OB16E/A) Tj T* ET
 Q
 Q
 q
 1 0 0 1 191.726 34 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/1756-IB16) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/1756-OB16E) Tj T* ET
 Q
 Q
 q
@@ -1527,21 +1532,21 @@ q
 1 0 0 1 67.90866 18.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-L61) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (20G1ANC022JN0NNNNN) Tj T* ET
 Q
 Q
 q
 1 0 0 1 191.726 18.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/1756-L61) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/20G1ANC022JN0NNNNN) Tj T* ET
 Q
 Q
 q
 1 0 0 1 485.7921 18.5 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Lifecycle status Discontinued) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Lifecycle status Active) Tj T* ET
 Q
 Q
 q
@@ -1562,21 +1567,21 @@ q
 1 0 0 1 67.90866 3 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (1756-OB16E/A) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (6ES7515-2AM01-0AB0) Tj T* ET
 Q
 Q
 q
 1 0 0 1 191.726 3 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/1756-OB16E) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/6ES7515-2AM01-0AB0) Tj T* ET
 Q
 Q
 q
 1 0 0 1 485.7921 3 cm
 q
 .070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Lifecycle status Active Mature) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Lifecycle status Active) Tj T* ET
 Q
 Q
 q
@@ -1591,6 +1596,8 @@ q
 1 j
 .866667 .882353 .905882 RG
 .4 w
+n 0 93 m 773.8583 93 l S
+n 0 77.5 m 773.8583 77.5 l S
 n 0 62 m 773.8583 62 l S
 n 0 46.5 m 773.8583 46.5 l S
 n 0 31 m 773.8583 31 l S
@@ -1601,162 +1608,57 @@ Q
 Q
 BT /F1 7.5 Tf 9 TL ET
 .333333 .380392 .443137 rg
-BT 1 0 0 1 34.01575 19.84252 Tm (Racklore \267 Demo Bottling Co. \267 Demo Plant - Line 3 Bottling \267 2026-12-07) Tj T* ET
+BT 1 0 0 1 34.01575 19.84252 Tm (Racklore \267 Lakeside Bottling \(sample data\) \267 Lakeside Bottling \267 2026-12-07) Tj T* ET
 BT 1 0 0 1 769.5115 19.84252 Tm (Page 2 of 3) Tj T* ET
  
 endstream
 endobj
 13 0 obj
 <<
-/Length 9591
+/Length 7592
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 q
-1 0 0 1 40.01575 309.7598 cm
+1 0 0 1 40.01575 356.2598 cm
 q
 .933333 .941176 .952941 rg
-n 0 245.5 773.8583 -15.5 re f*
+n 0 199 773.8583 -15.5 re f*
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 6 233 cm
+1 0 0 1 6 186.5 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Kind) Tj T* ET
 Q
 Q
 q
-1 0 0 1 67.90866 233 cm
+1 0 0 1 67.90866 186.5 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Reference) Tj T* ET
 Q
 Q
 q
-1 0 0 1 191.726 233 cm
+1 0 0 1 191.726 186.5 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Source) Tj T* ET
 Q
 Q
 q
-1 0 0 1 485.7921 233 cm
+1 0 0 1 485.7921 186.5 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Note) Tj T* ET
 Q
 Q
 q
-1 0 0 1 717.9496 233 cm
+1 0 0 1 717.9496 186.5 cm
 q
 .333333 .380392 .443137 rg
 BT 1 0 0 1 0 2 Tm /F2 7.5 Tf 9.5 TL (Checked) Tj T* ET
-Q
-Q
-q
-1 0 0 1 6 217.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (lifecycle) Tj T* ET
-Q
-Q
-q
-1 0 0 1 67.90866 217.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (20G1ANC022JN0NNNNN) Tj T* ET
-Q
-Q
-q
-1 0 0 1 191.726 217.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/20G1ANC022JN0NNNNN) Tj T* ET
-Q
-Q
-q
-1 0 0 1 485.7921 217.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Lifecycle status Active) Tj T* ET
-Q
-Q
-q
-1 0 0 1 717.9496 217.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (2026-11-02) Tj T* ET
-Q
-Q
-q
-1 0 0 1 6 202 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (lifecycle) Tj T* ET
-Q
-Q
-q
-1 0 0 1 67.90866 202 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (25B-D010N104) Tj T* ET
-Q
-Q
-q
-1 0 0 1 191.726 202 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/25B-D010N104) Tj T* ET
-Q
-Q
-q
-1 0 0 1 485.7921 202 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Lifecycle status Active) Tj T* ET
-Q
-Q
-q
-1 0 0 1 717.9496 202 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (2026-11-02) Tj T* ET
-Q
-Q
-q
-1 0 0 1 6 186.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (lifecycle) Tj T* ET
-Q
-Q
-q
-1 0 0 1 67.90866 186.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F3 7.5 Tf 9.5 TL (6ES7515-2AM01-0AB0) Tj T* ET
-Q
-Q
-q
-1 0 0 1 191.726 186.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (https://example.test/synthetic-lifecycle/6ES7515-2AM01-0AB0) Tj T* ET
-Q
-Q
-q
-1 0 0 1 485.7921 186.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (Lifecycle status Active) Tj T* ET
-Q
-Q
-q
-1 0 0 1 717.9496 186.5 cm
-q
-.070588 .094118 .12549 rg
-BT 1 0 0 1 0 2 Tm /F1 7.5 Tf 9.5 TL (2026-11-02) Tj T* ET
 Q
 Q
 q
@@ -2098,10 +2000,7 @@ q
 1 j
 .866667 .882353 .905882 RG
 .4 w
-n 0 230 m 773.8583 230 l S
-n 0 230 m 773.8583 230 l S
-n 0 214.5 m 773.8583 214.5 l S
-n 0 199 m 773.8583 199 l S
+n 0 183.5 m 773.8583 183.5 l S
 n 0 183.5 m 773.8583 183.5 l S
 n 0 168 m 773.8583 168 l S
 n 0 152.5 m 773.8583 152.5 l S
@@ -2118,7 +2017,7 @@ Q
 Q
 BT /F1 7.5 Tf 9 TL ET
 .333333 .380392 .443137 rg
-BT 1 0 0 1 34.01575 19.84252 Tm (Racklore \267 Demo Bottling Co. \267 Demo Plant - Line 3 Bottling \267 2026-12-07) Tj T* ET
+BT 1 0 0 1 34.01575 19.84252 Tm (Racklore \267 Lakeside Bottling \(sample data\) \267 Lakeside Bottling \267 2026-12-07) Tj T* ET
 BT 1 0 0 1 769.5115 19.84252 Tm (Page 3 of 3) Tj T* ET
  
 endstream
@@ -2135,14 +2034,14 @@ xref
 0000000846 00000 n 
 0000001051 00000 n 
 0000001120 00000 n 
-0000001426 00000 n 
-0000001498 00000 n 
-0000016571 00000 n 
-0000032106 00000 n 
+0000001415 00000 n 
+0000001487 00000 n 
+0000016640 00000 n 
+0000032029 00000 n 
 trailer
 <<
 /ID 
-[<888146691a7a38ba9c8595e184e8ba07><888146691a7a38ba9c8595e184e8ba07>]
+[<a4e2cf1b8ee8609bd758c6d94d4f882d><a4e2cf1b8ee8609bd758c6d94d4f882d>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 9 0 R
@@ -2150,5 +2049,5 @@ trailer
 /Size 14
 >>
 startxref
-41749
+39673
 %%EOF

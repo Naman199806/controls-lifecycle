@@ -1,7 +1,7 @@
 /**
  * What each target shows on screen for the demo walk-through. All values are synthetic.
  * - mock:  apps/web offline seed (features/plants/mock-db.ts + lib/mock.ts)
- * - stack: scripts/seed_demo.py (demo/controllers/filler_line3.L5X + demo/storeroom.csv)
+ * - stack: scripts/seed_demo.py (the demo story, docs/demo-story.md: data/rehearsal/plc/L2_Filler.L5X + its storeroom)
  */
 export interface DemoData {
   plant: string;
@@ -27,10 +27,10 @@ export const MOCK: DemoData = {
 };
 
 export const STACK: DemoData = {
-  plant: "Demo Plant - Line 3 Bottling",
-  line: "Line 3 - Filling",
-  machine: "Filler PLC Cell",
-  seriesMismatchDevice: "ENET_Filler",
+  plant: "Lakeside Bottling",
+  line: "Line 2",
+  machine: "Filler",
+  seriesMismatchDevice: "DO_Slot3",
   noSpareDevice: "Local",
   deviceCatalog: "1756-L61",
   successors: ["1756-L83E", "1756-L81E"],
