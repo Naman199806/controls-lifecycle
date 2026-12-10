@@ -80,8 +80,11 @@ def test_racklore_effects_are_labelled_assumptions_with_conservative_defaults():
 
 def test_outputs_and_pdf_button_are_there():
     ids = {a.get("id") for _, a in parse(PAGE).tags if a.get("id")}
-    for out in ["out-cost", "out-saving", "out-price", "out-payback", "out-sensitivity", "out-formulas", "roi-pdf"]:
+    for out in ["out-cost", "out-saving", "out-sensitivity", "out-formulas", "roi-pdf"]:
         assert out in ids, out
+    # Prices are quoted after a pilot, never shown on the public site (Dec 9): no price or payback output.
+    assert "out-price" not in ids and "out-payback" not in ids
+    assert 'set("out-price"' not in JS and 'set("out-payback"' not in JS
     assert "Download as PDF" in visible_text(parse(PAGE))
     assert "@media print" in CSS
 
