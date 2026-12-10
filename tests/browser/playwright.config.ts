@@ -39,6 +39,7 @@ export default defineConfig({
   },
   projects: [
     { name: "mock", testMatch: /(demo|cross-integration|navigation|personas|floor|audit-crawl|audit-interactions|line-hub|cockpit|projects|use-cases)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
+    { name: "journeys", testDir: "./specs/journeys", testMatch: /\.journey\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${MOCK_PORT}` } },
     { name: "api-error", testMatch: /error-notice\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${ERROR_PORT}` } },
     ...(LIVE
       ? [{ name: "live", testMatch: /audit-(crawl|interactions)\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: process.env.LIVE_WEB_URL ?? "http://localhost:3102" } }]

@@ -20,7 +20,7 @@ export type ChatTurn = { role: "user" | "assistant"; text: string };
 // Jobs + verdict (wave 6)
 export type JobStatus = S["JobStatus"];
 export type JobAccepted = S["JobAccepted"];
-export type JobState = "queued" | "running" | "succeeded" | "failed";
+export type JobState = "queued" | "running" | "succeeded" | "failed" | "interrupted";
 export type CandidateIn = S["CandidateIn"];
 export type Citation = S["Citation"];
 export type Verdict = S["Verdict"];
