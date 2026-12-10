@@ -2,6 +2,7 @@
 /** Line main › one item (brief 121). Large readable text for the floor (phone at 02:00), the revision, who approved
  *  it and why, and its history. A copy is kept on this device so it opens with no network. Anyone can suggest an
  *  edit (it becomes a change request a steward reviews) or copy it into their workspace to rework it. */
+import { MakeSopCard } from "@/features/sop-from-fix/make-sop-card";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -89,6 +90,7 @@ function ItemBody({ lineId, itemId }: { lineId: string; itemId: string }) {
           </p>
         ) : suggesting ? <Suggest item={item} onDone={setSent} /> : null}
         {err != null && <ErrorNotice error={err} />}
+        {item.machine_id && <MakeSopCard lineId={lineId} machineId={item.machine_id} />}
       </div>
       <div className="space-y-4">
         <Card className="space-y-2 px-4 py-3">

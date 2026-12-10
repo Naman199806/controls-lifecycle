@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, ButtonLink } from "@/components/ui/primitives";
+import { JobBriefCard, JobSummaryCard } from "@/features/job-notes";
 import { ActionsPanel } from "./actions-panel";
 import { similarIncidents } from "./api";
 import { Closeout } from "./closeout";
@@ -67,6 +68,7 @@ export function IncidentDetail({ view, reload }: { view: IncidentView; reload: (
       <div className="min-w-0 space-y-4">
         {view.handover && view.status !== "closed" && <HandoverCard e={view.handover} />}
         <FactsCard view={view} downtime={liveDowntime(view, now)} />
+        {(view.status === "open" || view.status === "monitoring") && <JobBriefCard incidentId={view.id} />}
         {!readOnly && (
           <div id="quick-log" className="scroll-mt-4">
             <QuickLog key={correcting?.id ?? "new"} incidentId={view.id} onLogged={reload} correcting={correcting} onCancelCorrect={() => setCorrecting(null)} />
@@ -81,6 +83,7 @@ export function IncidentDetail({ view, reload }: { view: IncidentView; reload: (
         {view.status === "resolved" || view.status === "closed" ? (
           view.fix_text && <div className="rounded-lg border border-success/40 bg-success-soft px-4 py-3 text-sm text-ink"><span className="font-semibold">Fixed by: </span>{view.fix_text}</div>
         ) : null}
+        <JobSummaryCard incidentId={view.id} status={view.status} readOnly={readOnly} />
         <SummaryPanel incidentId={view.id} summary={view.current_summary} labels={labels} readOnly={readOnly} onChanged={reload} />
         <div id="actions" className="scroll-mt-4">
           <ActionsPanel key={draft?.source_event_id ?? "none"} incidentId={view.id} actions={view.actions} labels={labels}

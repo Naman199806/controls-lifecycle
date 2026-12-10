@@ -301,6 +301,16 @@ def get(s: TenantSession, summary_id: UUID) -> JobSummary:
     return _map(r)
 
 
+def confirmed_summaries(s: TenantSession, incident_ids: Sequence[UUID]) -> dict[UUID, str]:
+    """Confirmed summary text per stop, for the SOP-from-a-fix draft (brief 158). Drafts are left out."""
+    ids = list(incident_ids)
+    if not ids:
+        return {}
+    found = rows(s, "select incident_id, text from job_summary where status = 'confirmed' "
+                    "and incident_id = any(:ids)", ids=ids)
+    return {r.incident_id: r.text for r in found if r.text}
+
+
 def current(s: TenantSession, incident_id: UUID) -> Optional[JobSummary]:
     """The confirmed summary of a stop, else its newest draft, else None."""
     r = one_or_none(s, f"select {_COLS} from job_summary where incident_id = :i and status <> 'superseded' "

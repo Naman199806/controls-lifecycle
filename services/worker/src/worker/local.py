@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from worker import jobs, jobs_alerts, jobs_alert_rules, jobs_cad, jobs_chat, jobs_cockpit_digest, jobs_lifecycle, jobs_cmms, jobs_manuals, jobs_troubleshoot
+from worker import jobs, jobs_alerts, jobs_alert_rules, jobs_cad, jobs_chat, jobs_cockpit_digest, jobs_suggestions, jobs_lifecycle, jobs_cmms, jobs_manuals, jobs_troubleshoot
 from worker.tasks import bulletins as tasks_bulletins
 from worker.tasks import partner_sync as tasks_partner_sync
 
@@ -27,7 +27,8 @@ TASKS = {"match_bulletins": tasks_bulletins.match_bulletins, "sync_partner": tas
          "extract_fault_codes": jobs_troubleshoot.extract_fault_codes,
          "sync_cmms": jobs_cmms.sync_cmms,
          "build_cad_part": jobs_cad.build_cad_part, "evaluate_alert_rules": jobs_alert_rules.evaluate_alert_rules,
-         "send_cockpit_digest": jobs_cockpit_digest.send_cockpit_digest, "chat_answer": jobs_chat.chat_answer}
+         "send_cockpit_digest": jobs_cockpit_digest.send_cockpit_digest, "chat_answer": jobs_chat.chat_answer,
+         "run_suggestions": jobs_suggestions.run_suggestions}
 
 
 def dispatch(kind: str, kwargs: dict[str, Any]) -> None:

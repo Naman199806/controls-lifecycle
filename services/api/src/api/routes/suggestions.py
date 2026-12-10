@@ -50,7 +50,7 @@ class SuggestionActionOut(BaseModel):
     href: str = Field(description="An app page, pre-filled through its query string")
 
 
-class SuggestionOut(BaseModel):
+class SuggestionsInboxItem(BaseModel):
     id: UUID
     line_id: UUID
     line_name: Optional[str] = None
@@ -79,13 +79,13 @@ class SuggestionCounts(BaseModel):
 
 
 class SuggestionPage(BaseModel):
-    items: list[SuggestionOut]
+    items: list[SuggestionsInboxItem]
     next_cursor: Optional[str] = None
     counts: SuggestionCounts = Field(description="Open cards per kind, across every line")
 
 
 class SuggestionAcceptOut(BaseModel):
-    item: SuggestionOut
+    item: SuggestionsInboxItem
     href: str = Field(description="Open this page: the action, pre-filled. Nothing else changed.")
 
 
@@ -106,9 +106,9 @@ def _safe_href(href: object) -> str:
     return h if h.startswith("/") and not h.startswith("//") and "\\" not in h else "/review?kind=suggestions"
 
 
-def suggestion_out(x) -> SuggestionOut:
+def suggestion_out(x) -> SuggestionsInboxItem:
     action = x.action or {}
-    return SuggestionOut(
+    return SuggestionsInboxItem(
         id=x.id, line_id=x.line_id, line_name=x.line_name, kind=x.kind, kind_label=rs.KIND_LABEL.get(x.kind, x.kind),
         title=x.title, why=x.why,
         citations=[SuggestionCitationOut(ref=str(c.get("ref") or ""), label=str(c.get("label") or ""))
@@ -139,8 +139,8 @@ def list_suggestions(
                           counts=SuggestionCounts(all=sum(counts.values()), **counts))
 
 
-@router.get("/suggestions/{suggestion_id}", response_model=SuggestionOut)
-def get_suggestion(suggestion_id: UUID, principal=Depends(require("review:read"))) -> SuggestionOut:
+@router.get("/suggestions/{suggestion_id}", response_model=SuggestionsInboxItem)
+def get_suggestion(suggestion_id: UUID, principal=Depends(require("review:read"))) -> SuggestionsInboxItem:
     from store import suggestions as st
 
     with tenant_db(principal) as s:
@@ -157,9 +157,9 @@ def accept_suggestion(suggestion_id: UUID, principal=Depends(require("review:wri
     return SuggestionAcceptOut(item=out, href=out.action.href)
 
 
-@router.post("/suggestions/{suggestion_id}/reject", response_model=SuggestionOut)
+@router.post("/suggestions/{suggestion_id}/reject", response_model=SuggestionsInboxItem)
 def reject_suggestion(suggestion_id: UUID, body: SuggestionRejectIn,
-                      principal=Depends(require("review:write"))) -> SuggestionOut:
+                      principal=Depends(require("review:write"))) -> SuggestionsInboxItem:
     from store import suggestions as st
 
     with tenant_db(principal) as s:
@@ -190,4 +190,4 @@ def run_line_suggestions(line_id: UUID, principal=Depends(require("review:write"
     return SuggestionRunOut(job_id=job_id, line_id=line_id)
 
 
-__all__ = ["JOB_KIND", "SuggestionOut", "router", "suggestion_out"]
+__all__ = ["JOB_KIND", "SuggestionsInboxItem", "router", "suggestion_out"]

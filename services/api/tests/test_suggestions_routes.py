@@ -108,8 +108,11 @@ def test_run_now_queues_one_job_per_line_and_hour(env, monkeypatch):
         jc.set_dispatcher(None)
 
 
-def test_run_now_without_the_job_kind_is_a_clean_503(env):
+def test_run_now_without_the_job_kind_is_a_clean_503(env, monkeypatch):
     import store
+    from jobqueue import client as jq_client
+
+    monkeypatch.setattr(jq_client, "KINDS", tuple(k for k in jq_client.KINDS if k != "run_suggestions"))
 
     plant = store.plants.create(env.sa, "Plant")
     line = store.lines.create(env.sa, plant.id, "Line")

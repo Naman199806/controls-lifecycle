@@ -68,6 +68,8 @@ modules =
     ai.features.table_mapping
     ai.features.pm_audit_summary
     ai.features.what_changed
+    ai.features.job_brief
+    ai.features.sop_from_fix
 
 [importlinter:contract:ai-core-below-features]
 name = ai.core and ai.providers never import ai.features

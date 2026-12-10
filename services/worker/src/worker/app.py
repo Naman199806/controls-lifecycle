@@ -19,7 +19,7 @@ def backoff_seconds(retries: int) -> float:
 def make_app() -> Celery:
     url = os.environ.get("REDIS_URL", "memory://")
     app = Celery("worker", broker=url, backend=url if url.startswith("redis") else "cache+memory://",
-                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cockpit_digest", "worker.jobs_chat",
+                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cockpit_digest", "worker.jobs_chat", "worker.jobs_suggestions",
                           "worker.tasks.bulletins", "worker.schedules.jobs",
                           "worker.tasks.partner_sync"])
     app.conf.update(
@@ -42,6 +42,8 @@ def make_app() -> Celery:
                                               "schedule": crontab(minute="*/5")},
                        "cockpit-digest": {"task": "worker.send_cockpit_digest",
                                           "schedule": crontab(minute="*/5")},
+                       "weekly-suggestions": {"task": "worker.run_suggestions",
+                                              "schedule": crontab(minute=30, hour=5, day_of_week=1)},
                        "daily-partner-sync": {"task": "worker.daily_partner_sync",
                                               "schedule": crontab(minute=45, hour=4)}},
     )
