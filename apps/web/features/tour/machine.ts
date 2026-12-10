@@ -22,6 +22,11 @@ export interface TourStep {
   /** The step shows only when this page exists (a feature another brief is still building). */
   requires?: string;
   /**
+   * The step is skipped (in the direction the visitor was going) when none of these selectors shows up on its page
+   * in time: a use case whose demo data is not there yet. Unset: the step always shows.
+   */
+  skipUnless?: string[];
+  /**
    * A read-only lookup the step runs once its page is open: type `value` into the first visible `field` and
    * submit that field's form (for example, asking Troubleshoot about a fault code). Never used to save anything.
    */
@@ -32,6 +37,8 @@ export interface TourState {
   status: "idle" | "running";
   index: number;
   device: string | null;
+  /** The way the visitor last moved: a missing step is skipped the same way. */
+  dir?: 1 | -1;
 }
 
 export type TourAction =
@@ -40,6 +47,7 @@ export type TourAction =
   | { type: "back" }
   | { type: "exit" }
   | { type: "goto"; index: number }
+  | { type: "skip" }
   | { type: "device"; path: string };
 
 export const IDLE: TourState = { status: "idle", index: 0, device: null };
@@ -54,9 +62,17 @@ export function reduce(state: TourState, action: TourAction, total: number): Tou
   if (state.status !== "running") return state;
   switch (action.type) {
     case "next":
-      return state.index >= total - 1 ? IDLE : { ...state, index: state.index + 1 };
+      return state.index >= total - 1 ? IDLE : { ...state, index: state.index + 1, dir: 1 };
     case "back":
-      return { ...state, index: Math.max(0, state.index - 1) };
+      return state.index <= 0 ? state : { ...state, index: state.index - 1, dir: -1 };
+    case "skip": {
+      // Keep going the way the visitor was going; a missing first step is skipped forward, a missing last one ends.
+      const dir = state.dir ?? 1;
+      const to = state.index + dir;
+      if (to >= total) return IDLE;
+      if (to < 0) return total > 1 ? { ...state, index: Math.min(state.index + 1, total - 1), dir: 1 } : IDLE;
+      return { ...state, index: to, dir };
+    }
     case "goto":
       return { ...state, index: clamp(action.index, 0, total - 1) };
     case "exit":

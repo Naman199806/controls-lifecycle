@@ -1,6 +1,7 @@
 "use client";
 import { API_CONFIGURED } from "@/lib/api";
 import { Button, cx } from "@/components/ui/primitives";
+import { TOUR_NAME } from "./steps";
 import { useTour } from "./tour-provider";
 
 /** The tour entry points show in mock mode only. With a real API the tour starts only from `?tour=1`. */
@@ -10,7 +11,7 @@ export const TOUR_OFFERED = !API_CONFIGURED;
 export function TakeTourButton({ className }: { className?: string }) {
   const { start, running } = useTour();
   if (!TOUR_OFFERED) return null;
-  return <Button size="sm" onClick={start} disabled={running} className={className}>Take the tour</Button>;
+  return <Button size="sm" onClick={start} disabled={running} className={className} title={TOUR_NAME}>Take the tour</Button>;
 }
 
 /** Sidebar entry, styled like a nav item. A dot marks it until the tour has been seen. */
