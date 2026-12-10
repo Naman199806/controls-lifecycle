@@ -1,0 +1,277 @@
+{
+  "estimate": {
+    "line_id": "00000000-0000-0000-0000-00000000a152",
+    "machine_id": "00000000-0000-0000-0000-00000000f152",
+    "machine": "Filler",
+    "fault_code": "F004",
+    "incident_id": null,
+    "at": "2026-12-10T02:00:00Z",
+    "basis": "machine_fault",
+    "basis_label": "Same machine, same fault",
+    "source": "stop_log",
+    "source_label": "From the stop log",
+    "count": 6,
+    "median_minutes": 42.5,
+    "p25_minutes": 36.2,
+    "p75_minutes": 52.5,
+    "sentence": "Usually running again in about 43 min (6 past stops, 36 to 53 min).",
+    "outliers": 1,
+    "stops": [
+      {
+        "ref": "downtime_event:00000000-0000-0000-0000-000000000000",
+        "source": "stop_log",
+        "started_at": "2026-12-08T02:00:00Z",
+        "minutes": 35.0,
+        "timing": "stop log start to end",
+        "machine_id": "00000000-0000-0000-0000-00000000f152",
+        "machine": "Filler",
+        "fault_code": "F004",
+        "fixed_by": "Reset the VFD, cleared F004",
+        "link": "/machines/00000000-0000-0000-0000-00000000f152/downtime",
+        "outlier": false
+      },
+      {
+        "ref": "downtime_event:00000000-0000-0000-0000-000000000001",
+        "source": "stop_log",
+        "started_at": "2026-12-01T01:00:00Z",
+        "minutes": 25.0,
+        "timing": "stop log start to end",
+        "machine_id": "00000000-0000-0000-0000-00000000f152",
+        "machine": "Filler",
+        "fault_code": "F004",
+        "fixed_by": "Replaced the star wheel guide",
+        "link": "/machines/00000000-0000-0000-0000-00000000f152/downtime",
+        "outlier": false
+      },
+      {
+        "ref": "downtime_event:00000000-0000-0000-0000-000000000002",
+        "source": "stop_log",
+        "started_at": "2026-11-23T00:00:00Z",
+        "minutes": 40.0,
+        "timing": "stop log start to end",
+        "machine_id": "00000000-0000-0000-0000-00000000f152",
+        "machine": "Filler",
+        "fault_code": "F004",
+        "fixed_by": null,
+        "link": "/machines/00000000-0000-0000-0000-00000000f152/downtime",
+        "outlier": false
+      },
+      {
+        "ref": "downtime_event:00000000-0000-0000-0000-000000000003",
+        "source": "stop_log",
+        "started_at": "2026-11-09T23:00:00Z",
+        "minutes": 45.0,
+        "timing": "stop log start to end",
+        "machine_id": "00000000-0000-0000-0000-00000000f152",
+        "machine": "Filler",
+        "fault_code": "F004",
+        "fixed_by": "Reset the VFD, cleared F004",
+        "link": "/machines/00000000-0000-0000-0000-00000000f152/downtime",
+        "outlier": false
+      },
+      {
+        "ref": "downtime_event:00000000-0000-0000-0000-000000000004",
+        "source": "stop_log",
+        "started_at": "2026-10-26T22:00:00Z",
+        "minutes": 55.0,
+        "timing": "stop log start to end",
+        "machine_id": "00000000-0000-0000-0000-00000000f152",
+        "machine": "Filler",
+        "fault_code": "F004",
+        "fixed_by": "Cleaned the bottle-present sensor",
+        "link": "/machines/00000000-0000-0000-0000-00000000f152/downtime",
+        "outlier": false
+      },
+      {
+        "ref": "downtime_event:00000000-0000-0000-0000-000000000005",
+        "source": "stop_log",
+        "started_at": "2026-09-30T02:00:00Z",
+        "minutes": 190.0,
+        "timing": "stop log start to end",
+        "machine_id": "00000000-0000-0000-0000-00000000f152",
+        "machine": "Filler",
+        "fault_code": "F004",
+        "fixed_by": "Waited for an electrician: drive replaced",
+        "link": "/machines/00000000-0000-0000-0000-00000000f152/downtime",
+        "outlier": true
+      }
+    ],
+    "tried": [
+      {
+        "basis": "machine_fault",
+        "source": "stop_log",
+        "count": 6
+      }
+    ],
+    "notes": [
+      "1 past stop is far from the rest: kept in the numbers and marked in the list."
+    ],
+    "trust_label": "Rule estimate",
+    "source_cited": "This line's own past stops (rules.back_up_time)",
+    "rule": "rules.back_up_time",
+    "method_version": "back-up-time-1",
+    "method": "Past closed stops of this line from the 12 months before this stop, newest first, at most 20: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault. The stop log is used first, then stops found in work orders, never both in one estimate. The number is the median minutes to running again; the range is the 25th to 75th percentile (linear interpolation). Stops far from the rest (1.5 times the interquartile range beyond the quartiles) are kept and marked."
+  },
+  "fallback": {
+    "line_id": "00000000-0000-0000-0000-00000000a152",
+    "machine_id": "00000000-0000-0000-0000-00000000e152",
+    "machine": "Labeler",
+    "fault_code": "J12",
+    "incident_id": null,
+    "at": "2026-12-10T02:00:00Z",
+    "basis": "line_fault",
+    "basis_label": "Same fault on any machine of this line",
+    "source": "work_orders",
+    "source_label": "From stops found in work orders",
+    "count": 4,
+    "median_minutes": 22.5,
+    "p25_minutes": 18.8,
+    "p75_minutes": 26.2,
+    "sentence": "Usually running again in about 23 min (4 past stops, 19 to 26 min).",
+    "outliers": 0,
+    "stops": [
+      {
+        "ref": "work_order:00000000-0000-0000-0001-000000000000",
+        "source": "work_orders",
+        "started_at": "2026-12-05T23:00:00Z",
+        "minutes": 20.0,
+        "timing": "downtime field on the work order",
+        "machine_id": "00000000-0000-0000-0000-00000000c152",
+        "machine": "Capper",
+        "fault_code": "J12",
+        "fixed_by": "Cleared bottle jam at the infeed",
+        "link": "/machines/00000000-0000-0000-0000-00000000c152/work-orders",
+        "outlier": false
+      },
+      {
+        "ref": "work_order:00000000-0000-0000-0001-000000000001",
+        "source": "work_orders",
+        "started_at": "2026-11-27T23:00:00Z",
+        "minutes": 15.0,
+        "timing": "downtime field on the work order",
+        "machine_id": "00000000-0000-0000-0000-00000000c152",
+        "machine": "Capper",
+        "fault_code": "J12",
+        "fixed_by": "Jam at the chuck turret, cleared",
+        "link": "/machines/00000000-0000-0000-0000-00000000c152/work-orders",
+        "outlier": false
+      },
+      {
+        "ref": "work_order:00000000-0000-0000-0001-000000000002",
+        "source": "work_orders",
+        "started_at": "2026-11-14T23:00:00Z",
+        "minutes": 30.0,
+        "timing": "downtime field on the work order",
+        "machine_id": "00000000-0000-0000-0000-00000000c152",
+        "machine": "Capper",
+        "fault_code": "J12",
+        "fixed_by": "Jam: adjusted the cap chute",
+        "link": "/machines/00000000-0000-0000-0000-00000000c152/work-orders",
+        "outlier": false
+      },
+      {
+        "ref": "work_order:00000000-0000-0000-0001-000000000003",
+        "source": "work_orders",
+        "started_at": "2026-10-30T23:00:00Z",
+        "minutes": 25.0,
+        "timing": "downtime field on the work order",
+        "machine_id": "00000000-0000-0000-0000-00000000c152",
+        "machine": "Capper",
+        "fault_code": "J12",
+        "fixed_by": "Cleared jam, reset the turret",
+        "link": "/machines/00000000-0000-0000-0000-00000000c152/work-orders",
+        "outlier": false
+      }
+    ],
+    "tried": [
+      {
+        "basis": "machine_fault",
+        "source": "stop_log",
+        "count": 0
+      },
+      {
+        "basis": "machine_fault",
+        "source": "work_orders",
+        "count": 0
+      },
+      {
+        "basis": "line_fault",
+        "source": "stop_log",
+        "count": 1
+      },
+      {
+        "basis": "line_fault",
+        "source": "work_orders",
+        "count": 4
+      }
+    ],
+    "notes": [
+      "Fewer than 3 past stops with the same machine and fault, so this uses: same fault on any machine of this line.",
+      "The stop log has too few stops for this, so these are stops found in work orders: their times come from work-order fields and are less exact."
+    ],
+    "trust_label": "Rule estimate",
+    "source_cited": "This line's own past stops (rules.back_up_time)",
+    "rule": "rules.back_up_time",
+    "method_version": "back-up-time-1",
+    "method": "Past closed stops of this line from the 12 months before this stop, newest first, at most 20: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault. The stop log is used first, then stops found in work orders, never both in one estimate. The number is the median minutes to running again; the range is the 25th to 75th percentile (linear interpolation). Stops far from the rest (1.5 times the interquartile range beyond the quartiles) are kept and marked."
+  },
+  "none": {
+    "line_id": "00000000-0000-0000-0000-00000000a152",
+    "machine_id": "00000000-0000-0000-0000-00000000c152",
+    "machine": "Capper",
+    "fault_code": "E77",
+    "incident_id": null,
+    "at": "2026-12-10T02:00:00Z",
+    "basis": "none",
+    "basis_label": "Not enough history",
+    "source": null,
+    "source_label": null,
+    "count": 0,
+    "median_minutes": null,
+    "p25_minutes": null,
+    "p75_minutes": null,
+    "sentence": "Not enough history yet.",
+    "outliers": 0,
+    "stops": [],
+    "tried": [
+      {
+        "basis": "machine_fault",
+        "source": "stop_log",
+        "count": 0
+      },
+      {
+        "basis": "machine_fault",
+        "source": "work_orders",
+        "count": 0
+      },
+      {
+        "basis": "line_fault",
+        "source": "stop_log",
+        "count": 0
+      },
+      {
+        "basis": "line_fault",
+        "source": "work_orders",
+        "count": 0
+      },
+      {
+        "basis": "machine_any_fault",
+        "source": "stop_log",
+        "count": 0
+      },
+      {
+        "basis": "machine_any_fault",
+        "source": "work_orders",
+        "count": 0
+      }
+    ],
+    "notes": [
+      "Fewer than 3 past closed stops on this line in the last 12 months for the same machine and fault, the same fault or the same machine."
+    ],
+    "trust_label": "Rule estimate",
+    "source_cited": "This line's own past stops (rules.back_up_time)",
+    "rule": "rules.back_up_time",
+    "method_version": "back-up-time-1",
+    "method": "Past closed stops of this line from the 12 months before this stop, newest first, at most 20: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault. The stop log is used first, then stops found in work orders, never both in one estimate. The number is the median minutes to running again; the range is the 25th to 75th percentile (linear interpolation). Stops far from the rest (1.5 times the interquartile range beyond the quartiles) are kept and marked."
+  }
+}
