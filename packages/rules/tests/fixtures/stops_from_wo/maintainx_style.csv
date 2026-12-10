@@ -1,0 +1,6 @@
+ID,Title,Description,Status,Priority,Categories,Asset,Created On,Started On,Completed On,Downtime Minutes,Recurrence
+501,Capper down,"Torque head fault, reset and replaced fuse",Done,High,Damage,Capper,11/12/2026 13:00,11/12/2026 13:10,11/12/2026 13:55,40,
+502,Weekly PM: filler,Lube and inspect,Done,Medium,Preventive,Filler,11/12/2026 06:00,11/12/2026 06:05,11/12/2026 06:45,,Weekly
+503,Labeler stopped,Label web broke,Done,High,Damage,Labeler,11/12/2026 14:00,11/12/2026 14:00,11/12/2026 14:30,,
+504,Labeler label jam,Same web problem,Done,High,Damage,Labeler,11/12/2026 14:18,11/12/2026 14:20,11/12/2026 14:50,,
+505,Filler parado - sensor de nivel,No arranca después del cambio de formato,Open,High,,Filler,11/13/2026 05:00,,,,

@@ -1,0 +1,6 @@
+Work Order Code,Summary of Issue,Completion Notes,Maintenance Type,Priority,Asset,Date Created,Date Started,Date Completed,Total Downtime Hours,Problem Code,Scheduled Maintenance
+F-1,"Llenadora parada, atasco en la estrella",Se cambió el sensor,Unplanned,Alta,Filler,2026-11-10 06:00,,2026-11-10 21:00,,ATASCO,
+F-2,Etiquetadora no arranca,Reset del variador,,Emergencia,Labeler,2026-11-11 09:00,,2026-11-11 09:50,,,
+F-3,Inspección semanal de la encajonadora,,Inspection,Baja,Case packer,2026-11-11 07:00,2026-11-11 07:05,2026-11-11 07:40,,,SM-12
+F-4,Clean sensor lens,,Other,Low,Capper,2026-11-12 10:00,,2026-11-12 10:20,,,
+F-5,Case packer jammed at the infeed,Cleared the jam,Corrective,Medium,Case packer,2026-11-12 15:00,2026-11-12 15:02,2026-11-12 15:40,0,JAM,
