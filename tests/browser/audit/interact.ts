@@ -32,7 +32,9 @@ async function arm(page: Page) {
   });
 }
 async function mutations(page: Page): Promise<number> {
-  return page.evaluate(() => (window as unknown as { __audit?: { n: number } }).__audit?.n ?? 0).catch(() => 1);
+  // No counter means arm() ran in a document that has since been replaced: the click reloaded the page (e.g. the tour
+  // switching the demo persona), which is a response, not a dead button.
+  return page.evaluate(() => (window as unknown as { __audit?: { n: number } }).__audit?.n ?? 1).catch(() => 1);
 }
 
 const openDialogs = (page: Page) => page.locator('[role="dialog"]:visible, [role="alertdialog"]:visible, dialog[open]');
