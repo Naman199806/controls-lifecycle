@@ -1,5 +1,6 @@
-/** Offline stand-in for the focus API (no API configured): the demo company is in a pilot on "Filler line 1", so
- *  focus is on by default. Numbers are fixed sample values computed the server's way (see routes/focus.py). */
+/** Offline stand-in for the focus API (no API configured): the demo company is in a pilot on "Filler line 1". In the
+ *  demo, focus starts off so the whole product (and each persona's sidebar) shows; Settings > Pilot focus turns it
+ *  on, remembered in this browser. Numbers are fixed sample values computed the server's way (see routes/focus.py). */
 import type { FocusHome, FocusSetting } from "./types";
 
 export const DEMO_FOCUS_LINE = "line-a1";
@@ -9,11 +10,20 @@ const WHY = "Pilot focus keeps the menu to the one problem the pilot is measured
   + "Results is the pilot against its baseline, Review is what waits for a person. Everything else is under More and "
   + "every page still opens by its link. An owner or admin can turn focus off here for the whole company.";
 
-let choice: boolean | null = null;
+const KEY = "rl.demo.focus";
+
+function stored(): boolean | null {
+  try {
+    const v = typeof window === "undefined" ? null : window.localStorage.getItem(KEY);
+    return v === "on" ? true : v === "off" ? false : null;
+  } catch { return null; }
+}
+
+let choice: boolean | null = stored();
 
 export function mockFocus(): FocusSetting {
   return {
-    enabled: choice ?? true, source: choice == null ? "pilot" : "admin",
+    enabled: choice ?? false, source: "admin",
     pilot_line_id: DEMO_FOCUS_LINE, pilot_line_name: "Filler line 1",
     updated_by: null, updated_at: choice == null ? null : new Date().toISOString(), can_edit: true, why: WHY,
   };
@@ -21,6 +31,11 @@ export function mockFocus(): FocusSetting {
 
 export function setMockFocus(enabled: boolean | null): FocusSetting {
   choice = enabled;
+  try {
+    if (typeof window !== "undefined") {
+      if (enabled == null) window.localStorage.removeItem(KEY); else window.localStorage.setItem(KEY, enabled ? "on" : "off");
+    }
+  } catch { /* storage unavailable: the choice lasts until reload */ }
   return mockFocus();
 }
 

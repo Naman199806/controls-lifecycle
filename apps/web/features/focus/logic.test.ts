@@ -44,9 +44,10 @@ test("labels", () => {
 });
 
 test("offline sample: on by default in the demo pilot, an admin can turn it off and back to the default", () => {
-  assert.deepEqual([mockFocus().enabled, mockFocus().source], [true, "pilot"]);
-  assert.deepEqual([setMockFocus(false).enabled, mockFocus().source], [false, "admin"]);
-  assert.deepEqual([setMockFocus(null).enabled, mockFocus().source], [true, "pilot"]);
+  // The demo starts with focus off (full product and persona sidebars); Settings turns it on.
+  assert.deepEqual([mockFocus().enabled, mockFocus().source], [false, "admin"]);
+  assert.deepEqual([setMockFocus(true).enabled, mockFocus().source], [true, "admin"]);
+  assert.deepEqual([setMockFocus(null).enabled, mockFocus().source], [false, "admin"]);
   const home = mockFocusHome("line-a1");
   assert.deepEqual(home.numbers.map((n) => n.key), ["downtime_minutes", "mttr_minutes", "repeat_stops"]);
   assert.ok(home.fix_first.every((f, i, a) => i === 0 || a[i - 1].downtime_minutes >= f.downtime_minutes));
