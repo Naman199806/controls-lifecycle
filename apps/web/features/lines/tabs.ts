@@ -9,7 +9,7 @@
 export type LineSectionKey = "overview" | "equipment" | "work" | "improve" | "more";
 export type LineSubKey =
   | "work" | "pm"
-  | "kpis" | "projects" | "changes" | "improvements" | "story"
+  | "kpis" | "kpicheck" | "projects" | "changes" | "improvements" | "story"
   | "live" | "shift" | "meeting"
   | "hub" | "ask" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills"
   | "safety" | "members"
@@ -34,7 +34,7 @@ const LINE_MAP: { key: Exclude<LineSectionKey, "more">; label: string; descripti
     ["work", "All work", "work"], ["pm", "PM plan", "pm"],
   ] },
   { key: "improve", label: "Improve", description: "Where the line loses time, the projects and the changes that fix it", seg: "kpis", subs: [
-    ["kpis", "KPIs and losses", "kpis"], ["projects", "Projects", "projects"], ["changes", "Changes", "changes"],
+    ["kpis", "KPIs and losses", "kpis"], ["kpicheck", "KPI check", "kpi-check"], ["projects", "Projects", "projects"], ["changes", "Changes", "changes"],
     ["improvements", "Ideas to improve", "proposals"], ["story", "Line story", "story"], ["adoption", "Adoption", "adoption"],
   ] },
 ];

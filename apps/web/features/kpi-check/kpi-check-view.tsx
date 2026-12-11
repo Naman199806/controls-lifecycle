@@ -14,7 +14,8 @@ import {
 import type { KpiCheck, KpiCheckShift, KpiName } from "./types";
 
 export function KpiCheckView({ data }: { data: KpiCheck }) {
-  const [kpi, setKpi] = useState<KpiName>("oee");
+  // A derived ideal cycle makes performance and OEE partly circular: open on the one independent KPI.
+  const [kpi, setKpi] = useState<KpiName>(data.ideal_cycle_basis === "derived" ? "availability" : "oee");
   const [open, setOpen] = useState<string | null>(null);
   const [missesFirst, setMissesFirst] = useState(false);
   const table = useRef<HTMLDivElement>(null);

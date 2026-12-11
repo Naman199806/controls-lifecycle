@@ -162,3 +162,6 @@ Next to any number built on these stops, the report prints one sentence naming e
 
 Use the same source in the baseline and the pilot windows. Comparing a stop log in one window with stops found
 in work orders in the other compares two different measuring tapes.
+
+## Stop durations
+When a stop has both an end time and a duration that agree within 1 minute, the stop ends at start + duration, kept to the second (exports such as Evocon cut end times to the minute; brief 160 measured a 24.6% gap on downtime recovered without this). When they disagree by more than 1 minute, the end time is kept and the MES import lists a row warning naming both values.
