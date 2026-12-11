@@ -54,6 +54,7 @@
       <nav class="site-nav" aria-label="Main">
         <a href="#tour">Product</a>
         <a href="pricing.html">Pilot program</a>
+        <a href="proof.html">Proof</a>
         <a href="security.html">Security</a>
         <a href="customers.html">Customers</a>
         <a href="about.html">About</a>
@@ -476,7 +477,7 @@
       <div class="wrap">
         <div class="section-head reveal">
           <p class="kicker">Use cases</p>
-          <h2 id="who-title">One list for the people who keep the line running.</h2>
+          <h2 id="who-title">Fewer minutes lost to stops, for everyone who keeps the line running.</h2>
         </div>
         <div class="uc-grid reveal">
           <div class="vtablist" role="tablist" aria-label="Use cases" aria-orientation="vertical">
@@ -487,8 +488,9 @@
           <div class="uc-panel" role="tabpanel" id="uc-owners" aria-labelledby="uc-tab-owners" tabindex="0">
             <div class="uc-text">
               <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span>
-              <h3>Plant and engineering managers</h3>
-              <p>Get a printable risk report per plant that shows where the exposure is and what it will take to close it.</p>
+              <h3>Line owners and plant managers</h3>
+              <p>See the minutes your line lost to stops this week against its own baseline, and the one repeat fault to fix first. Each pilot reports downtime minutes recovered per line per month, from the plant's own records.</p>
+              <p class="uc-proof">Checked on real data: our downtime number came within 4.7% of a brick plant's own OEE record. <a href="proof.html#impact">See the test</a></p>
             </div>
             <img src="img/photo-line-sm.webp" srcset="img/photo-line-sm.webp 800w, img/photo-line.webp 1600w" sizes="(min-width: 1024px) 460px, 100vw" width="1600" height="1067" loading="lazy" decoding="async" alt="A production line of presses under overhead cable carriers, with a push-button station in front.">
           </div>
@@ -496,7 +498,8 @@
             <div class="uc-text">
               <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
               <h3>Maintenance planners</h3>
-              <p>Know which compressors, robots, machine tools and parts are discontinued with no spare on the shelf, and order or replace on a planned stop.</p>
+              <p>Rank repeat stops by the time they cost, see how long a fault usually takes to clear, and know whether the spare is on the shelf before you walk to the machine.</p>
+              <p class="uc-proof">Checked on real data: we ranked a brick plant's losses from its "before" log alone, then looked at what happened to them after the plant's own project. <a href="proof.html#fix-first">See the test</a></p>
             </div>
             <img src="img/photo-cabinet-sm.webp" srcset="img/photo-cabinet-sm.webp 800w, img/photo-cabinet.webp 1600w" sizes="(min-width: 1024px) 460px, 100vw" width="1600" height="1600" loading="lazy" decoding="async" alt="Inside a control cabinet: terminal blocks with numbered wire markers, fuse labels and two circuit breakers.">
           </div>
@@ -504,11 +507,29 @@
             <div class="uc-text">
               <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg></span>
               <h3>Controls engineers</h3>
-              <p>See every controller and module across lines in one list, with firmware and slot, next to the machines they run, and plan the migration before the part fails.</p>
+              <p>Go from a fault to the PLC rung, the manual page and past fixes for the same alarm, read from your own exports. Racklore never writes to a PLC.</p>
+              <p class="uc-proof">Checked on real data: on 5,000 stops from five packaging machines, our "running again in about…" estimate erred by 0.39 minutes typically, against 0.45 for a simple baseline. <a href="proof.html#back-up-time">See the test</a></p>
             </div>
             <img src="img/photo-board-sm.webp" srcset="img/photo-board-sm.webp 800w, img/photo-board.webp 1600w" sizes="(min-width: 1024px) 460px, 100vw" width="1600" height="1201" loading="lazy" decoding="async" alt="Close-up of a dark blue circuit board with gold pads.">
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Validated on public plant data (Dec 2026) -->
+    <section class="section section-alt" id="validated" aria-labelledby="validated-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Validated on real plant data</p>
+          <h2 id="validated-title">We checked our numbers against plants' own records before asking you to trust them.</h2>
+          <p class="section-lede">We have no customer data yet, so we replayed two public datasets of real line stops through the same import and rules a pilot uses. Each result sits next to an independent number, including where we miss.</p>
+        </div>
+        <ul class="grid-3 reveal" role="list">
+          <li class="card"><p class="kicker">Downtime recovered</p><h3>Within 4.7%</h3><p>of a heavy-clay brick plant's own OEE record: 176.9 against 185.6 minutes per month.</p><a class="cell-link" href="proof.html#impact">Test 1</a></li>
+          <li class="card"><p class="kicker">Availability per shift</p><h3>42 of 43 shifts</h3><p>within 2 points of the plant's own number, computed only from the stop log.</p><a class="cell-link" href="proof.html#kpi-check">Test 5</a></li>
+          <li class="card"><p class="kicker">Time to running again</p><h3>0.39 min typical error</h3><p>on 5,000 real stops, against 0.45 for a simple baseline; the stated range held 80% of the time.</p><a class="cell-link" href="proof.html#back-up-time">Test 3</a></li>
+        </ul>
+        <p class="reveal validated-note">The brick plant's own Lean Six Sigma project made its improvement; Racklore played no part in it. These tests check that our numbers are right, not that we cut anyone's downtime. That is what our design-partner pilots measure. Data: University of Cyprus and University of Padova, Zenodo, CC BY 4.0. <a href="proof.html">Read every test and its limits</a></p>
       </div>
     </section>
 
