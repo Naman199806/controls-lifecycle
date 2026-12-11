@@ -57,7 +57,20 @@ jobs:
           - { name: web, context: apps/web, dockerfile: apps/web/Dockerfile, limit_mb: 200 }
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      # Docker Hub sometimes refuses the buildkit image pull (auth outage): try again before failing.
+      - id: buildx1
+        uses: docker/setup-buildx-action@v3
+        continue-on-error: true
+      - if: steps.buildx1.outcome == 'failure'
+        run: sleep 45
+      - id: buildx2
+        if: steps.buildx1.outcome == 'failure'
+        uses: docker/setup-buildx-action@v3
+        continue-on-error: true
+      - if: steps.buildx1.outcome == 'failure' && steps.buildx2.outcome == 'failure'
+        run: sleep 90
+      - if: steps.buildx1.outcome == 'failure' && steps.buildx2.outcome == 'failure'
+        uses: docker/setup-buildx-action@v3
       - name: Build ${{ matrix.name }}
         uses: docker/build-push-action@v6
         with:
