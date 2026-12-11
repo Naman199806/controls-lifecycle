@@ -2,10 +2,10 @@
 import { ServerStatusFooter, StaleDataNote } from "@/features/server-status";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
-import { UnreadAlertsBadge } from "@/features/alerts/unread-badge";
+import { useUnreadAlerts } from "@/features/alerts/unread-badge";
 import { focusPhoneBar, useFocus } from "@/features/focus";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
 import { CommandPalette } from "@/features/search";
@@ -13,7 +13,9 @@ import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
 import { Icon } from "./icons";
-import { isActive, phoneBar, pendingLabel, type NavItem } from "./nav-items";
+import { focusKeep, HOME_ITEM, isActive, phoneBar, pendingLabel, sidebarSections, type BadgeCounts, type SectionKey } from "./nav-items";
+import { NavSearch, NavSearchResults } from "./nav-search";
+import { NavLink, NavSectionBlock, RailSection, useSectionState } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
 import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
@@ -21,8 +23,9 @@ import { usePendingCount } from "./use-pending-count";
 import { Wordmark } from "./wordmark";
 
 /**
- * App shell (brief 103). Desktop: a grouped left sidebar (Work, Parts, Data, Admin) that can collapse to
- * icons, and a context bar on top (Plant ▾ › Line ▾ › Machine ▾, plus Search). Phone: a slim top bar, the
+ * App shell (brief 103). Desktop: a left sidebar that can collapse to icons (brief 162: Home, then Plant,
+ * Maintenance, Improve, Parts, Data and Admin sections that fold open, a "Go to…" box on top, and in the icon
+ * rail one flyout per section), and a context bar on top (Plant ▾ › Line ▾ › Machine ▾, plus Search). Phone: a slim top bar, the
  * context bar, and a bottom bar Home · Lines · Incidents · Search · More (More opens the full menu).
  * Ctrl/⌘ K opens search everywhere. Brief 104: the sidebar and phone bar follow the persona (engineer, manager,
  * maintenance; switch it in the sidebar's Workspace menu); search still reaches every page. A page can opt out of the chrome (sign-in) by rendering an element with
@@ -98,11 +101,6 @@ function ShellExtras() {
   );
 }
 
-/** Lines always opens the line picker (brief 104 addendum, "line first"); the picker skips itself for one line. */
-function linesHref(item: NavItem): string {
-  return item.href;
-}
-
 function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const { toggleCollapsed } = useShell();
   return (
@@ -112,8 +110,8 @@ function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => voi
           {collapsed ? <span aria-hidden className="grid size-8 place-items-center rounded-md bg-sidebar-active text-sm font-semibold text-white">R</span> : <Wordmark tone="light" />}
         </Link>
       </div>
-      <nav aria-label="Primary" className={cx("flex-1 overflow-y-auto py-2", collapsed ? "px-2" : "px-3")}>
-        <Suspense fallback={<NavList pathname={null} pending={null} collapsed={collapsed} />}>
+      <nav aria-label="Primary" className={cx("flex-1 overflow-y-auto pb-2", collapsed ? "px-2 pt-2" : "pt-0")}>
+        <Suspense fallback={<NavList pathname={null} review={{ count: null }} collapsed={collapsed} onNavigate={onNavigate} />}>
           <ActiveNavList onNavigate={onNavigate} collapsed={collapsed} />
         </Suspense>
       </nav>
@@ -140,86 +138,68 @@ function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => voi
 function ActiveNavList({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
   const { count, more } = usePendingCount(pathname);
-  return <NavList pathname={pathname} pending={pendingLabel(count, more)} onNavigate={onNavigate} collapsed={collapsed} />;
+  return <NavList pathname={pathname} review={{ count, more }} onNavigate={onNavigate} collapsed={collapsed} />;
 }
 
-function NavList({ pathname, pending, onNavigate, collapsed }: { pathname: string | null; pending: string | null; onNavigate?: () => void; collapsed?: boolean }) {
-  const { persona } = usePersona();
+const lineInPath = (pathname: string | null) => {
+  const m = /^\/lines\/([^/?#]+)/.exec(pathname ?? "");
+  return m ? decodeURIComponent(m[1]) : null;
+};
+
+/**
+ * Brief 162: Home on top, then the sections (fold open with a chevron; the collapsed rail shows one icon per
+ * section with a flyout). Pilot focus (brief 141): the five on top instead of Home, and the sections keep only the
+ * modules focus leaves under More; a section left empty is hidden. In the phone drawer (`onNavigate`) the sections
+ * start folded, the current one open.
+ */
+function NavList({ pathname, review, onNavigate, collapsed }: {
+  pathname: string | null; review: BadgeCounts["review"]; onNavigate?: () => void; collapsed?: boolean;
+}) {
+  const { persona, admin, homeLineId } = usePersona();
+  const { lastLine } = useShell();
   const { sidebar } = useFocus();
-  // Pilot focus (brief 141): five items, everything else under one More item. Off or unknown: the usual groups.
-  const groups = sidebar.mode === "focus" ? [{ label: "Pilot", items: sidebar.items }] : sidebar.groups;
+  const alerts = useUnreadAlerts();
+  const badges: BadgeCounts = { review, alerts };
+  const lineId = lineInPath(pathname) ?? lastLine ?? homeLineId;
+  const focusOn = sidebar.mode === "focus";
+  const top = focusOn ? sidebar.items : [HOME_ITEM];
+  const sections = sidebarSections({ admin, keep: focusOn ? focusKeep(sidebar.items, sidebar.more) : undefined });
+  const current = sections.find((s) => s.items.some((i) => isActive(i, pathname)))?.key ?? null;
+  const { isOpen, toggle } = useSectionState(current, pathname, !!onNavigate);
+  const [query, setQuery] = useState("");
+  const [fly, setFly] = useState<{ key: SectionKey; path: string | null } | null>(null);
+  const flyKey = fly && fly.path === pathname ? fly.key : null;     // a flyout closes when the page changes
+  const closeFly = useCallback(() => setFly(null), []);
+  const listId = useId();
+  const link = { pathname, badges, lineId, onNavigate, collapsed };
+  const all = [...top, ...sections.flatMap((s) => s.items)];
+
   return (
-    <div className="space-y-4" data-nav-persona={persona ?? "loading"} data-nav-focus={sidebar.mode === "focus" ? "on" : "off"}>
-      {groups.map((group) => (
-        <div key={group.label} role="group" aria-labelledby={`nav-group-${group.label}`}>
-          <p id={`nav-group-${group.label}`}
-            className={cx("mb-1 text-[11px] font-medium uppercase tracking-wider text-sidebar-ink/60", collapsed ? "sr-only" : "px-3")}>
-            {group.label}
-          </p>
-          {collapsed && <div aria-hidden className="mx-2 mb-1 border-t border-white/10" />}
-          <ul className="space-y-0.5">
-            {group.items.map((item) => (
-              <NavLink key={item.href} item={item} pathname={pathname} pending={pending} onNavigate={onNavigate} collapsed={collapsed} />
-            ))}
-            {sidebar.mode === "focus" && (
-              <MoreItem items={sidebar.more} pathname={pathname} pending={pending} onNavigate={onNavigate} collapsed={collapsed} />
-            )}
-          </ul>
+    <div data-nav-persona={persona ?? "loading"} data-nav-focus={focusOn ? "on" : "off"}>
+      {!collapsed && <NavSearch query={query} onQuery={setQuery} items={all} lineId={lineId} onNavigate={onNavigate} shortcut={!onNavigate} listId={listId} />}
+      {query && !collapsed ? (
+        <div className="px-3">
+          <NavSearchResults id={listId} query={query} items={all}
+            render={(item) => <NavLink key={item.label} item={item} {...link} onNavigate={() => { setQuery(""); onNavigate?.(); }} />} />
         </div>
-      ))}
-    </div>
-  );
-}
-
-/** Pilot focus: one "More" item that opens the rest of the usual sidebar (open while the page is inside it). */
-function MoreItem({ items, pathname, pending, onNavigate, collapsed }: { items: NavItem[]; pathname: string | null; pending: string | null; onNavigate?: () => void; collapsed?: boolean }) {
-  const inside = items.some((i) => isActive(i, pathname));
-  const [toggled, setToggled] = useState<boolean | null>(null);
-  const open = toggled ?? inside;
-  return (
-    <li>
-      <button type="button" onClick={() => setToggled(!open)} aria-expanded={open} aria-controls="nav-more" title={collapsed ? "More" : undefined}
-        className={cx(
-          "relative flex h-10 w-full items-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
-          collapsed ? "justify-center px-0" : "px-3",
-          inside && !open ? "bg-sidebar-active font-medium text-white" : "text-sidebar-ink hover:bg-sidebar-active/60 hover:text-white",
-        )}>
-        <Icon name="more" className="size-4 shrink-0 text-sidebar-ink/80" />
-        <span className={collapsed ? "sr-only" : "flex-1 truncate text-left"}>More</span>
-        {!collapsed && <Icon name="chevron" className={cx("size-3.5 shrink-0 text-sidebar-ink/60 transition-transform", !open && "rotate-180")} />}
-      </button>
-      {open && (
-        <ul id="nav-more" className={cx("mt-0.5 space-y-0.5", !collapsed && "ml-3 border-l border-white/10 pl-2")}>
-          {items.map((item) => <NavLink key={item.href} item={item} pathname={pathname} pending={pending} onNavigate={onNavigate} collapsed={collapsed} />)}
-        </ul>
+      ) : (
+        <div className={cx("space-y-1", !collapsed && "px-3")}>
+          <ul className="space-y-0.5" role={focusOn ? "group" : undefined} aria-label={focusOn ? "Pilot" : undefined}>
+            {top.map((item) => <NavLink key={item.label} item={item} {...link} />)}
+          </ul>
+          {collapsed ? (
+            <ul className="space-y-0.5 border-t border-white/10 pt-1" aria-label="Sections">
+              {sections.map((s) => (
+                <RailSection key={s.key} section={s} current={s.key === current} open={flyKey === s.key}
+                  onOpen={() => setFly({ key: s.key, path: pathname })} onClose={closeFly} {...link} />
+              ))}
+            </ul>
+          ) : sections.map((s) => (
+            <NavSectionBlock key={s.key} section={s} open={isOpen(s.key)} onToggle={() => toggle(s.key)} current={s.key === current} {...link} />
+          ))}
+        </div>
       )}
-    </li>
-  );
-}
-
-function NavLink({ item, pathname, pending, onNavigate, collapsed }: { item: NavItem; pathname: string | null; pending: string | null; onNavigate?: () => void; collapsed?: boolean }) {
-  const active = isActive(item, pathname);
-  return (
-    <li>
-      <Link href={linesHref(item)} onClick={onNavigate} aria-current={active ? "page" : undefined}
-        title={collapsed ? item.label : undefined}
-        className={cx(
-          "relative flex h-10 items-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
-          collapsed ? "justify-center px-0" : "px-3",
-          active ? "bg-sidebar-active font-medium text-white" : "text-sidebar-ink hover:bg-sidebar-active/60 hover:text-white",
-        )}>
-        {active && <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent" />}
-        <Icon name={item.icon} className={cx("size-4 shrink-0", active ? "text-accent" : "text-sidebar-ink/80")} />
-        <span className={collapsed ? "sr-only" : "flex-1 truncate"}>{item.label}</span>
-        {item.badge === "alerts" && !collapsed && <UnreadAlertsBadge />}
-        {item.badge === "review" && pending && (
-          <span className={cx("rounded-full bg-accent text-[11px] font-semibold leading-5 text-accent-ink tabular-nums",
-            collapsed ? "absolute right-0.5 top-0.5 min-w-4 px-1 text-center text-[10px] leading-4" : "px-1.5")}>
-            {pending}<span className="sr-only"> pending</span>
-          </span>
-        )}
-      </Link>
-    </li>
+    </div>
   );
 }
 

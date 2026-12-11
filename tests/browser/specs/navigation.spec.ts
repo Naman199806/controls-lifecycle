@@ -42,28 +42,28 @@ async function visitSections(page: Page, nav: string, labels: string[]) {
 }
 
 test.describe("navigation", () => {
-  test("sidebar: four groups, eleven items at most, focus order starts at skip link then Home", async ({ page }) => {
+  test("sidebar (brief 162): Home, then six sections that fold open; focus order skip link, Go to…, Home, Plant", async ({ page }) => {
     await page.goto("/");
     const primary = page.getByRole("navigation", { name: "Primary" });
-    for (const group of ["Work", "Parts", "Data", "Admin"]) await expect(primary.getByRole("group", { name: group })).toBeVisible();
-    expect(await primary.getByRole("link").count()).toBeLessThanOrEqual(11);
+    const headers = primary.locator("button[aria-expanded]");
+    for (const name of ["Plant", "Maintenance", "Improve", "Parts", "Data", "Admin"]) await expect(primary.getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();
+    expect(await headers.count()).toBe(6);
     await expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    for (const gone of ["Plants", "Installed base", "Upload", "Capture", "Walkdown", "Work orders", "Voice"]) {
-      await expect(primary.getByRole("link", { name: gone, exact: true })).toHaveCount(0);
-    }
 
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
+    await expect(primary.getByRole("searchbox", { name: "Go to…" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(primary.getByRole("link", { name: "Home" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(primary.getByRole("link", { name: /^Lines/ })).toBeFocused();
+    await expect(primary.getByRole("button", { name: /^Plant/ })).toBeFocused();
   });
 
   test("home → line → switch line → every line section → machine → every machine section → search → back", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Lines", exact: true }).click();
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Plants and lines", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Choose a line" })).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: new RegExp(`^${LINE.name}`) }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
@@ -84,7 +84,7 @@ test.describe("navigation", () => {
     await crumbs.getByRole("button", { name: "Switch line" }).click();
     await page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: LINE.name }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/kpis$`));
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Lines", exact: true }).click();
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Plants and lines", exact: true }).click();
     await expect(page).toHaveURL(/\/lines$/);
     await page.getByRole("main").locator(`[data-line-choice="${LINE.id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
@@ -160,8 +160,10 @@ test.describe("navigation", () => {
     for (const title of ["Upload files", "Import assets", "Import work orders", "MES and downtime", "Process data", "HMI alarms", "Capture nameplate", "Walkdown", "Integrations"]) {
       await expect(page.getByRole("main").getByRole("link", { name: new RegExp(`^${title}`) })).toBeVisible();
     }
-    await page.goto("/capture");
+    await page.goto("/import/assets");
     await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Add data" })).toHaveAttribute("aria-current", "page");
+    await page.goto("/capture");
+    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Capture a fix" })).toHaveAttribute("aria-current", "page");
   });
 
   test("phone: bottom bar, More opens the menu, voice button on line pages", async ({ page }) => {
@@ -173,6 +175,10 @@ test.describe("navigation", () => {
     await expect(page.getByRole("link", { name: "Voice mode for this line" })).toHaveAttribute("href", `/voice/${LINE.id}`);
     await bar.getByRole("button", { name: "More" }).click();
     const drawer = page.getByRole("dialog", { name: "Navigation" });
+    // the same sections, folded: the one holding this page (Plant) open, Data shut until tapped
+    await expect(drawer.getByRole("button", { name: /^Plant/ })).toHaveAttribute("aria-expanded", "true");
+    await expect(drawer.getByRole("link", { name: "Add data" })).toBeHidden();
+    await drawer.getByRole("button", { name: /^Data/ }).click();
     await expect(drawer.getByRole("link", { name: "Add data" })).toBeVisible();
     await page.keyboard.press("Escape");
     await bar.getByRole("button", { name: "Search" }).click();

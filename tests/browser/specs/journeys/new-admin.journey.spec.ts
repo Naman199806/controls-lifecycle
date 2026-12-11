@@ -59,6 +59,9 @@ for (const size of WIDTHS) {
 
       await j.step("Invite a tech", async () => {
         if (j.phone) await page.getByRole("button", { name: /^(Open menu|Menu|More)$/ }).first().click();
+        // Brief 162: Settings sits in the Admin section, which starts shut unless the person is a known admin.
+        const admin = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Admin/ });
+        if ((await admin.getAttribute("aria-expanded")) === "false") await admin.click();
         await j.go(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Settings" }), /\/settings\/team$/);
         await main.getByLabel("Email").fill("night.tech@example.com");
         const send = main.getByRole("button", { name: "Send invite" });

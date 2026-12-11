@@ -1,0 +1,74 @@
+"use client";
+/**
+ * "Go to…" (brief 162): a box at the top of the sidebar that filters modules by name as you type. Enter opens the
+ * first match, Escape clears it, and "/" focuses it from anywhere that is not a text field. Matching is pure
+ * (`matchModules` in ./nav-items, tested in nav-search.test.ts). Ctrl/⌘ K search still finds lines, machines and
+ * fault codes; this box only jumps between modules.
+ */
+import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { Icon } from "./icons";
+import { isTypingTarget, matchModules, moduleHref, type NavItem } from "./nav-items";
+
+export function NavSearch({ query, onQuery, items, lineId, onNavigate, shortcut = false, listId }: {
+  query: string; onQuery: (q: string) => void; items: NavItem[]; lineId: string | null;
+  onNavigate?: () => void; shortcut?: boolean; listId: string;
+}) {
+  const router = useRouter();
+  const box = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!shortcut) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      if (isTypingTarget(document.activeElement as HTMLElement | null)) return;
+      if (!box.current || box.current.offsetParent === null) return;   // hidden (phone, collapsed)
+      e.preventDefault();
+      box.current.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [shortcut]);
+
+  const hits = matchModules(query, items);
+  return (
+    <div className="relative px-3 pb-2">
+      <label className="sr-only" htmlFor={`${listId}-box`}>Go to…</label>
+      <Icon name="search" className="pointer-events-none absolute left-5 top-2.5 size-3.5 text-sidebar-ink/60" />
+      <input ref={box} id={`${listId}-box`} type="search" value={query} placeholder="Go to…" autoComplete="off"
+        aria-controls={query ? listId : undefined} aria-describedby={`${listId}-hint`}
+        onChange={(e) => onQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && hits[0]) {
+            e.preventDefault();
+            router.push(moduleHref(hits[0], lineId));
+            onQuery("");
+            box.current?.blur();
+            onNavigate?.();
+          } else if (e.key === "Escape" && query) {
+            e.preventDefault();
+            e.stopPropagation();
+            onQuery("");
+          }
+        }}
+        className="h-8 w-full rounded-md border border-white/10 bg-sidebar-active/40 pl-7 pr-7 text-sm text-white placeholder:text-sidebar-ink/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent [&::-webkit-search-cancel-button]:hidden" />
+      {shortcut && !query && (
+        <kbd aria-hidden className="pointer-events-none absolute right-5 top-1.5 rounded border border-white/15 px-1 font-mono text-[10px] leading-4 text-sidebar-ink/60">/</kbd>
+      )}
+      <span id={`${listId}-hint`} className="sr-only">Type a module name; Enter opens the first match.</span>
+      <span aria-live="polite" className="sr-only">{query ? `${hits.length} ${hits.length === 1 ? "module" : "modules"} match` : ""}</span>
+    </div>
+  );
+}
+
+/** The matches, shown instead of the sections while the box has text. */
+export function NavSearchResults({ id, query, items, render }: {
+  id: string; query: string; items: NavItem[]; render: (item: NavItem) => React.ReactNode;
+}) {
+  const hits = matchModules(query, items);
+  return (
+    <ul id={id} aria-label="Matching modules" className="space-y-0.5">
+      {hits.length ? hits.map(render) : <li className="px-3 py-2 text-sm text-sidebar-ink/70">No module called “{query.trim()}”. Ctrl K searches everything.</li>}
+    </ul>
+  );
+}

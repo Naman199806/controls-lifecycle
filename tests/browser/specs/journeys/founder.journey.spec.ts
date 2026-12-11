@@ -41,6 +41,9 @@ for (const size of WIDTHS) {
 
       await j.step("Open case studies from Settings", async () => {
         if (j.phone) await page.getByRole("button", { name: /^(Open menu|Menu|More)$/ }).first().click();
+        // Brief 162: Settings sits in the Admin section, which starts shut unless the person is a known admin.
+        const admin = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Admin/ });
+        if ((await admin.getAttribute("aria-expanded")) === "false") await admin.click();
         await j.go(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Settings" }), /\/settings\/team$/);
         await j.go(main.getByRole("link", { name: /^Case studies/ }), /\/settings\/case-studies$/, undefined,
           j.phone ? "On a phone Settings lists its 13 pages above the page itself; Case studies is 11th." : undefined);
