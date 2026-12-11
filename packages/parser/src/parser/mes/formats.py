@@ -52,6 +52,14 @@ PRODUCTION_SYNONYMS: dict[str, tuple[str, ...]] = {
                             "idealcycleseconds", "idealcycle", "idealct", "cycletimeideal", "standardcycletime"),
     "ideal_rate_per_hour": ("ratedspeedperhour", "ratedspeed", "idealrateperhour", "idealrate", "idealrateh",
                             "unitsperhour", "uph"),
+    # What the plant's own system reported per period (brief 161), shown beside Racklore's numbers.
+    "plant_availability": ("availability", "plantavailability", "reportedavailability", "availabilitypct",
+                           "availabilitypercent"),
+    "plant_performance": ("performance", "plantperformance", "reportedperformance", "performancepct",
+                          "performancepercent"),
+    "plant_quality": ("quality", "plantquality", "reportedquality", "qualitypct", "qualitypercent", "qualityrate"),
+    "plant_oee": ("oee", "plantoee", "reportedoee", "oeepct", "oeepercent"),
+    "ideal_cycle_basis": ("idealcyclebasis", "idealcyclesource"),
 }
 
 DOWNTIME_FIELDS = tuple(DOWNTIME_SYNONYMS)
