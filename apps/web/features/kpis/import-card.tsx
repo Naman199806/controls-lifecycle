@@ -74,6 +74,14 @@ function ImportResult({ r }: { r: KpiImport }) {
           </ul>
         </details>
       )}
+      {(r.warnings?.length ?? 0) > 0 && (
+        <details>
+          <summary className="cursor-pointer text-ink-muted">{r.warnings!.length} row{r.warnings!.length === 1 ? "" : "s"} imported with a warning</summary>
+          <ul className="mt-1 space-y-0.5 text-xs text-ink-muted">
+            {r.warnings!.map((w, i) => <li key={`${w.row}-${i}`}><span className="tabular-nums">Row {w.row}</span>: {w.message}</li>)}
+          </ul>
+        </details>
+      )}
       {r.unmatched.length > 0 && (
         <details>
           <summary className="cursor-pointer text-ink-muted">{r.unmatched_rows} row{r.unmatched_rows === 1 ? "" : "s"} matched no machine or line</summary>

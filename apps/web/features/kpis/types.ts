@@ -115,5 +115,6 @@ export interface KpiImport {
   unmatched_rows: number;
   rejected: KpiRejectedRow[];
   unmatched: KpiUnmatchedRow[];
+  warnings?: { row: number; message: string }[];
   created_at?: string | null;
 }

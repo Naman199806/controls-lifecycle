@@ -61,6 +61,7 @@ class FakeEvent:
     source_file: str
     source_row: int
     match_method: str | None
+    oee_loss: bool | None = None
 
 
 def _uuid(v):

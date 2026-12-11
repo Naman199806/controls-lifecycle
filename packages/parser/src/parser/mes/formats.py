@@ -19,20 +19,25 @@ def header_key(header: str) -> str:
 _MACHINE = ("machine", "machinename", "machineid", "equipment", "equipmentname", "equipmentid", "asset",
             "assetname", "assetid", "assetnumber", "assetno", "workcenter", "workcentre", "station", "resource")
 _LINE = ("line", "linename", "lineid", "productionline", "area", "cell")
+# Stop-log headers of real exports (brief 163; Evocon-style: "Stop", "Stop Location", "Stop group", "Product code").
+_STOP_LOCATION = ("stoplocation", "location", "downtimelocation")
 
 DOWNTIME_SYNONYMS: dict[str, tuple[str, ...]] = {
     "start": ("starttime", "start", "startdatetime", "startedat", "begin", "begintime", "downtimestart",
-              "stopstart", "eventstart", "from"),
+              "stopstart", "stopstarttime", "eventstart", "from"),
     "end": ("endtime", "end", "enddatetime", "endedat", "finish", "finishtime", "downtimeend", "stopend",
-            "eventend", "to"),
+            "stopendtime", "eventend", "to"),
     "duration_minutes": ("durationmin", "durationminutes", "durationmins", "downtimeminutes", "downtimemin",
-                         "minutes", "duration"),
-    "machine_ref": _MACHINE,
+                         "stopdurationmin", "stopdurationminutes", "stopduration", "minutes", "duration"),
+    "machine_ref": _MACHINE + _STOP_LOCATION,
     "line_ref": _LINE,
     "reason_code": ("reasoncode", "stopcode", "downtimecode", "faultcode", "losscode", "code"),
-    "reason_text": ("reason", "reasontext", "reasondescription", "stopreason", "downtimereason",
+    "reason_text": ("reason", "reasontext", "reasondescription", "stopreason", "downtimereason", "stop",
                     "description", "cause", "comment"),
     "planned": ("planned", "plannedunplanned", "isplanned", "downtimetype", "stoptype", "category", "type"),
+    "reason_group": ("stopgroup", "reasongroup", "reasoncategory", "stopcategory", "downtimegroup", "lossgroup"),
+    "product": ("productcode", "product", "productid", "productno", "productnumber", "sku", "article",
+                "articlecode"),
 }
 
 PRODUCTION_SYNONYMS: dict[str, tuple[str, ...]] = {
@@ -95,3 +100,26 @@ def parse_planned(text: str) -> bool:
     if t in _PLANNED or t.startswith(("planned", "scheduled")):
         return True
     raise ValueError(f"planned flag {text.strip()!r} is not planned or unplanned (use Planned/Unplanned or Y/N)")
+
+
+# OEE wording of stop types (brief 163). "Not included" is checked before "included".
+_NOT_IN_OEE = re.compile(r"\b(not\s+included\s+in|excluded\s+from|not\s+in|not\s+counted\s+in|outside)\s+(the\s+)?oee\b")
+_IN_OEE = re.compile(r"\b(included\s+in|counted\s+in|in)\s+(the\s+)?oee\b")
+
+
+def stop_class(text: str) -> tuple[bool, bool]:
+    """(planned, oee_loss) from a stop type label. Fixed rules, as Evocon and many MES exports word it:
+
+    * "Planned - Not included in OEE" -> planned, not an OEE loss (breaks, no-order time: shortens planned time);
+    * "Planned - Included in OEE"     -> planned, and an OEE loss (cleaning, changeovers: counted as lost time);
+    * unplanned (any wording)          -> unplanned, and an OEE loss.
+    Without OEE wording the loss follows the planned flag. Raises ValueError like ``parse_planned``."""
+    planned = parse_planned(text)
+    if not planned:
+        return False, True
+    t = re.sub(r"[\s_\-–—()/:,]+", " ", text.strip().lower())
+    if _NOT_IN_OEE.search(t):
+        return True, False
+    if _IN_OEE.search(t):
+        return True, True
+    return True, False

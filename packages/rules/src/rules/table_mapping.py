@@ -29,7 +29,7 @@ from typing import Any, Literal, Mapping, Optional, Sequence
 
 from parser.messy import match_machine_names, name_score, normalise_machine_name
 from parser.messy import MachineRef as NameRef
-from parser.mes import DowntimeEvent, ProductionRun
+from parser.mes import DowntimeEvent, ProductionRun, name_key, stop_class
 from parser.tables import (
     LANGUAGES, SKIP_REASONS, AnyTable, as_text, column_date_order, combine, concept_of, duration_unit_for_header, fold_header,
     guess_plain_unit, has_time, is_blank, read_count, read_datetime, read_duration, read_number, read_time_of_day,
@@ -55,15 +55,16 @@ TARGET_LABELS = {"stops": "Stops / downtime events", "work_orders": "Work orders
 TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     "stops": {"start": ("start",), "end": ("end",), "duration": ("duration",), "date": ("date",),
               "machine": ("machine",), "line": ("line",), "fault_code": ("fault_code",), "reason": ("reason",),
-              "action": ("action",), "shift": ("shift",), "planned": ("planned",), NOTES: ("notes",)},
+              "action": ("action",), "shift": ("shift",), "planned": ("planned",),
+              NOTES: ("notes", "reason_group", "product")},
     "work_orders": {"external_id": ("external_id",), "opened_at": ("opened", "start"), "closed_at": ("closed", "end"),
                     "machine": ("machine",), "line": ("line",), "description": ("reason",),
                     "failure_code": ("fault_code",), "downtime": ("duration",), "type": ("wo_type", "planned"),
-                    "part": ("part",), NOTES: ("notes", "action")},
+                    "part": ("part",), NOTES: ("notes", "action", "reason_group", "product")},
     "production": {"start": ("start",), "end": ("end",), "date": ("date",), "shift": ("shift",),
                    "machine": ("machine",), "line": ("line",), "good": ("good",), "bad": ("bad",),
                    "total": ("total",), "interval": ("duration",), "ideal_cycle_seconds": ("ideal_cycle",),
-                   "ideal_rate_per_hour": ("ideal_rate",), NOTES: ("notes",)},
+                   "ideal_rate_per_hour": ("ideal_rate",), NOTES: ("notes", "reason_group", "product")},
 }
 
 FIELD_LABELS: dict[str, str] = {
@@ -96,6 +97,9 @@ REQUIRED: dict[str, tuple[tuple[str, ...], ...]] = {
     "work_orders": (("opened_at",),),
     "production": (("start", "date"), ("good", "total")),
 }
+
+#: concepts stored as notes, in words (brief 163)
+_NOTE_CONCEPTS = {"reason_group": "the reason category", "product": "the product", "action": "the action taken"}
 
 _DATE_FIELDS = {"start", "end", "date", "opened_at", "closed_at"}
 _CODE = re.compile(r"^(?=.*\d)(?=.*[A-Za-z])[A-Za-z]{0,5}[-_ .]?\d{1,5}[A-Za-z]?$")
@@ -247,7 +251,9 @@ def propose_mapping(t: AnyTable, target: str, *, machines: Sequence[str] = (), l
                                                      f"{TARGET_LABELS[target].lower()} do not store: kept as a note", [])
                 continue
             if f == NOTES:
-                field_of[i] = (NOTES, "header", f"{words} {h!r} means notes", [])
+                what = _NOTE_CONCEPTS.get(concept, "notes")
+                field_of[i] = (NOTES, "header", f"{words} {h!r} means {what}" +
+                               (", kept as a note" if concept in _NOTE_CONCEPTS else ""), [])
                 continue
             if f in taken:
                 field_of[i] = (None, "unplaced", f"{words} {h!r} also reads as {FIELD_LABELS[f].lower()}, already "
@@ -431,6 +437,11 @@ class StopRecord:
     shift: Optional[str]
     planned: bool
     notes: Optional[str]
+    oee_loss: Optional[bool] = None     # None -> not planned (brief 163: "Planned - Included in OEE" is both)
+
+    def __post_init__(self) -> None:
+        if self.oee_loss is None:
+            object.__setattr__(self, "oee_loss", not self.planned)
 
     def reason_text(self) -> Optional[str]:
         """What the stop log said in words, with the action, shift and notes kept (nothing dropped)."""
@@ -441,6 +452,7 @@ class StopRecord:
     def as_downtime_event(self, line_ref: Optional[str]) -> DowntimeEvent:
         return DowntimeEvent(start=self.start, end=self.end, machine_ref=self.machine, line_ref=line_ref,
                              reason_code=self.fault_code, reason_text=self.reason_text(), planned=self.planned,
+                             oee_loss=self.oee_loss,
                              source_row=self.source_row)
 
 
@@ -524,6 +536,19 @@ def _exact_minutes(v: Any, unit: str) -> Optional[float]:
         n = float(t.replace(",", "."))
     k = _UNIT_MIN.get(unit)
     return round(n * k, 4) if k and n >= 0 else None
+
+
+def read_stop_class(v: Any) -> tuple[bool, bool]:
+    """(planned, oee_loss) of a stop type cell (brief 163). ``read_planned`` decides planned; a planned stop is an
+    OEE loss only when the label says so ("Planned - Included in OEE", ``parser.mes.stop_class``'s fixed wording);
+    an unplanned stop always is."""
+    planned = read_planned(v)
+    if not planned:
+        return False, True
+    try:
+        return stop_class(as_text(v) or "")
+    except ValueError:
+        return True, False
 
 
 def read_planned(v: Any) -> bool:
@@ -667,11 +692,12 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
                 skip(row, "duplicate_event", f"row {seen[key]}")
                 continue
             seen[key] = row.source_row
+            planned, oee_loss = read_stop_class(get(row, "planned"))
             out.stops.append(StopRecord(
                 source_row=row.source_row, start=start, end=end, minutes=minutes, end_rule=end_rule,
                 machine=machine, line=line, fault_code=_text(get(row, "fault_code"), 40),
                 reason=_text(get(row, "reason"), 1000), action=_text(get(row, "action"), 1000),
-                shift=_text(get(row, "shift"), 40), planned=read_planned(get(row, "planned")), notes=notes(row)))
+                shift=_text(get(row, "shift"), 40), planned=planned, oee_loss=oee_loss, notes=notes(row)))
         else:
             good, p1 = read_count(get(row, "good"))
             bad, p2 = read_count(get(row, "bad"))
@@ -746,12 +772,32 @@ def match_machines(raw_names: Sequence[Optional[str]], machines: Sequence[tuple[
                    aliases: Mapping[str, str] | None = None) -> dict[str, MachineMatch]:
     """raw name -> match against the line's machines ((id, name) pairs) with ``parser.messy``'s fixed scoring;
     a person's confirmed alias wins. Only alias and high-score matches are applied; the rest are kept as
-    written and listed for review."""
+    written and listed for review.
+
+    Names in any script (brief 163): before the scoring, which reads Latin letters only, a raw name whose
+    Unicode-normalised, case-folded words (``parser.mes.name_key``) equal exactly one machine's is applied
+    (``auto``, score 1). Accents count only when two machines differ by them alone; a tie is left to review."""
     counts = Counter(n for n in raw_names if n)
+    alias = aliases or {}
+    accented: dict[str, list[tuple[str, str]]] = {}
+    plain: dict[str, list[tuple[str, str]]] = {}
+    for mid, name in sorted(machines):
+        if name_key(name, accents=True, words=True):
+            accented.setdefault(name_key(name, accents=True, words=True), []).append((mid, name))
+            plain.setdefault(name_key(name, words=True), []).append((mid, name))
+    out: dict[str, MachineMatch] = {}
+    rest: Counter = Counter()
+    for raw, n in counts.items():
+        hits = accented.get(name_key(raw, accents=True, words=True)) or plain.get(name_key(raw, words=True)) or []
+        if len(hits) == 1 and normalise_machine_name(raw) not in alias:
+            out[raw] = MachineMatch(raw, hits[0][1], "auto", 1.0, n, hits[0][0])
+        else:
+            rest[raw] = n
     refs = [NameRef(i, n) for i, n in machines]
-    got = match_machine_names(counts, refs, aliases=aliases or {}, rows=counts)
-    return {m.raw: MachineMatch(m.raw, m.machine if m.applied else None, m.status, m.score, m.rows,
-                                m.machine_id if m.applied else None) for m in got}
+    got = match_machine_names(rest, refs, aliases=alias, rows=rest)
+    out.update({m.raw: MachineMatch(m.raw, m.machine if m.applied else None, m.status, m.score, m.rows,
+                                    m.machine_id if m.applied else None) for m in got})
+    return out
 
 
 # ---- preview -------------------------------------------------------------------------------------------
@@ -775,7 +821,7 @@ def preview_rows(conv: Conversion, *, machines: Mapping[str, MachineMatch] | Non
         if conv.target == "stops":
             out.append({"source_row": r.source_row, "started_at": _iso(r.start), "ended_at": _iso(r.end),
                         "minutes": r.minutes, "end_rule": r.end_rule, **mach(r.machine), "fault_code": r.fault_code,
-                        "reason_text": r.reason_text(), "planned": r.planned})
+                        "reason_text": r.reason_text(), "planned": r.planned, "oee_loss": r.oee_loss})
         elif conv.target == "work_orders":
             out.append({"source_row": r.source_row, "external_id": r.external_id, "opened_at": _iso(r.opened_at),
                         "closed_at": _iso(r.closed_at), **mach(r.asset_ref), "description": r.description,
@@ -793,5 +839,5 @@ __all__ = [
     "TARGETS", "TARGET_FIELDS", "TARGET_LABELS", "ColumnProposal", "Conversion", "CountRecord", "MachineMatch",
     "MappingInvalid", "MappingProposal", "RowSkip", "StopRecord", "Target", "check_mapping", "convert",
     "detect_target", "fields_for", "header_signature", "match_machines", "preview_rows", "propose_mapping",
-    "read_planned",
+    "read_planned", "read_stop_class",
 ]

@@ -282,7 +282,8 @@ def test_preview_is_the_first_20_rows_as_stored():
     assert len(pv) == 20
     assert pv[0] == {"source_row": 2, "started_at": "2026-11-01T06:00:00Z", "ended_at": "2026-11-01T06:30:00Z",
                      "minutes": 30, "end_rule": "end", "machine_raw": "Filler 1", "machine": "Filler 1",
-                     "machine_status": "auto", "fault_code": None, "reason_text": None, "planned": False}
+                     "machine_status": "auto", "fault_code": None, "reason_text": None, "planned": False,
+                     "oee_loss": True}
 
 
 def test_machine_column_found_by_the_line_machine_names():

@@ -237,9 +237,9 @@ def save_stops(s: TenantSession, line_id: UUID, *, filename: str, file_type: str
         else:
             unmatched.append({"row": e.source_row, "machine_ref": e.machine_ref, "line_ref": e.line_ref,
                               "reason": "machine not matched in this line: kept on the line for review"})
-        execute(s, kpis._UPSERT_EVENT, id=uuid7(), t=s.tenant_id, imp=imp_id, l=line_id, m=mid, lref=e.line_ref,
+        execute(s, kpis._UPSERT_EVENT_CLASS, id=uuid7(), t=s.tenant_id, imp=imp_id, l=line_id, m=mid, lref=e.line_ref,
                 mref=e.machine_ref, key=stop_key(e), start=e.start, end=e.end, code=e.reason_code, text=e.reason_text,
-                planned=e.planned, row=e.source_row, method="table:machine" if mid else "table:line",
+                planned=e.planned, oee_loss=e.oee_loss, row=e.source_row, method="table:machine" if mid else "table:line",
                 reason="matched in the line (alias or name)" if mid else "line of the upload")
     _finish(s, imp_id, matched, unmatched)
     made = sum(_incident(s, line_id, inc, filename) for inc in incidents)
