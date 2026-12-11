@@ -22,8 +22,12 @@ class MesLimitError(MesParseError):
 
 @dataclass(frozen=True)
 class DowntimeEvent:
-    """One stop of a machine or line. Times are UTC; `planned` stops (changeover, CIP, breaks,
-    planned maintenance) are excluded from availability, per the standard OEE definition."""
+    """One stop of a machine or line. Times are UTC.
+
+    Stop class (brief 163): `planned` says whether the stop was planned; `oee_loss` whether OEE counts it as lost
+    time. Most stops are one or the other (planned and not a loss, or unplanned and a loss: the default,
+    `oee_loss = not planned`), but exports such as Evocon also have "Planned - Included in OEE" (cleaning,
+    changeovers): planned, and still an OEE loss. Unplanned downtime and impact keep using `planned`."""
     start: datetime
     end: datetime
     machine_ref: Optional[str]
@@ -32,6 +36,13 @@ class DowntimeEvent:
     reason_text: Optional[str]
     planned: bool
     source_row: int                   # 1-based line in the file (header is row 1)
+    oee_loss: Optional[bool] = None   # None -> not planned (set in __post_init__, so always a bool after)
+    reason_group: Optional[str] = None    # the export's reason category ("Stop group"), kept as read
+    product: Optional[str] = None         # the product running ("Product code"), kept as read
+
+    def __post_init__(self) -> None:
+        if self.oee_loss is None:
+            object.__setattr__(self, "oee_loss", not self.planned)
 
     @property
     def duration_minutes(self) -> float:
