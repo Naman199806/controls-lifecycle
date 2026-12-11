@@ -20,7 +20,7 @@ test.describe("guided pilot flow", () => {
     await page.getByRole("button", { name: "Create company" }).click();
 
     // Step 2: plant and line
-    await page.getByLabel("Plant").fill("Dayton Molding");
+    await page.getByRole("main").getByRole("textbox", { name: "Plant", exact: true }).fill("Dayton Molding");
     await page.getByLabel("Line").fill("Press line 1");
     await page.getByRole("button", { name: "Continue" }).click();
 

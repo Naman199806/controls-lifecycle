@@ -11,6 +11,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, ButtonLink, Button, Card, CardHeader, CatalogNo, Skeleton, StatusPill, cx } from "@/components/ui/primitives";
 import { machineHref } from "./links";
 import { belowMin, installedSummary, partActions, workOrderLine, type PartAction } from "./logic";
+import { stockOnly } from "./part-facts";
 import type { PartAvailabilityItem, PartContext } from "./types";
 import { usePartAvailability } from "./use-part-availability";
 
@@ -27,9 +28,12 @@ export interface PartAvailabilityProps {
   hide?: PartAction["key"][];
   /** Quantity for the "Add to work order" line. */
   qty?: number;
+  /** Inside a card that already shows the lifecycle chip / the lead time (brief 162: each fact once per card). */
+  hideLifecycle?: boolean;
+  hideLeadTime?: boolean;
 }
 
-export function PartAvailability({ catalogNumber, plantId, from, variant = "compact", deviceId, hide = [], qty = 1 }: PartAvailabilityProps) {
+export function PartAvailability({ catalogNumber, plantId, from, variant = "compact", deviceId, hide = [], qty = 1, hideLifecycle, hideLeadTime }: PartAvailabilityProps) {
   const s = usePartAvailability(catalogNumber, plantId);
   if (s.state === "loading") {
     return variant === "full"
@@ -41,14 +45,14 @@ export function PartAvailability({ catalogNumber, plantId, from, variant = "comp
   const actions = partActions({ catalog: catalogNumber, plantId: plantId ?? null, from, item, deviceId }).filter((a) => !hide.includes(a.key));
   return variant === "full"
     ? <FullView item={item} catalog={catalogNumber} actions={actions} qty={qty} />
-    : <CompactView item={item} catalog={catalogNumber} actions={actions} qty={qty} />;
+    : <CompactView item={item} catalog={catalogNumber} actions={actions} qty={qty} hideLifecycle={hideLifecycle} hideLeadTime={hideLeadTime} />;
 }
 
-function StockLine({ item }: { item: PartAvailabilityItem }) {
+function StockLine({ item, noLead }: { item: PartAvailabilityItem; noLead?: boolean }) {
   const zero = item.on_shelf_total === 0;
   return (
     <span className={cx("text-sm", zero ? "font-medium text-danger" : "text-ink")} data-on-shelf-total={item.on_shelf_total}>
-      <span className="text-ink-muted">On the shelf: </span>{item.summary}
+      <span className="text-ink-muted">On the shelf: </span>{noLead ? stockOnly(item) : item.summary}
       {belowMin(item) && <span className="ml-1"><Badge tone="danger">below min {item.spare_policy?.min_qty}</Badge></span>}
     </span>
   );
@@ -67,13 +71,15 @@ function LifecycleBit({ item }: { item: PartAvailabilityItem }) {
   );
 }
 
-function CompactView({ item, catalog, actions, qty }: { item: PartAvailabilityItem; catalog: string; actions: PartAction[]; qty: number }) {
+function CompactView({ item, catalog, actions, qty, hideLifecycle, hideLeadTime }: {
+  item: PartAvailabilityItem; catalog: string; actions: PartAction[]; qty: number; hideLifecycle?: boolean; hideLeadTime?: boolean;
+}) {
   const installed = installedSummary(item.installed_on);
   return (
     <div data-testid="part-availability" data-catalog={catalog} className="space-y-1.5 rounded-md bg-surface-sunken px-3 py-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <LifecycleBit item={item} />
-        <StockLine item={item} />
+        {!hideLifecycle && <LifecycleBit item={item} />}
+        <StockLine item={item} noLead={hideLeadTime} />
         {item.other_plants_summary && <span className="text-xs text-ink-muted">· {item.other_plants_summary}</span>}
         {item.other_series_on_shelf > 0 && <span className="text-xs text-ink-muted">· {item.other_series_on_shelf} in another series (not counted)</span>}
         {installed && <span className="text-xs text-ink-muted">· {installed}</span>}

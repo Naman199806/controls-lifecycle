@@ -66,6 +66,13 @@ jobs:
           SKIP_WEB_BUILD: "1"   # reuse the build above
         run: npx playwright test --project=mock --workers=3 --shard=${{ matrix.shard }}/3
 
+      - name: Run Playwright (persona journeys)
+        if: matrix.shard == 1
+        working-directory: tests/browser
+        env:
+          SKIP_WEB_BUILD: "1"
+        run: npx playwright test --project=journeys --workers=2
+
       - name: Upload report and traces on failure
         if: failure()
         uses: actions/upload-artifact@v4

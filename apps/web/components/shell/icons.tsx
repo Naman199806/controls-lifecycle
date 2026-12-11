@@ -26,6 +26,20 @@ const PATHS: Record<NavIcon | "menu" | "close" | "chevron" | "collapse" | "expan
   chevron: "M5 10l3-3 3 3",
   work: "M2.5 5h11v8h-11zM6 5V3.5h4V5M2.5 8.5h11M7 8.5v1.5h2V8.5",
   reports: "M3.5 2.5h9v11h-9zM5.5 10.5v-2M8 10.5v-4M10.5 10.5V9",
+  // brief 162: one per module and section
+  machines: "M2.5 6h11v6.5h-11zM4.5 6V3.5h3V6M5 9.25h1.5M9.5 9.25a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0",
+  floor: "M2.5 13.5h11M2.5 13.5V8l3-2v2l3-2v2l3-2v7.5M11.5 3v3",
+  hmi: "M2.5 3h11v8h-11zM6 13.5h4M8 11v2.5M4.5 5.5h3M4.5 8h2M10 7a1 1 0 1 0 0-.01",
+  voice: "M8 2.5a1.75 1.75 0 0 0-1.75 1.75v3.5a1.75 1.75 0 0 0 3.5 0v-3.5A1.75 1.75 0 0 0 8 2.5zM4.5 7.5a3.5 3.5 0 0 0 7 0M8 11v2.5",
+  usecases: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 11h4M11 9v4",
+  roi: "M2.5 13.5h11M3.5 11l3-3 2 2 4-4.5M10 5.5h2.5V8",
+  installed: "M2.5 4.5 8 2l5.5 2.5v7L8 14l-5.5-2.5zM2.5 4.5 8 7l5.5-2.5M8 7v7",
+  migrate: "M2.5 5h8.5M8.5 2.5 11 5 8.5 7.5M13.5 11H5M7.5 8.5 5 11l2.5 2.5",
+  admin: "M8 2.5 13 4.5v3.5c0 3-2.25 5-5 5.5-2.75-.5-5-2.5-5-5.5V4.5zM6 8l1.5 1.5L10.5 6.5",
+  itreview: "M3.5 2.5h9v11h-9zM5.5 5.5h5M5.5 8h3M9 11l1.25 1.25L12.5 10",
+  maintenance: "M10.5 2.75a3 3 0 0 0-3.9 3.9L2.75 10.5a1.25 1.25 0 0 0 1.75 1.75L8.35 8.4a3 3 0 0 0 3.9-3.9l-1.75 1.75-1.5-.25-.25-1.5z",
+  improve: "M2.5 12.5 6 9l2.5 2.5 5-5.5M10 6h3.5v3.5",
+  data: "M8 2.5c3 0 5.5.9 5.5 2s-2.5 2-5.5 2-5.5-.9-5.5-2 2.5-2 5.5-2zM2.5 4.5v7c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2v-7M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2",
 };
 
 export function Icon({ name, className = "size-4" }: { name: keyof typeof PATHS; className?: string }) {

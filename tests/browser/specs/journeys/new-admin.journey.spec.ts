@@ -40,8 +40,9 @@ for (const size of WIDTHS) {
         await j.go(main.getByRole("link", { name: new RegExp(lineName) }).first(), /\/lines\/[^/]+$/, async () => {
           await expect(page.getByRole("heading", { level: 1, name: lineName })).toBeVisible();
         });
-        await j.go(main.getByRole("link", { name: "Onboard this line" }), /\/onboard\?line=/, undefined,
-          "The line overview puts \"Onboard this line\" below the cockpit; a new, empty line has nothing else to do first.");
+        // Since brief 143 "Onboard this line" is in the line's "More actions" menu on Overview.
+        const onboard = await j.fromMenu(main.getByRole("button", { name: "More actions" }), "Onboard this line");
+        await j.go(onboard, /\/onboard\?line=/);
       });
 
       await j.step("Upload a messy work-order export", async () => {
@@ -58,8 +59,7 @@ for (const size of WIDTHS) {
       j.open("Day-one report reads the file", "Offline, the day-one report is the sample report whatever the file says (features/onboarding/day-one-demo.ts); only the API reads the export.");
 
       await j.step("Invite a tech", async () => {
-        if (j.phone) await page.getByRole("button", { name: /^(Open menu|Menu|More)$/ }).first().click();
-        await j.go(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Settings" }), /\/settings\/team$/);
+        await j.go(await j.sidebar("Settings"), /\/settings\/team$/);
         await main.getByLabel("Email").fill("night.tech@example.com");
         const send = main.getByRole("button", { name: "Send invite" });
         await j.next(send);
