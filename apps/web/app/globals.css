@@ -67,7 +67,8 @@ body {
 }
 
 /* A page that renders [data-bare-page] (sign-in) hides the app shell chrome. */
-body:has([data-bare-page]) [data-shell-chrome] {
+/* Next keeps visited pages mounted but hidden (display:none) for back/forward; a hidden bare page must not hide the chrome. */
+body:has([data-bare-page]:not([style*="display: none"]):not([hidden])) [data-shell-chrome] {
   display: none !important;
 }
 

@@ -43,7 +43,11 @@ export function NewProject({ sources }: { sources: SourceCard[] }) {
     try {
       const p = await createProject({ name: name.trim() || suggested, source, scope, plant_id: plantId,
         line_id: scope === "line" ? lineId || null : null });
-      router.push(`/migrate/${encodeURIComponent(p.id)}`);
+      const href = `/migrate/${encodeURIComponent(p.id)}`;
+      router.push(href);
+      // If the in-app navigation stalls (slow or failed page fetch on the host), load the page directly.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate fallback when push stalls
+      window.setTimeout(() => { if (!window.location.pathname.startsWith(href)) window.location.assign(href); }, 4000);
     } catch (err) {
       setError(err);
       setBusy(false);

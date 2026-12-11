@@ -68,8 +68,22 @@ function seed(): State {
   return s;
 }
 
+const SAVED = "racklore.mock.migrations";
+/** Projects started in this tab survive a page reload (sample data only). */
+function loadSaved(): MigrationProject[] {
+  try { return typeof window === "undefined" ? [] : JSON.parse(window.sessionStorage.getItem(SAVED) ?? "[]"); } catch { return []; }
+}
+function save(p: MigrationProject): void {
+  try { if (typeof window !== "undefined") window.sessionStorage.setItem(SAVED, JSON.stringify([p, ...loadSaved()].slice(0, 20))); } catch { /* storage off */ }
+}
+
 function db(): State {
-  state ??= seed();
+  if (!state) {
+    state = seed();
+    const saved = loadSaved();
+    state.projects.unshift(...saved);
+    state.seq += saved.length;
+  }
   return state;
 }
 
@@ -94,10 +108,11 @@ export function mockCreateProject(body: { name: string; source: string; scope: S
   line_id?: string | null }): MigrationProject {
   const s = db();
   s.seq += 1;
-  const p: MigrationProject = { id: `mig-new-${s.seq}`, name: body.name, source: body.source,
+  const p: MigrationProject = { id: `mig-new-${s.seq}-${Date.now().toString(36)}`, name: body.name, source: body.source,
     source_label: label(body.source), scope: body.scope, plant_id: body.plant_id, line_id: body.line_id ?? null,
     phase: "discover", cutover: {}, created_at: at(s.seq * 7), updated_at: at(s.seq * 7) };
   s.projects.unshift(p);
+  save(p);
   return p;
 }
 
