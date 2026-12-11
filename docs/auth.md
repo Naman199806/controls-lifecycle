@@ -12,7 +12,7 @@ Code: `services/api/src/api/core/auth.py`. Tests: `services/api/tests/core/test_
 | `X-API-Key: <key>` | On-prem collector | SHA-256 hash looked up through a `KeyStore` | the key's record (one tenant, fixed scopes, e.g. `ingest:write`) |
 | none | Dev only | `APP_ENV=dev` and no JWT secret/JWKS configured | fixed `dev-tenant`, scopes `read`, `ingest:write`, `admin` |
 
-User scopes come from `app_metadata.scopes` (list). The `admin` scope satisfies any scope.
+User scopes come from `app_metadata.scopes` (list). For service keys the `admin` scope satisfies any scope; for users it does not, so a user needs each scope a route asks for.
 
 ## Config (env)
 `APP_ENV`, `SUPABASE_JWT_SECRET`, `SUPABASE_JWKS_URL`, `SUPABASE_JWT_AUD` (default `authenticated`), `SUPABASE_JWT_ISS` (optional, checked when set).

@@ -32,9 +32,15 @@ def engine():
     from tests.load.localdb import migrate, sqlalchemy_url
     from store import make_engine
 
-    url = _url()
-    migrate(url)
-    return make_engine(sqlalchemy_url(url))
+    sys.path.insert(0, str(REPO / "tests" / "stack"))
+    from fresh_db import fresh_database
+
+    # A database of its own (brief 166): leftovers from another run or suite never change what this test sees.
+    with fresh_database(_url(), "api_pilot_week") as url:
+        migrate(url)
+        eng = make_engine(sqlalchemy_url(url))
+        yield eng
+        eng.dispose()
 
 
 def _t(day: int, hour: int = 10) -> datetime:
