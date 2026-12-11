@@ -117,12 +117,44 @@ export class Journey {
     if (landed) await landed();
   }
 
-  /** Same number, same value: the first page that shows it sets it, every later page must agree. */
-  remember(key: string, value: string, where: string) {
+  /**
+   * Same number, same value: the first page that shows it sets it, every later page must agree.
+   * `known`: a disagreement already listed in docs/journeys.md; while it lasts it is an open row instead of a failure.
+   */
+  remember(key: string, value: string, where: string, known?: string) {
     const v = value.trim();
     const had = this.numbers.get(key);
-    if (had) expect(v, `${key}: ${where} shows "${v}" but ${had.where} showed "${had.value}"`).toBe(had.value);
+    const msg = `${key}: ${where} shows "${v}" but ${had?.where} showed "${had?.value}"`;
+    if (had && known && v !== had.value) { this.open(msg, known); return; }
+    if (had) expect(v, msg).toBe(had.value);
     else this.numbers.set(key, { value: v, where });
+  }
+
+  /**
+   * A link in the app's sidebar, found by role and name only (never by position), so it survives the sidebar being
+   * regrouped (brief 162: folding sections). On a phone it first opens the menu; when the link sits in a folded
+   * section it opens the folded sections (disclosure buttons) until the link shows.
+   */
+  async sidebar(name: string | RegExp): Promise<Locator> {
+    // The phone bar's More (not a page's own "More" menu, e.g. the line tabs').
+    if (this.phone) {
+      await this.page.getByRole("navigation", { name: "Phone" }).getByRole("button", { name: /^(More|Menu)$/ })
+        .or(this.page.getByRole("banner").getByRole("button", { name: /^(Open menu|Menu)$/ })).first().click();
+    }
+    const nav = this.page.getByRole("navigation", { name: "Primary" });
+    const link = nav.getByRole("link", { name }).filter({ visible: true }).first();
+    await expect(nav).toBeVisible();
+    if (await link.isVisible()) return link;
+    const folded = nav.locator('button[aria-expanded="false"]');
+    for (let i = await folded.count(); i > 0 && !(await link.isVisible()); i--) await folded.first().click();
+    return link;
+  }
+
+  /** An item from a menu button (brief 143 moved page links into "More actions"): opens the menu, returns the item. */
+  async fromMenu(button: Locator, item: string | RegExp): Promise<Locator> {
+    await this.next(button, `the ${(await button.innerText()).trim() || "menu"} button`);
+    await button.click();
+    return this.page.getByRole("menuitem", { name: item });
   }
 
   /** A screenshot for the PR (JOURNEY_SHOTS=1), named after the journey, step and width. */

@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { WIDTHS, runJourney } from "../../journeys/journey";
 import { minutesIn } from "../../journeys/numbers";
+import { RESULTS_HREF } from "../../../../apps/web/features/focus/items";
 
 /**
  * Journey 1, the line owner's morning (docs/journeys.md): open Home, see the last 24 hours and the week, open the
  * biggest loss, see what is being done about it, open the results, export the one-page summary.
  */
-const FAR_ONBOARD = "On a phone the line overview puts \"Onboard this line\" below the cockpit. Left open: brief 141 puts Results in the sidebar.";
+const FAR_PLAN = "On a phone Settings lists its pages above the page itself; Plan (the pilot results) is 8th.";
 
 for (const size of WIDTHS) {
   test(`line owner's morning @ ${size.width}`, async ({ page }, info) => {
@@ -59,27 +60,26 @@ for (const size of WIDTHS) {
         await j.shoot("line-story");
       });
 
-      j.open("Open Results", "No Results page on main: brief 141 (pilot focus) adds it. Until then the pilot results are under Line › Onboard this line › Pilot tracker.");
-
-      await j.step("Open the pilot results (stand-in for Results)", async () => {
-        await j.go(page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Overview" }), /\/lines\/line-a1$/);
-        await j.go(main.getByRole("link", { name: "Onboard this line" }), /\/onboard\?line=line-a1$/, undefined, FAR_ONBOARD);
-        // A jump within the page: the checklist chip scrolls to the tracker.
-        const chip = main.getByRole("list", { name: "Checklist" }).getByRole("link", { name: /Pilot tracker/ });
-        await j.next(chip, "the Pilot tracker chip");
-        await chip.click();
-        await expect(page).toHaveURL(/#pilot-step-tracker$/);
-        await j.next(main.getByRole("heading", { name: "5. Pilot tracker" }), "the pilot tracker");
+      await j.step("Open Results: the pilot against its baseline", async () => {
+        // Results is brief 141's RESULTS_HREF (the pilot under Settings › Plan). With pilot focus off (the demo's
+        // default) the sidebar reaches it through Settings.
+        await j.go(await j.sidebar("Settings"), /\/settings\/team$/);
+        const plan = main.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: /^Plan\b/ });
+        await j.go(plan, new RegExp(`${RESULTS_HREF}$`), async () => {
+          await expect(main.getByRole("heading", { level: 2, name: "Free pilot · Filler line 1" })).toBeVisible();
+        }, j.phone ? FAR_PLAN : undefined);
+        await j.next(main.getByRole("list", { name: "Pilot stages" }), "the pilot's stage");
+        await j.shoot("results");
       });
 
       await j.step("Export the one-page summary", async () => {
-        const button = main.getByRole("button", { name: "Download pilot report" });
+        const button = main.getByRole("button", { name: "Results PDF" });
         await j.next(button);
         await button.click();
         // Offline there is no server to build the PDF: the app says so instead of doing nothing.
-        await expect(main.getByText(/Sample data: .*Connect the app to download it\./)).toBeVisible();
+        await expect(main.getByText("Sample data: the PDFs are made by the API.")).toBeVisible();
       });
-      j.open("One-page summary matches Home", "The pilot sample (features/onboarding/pilot-demo.ts) is another synthetic line (Akron bottling, Filler / Capper, $25K an hour): its downtime and cost do not match Home ($12,000 an hour) or the line story.");
+      j.open("Results match the line", "The Results sample (features/plans, offline) is its own pilot: day 1 is 4 Jan 2027 and repeat-fault MTTR is 48 → 37 min, while the line overview shows MTTR 52.8 → 31.5 min this week against the baseline (features/focus). Demo data (brief 147).");
     });
   });
 }
