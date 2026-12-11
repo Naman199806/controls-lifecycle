@@ -1,0 +1,1610 @@
+{
+  "method_version": "improvement-plan-1",
+  "dataset": {
+    "name": "Heavy clay brick line, before and after a Lean Six Sigma project",
+    "doi": "10.5281/zenodo.24553268",
+    "before": {
+      "file": "DowntimeDataset.csv",
+      "rows": 635,
+      "unplanned_stops": 438,
+      "unplanned_minutes": 6185.2,
+      "first_day": "2025-09-22",
+      "last_day": "2025-12-18",
+      "working_days": 62,
+      "working_days_source": "rows of the OEE export (one per working day, one shift)"
+    },
+    "after": {
+      "file": "DowntimeDataset_afterLSS.csv",
+      "rows": 540,
+      "unplanned_stops": 396,
+      "unplanned_minutes": 4121.0,
+      "first_day": "2026-01-30",
+      "last_day": "2026-04-03",
+      "working_days": 43,
+      "working_days_source": "rows of the OEE export (one per working day, one shift)"
+    }
+  },
+  "rules": {
+    "grouping": "Notes normalised by fixed rules (accents, case, Greek -> Latin letters, doubled letters, product codes dropped, one ending cut, first 5 letters) and grouped per location by rules.repeat_faults.group_orders (shared words, Jaccard >= 0.5). A stop without a note is described by its stop name. A problem has at least 2 unplanned stops.",
+    "recoverable": "Recoverable minutes per day = minutes of the problem's repeat stops (same problem, same location, at most 14 days after the one before: rules.impact's repeat rule) / working days. The first stop of each run is not counted. A ceiling if the cause were fixed for good, not a promise.",
+    "rank": "Recoverable minutes per day, then minutes per day, then location and label.",
+    "per_day": "Minutes / working days of the log (one shift a day).",
+    "verdict": "'still open' if the drop is under 20% of before; 'close' if minutes per day recovered are within 0.5 min/day or 30% of the estimate; otherwise 'overestimated' or 'underestimated'.",
+    "display": "English labels are the group's shared words through a fixed word list written for this dataset (display only, never used to group, rank or count). Notes are shown as the operators wrote them."
+  },
+  "engines": {
+    "what_to_fix_first": {
+      "engine": "rules.kpi.pareto (machine, reason) + rules.today.top_losses",
+      "ranked_on": "before log only",
+      "top": [
+        {
+          "rank": 1,
+          "location": "HACKING STATION",
+          "stop": "MANUAL BRICK HANDLING",
+          "stops": 131,
+          "minutes": 1733.9,
+          "minutes_per_day": 27.97
+        },
+        {
+          "rank": 2,
+          "location": "DRYER",
+          "stop": "AUTOMATION FAILURE",
+          "stops": 65,
+          "minutes": 582.3,
+          "minutes_per_day": 9.39
+        },
+        {
+          "rank": 3,
+          "location": "CUTTER",
+          "stop": "MECHANICAL FAILURE",
+          "stops": 44,
+          "minutes": 543.8,
+          "minutes_per_day": 8.77
+        },
+        {
+          "rank": 4,
+          "location": "HACKING STATION",
+          "stop": "AUTOMATION FAILURE",
+          "stops": 19,
+          "minutes": 490.1,
+          "minutes_per_day": 7.9
+        },
+        {
+          "rank": 5,
+          "location": "HYDRAULIC ELEVATOR (UNLOADING)",
+          "stop": "MECHANICAL FAILURE",
+          "stops": 14,
+          "minutes": 310.5,
+          "minutes_per_day": 5.01
+        }
+      ]
+    },
+    "repeat_faults": {
+      "engine": "rules.repeat_faults.group_orders on the normalised notes, per location",
+      "groups": 125,
+      "problems_with_2_or_more_stops": 54
+    },
+    "suggestions": {
+      "engine": "rules.suggestions.repeat_stop_suggestions at the end of the before log (last 30 days, by stop name)",
+      "cards": [
+        {
+          "title": "Open a problem report: MANUAL BRICK HANDLING on HACKING STATION",
+          "why": "MANUAL BRICK HANDLING stopped HACKING STATION 32 times in the last 30 days; 31 of them came back within 14 days of the one before.",
+          "stops_cited": 12
+        },
+        {
+          "title": "Open a problem report: AUTOMATION FAILURE on DRYER",
+          "why": "AUTOMATION FAILURE stopped DRYER 30 times in the last 30 days; 29 of them came back within 14 days of the one before.",
+          "stops_cited": 12
+        },
+        {
+          "title": "Open a problem report: MECHANICAL FAILURE on CUTTER",
+          "why": "MECHANICAL FAILURE stopped CUTTER 23 times in the last 30 days; 22 of them came back within 14 days of the one before.",
+          "stops_cited": 12
+        },
+        {
+          "title": "Open a problem report: AUTOMATION FAILURE on HACKING STATION",
+          "why": "AUTOMATION FAILURE stopped HACKING STATION 7 times in the last 30 days; 5 of them came back within 14 days of the one before.",
+          "stops_cited": 7
+        },
+        {
+          "title": "Open a problem report: AUTOMATION FAILURE on LINE 52",
+          "why": "AUTOMATION FAILURE stopped LINE 52 7 times in the last 30 days; 5 of them came back within 14 days of the one before.",
+          "stops_cited": 7
+        },
+        {
+          "title": "Open a problem report: RACKS on HYDRAULIC ELEVATOR (UNLOADING)",
+          "why": "RACKS stopped HYDRAULIC ELEVATOR (UNLOADING) 6 times in the last 30 days; 5 of them came back within 14 days of the one before.",
+          "stops_cited": 6
+        },
+        {
+          "title": "Open a problem report: KILN CAR STARVATION on PACKAGING",
+          "why": "KILN CAR STARVATION stopped PACKAGING 5 times in the last 30 days; 4 of them came back within 14 days of the one before.",
+          "stops_cited": 5
+        },
+        {
+          "title": "Open a problem report: MATERIAL STARVATION on SILO",
+          "why": "MATERIAL STARVATION stopped SILO 5 times in the last 30 days; 4 of them came back within 14 days of the one before.",
+          "stops_cited": 5
+        },
+        {
+          "title": "Open a problem report: MECHANICAL FAILURE on HYDRAULIC ELEVATOR (LOADING)",
+          "why": "MECHANICAL FAILURE stopped HYDRAULIC ELEVATOR (LOADING) 3 times in the last 30 days; 2 of them came back within 14 days of the one before.",
+          "stops_cited": 3
+        },
+        {
+          "title": "Open a problem report: MECHANICAL FAILURE on HYDRAULIC ELEVATOR (UNLOADING)",
+          "why": "MECHANICAL FAILURE stopped HYDRAULIC ELEVATOR (UNLOADING) 3 times in the last 30 days; 2 of them came back within 14 days of the one before.",
+          "stops_cited": 3
+        },
+        {
+          "title": "Open a problem report: OTHER on HYDRAULIC ELEVATOR (UNLOADING)",
+          "why": "OTHER stopped HYDRAULIC ELEVATOR (UNLOADING) 3 times in the last 30 days; 2 of them came back within 14 days of the one before.",
+          "stops_cited": 3
+        }
+      ]
+    },
+    "pm_audit": {
+      "engine": "rules.pm_audit",
+      "ran": false,
+      "why": "The dataset has no PM plan and no PM records; the PM audit needs both."
+    }
+  },
+  "plan": [
+    {
+      "rank": 1,
+      "key": "HACKING STATION · spasm",
+      "location": "HACKING STATION",
+      "label": "spasm",
+      "words": [
+        "spasm"
+      ],
+      "basis": "note",
+      "stops": 115,
+      "minutes": 1551.8,
+      "minutes_per_day": 25.03,
+      "repeat_stops": 114,
+      "recoverable_per_day": 24.35,
+      "main_category": "MANUAL BRICK HANDLING",
+      "categories": [
+        {
+          "stop": "MANUAL BRICK HANDLING",
+          "stops": 115
+        }
+      ],
+      "notes": [
+        {
+          "note": "ΣΠΑΣΜΕΝΑ ΤΟΥΒΛΑ",
+          "stops": 56
+        },
+        {
+          "note": "ΣΠΑΣΜΕΝΑ",
+          "stops": 24
+        },
+        {
+          "note": "ΣΠΑΣΜΕΝΟ ΤΟΥΒΛΑ",
+          "stops": 13
+        }
+      ],
+      "first": "2025-09-23",
+      "last": "2025-12-17",
+      "evidence": [
+        "DowntimeDataset.csv line 10",
+        "DowntimeDataset.csv line 16",
+        "DowntimeDataset.csv line 39",
+        "DowntimeDataset.csv line 40",
+        "DowntimeDataset.csv line 46",
+        "DowntimeDataset.csv line 50",
+        "DowntimeDataset.csv line 51",
+        "DowntimeDataset.csv line 55",
+        "DowntimeDataset.csv line 82",
+        "DowntimeDataset.csv line 84",
+        "DowntimeDataset.csv line 85",
+        "DowntimeDataset.csv line 86",
+        "DowntimeDataset.csv line 91",
+        "DowntimeDataset.csv line 93",
+        "DowntimeDataset.csv line 130",
+        "DowntimeDataset.csv line 133",
+        "DowntimeDataset.csv line 143",
+        "DowntimeDataset.csv line 144",
+        "DowntimeDataset.csv line 148",
+        "DowntimeDataset.csv line 150",
+        "DowntimeDataset.csv line 155",
+        "DowntimeDataset.csv line 165",
+        "DowntimeDataset.csv line 167",
+        "DowntimeDataset.csv line 181",
+        "DowntimeDataset.csv line 198",
+        "DowntimeDataset.csv line 199",
+        "DowntimeDataset.csv line 207",
+        "DowntimeDataset.csv line 216",
+        "DowntimeDataset.csv line 239",
+        "DowntimeDataset.csv line 258",
+        "DowntimeDataset.csv line 263",
+        "DowntimeDataset.csv line 281",
+        "DowntimeDataset.csv line 282",
+        "DowntimeDataset.csv line 285",
+        "DowntimeDataset.csv line 295",
+        "DowntimeDataset.csv line 296",
+        "DowntimeDataset.csv line 297",
+        "DowntimeDataset.csv line 300",
+        "DowntimeDataset.csv line 301",
+        "DowntimeDataset.csv line 302",
+        "DowntimeDataset.csv line 306",
+        "DowntimeDataset.csv line 312",
+        "DowntimeDataset.csv line 314",
+        "DowntimeDataset.csv line 315",
+        "DowntimeDataset.csv line 316",
+        "DowntimeDataset.csv line 330",
+        "DowntimeDataset.csv line 331",
+        "DowntimeDataset.csv line 332",
+        "DowntimeDataset.csv line 333",
+        "DowntimeDataset.csv line 334",
+        "DowntimeDataset.csv line 335",
+        "DowntimeDataset.csv line 336",
+        "DowntimeDataset.csv line 337",
+        "DowntimeDataset.csv line 338",
+        "DowntimeDataset.csv line 339",
+        "DowntimeDataset.csv line 340",
+        "DowntimeDataset.csv line 341",
+        "DowntimeDataset.csv line 342",
+        "DowntimeDataset.csv line 345",
+        "DowntimeDataset.csv line 347",
+        "DowntimeDataset.csv line 348",
+        "DowntimeDataset.csv line 349",
+        "DowntimeDataset.csv line 350",
+        "DowntimeDataset.csv line 354",
+        "DowntimeDataset.csv line 355",
+        "DowntimeDataset.csv line 356",
+        "DowntimeDataset.csv line 357",
+        "DowntimeDataset.csv line 360",
+        "DowntimeDataset.csv line 361",
+        "DowntimeDataset.csv line 362",
+        "DowntimeDataset.csv line 363",
+        "DowntimeDataset.csv line 364",
+        "DowntimeDataset.csv line 365",
+        "DowntimeDataset.csv line 366",
+        "DowntimeDataset.csv line 367",
+        "DowntimeDataset.csv line 368",
+        "DowntimeDataset.csv line 370",
+        "DowntimeDataset.csv line 373",
+        "DowntimeDataset.csv line 376",
+        "DowntimeDataset.csv line 377",
+        "DowntimeDataset.csv line 379",
+        "DowntimeDataset.csv line 380",
+        "DowntimeDataset.csv line 383",
+        "DowntimeDataset.csv line 384",
+        "DowntimeDataset.csv line 385",
+        "DowntimeDataset.csv line 386",
+        "DowntimeDataset.csv line 387",
+        "DowntimeDataset.csv line 388",
+        "DowntimeDataset.csv line 389",
+        "DowntimeDataset.csv line 399",
+        "DowntimeDataset.csv line 400",
+        "DowntimeDataset.csv line 401",
+        "DowntimeDataset.csv line 417",
+        "DowntimeDataset.csv line 425",
+        "DowntimeDataset.csv line 455",
+        "DowntimeDataset.csv line 464",
+        "DowntimeDataset.csv line 465",
+        "DowntimeDataset.csv line 499",
+        "DowntimeDataset.csv line 500",
+        "DowntimeDataset.csv line 501",
+        "DowntimeDataset.csv line 510",
+        "DowntimeDataset.csv line 511",
+        "DowntimeDataset.csv line 516",
+        "DowntimeDataset.csv line 517",
+        "DowntimeDataset.csv line 518",
+        "DowntimeDataset.csv line 519",
+        "DowntimeDataset.csv line 521",
+        "DowntimeDataset.csv line 531",
+        "DowntimeDataset.csv line 576",
+        "DowntimeDataset.csv line 580",
+        "DowntimeDataset.csv line 598",
+        "DowntimeDataset.csv line 611",
+        "DowntimeDataset.csv line 613",
+        "DowntimeDataset.csv line 619",
+        "DowntimeDataset.csv line 625"
+      ],
+      "pareto_rank": 1,
+      "suggestion": "Open a problem report: MANUAL BRICK HANDLING on HACKING STATION",
+      "label_english": "broken",
+      "evidence_total": 115
+    },
+    {
+      "rank": 2,
+      "key": "DRYER · patin metaf exod",
+      "location": "DRYER",
+      "label": "patin metaf exod",
+      "words": [
+        "patin",
+        "metaf",
+        "exod"
+      ],
+      "basis": "note",
+      "stops": 36,
+      "minutes": 286.9,
+      "minutes_per_day": 4.63,
+      "repeat_stops": 34,
+      "recoverable_per_day": 4.41,
+      "main_category": "AUTOMATION FAILURE",
+      "categories": [
+        {
+          "stop": "AUTOMATION FAILURE",
+          "stops": 36
+        }
+      ],
+      "notes": [
+        {
+          "note": "ΠΑΤΙΝΑΡΕΙ Ο ΜΕΤΑΦ. ΕΞΟΔΟΥ ΣΤΗ ΓΡΑΜΜΗ 5-6",
+          "stops": 19
+        },
+        {
+          "note": "ΠΑΤΙΝΑΡΕΙ Ο ΜΕΤΑΦ. ΕΞΟΔΟΥ ΣΤΗ ΘΕΣΗ 5-6",
+          "stops": 12
+        },
+        {
+          "note": "ΠΑΤΙΝΑΡΕΙ Ο ΜΕΤΑΦ. ΕΞΟΔΟΥ ΣΤΗ ΓΡΑΜΜΗ 5,6 (ΧΩΜΑ)",
+          "stops": 3
+        }
+      ],
+      "first": "2025-10-10",
+      "last": "2025-12-18",
+      "evidence": [
+        "DowntimeDataset.csv line 134",
+        "DowntimeDataset.csv line 135",
+        "DowntimeDataset.csv line 168",
+        "DowntimeDataset.csv line 180",
+        "DowntimeDataset.csv line 188",
+        "DowntimeDataset.csv line 209",
+        "DowntimeDataset.csv line 299",
+        "DowntimeDataset.csv line 308",
+        "DowntimeDataset.csv line 323",
+        "DowntimeDataset.csv line 351",
+        "DowntimeDataset.csv line 374",
+        "DowntimeDataset.csv line 394",
+        "DowntimeDataset.csv line 415",
+        "DowntimeDataset.csv line 442",
+        "DowntimeDataset.csv line 473",
+        "DowntimeDataset.csv line 487",
+        "DowntimeDataset.csv line 504",
+        "DowntimeDataset.csv line 527",
+        "DowntimeDataset.csv line 528",
+        "DowntimeDataset.csv line 547",
+        "DowntimeDataset.csv line 552",
+        "DowntimeDataset.csv line 553",
+        "DowntimeDataset.csv line 556",
+        "DowntimeDataset.csv line 559",
+        "DowntimeDataset.csv line 560",
+        "DowntimeDataset.csv line 563",
+        "DowntimeDataset.csv line 577",
+        "DowntimeDataset.csv line 582",
+        "DowntimeDataset.csv line 599",
+        "DowntimeDataset.csv line 606",
+        "DowntimeDataset.csv line 612",
+        "DowntimeDataset.csv line 614",
+        "DowntimeDataset.csv line 615",
+        "DowntimeDataset.csv line 627",
+        "DowntimeDataset.csv line 632",
+        "DowntimeDataset.csv line 634"
+      ],
+      "pareto_rank": 2,
+      "suggestion": "Open a problem report: AUTOMATION FAILURE on DRYER",
+      "label_english": "slipping transfer car exit",
+      "evidence_total": 36
+    },
+    {
+      "rank": 3,
+      "key": "CUTTER · wir failu",
+      "location": "CUTTER",
+      "label": "wir failu",
+      "words": [
+        "wir",
+        "failu"
+      ],
+      "basis": "note",
+      "stops": 40,
+      "minutes": 253.9,
+      "minutes_per_day": 4.1,
+      "repeat_stops": 39,
+      "recoverable_per_day": 4.05,
+      "main_category": "MECHANICAL FAILURE",
+      "categories": [
+        {
+          "stop": "MECHANICAL FAILURE",
+          "stops": 40
+        }
+      ],
+      "notes": [
+        {
+          "note": "WIRE FAILURE",
+          "stops": 40
+        }
+      ],
+      "first": "2025-09-23",
+      "last": "2025-12-08",
+      "evidence": [
+        "DowntimeDataset.csv line 15",
+        "DowntimeDataset.csv line 25",
+        "DowntimeDataset.csv line 49",
+        "DowntimeDataset.csv line 94",
+        "DowntimeDataset.csv line 122",
+        "DowntimeDataset.csv line 152",
+        "DowntimeDataset.csv line 182",
+        "DowntimeDataset.csv line 186",
+        "DowntimeDataset.csv line 219",
+        "DowntimeDataset.csv line 222",
+        "DowntimeDataset.csv line 228",
+        "DowntimeDataset.csv line 230",
+        "DowntimeDataset.csv line 249",
+        "DowntimeDataset.csv line 251",
+        "DowntimeDataset.csv line 293",
+        "DowntimeDataset.csv line 294",
+        "DowntimeDataset.csv line 352",
+        "DowntimeDataset.csv line 353",
+        "DowntimeDataset.csv line 407",
+        "DowntimeDataset.csv line 408",
+        "DowntimeDataset.csv line 409",
+        "DowntimeDataset.csv line 410",
+        "DowntimeDataset.csv line 411",
+        "DowntimeDataset.csv line 412",
+        "DowntimeDataset.csv line 413",
+        "DowntimeDataset.csv line 414",
+        "DowntimeDataset.csv line 418",
+        "DowntimeDataset.csv line 419",
+        "DowntimeDataset.csv line 435",
+        "DowntimeDataset.csv line 436",
+        "DowntimeDataset.csv line 438",
+        "DowntimeDataset.csv line 469",
+        "DowntimeDataset.csv line 507",
+        "DowntimeDataset.csv line 533",
+        "DowntimeDataset.csv line 534",
+        "DowntimeDataset.csv line 535",
+        "DowntimeDataset.csv line 536",
+        "DowntimeDataset.csv line 543",
+        "DowntimeDataset.csv line 544",
+        "DowntimeDataset.csv line 545"
+      ],
+      "pareto_rank": 3,
+      "suggestion": "Open a problem report: MECHANICAL FAILURE on CUTTER",
+      "label_english": "wire failure",
+      "evidence_total": 40
+    },
+    {
+      "rank": 4,
+      "key": "SILO · ekino emvol",
+      "location": "SILO",
+      "label": "ekino emvol",
+      "words": [
+        "ekino",
+        "emvol"
+      ],
+      "basis": "note",
+      "stops": 9,
+      "minutes": 149.5,
+      "minutes_per_day": 2.41,
+      "repeat_stops": 8,
+      "recoverable_per_day": 2.23,
+      "main_category": "AUTOMATION FAILURE",
+      "categories": [
+        {
+          "stop": "AUTOMATION FAILURE",
+          "stops": 9
+        }
+      ],
+      "notes": [
+        {
+          "note": "ΔΕΝ ΕΚΚΙΝΟΥΣΑΝ ΤΑ ΕΜΒΟΛΑ",
+          "stops": 5
+        },
+        {
+          "note": "ΔΕΝ ΕΚΚΙΝΟΥΣΕ ΤΟ ΣΙΛΟ (ΕΜΒΟΛΑ)",
+          "stops": 2
+        },
+        {
+          "note": "ΔΕΝ ΞΕΚΙΝΟΥΣΑΝ ΤΑ ΕΜΒΟΛΑ",
+          "stops": 2
+        }
+      ],
+      "first": "2025-09-24",
+      "last": "2025-11-10",
+      "evidence": [
+        "DowntimeDataset.csv line 20",
+        "DowntimeDataset.csv line 38",
+        "DowntimeDataset.csv line 90",
+        "DowntimeDataset.csv line 129",
+        "DowntimeDataset.csv line 138",
+        "DowntimeDataset.csv line 205",
+        "DowntimeDataset.csv line 225",
+        "DowntimeDataset.csv line 257",
+        "DowntimeDataset.csv line 320"
+      ],
+      "pareto_rank": 10,
+      "suggestion": null,
+      "label_english": "not starting pistons",
+      "evidence_total": 9
+    },
+    {
+      "rank": 5,
+      "key": "HYDRAULIC ELEVATOR (UNLOADING) · strav telar",
+      "location": "HYDRAULIC ELEVATOR (UNLOADING)",
+      "label": "strav telar",
+      "words": [
+        "strav",
+        "telar"
+      ],
+      "basis": "note",
+      "stops": 10,
+      "minutes": 146.8,
+      "minutes_per_day": 2.37,
+      "repeat_stops": 8,
+      "recoverable_per_day": 2.14,
+      "main_category": "RACKS",
+      "categories": [
+        {
+          "stop": "RACKS",
+          "stops": 10
+        }
+      ],
+      "notes": [
+        {
+          "note": "ΣΤΡΑΒΟ ΤΕΛΑΡΟ",
+          "stops": 7
+        },
+        {
+          "note": "ΣΤΡΑΒΩΜΕΝΟ ΤΕΛΑΡΟ",
+          "stops": 3
+        }
+      ],
+      "first": "2025-10-14",
+      "last": "2025-12-15",
+      "evidence": [
+        "DowntimeDataset.csv line 149",
+        "DowntimeDataset.csv line 213",
+        "DowntimeDataset.csv line 214",
+        "DowntimeDataset.csv line 215",
+        "DowntimeDataset.csv line 446",
+        "DowntimeDataset.csv line 457",
+        "DowntimeDataset.csv line 526",
+        "DowntimeDataset.csv line 529",
+        "DowntimeDataset.csv line 530",
+        "DowntimeDataset.csv line 601"
+      ],
+      "pareto_rank": 11,
+      "suggestion": "Open a problem report: RACKS on HYDRAULIC ELEVATOR (UNLOADING)",
+      "label_english": "bent rack",
+      "evidence_total": 10
+    },
+    {
+      "rank": 6,
+      "key": "HYDRAULIC ELEVATOR (UNLOADING) · spasm lasti ladi marko",
+      "location": "HYDRAULIC ELEVATOR (UNLOADING)",
+      "label": "spasm lasti ladi marko",
+      "words": [
+        "spasm",
+        "lasti",
+        "ladi",
+        "marko"
+      ],
+      "basis": "note",
+      "stops": 2,
+      "minutes": 111.0,
+      "minutes_per_day": 1.79,
+      "repeat_stops": 1,
+      "recoverable_per_day": 1.53,
+      "main_category": "MECHANICAL FAILURE",
+      "categories": [
+        {
+          "stop": "MECHANICAL FAILURE",
+          "stops": 2
+        }
+      ],
+      "notes": [
+        {
+          "note": "ΣΠΑΣΜΕΝΟ ΛΑΣΤΙΧΟ ΛΑΔΙΟΥ (ΜΑΡΚΟΥΤΣΙ)",
+          "stops": 2
+        }
+      ],
+      "first": "2025-10-13",
+      "last": "2025-10-13",
+      "evidence": [
+        "DowntimeDataset.csv line 140",
+        "DowntimeDataset.csv line 141"
+      ],
+      "pareto_rank": 5,
+      "suggestion": "Open a problem report: MECHANICAL FAILURE on HYDRAULIC ELEVATOR (UNLOADING)",
+      "label_english": "broken hose oil hose",
+      "evidence_total": 2
+    },
+    {
+      "rank": 7,
+      "key": "DRYER · troch metaf eisod spasm",
+      "location": "DRYER",
+      "label": "troch metaf eisod spasm",
+      "words": [
+        "troch",
+        "metaf",
+        "eisod",
+        "spasm",
+        "vas"
+      ],
+      "basis": "note",
+      "stops": 2,
+      "minutes": 81.8,
+      "minutes_per_day": 1.32,
+      "repeat_stops": 1,
+      "recoverable_per_day": 1.26,
+      "main_category": "MECHANICAL FAILURE",
+      "categories": [
+        {
+          "stop": "MECHANICAL FAILURE",
+          "stops": 2
+        }
+      ],
+      "notes": [
+        {
+          "note": "ΤΡΟΧΟΣ ΜΕΤΑΦΟΡΕΑ ΕΙΣΟΔΟΥ (ΕΣΠΑΣΕ Η ΒΑΣΗ)",
+          "stops": 2
+        }
+      ],
+      "first": "2025-09-30",
+      "last": "2025-09-30",
+      "evidence": [
+        "DowntimeDataset.csv line 59",
+        "DowntimeDataset.csv line 60"
+      ],
+      "pareto_rank": 6,
+      "suggestion": null,
+      "label_english": "wheel transfer car entry broken base",
+      "evidence_total": 2
+    },
+    {
+      "rank": 8,
+      "key": "HACKING STATION · manua brick handl",
+      "location": "HACKING STATION",
+      "label": "manua brick handl",
+      "words": [
+        "manua",
+        "brick",
+        "handl"
+      ],
+      "basis": "stop_name",
+      "stops": 11,
+      "minutes": 118.9,
+      "minutes_per_day": 1.92,
+      "repeat_stops": 7,
+      "recoverable_per_day": 1.14,
+      "main_category": "MANUAL BRICK HANDLING",
+      "categories": [
+        {
+          "stop": "MANUAL BRICK HANDLING",
+          "stops": 11
+        }
+      ],
+      "notes": [],
+      "first": "2025-09-22",
+      "last": "2025-12-11",
+      "evidence": [
+        "DowntimeDataset.csv line 4",
+        "DowntimeDataset.csv line 232",
+        "DowntimeDataset.csv line 233",
+        "DowntimeDataset.csv line 424",
+        "DowntimeDataset.csv line 554",
+        "DowntimeDataset.csv line 555",
+        "DowntimeDataset.csv line 558",
+        "DowntimeDataset.csv line 564",
+        "DowntimeDataset.csv line 565",
+        "DowntimeDataset.csv line 574",
+        "DowntimeDataset.csv line 575"
+      ],
+      "pareto_rank": 1,
+      "suggestion": "Open a problem report: MANUAL BRICK HANDLING on HACKING STATION",
+      "label_english": "manual brick handling",
+      "evidence_total": 11
+    },
+    {
+      "rank": 9,
+      "key": "HYDRAULIC ELEVATOR (UNLOADING) · kaden",
+      "location": "HYDRAULIC ELEVATOR (UNLOADING)",
+      "label": "kaden",
+      "words": [
+        "kaden"
+      ],
+      "basis": "note",
+      "stops": 4,
+      "minutes": 75.2,
+      "minutes_per_day": 1.21,
+      "repeat_stops": 3,
+      "recoverable_per_day": 1.13,
+      "main_category": "MECHANICAL FAILURE",
+      "categories": [
+        {
+          "stop": "MECHANICAL FAILURE",
+          "stops": 4
+        }
+      ],
+      "notes": [
+        {
+          "note": "ΚΑΔΕΝΑ",
+          "stops": 4
+        }
+      ],
+      "first": "2025-09-30",
+      "last": "2025-09-30",
+      "evidence": [
+        "DowntimeDataset.csv line 63",
+        "DowntimeDataset.csv line 64",
+        "DowntimeDataset.csv line 65",
+        "DowntimeDataset.csv line 67"
+      ],
+      "pareto_rank": 5,
+      "suggestion": "Open a problem report: MECHANICAL FAILURE on HYDRAULIC ELEVATOR (UNLOADING)",
+      "label_english": "chain",
+      "evidence_total": 4
+    },
+    {
+      "rank": 10,
+      "key": "PACKAGING · anamo pali detik",
+      "location": "PACKAGING",
+      "label": "anamo pali detik",
+      "words": [
+        "anamo",
+        "pali",
+        "detik"
+      ],
+      "basis": "note",
+      "stops": 3,
+      "minutes": 88.6,
+      "minutes_per_day": 1.43,
+      "repeat_stops": 2,
+      "recoverable_per_day": 0.99,
+      "main_category": "KILN CAR STARVATION",
+      "categories": [
+        {
+          "stop": "KILN CAR STARVATION",
+          "stops": 3
+        }
+      ],
+      "notes": [
+        {
+          "note": "ΑΝΑΜΟΝΗ (ΠΑΛΙΟ ΔΕΤΙΚΟ)",
+          "stops": 2
+        },
+        {
+          "note": "ΑΝΑΜΟΝΗ(ΠΑΛΙΟ ΔΕΤΙΚΟ)",
+          "stops": 1
+        }
+      ],
+      "first": "2025-11-28",
+      "last": "2025-11-28",
+      "evidence": [
+        "DowntimeDataset.csv line 477",
+        "DowntimeDataset.csv line 481",
+        "DowntimeDataset.csv line 482"
+      ],
+      "pareto_rank": 13,
+      "suggestion": "Open a problem report: KILN CAR STARVATION on PACKAGING",
+      "label_english": "waiting old strapping",
+      "evidence_total": 3
+    }
+  ],
+  "score": [
+    {
+      "rank": 1,
+      "key": "HACKING STATION · spasm",
+      "measured_by": "stop category",
+      "why": "Notes on HACKING STATION · MANUAL BRICK HANDLING fell from 92% of stops to 10%: compared by stop category, not by notes.",
+      "before_stops": 131,
+      "before_per_day": 27.97,
+      "after_stops": 68,
+      "after_per_day": 15.93,
+      "change_per_day": -12.04,
+      "change_pct": -43.0,
+      "estimate_per_day": 27.85,
+      "recovered_per_day": 12.04,
+      "verdict": "overestimated",
+      "relabelled_after_stops": 0,
+      "naive_after_per_day": 0.49,
+      "compared_with": [
+        "HACKING STATION · manua brick handl"
+      ],
+      "after_evidence": [
+        "DowntimeDataset_afterLSS.csv line 3",
+        "DowntimeDataset_afterLSS.csv line 78",
+        "DowntimeDataset_afterLSS.csv line 80",
+        "DowntimeDataset_afterLSS.csv line 82",
+        "DowntimeDataset_afterLSS.csv line 97",
+        "DowntimeDataset_afterLSS.csv line 116",
+        "DowntimeDataset_afterLSS.csv line 117",
+        "DowntimeDataset_afterLSS.csv line 118",
+        "DowntimeDataset_afterLSS.csv line 119",
+        "DowntimeDataset_afterLSS.csv line 120",
+        "DowntimeDataset_afterLSS.csv line 124",
+        "DowntimeDataset_afterLSS.csv line 129",
+        "DowntimeDataset_afterLSS.csv line 130",
+        "DowntimeDataset_afterLSS.csv line 131",
+        "DowntimeDataset_afterLSS.csv line 132",
+        "DowntimeDataset_afterLSS.csv line 133",
+        "DowntimeDataset_afterLSS.csv line 166",
+        "DowntimeDataset_afterLSS.csv line 170",
+        "DowntimeDataset_afterLSS.csv line 171",
+        "DowntimeDataset_afterLSS.csv line 174",
+        "DowntimeDataset_afterLSS.csv line 189",
+        "DowntimeDataset_afterLSS.csv line 190",
+        "DowntimeDataset_afterLSS.csv line 193",
+        "DowntimeDataset_afterLSS.csv line 204",
+        "DowntimeDataset_afterLSS.csv line 206",
+        "DowntimeDataset_afterLSS.csv line 210",
+        "DowntimeDataset_afterLSS.csv line 234",
+        "DowntimeDataset_afterLSS.csv line 237",
+        "DowntimeDataset_afterLSS.csv line 238",
+        "DowntimeDataset_afterLSS.csv line 241",
+        "DowntimeDataset_afterLSS.csv line 242",
+        "DowntimeDataset_afterLSS.csv line 243",
+        "DowntimeDataset_afterLSS.csv line 244",
+        "DowntimeDataset_afterLSS.csv line 266",
+        "DowntimeDataset_afterLSS.csv line 292",
+        "DowntimeDataset_afterLSS.csv line 294",
+        "DowntimeDataset_afterLSS.csv line 295",
+        "DowntimeDataset_afterLSS.csv line 297",
+        "DowntimeDataset_afterLSS.csv line 299",
+        "DowntimeDataset_afterLSS.csv line 300",
+        "DowntimeDataset_afterLSS.csv line 306",
+        "DowntimeDataset_afterLSS.csv line 343",
+        "DowntimeDataset_afterLSS.csv line 344",
+        "DowntimeDataset_afterLSS.csv line 345",
+        "DowntimeDataset_afterLSS.csv line 346",
+        "DowntimeDataset_afterLSS.csv line 347",
+        "DowntimeDataset_afterLSS.csv line 348",
+        "DowntimeDataset_afterLSS.csv line 349",
+        "DowntimeDataset_afterLSS.csv line 350",
+        "DowntimeDataset_afterLSS.csv line 351",
+        "DowntimeDataset_afterLSS.csv line 352",
+        "DowntimeDataset_afterLSS.csv line 353",
+        "DowntimeDataset_afterLSS.csv line 355",
+        "DowntimeDataset_afterLSS.csv line 365",
+        "DowntimeDataset_afterLSS.csv line 366",
+        "DowntimeDataset_afterLSS.csv line 367",
+        "DowntimeDataset_afterLSS.csv line 370",
+        "DowntimeDataset_afterLSS.csv line 409",
+        "DowntimeDataset_afterLSS.csv line 440",
+        "DowntimeDataset_afterLSS.csv line 442",
+        "DowntimeDataset_afterLSS.csv line 443",
+        "DowntimeDataset_afterLSS.csv line 491",
+        "DowntimeDataset_afterLSS.csv line 500",
+        "DowntimeDataset_afterLSS.csv line 512",
+        "DowntimeDataset_afterLSS.csv line 520",
+        "DowntimeDataset_afterLSS.csv line 525",
+        "DowntimeDataset_afterLSS.csv line 532",
+        "DowntimeDataset_afterLSS.csv line 534"
+      ],
+      "after_evidence_total": 68
+    },
+    {
+      "rank": 2,
+      "key": "DRYER · patin metaf exod",
+      "measured_by": "notes",
+      "why": "Same problem by its notes at the same location.",
+      "before_stops": 36,
+      "before_per_day": 4.63,
+      "after_stops": 0,
+      "after_per_day": 0.0,
+      "change_per_day": -4.63,
+      "change_pct": -100.0,
+      "estimate_per_day": 4.41,
+      "recovered_per_day": 4.63,
+      "verdict": "close",
+      "relabelled_after_stops": 0,
+      "naive_after_per_day": 0.0,
+      "compared_with": [],
+      "after_evidence": [],
+      "after_evidence_total": 0
+    },
+    {
+      "rank": 3,
+      "key": "CUTTER · wir failu",
+      "measured_by": "notes",
+      "why": "Same problem by its notes at the same location; 21 after stops matched through a new stop name (relabel).",
+      "before_stops": 40,
+      "before_per_day": 4.1,
+      "after_stops": 21,
+      "after_per_day": 2.3,
+      "change_per_day": -1.8,
+      "change_pct": -44.0,
+      "estimate_per_day": 4.05,
+      "recovered_per_day": 1.8,
+      "verdict": "overestimated",
+      "relabelled_after_stops": 21,
+      "naive_after_per_day": 0.0,
+      "compared_with": [],
+      "after_evidence": [
+        "DowntimeDataset_afterLSS.csv line 70",
+        "DowntimeDataset_afterLSS.csv line 85",
+        "DowntimeDataset_afterLSS.csv line 255",
+        "DowntimeDataset_afterLSS.csv line 259",
+        "DowntimeDataset_afterLSS.csv line 260",
+        "DowntimeDataset_afterLSS.csv line 261",
+        "DowntimeDataset_afterLSS.csv line 262",
+        "DowntimeDataset_afterLSS.csv line 314",
+        "DowntimeDataset_afterLSS.csv line 315",
+        "DowntimeDataset_afterLSS.csv line 316",
+        "DowntimeDataset_afterLSS.csv line 317",
+        "DowntimeDataset_afterLSS.csv line 319",
+        "DowntimeDataset_afterLSS.csv line 320",
+        "DowntimeDataset_afterLSS.csv line 321",
+        "DowntimeDataset_afterLSS.csv line 322",
+        "DowntimeDataset_afterLSS.csv line 323",
+        "DowntimeDataset_afterLSS.csv line 326",
+        "DowntimeDataset_afterLSS.csv line 393",
+        "DowntimeDataset_afterLSS.csv line 431",
+        "DowntimeDataset_afterLSS.csv line 432",
+        "DowntimeDataset_afterLSS.csv line 433"
+      ],
+      "after_evidence_total": 21
+    },
+    {
+      "rank": 4,
+      "key": "SILO · ekino emvol",
+      "measured_by": "notes",
+      "why": "Same problem by its notes at the same location.",
+      "before_stops": 9,
+      "before_per_day": 2.41,
+      "after_stops": 0,
+      "after_per_day": 0.0,
+      "change_per_day": -2.41,
+      "change_pct": -100.0,
+      "estimate_per_day": 2.23,
+      "recovered_per_day": 2.41,
+      "verdict": "close",
+      "relabelled_after_stops": 0,
+      "naive_after_per_day": 0.0,
+      "compared_with": [],
+      "after_evidence": [],
+      "after_evidence_total": 0
+    },
+    {
+      "rank": 5,
+      "key": "HYDRAULIC ELEVATOR (UNLOADING) · strav telar",
+      "measured_by": "stop category",
+      "why": "Notes on HYDRAULIC ELEVATOR (UNLOADING) · RACKS fell from 100% of stops to 0%: compared by stop category, not by notes.",
+      "before_stops": 10,
+      "before_per_day": 2.37,
+      "after_stops": 17,
+      "after_per_day": 3.23,
+      "change_per_day": 0.86,
+      "change_pct": 36.0,
+      "estimate_per_day": 2.14,
+      "recovered_per_day": -0.86,
+      "verdict": "still open",
+      "relabelled_after_stops": 0,
+      "naive_after_per_day": 0.0,
+      "compared_with": [],
+      "after_evidence": [
+        "DowntimeDataset_afterLSS.csv line 28",
+        "DowntimeDataset_afterLSS.csv line 38",
+        "DowntimeDataset_afterLSS.csv line 39",
+        "DowntimeDataset_afterLSS.csv line 44",
+        "DowntimeDataset_afterLSS.csv line 45",
+        "DowntimeDataset_afterLSS.csv line 46",
+        "DowntimeDataset_afterLSS.csv line 52",
+        "DowntimeDataset_afterLSS.csv line 58",
+        "DowntimeDataset_afterLSS.csv line 67",
+        "DowntimeDataset_afterLSS.csv line 69",
+        "DowntimeDataset_afterLSS.csv line 90",
+        "DowntimeDataset_afterLSS.csv line 91",
+        "DowntimeDataset_afterLSS.csv line 93",
+        "DowntimeDataset_afterLSS.csv line 98",
+        "DowntimeDataset_afterLSS.csv line 327",
+        "DowntimeDataset_afterLSS.csv line 489",
+        "DowntimeDataset_afterLSS.csv line 490"
+      ],
+      "after_evidence_total": 17
+    },
+    {
+      "rank": 6,
+      "key": "HYDRAULIC ELEVATOR (UNLOADING) · spasm lasti ladi marko",
+      "measured_by": "notes",
+      "why": "Same problem by its notes at the same location.",
+      "before_stops": 2,
+      "before_per_day": 1.79,
+      "after_stops": 0,
+      "after_per_day": 0.0,
+      "change_per_day": -1.79,
+      "change_pct": -100.0,
+      "estimate_per_day": 1.53,
+      "recovered_per_day": 1.79,
+      "verdict": "close",
+      "relabelled_after_stops": 0,
+      "naive_after_per_day": 0.0,
+      "compared_with": [],
+      "after_evidence": [],
+      "after_evidence_total": 0
+    },
+    {
+      "rank": 7,
+      "key": "DRYER · troch metaf eisod spasm",
+      "measured_by": "notes",
+      "why": "Same problem by its notes at the same location.",
+      "before_stops": 2,
+      "before_per_day": 1.32,
+      "after_stops": 0,
+      "after_per_day": 0.0,
+      "change_per_day": -1.32,
+      "change_pct": -100.0,
+      "estimate_per_day": 1.26,
+      "recovered_per_day": 1.32,
+      "verdict": "close",
+      "relabelled_after_stops": 0,
+      "naive_after_per_day": 0.0,
+      "compared_with": [],
+      "after_evidence": [],
+      "after_evidence_total": 0
+    },
+    {
+      "rank": 8,
+      "key": "HACKING STATION · manua brick handl",
+      "measured_by": "stop category",
+      "why": "Notes on HACKING STATION · MANUAL BRICK HANDLING fell from 92% of stops to 10%: compared by stop category, not by notes.",
+      "before_stops": 131,
+      "before_per_day": 27.97,
+      "after_stops": 68,
+      "after_per_day": 15.93,
+      "change_per_day": -12.04,
+      "change_pct": -43.0,
+      "estimate_per_day": 27.85,
+      "recovered_per_day": 12.04,
+      "verdict": "overestimated",
+      "relabelled_after_stops": 0,
+      "naive_after_per_day": 0.0,
+      "compared_with": [
+        "HACKING STATION · spasm"
+      ],
+      "after_evidence": [
+        "DowntimeDataset_afterLSS.csv line 3",
+        "DowntimeDataset_afterLSS.csv line 78",
+        "DowntimeDataset_afterLSS.csv line 80",
+        "DowntimeDataset_afterLSS.csv line 82",
+        "DowntimeDataset_afterLSS.csv line 97",
+        "DowntimeDataset_afterLSS.csv line 116",
+        "DowntimeDataset_afterLSS.csv line 117",
+        "DowntimeDataset_afterLSS.csv line 118",
+        "DowntimeDataset_afterLSS.csv line 119",
+        "DowntimeDataset_afterLSS.csv line 120",
+        "DowntimeDataset_afterLSS.csv line 124",
+        "DowntimeDataset_afterLSS.csv line 129",
+        "DowntimeDataset_afterLSS.csv line 130",
+        "DowntimeDataset_afterLSS.csv line 131",
+        "DowntimeDataset_afterLSS.csv line 132",
+        "DowntimeDataset_afterLSS.csv line 133",
+        "DowntimeDataset_afterLSS.csv line 166",
+        "DowntimeDataset_afterLSS.csv line 170",
+        "DowntimeDataset_afterLSS.csv line 171",
+        "DowntimeDataset_afterLSS.csv line 174",
+        "DowntimeDataset_afterLSS.csv line 189",
+        "DowntimeDataset_afterLSS.csv line 190",
+        "DowntimeDataset_afterLSS.csv line 193",
+        "DowntimeDataset_afterLSS.csv line 204",
+        "DowntimeDataset_afterLSS.csv line 206",
+        "DowntimeDataset_afterLSS.csv line 210",
+        "DowntimeDataset_afterLSS.csv line 234",
+        "DowntimeDataset_afterLSS.csv line 237",
+        "DowntimeDataset_afterLSS.csv line 238",
+        "DowntimeDataset_afterLSS.csv line 241",
+        "DowntimeDataset_afterLSS.csv line 242",
+        "DowntimeDataset_afterLSS.csv line 243",
+        "DowntimeDataset_afterLSS.csv line 244",
+        "DowntimeDataset_afterLSS.csv line 266",
+        "DowntimeDataset_afterLSS.csv line 292",
+        "DowntimeDataset_afterLSS.csv line 294",
+        "DowntimeDataset_afterLSS.csv line 295",
+        "DowntimeDataset_afterLSS.csv line 297",
+        "DowntimeDataset_afterLSS.csv line 299",
+        "DowntimeDataset_afterLSS.csv line 300",
+        "DowntimeDataset_afterLSS.csv line 306",
+        "DowntimeDataset_afterLSS.csv line 343",
+        "DowntimeDataset_afterLSS.csv line 344",
+        "DowntimeDataset_afterLSS.csv line 345",
+        "DowntimeDataset_afterLSS.csv line 346",
+        "DowntimeDataset_afterLSS.csv line 347",
+        "DowntimeDataset_afterLSS.csv line 348",
+        "DowntimeDataset_afterLSS.csv line 349",
+        "DowntimeDataset_afterLSS.csv line 350",
+        "DowntimeDataset_afterLSS.csv line 351",
+        "DowntimeDataset_afterLSS.csv line 352",
+        "DowntimeDataset_afterLSS.csv line 353",
+        "DowntimeDataset_afterLSS.csv line 355",
+        "DowntimeDataset_afterLSS.csv line 365",
+        "DowntimeDataset_afterLSS.csv line 366",
+        "DowntimeDataset_afterLSS.csv line 367",
+        "DowntimeDataset_afterLSS.csv line 370",
+        "DowntimeDataset_afterLSS.csv line 409",
+        "DowntimeDataset_afterLSS.csv line 440",
+        "DowntimeDataset_afterLSS.csv line 442",
+        "DowntimeDataset_afterLSS.csv line 443",
+        "DowntimeDataset_afterLSS.csv line 491",
+        "DowntimeDataset_afterLSS.csv line 500",
+        "DowntimeDataset_afterLSS.csv line 512",
+        "DowntimeDataset_afterLSS.csv line 520",
+        "DowntimeDataset_afterLSS.csv line 525",
+        "DowntimeDataset_afterLSS.csv line 532",
+        "DowntimeDataset_afterLSS.csv line 534"
+      ],
+      "after_evidence_total": 68
+    },
+    {
+      "rank": 9,
+      "key": "HYDRAULIC ELEVATOR (UNLOADING) · kaden",
+      "measured_by": "notes",
+      "why": "Same problem by its notes at the same location.",
+      "before_stops": 4,
+      "before_per_day": 1.21,
+      "after_stops": 0,
+      "after_per_day": 0.0,
+      "change_per_day": -1.21,
+      "change_pct": -100.0,
+      "estimate_per_day": 1.13,
+      "recovered_per_day": 1.21,
+      "verdict": "close",
+      "relabelled_after_stops": 0,
+      "naive_after_per_day": 0.0,
+      "compared_with": [],
+      "after_evidence": [],
+      "after_evidence_total": 0
+    },
+    {
+      "rank": 10,
+      "key": "PACKAGING · anamo pali detik",
+      "measured_by": "notes",
+      "why": "Same problem by its notes at the same location.",
+      "before_stops": 3,
+      "before_per_day": 1.43,
+      "after_stops": 0,
+      "after_per_day": 0.0,
+      "change_per_day": -1.43,
+      "change_pct": -100.0,
+      "estimate_per_day": 0.99,
+      "recovered_per_day": 1.43,
+      "verdict": "close",
+      "relabelled_after_stops": 0,
+      "naive_after_per_day": 0.0,
+      "compared_with": [],
+      "after_evidence": [],
+      "after_evidence_total": 0
+    }
+  ],
+  "summary": {
+    "items": 10,
+    "verdicts": {
+      "close": 6,
+      "overestimated": 3,
+      "still open": 1
+    },
+    "before_minutes_per_day": 47.23,
+    "after_minutes_per_day": 21.46,
+    "recovered_minutes_per_day": 25.77,
+    "estimated_recoverable_per_day": 45.59,
+    "dropped_by_20pct_or_more": 9,
+    "note": "Each measured set counted once; items compared together on one stop category share their set."
+  },
+  "traps": {
+    "note_taking": {
+      "note_rate_before": 0.936,
+      "note_rate_after": 0.646,
+      "thinned": [
+        {
+          "location": "DRYER",
+          "stop": "RACKS",
+          "before_stops": 2,
+          "before_note_rate": 1.0,
+          "after_stops": 22,
+          "after_note_rate": 0.364
+        },
+        {
+          "location": "EXTRUDER PRESS",
+          "stop": "MANUAL BRICK HANDLING",
+          "before_stops": 2,
+          "before_note_rate": 1.0,
+          "after_stops": 12,
+          "after_note_rate": 0.167
+        },
+        {
+          "location": "HACKING STATION",
+          "stop": "MANUAL BRICK HANDLING",
+          "before_stops": 131,
+          "before_note_rate": 0.916,
+          "after_stops": 68,
+          "after_note_rate": 0.103
+        },
+        {
+          "location": "HYDRAULIC ELEVATOR (UNLOADING)",
+          "stop": "RACKS",
+          "before_stops": 10,
+          "before_note_rate": 1.0,
+          "after_stops": 3,
+          "after_note_rate": 0.0
+        }
+      ],
+      "rule": "A (location, stop name) whose share of stops with a note was at least 50% and fell below 50% of that: compared by stop category, never by notes."
+    },
+    "relabels": [
+      {
+        "location": "CUTTER",
+        "after_stop": "WIRE FAILURE",
+        "after_stops": 21,
+        "after_minutes": 99.0,
+        "before_problems": [
+          "CUTTER · wir failu"
+        ],
+        "before_logged_as": [
+          {
+            "stop": "MECHANICAL FAILURE",
+            "stops": 40
+          }
+        ],
+        "before_stops": 40,
+        "before_minutes": 253.9
+      }
+    ],
+    "relabel_rule": "A stop name new at a location after whose own words match a before problem there: its stops count against that problem.",
+    "caught_in_plan": [
+      {
+        "key": "HACKING STATION · spasm",
+        "trap": "notes thinned",
+        "naive_after_per_day": 0.49,
+        "counted_after_per_day": 15.93
+      },
+      {
+        "key": "CUTTER · wir failu",
+        "trap": "relabelled",
+        "relabelled_after_stops": 21,
+        "naive_after_per_day": 0.0,
+        "counted_after_per_day": 2.3
+      },
+      {
+        "key": "HYDRAULIC ELEVATOR (UNLOADING) · strav telar",
+        "trap": "notes thinned",
+        "naive_after_per_day": 0.0,
+        "counted_after_per_day": 3.23
+      },
+      {
+        "key": "HACKING STATION · manua brick handl",
+        "trap": "notes thinned",
+        "naive_after_per_day": 0.0,
+        "counted_after_per_day": 15.93
+      }
+    ],
+    "naive_after_note": "naive_after_per_day: the same stop name with matching notes only, no relabel, no category fallback. What a plain before/after table would show; never used."
+  },
+  "next_moves": {
+    "built_on": "after log only, same rules",
+    "items": [
+      {
+        "rank": 1,
+        "key": "HACKING STATION · manua brick handl",
+        "location": "HACKING STATION",
+        "label": "manua brick handl",
+        "words": [
+          "manua",
+          "brick",
+          "handl"
+        ],
+        "basis": "stop_name",
+        "stops": 61,
+        "minutes": 625.0,
+        "minutes_per_day": 14.53,
+        "repeat_stops": 60,
+        "recoverable_per_day": 14.44,
+        "main_category": "MANUAL BRICK HANDLING",
+        "categories": [
+          {
+            "stop": "MANUAL BRICK HANDLING",
+            "stops": 61
+          }
+        ],
+        "notes": [],
+        "first": "2026-01-30",
+        "last": "2026-04-03",
+        "evidence": [
+          "DowntimeDataset_afterLSS.csv line 3",
+          "DowntimeDataset_afterLSS.csv line 80",
+          "DowntimeDataset_afterLSS.csv line 97",
+          "DowntimeDataset_afterLSS.csv line 116",
+          "DowntimeDataset_afterLSS.csv line 117",
+          "DowntimeDataset_afterLSS.csv line 118",
+          "DowntimeDataset_afterLSS.csv line 119",
+          "DowntimeDataset_afterLSS.csv line 120",
+          "DowntimeDataset_afterLSS.csv line 124",
+          "DowntimeDataset_afterLSS.csv line 129",
+          "DowntimeDataset_afterLSS.csv line 130",
+          "DowntimeDataset_afterLSS.csv line 131",
+          "DowntimeDataset_afterLSS.csv line 132",
+          "DowntimeDataset_afterLSS.csv line 133",
+          "DowntimeDataset_afterLSS.csv line 166",
+          "DowntimeDataset_afterLSS.csv line 170",
+          "DowntimeDataset_afterLSS.csv line 171",
+          "DowntimeDataset_afterLSS.csv line 174",
+          "DowntimeDataset_afterLSS.csv line 189",
+          "DowntimeDataset_afterLSS.csv line 190",
+          "DowntimeDataset_afterLSS.csv line 193",
+          "DowntimeDataset_afterLSS.csv line 204",
+          "DowntimeDataset_afterLSS.csv line 206",
+          "DowntimeDataset_afterLSS.csv line 234",
+          "DowntimeDataset_afterLSS.csv line 237",
+          "DowntimeDataset_afterLSS.csv line 238",
+          "DowntimeDataset_afterLSS.csv line 241",
+          "DowntimeDataset_afterLSS.csv line 242",
+          "DowntimeDataset_afterLSS.csv line 243",
+          "DowntimeDataset_afterLSS.csv line 244",
+          "DowntimeDataset_afterLSS.csv line 266",
+          "DowntimeDataset_afterLSS.csv line 292",
+          "DowntimeDataset_afterLSS.csv line 297",
+          "DowntimeDataset_afterLSS.csv line 299",
+          "DowntimeDataset_afterLSS.csv line 343",
+          "DowntimeDataset_afterLSS.csv line 344",
+          "DowntimeDataset_afterLSS.csv line 345",
+          "DowntimeDataset_afterLSS.csv line 346",
+          "DowntimeDataset_afterLSS.csv line 347",
+          "DowntimeDataset_afterLSS.csv line 348",
+          "DowntimeDataset_afterLSS.csv line 349",
+          "DowntimeDataset_afterLSS.csv line 350",
+          "DowntimeDataset_afterLSS.csv line 351",
+          "DowntimeDataset_afterLSS.csv line 352",
+          "DowntimeDataset_afterLSS.csv line 353",
+          "DowntimeDataset_afterLSS.csv line 355",
+          "DowntimeDataset_afterLSS.csv line 365",
+          "DowntimeDataset_afterLSS.csv line 366",
+          "DowntimeDataset_afterLSS.csv line 367",
+          "DowntimeDataset_afterLSS.csv line 370",
+          "DowntimeDataset_afterLSS.csv line 409",
+          "DowntimeDataset_afterLSS.csv line 440",
+          "DowntimeDataset_afterLSS.csv line 442",
+          "DowntimeDataset_afterLSS.csv line 443",
+          "DowntimeDataset_afterLSS.csv line 491",
+          "DowntimeDataset_afterLSS.csv line 500",
+          "DowntimeDataset_afterLSS.csv line 512",
+          "DowntimeDataset_afterLSS.csv line 520",
+          "DowntimeDataset_afterLSS.csv line 525",
+          "DowntimeDataset_afterLSS.csv line 532",
+          "DowntimeDataset_afterLSS.csv line 534"
+        ],
+        "pareto_rank": 1,
+        "suggestion": "Open a problem report: MANUAL BRICK HANDLING on HACKING STATION",
+        "label_english": "manual brick handling",
+        "evidence_total": 61
+      },
+      {
+        "rank": 2,
+        "key": "EXTRUDER PRESS · anamo paket",
+        "location": "EXTRUDER PRESS",
+        "label": "anamo paket",
+        "words": [
+          "anamo",
+          "paket"
+        ],
+        "basis": "note",
+        "stops": 27,
+        "minutes": 181.0,
+        "minutes_per_day": 4.21,
+        "repeat_stops": 26,
+        "recoverable_per_day": 4.12,
+        "main_category": "RACK STARVATION",
+        "categories": [
+          {
+            "stop": "RACK STARVATION",
+            "stops": 27
+          }
+        ],
+        "notes": [
+          {
+            "note": "ΑΝΑΜΟΝΗ ΤΕΛΑΡΩΝ ΑΠΟ ΠΑΚΕΤΑΔΟΡΟ",
+            "stops": 22
+          },
+          {
+            "note": "ANAΜΟΝΗ ΤΕΛΑΡΩΝ ΑΠΟ ΠΑΚΕΤΑΔΟΡΟ",
+            "stops": 4
+          },
+          {
+            "note": "ΑΝΑΜΟΝΗ ΡΩΝ ΑΠΟ ΠΑΚΕΤΑΔΟΡΟ",
+            "stops": 1
+          }
+        ],
+        "first": "2026-03-06",
+        "last": "2026-04-03",
+        "evidence": [
+          "DowntimeDataset_afterLSS.csv line 272",
+          "DowntimeDataset_afterLSS.csv line 285",
+          "DowntimeDataset_afterLSS.csv line 286",
+          "DowntimeDataset_afterLSS.csv line 290",
+          "DowntimeDataset_afterLSS.csv line 336",
+          "DowntimeDataset_afterLSS.csv line 337",
+          "DowntimeDataset_afterLSS.csv line 339",
+          "DowntimeDataset_afterLSS.csv line 361",
+          "DowntimeDataset_afterLSS.csv line 406",
+          "DowntimeDataset_afterLSS.csv line 407",
+          "DowntimeDataset_afterLSS.csv line 408",
+          "DowntimeDataset_afterLSS.csv line 412",
+          "DowntimeDataset_afterLSS.csv line 425",
+          "DowntimeDataset_afterLSS.csv line 436",
+          "DowntimeDataset_afterLSS.csv line 452",
+          "DowntimeDataset_afterLSS.csv line 458",
+          "DowntimeDataset_afterLSS.csv line 470",
+          "DowntimeDataset_afterLSS.csv line 471",
+          "DowntimeDataset_afterLSS.csv line 472",
+          "DowntimeDataset_afterLSS.csv line 473",
+          "DowntimeDataset_afterLSS.csv line 474",
+          "DowntimeDataset_afterLSS.csv line 476",
+          "DowntimeDataset_afterLSS.csv line 477",
+          "DowntimeDataset_afterLSS.csv line 486",
+          "DowntimeDataset_afterLSS.csv line 487",
+          "DowntimeDataset_afterLSS.csv line 524",
+          "DowntimeDataset_afterLSS.csv line 535"
+        ],
+        "pareto_rank": 2,
+        "suggestion": "Open a problem report: RACK STARVATION on EXTRUDER PRESS",
+        "label_english": "waiting hacking station",
+        "evidence_total": 27
+      },
+      {
+        "rank": 3,
+        "key": "HACKING STATION · anamo telar",
+        "location": "HACKING STATION",
+        "label": "anamo telar",
+        "words": [
+          "anamo",
+          "telar"
+        ],
+        "basis": "note",
+        "stops": 19,
+        "minutes": 154.0,
+        "minutes_per_day": 3.58,
+        "repeat_stops": 18,
+        "recoverable_per_day": 3.42,
+        "main_category": "RACK STARVATION",
+        "categories": [
+          {
+            "stop": "RACK STARVATION",
+            "stops": 19
+          }
+        ],
+        "notes": [
+          {
+            "note": "ΑΝΑΜΟΝΗ ΤΕΛΑΡΩΝ ΑΠΟ ΠΑΚΕΤΑΔΟΡΟ",
+            "stops": 9
+          },
+          {
+            "note": "ANAMONH TEΛΑΡΩΝ",
+            "stops": 6
+          },
+          {
+            "note": "ΑΝΑΜΟΝΗ ΤΕΛΑΡΩΝ ΛΟΓΩ ΚΑΘΥΣΤΕΡΗΣΗΣ",
+            "stops": 3
+          }
+        ],
+        "first": "2026-02-16",
+        "last": "2026-04-02",
+        "evidence": [
+          "DowntimeDataset_afterLSS.csv line 115",
+          "DowntimeDataset_afterLSS.csv line 136",
+          "DowntimeDataset_afterLSS.csv line 144",
+          "DowntimeDataset_afterLSS.csv line 196",
+          "DowntimeDataset_afterLSS.csv line 197",
+          "DowntimeDataset_afterLSS.csv line 198",
+          "DowntimeDataset_afterLSS.csv line 209",
+          "DowntimeDataset_afterLSS.csv line 338",
+          "DowntimeDataset_afterLSS.csv line 423",
+          "DowntimeDataset_afterLSS.csv line 430",
+          "DowntimeDataset_afterLSS.csv line 453",
+          "DowntimeDataset_afterLSS.csv line 457",
+          "DowntimeDataset_afterLSS.csv line 466",
+          "DowntimeDataset_afterLSS.csv line 482",
+          "DowntimeDataset_afterLSS.csv line 516",
+          "DowntimeDataset_afterLSS.csv line 518",
+          "DowntimeDataset_afterLSS.csv line 519",
+          "DowntimeDataset_afterLSS.csv line 522",
+          "DowntimeDataset_afterLSS.csv line 523"
+        ],
+        "pareto_rank": 3,
+        "suggestion": "Open a problem report: RACK STARVATION on HACKING STATION",
+        "label_english": "waiting rack",
+        "evidence_total": 19
+      },
+      {
+        "rank": 4,
+        "key": "HYDRAULIC ELEVATOR (UNLOADING) · strav telar",
+        "location": "HYDRAULIC ELEVATOR (UNLOADING)",
+        "label": "strav telar",
+        "words": [
+          "strav",
+          "telar"
+        ],
+        "basis": "note",
+        "stops": 14,
+        "minutes": 118.0,
+        "minutes_per_day": 2.74,
+        "repeat_stops": 13,
+        "recoverable_per_day": 2.65,
+        "main_category": "OTHER FAILURE",
+        "categories": [
+          {
+            "stop": "OTHER FAILURE",
+            "stops": 12
+          },
+          {
+            "stop": "MECHANICAL FAILURE",
+            "stops": 2
+          }
+        ],
+        "notes": [
+          {
+            "note": "ΣΤΡΑΒΟ ΤΕΛΑΡΟ",
+            "stops": 14
+          }
+        ],
+        "first": "2026-02-03",
+        "last": "2026-02-12",
+        "evidence": [
+          "DowntimeDataset_afterLSS.csv line 28",
+          "DowntimeDataset_afterLSS.csv line 38",
+          "DowntimeDataset_afterLSS.csv line 39",
+          "DowntimeDataset_afterLSS.csv line 44",
+          "DowntimeDataset_afterLSS.csv line 45",
+          "DowntimeDataset_afterLSS.csv line 46",
+          "DowntimeDataset_afterLSS.csv line 52",
+          "DowntimeDataset_afterLSS.csv line 58",
+          "DowntimeDataset_afterLSS.csv line 67",
+          "DowntimeDataset_afterLSS.csv line 69",
+          "DowntimeDataset_afterLSS.csv line 90",
+          "DowntimeDataset_afterLSS.csv line 91",
+          "DowntimeDataset_afterLSS.csv line 93",
+          "DowntimeDataset_afterLSS.csv line 98"
+        ],
+        "pareto_rank": 11,
+        "suggestion": null,
+        "label_english": "bent rack",
+        "evidence_total": 14
+      },
+      {
+        "rank": 5,
+        "key": "HACKING STATION · alag mpoyk aer asans",
+        "location": "HACKING STATION",
+        "label": "alag mpoyk aer asans",
+        "words": [
+          "alag",
+          "mpoyk",
+          "aer",
+          "asans"
+        ],
+        "basis": "note",
+        "stops": 2,
+        "minutes": 124.0,
+        "minutes_per_day": 2.88,
+        "repeat_stops": 1,
+        "recoverable_per_day": 2.56,
+        "main_category": "AUTOMATION FAILURE",
+        "categories": [
+          {
+            "stop": "AUTOMATION FAILURE",
+            "stops": 2
+          }
+        ],
+        "notes": [
+          {
+            "note": "ΑΛΛΑΓΗ ΜΠΟΥΚΑΛΑΣ ΑΕΡΑ ΜΕΤΑ ΤΟ ΑΣΑΝΣΕΡ",
+            "stops": 2
+          }
+        ],
+        "first": "2026-03-11",
+        "last": "2026-03-11",
+        "evidence": [
+          "DowntimeDataset_afterLSS.csv line 311",
+          "DowntimeDataset_afterLSS.csv line 312"
+        ],
+        "pareto_rank": 5,
+        "suggestion": "Open a problem report: AUTOMATION FAILURE on HACKING STATION",
+        "label_english": "change bottle air elevator",
+        "evidence_total": 2
+      }
+    ],
+    "caution": "Operators wrote far fewer notes after the project, so more of these problems are grouped by stop name alone than in the before plan."
+  },
+  "credit": "The change between the two campaigns came from the plant's own Lean Six Sigma project, carried out during the shutdown between them. Racklore played no part in it and claims no credit: this only checks whether a plan built from the before log pointed at what the plant went on to fix, and how close its estimates were."
+}
