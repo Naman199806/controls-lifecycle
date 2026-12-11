@@ -7,6 +7,7 @@ Needs STORE_TEST_DATABASE_URL pointing at a throwaway database; skips otherwise.
 from __future__ import annotations
 
 import os
+import sys
 import uuid
 from datetime import date
 from pathlib import Path
@@ -36,20 +37,20 @@ def _url() -> str:
 def engine():
     from store import make_engine
 
-    eng = make_engine(_url())
-    with eng.begin() as conn:
-        raw = conn.connection.driver_connection
-        if raw.execute("select to_regclass('public.failure_code_map')").fetchone()[0] is None:
-            if raw.execute("select to_regclass('public.tenant')").fetchone()[0] is None:
-                raw.execute((REPO / "infra" / "migrate" / "supabase_shim.sql").read_text(encoding="utf-8"))
-                files = sorted((REPO / "db" / "migrations").glob("0*_*.sql"))
-            else:
-                files = [REPO / "db" / "migrations" / "0050_failure_codes.sql"]
-            for f in files:
+    sys.path.insert(0, str(REPO / "tests" / "stack"))
+    from fresh_db import fresh_database
+
+    # A database of its own (brief 166): a shared one made this pass only on a fresh server.
+    with fresh_database(_url(), "api_day_one") as url:
+        eng = make_engine(url)
+        with eng.begin() as conn:
+            raw = conn.connection.driver_connection
+            raw.execute((REPO / "infra" / "migrate" / "supabase_shim.sql").read_text(encoding="utf-8"))
+            for f in sorted((REPO / "db" / "migrations").glob("0*_*.sql")):
                 raw.execute(f.read_text(encoding="utf-8"))
             raw.execute((REPO / "infra" / "migrate" / "grants.sql").read_text(encoding="utf-8"))
-    yield eng
-    eng.dispose()
+        yield eng
+        eng.dispose()
 
 
 @pytest.fixture(scope="module")
