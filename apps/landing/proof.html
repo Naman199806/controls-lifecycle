@@ -24,6 +24,7 @@
       <nav class="site-nav" aria-label="Main">
         <a href="index.html#tour">Product</a>
         <a href="pricing.html">Pilot program</a>
+        <a href="proof.html" aria-current="page">Proof</a>
         <a href="security.html">Security</a>
         <a href="customers.html">Customers</a>
         <a href="about.html">About</a>
@@ -188,6 +189,12 @@
         was asked for every stop in time order. We checked that no estimate used a stop that had not started yet
         (<span data-proof="piade.backtest.overall.leaks.used_started_after" data-fmt="int">0</span> found) or had not ended yet
         (<span data-proof="piade.backtest.overall.leaks.used_still_running" data-fmt="int">0</span> found).</p>
+        <p class="proof-text"><strong>Version 2, live since 11 December 2026.</strong> Because version 1 was only level
+        with the baseline, we changed the rule: it now weights recent stops more, falls back to the same fault on other
+        machines of the line when a machine has little history, and sets its upper bound so that it covered 80% of the
+        machine's own recent stops. On the same 5,000 sampled stops its typical error is <strong>0.39 minutes</strong>
+        (baseline 0.45, version 1 0.42), and its upper bound covered <strong>80.1%</strong> of real durations against an
+        80% target (baseline 74.7%). Every estimate still uses only stops that had ended before the stop began.</p>
       </div>
     </section>
 
@@ -209,6 +216,45 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="kpi-check" aria-labelledby="kpi-check-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Test 5 · Same brick line</p>
+          <h2 id="kpi-check-title">Our shift KPIs next to the plant's own, shift by shift.</h2>
+          <p class="section-lede">The plant's monitoring system exported availability, performance, quality and OEE for
+          every shift. We computed the same four numbers in Racklore from the imported stop log and counts, and counted
+          the shifts where ours is within 2 points of the plant's.</p>
+        </div>
+        <dl class="proof-stats">
+          <div class="proof-stat is-ours"><dt>Availability, after the project</dt>
+            <dd>42 of 43</dd>
+            <dd class="proof-sub">shifts within 2 points. Computed only from the stop log: the independent check.</dd></div>
+          <div class="proof-stat"><dt>Availability, before the project</dt>
+            <dd>39 of 62</dd>
+            <dd class="proof-sub">shifts within 2 points. 12 shifts were flagged as missing stops for part of the shift; there ours reads high.</dd></div>
+          <div class="proof-stat"><dt>Quality</dt>
+            <dd>105 of 105</dd>
+            <dd class="proof-sub">shifts within 2 points, from good and total counts.</dd></div>
+        </dl>
+        <div class="proof-table-wrap">
+          <table class="proof-table">
+            <caption>Shifts where Racklore is within 2 points of the plant's own number</caption>
+            <thead><tr><th scope="col">KPI</th><th scope="col">Before (62 shifts)</th><th scope="col">After (43 shifts)</th><th scope="col">Independent?</th></tr></thead>
+            <tbody>
+              <tr><td>Availability</td><td>39 (63%)</td><td>42 (98%)</td><td>Yes: from the stop log only</td></tr>
+              <tr><td>Performance</td><td>41 (66%)</td><td>42 (98%)</td><td>No: the ideal cycle time was derived from the plant's own run time</td></tr>
+              <tr><td>Quality</td><td>62 (100%)</td><td>43 (100%)</td><td>Yes: from the counts</td></tr>
+              <tr><td>OEE</td><td>60 (97%)</td><td>42 (98%)</td><td>Partly: it checks planned time and counts</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="proof-text">Read it carefully: OEE agrees on 102 of 105 shifts, but part of that agreement is built
+        in, because the line's ideal cycle time came from the plant's own numbers. Availability is the fair test, and
+        in the campaign with a complete stop log it agrees on 42 of 43 shifts. The plant's improvement between the two
+        campaigns came from its own Lean Six Sigma project, not from Racklore.</p>
       </div>
     </section>
 
