@@ -13,12 +13,18 @@ for (const size of WIDTHS) {
       await j.as({ persona: "engineer", home_line_id: "line-a1" });
       const main = page.getByRole("main");
       // On a phone the sidebar sits behind the menu button; on a desk it is always there.
-      const nav = async (name: string | RegExp) => {
+      // Brief 162: modules sit in sections that fold open; open the module's section when it is shut.
+      const nav = async (name: string | RegExp, section?: string) => {
         if (j.phone) {
           const menu = page.getByRole("button", { name: /^(Open menu|Menu|More)$/ }).first();
           await menu.click();
         }
-        return page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name });
+        const primary = page.getByRole("navigation", { name: "Primary" });
+        if (section) {
+          const head = primary.getByRole("button", { name: new RegExp(`^${section}`) });
+          if ((await head.getAttribute("aria-expanded")) === "false") await head.click();
+        }
+        return primary.getByRole("link", { name });
       };
       j.open("Pick a workspace", NO_WORKSPACE);
       const queueCount = async () =>
@@ -49,7 +55,7 @@ for (const size of WIDTHS) {
       });
 
       await j.step("Parts at risk: spares to buy", async () => {
-        await j.go(await nav("Spares"), /\/spares/, async () => {
+        await j.go(await nav("Spares", "Parts"), /\/spares/, async () => {
           await expect(page.getByRole("heading", { level: 1, name: "Spares to buy" })).toBeVisible();
         });
         const critical = main.getByText("Critical", { exact: true }).filter({ visible: true }).first().locator("..");
@@ -58,7 +64,7 @@ for (const size of WIDTHS) {
 
       let waiting = 0;
       await j.step("Open the review queue", async () => {
-        const link = await nav(/^Review/);
+        const link = await nav(/^Review/, "Improve");
         const badge = (await link.innerText()).match(/\d+/)?.[0] ?? "";
         await j.go(link, /\/review$/, async () => {
           await expect(page.getByRole("heading", { level: 1, name: "Review queue" })).toBeVisible();
@@ -86,7 +92,7 @@ for (const size of WIDTHS) {
         j.remember("Review items waiting after approving one", String(waiting - 1), "the review queue");
         // The badge refetches when the page changes (shell: usePendingCount); open Home and read it there.
         await j.go(await nav("Home"), /\/$/);
-        const link = await nav(/^Review/);
+        const link = await nav(/^Review/, "Improve");
         await expect(link, "the sidebar badge shows one fewer").toContainText(String(waiting - 1));
         j.remember("Review items waiting after approving one", (await link.innerText()).match(/\d+/)?.[0] ?? "", "the sidebar badge");
         if (j.phone) await page.keyboard.press("Escape");

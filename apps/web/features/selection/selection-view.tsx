@@ -8,10 +8,12 @@ import {
 import { useLoad } from "@/features/plants/use-load";
 import { readPrefill } from "@/features/parts/links";
 import { PartAvailability } from "@/features/parts/part-availability";
+import { cardLead, cardLifecycle, chipShowsLead, type CardLead, type CardLifecycle } from "@/features/parts/part-facts";
+import { usePartAvailability } from "@/features/parts/use-part-availability";
 import { getSelectionOptions, listSelectionPlants, matchParts, proposeRequirement } from "./api";
 import {
-  FIELDS, aiStatusText, derivedResponseMs, emptyForm, fieldLabel, formFromRequirement, isEmptyRequirement, isUrl, leadTimeText,
-  optionLabel, optionsFor, quotesByField, requirementFromForm, shelfText, splitChecks, type FieldMeta, type RequirementForm,
+  FIELDS, aiStatusText, derivedResponseMs, emptyForm, fieldLabel, formFromRequirement, isEmptyRequirement, isUrl,
+  optionLabel, optionsFor, quotesByField, requirementFromForm, splitChecks, type FieldMeta, type RequirementForm,
 } from "./logic";
 import { DEMO_TEXT, scenarioFrom, specRequirement } from "./mock";
 import type { Excluded, FieldProposal, PartResult, Requirement, RequirementProposal, SelectionOptions, SelectionResult, SpecCheck } from "./types";
@@ -263,8 +265,43 @@ function Results({ phase, options, plantId }: { phase: Phase<SelectionResult>; o
   );
 }
 
+/**
+ * Brief 162: each fact once per card, from one source (features/parts/part-facts): one lifecycle chip ("Unconfirmed"
+ * when only the datasheet speaks) and one lead time with its source on hover. With nothing on the shelf the part's
+ * chip says the lead time ("0 on shelf · lead time 2 wk"), so the card does not repeat it; in stock, the Lead time
+ * column says it. The availability line under the part keeps the stock and leaves both out.
+ */
+interface CardFacts { lifecycle: CardLifecycle; lead: CardLead | null; chipLead: boolean }
+
+function useCardFacts(p: PartResult, plantId: string | null): CardFacts {
+  const s = usePartAvailability(p.catalog_number, plantId);
+  const item = s.state === "done" ? s.item : null;
+  return { lifecycle: cardLifecycle(p, item), lead: cardLead(p, item), chipLead: chipShowsLead(item) };
+}
+
+/** The part's chip; when it carries the card's lead time, the lead time's source is on hover. */
+function CardChip({ p, plantId, f }: { p: PartResult; plantId: string | null; f: CardFacts }) {
+  const title = f.chipLead ? (f.lead?.title ?? "No lead time on record") : undefined;
+  return <span title={title} data-chip-lead={f.chipLead ? "true" : "false"}><PartChip catalog={p.catalog_number} plantId={plantId} /></span>;
+}
+
+function LifecycleChip({ lc }: { lc: CardLifecycle }) {
+  return (
+    <span title={lc.title} data-lifecycle-confirmed={lc.confirmed ? "true" : "false"}>
+      <span className="sr-only">Lifecycle: </span><StatusPill status={lc.status} label={lc.label} />
+    </span>
+  );
+}
+
+function LeadTime({ lead, chipLead }: { lead: CardLead | null; chipLead?: boolean }) {
+  if (chipLead) return <span className="text-ink-muted">On the part&apos;s badge</span>;
+  if (!lead) return <span className="text-ink-muted">Not known</span>;
+  return <span title={lead.title} data-lead-time-days={lead.days} className="cursor-help underline decoration-dotted underline-offset-2">{lead.text}</span>;
+}
+
 function BestCard({ p, rank, plantId }: { p: PartResult; rank: number; plantId: string | null }) {
-  const shelf = shelfText(p);
+  const f = useCardFacts(p, plantId);
+  const { lifecycle } = f;
   const { hard, soft } = splitChecks(p.checks);
   return (
     <Card aria-label={`Choice ${rank}: ${p.catalog_number}`}>
@@ -273,9 +310,8 @@ function BestCard({ p, rank, plantId }: { p: PartResult; rank: number; plantId: 
           <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-surface-sunken text-sm font-semibold tabular-nums text-ink">{rank}</span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <PartChip catalog={p.catalog_number} />
-              <StatusPill status={p.lifecycle_status} />
-              {shelf && <Badge tone="success">{shelf}</Badge>}
+              <CardChip p={p} plantId={plantId} f={f} />
+              <LifecycleChip lc={lifecycle} />
               {p.installed_on.length > 0 && <Badge tone="neutral">Installed on {p.installed_on.join(", ")}</Badge>}
             </div>
             <p className="mt-0.5 text-sm text-ink">{p.manufacturer}</p>
@@ -284,11 +320,11 @@ function BestCard({ p, rank, plantId }: { p: PartResult; rank: number; plantId: 
         </div>
         <dl className="flex shrink-0 gap-4 text-right text-xs">
           <div><dt className="text-ink-muted">Fit points</dt><dd className="text-base font-semibold tabular-nums text-ink">{p.score}<span className="text-xs font-normal text-ink-faint"> / {p.max_score}</span></dd></div>
-          <div><dt className="text-ink-muted">Lead time</dt><dd className="text-sm tabular-nums text-ink">{p.lead_time_days == null ? "Not known" : `${p.lead_time_days} days`}</dd></div>
+          {!f.chipLead && <div><dt className="text-ink-muted">Lead time</dt><dd className="text-sm tabular-nums text-ink"><LeadTime lead={f.lead} /></dd></div>}
         </dl>
       </div>
       <div className="flex flex-col gap-3 px-4 py-3">
-        <PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" />
+        <PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" hideLifecycle hideLeadTime />
         <div className="text-sm">
           <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Why</h3>
           <ul className="list-disc space-y-1 pl-5 text-ink">{p.why.map((w) => <li key={w}>{w}</li>)}</ul>
@@ -296,7 +332,7 @@ function BestCard({ p, rank, plantId }: { p: PartResult; rank: number; plantId: 
             <ul className="mt-2 space-y-1 text-xs text-ink-muted">{p.flags.map((f) => <li key={f}>⚠ {f}</li>)}</ul>
           )}
           <p className="mt-2 text-xs text-ink-faint">
-            Lifecycle from {p.lifecycle_from === "plant record" ? "your plant's confirmed record" : "the datasheet"} · {leadTimeText(p.lead_time_days)} · <SourceLink href={p.source} label="Datasheet" />
+            {lifecycle.confirmed ? "Lifecycle from a confirmed record" : "Lifecycle not confirmed yet (datasheet only)"} · <SourceLink href={p.source} label="Datasheet" />
           </p>
         </div>
         <details open={rank === 1} className="group">
@@ -368,30 +404,40 @@ function OthersCard({ parts, plantId }: { parts: PartResult[]; plantId: string |
           <Table>
             <thead><tr><Th>Part</Th><Th>Lifecycle</Th><Th className="text-right">On the shelf</Th><Th>Lead time</Th><Th className="text-right">Fit points</Th></tr></thead>
             <tbody>
-              {parts.map((p) => (
-                <tr key={p.catalog_number}>
-                  <Td><PartChip catalog={p.catalog_number} /><div className="text-xs text-ink-muted">{p.manufacturer}</div>
-                    <div className="mt-1.5"><PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" /></div></Td>
-                  <Td><StatusPill status={p.lifecycle_status} /></Td>
-                  <Td className="text-right tabular-nums">{p.on_shelf_qty}</Td>
-                  <Td className="text-sm">{p.lead_time_days == null ? "Not known" : `${p.lead_time_days} days`}</Td>
-                  <Td className="text-right tabular-nums">{p.score} / {p.max_score}</Td>
-                </tr>
-              ))}
+              {parts.map((p) => <OtherRow key={p.catalog_number} p={p} plantId={plantId} />)}
             </tbody>
           </Table>
         </div>
         <ul className="space-y-2 md:hidden">
-          {parts.map((p) => (
-            <li key={p.catalog_number} className="rounded-md border border-line px-3 py-2">
-              <div className="flex items-center justify-between gap-2"><PartChip catalog={p.catalog_number} /><StatusPill status={p.lifecycle_status} /></div>
-              <div className="text-xs text-ink-muted">{p.manufacturer} · {leadTimeText(p.lead_time_days)} · {p.score} / {p.max_score} points</div>
-              <div className="mt-1.5"><PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" /></div>
-            </li>
-          ))}
+          {parts.map((p) => <OtherItem key={p.catalog_number} p={p} plantId={plantId} />)}
         </ul>
       </div>
     </Card>
+  );
+}
+
+function OtherRow({ p, plantId }: { p: PartResult; plantId: string | null }) {
+  const f = useCardFacts(p, plantId);
+  return (
+    <tr>
+      <Td><CardChip p={p} plantId={plantId} f={f} /><div className="text-xs text-ink-muted">{p.manufacturer}</div>
+        <div className="mt-1.5"><PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" hideLifecycle hideLeadTime /></div></Td>
+      <Td><LifecycleChip lc={f.lifecycle} /></Td>
+      <Td className="text-right tabular-nums">{p.on_shelf_qty}</Td>
+      <Td className="text-sm"><LeadTime lead={f.lead} chipLead={f.chipLead} /></Td>
+      <Td className="text-right tabular-nums">{p.score} / {p.max_score}</Td>
+    </tr>
+  );
+}
+
+function OtherItem({ p, plantId }: { p: PartResult; plantId: string | null }) {
+  const f = useCardFacts(p, plantId);
+  return (
+    <li className="rounded-md border border-line px-3 py-2">
+      <div className="flex items-center justify-between gap-2"><CardChip p={p} plantId={plantId} f={f} /><LifecycleChip lc={f.lifecycle} /></div>
+      <div className="text-xs text-ink-muted">{p.manufacturer}{!f.chipLead && <> · lead time <LeadTime lead={f.lead} /></>} · {p.score} / {p.max_score} points</div>
+      <div className="mt-1.5"><PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" hideLifecycle hideLeadTime /></div>
+    </li>
   );
 }
 
