@@ -1,0 +1,846 @@
+{
+  "method_version": "back-up-time-v2-backtest-1",
+  "rule_versions": {
+    "v1": "back-up-time-1",
+    "v2": "back-up-time-2"
+  },
+  "dataset": "PIADE (Zenodo 10.5281/zenodo.7071747), downtime intervals, one line per machine (as brief 160)",
+  "sample": {
+    "per_machine": 1000,
+    "seed": "racklore-public-proof-160",
+    "machines": {
+      "s_1": {
+        "stops": 32614,
+        "estimated_sample": 1000
+      },
+      "s_2": {
+        "stops": 17361,
+        "estimated_sample": 1000
+      },
+      "s_3": {
+        "stops": 7805,
+        "estimated_sample": 1000
+      },
+      "s_4": {
+        "stops": 18250,
+        "estimated_sample": 1000
+      },
+      "s_5": {
+        "stops": 16054,
+        "estimated_sample": 1000
+      }
+    }
+  },
+  "coverage_target": 0.8,
+  "methods": {
+    "baseline": "Median of every earlier stop of the machine, any fault; upper bound its 75th percentile (brief 160's naive baseline).",
+    "v1": "rules.back_up_time.estimate (back-up-time-1): median of the newest 20 same machine and fault; upper bound the 75th percentile.",
+    "v2": "rules.back_up_time.estimate_v2 (back-up-time-2): Past stops of this line from the 12 months before this stop that had ended by then: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault; then any stop of the line. The stop log is used first, then stops found in work orders, never both in one estimate. The newest 200 count, each weighted by half for every 50 newer stops; the number is the weighted median. The upper bound is calibrated so that it covered 80% of the machine's last 200 stops, each estimated the same way as of its own start.",
+    "v2_no_recency": "Version 2 with every stop weighing the same.",
+    "v2_uncalibrated_bound": "Version 2 with the bound the plain 80th percentile of the stops used.",
+    "v2_split_short": "Version 2 with separate calibration for estimates under and over a minute."
+  },
+  "settings": {
+    "half_life_stops": 50.0,
+    "max_stops": 200,
+    "cal_stops": 200,
+    "min_cal": 30,
+    "min_stops": 3,
+    "window_days": 365,
+    "short_minutes": 1.0
+  },
+  "compared_on": "The sampled stops every method could estimate (the baseline needs one earlier stop, the rules three).",
+  "overall": {
+    "baseline": {
+      "all": {
+        "stops": 5000,
+        "median_abs_error_minutes": 0.454,
+        "upper_bound_coverage": 0.7466,
+        "median_upper_bound_minutes": 1.7
+      },
+      "under_1_min": {
+        "stops": 2629,
+        "median_abs_error_minutes": 0.363,
+        "upper_bound_coverage": 0.9954,
+        "median_upper_bound_minutes": 1.39
+      },
+      "1_min_or_more": {
+        "stops": 2371,
+        "median_abs_error_minutes": 0.996,
+        "upper_bound_coverage": 0.4707,
+        "median_upper_bound_minutes": 2.26
+      }
+    },
+    "v1": {
+      "all": {
+        "stops": 5000,
+        "median_abs_error_minutes": 0.424,
+        "upper_bound_coverage": 0.7294,
+        "median_upper_bound_minutes": 1.58
+      },
+      "under_1_min": {
+        "stops": 2629,
+        "median_abs_error_minutes": 0.257,
+        "upper_bound_coverage": 0.9064,
+        "median_upper_bound_minutes": 1.05
+      },
+      "1_min_or_more": {
+        "stops": 2371,
+        "median_abs_error_minutes": 0.857,
+        "upper_bound_coverage": 0.5331,
+        "median_upper_bound_minutes": 2.05
+      }
+    },
+    "v2": {
+      "all": {
+        "stops": 5000,
+        "median_abs_error_minutes": 0.391,
+        "upper_bound_coverage": 0.8006,
+        "median_upper_bound_minutes": 2.01
+      },
+      "under_1_min": {
+        "stops": 2629,
+        "median_abs_error_minutes": 0.237,
+        "upper_bound_coverage": 0.9532,
+        "median_upper_bound_minutes": 1.3
+      },
+      "1_min_or_more": {
+        "stops": 2371,
+        "median_abs_error_minutes": 0.856,
+        "upper_bound_coverage": 0.6314,
+        "median_upper_bound_minutes": 2.61
+      }
+    },
+    "v2_no_recency": {
+      "all": {
+        "stops": 5000,
+        "median_abs_error_minutes": 0.391,
+        "upper_bound_coverage": 0.7996,
+        "median_upper_bound_minutes": 2.02
+      },
+      "under_1_min": {
+        "stops": 2629,
+        "median_abs_error_minutes": 0.239,
+        "upper_bound_coverage": 0.9536,
+        "median_upper_bound_minutes": 1.32
+      },
+      "1_min_or_more": {
+        "stops": 2371,
+        "median_abs_error_minutes": 0.853,
+        "upper_bound_coverage": 0.6288,
+        "median_upper_bound_minutes": 2.62
+      }
+    },
+    "v2_uncalibrated_bound": {
+      "all": {
+        "stops": 5000,
+        "median_abs_error_minutes": 0.391,
+        "upper_bound_coverage": 0.792,
+        "median_upper_bound_minutes": 1.9
+      },
+      "under_1_min": {
+        "stops": 2629,
+        "median_abs_error_minutes": 0.237,
+        "upper_bound_coverage": 0.9525,
+        "median_upper_bound_minutes": 1.3
+      },
+      "1_min_or_more": {
+        "stops": 2371,
+        "median_abs_error_minutes": 0.856,
+        "upper_bound_coverage": 0.6141,
+        "median_upper_bound_minutes": 2.48
+      }
+    },
+    "v2_split_short": {
+      "all": {
+        "stops": 5000,
+        "median_abs_error_minutes": 0.391,
+        "upper_bound_coverage": 0.799,
+        "median_upper_bound_minutes": 1.96
+      },
+      "under_1_min": {
+        "stops": 2629,
+        "median_abs_error_minutes": 0.237,
+        "upper_bound_coverage": 0.9574,
+        "median_upper_bound_minutes": 1.35
+      },
+      "1_min_or_more": {
+        "stops": 2371,
+        "median_abs_error_minutes": 0.856,
+        "upper_bound_coverage": 0.6234,
+        "median_upper_bound_minutes": 2.53
+      }
+    }
+  },
+  "by_machine": {
+    "s_1": {
+      "baseline": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.913,
+          "upper_bound_coverage": 0.746,
+          "median_upper_bound_minutes": 2.41
+        },
+        "under_1_min": {
+          "stops": 379,
+          "median_abs_error_minutes": 0.985,
+          "upper_bound_coverage": 1.0,
+          "median_upper_bound_minutes": 2.41
+        },
+        "1_min_or_more": {
+          "stops": 621,
+          "median_abs_error_minutes": 0.644,
+          "upper_bound_coverage": 0.591,
+          "median_upper_bound_minutes": 2.41
+        }
+      },
+      "v1": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.738,
+          "upper_bound_coverage": 0.732,
+          "median_upper_bound_minutes": 2.25
+        },
+        "under_1_min": {
+          "stops": 379,
+          "median_abs_error_minutes": 0.722,
+          "upper_bound_coverage": 0.9393,
+          "median_upper_bound_minutes": 1.78
+        },
+        "1_min_or_more": {
+          "stops": 621,
+          "median_abs_error_minutes": 0.763,
+          "upper_bound_coverage": 0.6055,
+          "median_upper_bound_minutes": 2.48
+        }
+      },
+      "v2": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.678,
+          "upper_bound_coverage": 0.793,
+          "median_upper_bound_minutes": 3.03
+        },
+        "under_1_min": {
+          "stops": 379,
+          "median_abs_error_minutes": 0.763,
+          "upper_bound_coverage": 0.9683,
+          "median_upper_bound_minutes": 2.49
+        },
+        "1_min_or_more": {
+          "stops": 621,
+          "median_abs_error_minutes": 0.641,
+          "upper_bound_coverage": 0.686,
+          "median_upper_bound_minutes": 3.23
+        }
+      },
+      "v2_no_recency": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.689,
+          "upper_bound_coverage": 0.795,
+          "median_upper_bound_minutes": 3.03
+        },
+        "under_1_min": {
+          "stops": 379,
+          "median_abs_error_minutes": 0.725,
+          "upper_bound_coverage": 0.9683,
+          "median_upper_bound_minutes": 2.5
+        },
+        "1_min_or_more": {
+          "stops": 621,
+          "median_abs_error_minutes": 0.661,
+          "upper_bound_coverage": 0.6892,
+          "median_upper_bound_minutes": 3.26
+        }
+      },
+      "v2_uncalibrated_bound": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.678,
+          "upper_bound_coverage": 0.796,
+          "median_upper_bound_minutes": 2.96
+        },
+        "under_1_min": {
+          "stops": 379,
+          "median_abs_error_minutes": 0.763,
+          "upper_bound_coverage": 0.9815,
+          "median_upper_bound_minutes": 2.56
+        },
+        "1_min_or_more": {
+          "stops": 621,
+          "median_abs_error_minutes": 0.641,
+          "upper_bound_coverage": 0.6828,
+          "median_upper_bound_minutes": 3.09
+        }
+      },
+      "v2_split_short": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.678,
+          "upper_bound_coverage": 0.79,
+          "median_upper_bound_minutes": 2.93
+        },
+        "under_1_min": {
+          "stops": 379,
+          "median_abs_error_minutes": 0.763,
+          "upper_bound_coverage": 0.971,
+          "median_upper_bound_minutes": 2.49
+        },
+        "1_min_or_more": {
+          "stops": 621,
+          "median_abs_error_minutes": 0.641,
+          "upper_bound_coverage": 0.6795,
+          "median_upper_bound_minutes": 3.07
+        }
+      }
+    },
+    "s_2": {
+      "baseline": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.424,
+          "upper_bound_coverage": 0.737,
+          "median_upper_bound_minutes": 1.7
+        },
+        "under_1_min": {
+          "stops": 602,
+          "median_abs_error_minutes": 0.322,
+          "upper_bound_coverage": 1.0,
+          "median_upper_bound_minutes": 1.7
+        },
+        "1_min_or_more": {
+          "stops": 398,
+          "median_abs_error_minutes": 1.79,
+          "upper_bound_coverage": 0.3392,
+          "median_upper_bound_minutes": 1.7
+        }
+      },
+      "v1": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.483,
+          "upper_bound_coverage": 0.702,
+          "median_upper_bound_minutes": 1.49
+        },
+        "under_1_min": {
+          "stops": 602,
+          "median_abs_error_minutes": 0.205,
+          "upper_bound_coverage": 0.9302,
+          "median_upper_bound_minutes": 1.21
+        },
+        "1_min_or_more": {
+          "stops": 398,
+          "median_abs_error_minutes": 1.545,
+          "upper_bound_coverage": 0.3568,
+          "median_upper_bound_minutes": 1.8
+        }
+      },
+      "v2": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.407,
+          "upper_bound_coverage": 0.791,
+          "median_upper_bound_minutes": 1.74
+        },
+        "under_1_min": {
+          "stops": 602,
+          "median_abs_error_minutes": 0.203,
+          "upper_bound_coverage": 0.9784,
+          "median_upper_bound_minutes": 1.45
+        },
+        "1_min_or_more": {
+          "stops": 398,
+          "median_abs_error_minutes": 1.605,
+          "upper_bound_coverage": 0.5075,
+          "median_upper_bound_minutes": 2.33
+        }
+      },
+      "v2_no_recency": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.423,
+          "upper_bound_coverage": 0.789,
+          "median_upper_bound_minutes": 1.74
+        },
+        "under_1_min": {
+          "stops": 602,
+          "median_abs_error_minutes": 0.201,
+          "upper_bound_coverage": 0.9767,
+          "median_upper_bound_minutes": 1.49
+        },
+        "1_min_or_more": {
+          "stops": 398,
+          "median_abs_error_minutes": 1.659,
+          "upper_bound_coverage": 0.505,
+          "median_upper_bound_minutes": 2.29
+        }
+      },
+      "v2_uncalibrated_bound": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.407,
+          "upper_bound_coverage": 0.785,
+          "median_upper_bound_minutes": 1.81
+        },
+        "under_1_min": {
+          "stops": 602,
+          "median_abs_error_minutes": 0.203,
+          "upper_bound_coverage": 0.9801,
+          "median_upper_bound_minutes": 1.65
+        },
+        "1_min_or_more": {
+          "stops": 398,
+          "median_abs_error_minutes": 1.605,
+          "upper_bound_coverage": 0.4899,
+          "median_upper_bound_minutes": 2.08
+        }
+      },
+      "v2_split_short": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.407,
+          "upper_bound_coverage": 0.784,
+          "median_upper_bound_minutes": 1.82
+        },
+        "under_1_min": {
+          "stops": 602,
+          "median_abs_error_minutes": 0.203,
+          "upper_bound_coverage": 0.9801,
+          "median_upper_bound_minutes": 1.53
+        },
+        "1_min_or_more": {
+          "stops": 398,
+          "median_abs_error_minutes": 1.605,
+          "upper_bound_coverage": 0.4874,
+          "median_upper_bound_minutes": 2.37
+        }
+      }
+    },
+    "s_3": {
+      "baseline": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.677,
+          "upper_bound_coverage": 0.746,
+          "median_upper_bound_minutes": 2.81
+        },
+        "under_1_min": {
+          "stops": 246,
+          "median_abs_error_minutes": 0.941,
+          "upper_bound_coverage": 1.0,
+          "median_upper_bound_minutes": 2.82
+        },
+        "1_min_or_more": {
+          "stops": 754,
+          "median_abs_error_minutes": 0.447,
+          "upper_bound_coverage": 0.6631,
+          "median_upper_bound_minutes": 2.81
+        }
+      },
+      "v1": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.644,
+          "upper_bound_coverage": 0.741,
+          "median_upper_bound_minutes": 2.08
+        },
+        "under_1_min": {
+          "stops": 246,
+          "median_abs_error_minutes": 0.976,
+          "upper_bound_coverage": 1.0,
+          "median_upper_bound_minutes": 1.88
+        },
+        "1_min_or_more": {
+          "stops": 754,
+          "median_abs_error_minutes": 0.493,
+          "upper_bound_coverage": 0.6565,
+          "median_upper_bound_minutes": 2.16
+        }
+      },
+      "v2": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.65,
+          "upper_bound_coverage": 0.805,
+          "median_upper_bound_minutes": 2.39
+        },
+        "under_1_min": {
+          "stops": 246,
+          "median_abs_error_minutes": 1.009,
+          "upper_bound_coverage": 0.9919,
+          "median_upper_bound_minutes": 2.33
+        },
+        "1_min_or_more": {
+          "stops": 754,
+          "median_abs_error_minutes": 0.489,
+          "upper_bound_coverage": 0.744,
+          "median_upper_bound_minutes": 2.44
+        }
+      },
+      "v2_no_recency": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.676,
+          "upper_bound_coverage": 0.804,
+          "median_upper_bound_minutes": 2.39
+        },
+        "under_1_min": {
+          "stops": 246,
+          "median_abs_error_minutes": 1.0,
+          "upper_bound_coverage": 0.9919,
+          "median_upper_bound_minutes": 2.31
+        },
+        "1_min_or_more": {
+          "stops": 754,
+          "median_abs_error_minutes": 0.507,
+          "upper_bound_coverage": 0.7427,
+          "median_upper_bound_minutes": 2.47
+        }
+      },
+      "v2_uncalibrated_bound": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.65,
+          "upper_bound_coverage": 0.786,
+          "median_upper_bound_minutes": 2.31
+        },
+        "under_1_min": {
+          "stops": 246,
+          "median_abs_error_minutes": 1.009,
+          "upper_bound_coverage": 1.0,
+          "median_upper_bound_minutes": 2.27
+        },
+        "1_min_or_more": {
+          "stops": 754,
+          "median_abs_error_minutes": 0.489,
+          "upper_bound_coverage": 0.7162,
+          "median_upper_bound_minutes": 2.36
+        }
+      },
+      "v2_split_short": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.65,
+          "upper_bound_coverage": 0.807,
+          "median_upper_bound_minutes": 2.35
+        },
+        "under_1_min": {
+          "stops": 246,
+          "median_abs_error_minutes": 1.009,
+          "upper_bound_coverage": 1.0,
+          "median_upper_bound_minutes": 2.25
+        },
+        "1_min_or_more": {
+          "stops": 754,
+          "median_abs_error_minutes": 0.489,
+          "upper_bound_coverage": 0.744,
+          "median_upper_bound_minutes": 2.4
+        }
+      }
+    },
+    "s_4": {
+      "baseline": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.328,
+          "upper_bound_coverage": 0.75,
+          "median_upper_bound_minutes": 0.99
+        },
+        "under_1_min": {
+          "stops": 759,
+          "median_abs_error_minutes": 0.238,
+          "upper_bound_coverage": 0.9842,
+          "median_upper_bound_minutes": 0.99
+        },
+        "1_min_or_more": {
+          "stops": 241,
+          "median_abs_error_minutes": 1.279,
+          "upper_bound_coverage": 0.0124,
+          "median_upper_bound_minutes": 0.99
+        }
+      },
+      "v1": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.262,
+          "upper_bound_coverage": 0.718,
+          "median_upper_bound_minutes": 0.86
+        },
+        "under_1_min": {
+          "stops": 759,
+          "median_abs_error_minutes": 0.194,
+          "upper_bound_coverage": 0.8643,
+          "median_upper_bound_minutes": 0.78
+        },
+        "1_min_or_more": {
+          "stops": 241,
+          "median_abs_error_minutes": 0.984,
+          "upper_bound_coverage": 0.2573,
+          "median_upper_bound_minutes": 1.3
+        }
+      },
+      "v2": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.25,
+          "upper_bound_coverage": 0.797,
+          "median_upper_bound_minutes": 1.06
+        },
+        "under_1_min": {
+          "stops": 759,
+          "median_abs_error_minutes": 0.187,
+          "upper_bound_coverage": 0.9447,
+          "median_upper_bound_minutes": 0.99
+        },
+        "1_min_or_more": {
+          "stops": 241,
+          "median_abs_error_minutes": 0.988,
+          "upper_bound_coverage": 0.332,
+          "median_upper_bound_minutes": 1.39
+        }
+      },
+      "v2_no_recency": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.254,
+          "upper_bound_coverage": 0.793,
+          "median_upper_bound_minutes": 1.05
+        },
+        "under_1_min": {
+          "stops": 759,
+          "median_abs_error_minutes": 0.19,
+          "upper_bound_coverage": 0.9433,
+          "median_upper_bound_minutes": 0.97
+        },
+        "1_min_or_more": {
+          "stops": 241,
+          "median_abs_error_minutes": 1.017,
+          "upper_bound_coverage": 0.3195,
+          "median_upper_bound_minutes": 1.38
+        }
+      },
+      "v2_uncalibrated_bound": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.25,
+          "upper_bound_coverage": 0.788,
+          "median_upper_bound_minutes": 0.92
+        },
+        "under_1_min": {
+          "stops": 759,
+          "median_abs_error_minutes": 0.187,
+          "upper_bound_coverage": 0.9289,
+          "median_upper_bound_minutes": 0.86
+        },
+        "1_min_or_more": {
+          "stops": 241,
+          "median_abs_error_minutes": 0.988,
+          "upper_bound_coverage": 0.3444,
+          "median_upper_bound_minutes": 1.41
+        }
+      },
+      "v2_split_short": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.25,
+          "upper_bound_coverage": 0.797,
+          "median_upper_bound_minutes": 1.07
+        },
+        "under_1_min": {
+          "stops": 759,
+          "median_abs_error_minutes": 0.187,
+          "upper_bound_coverage": 0.9499,
+          "median_upper_bound_minutes": 0.99
+        },
+        "1_min_or_more": {
+          "stops": 241,
+          "median_abs_error_minutes": 0.988,
+          "upper_bound_coverage": 0.3154,
+          "median_upper_bound_minutes": 1.42
+        }
+      }
+    },
+    "s_5": {
+      "baseline": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.423,
+          "upper_bound_coverage": 0.754,
+          "median_upper_bound_minutes": 1.32
+        },
+        "under_1_min": {
+          "stops": 643,
+          "median_abs_error_minutes": 0.332,
+          "upper_bound_coverage": 1.0,
+          "median_upper_bound_minutes": 1.32
+        },
+        "1_min_or_more": {
+          "stops": 357,
+          "median_abs_error_minutes": 1.155,
+          "upper_bound_coverage": 0.3109,
+          "median_upper_bound_minutes": 1.32
+        }
+      },
+      "v1": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.295,
+          "upper_bound_coverage": 0.754,
+          "median_upper_bound_minutes": 1.33
+        },
+        "under_1_min": {
+          "stops": 643,
+          "median_abs_error_minutes": 0.167,
+          "upper_bound_coverage": 0.8787,
+          "median_upper_bound_minutes": 0.65
+        },
+        "1_min_or_more": {
+          "stops": 357,
+          "median_abs_error_minutes": 0.748,
+          "upper_bound_coverage": 0.5294,
+          "median_upper_bound_minutes": 1.9
+        }
+      },
+      "v2": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.258,
+          "upper_bound_coverage": 0.817,
+          "median_upper_bound_minutes": 1.96
+        },
+        "under_1_min": {
+          "stops": 643,
+          "median_abs_error_minutes": 0.149,
+          "upper_bound_coverage": 0.916,
+          "median_upper_bound_minutes": 0.75
+        },
+        "1_min_or_more": {
+          "stops": 357,
+          "median_abs_error_minutes": 0.778,
+          "upper_bound_coverage": 0.6387,
+          "median_upper_bound_minutes": 2.39
+        }
+      },
+      "v2_no_recency": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.25,
+          "upper_bound_coverage": 0.817,
+          "median_upper_bound_minutes": 1.99
+        },
+        "under_1_min": {
+          "stops": 643,
+          "median_abs_error_minutes": 0.155,
+          "upper_bound_coverage": 0.9207,
+          "median_upper_bound_minutes": 0.79
+        },
+        "1_min_or_more": {
+          "stops": 357,
+          "median_abs_error_minutes": 0.748,
+          "upper_bound_coverage": 0.6303,
+          "median_upper_bound_minutes": 2.46
+        }
+      },
+      "v2_uncalibrated_bound": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.258,
+          "upper_bound_coverage": 0.805,
+          "median_upper_bound_minutes": 1.84
+        },
+        "under_1_min": {
+          "stops": 643,
+          "median_abs_error_minutes": 0.149,
+          "upper_bound_coverage": 0.9191,
+          "median_upper_bound_minutes": 0.7
+        },
+        "1_min_or_more": {
+          "stops": 357,
+          "median_abs_error_minutes": 0.778,
+          "upper_bound_coverage": 0.5994,
+          "median_upper_bound_minutes": 2.25
+        }
+      },
+      "v2_split_short": {
+        "all": {
+          "stops": 1000,
+          "median_abs_error_minutes": 0.258,
+          "upper_bound_coverage": 0.817,
+          "median_upper_bound_minutes": 1.72
+        },
+        "under_1_min": {
+          "stops": 643,
+          "median_abs_error_minutes": 0.149,
+          "upper_bound_coverage": 0.9207,
+          "median_upper_bound_minutes": 0.76
+        },
+        "1_min_or_more": {
+          "stops": 357,
+          "median_abs_error_minutes": 0.778,
+          "upper_bound_coverage": 0.6303,
+          "median_upper_bound_minutes": 2.19
+        }
+      }
+    }
+  },
+  "basis": {
+    "v1": {
+      "machine_any_fault": 55,
+      "machine_fault": 4945
+    },
+    "v2": {
+      "machine_any_fault": 55,
+      "machine_fault": 4945
+    },
+    "v2_no_recency": {
+      "machine_any_fault": 55,
+      "machine_fault": 4945
+    },
+    "v2_uncalibrated_bound": {
+      "machine_any_fault": 55,
+      "machine_fault": 4945
+    },
+    "v2_split_short": {
+      "machine_any_fault": 55,
+      "machine_fault": 4945
+    }
+  },
+  "leaks": {
+    "v1": {
+      "used_started_after": 0,
+      "used_still_running": 0
+    },
+    "v2": {
+      "used_started_after": 0,
+      "used_still_running": 0,
+      "calibration_used_still_running": 0
+    },
+    "v2_no_recency": {
+      "used_started_after": 0,
+      "used_still_running": 0,
+      "calibration_used_still_running": 0
+    },
+    "v2_uncalibrated_bound": {
+      "used_started_after": 0,
+      "used_still_running": 0,
+      "calibration_used_still_running": 0
+    },
+    "v2_split_short": {
+      "used_started_after": 0,
+      "used_still_running": 0,
+      "calibration_used_still_running": 0
+    }
+  },
+  "spot_check": {
+    "stops": 15,
+    "same_as_full_rule": 15,
+    "different": []
+  },
+  "verdict": {
+    "wins_on_error": true,
+    "wins_on_coverage": true,
+    "replaces_v1": true,
+    "rule": "lower median absolute error than both the baseline and version 1, and an upper-bound coverage nearer 80% than both and not below either"
+  }
+}
