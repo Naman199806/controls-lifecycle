@@ -1,0 +1,17 @@
+# 163 Importers ready for real exports
+
+Why (goal doc, blocker 2: a pilot starts with the plant's own messy export): the public-data proof (briefs 160, 161) found four places where real exports trip Racklore.
+
+Own: `packages/parser/src/parser/mes/**`, `packages/parser/src/parser/tables/vocabulary.py`, `packages/rules/src/rules/table_mapping.py`, `packages/rules/src/rules/kpi.py` (only the stop-class and coverage-warning changes below), `packages/store/src/store/kpis.py`, migration `db/migrations/0073_stop_oee_class.sql`, their tests, `tests/e2e/test_real_exports.py` (new).
+
+1. **A third stop class.** Today a stop is planned or unplanned. Evocon and many MES exports have "Planned - Included in OEE" (cleaning, changeovers): planned, but OEE counts it as lost time. Add `oee_loss: bool` (default: `not planned`) beside `planned`. Rules: "Planned - Not included in OEE" is planned and not an OEE loss; "Planned - Included in OEE" is planned and an OEE loss; unplanned is both unplanned and an OEE loss. `rules.kpi.oee` availability counts every OEE loss; unplanned downtime, impact and what-to-fix-first keep using `planned` as today, so the impact comparison with the plant's unplanned-stop total does not move. Both importers read the label. Migration 0073 adds the column (backfill `oee_loss = not planned`). Test: the brick-plant label set.
+2. **Machine names in any script.** 3 stops at Greek-named locations were not matched although machines with exactly those names exist. Match on Unicode-normalized (NFKC), case-folded names, keep accents meaningful only when two machines differ by accent alone. Tests in Greek, Cyrillic, German and Turkish (dotted/dotless i).
+3. **Common stop-log headers mapped automatically**: `Stop` (reason), `Stop Location` / `Location` (machine), `Stop group` (reason category, kept as a note), `Product code` (product). Add synonyms; the AI mapping proposer stays optional.
+4. **Coverage warning on the OEE result.** Call `rules.kpi_check.coverage_warning` from `rules.kpi.oee` so it shows wherever OEE shows, not only on the KPI check page.
+5. **MES import duration warnings shown**: the import card lists row warnings (brief 161 stores them on `mes_import.warnings`). Integration note for the web side if it is outside your files.
+
+## Shared files: do not edit, write "Integration notes" in the PR instead
+`services/api/src/api/main.py`, `services/api/src/api/core/auth.py` (ROUTE_SCOPES), `packages/jobqueue/src/jobqueue/client.py` (KINDS), `packages/store/src/store/__init__.py`, `docs/error-codes.md`, `apps/web/components/shell/**`, `apps/web/features/lines/tabs.ts`, `tests/browser/playwright.config.ts`, `.github/workflows/**` (except where this brief owns it), and any file another running brief owns (159 journeys, 162 sidebar, 163 importers, 164 back-up time, 165 improvement plan, 166 real-stack CI).
+
+## Done means
+Read `docs/goal-q1-2027.md` first. Tests first, synthetic fixtures only in git, no dataset files committed. Your tests, `pytest packages/parser` and `pytest tests/e2e` pass. Fixed rules decide; AI only explains (FakeLLM in tests). Read-only toward plant systems. Five agents share one 8 GB Windows machine: never run heavy jobs in parallel, browser tests with `--workers=1`, and if memory runs low, stop, say so, and retry later rather than killing other processes. No secret values anywhere. Commit, push, open a draft PR (`gh pr create --draft`). Final report under 200 words.

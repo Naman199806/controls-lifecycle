@@ -1,5 +1,7 @@
 # 159 Journeys on the tidy pages, and in CI
 
+Update (Dec 11): brief 162 replaces the flat sidebar with folding sections (Plant, Maintenance, Improve, Parts, Data, Admin) and a "Go to" box. If its PR is merged when you start, write the journeys against it; if not, fetch \`origin/Naman199806/162-Sidebar-sections\` and base your selectors on it, and say so in the PR. Use role and name selectors, not sidebar positions.
+
 Why (goal doc, blocker 3, "the demo must not break in front of a buyer"): the four persona journeys from brief 144 (`tests/browser/specs/journeys/`) walk the pages a line owner, a maintenance manager, a new admin and a night tech use in a pilot. They were written before brief 143 tidied the line pages, and 8 of 13 now fail on main. They are not in CI, so nobody noticed. The app works. The tests point at links that moved.
 
 Own: `tests/browser/specs/journeys/**`, `tests/browser/journeys/**`, `docs/journeys.md`, tests under your own names.
