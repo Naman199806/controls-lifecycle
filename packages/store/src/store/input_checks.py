@@ -9,11 +9,16 @@ decided about a flagged row (keep / fix / exclude, migration 0069).
 * Decisions: one per record. ``fix`` corrects our copy of the record (stop end, count, reading value, work-order
   downtime minutes) and keeps the old and new value; ``exclude`` leaves it out of the impact number.
 
+Import rows are read in pages of PAGE_ROWS (keyset, so memory stays flat per query) up to MAX_IMPORT_ROWS, a
+safety cap far above any importer's own row limit. Never silent (brief 161): the rows come back as ``RowsRead``,
+which carries ``rows_checked``, ``rows_total`` and ``summary`` ("checked X of Y rows") when the cap is hit.
+
 Tenant isolation is Postgres RLS. FK checks bypass RLS, so the line and the record are checked visible first.
 Read-only toward the plant: nothing is written to a PLC, MES, historian or CMMS.
 """
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -26,8 +31,12 @@ from .pagination import Page, clamp_limit, decode_cursor, encode_cursor
 from .session import TenantSession
 from .walkdowns import uuid7
 
+log = logging.getLogger("store.input_checks")
+
 MAX_HISTORY = 20_000
-MAX_IMPORT_ROWS = 20_000
+MAX_IMPORT_ROWS = 250_000   # safety cap only; the MES importer takes at most 100,000 rows per file
+PAGE_ROWS = 5_000           # rows per query when reading an import
+_LAST = 2_147_483_647       # sorts rows without a source row last (integer max)
 MAX_MACHINES = 2_000
 RECORD_KINDS = ("stop", "count", "reading", "work_order")
 IMPORT_KINDS = ("mes", "work_orders", "process")
@@ -249,39 +258,96 @@ def import_info(s: TenantSession, kind: str, import_id: UUID) -> tuple[str, str,
     return r.filename, r.detail, r.created_at
 
 
-def import_stops(s: TenantSession, import_id: UUID) -> list[StopRow]:
-    got = rows(s, "select id, line_id, machine_id, machine_ref, started_at, ended_at, source_row, planned "
-                  "from downtime_event where import_id = :i order by source_row nulls last, started_at limit :n",
-               i=import_id, n=MAX_IMPORT_ROWS)
-    return [StopRow(r.id, r.line_id, r.machine_id, r.machine_ref, r.started_at, r.ended_at, r.source_row, r.planned)
-            for r in got]
+class RowsRead(list):
+    """The rows of one import, read in pages. ``rows_checked`` is how many came back, ``rows_total`` how many the
+    import has; they differ only when the MAX_IMPORT_ROWS safety cap stopped the read (then say so: ``summary``)."""
+
+    rows_total: int = 0
+
+    @property
+    def rows_checked(self) -> int:
+        return len(self)
+
+    @property
+    def truncated(self) -> bool:
+        return self.rows_total > len(self)
+
+    @property
+    def summary(self) -> str:
+        return f"checked {self.rows_checked} of {self.rows_total} rows"
 
 
-def import_counts(s: TenantSession, import_id: UUID) -> list[CountRow]:
-    got = rows(s, "select id, line_id, machine_id, started_at, ended_at, good_count, scrap_count, ideal_cycle_seconds, "
-                  "source_row from production_run where import_id = :i order by source_row nulls last, started_at "
-                  "limit :n", i=import_id, n=MAX_IMPORT_ROWS)
-    return [CountRow(r.id, r.line_id, r.machine_id, r.started_at, r.ended_at, r.good_count, r.scrap_count,
-                     float(r.ideal_cycle_seconds), r.source_row) for r in got]
+def _paged(s: TenantSession, *, select: str, frm: str, keys: tuple[str, str, str], count_from: str,
+           import_id: UUID) -> RowsRead:
+    """Every row of ``select ... frm`` (which filters on ``:i``) ordered by the three ``keys``, PAGE_ROWS at a time
+    (keyset paging), up to MAX_IMPORT_ROWS. Counts the import's rows only when the cap is hit."""
+    k = ", ".join(keys)
+    out = RowsRead()
+    after: Optional[tuple] = None
+    while len(out) < MAX_IMPORT_ROWS:
+        n = min(PAGE_ROWS, MAX_IMPORT_ROWS - len(out))
+        where = "" if after is None else f" and ({k}) > (:k0, :k1, :k2)"
+        params = {} if after is None else {"k0": after[0], "k1": after[1], "k2": after[2]}
+        got = rows(s, f"select {select}, {keys[0]} as pk0, {keys[1]} as pk1, {keys[2]} as pk2 {frm}{where} "
+                      f"order by {k} limit :n", i=import_id, n=n, **params)
+        out.extend(got)
+        if len(got) < n:
+            break
+        after = (got[-1].pk0, got[-1].pk1, got[-1].pk2)
+    if len(out) >= MAX_IMPORT_ROWS:
+        r = one_or_none(s, f"select count(*) as n {count_from}", i=import_id)
+        out.rows_total = int(r.n) if r is not None else len(out)
+        if out.truncated:
+            log.warning("input_checks_capped", extra={"event": "input_checks_capped", "rows_checked": len(out),
+                                                      "rows_total": out.rows_total})
+    else:
+        out.rows_total = len(out)
+    return out
 
 
-def import_work_orders(s: TenantSession, import_id: UUID) -> list[tuple[WorkOrderRow, Optional[UUID]]]:
+def _mapped(got: RowsRead, fn) -> RowsRead:
+    out = RowsRead(fn(r) for r in got)
+    out.rows_total = got.rows_total
+    return out
+
+
+def import_stops(s: TenantSession, import_id: UUID) -> RowsRead:
+    got = _paged(s, select="id, line_id, machine_id, machine_ref, started_at, ended_at, source_row, planned",
+                 frm="from downtime_event where import_id = :i",
+                 keys=(f"coalesce(source_row, {_LAST})", "started_at", "id"),
+                 count_from="from downtime_event where import_id = :i", import_id=import_id)
+    return _mapped(got, lambda r: StopRow(r.id, r.line_id, r.machine_id, r.machine_ref, r.started_at, r.ended_at,
+                                          r.source_row, r.planned))
+
+
+def import_counts(s: TenantSession, import_id: UUID) -> RowsRead:
+    got = _paged(s, select="id, line_id, machine_id, started_at, ended_at, good_count, scrap_count, "
+                           "ideal_cycle_seconds, source_row",
+                 frm="from production_run where import_id = :i",
+                 keys=(f"coalesce(source_row, {_LAST})", "started_at", "id"),
+                 count_from="from production_run where import_id = :i", import_id=import_id)
+    return _mapped(got, lambda r: CountRow(r.id, r.line_id, r.machine_id, r.started_at, r.ended_at, r.good_count,
+                                           r.scrap_count, float(r.ideal_cycle_seconds), r.source_row))
+
+
+def import_work_orders(s: TenantSession, import_id: UUID) -> RowsRead:
     """(work order, line of its machine)."""
-    got = rows(s, "select w.id, w.machine_id, w.opened_at, w.closed_at, w.downtime_minutes, w.external_id, "
-                  "w.source_row, m.line_id from work_order w left join machine m on m.id = w.machine_id "
-                  "where w.import_id = :i order by w.source_row nulls last, w.opened_at limit :n",
-               i=import_id, n=MAX_IMPORT_ROWS)
-    return [(WorkOrderRow(r.id, r.machine_id, r.opened_at, r.closed_at, r.downtime_minutes, r.external_id,
-                          r.source_row), r.line_id) for r in got]
+    got = _paged(s, select="w.id, w.machine_id, w.opened_at, w.closed_at, w.downtime_minutes, w.external_id, "
+                           "w.source_row, m.line_id",
+                 frm="from work_order w left join machine m on m.id = w.machine_id where w.import_id = :i",
+                 keys=(f"coalesce(w.source_row, {_LAST})", "coalesce(w.opened_at, 'infinity'::timestamptz)", "w.id"),
+                 count_from="from work_order where import_id = :i", import_id=import_id)
+    return _mapped(got, lambda r: (WorkOrderRow(r.id, r.machine_id, r.opened_at, r.closed_at, r.downtime_minutes,
+                                                r.external_id, r.source_row), r.line_id))
 
 
-def import_readings(s: TenantSession, import_id: UUID) -> list[ReadingRow]:
-    got = rows(s, "select x.parameter_id, p.name, p.unit, p.machine_id, x.ts, x.value, x.source_row "
-                  "from process_sample x join process_parameter p on p.id = x.parameter_id "
-                  "where x.import_id = :i order by x.source_row nulls last, x.ts limit :n",
-               i=import_id, n=MAX_IMPORT_ROWS)
-    return [ReadingRow(r.parameter_id, r.name, r.unit, r.machine_id, r.ts, float(r.value), r.source_row)
-            for r in got]
+def import_readings(s: TenantSession, import_id: UUID) -> RowsRead:
+    got = _paged(s, select="x.parameter_id, p.name, p.unit, p.machine_id, x.ts, x.value, x.source_row",
+                 frm="from process_sample x join process_parameter p on p.id = x.parameter_id where x.import_id = :i",
+                 keys=(f"coalesce(x.source_row, {_LAST})", "x.ts", "x.parameter_id"),
+                 count_from="from process_sample where import_id = :i", import_id=import_id)
+    return _mapped(got, lambda r: ReadingRow(r.parameter_id, r.name, r.unit, r.machine_id, r.ts, float(r.value),
+                                             r.source_row))
 
 
 # ---- decisions -------------------------------------------------------------------------------------------
@@ -409,7 +475,8 @@ def history_window(at: datetime, days: int) -> tuple[datetime, datetime]:
     return at - timedelta(days=days), at + timedelta(seconds=1)
 
 
-__all__ = ["CountRow", "DECISIONS", "Decision", "IMPORT_KINDS", "ImportInfo", "MachineInfo", "RECORD_KINDS",
+__all__ = ["CountRow", "DECISIONS", "Decision", "IMPORT_KINDS", "ImportInfo", "MachineInfo", "PAGE_ROWS",
+           "RECORD_KINDS", "RowsRead",
            "ReadingRow", "StopRow", "WorkOrderRow", "decide", "decisions_for", "excluded", "excluded_stop_starts",
            "history_window", "import_counts", "import_info", "import_readings", "import_stops", "import_work_orders",
            "imports_for_line", "line_name", "machines", "machines_named", "parameter_history", "parameters",

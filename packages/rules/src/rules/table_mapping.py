@@ -507,6 +507,25 @@ _PLANNED_YES = ("planned", "scheduled", "planificado", "programado", "geplant", 
                 "changeover", "setup", "cip", "break", "yes", "y", "si", "sí", "true", "1", "p", "cambio de formato")
 
 
+_UNIT_MIN = {"seconds": 1 / 60, "minutes": 1.0, "hours": 60.0, "days": 1440.0}
+
+
+def _exact_minutes(v: Any, unit: str) -> Optional[float]:
+    """A plain number of minutes (or seconds, hours, days) kept to the second: read_duration rounds to whole
+    minutes, which loses about 0.3 min per stop on exports with decimal durations. None for anything else."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        n = float(v)
+    else:
+        t = (as_text(v) or "").strip()
+        if not re.fullmatch(r"\d+(?:[.,]\d+)?", t):
+            return None
+        n = float(t.replace(",", "."))
+    k = _UNIT_MIN.get(unit)
+    return round(n * k, 4) if k and n >= 0 else None
+
+
 def read_planned(v: Any) -> bool:
     """Planned stop? Unplanned words are checked first; anything else (and blank) is unplanned, the
     conservative reading for downtime (a stop is not taken out of the count unless the log says planned)."""
@@ -615,12 +634,19 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
         if end is not None and end < start and end_how == "time_on_date":
             end, end_rule = end + timedelta(days=1), "next_day"
         dur_f = {"stops": "duration", "production": "interval"}[target]
+        if end is not None and target == "stops" and dur_f in cols and not is_blank(get(row, dur_f)):
+            # Exports such as Evocon cut end times to the minute but give the exact duration: when the two
+            # agree within a minute, the duration wins (brief 160 measured a 24.6% gap without this).
+            exact = _exact_minutes(get(row, dur_f), units.get(dur_f, "minutes"))
+            if exact is not None and abs((end - start).total_seconds() / 60 - exact) <= 1:
+                end, end_rule = start + timedelta(minutes=exact), "duration"
         if end is None and dur_f in cols and not is_blank(get(row, dur_f)):
             d = read_duration(get(row, dur_f), unit=units.get(dur_f, "minutes"))
             if d.minutes is None:
                 skip(row, "unreadable_duration", str(_text(get(row, dur_f), 30)))
                 continue
-            end, end_rule = start + timedelta(minutes=d.minutes), "duration"
+            exact = _exact_minutes(get(row, dur_f), units.get(dur_f, "minutes")) if target == "stops" else None
+            end, end_rule = start + timedelta(minutes=exact if exact is not None else d.minutes), "duration"
         if end is None:
             if target == "production" and how == "date":
                 end, end_rule = start + timedelta(days=1), "duration"

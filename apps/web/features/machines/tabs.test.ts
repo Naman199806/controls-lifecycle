@@ -9,7 +9,7 @@ test("line: four tabs (Overview, Equipment, Work, Improve), pills as in brief 14
   const s = lineSections("line-a1");
   assert.deepEqual(s.map((x) => x.label), ["Overview", "Equipment", "Work", "Improve"]);
   assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [
-    [], [], ["All work", "PM plan"], ["KPIs and losses", "Projects", "Changes", "Ideas to improve", "Line story", "Adoption"],
+    [], [], ["All work", "PM plan"], ["KPIs and losses", "KPI check", "Projects", "Changes", "Ideas to improve", "Line story", "Adoption"],
   ]);
   assert.deepEqual(s.map((x) => x.href), ["/lines/line-a1", "/lines/line-a1/equipment", "/lines/line-a1/work", "/lines/line-a1/kpis"]);
   assert.equal(lineSections("l 1")[3].subs[0].href, "/lines/l%201/kpis");
