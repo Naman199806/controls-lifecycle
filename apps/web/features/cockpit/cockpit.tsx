@@ -51,7 +51,7 @@ function Losses({ c }: { c: Cockpit }) {
   const l = c.losses;
   return (
     <Card aria-label="Top losses this week">
-      <CardHeader title="Top 3 losses this week" subtitle={`Downtime minutes × ${money(l.cost_per_hour)} an hour. ${l.cost_source}`} />
+      <CardHeader title="Top 3 losses this week" subtitle={`${l.window ? `${l.window}. ` : ""}Downtime minutes × ${money(l.cost_per_hour)} an hour. ${l.cost_source}`} />
       {l.rows.length === 0 ? <p className="px-4 py-3 text-sm text-ink-muted">{l.empty}</p> : (
         <ol className="divide-y divide-line">
           {l.rows.map((r, n) => (

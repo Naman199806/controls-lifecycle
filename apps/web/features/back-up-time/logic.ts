@@ -31,8 +31,14 @@ export function digestLine(e: BackUpTimeEstimate): string {
   return `Back-up time: ${e.sentence}${basis}`;
 }
 
+/** "8 in 10 stops like this were running again within 1 h 45 min": the calibrated upper bound, in words (brief 167). */
+export function upperSentence(e: BackUpTimeEstimate): string | null {
+  if (e.upper_minutes === null) return null;
+  return `${Math.round(e.coverage_target * 10)} in 10 stops like this were running again within ${formatMinutes(e.upper_minutes)}`;
+}
+
 export function hasNumber(e: BackUpTimeEstimate): boolean {
-  return e.median_minutes !== null && e.p25_minutes !== null && e.p75_minutes !== null;
+  return e.median_minutes !== null && e.upper_minutes !== null;
 }
 
 export function formatStopDate(iso: string, locale = "en-US"): string {

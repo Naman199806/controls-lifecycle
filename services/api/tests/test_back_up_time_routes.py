@@ -33,10 +33,11 @@ def test_sql_steps_follow_the_rule_order():
     assert routes._conds("d", "reason_code", m, "F004") == [
         "d.machine_id = :m and upper(regexp_replace(btrim(d.reason_code), '\\s+', ' ', 'g')) = :f",
         "upper(regexp_replace(btrim(d.reason_code), '\\s+', ' ', 'g')) = :f",
-        "d.machine_id = :m"]
+        "d.machine_id = :m", "true"]                    # then any stop of the line (brief 167)
     assert routes._conds("w", "failure_code", None, "F004") == [
-        "upper(regexp_replace(btrim(w.failure_code), '\\s+', ' ', 'g')) = :f"]
-    assert routes._conds("w", "failure_code", m, None) == ["w.machine_id = :m"]
+        "upper(regexp_replace(btrim(w.failure_code), '\\s+', ' ', 'g')) = :f", "true"]
+    assert routes._conds("w", "failure_code", m, None) == ["w.machine_id = :m", "true"]
+    assert routes._conds("w", "failure_code", None, None) == ["true"]
 
 
 # ---- routes on a real database ------------------------------------------------------------------
@@ -145,14 +146,17 @@ def test_estimate_from_the_stop_log_with_the_past_stops_and_their_links(app, eng
     b = r.json()
     assert (b["basis"], b["source"], b["count"]) == ("machine_fault", "stop_log", 5)
     assert b["median_minutes"] == 45.0 and b["p25_minutes"] == 40.0 and b["p75_minutes"] == 55.0
-    assert b["sentence"] == "Usually running again in about 45 min (5 past stops, 40 to 55 min)."
+    # version 2 (brief 167): the bound is "8 in 10 within X"; 5 stops are too few to calibrate it, and it says so
+    assert b["method_version"] == "back-up-time-2" and b["coverage_target"] == 0.8 and b["calibrated_on"] == 0
+    assert b["upper_minutes"] == 104.0 and b["short_share"] == 0.0
+    assert b["sentence"] == "Usually running again in about 45 min (5 past stops; 8 in 10 within 1 h 44 min)."
+    assert any("calibrate" in n for n in b["notes"])
     assert b["machine"] == "Filler" and b["trust_label"] == "Rule estimate"
     first = b["stops"][0]
     assert first["minutes"] == 30.0 and first["fixed_by"] == "Reset the VFD, cleared F004"
     assert first["link"] == f"/incidents/{inc.id}"
     assert b["stops"][1]["link"] == f"/machines/{filler.id}/downtime" and b["stops"][1]["fixed_by"] is None
-    assert [s["outlier"] for s in b["stops"]] == [False, False, False, False, True]               # 300 min: kept
-    assert b["outliers"] == 1
+    assert [s["minutes"] for s in b["stops"]] == [30.0, 40.0, 45.0, 55.0, 300.0]                   # 300 min: kept
 
 
 def test_work_orders_when_the_stop_log_has_none(app, engine):
@@ -176,8 +180,13 @@ def test_fallbacks_and_not_enough_history(app, engine):
                                        "fault_code": "NEW1"}).json()
     assert b["basis"] == "machine_any_fault"
     b = c.get("/back-up-time", params={"line_id": str(line.id), "fault_code": "NEW1"}).json()
+    assert b["basis"] == "line_any" and b["count"] >= 5                       # any stop of the line (brief 167)
+    from store import lines, plants, tenant_session
+    with tenant_session(engine, tid, uid) as s:
+        empty = lines.create(s, plants.create(s, "Quiet plant").id, "Quiet line")
+    b = c.get("/back-up-time", params={"line_id": str(empty.id), "fault_code": "NEW1"}).json()
     assert b["basis"] == "none" and b["median_minutes"] is None and b["sentence"] == "Not enough history yet."
-    assert b["stops"] == []
+    assert b["stops"] == [] and b["upper_minutes"] is None
 
 
 def test_incident_uses_its_machine_fault_and_start(app, engine):
@@ -253,9 +262,9 @@ def web_samples() -> dict:
             ("estimate", FILLER, "Filler", "F004", filler, []),
             ("fallback", CAPPER, "Capper", "J12", [log(9, 6, 22, CAPPER, "Capper", "J12")], capper),
             ("none", CAPPER, "Capper", "E77", [], [])):
-        e = bt.estimate(machine_id=machine, fault_code=fault, at=NOW, stop_log=logs, work_order_stops=wos)
+        e = bt.estimate_v2(machine_id=machine, fault_code=fault, at=NOW, stop_log=logs, work_order_stops=wos)
         if key == "fallback":       # ask about the labeller with the capper's fault: same fault on another machine
-            e = bt.estimate(machine_id="00000000-0000-0000-0000-00000000e152", fault_code=fault, at=NOW,
+            e = bt.estimate_v2(machine_id="00000000-0000-0000-0000-00000000e152", fault_code=fault, at=NOW,
                             stop_log=logs, work_order_stops=wos)
             machine, name = "00000000-0000-0000-0000-00000000e152", "Labeler"
         out[key] = routes._out(e, line_id=LINE, machine_id=uuid.UUID(machine), machine=name, fault_code=fault,

@@ -17,11 +17,11 @@ test.describe("tidy pages (brief 143)", () => {
     await expect(page.getByRole("heading", { level: 1, name: `How is ${LINE.name} doing this week?` })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Line sections" }).filter(visible).getByRole("link")).toHaveText(["Overview", "Equipment", "Work", "Improve"]);
     const answer = page.locator("[data-answer]").filter(visible);
-    await expect(answer).toContainText("212 minutes lost to stops this week, down from 386 in the baseline week.");
+    await expect(answer).toContainText("417 minutes lost to stops in the pilot, 2 Nov to 1 Dec, down from 731 in the 30 days before the pilot, 3 Oct to 1 Nov.");
     await expect(page.locator("[data-key-number]").filter(visible)).toHaveCount(3);
     await expect(main(page).getByRole("link", { name: "Log a stop" }).first()).toBeVisible();
     await expect(main(page).getByRole("list", { name: "Open stops" })).toContainText("Filler PLC cell faulted: infeed jam");
-    await expect(main(page).getByRole("region", { name: "Biggest loss" })).toContainText("Being worked on");
+    await expect(main(page).getByRole("region", { name: "Biggest loss" })).toContainText("Nothing open on Cap press for this yet.");
     // The OEE cockpit is still there, one click away.
     await expect(page.getByRole("region", { name: "Line cockpit" }).filter(visible)).toHaveCount(0);
     await page.locator("details[data-details] > summary").filter({ hasText: "Show details" }).filter(visible).click();

@@ -17,11 +17,11 @@ export function formatValue(value: number | null, unit: string): string {
 }
 
 /** "174.4 min less than the baseline week", "1 stop more ...", "Same as the baseline week", "No baseline yet". */
-export function changeLabel(n: FocusNumber): string {
+export function changeLabel(n: FocusNumber, base = "baseline week"): string {
   if (n.baseline_week == null || n.this_week == null || n.change == null) return "No baseline to compare yet";
-  if (n.change === 0) return "Same as the baseline week";
+  if (n.change === 0) return `Same as the ${base}`;
   const amount = formatValue(Math.abs(n.change), n.unit);
-  return `${amount} ${n.change < 0 ? "less" : "more"} than the baseline week`;
+  return `${amount} ${n.change < 0 ? "less" : "more"} than the ${base}`;
 }
 
 export type Tone = "success" | "danger" | "neutral";
@@ -57,6 +57,9 @@ export function dayLabel(iso: string): string {
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
+
+/** A 7-day window is "this week"; anything else (the pilot against its baseline) is named by its dates. */
+export const isWeek = (w: { days: number }) => w.days === 7;
 
 /** "Dec 3 – Dec 9" for a window. */
 export function windowLabel(w: { since: string; until: string }): string {

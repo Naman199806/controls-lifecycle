@@ -151,8 +151,10 @@ def test_expected_back_up_time_end_to_end(engine, monkeypatch):
     # 3. the open stop's card: a number, its range and count, and every past stop with its fix and its incident
     e = c.get(f"/back-up-time/incidents/{current}").json()
     assert (e["basis"], e["source"], e["count"]) == ("machine_fault", "stop_log", 4)
-    assert e["median_minutes"] == 42.5 and e["p25_minutes"] == 38.8 and e["p75_minutes"] == 46.2
-    assert e["sentence"] == "Usually running again in about 43 min (4 past stops, 39 to 46 min)."
+    # version 2 (brief 167): recency-weighted median, and "8 in 10 within X" (4 stops: too few to calibrate, noted)
+    assert e["method_version"] == "back-up-time-2" and e["coverage_target"] == 0.8 and e["calibrated_on"] == 0
+    assert e["median_minutes"] == 40.0 and e["upper_minutes"] == 47.0
+    assert e["sentence"] == "Usually running again in about 40 min (4 past stops; 8 in 10 within 47 min)."
     assert e["trust_label"] == "Rule estimate" and "rules.back_up_time" in e["source_cited"]
     assert [s["minutes"] for s in e["stops"]] == [35.0, 50.0, 40.0, 45.0]                  # newest first
     assert [s["fixed_by"] for s in e["stops"]] == [f for _, _, f in FILLER_PAST]

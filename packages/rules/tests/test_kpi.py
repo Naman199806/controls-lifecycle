@@ -174,3 +174,20 @@ def test_same_inputs_same_answer_whatever_the_order():
     ss = [stop(2, 7, 0, 7, 30), stop(2, 15, 0, 15, 5, machine="M2"), stop(2, 7, 10, 7, 40, machine="M3")]
     assert oee(ps, ss) == oee(list(reversed(ps)), list(reversed(ss)))
     assert pareto(ss, "reason") == pareto(list(reversed(ss)), "reason")
+
+
+def test_line_report_scans_the_stop_log_once_for_all_periods(monkeypatch):
+    """Brief 167: the week view's stops are scanned once for every period together (current and previous, then
+    every grouping reuses it), not once per call, and the answer is the same."""
+    import rules.kpi as kpi
+
+    periods = [shift(d, h0, h1, 1000 + d, 20 + d, label=lab, machine=m)
+               for d in range(2, 12) for (h0, h1, lab) in ((6, 14, "A"), (14, 22, "B")) for m in ("M1", "M2")]
+    stops = [stop(d, 9, 0, 9, 20 + d, machine=m) for d in range(2, 12) for m in ("M1", "M2")]
+    before = line_report(periods, stops, start=t(7, 0), end=t(12, 0), line_id="L1")
+    calls = []
+    real = kpi._scan
+    monkeypatch.setattr(kpi, "_scan", lambda ps, ss: calls.append(len(ps)) or real(ps, ss))
+    rep = line_report(periods, stops, start=t(7, 0), end=t(12, 0), line_id="L1")
+    assert len(calls) == 1, calls
+    assert rep == before

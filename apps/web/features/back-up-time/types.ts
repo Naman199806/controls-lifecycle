@@ -4,7 +4,7 @@
  * lib/api/schema.d.ts once main.py registers the router and contracts/openapi.json is regenerated.
  */
 export type BackUpTimeSource = "stop_log" | "work_orders";
-export type BackUpTimeBasis = "machine_fault" | "line_fault" | "machine_any_fault" | "none";
+export type BackUpTimeBasis = "machine_fault" | "line_fault" | "machine_any_fault" | "line_any" | "none";
 
 export interface BackUpTimeStop {
   ref: string;
@@ -37,6 +37,13 @@ export interface BackUpTimeEstimate {
   median_minutes: number | null;
   p25_minutes: number | null;
   p75_minutes: number | null;
+  /** "8 in 10 stops like this were running again within" this (rules.back_up_time.estimate_v2, brief 164). */
+  upper_minutes: number | null;
+  coverage_target: number;
+  /** Past stops the upper bound was calibrated on; 0: not calibrated yet. */
+  calibrated_on: number;
+  /** Weighted share of the stops used that lasted under a minute. */
+  short_share: number | null;
   sentence: string;
   outliers: number;
   stops: BackUpTimeStop[];

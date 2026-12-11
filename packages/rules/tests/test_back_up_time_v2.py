@@ -115,19 +115,23 @@ def test_back_off_machine_fault_then_fault_then_machine_then_line():
     assert e.basis == "line_fault" and e.count == 5                # fault on any machine includes the filler's 2
     e = est(mf[:1] + lf[:1] + ma + la)
     assert e.basis == "machine_any_fault" and e.count == 4
-    assert _tried(e)[:3] == [("machine_fault", 1), ("line_fault", 2), ("machine_any_fault", 4)]
+    assert [(t.basis, t.source, t.count) for t in e.tried if t.source == "stop_log"] == [
+        ("machine_fault", "stop_log", 1), ("line_fault", "stop_log", 2), ("machine_any_fault", "stop_log", 4)]
     e = est(mf[:1] + lf[:1] + la)
     assert e.basis == "line_any" and e.count == 5 and e.basis_label == "Any stop of this line"
     assert "any stop of this line" in " ".join(e.notes)
     e = est(mf[:1] + lf[:1])
     assert e.basis == "none" and e.median_minutes is None and e.sentence == bt.NOT_ENOUGH
-    assert [b for b, _ in _tried(e)] == ["machine_fault", "line_fault", "machine_any_fault", "line_any"] * 2
+    # specificity first (brief 167): at each step the stop log, then work orders, before the next step
+    assert [(t.basis, t.source) for t in e.tried] == [
+        (b, src) for b in ("machine_fault", "line_fault", "machine_any_fault", "line_any") for src in ("stop_log", "work_orders")]
 
 
 def test_missing_machine_or_fault_skips_those_steps():
     hist = series([10.0] * 2, machine="capper")
-    assert [b for b, _ in _tried(est(hist, machine=None))][:2] == ["line_fault", "line_any"]
-    assert [b for b, _ in _tried(est(hist, fault=None, machine="capper"))][:2] == ["machine_any_fault", "line_any"]
+    assert [t.basis for t in est(hist, machine=None).tried if t.source == "stop_log"] == ["line_fault", "line_any"]
+    assert [t.basis for t in est(hist, fault=None, machine="capper").tried if t.source == "stop_log"] == [
+        "machine_any_fault", "line_any"]
 
 
 def test_stop_log_first_then_work_orders_never_mixed():
@@ -136,6 +140,23 @@ def test_stop_log_first_then_work_orders_never_mixed():
     e = est(log, wo, machine="filler")
     # two stop-log stops are fewer than 3 at every step, so the work orders answer, alone
     assert e.source == "work_orders" and {s.source for s in e.used} == {"work_orders"}
+
+
+def test_a_more_specific_step_in_work_orders_beats_a_less_specific_one_in_the_stop_log():
+    # the stop log only has stops of other faults on the line; work orders have 3 of this machine and fault
+    log = series([10.0] * 5, machine="labeler", fault="F777", tag="l")
+    wo = [replace_source(s) for s in series([50.0] * 3, tag="w")]
+    e = est(log, wo, machine="filler")
+    assert (e.basis, e.source, e.count) == ("machine_fault", "work_orders", 3)
+    assert e.median_minutes == 50.0
+    # when the stop log has enough at the same step, the stop log still wins
+    e = est(series([10.0] * 3, tag="g") + log, wo, machine="filler")
+    assert (e.basis, e.source) == ("machine_fault", "stop_log")
+    # line-fault in work orders beats machine-any-fault in the stop log
+    log2 = series([10.0] * 3, machine="filler", fault="F999", tag="m")
+    wo2 = [replace_source(s) for s in series([60.0] * 3, machine="capper", fault="F004", tag="x")]
+    e = est(log2, wo2, machine="filler")
+    assert (e.basis, e.source) == ("line_fault", "work_orders")
 
 
 def replace_source(s: bt.PastStop) -> bt.PastStop:

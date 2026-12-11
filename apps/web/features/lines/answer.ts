@@ -10,9 +10,16 @@ const short = (v: number) => (Math.round(v * 10) / 10).toLocaleString("en-US");
 export type AnswerTone = "good" | "bad" | "neutral";
 
 /** "62 minutes lost to stops this week, down from 95 in the baseline week." */
-export function lineAnswer(numbers: FocusNumber[], stopsThisWeek: number): { text: string; tone: AnswerTone } {
+export function lineAnswer(numbers: FocusNumber[], stopsThisWeek: number, windows: { week: string; baseline: string } | null = null): { text: string; tone: AnswerTone } {
   const d = numbers.find((x) => x.key === "downtime_minutes");
   if (!d || d.this_week == null) return { text: stopsThisWeek ? `${stopsThisWeek} stops this week.` : "No stop data for this line yet.", tone: "neutral" };
+  // Brief 167: when the numbers are the pilot against its baseline (not a 7-day week), say both windows.
+  if (windows && d.baseline_week != null && d.change != null) {
+    const m = Math.round(d.this_week);
+    const dir = Math.round(d.change) === 0 ? "the same as" : d.change < 0 ? "down from" : "up from";
+    return { text: `${whole(m)} minutes lost to stops in ${windows.week.charAt(0).toLowerCase()}${windows.week.slice(1)}, ${dir} ${whole(d.baseline_week)} in ${windows.baseline.charAt(0).toLowerCase()}${windows.baseline.slice(1)}.`,
+      tone: Math.round(d.change) === 0 ? "neutral" : d.change < 0 ? "good" : "bad" };
+  }
   const mins = Math.round(d.this_week);
   const lead = mins === 0 ? "No minutes" : `${whole(mins)} ${mins === 1 ? "minute" : "minutes"}`;
   if (d.baseline_week == null || d.change == null) return { text: `${lead} lost to stops this week. No baseline to compare with yet.`, tone: "neutral" };

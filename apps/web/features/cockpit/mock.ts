@@ -2,6 +2,7 @@
  *  other line is empty so each card shows what to connect. Mirrors the server's fixed ranking only so the screen
  *  can be seen; on the real app `rules.today` decides. */
 import { DEMO_LINE_KPIS } from "../kpis/demo-data";
+import { DEMO_LOSS_WINDOW, DEMO_LOSS_WINDOW_TEXT, DEMO_LOSSES } from "../../lib/mock/demo-line";
 import type { KpiOee } from "../kpis/types";
 import { pct } from "./logic";
 import type { Cockpit, CockpitDigest, CockpitLoss, CockpitOee } from "./types";
@@ -29,9 +30,10 @@ const K = DEMO_LINE_KPIS;
 const apq = (o: KpiOee | undefined): CockpitOee =>
   ({ oee: o?.oee ?? null, availability: o?.availability ?? null, performance: o?.performance ?? null, quality: o?.quality ?? null });
 const COST_PER_HOUR = 12000;
-const LOSSES: CockpitLoss[] = K.top_losses.slice(0, 3).map((l) => ({
-  key: l.key, label: l.reason_text ?? l.label, minutes: l.minutes, dollars: Math.round((l.minutes / 60) * COST_PER_HOUR),
-  machine_id: l.machine_id, machine_name: l.machine_name, machine_href: l.machine_href,
+// Brief 167: ranked by the one "what to fix first" function the line Overview's Biggest loss also uses.
+const LOSSES: CockpitLoss[] = DEMO_LOSSES.slice(0, 3).map((l) => ({
+  key: l.key, label: l.label, minutes: l.minutes, dollars: Math.round((l.minutes / 60) * COST_PER_HOUR),
+  machine_id: l.machine_id, machine_name: l.machine, machine_href: l.machine_href,
   history_href: l.machine_id ? `/machines/${l.machine_id}/history` : null,
 }));
 const POINTS = Math.round((K.change.oee_points ?? 0) * 10) / 10;
@@ -49,6 +51,7 @@ export function mockCockpit(lineId: string): Cockpit {
       source: "ISO 22400-2:2014 and Nakajima, Introduction to TPM (1988). Planned downtime is excluded from availability.",
     },
     losses: {
+      window: `Last ${DEMO_LOSS_WINDOW.days} days, ${DEMO_LOSS_WINDOW_TEXT}`,
       cost_per_hour: COST_PER_HOUR, cost_source: "Plant controller, 2026 budget", empty: null,
       rows: LOSSES,
     },

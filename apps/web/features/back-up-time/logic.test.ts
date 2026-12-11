@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { barPercent, digestLine, fixText, formatMinutes, formatRange, formatStopDate, hasNumber, headline, sampleKey, stopMeta } from "./logic";
+import { barPercent, upperSentence, digestLine, fixText, formatMinutes, formatRange, formatStopDate, hasNumber, headline, sampleKey, stopMeta } from "./logic";
 import type { BackUpTimeEstimate, BackUpTimeQuery } from "./types";
 
 // The rule's real answers for synthetic histories (pinned by the API tests).
@@ -21,7 +21,7 @@ test("minutes read the same as the Python rule", () => {
 test("the samples' sentences are rebuilt word for word from their numbers", () => {
   for (const e of [S.estimate, S.fallback]) {
     assert.ok(hasNumber(e));
-    const rebuilt = `Usually running again in about ${formatMinutes(e.median_minutes!)} (${e.count} past stops, ${formatRange(e.p25_minutes!, e.p75_minutes!)}).`;
+    const rebuilt = `Usually running again in about ${formatMinutes(e.median_minutes!)} (${e.count} past stops; ${Math.round(e.coverage_target * 10)} in 10 within ${formatMinutes(e.upper_minutes!)}).`;
     // The API rounds the numbers to 0.1 min, so rebuild from them only where that cannot change a whole minute.
     assert.equal(rebuilt, e.sentence);
   }
@@ -29,9 +29,7 @@ test("the samples' sentences are rebuilt word for word from their numbers", () =
 
 test("a full estimate, a labelled fallback and no history", () => {
   assert.equal(S.estimate.basis, "machine_fault");
-  assert.equal(S.estimate.outliers, 1);
-  assert.equal(S.estimate.stops.filter((s) => s.outlier).length, 1);
-  assert.equal(headline(S.estimate), "About 43 min");
+  assert.equal(headline(S.estimate), "About 40 min");
   assert.equal(digestLine(S.estimate), `Back-up time: ${S.estimate.sentence}`);
 
   assert.equal(S.fallback.basis, "line_fault");
@@ -67,4 +65,9 @@ test("the offline mock picks a sample by fault or incident", () => {
   assert.equal(q({ lineId: "l", faultCode: "E77" }), "none");
   assert.equal(q({ incidentId: "inc-none" }), "none");
   assert.equal(q({ incidentId: "inc-1" }), "machine_fault");
+});
+
+test("the card's sentence is the calibrated bound in words (brief 167)", () => {
+  assert.equal(upperSentence({ ...S.estimate, upper_minutes: 105, coverage_target: 0.8 }), "8 in 10 stops like this were running again within 1 h 45 min");
+  assert.equal(upperSentence(S.none), null);
 });

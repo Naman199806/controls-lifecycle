@@ -273,6 +273,7 @@ def _scan(ps: Sequence[Period], stops: Sequence[Stop]) -> list[Optional[_PeriodS
     by_machine: dict = {}
     for s in ss:
         by_machine.setdefault(s.machine_id, []).append(s)
+    secs = {id(s): (_sec(s.start), _sec(s.end)) for s in ss}     # each stop's seconds once, not once per period
     out: list[Optional[_PeriodScan]] = []
     for p in ps:
         lo, hi = _sec(p.start), _sec(p.end)
@@ -281,11 +282,10 @@ def _scan(ps: Sequence[Period], stops: Sequence[Stop]) -> list[Optional[_PeriodS
             continue
         cand = ss if p.machine_id is None else by_machine.get(p.machine_id, []) + by_machine.get(None, [])
         mine = [s for s in cand if _applies(s, p)]
-        excluded = _union(_clip(((_sec(s.start), _sec(s.end)) for s in mine if not s.oee_loss), lo, hi))
-        loss = _subtract(_union(_clip(((_sec(s.start), _sec(s.end)) for s in mine if s.oee_loss), lo, hi)),
-                         excluded)
-        unplanned = _subtract(_union(_clip(((_sec(s.start), _sec(s.end)) for s in mine
-                                            if s.oee_loss and not s.planned), lo, hi)), excluded)
+        excluded = _union(_clip((secs[id(s)] for s in mine if not s.oee_loss), lo, hi))
+        loss = _subtract(_union(_clip((secs[id(s)] for s in mine if s.oee_loss), lo, hi)), excluded)
+        unplanned = _subtract(_union(_clip((secs[id(s)] for s in mine if s.oee_loss and not s.planned), lo, hi)),
+                              excluded)
         hit = [s for s in mine if s.end > p.start and s.start < p.end]
         out.append(_PeriodScan(
             period_s=hi - lo, excluded_s=_length(excluded), unplanned_s=_length(unplanned),
@@ -293,6 +293,16 @@ def _scan(ps: Sequence[Period], stops: Sequence[Stop]) -> list[Optional[_PeriodS
             first_stop=max(min(s.start for s in hit), p.start) if hit else None,
             last_stop_end=min(max(s.end for s in hit), p.end) if hit else None))
     return out
+
+
+_Scans = dict  # id(period) -> its _PeriodScan (or None): the stops scanned once for every period of a report
+
+
+def _scan_all(periods: Sequence[Period], stops: Sequence[Stop]) -> "_Scans":
+    """One scan of the stop log for all the periods together (brief 167). A period's scan does not depend on the
+    other periods, so every OEE, grouping and the coverage warning can reuse it and give the same numbers."""
+    ps = list(periods)
+    return {id(p): sc for p, sc in zip(ps, _scan(ps, stops))}
 
 
 def _median_ppt(scans: Sequence[Optional[_PeriodScan]]) -> Optional[float]:
@@ -303,7 +313,7 @@ def _median_ppt(scans: Sequence[Optional[_PeriodScan]]) -> Optional[float]:
 
 
 def oee(periods: Sequence[Period], stops: Sequence[Stop], key: str = "all", *,
-        normal_period_minutes: Optional[float] = None) -> Oee:
+        normal_period_minutes: Optional[float] = None, _scans: Optional["_Scans"] = None) -> Oee:
     """OEE of all the given periods together, with the given stops applied to each period.
 
     `normal_period_minutes` is the normal planned production time of one period of this line, for the coverage
@@ -314,7 +324,7 @@ def oee(periods: Sequence[Period], stops: Sequence[Stop], key: str = "all", *,
     period_s = planned_s = unplanned_s = planned_loss_s = 0
     good = scrap = 0
     ideal_s = 0.0
-    scans = _scan(ps, stops)
+    scans = [_scans[id(p)] for p in ps] if _scans is not None else _scan(ps, stops)
     for p, sc in zip(ps, scans):
         if sc is None:
             continue
@@ -384,7 +394,7 @@ def _group_key(p: Period, by: GroupBy) -> Optional[str]:
 
 
 def oee_by(periods: Sequence[Period], stops: Sequence[Stop], by: GroupBy, *,
-           normal_period_minutes: Optional[float] = None) -> list[Oee]:
+           normal_period_minutes: Optional[float] = None, _scans: Optional["_Scans"] = None) -> list[Oee]:
     """OEE per line, machine (machine-level counts only), shift label or day (UTC date of the period
     start), sorted by key. The coverage warning compares each period with the normal period of all `periods`."""
     if by not in ("line", "machine", "shift", "day"):
@@ -394,8 +404,11 @@ def oee_by(periods: Sequence[Period], stops: Sequence[Stop], by: GroupBy, *,
         k = _group_key(p, by)
         if k is not None:
             groups[k].append(p)
-    normal = normal_period_minutes if normal_period_minutes is not None else normal_minutes(periods, stops)
-    return [oee(groups[k], stops, key=k, normal_period_minutes=normal) for k in sorted(groups)]
+    if _scans is None:    # one scan for all the groups, not one per group (brief 167)
+        _scans = _scan_all(periods, stops)
+    normal = (normal_period_minutes if normal_period_minutes is not None
+              else _median_ppt([_scans[id(p)] for p in sorted(periods, key=Period._key)]))
+    return [oee(groups[k], stops, key=k, normal_period_minutes=normal, _scans=_scans) for k in sorted(groups)]
 
 
 def normal_minutes(periods: Sequence[Period], stops: Sequence[Stop]) -> Optional[float]:
@@ -526,18 +539,19 @@ def line_report(periods: Sequence[Period], stops: Sequence[Stop], *, start: date
     cur = [p for p in periods if _in(p, start, end)]
     prev = [p for p in periods if _in(p, prev_start, start)]
     cur_stops = [s for s in stops if s.end > start and s.start < end]
-    normal = normal_minutes(cur + prev, stops)
-    current = oee(cur, stops, key="current", normal_period_minutes=normal)
-    previous = oee(prev, stops, key="previous", normal_period_minutes=normal)
+    scans = _scan_all(cur + prev, stops)          # once per call, for every period and every grouping below
+    normal = _median_ppt([scans[id(p)] for p in sorted(cur + prev, key=Period._key)])
+    current = oee(cur, stops, key="current", normal_period_minutes=normal, _scans=scans)
+    previous = oee(prev, stops, key="previous", normal_period_minutes=normal, _scans=scans)
     basis = current.inputs.period_minutes or _min((end - start).total_seconds())
     planned_s = _length(_union(_clip(((_sec(s.start), _sec(s.end)) for s in cur_stops if s.planned),
                                      _sec(start), _sec(end))))
     return LineReport(
         line_id=line_id, window=Window(start=start, end=end), previous_window=Window(start=prev_start, end=start),
         current=current, previous=previous, change=compare(current, previous),
-        trend=oee_by(cur, stops, "day", normal_period_minutes=normal),
-        by_shift=oee_by(cur, stops, "shift", normal_period_minutes=normal),
-        by_machine=oee_by(cur, stops, "machine", normal_period_minutes=normal),
+        trend=oee_by(cur, stops, "day", normal_period_minutes=normal, _scans=scans),
+        by_shift=oee_by(cur, stops, "shift", normal_period_minutes=normal, _scans=scans),
+        by_machine=oee_by(cur, stops, "machine", normal_period_minutes=normal, _scans=scans),
         pareto_reason=pareto(cur_stops, "reason", start=start, end=end),
         pareto_machine=pareto(cur_stops, "machine", start=start, end=end),
         top_losses=pareto(cur_stops, "machine_reason", start=start, end=end)[:top],
