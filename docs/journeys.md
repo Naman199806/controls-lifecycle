@@ -13,17 +13,26 @@ cd tests/browser
 npx playwright test -c journeys/playwright.config.ts              # builds apps/web, serves it, runs the journeys
 MOCK_PORT=3144 SKIP_WEB_BUILD=1 npx playwright test -c journeys/playwright.config.ts   # reuse a build, own port
 JOURNEY_SHOTS=1 ...                                                # also writes docs/screenshots/144/
+npx playwright test --project=journeys --workers=2                 # the CI step (shared config, after the mock shards)
 ```
 
 Use your own `MOCK_PORT` when other workspaces run on this machine: port 3100 is often another checkout's server,
 and a journey then tests the wrong build.
+
+**In CI (brief 159).** The 13 journeys (6 journeys at 1440 and 390, plus the no-URL-bar guard) run in the
+browser-mock job after the mock shards: `npx playwright test --project=journeys --workers=2`, about 30 seconds on the
+mock build the shards already made. A journey that breaks fails the job, so a moved link is noticed the day it moves.
+
+**Selectors.** Journeys find things by role and name, never by position: `j.sidebar("Settings")` finds a sidebar
+link by name (on a phone it opens the phone bar's More first; if the sidebar folds into sections, brief 162, it
+opens them until the link shows), and `j.fromMenu(button, item)` opens a menu button and returns its item.
 
 ## Checks on every step
 
 | Check | How |
 |---|---|
 | The next action is visible without scrolling more than one screen | `j.next(target)`: the target is on screen or less than one more screen below where the person is |
-| The same number shows the same value on every page | `j.remember(key, value, where)`: the first page sets it, every later page must match |
+| The same number shows the same value on every page | `j.remember(key, value, where)`: the first page sets it, every later page must match. With `known` (a listed break), a mismatch is an open row instead |
 | No step needs the URL bar | a journey opens one address with `j.start` (a bookmark, the link in an alert); `no-url-bar.journey.spec.ts` fails any `page.goto` in a journey |
 | Back returns where you were | `j.go(link, url)`: click, check, Back, check, Forward, check |
 | No console errors | every console error or uncaught page error during a step fails it |
@@ -36,25 +45,44 @@ not fix in this brief is an **open** row: listed in the table and below, never s
 
 1. **Line owner's morning** (engineer, home line Filler line 1). Opens Home: OEE today (the last 24 hours) and this
    week. Sees the biggest loss of the week, opens it (the machine's downtime by reason), then the line story to see
-   what is being done. Opens the results and exports the one-page summary. *Checks:* OEE this week, the biggest
-   loss and its minutes are the same on Home, the machine page and the line story.
+   what is being done. Opens **Results** (brief 141: Settings › Plan, the pilot against its baseline) and exports the
+   results PDF. *Checks:* OEE this week, the biggest loss and its minutes are the same on Home, the machine page and
+   the line story.
 2. **Tech at 2 a.m., phone width** (maintenance). A stop alert arrives (the notification opens My alerts). Opens it:
    troubleshoot opens on E-415. Asks, gets a cited answer, taps citation 1 and opens the cited manual page (p.14).
    Finds the spare 22F-D013N104 and where the nearest one is. Opens an incident and logs what worked. Marks the
    answer right.
-3. **Maintenance manager's week**. Opens the line, its recurring problems, the open incidents, the spares to buy,
-   the review queue. Approves one suggestion and sees it reflected: the queue count and the sidebar badge both drop
-   by one. *Checks:* open incidents on the line page equal the incident list; queue count equals the badge.
-4. **New plant admin, day one**. Signs in (demo mode), opens the new site, adds a line, opens its onboarding,
+3. **Maintenance manager's week**. Opens the line; its Overview leads with the **biggest loss** (the repeat stop that
+   cost the most minutes this week, "what to fix first") and opens what is being done about it. Then the open stops
+   (line Overview, the line's Work page, the incident list), the spares to buy, the review queue. Approves one
+   suggestion and sees it reflected: the queue count and the sidebar badge both drop by one. *Checks:* open stops on
+   the Work page equal the incident list (and the Overview, an open row while they differ); queue count equals the
+   badge.
+4. **New plant admin, day one**. Signs in (demo mode), opens the new site, adds a line, opens its onboarding (line
+   Overview › More actions › Onboard this line),
    uploads a messy work-order export (title rows, blank rows, mixed dates and units, names typed several ways),
    sees the day-one report, invites a tech from Settings › Team.
 5. **Investor demo**. Starts "Take the tour", goes start to finish, resets the demo.
-6. **Founder**. The pipeline, a letter of intent (Design partners › New letter of intent), a case study draft
+6. **Founder**. Design partners (the deck counts; the pipeline of brief 142 is not walked yet), a letter of intent (Design partners › New letter of intent), a case study draft
    (Settings › Case studies › Build a case study).
 
 ## Breaks found
 
-### Fixed in this brief (smallest change each)
+### Brief 159: steps rewritten after the tidy pages (143) and Results (141)
+
+On 2026-12-10, 8 of 13 journeys failed on main: the app worked, the tests pointed at links that had moved.
+
+| Journey | Step | Was | Now |
+|---|---|---|---|
+| 1 | Open Results | Stand-in: line Overview › "Onboard this line" › Pilot tracker chip | Results (brief 141, `RESULTS_HREF`): sidebar Settings › Plan; the spec checks the URL against `features/focus/items.ts` |
+| 1 | Export the one-page summary | "Download pilot report" on onboarding | "Results PDF" on Results; offline it says "Sample data: the PDFs are made by the API." |
+| 3 | Repeat stops | link "Recurring …" (problem-solving reports) under the cockpit | the line Overview's **Biggest loss** card (stops and minutes), then its "Being worked on: …" link |
+| 3 | Open work | "Open incidents and actions" tile (gone since 143) | Overview's Open stops, the line's Work page ("N open: 1 stop, …"), the incident list |
+| 3, 4, 6 | Sidebar | `getByRole("navigation", { name: "Primary" })` after the first button named More/Menu (on a line page that is the line tabs' More) | `j.sidebar(name)`: the phone bar's More, then the link by name; opens folded sections (brief 162) |
+| 4 | Open the onboarding | `main` link "Onboard this line" | line Overview › "More actions" menu › "Onboard this line" (`j.fromMenu`) |
+| 2 | Ask | button "Ask" (also matched the "More · Ask / fault code" tab) | `{ name: "Ask", exact: true }` |
+
+### Fixed in brief 144 (smallest change each)
 
 | # | Journey | Break | Fix |
 |---|---|---|---|
@@ -74,22 +102,27 @@ not fix in this brief is an **open** row: listed in the table and below, never s
 
 | Journey | Break | Owner / why not here |
 |---|---|---|
-| 1 | No **Results** page on main. Stand-in: Line › Onboard this line › Pilot tracker. | Brief 141 (pilot focus). |
-| 1 | The pilot sample is another synthetic line ("Akron bottling", Filler / Capper, $25K an hour); its numbers match neither Home nor the line story. | `features/onboarding/pilot-demo.ts`; brief 147 (one demo story). |
+| 1 | The Results sample is its own pilot: day 1 is 4 Jan 2027, repeat-fault MTTR 48 → 37 min; the line overview shows MTTR 52.8 → 31.5 min this week against the baseline. | `features/plans` offline sample vs `features/focus` mock; brief 147 (one demo story). |
+| 1, 3 | Two "biggest loss" answers for Filler line 1: Home's cockpit says Cap jam on the cap press, the line Overview says E-101 on the Filler PLC cell (7 stops, 270 min). The journeys check each page against its own neighbours, not against each other. | Cockpit mock (top losses by OEE reason) vs focus mock (repeat stops from work orders); brief 140 (one impact rule). |
 | 1 | Three costs of downtime: Home $12,000 an hour, onboarding $25K an hour, machine rates $900–$6,000 an hour (line story: 8 h cost $20,315). | Brief 140 (one impact rule). |
 | 1 | The line story's "What we are doing" is about the infeed jam; nothing addresses the biggest loss (Cap jam). | Demo data (brief 147). |
-| 1, 3, 4 | On the line page "Onboard this line" and the recurring problems sit below the cockpit (~2,300–3,100 px on a phone). | Line page layout; brief 141 puts Results in the sidebar. |
-| 2 | "Was this answer right?" is at the very end of a long answer: ~3,500 px below at 1440, ~5,000 px at 390. The citation list is also far on a phone. | Troubleshoot answer layout (needs a design call: a sticky feedback bar). |
+| 2 | "Was this answer right?" is at the very end of a long answer: ~3,500 px below at 1440, ~4,900 px at 390. The citation list is also far on a phone. | Troubleshoot answer layout (needs a design call: a sticky feedback bar). |
 | 2 | Back, Forward, Back from a manual page leaves its page drawer over the troubleshoot answer. Closing the drawer first avoids it. | Next keeps the hidden route mounted; needs a look at the drawer (portal or route-change close). |
 | 2 | Stock chip on 22F-D013N104 says "1 on shelf · T-4" while the row says 0 on the shelf here (the one is in Toledo). Alert "1756-IB16: 0 on the shelf" vs the manuals chip "3 on shelf · T-1". | `components/parts` stock chip (shared). |
 | 2 | The manual is "CP-200 maintenance manual.pdf" on the Manuals tab and "CP-200 manual.pdf" in answers; the fixes panel cites p.31 of a 14-page manual. | Demo data. |
 | 2 | The demo's only open stop (F-231 on the filler) has no OEM entry, fix or manual page; the rich path is E-415 on the cap press. | Demo data (brief 147). |
 | 2 | Home says "Lubricate chain: PM on Cap press 10 days overdue"; My work says "No PMs due on your machines today". | PM mock vs cockpit mock. |
 | 3 | No workspace fits a maintenance manager: Manager has no Review or Spares, Maintenance has no Review or line pages. The journey uses Line engineer. | Personas (brief 104 follow-up). |
-| 3 | No list of repeat stops (same fault, same machine, 14 days); only problem-solving reports marked recurring. | Brief 140. |
+| 3 | Open stops on Filler line 1: the line Overview lists two (the infeed jam as E-101, and "Cap press starved", `inc-demo-press`); the Work page and the incident list show one (the infeed jam as F-231). | `features/focus` mock vs incidents mock; brief 147. |
+| 3 | Nothing links to the repeat stops found in work orders (`/work-orders/stops`, brief 149): the Biggest loss card names one fault, the list is reached only by URL. | Shell nav or the Biggest loss card (brief 162 / line layout). |
 | 3 | The sidebar badge still refetches only on navigation. | Shell (integration note). |
 | 4 | Offline, the day-one report is the sample report whatever the file says. | Only the API reads the export. |
-| 4 | The day-one report card is third on the onboarding page, under the cost and five file cards. | Onboarding layout. |
+| 4 | The day-one report card is third on the onboarding page, under the cost and five file cards (~1,800 px below at 1440, ~3,500 px at 390). | Onboarding layout. |
 | 5 | "Reset demo" lives only on the tour card: after Finish, the only way back is to start the tour again. | Tour (brief 137 follow-up). |
-| 6 | No **pipeline** page on main. | Brief 142. |
-| 6 | Nothing links to `/admin/design-partners`; the founder starts from a bookmark. Its breadcrumb reads "Admin › Settings". | Shell nav (platform-admin link). |
+| 6 | The pipeline (`/admin/pipeline`, brief 142) is on main, but nothing links to it; the journey still takes the deck counts from Design partners. | Shell nav (platform-admin link); walking the pipeline is a follow-up. |
+| 6 | Nothing in the nav links to `/admin/design-partners` (only the pipeline does); the founder starts from a bookmark. Its breadcrumb reads "Admin › Settings". | Shell nav (platform-admin link). |
+
+Closed since brief 144: no Results page (brief 141 added it), "Onboard this line" and the recurring problems
+below the cockpit (brief 143: the Overview answers first, the onboarding is in More actions), the pilot tracker
+sample line ("Akron bottling", no longer on the line owner's path), no list of repeat stops (brief 149:
+`/work-orders/stops`, though nothing links to it yet).

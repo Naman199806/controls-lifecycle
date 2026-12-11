@@ -2,8 +2,8 @@ import { defineConfig } from "@playwright/test";
 import base from "../playwright.config";
 
 /**
- * Brief 144 persona journeys, runnable on their own until the shared config gets a `journeys` project
- * (see the PR's integration notes):
+ * Brief 144 persona journeys, runnable on their own with only the mock web server (CI uses the shared config's
+ * `journeys` project instead: `npx playwright test --project=journeys --workers=2`, brief 159):
  *
  *   cd tests/browser && npx playwright test -c journeys/playwright.config.ts
  *

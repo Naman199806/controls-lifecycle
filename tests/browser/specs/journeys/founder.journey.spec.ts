@@ -3,13 +3,13 @@ import { WIDTHS, runJourney } from "../../journeys/journey";
 
 /**
  * Journey 6, the founder (docs/journeys.md): the pipeline, a letter of intent, a case study draft.
- * The pipeline (brief 142) is not on main yet; the founder pages are reached from a bookmark (nothing links to them).
+ * The founder pages are reached from a bookmark (nothing in the app links to them, the pipeline of brief 142 included).
  */
 for (const size of WIDTHS) {
   test(`founder @ ${size.width}`, async ({ page }, info) => {
     await runJourney(page, info, "Founder", size)(async (j) => {
       const main = page.getByRole("main");
-      j.open("Pipeline", "No pipeline page on main: brief 142 adds /admin/pipeline. The deck counts come from Design partners for now.");
+      j.open("Pipeline", "The pipeline (brief 142, /admin/pipeline) is on main but nothing in the app links to it; this journey still takes the deck counts from Design partners (walking the pipeline is a follow-up).");
       j.open("Reach the founder pages", "Nothing in the app links to /admin/design-partners (platform admins only); the founder starts from a bookmark.");
 
       await j.step("Open Design partners from a bookmark: the counts for the deck", async () => {
@@ -40,11 +40,7 @@ for (const size of WIDTHS) {
       });
 
       await j.step("Open case studies from Settings", async () => {
-        if (j.phone) await page.getByRole("button", { name: /^(Open menu|Menu|More)$/ }).first().click();
-        // Brief 162: Settings sits in the Admin section, which starts shut unless the person is a known admin.
-        const admin = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Admin/ });
-        if ((await admin.getAttribute("aria-expanded")) === "false") await admin.click();
-        await j.go(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Settings" }), /\/settings\/team$/);
+        await j.go(await j.sidebar("Settings"), /\/settings\/team$/);
         await j.go(main.getByRole("link", { name: /^Case studies/ }), /\/settings\/case-studies$/, undefined,
           j.phone ? "On a phone Settings lists its 13 pages above the page itself; Case studies is 11th." : undefined);
       });

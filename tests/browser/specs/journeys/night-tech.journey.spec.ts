@@ -30,7 +30,8 @@ for (const size of WIDTHS) {
       });
 
       await j.step("Troubleshoot the fault code: a cited answer", async () => {
-        const ask = main.getByRole("button", { name: "Ask" });
+        // exact: the "More · Ask / fault code" tab is also a button with "Ask" in its name.
+        const ask = main.getByRole("button", { name: "Ask", exact: true });
         await j.next(ask, "Ask");
         await ask.click();
         await expect(answer.getByText("WO-1142").filter({ visible: true }).first()).toBeVisible();
@@ -97,7 +98,7 @@ for (const size of WIDTHS) {
         await page.goBack();                                        // the new-incident form
         await page.goBack();                                        // the answer
         await expect(page).toHaveURL(/\/machines\/mach-press\/troubleshoot\?code=E-415$/);
-        if (!(await answer.count())) await main.getByRole("button", { name: "Ask" }).click();
+        if (!(await answer.count())) await main.getByRole("button", { name: "Ask", exact: true }).click();
         const right = answer.getByRole("button", { name: "Right", exact: true });
         await j.next(right, "Was this answer right?", "\"Was this answer right?\" is at the very end of a long answer (sources and citation checks come first), at every width.");
         await right.click();

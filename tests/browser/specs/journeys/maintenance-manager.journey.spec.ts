@@ -2,30 +2,20 @@ import { expect, test } from "@playwright/test";
 import { WIDTHS, runJourney } from "../../journeys/journey";
 
 /**
- * Journey 3, the maintenance manager's week (docs/journeys.md): repeat stops, open work, parts at risk, the review
+ * Journey 3, the maintenance manager's week (docs/journeys.md): repeat stops (the line's biggest loss), open stops,
+ * parts at risk, the review
  * queue, approve one item, see it reflected where it appears.
  */
 const NO_WORKSPACE = "No workspace fits a maintenance manager: Manager has no Review or Spares in its sidebar, Maintenance has no Review or line pages. The journey uses Line engineer, the full sidebar.";
+const OVERVIEW_STOPS = "Offline, the line overview's Open stops (features/focus mock) lists two (the infeed jam as E-101, and \"Cap press starved\", inc-demo-press) while the incident list and the line's Work page show one (the infeed jam as F-231). Demo data (brief 147).";
 
 for (const size of WIDTHS) {
   test(`maintenance manager's week @ ${size.width}`, async ({ page }, info) => {
     await runJourney(page, info, "Maintenance manager's week", size)(async (j) => {
       await j.as({ persona: "engineer", home_line_id: "line-a1" });
       const main = page.getByRole("main");
-      // On a phone the sidebar sits behind the menu button; on a desk it is always there.
-      // Brief 162: modules sit in sections that fold open; open the module's section when it is shut.
-      const nav = async (name: string | RegExp, section?: string) => {
-        if (j.phone) {
-          const menu = page.getByRole("button", { name: /^(Open menu|Menu|More)$/ }).first();
-          await menu.click();
-        }
-        const primary = page.getByRole("navigation", { name: "Primary" });
-        if (section) {
-          const head = primary.getByRole("button", { name: new RegExp(`^${section}`) });
-          if ((await head.getAttribute("aria-expanded")) === "false") await head.click();
-        }
-        return primary.getByRole("link", { name });
-      };
+      // The sidebar by role and name (j.sidebar): on a phone it opens the menu first.
+      const nav = (name: string | RegExp) => j.sidebar(name);
       j.open("Pick a workspace", NO_WORKSPACE);
       const queueCount = async () =>
         ((await main.getByText(/^\d+\s*waiting$/).filter({ visible: true }).first().innerText()).match(/(\d+)/)?.[1] ?? "");
@@ -35,27 +25,37 @@ for (const size of WIDTHS) {
         await j.go(main.getByRole("link", { name: "Open the line" }), /\/lines\/line-a1$/);
       });
 
-      await j.step("Repeat stops: the line's recurring problems", async () => {
-        const recurring = main.getByRole("link", { name: /^Recurring / }).first();
-        await j.go(recurring, /\/incidents\/inc-pal-2\/report\?id=rep-8d-1$/, async () => {
-          await expect(main.getByText(/8D|Palletizer drops cartons/).filter({ visible: true }).first()).toBeVisible();
-        }, "The line page lists recurring problems under the cockpit and live machines: far down, most of all on a phone.");
+      await j.step("Repeat stops: the biggest loss, what to fix first", async () => {
+        // Since brief 143 the line Overview leads with the repeat stop that cost the most time this week.
+        const loss = main.getByRole("region", { name: "Biggest loss" });
+        await j.next(loss, "the biggest loss card");
+        await expect(loss, "the card counts the repeat stops and their minutes").toContainText(/\d+ stops?, \d[\d,.]* (min|h)/);
+        const doing = loss.getByRole("link", { name: /^Being worked on: / });
+        const title = (await doing.innerText()).replace(/^Being worked on:\s*/, "");
+        await j.go(doing, /\/incidents\/[^/?]+$/, async () => {
+          await expect(main.getByText(title).filter({ visible: true }).first()).toBeVisible();
+        });
         await page.goBack();
+        await expect(page).toHaveURL(/\/lines\/line-a1$/);
       });
-      j.open("Repeat stops across the line", "There is no list of repeat stops (same fault, same machine, 14 days) on main: brief 140 defines the rule. Only problem-solving reports marked recurring are shown.");
+      j.open("Repeat stops across the line", "Nothing in the app links to the repeat stops found in work orders (/work-orders/stops, brief 149): the Biggest loss card names one fault, the full list is reached only by URL.");
 
-      await j.step("Open work: the open incidents", async () => {
-        const tile = main.getByRole("link", { name: /^Open incidents and actions/ });
-        await j.next(tile, "Open incidents and actions");
-        j.remember("Open incidents on Filler line 1", (await tile.innerText()).match(/actions\s*(\d+)/)?.[1] ?? "", "the line overview");
-        await j.go(tile, /\/incidents$/);
+      await j.step("Open work: the open stops", async () => {
+        const stops = main.getByRole("list", { name: "Open stops" }).getByRole("listitem");
+        await expect(stops.first()).toBeVisible();
+        const onOverview = String(await stops.count());
+        await j.go(main.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Work" }), /\/lines\/line-a1\/work$/);
+        const summary = await main.getByRole("status").filter({ hasText: / open: / }).first().innerText();
+        j.remember("Open stops on Filler line 1", summary.match(/(\d+) stops?\b/)?.[1] ?? "0", "the line's Work page");
+        await j.go(await nav("Incidents"), /\/incidents$/);
         const open = main.getByRole("link", { name: /^Open Sev/ });
         await expect(open.first()).toBeVisible();
-        j.remember("Open incidents on Filler line 1", String(await open.count()), "the incident list");
+        j.remember("Open stops on Filler line 1", String(await open.count()), "the incident list");
+        j.remember("Open stops on Filler line 1", onOverview, "the line overview's Open stops", OVERVIEW_STOPS);
       });
 
       await j.step("Parts at risk: spares to buy", async () => {
-        await j.go(await nav("Spares", "Parts"), /\/spares/, async () => {
+        await j.go(await nav("Spares"), /\/spares/, async () => {
           await expect(page.getByRole("heading", { level: 1, name: "Spares to buy" })).toBeVisible();
         });
         const critical = main.getByText("Critical", { exact: true }).filter({ visible: true }).first().locator("..");
@@ -64,7 +64,7 @@ for (const size of WIDTHS) {
 
       let waiting = 0;
       await j.step("Open the review queue", async () => {
-        const link = await nav(/^Review/, "Improve");
+        const link = await nav(/^Review/);
         const badge = (await link.innerText()).match(/\d+/)?.[0] ?? "";
         await j.go(link, /\/review$/, async () => {
           await expect(page.getByRole("heading", { level: 1, name: "Review queue" })).toBeVisible();
@@ -92,7 +92,7 @@ for (const size of WIDTHS) {
         j.remember("Review items waiting after approving one", String(waiting - 1), "the review queue");
         // The badge refetches when the page changes (shell: usePendingCount); open Home and read it there.
         await j.go(await nav("Home"), /\/$/);
-        const link = await nav(/^Review/, "Improve");
+        const link = await nav(/^Review/);
         await expect(link, "the sidebar badge shows one fewer").toContainText(String(waiting - 1));
         j.remember("Review items waiting after approving one", (await link.innerText()).match(/\d+/)?.[0] ?? "", "the sidebar badge");
         if (j.phone) await page.keyboard.press("Escape");
