@@ -268,7 +268,7 @@ def _stops(events: list[Any]):
 
     return [Stop(line_id=str(e.line_id) if e.line_id else None,
                  machine_id=str(e.machine_id) if e.machine_id else None, start=e.started_at,
-                 end=e.ended_at, planned=e.planned, reason_code=e.reason_code,
+                 end=e.ended_at, planned=e.planned, oee_loss=getattr(e, "oee_loss", None), reason_code=e.reason_code,
                  reason_text=e.reason_text, ref=f"{e.source_file} row {e.source_row}")
             for e in events]
 

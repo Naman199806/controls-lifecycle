@@ -67,7 +67,7 @@ def test_heavy_clay_imported_as_published_and_impact_matches_the_oee_record(resu
     assert (after["imported"], after["stored"], after["skipped"]) == (25, 25, 0)   # blank export rows not counted
     assert before["stop_types_kept"] and after["stop_types_kept"]
     assert (before["stored_planned"], before["stored_unplanned"]) == (5, 30)
-    assert before["mapped_by_person"] == {"Productcode": "notes", "Stop": "fault_code", "StopGroup": "reason"}
+    assert before["mapped_by_person"] == {"Stop": "fault_code", "StopGroup": "reason"}
     assert before["matched_machines"] == 35
     imp = hc["impact"]
     # 400 unplanned min over 12 days and 220 over 14 days, per 30 days: 1000 - 471.4 = 528.6 on both sides
