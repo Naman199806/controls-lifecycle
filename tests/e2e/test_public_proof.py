@@ -28,11 +28,18 @@ def engine():
     url = os.environ.get("STORE_TEST_DATABASE_URL")
     if not url:
         pytest.skip("STORE_TEST_DATABASE_URL not set")
+    import api.db
     from scripts.public_proof import run
 
+    # run.App points api.db.get_engine at this module's database for good; put it back so later modules
+    # (each on a fresh database, tests/e2e/conftest.py) don't reach this one after it is dropped.
+    real_get_engine = api.db.get_engine
     eng = run.connect(url)
-    yield eng
-    eng.dispose()
+    try:
+        yield eng
+    finally:
+        api.db.get_engine = real_get_engine
+        eng.dispose()
 
 
 @pytest.fixture(scope="module")

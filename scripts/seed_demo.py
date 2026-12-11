@@ -137,10 +137,11 @@ def _resolve_owner(engine, owner_email: str | None) -> uuid.UUID:
                 f"No Supabase Auth user with email {owner_email!r}. Create one first: "
                 "Supabase dashboard > Authentication > Users > Add user.")
         return row.id
-    with service_session(engine) as s:
-        s.conn.execute(text("insert into auth.users (id) values (:u) on conflict do nothing"),
-                       {"u": DEMO_USER_ID})
-        return DEMO_USER_ID
+    # As the connecting (owner) role too: service_role has no grant on auth.users, here or on Supabase.
+    with engine.begin() as conn:
+        conn.execute(text("insert into auth.users (id) values (:u) on conflict do nothing"),
+                     {"u": DEMO_USER_ID})
+    return DEMO_USER_ID
 
 
 def _bootstrap_tenant(engine, user_id: uuid.UUID) -> None:
