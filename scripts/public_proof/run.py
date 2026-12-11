@@ -47,7 +47,11 @@ from scripts.public_proof import backtest as bk  # noqa: E402
 from scripts.public_proof import convert as cv  # noqa: E402
 from scripts.public_proof import fetch as ft  # noqa: E402
 
-METHOD_VERSION = "public-proof-1"
+METHOD_VERSION = "public-proof-2"   # 2: rerun after the importer and input-check fixes (PR #195)
+# The first published run (public-proof-1, before PR #195), kept as history on the page: the import then rebuilt
+# each duration from minute-rounded start/end, and input checks read at most 20,000 rows of one import.
+HISTORY_PUBLIC_PROOF_1 = {"gap_minutes_per_month": -45.7, "gap_pct": -24.6,
+                          "piade_s_1_not_checked": 12614, "piade_s_1_stops": 32614, "row_cap": 20000}
 RESULTS = ROOT / "docs" / "public-proof" / "results.json"
 PAGE = ROOT / "apps" / "landing" / "proof.html"
 SCOPES = frozenset({"plant:read", "plant:write", "ingest:write", "review:write"})
@@ -203,7 +207,7 @@ def input_checks(app: App, line_id: Any, import_id: str) -> dict:
     with app.session() as s:
         unplanned = one_or_none(s, "select count(*) as n from downtime_event where import_id = :i and not planned",
                                 i=import_id).n
-    return {"checked": out.checked, "unplanned_in_import": unplanned,
+    return {"checked": out.checked, "unplanned_in_import": unplanned, "rows_total": out.rows_total,
             "not_checked": max(unplanned - out.checked, 0), "row_cap": ics.MAX_IMPORT_ROWS,
             "flagged_rows": out.flagged, "flags_by_rule": dict(sorted(by_rule.items())), "excluded": 0}
 
@@ -337,8 +341,8 @@ def heavy_clay(app: App, folder: Path, errors: list[dict]) -> dict:
             },
             "rounding": {
                 "note": ("The logs' start and end times are to the minute; their duration column is to 0.1 min. The "
-                         "table import takes end minus start when both are given, so whole-minute times lose part "
-                         "of each stop. These are the log's duration column minus Racklore's stored minutes."),
+                         "table import now takes the duration column when it agrees with end minus start within a "
+                         "minute. These are the log's duration column minus Racklore's stored minutes."),
                 "minutes_lost_before": cv._round(before_log.unplanned_minutes - r.baseline.downtime_minutes),
                 "minutes_lost_after": cv._round(after_log.unplanned_minutes - r.pilot.downtime_minutes),
                 "per_stop_before": cv._round((before_log.unplanned_minutes - r.baseline.downtime_minutes)
@@ -347,6 +351,7 @@ def heavy_clay(app: App, folder: Path, errors: list[dict]) -> dict:
                                             / max(r.pilot.stops, 1), 2),
             },
             "after_gap_minutes_per_month": cv._round(ours["after_minutes_per_month"] - ind["after_minutes_per_month"]),
+            "history_public_proof_1": HISTORY_PUBLIC_PROOF_1,
         }
     except Exception as e:  # noqa: BLE001
         errors.append(_err("heavy_clay.impact", e))

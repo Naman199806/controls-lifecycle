@@ -101,12 +101,14 @@ def _impact(p: Page) -> str:
         </dl>
         <p class="proof-text">{verdict} <strong>Where the gap comes from.</strong> The stop logs give start and end
         times to the whole minute, and a separate duration column, <code>StopDuration(min)</code>, to a tenth of a
-        minute. Our import rebuilds each duration from end minus start and ignores that column, so it loses part of
-        each stop: {p.n("heavy_clay.impact.rounding.minutes_lost_before")} minutes
-        before ({p.n("heavy_clay.impact.rounding.per_stop_before", "d2")} per stop) and
+        minute. Our table import now takes that duration whenever it agrees with end minus start within a minute.
+        Between the log's own duration column and what Racklore stored, {p.n("heavy_clay.impact.rounding.minutes_lost_before")}
+        unplanned minutes differ before ({p.n("heavy_clay.impact.rounding.per_stop_before", "d2")} per stop) and
         {p.n("heavy_clay.impact.rounding.minutes_lost_after")} after ({p.n("heavy_clay.impact.rounding.per_stop_after", "d2")}
-        per stop). The log's own duration column agrees with the OEE exports to within a few minutes per day (table
-        below). We report the number as our app computes it today; the import fix is logged as an open item.</p>
+        per stop); what is left of the gap is the stop log and the OEE exports counting slightly different time
+        (table below). Our first run, before that importer fix, rebuilt every duration from the minute-rounded times
+        and showed a gap of {p.n("heavy_clay.impact.history_public_proof_1.gap_minutes_per_month")} minutes per month
+        ({p.n("heavy_clay.impact.history_public_proof_1.gap_pct", "d1")}%).</p>
         <div class="proof-table-wrap">
           <table class="proof-table">
             <caption>Both sides, per 30 calendar days of each campaign</caption>
@@ -205,6 +207,24 @@ def _relabels(p: Page) -> str:
 # "Roughly level": typical errors within 0.1 min and coverage within 5 points of each other.
 LEVEL_ERROR_MINUTES = 0.1
 LEVEL_COVERAGE = 0.05
+
+
+def _coverage(p: Page) -> str:
+    """Whether the checks read every row, from the results (they read at most 20,000 rows in our first run)."""
+    keys = ["heavy_clay.input_checks.before", "heavy_clay.input_checks.after"] + [
+        f"piade.input_checks.{m}" for m in p.v("piade.input_checks")]
+    missed = sum(p.v(k + ".not_checked") or 0 for k in keys)
+    h = "heavy_clay.impact.history_public_proof_1"
+    then = (f"In our first run the checks read at most {p.n(h + '.row_cap', 'int')} rows of one import, so "
+            f"{p.n(h + '.piade_s_1_not_checked', 'int')} of {p.n(h + '.piade_s_1_stops', 'int')} stops on the largest "
+            "machine were never checked.")
+    if missed == 0:
+        return (f"Every unplanned stop of every import was checked, including all "
+                f"{p.n('piade.input_checks.s_1.checked', 'int')} on the largest machine. " + then
+                + " The checks now read an import in pages, up to a safety limit of "
+                f"{p.n('heavy_clay.input_checks.before.row_cap', 'int')} rows.")
+    return (f"Some stops were not checked: the checks read at most "
+            f"{p.n('heavy_clay.input_checks.before.row_cap', 'int')} rows of one import. " + then)
 
 
 def _backtest(p: Page) -> str:
@@ -309,9 +329,7 @@ def _checks(p: Page) -> str:
           <h2 id="checks-title">Which rows our input checks would ask a person about.</h2>
           <p class="section-lede">After an import, fixed rules flag rows that look unusual for that line (very long
           stops, overlaps, stops far outside the line's own history) so a person can keep, fix or exclude them. Here
-          we only count the flags. Nothing was excluded: every number above uses every row. One miss: the checks read
-          at most {p.n("heavy_clay.input_checks.before.row_cap", "int")} rows of one import, so on the largest machine
-          {p.n("piade.input_checks.s_1.not_checked", "int")} stops were not checked at all.</p>
+          we only count the flags. Nothing was excluded: every number above uses every row. {_coverage(p)}</p>
         </div>
         <div class="proof-table-wrap">
           <table class="proof-table">
