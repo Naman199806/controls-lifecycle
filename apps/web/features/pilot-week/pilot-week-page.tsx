@@ -119,19 +119,20 @@ function CopyText({ page }: { page: PilotWeek }) {
   );
 }
 
-function WeekPicker({ page, onPick }: { page: PilotWeek; onPick: (w: number) => void }) {
+function WeekPicker({ page, onPick, latest }: { page: PilotWeek; onPick: (w: number) => void; latest: number }) {
   const weeks = Array.from({ length: page.weeks_total }, (_, i) => i + 1);
   return (
     <nav aria-label="Pilot week" className="flex flex-wrap gap-1.5 print:hidden">
       {weeks.map((w) => (
         <Button key={w} size="sm" variant={w === page.week ? "primary" : "secondary"} aria-current={w === page.week ? "page" : undefined}
+          disabled={w > latest} title={w > latest ? "Not started yet" : undefined}
           onClick={() => onPick(w)}>Week {w}</Button>
       ))}
     </nav>
   );
 }
 
-function Body({ page, onPick }: { page: PilotWeek; onPick: (w: number) => void }) {
+function Body({ page, onPick, latest }: { page: PilotWeek; onPick: (w: number) => void; latest: number }) {
   const a = page.answers;
   const rest = page.flags.slice(page.to_raise.length);
   return (
@@ -144,7 +145,7 @@ function Body({ page, onPick }: { page: PilotWeek; onPick: (w: number) => void }
           <Button size="sm" onClick={() => window.print()}>Print or save as PDF</Button>
         </div>} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <WeekPicker page={page} onPick={onPick} />
+        <WeekPicker page={page} onPick={onPick} latest={latest} />
         <p className="flex items-center gap-2 text-sm">
           <span className="text-ink-muted">Status</span>
           <Badge tone={RAG_TONE[page.status]}>{RAG_LABEL[page.status]}</Badge>
@@ -204,6 +205,9 @@ function Body({ page, onPick }: { page: PilotWeek; onPick: (w: number) => void }
 export function PilotWeekPage({ planId }: { planId: string }) {
   const [week, setWeek] = useState<number | undefined>(undefined);
   const { data, error, reload } = useLoad(() => getPilotWeek(planId, week), [planId, week]);
+  // The current week, from the first load (no week asked): later weeks have not started and cannot be opened.
+  const [latest, setLatest] = useState<number | null>(null);
+  if (data && week === undefined && data.is_current && latest !== data.week) setLatest(data.week);
   return (
     <div className="mx-auto max-w-[1400px] space-y-4">
       {error ? (
@@ -216,7 +220,7 @@ export function PilotWeekPage({ planId }: { planId: string }) {
         </div>
       ) : null}
       {!data && !error && <SkeletonRows rows={8} />}
-      {data && <Body page={data} onPick={setWeek} />}
+      {data && <Body page={data} onPick={setWeek} latest={Math.max(latest ?? data.week, data.week)} />}
     </div>
   );
 }

@@ -50,9 +50,11 @@ export function Menu({ label, buttonLabel, items, align = "start", className, bu
   useEffect(() => {
     if (!open) return;
     const off = () => setOpen(false);
+    // scrolling inside the menu's own list (a long More menu) must not close it
+    const onScroll = (e: Event) => { if (!menu.current?.contains(e.target as Node)) setOpen(false); };
     window.addEventListener("resize", off);
-    window.addEventListener("scroll", off, true);
-    return () => { window.removeEventListener("resize", off); window.removeEventListener("scroll", off, true); };
+    window.addEventListener("scroll", onScroll, true);
+    return () => { window.removeEventListener("resize", off); window.removeEventListener("scroll", onScroll, true); };
   }, [open]);
 
   function close(refocus = true) {
