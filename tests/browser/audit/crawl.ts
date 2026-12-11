@@ -50,6 +50,12 @@ export function badText(text: string): string | undefined {
 /** Checks one already-loaded page. Returns the internal links on it. */
 export async function inspect(page: Page, url: string, findings: Finding[]): Promise<string[]> {
   const report = (kind: Finding["kind"], detail: string) => findings.push({ url, kind, detail });
+  // A slow CI runner can measure a page before its first render (seen on /walkdown, /devices, /floor/labels):
+  // give <main> up to 5 s to fill. A page that stays empty is still reported.
+  await page.waitForFunction(() => {
+    const m = document.querySelector("main");
+    return !!m && (m.innerText.trim().length > 0 || m.querySelector("img,svg,canvas,video,input,button") !== null);
+  }, null, { timeout: 5_000 }).catch(() => undefined);
   const state = await page.evaluate(() => {
     const main = document.querySelector("main");
     const doc = document.documentElement;
