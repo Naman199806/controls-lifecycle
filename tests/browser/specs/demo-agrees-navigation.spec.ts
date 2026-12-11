@@ -7,7 +7,11 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const visible = { visible: true } as const;
 const main = (page: Page) => page.getByRole("main");
-const num = (s: string) => Number((s.match(/\d[\d,]*(\.\d+)?/)?.[0] ?? "").replace(/,/g, ""));
+/** "195 min" or "3 h 15 min" -> 195. */
+const mins = (s: string) => {
+  const m = s.match(/(?:(\d+) h)?\s*(\d+) min|(\d+) h\b/);
+  return m ? Number(m[1] ?? m[3] ?? 0) * 60 + Number(m[2] ?? 0) : NaN;
+};
 
 test.describe("the demo agrees with itself", () => {
   test("open stops: the Overview, the Work page and the incident list count the same", async ({ page }) => {
@@ -17,7 +21,7 @@ test.describe("the demo agrees with itself", () => {
     const n = await overview.count();
     await expect(overview.first()).toContainText("F-231");
     await page.goto("/lines/line-a1/work");
-    await expect(main(page).getByRole("status").filter({ hasText: / open: / }).first()).toContainText(new RegExp(`${n} stops? `));
+    await expect(main(page).getByRole("status").filter({ hasText: / open: / }).first()).toContainText(new RegExp(`\\b${n} stops?\\b`));
     await page.goto("/incidents");
     await expect(main(page).getByRole("link", { name: /^Open Sev/ })).toHaveCount(n);
   });
@@ -27,12 +31,13 @@ test.describe("the demo agrees with itself", () => {
     const loss = main(page).getByRole("region", { name: "Biggest loss" });
     await expect(loss).toContainText("Cap jam");
     await expect(loss).toContainText(/Last 7 days, \d+ \w+ to \d+ \w+/);
-    const overviewMinutes = num((await loss.innerText()).split("Cap jam")[1].split("stops,")[1] ?? "");
+    const overviewMinutes = mins(await loss.innerText());
     await page.locator("details[data-details] > summary").filter({ hasText: "Show details" }).filter(visible).click();
     const losses = page.getByRole("region", { name: "Top losses this week" }).filter(visible);
     await expect(losses.getByRole("listitem").first()).toContainText("Cap jam");
     await expect(losses).toContainText(/Last 7 days, \d+ \w+ to \d+ \w+/);
-    expect(num((await losses.getByRole("listitem").first().innerText()).split("min")[0].split("Cap jam")[1] ?? "")).toBe(overviewMinutes);
+    expect(mins(await losses.getByRole("listitem").first().innerText())).toBe(overviewMinutes);
+    expect(overviewMinutes).toBe(195);
   });
 
   test("MTTR: the Overview names the pilot and its baseline windows", async ({ page }) => {
