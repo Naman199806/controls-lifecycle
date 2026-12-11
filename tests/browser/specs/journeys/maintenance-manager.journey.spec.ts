@@ -37,6 +37,9 @@ for (const size of WIDTHS) {
       j.open("Repeat stops across the line", "Nothing in the app links to the repeat stops found in work orders (/work-orders/stops, brief 149): the Biggest loss card names one fault, the full list is reached only by URL.");
 
       await j.step("Open work: the open stops", async () => {
+        // The step before ends on the cap press history page; come back to the line Overview.
+        await page.goBack();
+        await expect(page).toHaveURL(/\/lines\/line-a1$/);
         const stops = main.getByRole("list", { name: "Open stops" }).getByRole("listitem");
         await expect(stops.first()).toBeVisible();
         const onOverview = String(await stops.count());
