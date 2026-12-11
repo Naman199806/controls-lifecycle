@@ -27,8 +27,8 @@ Each Orca workspace runs ONE brief. Read your brief, this file, and `docs/ARCHIT
 ## How to work
 1. Write tests first (pytest, synthetic fixtures under your own `tests/fixtures/` names).
 2. Python 3.12. On Windows, `python` may be the Store stub: use `py -3.12 -m venv .venv`.
-3. Run your tests, `pytest packages/parser`, and `pytest tests/e2e` before you finish. All must pass.
+3. Run only the tests for what you changed (your own tests, plus the browser specs for pages you touched, `--workers=1`) before you finish. CI runs the full suites on GitHub; don't run the whole browser suite or every package locally.
    If your change adds a user-facing capability, add an e2e scenario for it in `tests/e2e/`.
-4. Commit on your workspace branch with a clear message, push, and open a **draft** PR to `main`
-   with `gh pr create --draft` (CI skips drafts; the lead runs it once on the integration PR). PR body: what you built, test count, integration notes, open questions.
+4. Commit on your workspace branch with a clear message, push, and open a PR to `main`
+   with `gh pr create` (not a draft, so CI starts right away). If CI fails on your own code, fix it and push again. PR body: what you built, test count, integration notes, open questions.
 5. Keep your final chat report under 200 words.
