@@ -3,7 +3,8 @@
 Rows are matched to the tenant's machines (name or external id) and lines (name) with the
 deterministic `parser.mes.MesMatcher`. Each row keeps its provenance (import -> file name; row in
 that file). A re-import of the same export updates rows by their natural key (refs + start) instead
-of duplicating them. KPIs themselves are computed by `rules.kpi` from what this module reads.
+of duplicating them. Each stop keeps its class: `planned`, and `oee_loss` (brief 163: whether OEE counts it as
+lost time; "Planned - Included in OEE" is both). KPIs themselves are computed by `rules.kpi` from what this module reads.
 """
 from __future__ import annotations
 
@@ -84,6 +85,12 @@ class StoredEvent:
     source_file: str | None
     source_row: int | None
     match_method: str | None
+    # Does OEE count the stop as lost time (brief 163, migration 0073)? None -> not planned.
+    oee_loss: bool | None = None
+
+    def __post_init__(self) -> None:
+        if self.oee_loss is None:
+            object.__setattr__(self, "oee_loss", not self.planned)
 
 
 def _json(v: Any, default: Any) -> Any:
@@ -118,8 +125,22 @@ values (:id, :t, :imp, :l, :m, :lref, :mref, :key, :start, :end, :code, :text, :
 on conflict (tenant_id, natural_key) do update set
   import_id = excluded.import_id, line_id = excluded.line_id, machine_id = excluded.machine_id,
   ended_at = excluded.ended_at, reason_code = excluded.reason_code, reason_text = excluded.reason_text,
-  planned = excluded.planned, source_row = excluded.source_row, match_method = excluded.match_method,
-  match_reason = excluded.match_reason
+  planned = excluded.planned, oee_loss = excluded.oee_loss, source_row = excluded.source_row,
+  match_method = excluded.match_method, match_reason = excluded.match_reason
+"""
+# Brief 163 (0073): the same, with the stop class given. Without it (brief 145's table import still uses
+# _UPSERT_EVENT) the insert trigger sets oee_loss = not planned, and excluded.oee_loss carries that on update.
+_UPSERT_EVENT_CLASS = """
+insert into downtime_event (id, tenant_id, import_id, line_id, machine_id, line_ref, machine_ref, natural_key,
+                            started_at, ended_at, reason_code, reason_text, planned, oee_loss, source_row,
+                            match_method, match_reason)
+values (:id, :t, :imp, :l, :m, :lref, :mref, :key, :start, :end, :code, :text, :planned, :oee_loss, :row, :method,
+        :reason)
+on conflict (tenant_id, natural_key) do update set
+  import_id = excluded.import_id, line_id = excluded.line_id, machine_id = excluded.machine_id,
+  ended_at = excluded.ended_at, reason_code = excluded.reason_code, reason_text = excluded.reason_text,
+  planned = excluded.planned, oee_loss = excluded.oee_loss, source_row = excluded.source_row,
+  match_method = excluded.match_method, match_reason = excluded.match_reason
 """
 
 _UPSERT_RUN = """
@@ -183,8 +204,9 @@ def save_import(s: TenantSession, filename: str, result: MesResult) -> MesImport
                       method=m.method, reason=m.reason)
         if result.kind == "downtime":
             key = f"{item.machine_ref or ''}|{item.line_ref or ''}|{item.start.isoformat()}"
-            execute(s, _UPSERT_EVENT, key=key, code=item.reason_code, text=item.reason_text,
-                    planned=item.planned, **common)
+            oee_loss = getattr(item, "oee_loss", None)
+            execute(s, _UPSERT_EVENT_CLASS, key=key, code=item.reason_code, text=item.reason_text,
+                    planned=item.planned, oee_loss=(not item.planned) if oee_loss is None else oee_loss, **common)
         else:
             key = f"{item.line_ref or ''}|{item.machine_ref or ''}|{item.start.isoformat()}"
             execute(s, _UPSERT_RUN_PLANT, key=key, shift=item.shift, good=item.good, scrap=item.scrap,
@@ -220,7 +242,7 @@ _RUN_COLS = ("r.id, r.line_id, r.machine_id, r.line_ref, r.machine_ref, r.shift,
 _RUN_FROM = "from production_run r left join mes_import i on i.id = r.import_id"
 _EV_COLS = ("e.id, e.line_id, e.machine_id, m.name as machine_name, e.line_ref, e.machine_ref, e.started_at, "
             "e.ended_at, e.reason_code, e.reason_text, e.planned, i.filename as source_file, e.source_row, "
-            "e.match_method")
+            "e.match_method, e.oee_loss")
 _EV_FROM = ("from downtime_event e left join mes_import i on i.id = e.import_id "
             "left join machine m on m.id = e.machine_id")
 
@@ -238,7 +260,8 @@ def _event(r) -> StoredEvent:
     return StoredEvent(id=r.id, line_id=r.line_id, machine_id=r.machine_id, machine_name=r.machine_name,
                        line_ref=r.line_ref, machine_ref=r.machine_ref, started_at=r.started_at, ended_at=r.ended_at,
                        reason_code=r.reason_code, reason_text=r.reason_text, planned=r.planned,
-                       source_file=r.source_file, source_row=r.source_row, match_method=r.match_method)
+                       source_file=r.source_file, source_row=r.source_row, match_method=r.match_method,
+                       oee_loss=getattr(r, "oee_loss", None))
 
 
 def runs_for_line(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> list[StoredRun]:

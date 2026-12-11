@@ -11,6 +11,9 @@ import re
 import unicodedata
 from typing import Optional, Sequence
 
+#: header words too general to place a header by its start ("Production" is not a product).
+NO_PREFIX = frozenset({"product", "produkt", "producto", "produit", "article", "artikel", "location"})
+
 LANGUAGES = {"en": "English", "es": "Spanish", "de": "German", "fr": "French", "pt": "Portuguese"}
 
 
@@ -64,7 +67,7 @@ CONCEPTS: dict[str, tuple[tuple[str, str], ...]] = {
         pt="data"),
     "machine": _w(
         en="machine machinename machineid equipment equipmentname equipmentid equip asset assetname assetid "
-           "assetnum assetnumber workcenter workcentre station resource unit",
+           "assetnum assetnumber workcenter workcentre station resource unit stoplocation location downtimelocation",
         es="maquina nombredemaquina equipo activo estacion centrodetrabajo",
         de="maschine anlage anlagenteil betriebsmittel arbeitsplatz",
         fr="equipement",
@@ -83,7 +86,7 @@ CONCEPTS: dict[str, tuple[tuple[str, str], ...]] = {
         fr="codedefaut codeerreur codearret",
         pt="codigodefalha codigofalha"),
     "reason": _w(
-        en="reason reasontext stopreason downtimereason cause description desc problem issue failure event "
+        en="reason reasontext stopreason downtimereason stop cause description desc problem issue failure event "
            "eventdescription problemdescription symptom",
         es="motivo motivodeparo motivoparada causa razon descripcion problema falla",
         de="grund ursache beschreibung stoerung storung stoerungsgrund",
@@ -106,8 +109,23 @@ CONCEPTS: dict[str, tuple[tuple[str, str], ...]] = {
         de="geplant",
         fr="planifie",
         pt="planejado"),
+    # Brief 163: a reason category ("Stop group" in Evocon-style exports) and the product running. Stop logs keep
+    # both as notes; neither is a fault code (a product code column once read as one by its value shape).
+    "reason_group": _w(
+        en="stopgroup reasongroup reasoncategory stopcategory downtimegroup downtimecategory lossgroup "
+           "losscategory",
+        es="grupodeparo grupoparo categoriadeparo",
+        de="stoerungsgruppe storungsgruppe stillstandsgruppe",
+        fr="groupearret"),
+    "product": _w(
+        en="productcode product productid productno productnumber productname sku article articlecode "
+           "articleno",
+        es="producto codigodeproducto codigoproducto",
+        de="produkt artikel artikelnummer",
+        fr="produit codeproduit",
+        pt="codigodoproduto"),
     "notes": _w(
-        en="notes note comments comment remarks observations memo",
+        en="notes note comments comment remarks observations memo extratext additionaltext additionalinfo",
         es="observaciones notas comentarios",
         de="bemerkung bemerkungen kommentar notiz",
         fr="remarques commentaire commentaires",
@@ -195,14 +213,15 @@ def concept_of(header: str) -> Optional[tuple[str, str, str]]:
     best: Optional[tuple[str, str, str]] = None
     best_len = 0
     for w, (c, lang) in _EXACT.items():
-        if len(w) >= 5 and key.startswith(w) and len(w) > best_len:
+        if len(w) >= 5 and w not in NO_PREFIX and key.startswith(w) and len(w) > best_len:
             best, best_len = (c, lang, "starts"), len(w)
     return best
 
 
 def header_hits(cells: Sequence[str]) -> int:
-    """How many cells of a candidate header row are known header words (header row detection)."""
-    return sum(1 for c in cells if c and concept_of(c) is not None)
+    """How many distinct cells of a candidate header row are known header words (header row detection). A value
+    repeated across a merged group cell ("Stop" over Start and End) counts once."""
+    return sum(1 for k in {fold_header(c) for c in cells if c} if k and concept_of(k) is not None)
 
 
 __all__ = ["CONCEPTS", "LANGUAGES", "concept_of", "fold_header", "header_hits"]

@@ -11,6 +11,9 @@ Stop end vs duration (brief 161): exports such as Evocon give end times cut to t
 duration in its own column. When both are mapped and agree within DURATION_TOLERANCE_MINUTES, the stop ends at
 start + duration. When they disagree by more, the end time is kept and the row gets a warning naming both values.
 
+Stop class (brief 163): the planned column's label gives `planned` and `oee_loss` (`formats.stop_class`):
+"Planned - Included in OEE" is planned and still an OEE loss.
+
 Plant-reported KPIs (brief 161): a production export may carry the plant's own availability, performance, quality
 and OEE per period, as 0 to 1 or in percent. They are kept beside the counts, never used to compute ours. A value
 that cannot be read is left out with a row warning; the counts still import.
@@ -23,7 +26,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Callable, Optional
 
-from .formats import FIELDS, SYNONYMS, detect_kind, header_key, parse_planned
+from .formats import FIELDS, SYNONYMS, detect_kind, header_key, stop_class
 from .model import (
     KINDS, DowntimeEvent, Kind, MesLimitError, MesParseError, MesResult, ProductionRun, RejectedRow, RowWarning,
 )
@@ -283,9 +286,11 @@ def _row_to_event(get, row_number: int, day_first: bool, decimal_comma: bool,
     if end - start > timedelta(days=MAX_EVENT_DAYS):
         raise ValueError(f"stop is longer than {MAX_EVENT_DAYS} days; check the end date")
     machine, line = _refs(get)
+    planned, oee_loss = stop_class(get("planned"))
     return DowntimeEvent(start=start, end=end, machine_ref=machine, line_ref=line,
                          reason_code=get("reason_code") or None, reason_text=get("reason_text") or None,
-                         planned=parse_planned(get("planned")), source_row=row_number)
+                         planned=planned, oee_loss=oee_loss, source_row=row_number,
+                         reason_group=get("reason_group")[:200] or None, product=get("product")[:200] or None)
 
 
 def _prefer_exact_duration(get, start: datetime, end: datetime, decimal_comma: bool, notes: list[str]) -> datetime:

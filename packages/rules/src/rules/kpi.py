@@ -20,6 +20,15 @@ from the sums of its inputs, so long periods weigh more than short ones (never a
 MTBF = (basis time - planned stop time - unplanned stop time) / failures; MTTR = unplanned stop
 time / failures, where a failure is one unplanned stop of that machine.
 
+Stop class (brief 163): besides `planned`, a stop says whether OEE counts it as lost time (`oee_loss`, default
+`not planned`). "Planned - Included in OEE" stops (cleaning, changeovers in Evocon and many MES exports) are
+planned and an OEE loss. OEE availability counts every OEE loss: planned production time = period time - stops
+that are not an OEE loss; run time = planned production time - OEE-loss time. Unplanned downtime, the Pareto,
+MTBF / MTTR and impact keep using `planned` as before.
+
+Coverage warning (brief 163): every OEE result carries ``rules.kpi_check.coverage_warning`` when one of its
+periods is long and its stop log covers too little of it, so the warning shows wherever OEE shows.
+
 No LLM, no randomness: inputs are sorted before any sum, so the same inputs give the same answer.
 These are production KPIs; they never say a part is compatible or safe to install.
 """
@@ -72,10 +81,15 @@ class Stop:
     reason_code: Optional[str]
     reason_text: Optional[str]
     ref: str = ""
+    oee_loss: Optional[bool] = None     # does OEE count it as lost time? None -> not planned (always a bool after)
+
+    def __post_init__(self) -> None:
+        if self.oee_loss is None:
+            object.__setattr__(self, "oee_loss", not self.planned)
 
     def _key(self):
         return (self.start, self.end, self.line_id or "", self.machine_id or "", self.planned,
-                self.reason_code or "", self.reason_text or "", self.ref)
+                self.reason_code or "", self.reason_text or "", self.ref, bool(self.oee_loss))
 
 
 # ---- outputs ------------------------------------------------------------------------------
@@ -95,6 +109,7 @@ class OeeInputs(_Frozen):
     scrap_count: int
     ideal_output_minutes: float      # sum of ideal cycle time x total count
     periods: int
+    planned_loss_minutes: float = 0.0    # planned stops OEE counts as lost time ("Planned - Included in OEE")
 
 
 class Oee(_Frozen):
@@ -235,36 +250,85 @@ def _applies(stop: Stop, period: Period) -> bool:
 
 # ---- OEE ----------------------------------------------------------------------------------
 
-def oee(periods: Sequence[Period], stops: Sequence[Stop], key: str = "all") -> Oee:
-    """OEE of all the given periods together, with the given stops applied to each period."""
-    ps = sorted(periods, key=Period._key)
+@dataclass(frozen=True)
+class _PeriodScan:
+    period_s: int
+    excluded_s: int          # planned stops that are not an OEE loss (shorten planned production time)
+    unplanned_s: int
+    planned_loss_s: int      # planned stops OEE counts as lost time, outside unplanned time
+    first_stop: Optional[datetime]
+    last_stop_end: Optional[datetime]
+
+    @property
+    def ppt_minutes(self) -> float:
+        return (self.period_s - self.excluded_s) / 60
+
+
+def _scan(ps: Sequence[Period], stops: Sequence[Stop]) -> list[Optional[_PeriodScan]]:
+    """Stop time of each period by class (None for an empty period). Excluded time (planned, not an OEE loss)
+    wins over loss time in the same minutes; overlapping stops count once."""
     ss = sorted(stops, key=Stop._key)
-    period_s = planned_s = unplanned_s = 0
-    good = scrap = 0
-    ideal_s = 0.0
     # Index stops by machine once: a machine period can only be hit by its own stops and machine-less ones,
     # so the scan is O(periods + stops) instead of O(periods x stops). Same result (_union sorts).
     by_machine: dict = {}
     for s in ss:
         by_machine.setdefault(s.machine_id, []).append(s)
+    out: list[Optional[_PeriodScan]] = []
     for p in ps:
         lo, hi = _sec(p.start), _sec(p.end)
         if hi <= lo:
+            out.append(None)
             continue
         cand = ss if p.machine_id is None else by_machine.get(p.machine_id, []) + by_machine.get(None, [])
         mine = [s for s in cand if _applies(s, p)]
-        planned = _union(_clip(((_sec(s.start), _sec(s.end)) for s in mine if s.planned), lo, hi))
-        unplanned = _subtract(_union(_clip(((_sec(s.start), _sec(s.end)) for s in mine if not s.planned), lo, hi)),
-                              planned)
-        period_s += hi - lo
-        planned_s += _length(planned)
-        unplanned_s += _length(unplanned)
+        excluded = _union(_clip(((_sec(s.start), _sec(s.end)) for s in mine if not s.oee_loss), lo, hi))
+        loss = _subtract(_union(_clip(((_sec(s.start), _sec(s.end)) for s in mine if s.oee_loss), lo, hi)),
+                         excluded)
+        unplanned = _subtract(_union(_clip(((_sec(s.start), _sec(s.end)) for s in mine
+                                            if s.oee_loss and not s.planned), lo, hi)), excluded)
+        hit = [s for s in mine if s.end > p.start and s.start < p.end]
+        out.append(_PeriodScan(
+            period_s=hi - lo, excluded_s=_length(excluded), unplanned_s=_length(unplanned),
+            planned_loss_s=_length(loss) - _length(unplanned),
+            first_stop=max(min(s.start for s in hit), p.start) if hit else None,
+            last_stop_end=min(max(s.end for s in hit), p.end) if hit else None))
+    return out
+
+
+def _median_ppt(scans: Sequence[Optional[_PeriodScan]]) -> Optional[float]:
+    from statistics import median
+
+    ppts = [sc.ppt_minutes for sc in scans if sc is not None and sc.ppt_minutes > 0]
+    return median(ppts) if ppts else None
+
+
+def oee(periods: Sequence[Period], stops: Sequence[Stop], key: str = "all", *,
+        normal_period_minutes: Optional[float] = None) -> Oee:
+    """OEE of all the given periods together, with the given stops applied to each period.
+
+    `normal_period_minutes` is the normal planned production time of one period of this line, for the coverage
+    warning; it defaults to the median over the given periods (pass it when computing one group of many)."""
+    from .kpi_check import coverage_warning    # kpi_check imports this module: import here, not at the top
+
+    ps = sorted(periods, key=Period._key)
+    period_s = planned_s = unplanned_s = planned_loss_s = 0
+    good = scrap = 0
+    ideal_s = 0.0
+    scans = _scan(ps, stops)
+    for p, sc in zip(ps, scans):
+        if sc is None:
+            continue
+        period_s += sc.period_s
+        planned_s += sc.excluded_s
+        unplanned_s += sc.unplanned_s
+        planned_loss_s += sc.planned_loss_s
         good += p.good
         scrap += p.scrap
         ideal_s += p.ideal_cycle_seconds * (p.good + p.scrap)
     total = good + scrap
     ppt_s = period_s - planned_s
-    run_s = ppt_s - unplanned_s
+    loss_s = unplanned_s + planned_loss_s
+    run_s = ppt_s - loss_s
     availability = run_s / ppt_s if ppt_s > 0 else None
     performance = ideal_s / run_s if run_s > 0 else None
     quality = good / total if total > 0 else None
@@ -281,6 +345,13 @@ def oee(periods: Sequence[Period], stops: Sequence[Stop], key: str = "all") -> O
         warnings.append("performance is above 100%: the ideal cycle time is probably too slow; check it")
     if ps and total == 0 and run_s > 0:
         warnings.append("no parts counted while the line was running")
+    normal = normal_period_minutes if normal_period_minutes is not None else _median_ppt(scans)
+    for sc in scans:
+        warn = sc and coverage_warning(planned_production_minutes=sc.ppt_minutes, normal_minutes=normal,
+                                       first_stop=sc.first_stop, last_stop_end=sc.last_stop_end)
+        if warn:
+            warnings.append(warn)
+            break
     ppt, run, ideal = _min(ppt_s), _min(run_s), round(ideal_s / 60, 3)
     formula = {
         "availability": f"Availability = run time / planned production time = {run} / {ppt} min = {_pct(availability)}",
@@ -291,11 +362,13 @@ def oee(periods: Sequence[Period], stops: Sequence[Stop], key: str = "all") -> O
                 f"{_pct(quality)} = {_pct(value)}"),
         "planned_production_time": (f"Planned production time = period time - planned downtime = "
                                     f"{_min(period_s)} - {_min(planned_s)} min = {ppt} min"),
+        "run_time": (f"Run time = planned production time - unplanned downtime - planned stops counted in OEE = "
+                     f"{ppt} - {_min(unplanned_s)} - {_min(planned_loss_s)} min = {run} min"),
     }
     inputs = OeeInputs(period_minutes=_min(period_s), planned_downtime_minutes=_min(planned_s),
                        planned_production_minutes=ppt, unplanned_downtime_minutes=_min(unplanned_s),
                        run_minutes=run, total_count=total, good_count=good, scrap_count=scrap,
-                       ideal_output_minutes=ideal, periods=len(ps))
+                       ideal_output_minutes=ideal, periods=len(ps), planned_loss_minutes=_min(planned_loss_s))
     return Oee(key=key, availability=availability, performance=performance, quality=quality, oee=value,
                inputs=inputs, formula=formula, warnings=warnings)
 
@@ -310,9 +383,10 @@ def _group_key(p: Period, by: GroupBy) -> Optional[str]:
     return p.start.date().isoformat()
 
 
-def oee_by(periods: Sequence[Period], stops: Sequence[Stop], by: GroupBy) -> list[Oee]:
+def oee_by(periods: Sequence[Period], stops: Sequence[Stop], by: GroupBy, *,
+           normal_period_minutes: Optional[float] = None) -> list[Oee]:
     """OEE per line, machine (machine-level counts only), shift label or day (UTC date of the period
-    start), sorted by key."""
+    start), sorted by key. The coverage warning compares each period with the normal period of all `periods`."""
     if by not in ("line", "machine", "shift", "day"):
         raise ValueError(f"group by must be line, machine, shift or day, not {by!r}")
     groups: dict[str, list[Period]] = defaultdict(list)
@@ -320,7 +394,13 @@ def oee_by(periods: Sequence[Period], stops: Sequence[Stop], by: GroupBy) -> lis
         k = _group_key(p, by)
         if k is not None:
             groups[k].append(p)
-    return [oee(groups[k], stops, key=k) for k in sorted(groups)]
+    normal = normal_period_minutes if normal_period_minutes is not None else normal_minutes(periods, stops)
+    return [oee(groups[k], stops, key=k, normal_period_minutes=normal) for k in sorted(groups)]
+
+
+def normal_minutes(periods: Sequence[Period], stops: Sequence[Stop]) -> Optional[float]:
+    """The median planned production time of one period (the coverage warning's normal period), or None."""
+    return _median_ppt(_scan(sorted(periods, key=Period._key), stops))
 
 
 def compare(current: Oee, previous: Oee) -> Change:
@@ -446,16 +526,18 @@ def line_report(periods: Sequence[Period], stops: Sequence[Stop], *, start: date
     cur = [p for p in periods if _in(p, start, end)]
     prev = [p for p in periods if _in(p, prev_start, start)]
     cur_stops = [s for s in stops if s.end > start and s.start < end]
-    current = oee(cur, stops, key="current")
-    previous = oee(prev, stops, key="previous")
+    normal = normal_minutes(cur + prev, stops)
+    current = oee(cur, stops, key="current", normal_period_minutes=normal)
+    previous = oee(prev, stops, key="previous", normal_period_minutes=normal)
     basis = current.inputs.period_minutes or _min((end - start).total_seconds())
     planned_s = _length(_union(_clip(((_sec(s.start), _sec(s.end)) for s in cur_stops if s.planned),
                                      _sec(start), _sec(end))))
     return LineReport(
         line_id=line_id, window=Window(start=start, end=end), previous_window=Window(start=prev_start, end=start),
         current=current, previous=previous, change=compare(current, previous),
-        trend=oee_by(cur, stops, "day"), by_shift=oee_by(cur, stops, "shift"),
-        by_machine=oee_by(cur, stops, "machine"),
+        trend=oee_by(cur, stops, "day", normal_period_minutes=normal),
+        by_shift=oee_by(cur, stops, "shift", normal_period_minutes=normal),
+        by_machine=oee_by(cur, stops, "machine", normal_period_minutes=normal),
         pareto_reason=pareto(cur_stops, "reason", start=start, end=end),
         pareto_machine=pareto(cur_stops, "machine", start=start, end=end),
         top_losses=pareto(cur_stops, "machine_reason", start=start, end=end)[:top],
@@ -466,5 +548,5 @@ def line_report(periods: Sequence[Period], stops: Sequence[Stop], *, start: date
 
 __all__ = [
     "Change", "KPI_SOURCE", "LineReport", "Oee", "OeeInputs", "ParetoRow", "Period", "Reliability", "Stop",
-    "Window", "compare", "line_report", "oee", "oee_by", "pareto", "reliability",
+    "Window", "compare", "line_report", "normal_minutes", "oee", "oee_by", "pareto", "reliability",
 ]
