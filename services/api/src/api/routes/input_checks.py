@@ -147,6 +147,7 @@ class InputChecksImportOut(BaseModel):
     flagged: int
     rows: list[InputChecksRowOut]
     truncated: bool = False
+    rows_total: Optional[int] = None    # rows in the import; above `checked` only if the safety cap was hit
     decisions: InputChecksDecisionCounts
     notes: list[str]
     method: str = ic.METHOD_VERSION
@@ -283,8 +284,13 @@ def check_import(s: Any, line_id: UUID, kind: str, import_id: UUID) -> InputChec
     rows_out: list[InputChecksRowOut] = []
     notes: list[str] = []
     checked = 0
+    rows_total: Optional[int] = None
     if kind == "mes" and detail == "downtime":
-        got = [r for r in repo.import_stops(s, import_id) if r.line_id == line_id and not r.planned]
+        read = repo.import_stops(s, import_id)
+        rows_total = getattr(read, "rows_total", None)
+        if getattr(read, "truncated", False):
+            notes.append(read.summary)
+        got = [r for r in read if r.line_id == line_id and not r.planned]
         checked = len(got)
         if got:
             starts = [_utc(r.started_at) for r in got]
@@ -314,7 +320,11 @@ def check_import(s: Any, line_id: UUID, kind: str, import_id: UUID) -> InputChec
                                           value_unit="min", flags=[_flag_out(f) for f in rep.flags if f.ref == ref])
                         for ref in rep.flagged_refs]
     elif kind == "mes":
-        got = [r for r in repo.import_counts(s, import_id) if r.line_id == line_id]
+        read = repo.import_counts(s, import_id)
+        rows_total = getattr(read, "rows_total", None)
+        if getattr(read, "truncated", False):
+            notes.append(read.summary)
+        got = [r for r in read if r.line_id == line_id]
         checked = len(got)
         rated = {str(k): v for k, v in repo.rated_cycles(s, [r.machine_id for r in got if r.machine_id]).items()}
         counts = [ic.CountIn(ref=str(r.id), machine=str(r.machine_id) if r.machine_id else None, start=r.started_at,
@@ -394,7 +404,7 @@ def check_import(s: Any, line_id: UUID, kind: str, import_id: UUID) -> InputChec
             setattr(counts, name, getattr(counts, name) + 1)
     return InputChecksImportOut(kind=kind, import_id=import_id, filename=filename, detail=detail,  # type: ignore[arg-type]
                                 line_id=line_id, line=line, checked=checked, flagged=flagged, rows=rows_out,
-                                truncated=truncated, decisions=counts, notes=notes)
+                                truncated=truncated, rows_total=rows_total, decisions=counts, notes=notes)
 
 
 # ---- routes ----------------------------------------------------------------------------------------------

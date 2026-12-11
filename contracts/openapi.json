@@ -22929,6 +22929,17 @@
             "title": "Rows",
             "type": "array"
           },
+          "rows_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows Total"
+          },
           "truncated": {
             "default": false,
             "title": "Truncated",
@@ -26086,6 +26097,507 @@
         "title": "KpiChange",
         "type": "object"
       },
+      "KpiCheckData": {
+        "properties": {
+          "events": {
+            "title": "Events",
+            "type": "integer"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "runs",
+          "events"
+        ],
+        "title": "KpiCheckData",
+        "type": "object"
+      },
+      "KpiCheckIndependence": {
+        "properties": {
+          "availability": {
+            "title": "Availability",
+            "type": "string"
+          },
+          "performance": {
+            "title": "Performance",
+            "type": "string"
+          },
+          "quality": {
+            "title": "Quality",
+            "type": "string"
+          }
+        },
+        "required": [
+          "availability",
+          "performance",
+          "quality"
+        ],
+        "title": "KpiCheckIndependence",
+        "type": "object"
+      },
+      "KpiCheckInputs": {
+        "properties": {
+          "good_count": {
+            "title": "Good Count",
+            "type": "integer"
+          },
+          "ideal_output_minutes": {
+            "title": "Ideal Output Minutes",
+            "type": "number"
+          },
+          "period_minutes": {
+            "title": "Period Minutes",
+            "type": "number"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "planned_downtime_minutes": {
+            "title": "Planned Downtime Minutes",
+            "type": "number"
+          },
+          "planned_production_minutes": {
+            "title": "Planned Production Minutes",
+            "type": "number"
+          },
+          "run_minutes": {
+            "title": "Run Minutes",
+            "type": "number"
+          },
+          "scrap_count": {
+            "title": "Scrap Count",
+            "type": "integer"
+          },
+          "total_count": {
+            "title": "Total Count",
+            "type": "integer"
+          },
+          "unplanned_downtime_minutes": {
+            "title": "Unplanned Downtime Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "period_minutes",
+          "planned_downtime_minutes",
+          "planned_production_minutes",
+          "unplanned_downtime_minutes",
+          "run_minutes",
+          "total_count",
+          "good_count",
+          "scrap_count",
+          "ideal_output_minutes",
+          "periods"
+        ],
+        "title": "KpiCheckInputs",
+        "type": "object"
+      },
+      "KpiCheckOut": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/KpiCheckData"
+          },
+          "has_plant_values": {
+            "description": "False when the import carries no plant-reported KPIs",
+            "title": "Has Plant Values",
+            "type": "boolean"
+          },
+          "ideal_cycle_basis": {
+            "enum": [
+              "rated",
+              "derived",
+              "mixed",
+              "unknown"
+            ],
+            "title": "Ideal Cycle Basis",
+            "type": "string"
+          },
+          "independence": {
+            "$ref": "#/components/schemas/KpiCheckIndependence"
+          },
+          "line": {
+            "$ref": "#/components/schemas/KpiCheckRef"
+          },
+          "normal_period_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Median planned production time of these shifts",
+            "title": "Normal Period Minutes"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/KpiCheckShift"
+            },
+            "title": "Shifts",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "tiles": {
+            "items": {
+              "$ref": "#/components/schemas/KpiCheckTile"
+            },
+            "title": "Tiles",
+            "type": "array"
+          },
+          "tolerance_points": {
+            "title": "Tolerance Points",
+            "type": "number"
+          },
+          "window": {
+            "$ref": "#/components/schemas/KpiCheckWindow"
+          }
+        },
+        "required": [
+          "line",
+          "window",
+          "has_plant_values",
+          "tolerance_points",
+          "normal_period_minutes",
+          "tiles",
+          "shifts",
+          "ideal_cycle_basis",
+          "independence",
+          "notes",
+          "data",
+          "source"
+        ],
+        "title": "KpiCheckOut",
+        "type": "object"
+      },
+      "KpiCheckRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "KpiCheckRef",
+        "type": "object"
+      },
+      "KpiCheckShift": {
+        "properties": {
+          "coverage_warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Warning"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "first_stop": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Stop"
+          },
+          "formula": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Each KPI's formula with this shift's numbers filled in",
+            "title": "Formula",
+            "type": "object"
+          },
+          "ideal_cycle_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rated",
+                  "derived"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ideal Cycle Basis"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/KpiCheckInputs"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_stop_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Stop End"
+          },
+          "misses": {
+            "description": "KPIs more than the tolerance apart on this shift",
+            "items": {
+              "enum": [
+                "availability",
+                "performance",
+                "quality",
+                "oee"
+              ],
+              "type": "string"
+            },
+            "title": "Misses",
+            "type": "array"
+          },
+          "ref": {
+            "description": "Where the counts came from (file and row)",
+            "title": "Ref",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "stops_logged": {
+            "title": "Stops Logged",
+            "type": "integer"
+          },
+          "values": {
+            "description": "One per KPI: availability, performance, quality, OEE",
+            "items": {
+              "$ref": "#/components/schemas/KpiCheckValue"
+            },
+            "title": "Values",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "start",
+          "end",
+          "values",
+          "misses",
+          "stops_logged",
+          "first_stop",
+          "last_stop_end",
+          "coverage_warning",
+          "ideal_cycle_basis",
+          "inputs",
+          "formula",
+          "warnings",
+          "ref"
+        ],
+        "title": "KpiCheckShift",
+        "type": "object"
+      },
+      "KpiCheckTile": {
+        "properties": {
+          "compared": {
+            "description": "Shifts with both a plant and a Racklore value",
+            "title": "Compared",
+            "type": "integer"
+          },
+          "coverage_warnings": {
+            "title": "Coverage Warnings",
+            "type": "integer"
+          },
+          "kpi": {
+            "enum": [
+              "availability",
+              "performance",
+              "quality",
+              "oee"
+            ],
+            "title": "Kpi",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_abs_difference_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Abs Difference Points"
+          },
+          "share_within": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Within"
+          },
+          "within": {
+            "title": "Within",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kpi",
+          "label",
+          "compared",
+          "within",
+          "share_within",
+          "max_abs_difference_points",
+          "coverage_warnings"
+        ],
+        "title": "KpiCheckTile",
+        "type": "object"
+      },
+      "KpiCheckValue": {
+        "properties": {
+          "difference_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "(Racklore - plant) x 100, in percentage points",
+            "title": "Difference Points"
+          },
+          "kpi": {
+            "enum": [
+              "availability",
+              "performance",
+              "quality",
+              "oee"
+            ],
+            "title": "Kpi",
+            "type": "string"
+          },
+          "plant": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the plant's own system reported (0 to 1); null if not imported",
+            "title": "Plant"
+          },
+          "racklore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Racklore's value from the imported counts and stop log",
+            "title": "Racklore"
+          },
+          "within_tolerance": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Within the tolerance (2 points); null if a side is missing",
+            "title": "Within Tolerance"
+          }
+        },
+        "required": [
+          "kpi",
+          "plant",
+          "racklore",
+          "difference_points",
+          "within_tolerance"
+        ],
+        "title": "KpiCheckValue",
+        "type": "object"
+      },
+      "KpiCheckWindow": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "KpiCheckWindow",
+        "type": "object"
+      },
       "KpiCompareOut": {
         "properties": {
           "baseline": {
@@ -26230,6 +26742,15 @@
           "unmatched_rows": {
             "title": "Unmatched Rows",
             "type": "integer"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
@@ -85023,6 +85544,85 @@
         "summary": "Import Flags",
         "tags": [
           "input-checks"
+        ]
+      }
+    },
+    "/lines/{line_id}/kpi-check": {
+      "get": {
+        "operationId": "line_kpi_check_lines__line_id__kpi_check_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start (ISO 8601, UTC); default 92 days before to",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start (ISO 8601, UTC); default 92 days before to",
+              "title": "From"
+            }
+          },
+          {
+            "description": "End (ISO 8601, UTC); default now",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End (ISO 8601, UTC); default now",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Kpi Check",
+        "tags": [
+          "kpis"
         ]
       }
     },

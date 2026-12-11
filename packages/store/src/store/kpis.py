@@ -24,6 +24,7 @@ from .walkdowns import uuid7
 MAX_CANDIDATES = 20_000      # machines / lines loaded for matching in one import
 MAX_REJECTED_STORED = 500    # rejected rows kept on the import record
 MAX_UNMATCHED_STORED = 200   # unmatched references kept on the import record
+MAX_WARNINGS_STORED = 500    # row warnings kept on the import record (brief 161)
 MAX_READ = 50_000            # rows read for one KPI window
 
 
@@ -41,6 +42,7 @@ class MesImport:
     unmatched: list[dict[str, Any]] = field(default_factory=list)
     column_map: dict[str, str] = field(default_factory=dict)
     created_at: datetime | None = None
+    warnings: list[dict[str, Any]] = field(default_factory=list)     # [{row, message}] (brief 161)
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,12 @@ class StoredRun:
     ideal_cycle_seconds: float
     source_file: str | None
     source_row: int | None
+    # What the plant's own system reported for the period (brief 161, migration 0072); None when not imported.
+    plant_availability: float | None = None
+    plant_performance: float | None = None
+    plant_quality: float | None = None
+    plant_oee: float | None = None
+    ideal_cycle_basis: str | None = None
 
 
 @dataclass(frozen=True)
@@ -88,7 +96,8 @@ def _map_import(r) -> MesImport:
     return MesImport(id=r.id, filename=r.filename, kind=r.kind, file_type=r.file_type, total_rows=r.total_rows,
                      imported_rows=r.imported_rows, rejected_rows=r.rejected_rows, matched_rows=r.matched_rows,
                      rejected=_json(r.rejected, []), unmatched=_json(r.unmatched, []),
-                     column_map=_json(r.column_map, {}), created_at=r.created_at)
+                     column_map=_json(r.column_map, {}), created_at=r.created_at,
+                     warnings=_json(getattr(r, "warnings", None), []))
 
 
 # ---- import -------------------------------------------------------------------------------
@@ -125,6 +134,23 @@ on conflict (tenant_id, natural_key) do update set
   scrap_count = excluded.scrap_count, ideal_cycle_seconds = excluded.ideal_cycle_seconds,
   source_row = excluded.source_row, match_method = excluded.match_method, match_reason = excluded.match_reason
 """
+# Brief 161 (0072): the same, plus what the plant reported. Brief 145's table import still uses _UPSERT_RUN.
+_UPSERT_RUN_PLANT = """
+insert into production_run (id, tenant_id, import_id, line_id, machine_id, line_ref, machine_ref, natural_key,
+                            shift, started_at, ended_at, good_count, scrap_count, ideal_cycle_seconds, source_row,
+                            match_method, match_reason, plant_availability, plant_performance, plant_quality,
+                            plant_oee, ideal_cycle_basis)
+values (:id, :t, :imp, :l, :m, :lref, :mref, :key, :shift, :start, :end, :good, :scrap, :ideal, :row, :method,
+        :reason, :pa, :pp, :pq, :po, :basis)
+on conflict (tenant_id, natural_key) do update set
+  import_id = excluded.import_id, line_id = excluded.line_id, machine_id = excluded.machine_id,
+  shift = excluded.shift, ended_at = excluded.ended_at, good_count = excluded.good_count,
+  scrap_count = excluded.scrap_count, ideal_cycle_seconds = excluded.ideal_cycle_seconds,
+  source_row = excluded.source_row, match_method = excluded.match_method, match_reason = excluded.match_reason,
+  plant_availability = excluded.plant_availability, plant_performance = excluded.plant_performance,
+  plant_quality = excluded.plant_quality, plant_oee = excluded.plant_oee,
+  ideal_cycle_basis = excluded.ideal_cycle_basis
+"""
 
 
 def save_import(s: TenantSession, filename: str, result: MesResult) -> MesImport:
@@ -134,12 +160,14 @@ def save_import(s: TenantSession, filename: str, result: MesResult) -> MesImport
     matcher = MesMatcher(machines, lines)
     imp_id = uuid7()
     rejected = [{"row": r.row_number, "reason": r.reason} for r in result.rejected[:MAX_REJECTED_STORED]]
+    warnings = [{"row": w.row_number, "message": w.message}
+                for w in getattr(result, "warnings", [])[:MAX_WARNINGS_STORED]]
     execute(s, "insert into mes_import (id, tenant_id, filename, kind, file_type, column_map, total_rows, "
-               "imported_rows, rejected_rows, rejected, imported_by) values (:id, :t, :f, :k, :ft, "
-               "cast(:cm as jsonb), :tot, :imp, :rej, cast(:rejected as jsonb), :u)",
+               "imported_rows, rejected_rows, rejected, warnings, imported_by) values (:id, :t, :f, :k, :ft, "
+               "cast(:cm as jsonb), :tot, :imp, :rej, cast(:rejected as jsonb), cast(:warnings as jsonb), :u)",
             id=imp_id, t=s.tenant_id, f=filename[:255], k=result.kind, ft=result.file_type,
             cm=json.dumps(result.column_map), tot=result.total_rows, imp=result.valid_rows,
-            rej=len(result.rejected), rejected=json.dumps(rejected), u=s.user_id)
+            rej=len(result.rejected), rejected=json.dumps(rejected), warnings=json.dumps(warnings), u=s.user_id)
     matched = 0
     unmatched: list[dict[str, Any]] = []
     items = result.events if result.kind == "downtime" else result.runs
@@ -159,8 +187,10 @@ def save_import(s: TenantSession, filename: str, result: MesResult) -> MesImport
                     planned=item.planned, **common)
         else:
             key = f"{item.line_ref or ''}|{item.machine_ref or ''}|{item.start.isoformat()}"
-            execute(s, _UPSERT_RUN, key=key, shift=item.shift, good=item.good, scrap=item.scrap,
-                    ideal=item.ideal_cycle_seconds, **common)
+            execute(s, _UPSERT_RUN_PLANT, key=key, shift=item.shift, good=item.good, scrap=item.scrap,
+                    ideal=item.ideal_cycle_seconds, pa=getattr(item, "plant_availability", None),
+                    pp=getattr(item, "plant_performance", None), pq=getattr(item, "plant_quality", None),
+                    po=getattr(item, "plant_oee", None), basis=getattr(item, "ideal_cycle_basis", None), **common)
     execute(s, "update mes_import set matched_rows = :n, unmatched = cast(:u as jsonb) where id = :id",
             n=matched, u=json.dumps(unmatched), id=imp_id)
     return get_import(s, imp_id)
@@ -175,7 +205,7 @@ def import_file(s: TenantSession, data: bytes, filename: str, *, kind: Optional[
 
 def get_import(s: TenantSession, import_id: UUID) -> MesImport:
     r = one_or_none(s, "select id, filename, kind, file_type, column_map, total_rows, imported_rows, "
-                       "rejected_rows, matched_rows, rejected, unmatched, created_at from mes_import "
+                       "rejected_rows, matched_rows, rejected, unmatched, warnings, created_at from mes_import "
                        "where id = :id", id=import_id)
     if r is None:
         raise StoreNotFound(f"MES import {import_id} not found", details={"table": "mes_import", "id": str(import_id)})
@@ -185,7 +215,8 @@ def get_import(s: TenantSession, import_id: UUID) -> MesImport:
 # ---- read ---------------------------------------------------------------------------------
 
 _RUN_COLS = ("r.id, r.line_id, r.machine_id, r.line_ref, r.machine_ref, r.shift, r.started_at, r.ended_at, "
-             "r.good_count, r.scrap_count, r.ideal_cycle_seconds, i.filename as source_file, r.source_row")
+             "r.good_count, r.scrap_count, r.ideal_cycle_seconds, i.filename as source_file, r.source_row, "
+             "r.plant_availability, r.plant_performance, r.plant_quality, r.plant_oee, r.ideal_cycle_basis")
 _RUN_FROM = "from production_run r left join mes_import i on i.id = r.import_id"
 _EV_COLS = ("e.id, e.line_id, e.machine_id, m.name as machine_name, e.line_ref, e.machine_ref, e.started_at, "
             "e.ended_at, e.reason_code, e.reason_text, e.planned, i.filename as source_file, e.source_row, "
@@ -198,7 +229,9 @@ def _run(r) -> StoredRun:
     return StoredRun(id=r.id, line_id=r.line_id, machine_id=r.machine_id, line_ref=r.line_ref,
                      machine_ref=r.machine_ref, shift=r.shift, started_at=r.started_at, ended_at=r.ended_at,
                      good=r.good_count, scrap=r.scrap_count, ideal_cycle_seconds=float(r.ideal_cycle_seconds),
-                     source_file=r.source_file, source_row=r.source_row)
+                     source_file=r.source_file, source_row=r.source_row,
+                     plant_availability=r.plant_availability, plant_performance=r.plant_performance,
+                     plant_quality=r.plant_quality, plant_oee=r.plant_oee, ideal_cycle_basis=r.ideal_cycle_basis)
 
 
 def _event(r) -> StoredEvent:

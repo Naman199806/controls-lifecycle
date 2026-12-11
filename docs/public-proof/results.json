@@ -1,0 +1,966 @@
+{
+  "method_version": "public-proof-1",
+  "rules": {
+    "impact": "impact-1",
+    "back_up_time": "back-up-time-1",
+    "input_checks": "input-checks-1",
+    "table_mapping": "table-mapping-2026-12"
+  },
+  "datasets": {
+    "heavy_clay": {
+      "title": "Overall Equipment Effectiveness and Downtime datasets in Heavy Clay production line",
+      "authors": [
+        "Panos Ntoas",
+        "Andreas Kyprianou"
+      ],
+      "doi": "10.5281/zenodo.24553268",
+      "url": "https://doi.org/10.5281/zenodo.24553268",
+      "zenodo_record": "24553268",
+      "version": "v2",
+      "published": "2026-11-26",
+      "licence": "CC BY 4.0",
+      "files": {
+        "DowntimeDataset.csv": {
+          "sha256": "4664bc533007cf3058759da9540b80280f681a4c71f75c703b8e7385c208950e",
+          "pinned": true,
+          "bytes": 91259
+        },
+        "DowntimeDataset_afterLSS.csv": {
+          "sha256": "0a0c152992118d31a68fb5e927a44ef98a7736b6bd6a871d0d5eeb16909fba07",
+          "pinned": true,
+          "bytes": 3131020
+        },
+        "OEEdataset.csv": {
+          "sha256": "63345e0ff79730e94b38b1b22dbc635c37680079de73632a10ec7dccd9c9dbcd",
+          "pinned": true,
+          "bytes": 5623
+        },
+        "OEEdataset_afterLSS.csv": {
+          "sha256": "33a0c4703c8defe596bee5a45026ceed4225407192f32ec9bd08ede6e1c75568",
+          "pinned": true,
+          "bytes": 4721
+        },
+        "README.md": {
+          "sha256": "424e5baad2fb10f1e7f58629e0fea8a0a0bf6658e242c3ebf6f038dc866404ad",
+          "pinned": true,
+          "bytes": 6858
+        }
+      }
+    },
+    "piade": {
+      "title": "Packaging Industry Anomaly DEtection (PIADE) Dataset",
+      "authors": [
+        "Diego Tosato",
+        "Enrico Convento",
+        "Chiara Masiero",
+        "Gian Antonio Susto",
+        "Alessandro Beghi"
+      ],
+      "doi": "10.5281/zenodo.7071747",
+      "url": "https://doi.org/10.5281/zenodo.7071747",
+      "zenodo_record": "7071747",
+      "version": "1.0.0",
+      "published": "2022-09-29",
+      "licence": "CC BY 4.0",
+      "files": {
+        "raw_data.csv": {
+          "sha256": "b52561a399d714aa3b084520d6bf86d66c1d2f010fc8cbe1d85b2332806fcb72",
+          "pinned": true,
+          "bytes": 49342406
+        }
+      }
+    }
+  },
+  "heavy_clay": {
+    "line": {
+      "machines": [
+        "-",
+        "BOX FEEDERS",
+        "CONVAYOR BELTS",
+        "CUTTER",
+        "DE-HACKING STATION",
+        "DRYER",
+        "EMPTY RACK TRANSPORTER",
+        "EXTRUDER PRESS",
+        "HACKING STATION",
+        "HYDRAULIC ELEVATOR (LOADING)",
+        "HYDRAULIC ELEVATOR (UNLOADING)",
+        "KILN",
+        "KILN CAR TRANSPORTER (EXIT)",
+        "LINE 52",
+        "MIDDLE RACK TRANSPORTER",
+        "PACKAGING",
+        "PAN MILL",
+        "ROBOT (EXTRUDER PRESS)",
+        "ROBOT (HACKING STATION)",
+        "ROLLER MILL A",
+        "ROLLER MILL B",
+        "ROLLER MILL C",
+        "SCREEN FEEDER",
+        "SILO",
+        "ΕΝΔΙΑΜΕΣΟΣ ΜΕΤΑΦΟΡΕΑΣ ΤΕΛΑΡΩΝ",
+        "ΜΕΤΑΦΟΡΕΑΣ ΑΔΕΙΩΝ ΤΕΛΑΡΩΝ"
+      ],
+      "note": "One machine per stop location the logs name (where the stop's cause started, as the operator entered it)."
+    },
+    "files": {
+      "before": {
+        "rows": 635,
+        "first_day": "2025-09-22",
+        "last_day": "2025-12-18",
+        "window_days": 88,
+        "stop_types": {
+          "Planned - Included in OEE": 174,
+          "Planned - Not included in OEE": 23,
+          "Unplanned": 438
+        }
+      },
+      "after": {
+        "rows": 540,
+        "first_day": "2026-01-30",
+        "last_day": "2026-04-03",
+        "window_days": 64,
+        "stop_types": {
+          "Planned - Included in OEE": 109,
+          "Planned - Not included in OEE": 35,
+          "Unplanned": 396
+        }
+      },
+      "oee_before": {
+        "days": 62,
+        "first_day": "2025-09-22",
+        "last_day": "2025-12-18"
+      },
+      "oee_after": {
+        "days": 43,
+        "first_day": "2026-01-30",
+        "last_day": "2026-04-03"
+      }
+    },
+    "import": {
+      "before": {
+        "file": "DowntimeDataset.csv",
+        "data_rows": 635,
+        "imported": 635,
+        "skipped": 0,
+        "skip_reasons": {},
+        "stored": 635,
+        "stored_planned": 197,
+        "stored_unplanned": 438,
+        "merged_on_import": 0,
+        "matched_machines": 613,
+        "unmatched_unplanned_by_name": {
+          "(blank)": 1
+        },
+        "date_order": "month_first",
+        "rules_left_unplaced": [
+          "ExtraText",
+          "Productcode",
+          "Stop",
+          "StopGroup"
+        ],
+        "mapped_by_person": {
+          "Stop": "fault_code",
+          "StopGroup": "reason"
+        },
+        "stop_types_kept": true
+      },
+      "after": {
+        "file": "DowntimeDataset_afterLSS.csv",
+        "data_rows": 540,
+        "imported": 540,
+        "skipped": 0,
+        "skip_reasons": {},
+        "stored": 540,
+        "stored_planned": 144,
+        "stored_unplanned": 396,
+        "merged_on_import": 0,
+        "matched_machines": 497,
+        "unmatched_unplanned_by_name": {
+          "ΕΝΔΙΑΜΕΣΟΣ ΜΕΤΑΦΟΡΕΑΣ ΤΕΛΑΡΩΝ": 1,
+          "ΜΕΤΑΦΟΡΕΑΣ ΑΔΕΙΩΝ ΤΕΛΑΡΩΝ": 2,
+          "(blank)": 8
+        },
+        "date_order": "month_first",
+        "rules_left_unplaced": [
+          "Extra text",
+          "Product code",
+          "Stop",
+          "Stop group"
+        ],
+        "mapped_by_person": {
+          "Stop": "fault_code",
+          "Stop group": "reason"
+        },
+        "stop_types_kept": true
+      }
+    },
+    "impact": {
+      "windows": {
+        "baseline": [
+          "2025-09-22",
+          "2025-12-18",
+          88
+        ],
+        "pilot": [
+          "2026-01-30",
+          "2026-04-03",
+          64
+        ]
+      },
+      "ours": {
+        "status": "ok",
+        "source": "stops",
+        "before_minutes_per_month": 2029.4,
+        "after_minutes_per_month": 1889.5,
+        "recovered_minutes_per_month": 139.9,
+        "from_faster_fixes": 633.4,
+        "from_fewer_stops": -493.5,
+        "stops_before": 438,
+        "stops_after": 396,
+        "downtime_minutes_before": 5953.0,
+        "downtime_minutes_after": 4031.0,
+        "mttr_before_minutes": 13.6,
+        "mttr_after_minutes": 10.2,
+        "repeat_stops_before": 353,
+        "repeat_stops_after": 312,
+        "checks": [
+          {
+            "key": "min_sample",
+            "ok": true,
+            "message": "438 stops in the baseline and 396 in the pilot (stops from the line's stop log); at least 10 needed in each."
+          },
+          {
+            "key": "equal_windows",
+            "ok": false,
+            "message": "Baseline 88 days, pilot 64 days. Not the same length: totals are compared per 30 days, repeat-stop counts are raw counts."
+          },
+          {
+            "key": "run_hours",
+            "ok": true,
+            "message": "Run hours not given for both windows: not checked."
+          },
+          {
+            "key": "volume",
+            "ok": true,
+            "message": "Production volume not given for both windows: not checked."
+          },
+          {
+            "key": "missing_end",
+            "ok": true,
+            "message": "0 stop(s) in the baseline and 0 in the pilot had no end time and are left out of every number."
+          }
+        ],
+        "formula": "5,953.0 min / 88 days x 30 = 2,029.4 min/month before; 4,031.0 min / 64 days x 30 = 1,889.5 min/month during; 2,029.4 - 1,889.5 = 139.9 min/month"
+      },
+      "independent": {
+        "before_minutes_per_month": 2106.8,
+        "after_minutes_per_month": 1921.2,
+        "recovered_minutes_per_month": 185.6,
+        "unplanned_minutes_before": 6180.0,
+        "unplanned_minutes_after": 4098.6,
+        "source": "OEE exports, column 'Sum of unplannedStopsTimeSec', summed per campaign"
+      },
+      "gap_minutes_per_month": -45.7,
+      "gap_pct": -24.6,
+      "before_gap_minutes_per_month": -77.4,
+      "per_shift_day": {
+        "note": "Unplanned stop minutes per working day (one shift a day, the OEE files' day count). 'stop_log_duration_column' adds the log's own duration column, without the app.",
+        "shift_days_before": 62,
+        "shift_days_after": 43,
+        "racklore_before": 96.0,
+        "racklore_after": 93.7,
+        "stop_log_duration_column_before": 99.8,
+        "stop_log_duration_column_after": 95.8,
+        "oee_before": 99.7,
+        "oee_after": 95.3
+      },
+      "rounding": {
+        "note": "The logs' start and end times are to the minute; their duration column is to 0.1 min. The table import takes end minus start when both are given, so whole-minute times lose part of each stop. These are the log's duration column minus Racklore's stored minutes.",
+        "minutes_lost_before": 232.2,
+        "minutes_lost_after": 90.0,
+        "per_stop_before": 0.53,
+        "per_stop_after": 0.23
+      },
+      "after_gap_minutes_per_month": -31.7
+    },
+    "what_to_fix_first": {
+      "ranked_on": "before log only",
+      "top": [
+        {
+          "label": "HACKING STATION · MANUAL BRICK HANDLING",
+          "before_minutes": 1667.0,
+          "before_stops": 131,
+          "before_minutes_per_month": 568.3,
+          "after_minutes": 671.0,
+          "after_stops": 68,
+          "after_minutes_per_month": 314.5,
+          "change_pct": -45.0
+        },
+        {
+          "label": "DRYER · AUTOMATION FAILURE",
+          "before_minutes": 548.0,
+          "before_stops": 65,
+          "before_minutes_per_month": 186.8,
+          "after_minutes": 140.0,
+          "after_stops": 15,
+          "after_minutes_per_month": 65.6,
+          "change_pct": -65.0
+        },
+        {
+          "label": "CUTTER · MECHANICAL FAILURE",
+          "before_minutes": 521.0,
+          "before_stops": 44,
+          "before_minutes_per_month": 177.6,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "HACKING STATION · AUTOMATION FAILURE",
+          "before_minutes": 479.0,
+          "before_stops": 19,
+          "before_minutes_per_month": 163.3,
+          "after_minutes": 217.0,
+          "after_stops": 4,
+          "after_minutes_per_month": 101.7,
+          "change_pct": -38.0
+        },
+        {
+          "label": "HYDRAULIC ELEVATOR (UNLOADING) · MECHANICAL FAILURE",
+          "before_minutes": 303.0,
+          "before_stops": 14,
+          "before_minutes_per_month": 103.3,
+          "after_minutes": 127.0,
+          "after_stops": 7,
+          "after_minutes_per_month": 59.5,
+          "change_pct": -42.0
+        }
+      ],
+      "by_location": [
+        {
+          "label": "HACKING STATION",
+          "before_minutes": 2344.0,
+          "before_stops": 167,
+          "before_minutes_per_month": 799.1,
+          "after_minutes": 1597.0,
+          "after_stops": 149,
+          "after_minutes_per_month": 748.6,
+          "change_pct": -6.0
+        },
+        {
+          "label": "DRYER",
+          "before_minutes": 822.0,
+          "before_stops": 78,
+          "before_minutes_per_month": 280.2,
+          "after_minutes": 656.0,
+          "after_stops": 60,
+          "after_minutes_per_month": 307.5,
+          "change_pct": 10.0
+        },
+        {
+          "label": "CUTTER",
+          "before_minutes": 683.0,
+          "before_stops": 62,
+          "before_minutes_per_month": 232.8,
+          "after_minutes": 165.0,
+          "after_stops": 28,
+          "after_minutes_per_month": 77.3,
+          "change_pct": -67.0
+        },
+        {
+          "label": "HYDRAULIC ELEVATOR (UNLOADING)",
+          "before_minutes": 527.0,
+          "before_stops": 30,
+          "before_minutes_per_month": 179.7,
+          "after_minutes": 296.0,
+          "after_stops": 27,
+          "after_minutes_per_month": 138.8,
+          "change_pct": -23.0
+        },
+        {
+          "label": "SILO",
+          "before_minutes": 291.0,
+          "before_stops": 20,
+          "before_minutes_per_month": 99.2,
+          "after_minutes": 21.0,
+          "after_stops": 2,
+          "after_minutes_per_month": 9.8,
+          "change_pct": -90.0
+        },
+        {
+          "label": "ROBOT (HACKING STATION)",
+          "before_minutes": 290.0,
+          "before_stops": 6,
+          "before_minutes_per_month": 98.9,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "HYDRAULIC ELEVATOR (LOADING)",
+          "before_minutes": 281.0,
+          "before_stops": 21,
+          "before_minutes_per_month": 95.8,
+          "after_minutes": 3.0,
+          "after_stops": 1,
+          "after_minutes_per_month": 1.4,
+          "change_pct": -99.0
+        },
+        {
+          "label": "LINE 52",
+          "before_minutes": 178.0,
+          "before_stops": 15,
+          "before_minutes_per_month": 60.7,
+          "after_minutes": 131.0,
+          "after_stops": 8,
+          "after_minutes_per_month": 61.4,
+          "change_pct": 1.0
+        },
+        {
+          "label": "EXTRUDER PRESS",
+          "before_minutes": 138.0,
+          "before_stops": 11,
+          "before_minutes_per_month": 47.0,
+          "after_minutes": 698.0,
+          "after_stops": 93,
+          "after_minutes_per_month": 327.2,
+          "change_pct": 595.0
+        },
+        {
+          "label": "PACKAGING",
+          "before_minutes": 112.0,
+          "before_stops": 6,
+          "before_minutes_per_month": 38.2,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "PAN MILL",
+          "before_minutes": 59.0,
+          "before_stops": 6,
+          "before_minutes_per_month": 20.1,
+          "after_minutes": 21.0,
+          "after_stops": 2,
+          "after_minutes_per_month": 9.8,
+          "change_pct": -51.0
+        },
+        {
+          "label": "Line (no machine)",
+          "before_minutes": 48.0,
+          "before_stops": 1,
+          "before_minutes_per_month": 16.4,
+          "after_minutes": 98.0,
+          "after_stops": 11,
+          "after_minutes_per_month": 45.9,
+          "change_pct": 181.0
+        },
+        {
+          "label": "BOX FEEDERS",
+          "before_minutes": 42.0,
+          "before_stops": 1,
+          "before_minutes_per_month": 14.3,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "ROBOT (EXTRUDER PRESS)",
+          "before_minutes": 39.0,
+          "before_stops": 4,
+          "before_minutes_per_month": 13.3,
+          "after_minutes": 8.0,
+          "after_stops": 2,
+          "after_minutes_per_month": 3.8,
+          "change_pct": -72.0
+        },
+        {
+          "label": "ROLLER MILL B",
+          "before_minutes": 35.0,
+          "before_stops": 1,
+          "before_minutes_per_month": 11.9,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "MIDDLE RACK TRANSPORTER",
+          "before_minutes": 16.0,
+          "before_stops": 1,
+          "before_minutes_per_month": 5.5,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "KILN",
+          "before_minutes": 13.0,
+          "before_stops": 3,
+          "before_minutes_per_month": 4.4,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "ROLLER MILL C",
+          "before_minutes": 11.0,
+          "before_stops": 1,
+          "before_minutes_per_month": 3.8,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "CONVAYOR BELTS",
+          "before_minutes": 9.0,
+          "before_stops": 1,
+          "before_minutes_per_month": 3.1,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "EMPTY RACK TRANSPORTER",
+          "before_minutes": 8.0,
+          "before_stops": 1,
+          "before_minutes_per_month": 2.7,
+          "after_minutes": 0.0,
+          "after_stops": 0,
+          "after_minutes_per_month": 0.0,
+          "change_pct": -100.0
+        },
+        {
+          "label": "SCREEN FEEDER",
+          "before_minutes": 4.0,
+          "before_stops": 1,
+          "before_minutes_per_month": 1.4,
+          "after_minutes": 27.0,
+          "after_stops": 6,
+          "after_minutes_per_month": 12.7,
+          "change_pct": 828.0
+        },
+        {
+          "label": "ROLLER MILL A",
+          "before_minutes": 3.0,
+          "before_stops": 1,
+          "before_minutes_per_month": 1.0,
+          "after_minutes": 8.0,
+          "after_stops": 1,
+          "after_minutes_per_month": 3.8,
+          "change_pct": 267.0
+        }
+      ],
+      "top_before_minutes_per_month": 1199.3,
+      "top_after_minutes_per_month": 541.3,
+      "top_change_pct": -55.0,
+      "relabels": [
+        {
+          "location": "CUTTER",
+          "after_stop": "WIRE FAILURE",
+          "before_logged_as": {
+            "MECHANICAL FAILURE": 40
+          },
+          "before_stops": 40,
+          "before_minutes": 253.9,
+          "after_stops": 21,
+          "after_minutes": 99.0
+        }
+      ],
+      "credit": "The change between the two campaigns came from the plant's own Lean Six Sigma project. Racklore played no part in it; this only checks that the ranking pointed at losses that mattered."
+    },
+    "input_checks": {
+      "before": {
+        "checked": 438,
+        "unplanned_in_import": 438,
+        "not_checked": 0,
+        "row_cap": 20000,
+        "flagged_rows": 5,
+        "flags_by_rule": {
+          "stop_too_long": 5
+        },
+        "excluded": 0
+      },
+      "after": {
+        "checked": 396,
+        "unplanned_in_import": 396,
+        "not_checked": 0,
+        "row_cap": 20000,
+        "flagged_rows": 4,
+        "flags_by_rule": {
+          "stop_too_long": 4
+        },
+        "excluded": 0
+      }
+    }
+  },
+  "piade": {
+    "rows": 429394,
+    "type_counts": {
+      "downtime": 92084,
+      "idle": 50149,
+      "performance_loss": 118584,
+      "production": 146795,
+      "scheduled_downtime": 21782
+    },
+    "downtime_stops": 92084,
+    "unreadable_downtime_rows": 0,
+    "import": {
+      "s_1": {
+        "file": "piade_s_1_downtime.csv",
+        "data_rows": 32614,
+        "imported": 32614,
+        "skipped": 0,
+        "skip_reasons": {},
+        "stored": 32614,
+        "stored_planned": 0,
+        "stored_unplanned": 32614,
+        "merged_on_import": 0,
+        "matched_machines": 32614,
+        "unmatched_unplanned_by_name": {},
+        "date_order": "month_first",
+        "rules_left_unplaced": [],
+        "mapped_by_person": {}
+      },
+      "s_2": {
+        "file": "piade_s_2_downtime.csv",
+        "data_rows": 17361,
+        "imported": 17361,
+        "skipped": 0,
+        "skip_reasons": {},
+        "stored": 17361,
+        "stored_planned": 0,
+        "stored_unplanned": 17361,
+        "merged_on_import": 0,
+        "matched_machines": 17361,
+        "unmatched_unplanned_by_name": {},
+        "date_order": "month_first",
+        "rules_left_unplaced": [],
+        "mapped_by_person": {}
+      },
+      "s_3": {
+        "file": "piade_s_3_downtime.csv",
+        "data_rows": 7805,
+        "imported": 7805,
+        "skipped": 0,
+        "skip_reasons": {},
+        "stored": 7805,
+        "stored_planned": 0,
+        "stored_unplanned": 7805,
+        "merged_on_import": 0,
+        "matched_machines": 7805,
+        "unmatched_unplanned_by_name": {},
+        "date_order": "month_first",
+        "rules_left_unplaced": [],
+        "mapped_by_person": {}
+      },
+      "s_4": {
+        "file": "piade_s_4_downtime.csv",
+        "data_rows": 18250,
+        "imported": 18250,
+        "skipped": 0,
+        "skip_reasons": {},
+        "stored": 18250,
+        "stored_planned": 0,
+        "stored_unplanned": 18250,
+        "merged_on_import": 0,
+        "matched_machines": 18250,
+        "unmatched_unplanned_by_name": {},
+        "date_order": "month_first",
+        "rules_left_unplaced": [],
+        "mapped_by_person": {}
+      },
+      "s_5": {
+        "file": "piade_s_5_downtime.csv",
+        "data_rows": 16054,
+        "imported": 16054,
+        "skipped": 0,
+        "skip_reasons": {},
+        "stored": 16054,
+        "stored_planned": 0,
+        "stored_unplanned": 16054,
+        "merged_on_import": 0,
+        "matched_machines": 16054,
+        "unmatched_unplanned_by_name": {},
+        "date_order": "month_first",
+        "rules_left_unplaced": [],
+        "mapped_by_person": {}
+      }
+    },
+    "input_checks": {
+      "s_1": {
+        "checked": 20000,
+        "unplanned_in_import": 32614,
+        "not_checked": 12614,
+        "row_cap": 20000,
+        "flagged_rows": 201,
+        "flags_by_rule": {
+          "stop_too_long": 201
+        },
+        "excluded": 0
+      },
+      "s_2": {
+        "checked": 17361,
+        "unplanned_in_import": 17361,
+        "not_checked": 0,
+        "row_cap": 20000,
+        "flagged_rows": 174,
+        "flags_by_rule": {
+          "stop_too_long": 174
+        },
+        "excluded": 0
+      },
+      "s_3": {
+        "checked": 7805,
+        "unplanned_in_import": 7805,
+        "not_checked": 0,
+        "row_cap": 20000,
+        "flagged_rows": 79,
+        "flags_by_rule": {
+          "stop_too_long": 79
+        },
+        "excluded": 0
+      },
+      "s_4": {
+        "checked": 18250,
+        "unplanned_in_import": 18250,
+        "not_checked": 0,
+        "row_cap": 20000,
+        "flagged_rows": 183,
+        "flags_by_rule": {
+          "stop_too_long": 183
+        },
+        "excluded": 0
+      },
+      "s_5": {
+        "checked": 16054,
+        "unplanned_in_import": 16054,
+        "not_checked": 0,
+        "row_cap": 20000,
+        "flagged_rows": 160,
+        "flags_by_rule": {
+          "stop_too_long": 160
+        },
+        "excluded": 0
+      }
+    },
+    "sample": {
+      "s_1": {
+        "stops": 32614,
+        "estimated_sample": 1000
+      },
+      "s_2": {
+        "stops": 17361,
+        "estimated_sample": 1000
+      },
+      "s_3": {
+        "stops": 7805,
+        "estimated_sample": 1000
+      },
+      "s_4": {
+        "stops": 18250,
+        "estimated_sample": 1000
+      },
+      "s_5": {
+        "stops": 16054,
+        "estimated_sample": 1000
+      }
+    },
+    "sample_info": {
+      "per_machine": 1000,
+      "reduced_from": 2000,
+      "seed": "racklore-public-proof-160",
+      "sampled": 5000,
+      "of_stops": 92084,
+      "note": "A fixed random sample of stops per machine is estimated (same seed, same sample every run); each estimate still uses all earlier stops of that machine as history, sampled or not."
+    },
+    "backtest": {
+      "overall": {
+        "stops": 5000,
+        "estimated": 5000,
+        "not_enough_history": 0,
+        "actual_median_minutes": 0.93,
+        "app": {
+          "median_abs_error_minutes": 0.43,
+          "upper_bound_coverage": 0.7284
+        },
+        "baseline_same_stops": {
+          "median_abs_error_minutes": 0.45,
+          "upper_bound_coverage": 0.7466
+        },
+        "baseline_all_stops": {
+          "median_abs_error_minutes": 0.45,
+          "upper_bound_coverage": 0.7466,
+          "estimated": 5000
+        },
+        "basis": {
+          "machine_any_fault": 55,
+          "machine_fault": 4945
+        },
+        "leaks": {
+          "used_started_after": 0,
+          "used_still_running": 0
+        }
+      },
+      "by_machine": {
+        "s_1": {
+          "stops": 1000,
+          "estimated": 1000,
+          "not_enough_history": 0,
+          "actual_median_minutes": 1.25,
+          "app": {
+            "median_abs_error_minutes": 0.73,
+            "upper_bound_coverage": 0.729
+          },
+          "baseline_same_stops": {
+            "median_abs_error_minutes": 0.91,
+            "upper_bound_coverage": 0.746
+          },
+          "baseline_all_stops": {
+            "median_abs_error_minutes": 0.91,
+            "upper_bound_coverage": 0.746,
+            "estimated": 1000
+          },
+          "basis": {
+            "machine_any_fault": 5,
+            "machine_fault": 995
+          },
+          "leaks": {
+            "used_started_after": 0,
+            "used_still_running": 0
+          }
+        },
+        "s_2": {
+          "stops": 1000,
+          "estimated": 1000,
+          "not_enough_history": 0,
+          "actual_median_minutes": 0.59,
+          "app": {
+            "median_abs_error_minutes": 0.49,
+            "upper_bound_coverage": 0.701
+          },
+          "baseline_same_stops": {
+            "median_abs_error_minutes": 0.42,
+            "upper_bound_coverage": 0.737
+          },
+          "baseline_all_stops": {
+            "median_abs_error_minutes": 0.42,
+            "upper_bound_coverage": 0.737,
+            "estimated": 1000
+          },
+          "basis": {
+            "machine_any_fault": 5,
+            "machine_fault": 995
+          },
+          "leaks": {
+            "used_started_after": 0,
+            "used_still_running": 0
+          }
+        },
+        "s_3": {
+          "stops": 1000,
+          "estimated": 1000,
+          "not_enough_history": 0,
+          "actual_median_minutes": 1.46,
+          "app": {
+            "median_abs_error_minutes": 0.65,
+            "upper_bound_coverage": 0.743
+          },
+          "baseline_same_stops": {
+            "median_abs_error_minutes": 0.68,
+            "upper_bound_coverage": 0.746
+          },
+          "baseline_all_stops": {
+            "median_abs_error_minutes": 0.68,
+            "upper_bound_coverage": 0.746,
+            "estimated": 1000
+          },
+          "basis": {
+            "machine_any_fault": 21,
+            "machine_fault": 979
+          },
+          "leaks": {
+            "used_started_after": 0,
+            "used_still_running": 0
+          }
+        },
+        "s_4": {
+          "stops": 1000,
+          "estimated": 1000,
+          "not_enough_history": 0,
+          "actual_median_minutes": 0.6,
+          "app": {
+            "median_abs_error_minutes": 0.27,
+            "upper_bound_coverage": 0.721
+          },
+          "baseline_same_stops": {
+            "median_abs_error_minutes": 0.33,
+            "upper_bound_coverage": 0.75
+          },
+          "baseline_all_stops": {
+            "median_abs_error_minutes": 0.33,
+            "upper_bound_coverage": 0.75,
+            "estimated": 1000
+          },
+          "basis": {
+            "machine_any_fault": 11,
+            "machine_fault": 989
+          },
+          "leaks": {
+            "used_started_after": 0,
+            "used_still_running": 0
+          }
+        },
+        "s_5": {
+          "stops": 1000,
+          "estimated": 1000,
+          "not_enough_history": 0,
+          "actual_median_minutes": 0.63,
+          "app": {
+            "median_abs_error_minutes": 0.29,
+            "upper_bound_coverage": 0.748
+          },
+          "baseline_same_stops": {
+            "median_abs_error_minutes": 0.42,
+            "upper_bound_coverage": 0.754
+          },
+          "baseline_all_stops": {
+            "median_abs_error_minutes": 0.42,
+            "upper_bound_coverage": 0.754,
+            "estimated": 1000
+          },
+          "basis": {
+            "machine_any_fault": 13,
+            "machine_fault": 987
+          },
+          "leaks": {
+            "used_started_after": 0,
+            "used_still_running": 0
+          }
+        }
+      }
+    }
+  },
+  "errors": [],
+  "method_notes": [
+    "Everything runs through the app on a local Postgres: the table import API (brief 145) with the AI proposer off, the store, and the fixed rules rules.impact (140), rules.kpi.pareto + rules.today.top_losses (cockpit), rules.back_up_time via the API's estimate_for (152) and rules.input_checks via the API's check_import (153).",
+    "Heavy clay: the fixed rules place date, start, end, duration and stop type; a person (this script) confirms three more columns the rules leave unplaced: Stop -> fault code, Stop location -> machine, Stop group -> reason.",
+    "Heavy clay: planned and unplanned stops are kept as the dataset's Stop type says. Only unplanned stops count as downtime, in our number and in the OEE exports' unplanned stop time.",
+    "Heavy clay impact windows are the campaigns' own dates (first to last stop day of each log), not the app's 30-day pilot windows: rules.impact normalises both to minutes per 30 calendar days.",
+    "Heavy clay stop times are local plant time, read as UTC; every stop falls inside one shift (07:15-15:30), so no stop changes day.",
+    "PIADE: only 'downtime' intervals are stops. Each machine is its own line, so the fallback 'same fault on any machine of the line' never mixes machines whose alarm codes may mean different things.",
+    "PIADE backtest: each stop is estimated at the moment it started, as stored by the app (to the second); the app uses only stops that started strictly before. The actual duration is the dataset's own elapsed time.",
+    "PIADE backtest sample: a fixed, seeded random sample of up to 1,000 stops per machine is estimated (about 5,000 of about 92,000 stops; first set at 2,000, cut to 1,000 because full runs at 2,000 were stopped for low memory on the machine that ran them); every estimate still uses all earlier stops of that machine as history.",
+    "Naive baseline: the median of every earlier stop on the same machine, any fault, with its 75th percentile as the upper bound.",
+    "Input checks report what would be flagged for a person to review. Nothing is excluded automatically."
+  ]
+}

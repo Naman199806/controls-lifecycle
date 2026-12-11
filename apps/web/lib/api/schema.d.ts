@@ -3845,6 +3845,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/kpi-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Kpi Check */
+        get: operations["line_kpi_check_lines__line_id__kpi_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/kpis": {
         parameters: {
             query?: never;
@@ -19062,6 +19079,8 @@ export interface components {
             notes: string[];
             /** Rows */
             rows: components["schemas"]["InputChecksRowOut"][];
+            /** Rows Total */
+            rows_total?: number | null;
             /**
              * Truncated
              * @default false
@@ -20190,6 +20209,203 @@ export interface components {
             /** Quality Points */
             quality_points: number | null;
         };
+        /** KpiCheckData */
+        KpiCheckData: {
+            /** Events */
+            events: number;
+            /** Runs */
+            runs: number;
+        };
+        /** KpiCheckIndependence */
+        KpiCheckIndependence: {
+            /** Availability */
+            availability: string;
+            /** Performance */
+            performance: string;
+            /** Quality */
+            quality: string;
+        };
+        /** KpiCheckInputs */
+        KpiCheckInputs: {
+            /** Good Count */
+            good_count: number;
+            /** Ideal Output Minutes */
+            ideal_output_minutes: number;
+            /** Period Minutes */
+            period_minutes: number;
+            /** Periods */
+            periods: number;
+            /** Planned Downtime Minutes */
+            planned_downtime_minutes: number;
+            /** Planned Production Minutes */
+            planned_production_minutes: number;
+            /** Run Minutes */
+            run_minutes: number;
+            /** Scrap Count */
+            scrap_count: number;
+            /** Total Count */
+            total_count: number;
+            /** Unplanned Downtime Minutes */
+            unplanned_downtime_minutes: number;
+        };
+        /** KpiCheckOut */
+        KpiCheckOut: {
+            data: components["schemas"]["KpiCheckData"];
+            /**
+             * Has Plant Values
+             * @description False when the import carries no plant-reported KPIs
+             */
+            has_plant_values: boolean;
+            /**
+             * Ideal Cycle Basis
+             * @enum {string}
+             */
+            ideal_cycle_basis: "rated" | "derived" | "mixed" | "unknown";
+            independence: components["schemas"]["KpiCheckIndependence"];
+            line: components["schemas"]["KpiCheckRef"];
+            /**
+             * Normal Period Minutes
+             * @description Median planned production time of these shifts
+             */
+            normal_period_minutes: number | null;
+            /** Notes */
+            notes: string[];
+            /** Shifts */
+            shifts: components["schemas"]["KpiCheckShift"][];
+            /** Source */
+            source: string;
+            /** Tiles */
+            tiles: components["schemas"]["KpiCheckTile"][];
+            /** Tolerance Points */
+            tolerance_points: number;
+            window: components["schemas"]["KpiCheckWindow"];
+        };
+        /** KpiCheckRef */
+        KpiCheckRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** KpiCheckShift */
+        KpiCheckShift: {
+            /** Coverage Warning */
+            coverage_warning: string | null;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** First Stop */
+            first_stop: string | null;
+            /**
+             * Formula
+             * @description Each KPI's formula with this shift's numbers filled in
+             */
+            formula: {
+                [key: string]: string;
+            };
+            /** Ideal Cycle Basis */
+            ideal_cycle_basis: ("rated" | "derived") | null;
+            inputs: components["schemas"]["KpiCheckInputs"];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Last Stop End */
+            last_stop_end: string | null;
+            /**
+             * Misses
+             * @description KPIs more than the tolerance apart on this shift
+             */
+            misses: ("availability" | "performance" | "quality" | "oee")[];
+            /**
+             * Ref
+             * @description Where the counts came from (file and row)
+             */
+            ref: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Stops Logged */
+            stops_logged: number;
+            /**
+             * Values
+             * @description One per KPI: availability, performance, quality, OEE
+             */
+            values: components["schemas"]["KpiCheckValue"][];
+            /** Warnings */
+            warnings: string[];
+        };
+        /** KpiCheckTile */
+        KpiCheckTile: {
+            /**
+             * Compared
+             * @description Shifts with both a plant and a Racklore value
+             */
+            compared: number;
+            /** Coverage Warnings */
+            coverage_warnings: number;
+            /**
+             * Kpi
+             * @enum {string}
+             */
+            kpi: "availability" | "performance" | "quality" | "oee";
+            /** Label */
+            label: string;
+            /** Max Abs Difference Points */
+            max_abs_difference_points: number | null;
+            /** Share Within */
+            share_within: number | null;
+            /** Within */
+            within: number;
+        };
+        /** KpiCheckValue */
+        KpiCheckValue: {
+            /**
+             * Difference Points
+             * @description (Racklore - plant) x 100, in percentage points
+             */
+            difference_points: number | null;
+            /**
+             * Kpi
+             * @enum {string}
+             */
+            kpi: "availability" | "performance" | "quality" | "oee";
+            /**
+             * Plant
+             * @description What the plant's own system reported (0 to 1); null if not imported
+             */
+            plant: number | null;
+            /**
+             * Racklore
+             * @description Racklore's value from the imported counts and stop log
+             */
+            racklore: number | null;
+            /**
+             * Within Tolerance
+             * @description Within the tolerance (2 points); null if a side is missing
+             */
+            within_tolerance: boolean | null;
+        };
+        /** KpiCheckWindow */
+        KpiCheckWindow: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
         /** KpiCompareOut */
         KpiCompareOut: {
             /** Baseline */
@@ -20245,6 +20461,13 @@ export interface components {
             unmatched: components["schemas"]["KpiUnmatchedRow"][];
             /** Unmatched Rows */
             unmatched_rows: number;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: {
+                [key: string]: unknown;
+            }[];
         };
         /** KpiInputs */
         KpiInputs: {
@@ -44488,6 +44711,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InputChecksImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_kpi_check_lines__line_id__kpi_check_get: {
+        parameters: {
+            query?: {
+                /** @description Start (ISO 8601, UTC); default 92 days before to */
+                from?: string | null;
+                /** @description End (ISO 8601, UTC); default now */
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiCheckOut"];
                 };
             };
             /** @description Validation Error */

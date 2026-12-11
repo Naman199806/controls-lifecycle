@@ -16,3 +16,5 @@ customer-data/
 !.env.example
 .data/
 rehearsal-report.md
+
+.public-data/

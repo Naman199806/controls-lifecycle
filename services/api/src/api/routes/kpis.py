@@ -77,6 +77,7 @@ class KpiImportOut(BaseModel):
     unmatched_rows: int
     rejected: list[KpiRejectedRow]
     unmatched: list[KpiUnmatchedRow]
+    warnings: list[dict[str, Any]] = []
     created_at: Optional[datetime] = None
 
 
@@ -236,7 +237,8 @@ def _import_out(i: Any) -> KpiImportOut:
         imported_rows=i.imported_rows, rejected_rows=i.rejected_rows, matched_rows=i.matched_rows,
         unmatched_rows=max(i.imported_rows - i.matched_rows, 0),
         rejected=[KpiRejectedRow(**r) for r in i.rejected[:MAX_SHOWN]],
-        unmatched=[KpiUnmatchedRow(**u) for u in i.unmatched[:MAX_SHOWN]], created_at=i.created_at)
+        unmatched=[KpiUnmatchedRow(**u) for u in i.unmatched[:MAX_SHOWN]],
+        warnings=list(getattr(i, "warnings", None) or [])[:MAX_SHOWN], created_at=i.created_at)
 
 
 def _window(end: Optional[str], days: int) -> tuple[datetime, datetime]:
