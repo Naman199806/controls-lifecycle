@@ -1,5 +1,6 @@
 /** Offline incidents (no API configured): an in-memory copy of the rules the API enforces, seeded with a
  *  synthetic breakdown on the demo filler and one resolved incident for "Seen before". Kept for the session. */
+import { demoOpenStops } from "../../lib/mock/demo-line";
 import { closeBlockers } from "./logic";
 import type {
   ActionItem, ActionKind, ActionStatus, GenerateResult, Incident, IncidentEvent, IncidentStatus, IncidentView,
@@ -64,8 +65,10 @@ function event(incidentId: string, x: Partial<IncidentEvent> & Pick<IncidentEven
 function seed(): Db {
   const now = Date.now();
   const start = now - 52 * 60_000;
-  const open = incident({ id: "inc-demo-open", title: "Filler PLC cell faulted: infeed jam", machine_id: "mach-filler",
-    severity: 1, fault_code: "F-231", started_at: iso(start), owner_id: YOU });
+  // Brief 167: the open stop is the one the line Overview lists too (lib/mock/demo-line.ts).
+  const [shared] = demoOpenStops(now);
+  const open = incident({ id: shared.id, title: shared.title, machine_id: shared.machine_id,
+    severity: shared.severity, fault_code: shared.fault_code, started_at: shared.started_at, owner_id: YOU });
   const ev = (min: number, x: Partial<IncidentEvent> & Pick<IncidentEvent, "kind">) =>
     event(open.id, { ts: iso(start + min * 60_000), author_id: ANA, author_name: "Ana (day shift)", ...x });
   const events = [

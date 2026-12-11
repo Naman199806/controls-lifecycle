@@ -3,8 +3,9 @@
 GET /back-up-time?line_id=&machine_id=&fault_code=&at=   the estimate for a stop on that machine with that fault
 GET /back-up-time/incidents/{incident_id}                 the same for an incident (its machine, fault and start)
 
-The number comes from ``rules.back_up_time`` (a fixed rule: median and 25th to 75th percentile of the line's own
-past closed stops, with labelled fallbacks); this file only reads the history and shapes HTTP. The history is the
+The number comes from ``rules.back_up_time.estimate_v2`` (brief 164, switched on in brief 167; a fixed rule: the
+recency-weighted median of the line's own past stops that had ended, with a four-step labelled fallback and an upper
+bound calibrated on the machine's recent stops, "8 in 10 within X"); this file only reads the history and shapes HTTP. The history is the
 plant's stop log (``downtime_event``), else the stops found in CMMS work orders. Each past stop used comes back
 with its date, minutes, what fixed it and a link to its record, so a person can check the number stop by stop.
 
@@ -31,7 +32,7 @@ SOURCE_CITED = "This line's own past stops (rules.back_up_time)"
 _FAULT_SQL = "upper(regexp_replace(btrim({col}), '\\s+', ' ', 'g'))"
 
 Source = Literal["stop_log", "work_orders"]
-Basis = Literal["machine_fault", "line_fault", "machine_any_fault", "none"]
+Basis = Literal["machine_fault", "line_fault", "machine_any_fault", "line_any", "none"]
 
 
 # ---- schemas ----------------------------------------------------------------------------------------
@@ -71,6 +72,10 @@ class BackUpTimeEstimate(BaseModel):
     median_minutes: Optional[float] = Field(description="None when there is not enough history: never invented")
     p25_minutes: Optional[float]
     p75_minutes: Optional[float]
+    upper_minutes: Optional[float] = Field(default=None, description='"8 in 10 stops like this were running again within" this')
+    coverage_target: float = Field(default=bt.COVERAGE, description="The share of stops the upper bound is meant to cover")
+    calibrated_on: int = Field(default=0, description="Past stops the upper bound was calibrated on (0: not calibrated yet)")
+    short_share: Optional[float] = Field(default=None, description="Weighted share of the stops used that lasted under a minute")
     sentence: str
     outliers: int
     stops: list[BackUpTimeStop]
@@ -95,7 +100,8 @@ def _id(v: Any) -> Optional[str]:
 
 
 def _conds(alias: str, fault_col: str, machine_id: Optional[UUID], fault: Optional[str]) -> list[str]:
-    """One SQL filter per fallback step the rule can take (each limited to the newest MAX_STOPS)."""
+    """One SQL filter per fallback step the rule can take (each limited to the newest MAX_STOPS_V2): machine and
+    fault, the fault on the line, the machine, then any stop of the line (brief 167)."""
     f = _FAULT_SQL.format(col=f"{alias}.{fault_col}")
     got = []
     if machine_id is not None and fault is not None:
@@ -104,6 +110,7 @@ def _conds(alias: str, fault_col: str, machine_id: Optional[UUID], fault: Option
         got.append(f"{f} = :f")
     if machine_id is not None:
         got.append(f"{alias}.machine_id = :m")
+    got.append("true")
     return got
 
 
@@ -118,7 +125,7 @@ def _stop_log(s: Any, line_id: UUID, machine_id: Optional[UUID], fault: Optional
                       "where (d.line_id = :l or m.line_id = :l) and not d.planned and not d.is_open "
                       f"and d.started_at >= :a and d.started_at < :b and {cond} "
                       "order by d.started_at desc, d.id desc limit :n",
-                   l=line_id, m=machine_id, f=fault, a=at - timedelta(days=bt.WINDOW_DAYS), b=at, n=bt.MAX_STOPS)
+                   l=line_id, m=machine_id, f=fault, a=at - timedelta(days=bt.WINDOW_DAYS), b=at, n=bt.MAX_STOPS_V2)
         for r in got:
             link = (f"/incidents/{r.incident_id}" if r.incident_id else
                     f"/machines/{r.machine_id}/downtime" if r.machine_id else None)
@@ -139,7 +146,7 @@ def _work_order_stops(s: Any, line_id: UUID, machine_id: Optional[UUID], fault: 
                       "     and w.wo_type not in ('preventive', 'inspection'))) "
                       "and (w.downtime_minutes > 0 or w.closed_at >= w.opened_at) "
                       f"and {cond} order by w.opened_at desc, w.id desc limit :n",
-                   l=line_id, m=machine_id, f=fault, a=at - timedelta(days=bt.WINDOW_DAYS), b=at, n=bt.MAX_STOPS)
+                   l=line_id, m=machine_id, f=fault, a=at - timedelta(days=bt.WINDOW_DAYS), b=at, n=bt.MAX_STOPS_V2)
         for r in got:
             stop = bt.work_order_stop(
                 id=str(r.id), machine_id=_id(r.machine_id), machine=r.machine, opened_at=r.opened_at,
@@ -150,7 +157,7 @@ def _work_order_stops(s: Any, line_id: UUID, machine_id: Optional[UUID], fault: 
     return list(seen.values())
 
 
-def _out(e: bt.Estimate, *, line_id: UUID, machine_id: Optional[UUID], machine: Optional[str],
+def _out(e: bt.EstimateV2, *, line_id: UUID, machine_id: Optional[UUID], machine: Optional[str],
          fault_code: Optional[str], at: datetime, incident_id: Optional[UUID] = None) -> BackUpTimeEstimate:
     def r(v: Optional[float]) -> Optional[float]:
         return None if v is None else round(v, 1)
@@ -158,7 +165,9 @@ def _out(e: bt.Estimate, *, line_id: UUID, machine_id: Optional[UUID], machine: 
         line_id=line_id, machine_id=machine_id, machine=machine, fault_code=fault_code, incident_id=incident_id,
         at=at, basis=e.basis, basis_label=e.basis_label, source=e.source, source_label=e.source_label,
         count=e.count, median_minutes=r(e.median_minutes), p25_minutes=r(e.p25_minutes),
-        p75_minutes=r(e.p75_minutes), sentence=e.sentence, outliers=e.outliers,
+        p75_minutes=r(e.p75_minutes), upper_minutes=r(e.upper_minutes), coverage_target=e.coverage_target,
+        calibrated_on=e.calibrated_on, short_share=None if e.short_share is None else round(e.short_share, 3),
+        sentence=e.sentence, outliers=e.outliers,
         stops=[BackUpTimeStop(ref=s.ref, source=s.source, started_at=s.started_at, minutes=round(s.minutes or 0.0, 1),
                               timing=s.timing, machine_id=UUID(s.machine_id) if s.machine_id else None,
                               machine=s.machine, fault_code=s.fault_code, fixed_by=s.fixed_by, link=s.link,
@@ -181,7 +190,7 @@ def estimate_for(s: Any, *, line_id: UUID, machine_id: Optional[UUID], fault_cod
             raise HTTPException(422, "That machine is not on this line")
         machine = m.name
     fault = bt.fault_key(fault_code)
-    e = bt.estimate(machine_id=_id(machine_id), fault_code=fault, at=at,
+    e = bt.estimate_v2(machine_id=_id(machine_id), fault_code=fault, at=at,
                     stop_log=_stop_log(s, line_id, machine_id, fault, at),
                     work_order_stops=_work_order_stops(s, line_id, machine_id, fault, at))
     return _out(e, line_id=line_id, machine_id=machine_id, machine=machine, fault_code=fault_code, at=at,

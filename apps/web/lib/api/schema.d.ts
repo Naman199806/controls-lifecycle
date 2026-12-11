@@ -12502,11 +12502,23 @@ export interface components {
              * Basis
              * @enum {string}
              */
-            basis: "machine_fault" | "line_fault" | "machine_any_fault" | "none";
+            basis: "machine_fault" | "line_fault" | "machine_any_fault" | "line_any" | "none";
             /** Basis Label */
             basis_label: string;
+            /**
+             * Calibrated On
+             * @description Past stops the upper bound was calibrated on (0: not calibrated yet)
+             * @default 0
+             */
+            calibrated_on: number;
             /** Count */
             count: number;
+            /**
+             * Coverage Target
+             * @description The share of stops the upper bound is meant to cover
+             * @default 0.8
+             */
+            coverage_target: number;
             /** Fault Code */
             fault_code: string | null;
             /** Incident Id */
@@ -12541,6 +12553,11 @@ export interface components {
             rule: string;
             /** Sentence */
             sentence: string;
+            /**
+             * Short Share
+             * @description Weighted share of the stops used that lasted under a minute
+             */
+            short_share?: number | null;
             /** Source */
             source: ("stop_log" | "work_orders") | null;
             /**
@@ -12562,6 +12579,11 @@ export interface components {
              * @default Rule estimate
              */
             trust_label: string;
+            /**
+             * Upper Minutes
+             * @description "8 in 10 stops like this were running again within" this
+             */
+            upper_minutes?: number | null;
         };
         /** BackUpTimeStop */
         BackUpTimeStop: {
@@ -12615,7 +12637,7 @@ export interface components {
              * Basis
              * @enum {string}
              */
-            basis: "machine_fault" | "line_fault" | "machine_any_fault" | "none";
+            basis: "machine_fault" | "line_fault" | "machine_any_fault" | "line_any" | "none";
             /** Count */
             count: number;
             /**

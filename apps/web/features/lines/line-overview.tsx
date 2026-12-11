@@ -13,7 +13,7 @@ import { Answer, Details, KeyNumber, KeyNumbers, PageQuestion, StatusDot } from 
 import { ButtonLink, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { LineCockpit } from "@/features/cockpit/cockpit";
 import { getFocusHome } from "@/features/focus/api";
-import { dayLabel, formatValue, severityLabel } from "@/features/focus/logic";
+import { dayLabel, formatValue, isWeek, severityLabel } from "@/features/focus/logic";
 import { openActionItems } from "@/features/incidents/api";
 import { newIncidentHref } from "@/features/incidents/logic";
 import { getLineLive } from "@/features/live/api";
@@ -45,9 +45,10 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
     ]);
   }, [home.data]);
 
-  const answer = home.data ? lineAnswer(home.data.numbers, home.data.week.stops) : null;
+  const answer = home.data ? lineAnswer(home.data.numbers, home.data.week.stops, home.data.week.days === 7 ? null : { week: home.data.week.label, baseline: home.data.baseline.label }) : null;
   const now = live.data ? liveSummary(live.data.machines) : null;
   const links = lineHubLinks(line.id);
+  const weekly = home.data ? isWeek(home.data.week) : true;
   return (
     <>
       <PageQuestion context={<>{plant.name} · {line.name}</>} question={`How is ${line.name} doing this week?`}
@@ -63,7 +64,9 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       <LineTabs lineId={line.id} />
 
       {home.error != null ? <ErrorNotice error={home.error} /> : !answer ? <Skeleton className="mb-4 h-16" /> : (
-        <Answer tone={answer.tone} source={home.data ? <>Last 7 days ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()}, scaled to a week. From the plant&apos;s work orders.</> : null}>
+        <Answer tone={answer.tone} source={home.data ? (isWeek(home.data.week)
+          ? <>Last 7 days ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()}, scaled to a week. From the plant&apos;s work orders.</>
+          : <>{home.data.week.label} ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()} ({home.data.baseline.stops} stops). The same windows as Results.</>) : null}>
           {answer.text}
         </Answer>
       )}
@@ -74,9 +77,9 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       </p>
 
       {home.data && (
-        <KeyNumbers label="This week against the baseline">
+        <KeyNumbers label={weekly ? "This week against the baseline" : "The pilot against its baseline"}>
           {home.data.numbers.slice(0, 3).map((n) => (
-            <KeyNumber key={n.key} label={n.label.replace(/ this week$/, "")} period="this week"
+            <KeyNumber key={n.key} label={n.label.replace(/ (this week|in the pilot)$/, "")} period={weekly ? "this week" : "the pilot"}
               value={formatValue(n.this_week, n.unit).replace(/ (min|stops?)$/, "")} unit={n.unit === "minutes" ? "min" : n.this_week === 1 ? "stop" : n.unit}
               change={numberChange(n)} tone={n.better == null ? undefined : n.better ? "good" : "bad"} />
           ))}
@@ -107,7 +110,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         </section>
 
         <section aria-labelledby="loss-h" className="min-w-0 rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
-          <h2 id="loss-h" className="text-sm font-semibold text-ink">Biggest loss</h2>
+          <h2 id="loss-h" className="text-sm font-semibold text-ink">Biggest loss{home.data?.loss_window ? <span className="font-normal text-ink-muted"> · {home.data.loss_window.label}</span> : null}</h2>
           {!home.data ? <SkeletonRows rows={2} label="Loading the biggest loss" /> : !top ? (
             <p className="mt-2 text-sm text-ink-muted">No repeated fault yet. Import the line&apos;s work orders (<Link className="text-accent-strong underline" href="/add-data">Add data</Link>) to see what costs the most time.</p>
           ) : (

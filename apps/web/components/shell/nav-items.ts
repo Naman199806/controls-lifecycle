@@ -148,10 +148,10 @@ export const NAV_SECTIONS: NavSection[] = [
   { key: "plant", label: "Plant", icon: "plants", items: [
     { href: "/lines", label: "Plants and lines", icon: "lines", also: ["/plants"] },
     // No /machines or /hmi list page yet: both open the line's Equipment list (machines, each with its HMI view).
-    { href: "/lines", lineHref: "/equipment", label: "Machines", icon: "machines", match: ["/machines"] },
+    { href: "/machines", label: "Machines", icon: "machines" },
     { href: "/floor", label: "Floor view", icon: "floor" },
     { href: "/walkdown", label: "Walkdown", icon: "walkdown" },
-    { href: "/lines", lineHref: "/equipment", label: "HMI screens", icon: "hmi", match: ["/hmi"] },
+    { href: "/hmi", label: "HMI screens", icon: "hmi" },
     { href: "/voice", label: "Voice notes", icon: "voice" },
   ] },
   { key: "maintenance", label: "Maintenance", icon: "maintenance", items: [

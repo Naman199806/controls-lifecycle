@@ -263,7 +263,8 @@ def estimate(*, machine_id: Optional[str], fault_code: Optional[str], at: dateti
 # 1. **Only stops that had ended.** A past stop counts only when it started and ended before the moment asked
 #    about (start + minutes <= at), so a stop still running then never leaks in.
 # 2. **Back-off in four steps** (``BASES_V2``): same machine and fault; the fault on any machine of the line; the
-#    machine with any fault; any stop of the line. Each step needs ``MIN_STOPS`` (3).
+#    machine with any fault; any stop of the line. Each step needs ``MIN_STOPS`` (3). Specificity comes before
+#    source (brief 167): each step tries the stop log, then stops found in work orders, before the next step.
 # 3. **Recent stops count more.** The newest ``MAX_STOPS_V2`` (200) stops of the chosen step, weighted
 #    0.5 ** (age / ``HALF_LIFE_STOPS``) where age is 0 for the newest, 1 for the one before, and so on. The number
 #    is the weighted median (the smallest value whose cumulative weight reaches half the total).
@@ -289,8 +290,8 @@ SHORT_MINUTES = 1.0
 METHOD_V2 = (
     f"Past stops of this line from the {WINDOW_DAYS // 365 * 12} months before this stop that had ended by then: the "
     f"same machine and fault; when fewer than {MIN_STOPS}, the same fault on any machine of the line; then the same "
-    "machine with any fault; then any stop of the line. The stop log is used first, then stops found in work "
-    f"orders, never both in one estimate. The newest {MAX_STOPS_V2} count, each weighted by half for every "
+    "machine with any fault; then any stop of the line. At each step the stop log is used first, then stops found in "
+    f"work orders, never both in one estimate. The newest {MAX_STOPS_V2} count, each weighted by half for every "
     f"{HALF_LIFE_STOPS:g} newer stops; the number is the weighted median. The upper bound is calibrated so that it "
     f"covered {COVERAGE:.0%} of the machine's last {CAL_STOPS} stops, each estimated the same way as of its own "
     "start.")
@@ -430,11 +431,22 @@ def estimate_v2(*, machine_id: Optional[str], fault_code: Optional[str], at: dat
     pools = {"stop_log": _pool(stop_log, at), "work_orders": _pool(work_order_stops, at)}
     tried: list[Tried] = []
     notes: list[str] = []
-    for source in SOURCES:
-        basis, used, t = _pick(pools[source], machine_id, fault, method)
-        tried += [Tried(b, source, n) for b, n in t]   # type: ignore[arg-type]
-        if basis == "none":
+    # Brief 167: specificity first across both sources. Each step of the back-off is tried on the stop log, then on
+    # the stops found in work orders, before the next (less specific) step is tried.
+    chosen: Optional[tuple[str, str, list[PastStop]]] = None
+    for basis in method.bases:
+        if not _usable(basis, machine_id, fault):
             continue
+        for source in SOURCES:
+            hits = [s for s in pools[source] if _matches_v2(s, basis, machine_id, fault)]
+            tried.append(Tried(basis, source, len(hits)))   # type: ignore[arg-type]
+            if len(hits) >= MIN_STOPS:
+                chosen = (basis, source, hits[:method.max_stops])
+                break
+        if chosen:
+            break
+    if chosen is not None:
+        basis, source, used = chosen
         point = point_v2(used, method)
         mins = [float(s.minutes or 0.0) for s in used]
         q1, q3 = quantile(mins, 0.25), quantile(mins, 0.75)

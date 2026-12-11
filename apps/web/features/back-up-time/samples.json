@@ -11,11 +11,15 @@
     "source": "stop_log",
     "source_label": "From the stop log",
     "count": 6,
-    "median_minutes": 42.5,
+    "median_minutes": 40.0,
     "p25_minutes": 36.2,
     "p75_minutes": 52.5,
-    "sentence": "Usually running again in about 43 min (6 past stops, 36 to 53 min).",
-    "outliers": 1,
+    "upper_minutes": 55.0,
+    "coverage_target": 0.8,
+    "calibrated_on": 0,
+    "short_share": 0.0,
+    "sentence": "Usually running again in about 40 min (6 past stops; 8 in 10 within 55 min).",
+    "outliers": 0,
     "stops": [
       {
         "ref": "downtime_event:00000000-0000-0000-0000-000000000000",
@@ -93,7 +97,7 @@
         "fault_code": "F004",
         "fixed_by": "Waited for an electrician: drive replaced",
         "link": "/machines/00000000-0000-0000-0000-00000000f152/downtime",
-        "outlier": true
+        "outlier": false
       }
     ],
     "tried": [
@@ -104,13 +108,13 @@
       }
     ],
     "notes": [
-      "1 past stop is far from the rest: kept in the numbers and marked in the list."
+      "Only 3 past stops to calibrate the upper bound on (at least 30 needed), so it is the plain 80% percentile of the stops used."
     ],
     "trust_label": "Rule estimate",
     "source_cited": "This line's own past stops (rules.back_up_time)",
     "rule": "rules.back_up_time",
-    "method_version": "back-up-time-1",
-    "method": "Past closed stops of this line from the 12 months before this stop, newest first, at most 20: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault. The stop log is used first, then stops found in work orders, never both in one estimate. The number is the median minutes to running again; the range is the 25th to 75th percentile (linear interpolation). Stops far from the rest (1.5 times the interquartile range beyond the quartiles) are kept and marked."
+    "method_version": "back-up-time-2",
+    "method": "Past stops of this line from the 12 months before this stop that had ended by then: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault; then any stop of the line. At each step the stop log is used first, then stops found in work orders, never both in one estimate. The newest 200 count, each weighted by half for every 50 newer stops; the number is the weighted median. The upper bound is calibrated so that it covered 80% of the machine's last 200 stops, each estimated the same way as of its own start."
   },
   "fallback": {
     "line_id": "00000000-0000-0000-0000-00000000a152",
@@ -124,10 +128,14 @@
     "source": "work_orders",
     "source_label": "From stops found in work orders",
     "count": 4,
-    "median_minutes": 22.5,
+    "median_minutes": 20.0,
     "p25_minutes": 18.8,
     "p75_minutes": 26.2,
-    "sentence": "Usually running again in about 23 min (4 past stops, 19 to 26 min).",
+    "upper_minutes": 27.0,
+    "coverage_target": 0.8,
+    "calibrated_on": 0,
+    "short_share": 0.0,
+    "sentence": "Usually running again in about 20 min (4 past stops; 8 in 10 within 27 min).",
     "outliers": 0,
     "stops": [
       {
@@ -206,14 +214,15 @@
       }
     ],
     "notes": [
+      "Only 0 past stops to calibrate the upper bound on (at least 30 needed), so it is the plain 80% percentile of the stops used.",
       "Fewer than 3 past stops with the same machine and fault, so this uses: same fault on any machine of this line.",
       "The stop log has too few stops for this, so these are stops found in work orders: their times come from work-order fields and are less exact."
     ],
     "trust_label": "Rule estimate",
     "source_cited": "This line's own past stops (rules.back_up_time)",
     "rule": "rules.back_up_time",
-    "method_version": "back-up-time-1",
-    "method": "Past closed stops of this line from the 12 months before this stop, newest first, at most 20: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault. The stop log is used first, then stops found in work orders, never both in one estimate. The number is the median minutes to running again; the range is the 25th to 75th percentile (linear interpolation). Stops far from the rest (1.5 times the interquartile range beyond the quartiles) are kept and marked."
+    "method_version": "back-up-time-2",
+    "method": "Past stops of this line from the 12 months before this stop that had ended by then: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault; then any stop of the line. At each step the stop log is used first, then stops found in work orders, never both in one estimate. The newest 200 count, each weighted by half for every 50 newer stops; the number is the weighted median. The upper bound is calibrated so that it covered 80% of the machine's last 200 stops, each estimated the same way as of its own start."
   },
   "none": {
     "line_id": "00000000-0000-0000-0000-00000000a152",
@@ -230,6 +239,10 @@
     "median_minutes": null,
     "p25_minutes": null,
     "p75_minutes": null,
+    "upper_minutes": null,
+    "coverage_target": 0.8,
+    "calibrated_on": 0,
+    "short_share": null,
     "sentence": "Not enough history yet.",
     "outliers": 0,
     "stops": [],
@@ -263,15 +276,25 @@
         "basis": "machine_any_fault",
         "source": "work_orders",
         "count": 0
+      },
+      {
+        "basis": "line_any",
+        "source": "stop_log",
+        "count": 0
+      },
+      {
+        "basis": "line_any",
+        "source": "work_orders",
+        "count": 0
       }
     ],
     "notes": [
-      "Fewer than 3 past closed stops on this line in the last 12 months for the same machine and fault, the same fault or the same machine."
+      "Fewer than 3 past stops that had ended, on this line in the last 12 months, for the same machine and fault, the same fault, the same machine or the line."
     ],
     "trust_label": "Rule estimate",
     "source_cited": "This line's own past stops (rules.back_up_time)",
     "rule": "rules.back_up_time",
-    "method_version": "back-up-time-1",
-    "method": "Past closed stops of this line from the 12 months before this stop, newest first, at most 20: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault. The stop log is used first, then stops found in work orders, never both in one estimate. The number is the median minutes to running again; the range is the 25th to 75th percentile (linear interpolation). Stops far from the rest (1.5 times the interquartile range beyond the quartiles) are kept and marked."
+    "method_version": "back-up-time-2",
+    "method": "Past stops of this line from the 12 months before this stop that had ended by then: the same machine and fault; when fewer than 3, the same fault on any machine of the line; then the same machine with any fault; then any stop of the line. At each step the stop log is used first, then stops found in work orders, never both in one estimate. The newest 200 count, each weighted by half for every 50 newer stops; the number is the weighted median. The upper bound is calibrated so that it covered 80% of the machine's last 200 stops, each estimated the same way as of its own start."
   }
 }

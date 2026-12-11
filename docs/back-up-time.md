@@ -124,3 +124,22 @@ Switching the app over means editing files this brief does not own:
 
 The route tests, the e2e tests and the web page assert version 1's numbers and wording, so they need
 updating too. These changes are listed in the PR as integration notes.
+
+## Switched on (brief 167)
+
+The app now answers with version 2 (`routes/back_up_time.py` calls `estimate_v2`; the card says "8 in 10 stops like
+this were running again within X"). One change to the rule on the way:
+
+- **Specificity before source.** Version 2 as built in brief 164 tried the whole back-off on the stop log, then the
+  whole back-off on work orders, so "any stop of this line" in the stop log beat "same machine and fault" in work
+  orders. The order is now: same machine and fault (stop log, then work orders), the fault on the line (stop log,
+  then work orders), the machine with any fault, then any stop of the line. One estimate still never mixes the two
+  sources.
+- **Backtest re-run, same seed and sample** (`scripts/public_proof/backtest_v2.py`): the numbers are unchanged to
+  the last digit (median error 0.391 min against 0.454 for the baseline and 0.424 for version 1; the 80% bound
+  covers 80.1% of stops against 74.7% and 72.9%), because PIADE has a stop log only, so the order across sources
+  cannot show there. Version 2 still beats the baseline on both numbers (`verdict.replaces_v1: true`). The new order
+  is pinned by `test_back_up_time_v2.py` instead.
+- **What the API reads.** Per source, the newest 200 stops at each step (machine and fault, the fault, the machine,
+  the line), so the calibration replays each of the machine's recent stops against the history read, not the
+  line's entire history. That is the one place the app can differ from the backtest's full replay.

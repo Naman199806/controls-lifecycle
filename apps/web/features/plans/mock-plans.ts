@@ -1,6 +1,8 @@
 /** Offline plans: same shapes and rules as the API (mirrored in ./logic), synthetic data, kept in memory for the
  *  session. Prices copy rules.pricing.PRICE_BOOK (a test keeps them equal). No payment anywhere. */
 import { ApiError } from "../../lib/api/client";
+import { DEMO_IMPACT } from "../impact/demo";
+import { DEMO_PILOT_WINDOWS } from "../../lib/mock/demo-line";
 import {
   budgetYearStart, money, pilotEnd, planPrice, recommendPlan, resultsDue, suggestMet, termEnd, validatePicks, validateReferral,
   validateSign, validUntil,
@@ -98,6 +100,12 @@ function detail(db: MockPlansDb, plant: PlantInfo, plan: Plan): PlanDetail {
     referral: db.referrals[plant.id] ?? null };
 }
 
+// Brief 167: Results reads the same MTTR the line Overview shows (rules.impact, the pilot against its baseline).
+const MTTR_B = DEMO_IMPACT.baseline.mttr_minutes ?? 0;
+const MTTR_P = DEMO_IMPACT.pilot.mttr_minutes ?? 0;
+const MTTR_DROP_PCT = MTTR_B > 0 ? Math.round(((MTTR_B - MTTR_P) / MTTR_B) * 100) : 0;
+const MTTR_EVIDENCE = `MTTR ${MTTR_B} min in the 30 days before the pilot (${DEMO_PILOT_WINDOWS.baseline_text}), ${MTTR_P} min in the pilot (${DEMO_PILOT_WINDOWS.pilot_text}): ${MTTR_DROP_PCT}% lower`;
+
 /** A pilot already running on the plant's first line, day 25, one criterion with evidence and confirmed. */
 function seedPlant(db: MockPlansDb, plant: PlantInfo) {
   if (db.seeded.has(plant.id) || !plant.lines.length) return;
@@ -106,7 +114,7 @@ function seedPlant(db: MockPlansDb, plant: PlantInfo) {
     criteria: [{ key: "discontinued_no_spare", target: 10 }, { key: "mttr_repeat_faults", target: 20 }, { key: "cited_rungs_check_out" }] });
   mockPlans.evidence(db, plant, d.plan.id, "discontinued_no_spare", { text: "Line health report: 14 discontinued or end-of-life parts with no spare on the shelf", value: 14, ref: "pilot_result:sample" });
   mockPlans.confirm(db, plant, d.plan.id, "discontinued_no_spare", true);
-  mockPlans.evidence(db, plant, d.plan.id, "mttr_repeat_faults", { text: "Repeat-fault MTTR 48 min at baseline, 37 min now (23% lower)", value: 23 });
+  mockPlans.evidence(db, plant, d.plan.id, "mttr_repeat_faults", { text: MTTR_EVIDENCE, value: MTTR_DROP_PCT });
   // Brief 116: IT approved on 4 Jan after two questions, so day 1 is 4 Jan.
   const rid = id(db, "c3");
   db.reviews[d.plan.id] = { id: rid, plan_id: d.plan.id, status: "approved", reviewer_name: "Ida Kowalski (plant IT)",

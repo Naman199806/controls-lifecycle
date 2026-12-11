@@ -7,7 +7,6 @@ import { WIDTHS, runJourney } from "../../journeys/journey";
  * queue, approve one item, see it reflected where it appears.
  */
 const NO_WORKSPACE = "No workspace fits a maintenance manager: Manager has no Review or Spares in its sidebar, Maintenance has no Review or line pages. The journey uses Line engineer, the full sidebar.";
-const OVERVIEW_STOPS = "Offline, the line overview's Open stops (features/focus mock) lists two (the infeed jam as E-101, and \"Cap press starved\", inc-demo-press) while the incident list and the line's Work page show one (the infeed jam as F-231). Demo data (brief 147).";
 
 for (const size of WIDTHS) {
   test(`maintenance manager's week @ ${size.width}`, async ({ page }, info) => {
@@ -30,17 +29,17 @@ for (const size of WIDTHS) {
         const loss = main.getByRole("region", { name: "Biggest loss" });
         await j.next(loss, "the biggest loss card");
         await expect(loss, "the card counts the repeat stops and their minutes").toContainText(/\d+ stops?, \d[\d,.]* (min|h)/);
-        const doing = loss.getByRole("link", { name: /^Being worked on: / });
-        const title = (await doing.innerText()).replace(/^Being worked on:\s*/, "");
-        await j.go(doing, /\/incidents\/[^/?]+$/, async () => {
-          await expect(main.getByText(title).filter({ visible: true }).first()).toBeVisible();
-        });
-        await page.goBack();
-        await expect(page).toHaveURL(/\/lines\/line-a1$/);
+        // Brief 167: the loss is the same one Home names (Cap jam, last 7 days); nothing is open on the cap press yet.
+        await expect(loss, "the card says its window").toContainText(/Last 7 days, \d+ \w+ to \d+ \w+/);
+        await expect(loss).toContainText("Nothing open on Cap press for this yet.");
+        await j.go(loss.getByRole("link", { name: "See its history" }), /\/machines\/mach-press\/history$/);
       });
       j.open("Repeat stops across the line", "Nothing in the app links to the repeat stops found in work orders (/work-orders/stops, brief 149): the Biggest loss card names one fault, the full list is reached only by URL.");
 
       await j.step("Open work: the open stops", async () => {
+        // The step before ends on the cap press history page; come back to the line Overview.
+        await page.goBack();
+        await expect(page).toHaveURL(/\/lines\/line-a1$/);
         const stops = main.getByRole("list", { name: "Open stops" }).getByRole("listitem");
         await expect(stops.first()).toBeVisible();
         const onOverview = String(await stops.count());
@@ -51,7 +50,7 @@ for (const size of WIDTHS) {
         const open = main.getByRole("link", { name: /^Open Sev/ });
         await expect(open.first()).toBeVisible();
         j.remember("Open stops on Filler line 1", String(await open.count()), "the incident list");
-        j.remember("Open stops on Filler line 1", onOverview, "the line overview's Open stops", OVERVIEW_STOPS);
+        j.remember("Open stops on Filler line 1", onOverview, "the line overview's Open stops");
       });
 
       await j.step("Parts at risk: spares to buy", async () => {

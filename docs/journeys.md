@@ -102,8 +102,6 @@ On 2026-12-10, 8 of 13 journeys failed on main: the app worked, the tests pointe
 
 | Journey | Break | Owner / why not here |
 |---|---|---|
-| 1 | The Results sample is its own pilot: day 1 is 4 Jan 2027, repeat-fault MTTR 48 → 37 min; the line overview shows MTTR 52.8 → 31.5 min this week against the baseline. | `features/plans` offline sample vs `features/focus` mock; brief 147 (one demo story). |
-| 1, 3 | Two "biggest loss" answers for Filler line 1: Home's cockpit says Cap jam on the cap press, the line Overview says E-101 on the Filler PLC cell (7 stops, 270 min). The journeys check each page against its own neighbours, not against each other. | Cockpit mock (top losses by OEE reason) vs focus mock (repeat stops from work orders); brief 140 (one impact rule). |
 | 1 | Three costs of downtime: Home $12,000 an hour, onboarding $25K an hour, machine rates $900–$6,000 an hour (line story: 8 h cost $20,315). | Brief 140 (one impact rule). |
 | 1 | The line story's "What we are doing" is about the infeed jam; nothing addresses the biggest loss (Cap jam). | Demo data (brief 147). |
 | 2 | "Was this answer right?" is at the very end of a long answer: ~3,500 px below at 1440, ~4,900 px at 390. The citation list is also far on a phone. | Troubleshoot answer layout (needs a design call: a sticky feedback bar). |
@@ -113,7 +111,6 @@ On 2026-12-10, 8 of 13 journeys failed on main: the app worked, the tests pointe
 | 2 | The demo's only open stop (F-231 on the filler) has no OEM entry, fix or manual page; the rich path is E-415 on the cap press. | Demo data (brief 147). |
 | 2 | Home says "Lubricate chain: PM on Cap press 10 days overdue"; My work says "No PMs due on your machines today". | PM mock vs cockpit mock. |
 | 3 | No workspace fits a maintenance manager: Manager has no Review or Spares, Maintenance has no Review or line pages. The journey uses Line engineer. | Personas (brief 104 follow-up). |
-| 3 | Open stops on Filler line 1: the line Overview lists two (the infeed jam as E-101, and "Cap press starved", `inc-demo-press`); the Work page and the incident list show one (the infeed jam as F-231). | `features/focus` mock vs incidents mock; brief 147. |
 | 3 | Nothing links to the repeat stops found in work orders (`/work-orders/stops`, brief 149): the Biggest loss card names one fault, the list is reached only by URL. | Shell nav or the Biggest loss card (brief 162 / line layout). |
 | 3 | The sidebar badge still refetches only on navigation. | Shell (integration note). |
 | 4 | Offline, the day-one report is the sample report whatever the file says. | Only the API reads the export. |
@@ -121,6 +118,12 @@ On 2026-12-10, 8 of 13 journeys failed on main: the app worked, the tests pointe
 | 5 | "Reset demo" lives only on the tour card: after Finish, the only way back is to start the tour again. | Tour (brief 137 follow-up). |
 | 6 | The pipeline (`/admin/pipeline`, brief 142) is on main, but nothing links to it; the journey still takes the deck counts from Design partners. | Shell nav (platform-admin link); walking the pipeline is a follow-up. |
 | 6 | Nothing in the nav links to `/admin/design-partners` (only the pipeline does); the founder starts from a bookmark. Its breadcrumb reads "Admin › Settings". | Shell nav (platform-admin link). |
+
+Closed in brief 167 (the demo agrees with itself; `lib/mock/demo-agrees.test.ts` and `demo-agrees-navigation.spec.ts`
+keep it so): the line Overview, the Work page and the incident list read one list of open stops (one stop, F-231 on
+the filler); Home's top losses and the Overview's Biggest loss are ranked by one function (`features/focus/fix-first.ts`)
+over the same last 7 days and both name the window; MTTR, repeat stops and downtime on the Overview and the Results
+sample are `rules.impact`'s numbers over the same two windows (3 Oct to 1 Nov, 2 Nov to 1 Dec), each page naming them.
 
 Closed since brief 144: no Results page (brief 141 added it), "Onboard this line" and the recurring problems
 below the cockpit (brief 143: the Overview answers first, the onboarding is in More actions), the pilot tracker

@@ -79,7 +79,6 @@ for (const size of WIDTHS) {
         // Offline there is no server to build the PDF: the app says so instead of doing nothing.
         await expect(main.getByText("Sample data: the PDFs are made by the API.")).toBeVisible();
       });
-      j.open("Results match the line", "The Results sample (features/plans, offline) is its own pilot: day 1 is 4 Jan 2027 and repeat-fault MTTR is 48 → 37 min, while the line overview shows MTTR 52.8 → 31.5 min this week against the baseline (features/focus). Demo data (brief 147).");
     });
   });
 }

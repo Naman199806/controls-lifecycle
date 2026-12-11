@@ -12,7 +12,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Card, cx, Skeleton } from "@/components/ui/primitives";
 import { getBackUpTime } from "./api";
 import {
-  barPercent, fixText, formatMinutes, formatRange, formatStopDate, hasNumber, headline, stopMeta,
+  barPercent, fixText, formatMinutes, formatStopDate, hasNumber, headline, stopMeta, upperSentence,
 } from "./logic";
 import type { BackUpTimeEstimate, BackUpTimeQuery, BackUpTimeStop } from "./types";
 
@@ -74,7 +74,7 @@ function LineView({ e, className }: { e: BackUpTimeEstimate; className?: string 
         <span className="font-semibold tabular-nums text-ink">{headline(e)}</span>
         {hasNumber(e) && (
           <span className="tabular-nums text-ink-muted">
-            ({e.count} past stops, {formatRange(e.p25_minutes!, e.p75_minutes!)}{e.basis !== "machine_fault" ? ` · ${e.basis_label.toLowerCase()}` : ""})
+            ({e.count} past stops; {upperSentence(e)?.replace(" stops like this were running again", "")}{e.basis !== "machine_fault" ? ` · ${e.basis_label.toLowerCase()}` : ""})
           </span>
         )}
         {e.stops.length > 0 && (
@@ -113,7 +113,7 @@ function CardView({ e, className }: { e: BackUpTimeEstimate; className?: string 
         {number ? (
           <>
             <p className="text-2xl font-semibold tabular-nums text-ink">{headline(e)}</p>
-            <p className="mt-1 text-sm text-ink">{e.sentence}</p>
+            <p className="mt-1 text-sm text-ink">{upperSentence(e)}, from {e.count} past {e.count === 1 ? "stop" : "stops"}.</p>
             <RangeBar e={e} />
           </>
         ) : (
@@ -170,7 +170,8 @@ function CardView({ e, className }: { e: BackUpTimeEstimate; className?: string 
 }
 
 function labelFor(basis: string): string {
-  return basis === "machine_fault" ? "same machine and fault" : basis === "line_fault" ? "same fault, any machine" : "same machine, any fault";
+  return basis === "machine_fault" ? "same machine and fault" : basis === "line_fault" ? "same fault, any machine"
+    : basis === "line_any" ? "any stop of the line" : "same machine, any fault";
 }
 
 /** The middle half of past stops as a band on a 0..longest scale, with the median marked. */

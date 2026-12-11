@@ -17,7 +17,7 @@ export interface CockpitLoss {
   key: string; label: string; minutes: number; dollars: number;
   machine_id: string | null; machine_name: string | null; machine_href: string | null; history_href: string | null;
 }
-export interface CockpitLosses { rows: CockpitLoss[]; cost_per_hour: number; cost_source: string; empty: string | null }
+export interface CockpitLosses { /** The window the losses are over, e.g. "Last 7 days, 30 Nov to 7 Dec". */ window?: string; rows: CockpitLoss[]; cost_per_hour: number; cost_source: string; empty: string | null }
 
 export interface CockpitTodayItem {
   rank: number; kind: TodayKind; ref: string; title: string; href: string; why: string; rule: string; score: number;

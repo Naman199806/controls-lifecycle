@@ -13,24 +13,26 @@ import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
 import { getFocusHome } from "./api";
 import { RESULTS_HREF, lineMainHref } from "./items";
-import { changeLabel, changeTone, dayLabel, formatValue, percentChange, severityLabel, windowLabel } from "./logic";
+import { changeLabel, changeTone, dayLabel, formatValue, isWeek, percentChange, severityLabel, windowLabel } from "./logic";
 import type { FocusFixFirst, FocusHome as Home, FocusNumber, FocusOpenStop } from "./types";
 
 const enc = encodeURIComponent;
 
-function Change({ n }: { n: FocusNumber }) {
+function Change({ n, base }: { n: FocusNumber; base?: string }) {
   const tone = changeTone(n);
   const pct = percentChange(n);
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Badge tone={tone}>{tone === "success" ? "Better" : tone === "danger" ? "Worse" : "No change"}{pct != null && pct !== 0 && ` · ${pct > 0 ? "+" : ""}${pct}%`}</Badge>
-      <span className="text-sm text-ink-muted">{changeLabel(n)}</span>
+      <span className="text-sm text-ink-muted">{changeLabel(n, base)}</span>
     </span>
   );
 }
 
 function OneNumber({ home }: { home: Home }) {
   const [downtime, ...rest] = home.numbers;
+  const weekly = isWeek(home.week);
+  const baseWord = weekly ? "baseline week" : "baseline";
   return (
     <Card aria-labelledby="focus-number">
       <div className="grid gap-0 lg:grid-cols-[1.4fr_1fr_1fr]">
@@ -38,21 +40,23 @@ function OneNumber({ home }: { home: Home }) {
           <p id="focus-number" className="text-xs font-medium uppercase tracking-wide text-ink-muted">{downtime.label}</p>
           <p className="mt-1 text-4xl font-semibold tabular-nums text-ink">{formatValue(downtime.this_week, downtime.unit)}</p>
           <p className="mt-1 text-sm text-ink-muted">
-            Baseline week <span className="tabular-nums text-ink">{formatValue(downtime.baseline_week, downtime.unit)}</span>
+            {weekly ? "Baseline week" : "Baseline"} <span className="tabular-nums text-ink">{formatValue(downtime.baseline_week, downtime.unit)}</span>
           </p>
-          <div className="mt-2"><Change n={downtime} /></div>
+          <div className="mt-2"><Change n={downtime} base={baseWord} /></div>
         </div>
         {rest.map((n, i) => (
           <div key={n.key} className={i === 0 ? "border-b border-line px-4 py-4 lg:border-b-0 lg:border-r" : "px-4 py-4"}>
             <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{n.label}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{formatValue(n.this_week, n.unit)}</p>
-            <p className="mt-1 text-sm text-ink-muted">Baseline week <span className="tabular-nums text-ink">{formatValue(n.baseline_week, n.unit)}</span></p>
-            <div className="mt-2"><Change n={n} /></div>
+            <p className="mt-1 text-sm text-ink-muted">{weekly ? "Baseline week" : "Baseline"} <span className="tabular-nums text-ink">{formatValue(n.baseline_week, n.unit)}</span></p>
+            <div className="mt-2"><Change n={n} base={baseWord} /></div>
           </div>
         ))}
       </div>
       <p className="border-t border-line px-4 py-2 text-xs text-ink-faint">
-        This week {windowLabel(home.week)} ({home.week.stops} {home.week.stops === 1 ? "stop" : "stops"}) against the baseline: {home.baseline.label}, {home.baseline.stops} stops, scaled to 7 days.
+        {weekly
+          ? <>This week {windowLabel(home.week)} ({home.week.stops} {home.week.stops === 1 ? "stop" : "stops"}) against the baseline: {home.baseline.label}, {home.baseline.stops} stops, scaled to 7 days.</>
+          : <>{home.week.label} ({windowLabel(home.week)}, {home.week.stops} stops) against {home.baseline.label.toLowerCase()} ({windowLabel(home.baseline)}, {home.baseline.stops} stops). The same windows as Results.</>}
       </p>
     </Card>
   );
@@ -91,10 +95,10 @@ function OpenStops({ stops }: { stops: FocusOpenStop[] }) {
   );
 }
 
-function FixFirst({ rows, rule }: { rows: FocusFixFirst[]; rule: string }) {
+function FixFirst({ rows, rule, window }: { rows: FocusFixFirst[]; rule: string; window?: string }) {
   return (
     <Card>
-      <CardHeader title="What to fix first" subtitle="The faults that cost this line the most minutes in the last 30 days" />
+      <CardHeader title="What to fix first" subtitle={window ? `The faults that cost this line the most minutes. ${window}` : "The faults that cost this line the most minutes in the last 30 days"} />
       {rows.length === 0 ? (
         <div className="px-4 pb-4">
           <EmptyState title="Nothing to rank yet" body="Import the line's CMMS work orders (Add data) and the faults that cost the most minutes show here."
@@ -138,7 +142,7 @@ export function FocusHomeView({ home }: { home: Home }) {
       {home.notes.map((n) => <p key={n} role="note" className="rounded-lg border border-line bg-info-soft px-4 py-2 text-sm text-ink">{n}</p>)}
       <div className="grid gap-4 lg:grid-cols-2">
         <OpenStops stops={home.open_stops} />
-        <FixFirst rows={home.fix_first} rule={home.fix_first_rule} />
+        <FixFirst rows={home.fix_first} rule={home.fix_first_rule} window={home.loss_window?.label} />
       </div>
       <details className="rounded-lg border border-line bg-surface px-4 py-3 text-sm">
         <summary className="cursor-pointer font-medium text-ink">How we got these numbers</summary>

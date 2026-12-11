@@ -77,9 +77,9 @@ test("every module link opens a real page", () => {
     assert.ok(pages.has(i.href), `${i.label}: ${i.href} has no page.tsx`);
     if (i.lineHref) assert.ok(pages.has(`/lines/[id]${i.lineHref}`), `${i.label}: /lines/[id]${i.lineHref} has no page.tsx`);
   }
-  // no /machines or /hmi list page: they open the known line's Equipment list, else the line picker
-  assert.equal(moduleHref(mod("Machines"), "line a1"), "/lines/line%20a1/equipment");
-  assert.equal(moduleHref(mod("HMI screens"), null), "/lines");
+  // /machines and /hmi have list pages (brief 167): they open them, whatever line is known
+  assert.equal(moduleHref(mod("Machines"), "line a1"), "/machines");
+  assert.equal(moduleHref(mod("HMI screens"), null), "/hmi");
   assert.equal(moduleHref(mod("Work orders"), "line-a1"), "/work-orders");
 });
 

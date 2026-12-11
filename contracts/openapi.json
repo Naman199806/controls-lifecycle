@@ -4551,6 +4551,7 @@
               "machine_fault",
               "line_fault",
               "machine_any_fault",
+              "line_any",
               "none"
             ],
             "title": "Basis",
@@ -4560,9 +4561,21 @@
             "title": "Basis Label",
             "type": "string"
           },
+          "calibrated_on": {
+            "default": 0,
+            "description": "Past stops the upper bound was calibrated on (0: not calibrated yet)",
+            "title": "Calibrated On",
+            "type": "integer"
+          },
           "count": {
             "title": "Count",
             "type": "integer"
+          },
+          "coverage_target": {
+            "default": 0.8,
+            "description": "The share of stops the upper bound is meant to cover",
+            "title": "Coverage Target",
+            "type": "number"
           },
           "fault_code": {
             "anyOf": [
@@ -4676,6 +4689,18 @@
             "title": "Sentence",
             "type": "string"
           },
+          "short_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Weighted share of the stops used that lasted under a minute",
+            "title": "Short Share"
+          },
           "source": {
             "anyOf": [
               {
@@ -4726,6 +4751,18 @@
             "default": "Rule estimate",
             "title": "Trust Label",
             "type": "string"
+          },
+          "upper_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"8 in 10 stops like this were running again within\" this",
+            "title": "Upper Minutes"
           }
         },
         "required": [
@@ -4870,6 +4907,7 @@
               "machine_fault",
               "line_fault",
               "machine_any_fault",
+              "line_any",
               "none"
             ],
             "title": "Basis",

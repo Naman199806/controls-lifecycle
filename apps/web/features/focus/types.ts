@@ -60,6 +60,8 @@ export interface FocusHome {
   baseline: FocusWindow;
   numbers: FocusNumber[];
   open_stops: FocusOpenStop[];
+  /** The window `fix_first` ranks over (the offline sample names it; the API ranks the last 30 days). */
+  loss_window?: FocusWindow;
   fix_first: FocusFixFirst[];
   notes: string[];
   method: string;
