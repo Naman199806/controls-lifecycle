@@ -51,6 +51,13 @@ class ProductionRun:
     scrap: int
     ideal_cycle_seconds: float        # ideal time for one unit, at the machine's rated speed
     source_row: int
+    # What the plant's own system reported for this period (0 to 1; performance may pass 1), when the export
+    # carries it (brief 161). Never used to compute Racklore's KPIs: only shown beside them.
+    plant_availability: Optional[float] = None
+    plant_performance: Optional[float] = None
+    plant_quality: Optional[float] = None
+    plant_oee: Optional[float] = None
+    ideal_cycle_basis: Optional[str] = None   # "rated" (a nameplate / standard) or "derived" (from plant numbers)
 
     @property
     def total(self) -> int:
@@ -70,6 +77,13 @@ class RejectedRow:
     raw: dict[str, str]
 
 
+@dataclass(frozen=True)
+class RowWarning:
+    """A row that was imported, but with something a person should know (brief 161)."""
+    row_number: int
+    message: str
+
+
 @dataclass
 class MesResult:
     kind: Kind
@@ -81,6 +95,7 @@ class MesResult:
     events: list[DowntimeEvent] = field(default_factory=list)
     runs: list[ProductionRun] = field(default_factory=list)
     rejected: list[RejectedRow] = field(default_factory=list)
+    warnings: list[RowWarning] = field(default_factory=list)
     raw_rows: list[tuple[int, dict[str, str]]] = field(default_factory=list)
 
     @property

@@ -6,6 +6,14 @@ an event / run or as a `RejectedRow` with its row number and reason; nothing is 
 Times: ISO 8601, dd.mm.yyyy or a/b/yyyy with an optional time. a/b/yyyy is read month first unless
 the file has a date whose first part is above 12 (then day first), or `day_first` says otherwise.
 A time without an offset is taken as UTC.
+
+Stop end vs duration (brief 161): exports such as Evocon give end times cut to the whole minute and the exact
+duration in its own column. When both are mapped and agree within DURATION_TOLERANCE_MINUTES, the stop ends at
+start + duration. When they disagree by more, the end time is kept and the row gets a warning naming both values.
+
+Plant-reported KPIs (brief 161): a production export may carry the plant's own availability, performance, quality
+and OEE per period, as 0 to 1 or in percent. They are kept beside the counts, never used to compute ours. A value
+that cannot be read is left out with a row warning; the counts still import.
 """
 from __future__ import annotations
 
@@ -17,13 +25,19 @@ from typing import Callable, Optional
 
 from .formats import FIELDS, SYNONYMS, detect_kind, header_key, parse_planned
 from .model import (
-    KINDS, DowntimeEvent, Kind, MesLimitError, MesParseError, MesResult, ProductionRun, RejectedRow,
+    KINDS, DowntimeEvent, Kind, MesLimitError, MesParseError, MesResult, ProductionRun, RejectedRow, RowWarning,
 )
 from .reader import iter_rows
 
 MAX_ROWS = 100_000
 MAX_EVENT_DAYS = 31        # a stop longer than this is almost always a wrong end date
 MAX_RUN_HOURS = 24 * 7     # one production row covers at most a week
+DURATION_TOLERANCE_MINUTES = 1    # an end time and a duration this close agree; the exact duration wins
+PLANT_KPI_MAX = 2.0        # 200%: performance can pass 100%; anything above is not a KPI
+PERCENT_ABOVE = 1.5        # a plant-KPI column with a plain value above this is in percent
+PLANT_KPIS = {"plant_availability": "availability", "plant_performance": "performance",
+              "plant_quality": "quality", "plant_oee": "OEE"}
+IDEAL_CYCLE_BASES = ("rated", "derived")
 
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}([T ]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?)?(Z|[+-]\d{2}:?\d{2})?$")
 _DOTTED = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$")
@@ -214,6 +228,7 @@ def import_mes(
         dated = [cell(r, f) for _, r in data for f in ("start", "end", "date")]
         day_first = _guess_day_first(dated)
     decimal_comma = delim not in (",", "")
+    percent = {f: _guess_percent([cell(r, f) for _, r in data], decimal_comma) for f in PLANT_KPIS if f in index}
     result = MesResult(kind=k, file_type=file_type, format="generic", headers=headers, column_map=cols,
                        day_first=day_first)
     seen: dict[tuple, int] = {}
@@ -221,19 +236,21 @@ def import_mes(
         raw = {h: (row[i] if i < len(row) else "") for i, h in enumerate(headers) if h}
         result.raw_rows.append((row_number, raw))
         get: Callable[[str], str] = lambda f, r=row: cell(r, f)  # noqa: E731
+        notes: list[str] = []
         try:
             if k == "downtime":
-                ev = _row_to_event(get, row_number, day_first, decimal_comma)
+                ev = _row_to_event(get, row_number, day_first, decimal_comma, notes)
                 key: tuple = ("d", ev.machine_ref, ev.line_ref, ev.start)
                 item: DowntimeEvent | ProductionRun = ev
             else:
-                run = _row_to_run(get, row_number, day_first, decimal_comma)
+                run = _row_to_run(get, row_number, day_first, decimal_comma, notes, percent)
                 key = ("p", run.machine_ref, run.line_ref, run.start)
                 item = run
             if key in seen:
                 raise ValueError(f"duplicate row: same {'machine' if key[1] else 'line'} and start as row {seen[key]}")
             seen[key] = row_number
             (result.events if k == "downtime" else result.runs).append(item)  # type: ignore[arg-type]
+            result.warnings.extend(RowWarning(row_number, n) for n in notes)
         except ValueError as exc:
             result.rejected.append(RejectedRow(row_number, str(exc), raw))
     return result
@@ -246,7 +263,9 @@ def _refs(get) -> tuple[Optional[str], Optional[str]]:
     return machine, line
 
 
-def _row_to_event(get, row_number: int, day_first: bool, decimal_comma: bool) -> DowntimeEvent:
+def _row_to_event(get, row_number: int, day_first: bool, decimal_comma: bool,
+                  notes: Optional[list[str]] = None) -> DowntimeEvent:
+    notes = [] if notes is None else notes
     if not get("start"):
         raise ValueError("missing stop start")
     start = parse_datetime(get("start"), day_first=day_first, what="stop start")
@@ -254,6 +273,8 @@ def _row_to_event(get, row_number: int, day_first: bool, decimal_comma: bool) ->
         end = parse_datetime(get("end"), day_first=day_first, what="stop end")
         if end < start:
             raise ValueError(f"stop end {get('end')!r} is before its start {get('start')!r}")
+        if get("duration_minutes"):
+            end = _prefer_exact_duration(get, start, end, decimal_comma, notes)
     elif get("duration_minutes"):
         minutes = parse_number(get("duration_minutes"), decimal_comma=decimal_comma, what="duration")
         end = start + timedelta(minutes=float(minutes))
@@ -265,6 +286,68 @@ def _row_to_event(get, row_number: int, day_first: bool, decimal_comma: bool) ->
     return DowntimeEvent(start=start, end=end, machine_ref=machine, line_ref=line,
                          reason_code=get("reason_code") or None, reason_text=get("reason_text") or None,
                          planned=parse_planned(get("planned")), source_row=row_number)
+
+
+def _prefer_exact_duration(get, start: datetime, end: datetime, decimal_comma: bool, notes: list[str]) -> datetime:
+    """Both an end time and a duration: start + duration when they agree within the tolerance, else the end time
+    with a note naming both values."""
+    try:
+        minutes = float(parse_number(get("duration_minutes"), decimal_comma=decimal_comma, what="duration"))
+    except ValueError as exc:
+        notes.append(f"{exc}; kept the end time {get('end')!r}")
+        return end
+    by_end = (end - start).total_seconds() / 60
+    if abs(by_end - minutes) <= DURATION_TOLERANCE_MINUTES:
+        return start + timedelta(minutes=minutes)
+    notes.append(f"end time {get('end')!r} gives {_fmt(by_end)} min but the duration column says {get('duration_minutes')!r} "
+                 f"min (more than {DURATION_TOLERANCE_MINUTES} min apart); kept the end time")
+    return end
+
+
+def _fmt(x: float) -> str:
+    return str(int(x)) if x == int(x) else f"{x:.2f}".rstrip("0")
+
+
+def _guess_percent(cells: list[str], decimal_comma: bool) -> bool:
+    """A plant-KPI column is in percent when any cell says % or a plain value is above PERCENT_ABOVE."""
+    for c in cells:
+        if not c:
+            continue
+        if c.endswith("%"):
+            return True
+        try:
+            if parse_number(c, decimal_comma=decimal_comma, what="value") > Decimal(str(PERCENT_ABOVE)):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def _plant_kpi(get, fld: str, percent: bool, decimal_comma: bool, notes: list[str]) -> Optional[float]:
+    text = get(fld)
+    if not text:
+        return None
+    name = PLANT_KPIS[fld]
+    try:
+        value = parse_number(text.rstrip("%"), decimal_comma=decimal_comma, what=f"plant {name}")
+    except ValueError as exc:
+        notes.append(f"{exc}; left out")
+        return None
+    fraction = float(value / 100) if percent or text.endswith("%") else float(value)
+    if fraction > PLANT_KPI_MAX:
+        notes.append(f"plant {name} {text!r} is above {PLANT_KPI_MAX:.0%}; left out")
+        return None
+    return round(fraction, 6)
+
+
+def _ideal_cycle_basis(get, notes: list[str]) -> Optional[str]:
+    text = get("ideal_cycle_basis").strip().lower()
+    if not text:
+        return None
+    if text in IDEAL_CYCLE_BASES:
+        return text
+    notes.append(f"ideal cycle basis {get('ideal_cycle_basis')!r} is not rated or derived; left out")
+    return None
 
 
 def _at(get, fld: str, base: Optional[date], day_first: bool, what: str) -> Optional[datetime]:
@@ -280,7 +363,9 @@ def _at(get, fld: str, base: Optional[date], day_first: bool, what: str) -> Opti
     return datetime.combine(base, t, tzinfo=timezone.utc)
 
 
-def _row_to_run(get, row_number: int, day_first: bool, decimal_comma: bool) -> ProductionRun:
+def _row_to_run(get, row_number: int, day_first: bool, decimal_comma: bool, notes: Optional[list[str]] = None,
+                percent: Optional[dict[str, bool]] = None) -> ProductionRun:
+    notes = [] if notes is None else notes
     day = parse_datetime(get("date"), day_first=day_first, what="date").date() if get("date") else None
     start = _at(get, "start", day, day_first, "shift start")
     if start is None:
@@ -329,8 +414,10 @@ def _row_to_run(get, row_number: int, day_first: bool, decimal_comma: bool) -> P
     if ideal <= 0:
         raise ValueError("ideal cycle time must be above zero")
     machine, line = _refs(get)
+    plant = {f: _plant_kpi(get, f, (percent or {}).get(f, False), decimal_comma, notes) for f in PLANT_KPIS}
     return ProductionRun(start=start, end=end, shift=get("shift") or None, line_ref=line, machine_ref=machine,
-                         good=good, scrap=scrap, ideal_cycle_seconds=round(ideal, 6), source_row=row_number)
+                         good=good, scrap=scrap, ideal_cycle_seconds=round(ideal, 6), source_row=row_number,
+                         ideal_cycle_basis=_ideal_cycle_basis(get, notes), **plant)
 
 
 __all__ = ["MAX_ROWS", "import_mes", "parse_datetime", "parse_number", "preview_mes"]

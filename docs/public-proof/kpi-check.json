@@ -1,0 +1,629 @@
+{
+  "method_version": "kpi-check-1",
+  "dataset": {
+    "title": "Overall Equipment Effectiveness and Downtime datasets in Heavy Clay production line",
+    "authors": [
+      "Panos Ntoas",
+      "Andreas Kyprianou"
+    ],
+    "record": "17855209",
+    "doi": "10.5281/zenodo.17855209",
+    "licence": "CC BY 4.0",
+    "files_sha256": {
+      "DowntimeDataset.csv": "4664bc533007cf3058759da9540b80280f681a4c71f75c703b8e7385c208950e",
+      "DowntimeDataset_afterLSS.csv": "0a0c152992118d31a68fb5e927a44ef98a7736b6bd6a871d0d5eeb16909fba07",
+      "OEEdataset.csv": "63345e0ff79730e94b38b1b22dbc635c37680079de73632a10ec7dccd9c9dbcd",
+      "OEEdataset_afterLSS.csv": "33a0c4703c8defe596bee5a45026ceed4225407192f32ec9bd08ede6e1c75568"
+    }
+  },
+  "mapping": {
+    "stops": "'Planned - Not included in OEE' stops are planned; every other stop counts as a loss. Stop location = machine. The exact duration column wins over end times cut to the minute.",
+    "counts": "One row per shift date; shift start 07:15; shift length = plant planned time + that day's 'not included in OEE' stops. Ideal cycle = plant run time / plant ideal quantity (derived).",
+    "tolerance_points": 2.0
+  },
+  "imports": [
+    {
+      "file": "DowntimeDataset.csv",
+      "kind": "downtime",
+      "total_rows": 635,
+      "imported_rows": 635,
+      "rejected_rows": 0,
+      "matched_rows": 635,
+      "rejected": []
+    },
+    {
+      "file": "OEEdataset.csv",
+      "kind": "production",
+      "total_rows": 62,
+      "imported_rows": 62,
+      "rejected_rows": 0,
+      "matched_rows": 62,
+      "rejected": []
+    },
+    {
+      "file": "DowntimeDataset_afterLSS.csv",
+      "kind": "downtime",
+      "total_rows": 540,
+      "imported_rows": 540,
+      "rejected_rows": 0,
+      "matched_rows": 540,
+      "rejected": []
+    },
+    {
+      "file": "OEEdataset_afterLSS.csv",
+      "kind": "production",
+      "total_rows": 43,
+      "imported_rows": 43,
+      "rejected_rows": 0,
+      "matched_rows": 43,
+      "rejected": []
+    }
+  ],
+  "campaigns": {
+    "before": {
+      "window": {
+        "start": "2025-09-22T00:00:00Z",
+        "end": "2025-12-19T00:00:00Z"
+      },
+      "shifts": 62,
+      "tiles": {
+        "availability": {
+          "compared": 62,
+          "within": 39,
+          "share_within": 0.629,
+          "max_abs_difference_points": 51.5,
+          "coverage_warnings": 12
+        },
+        "performance": {
+          "compared": 62,
+          "within": 41,
+          "share_within": 0.6613,
+          "max_abs_difference_points": 67.03,
+          "coverage_warnings": 12
+        },
+        "quality": {
+          "compared": 62,
+          "within": 62,
+          "share_within": 1.0,
+          "max_abs_difference_points": 0.01,
+          "coverage_warnings": 12
+        },
+        "oee": {
+          "compared": 62,
+          "within": 60,
+          "share_within": 0.9677,
+          "max_abs_difference_points": 9.09,
+          "coverage_warnings": 12
+        }
+      },
+      "expected_share_within": {
+        "oee": 0.97,
+        "availability": 0.63,
+        "quality": 1.0
+      },
+      "expected_shifts": 62,
+      "coverage_warnings": [
+        "2025-10-14",
+        "2025-10-15",
+        "2025-10-16",
+        "2025-10-17",
+        "2025-10-20",
+        "2025-10-21",
+        "2025-10-22",
+        "2025-10-23",
+        "2025-10-24",
+        "2025-10-27",
+        "2025-10-29",
+        "2025-10-30"
+      ],
+      "ideal_cycle_basis": "derived",
+      "independence": {
+        "availability": "Independent: Racklore's availability comes only from the imported stop log and the period length, never from the plant's availability.",
+        "performance": "Performance is not independent here: the ideal cycle time was derived from the plant's own run time (plant run time / plant ideal quantity), so performance and OEE mostly re-state the plant's numbers. OEE = good x ideal cycle / planned production time, so it checks planned production time and counts; availability is the independent check.",
+        "quality": "Independent: good / total from the imported counts."
+      },
+      "notes": [
+        "12 shifts may be missing stops for part of the period (coverage warning): their availability may read too high."
+      ],
+      "misses": [
+        {
+          "shift": "2025-10-07",
+          "kpi": "availability",
+          "plant": 0.9238,
+          "racklore": 0.9034,
+          "difference_points": -2.04,
+          "stops_logged": 3,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-10-07",
+          "kpi": "performance",
+          "plant": 0.9819,
+          "racklore": 1.0042,
+          "difference_points": 2.23,
+          "stops_logged": 3,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-10-08",
+          "kpi": "availability",
+          "plant": 0.8908,
+          "racklore": 0.8585,
+          "difference_points": -3.23,
+          "stops_logged": 7,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-10-08",
+          "kpi": "oee",
+          "plant": 0.8304,
+          "racklore": 0.8004,
+          "difference_points": -3.0,
+          "stops_logged": 7,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-10-14",
+          "kpi": "availability",
+          "plant": 0.4139,
+          "racklore": 0.9032,
+          "difference_points": 48.93,
+          "stops_logged": 11,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-14",
+          "kpi": "performance",
+          "plant": 0.9157,
+          "racklore": 0.4196,
+          "difference_points": -49.61,
+          "stops_logged": 11,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-15",
+          "kpi": "availability",
+          "plant": 0.1605,
+          "racklore": 0.6643,
+          "difference_points": 50.38,
+          "stops_logged": 6,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-15",
+          "kpi": "performance",
+          "plant": 0.8838,
+          "racklore": 0.2135,
+          "difference_points": -67.03,
+          "stops_logged": 6,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-16",
+          "kpi": "availability",
+          "plant": 0.3681,
+          "racklore": 0.8829,
+          "difference_points": 51.48,
+          "stops_logged": 11,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-16",
+          "kpi": "performance",
+          "plant": 0.9314,
+          "racklore": 0.3883,
+          "difference_points": -54.31,
+          "stops_logged": 11,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-17",
+          "kpi": "availability",
+          "plant": 0.3966,
+          "racklore": 0.9116,
+          "difference_points": 51.5,
+          "stops_logged": 11,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-17",
+          "kpi": "performance",
+          "plant": 0.9526,
+          "racklore": 0.4144,
+          "difference_points": -53.82,
+          "stops_logged": 11,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-20",
+          "kpi": "availability",
+          "plant": 0.4511,
+          "racklore": 0.9096,
+          "difference_points": 45.85,
+          "stops_logged": 10,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-20",
+          "kpi": "performance",
+          "plant": 0.941,
+          "racklore": 0.4666,
+          "difference_points": -47.44,
+          "stops_logged": 10,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-21",
+          "kpi": "availability",
+          "plant": 0.387,
+          "racklore": 0.8507,
+          "difference_points": 46.37,
+          "stops_logged": 9,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-21",
+          "kpi": "performance",
+          "plant": 0.9377,
+          "racklore": 0.4266,
+          "difference_points": -51.11,
+          "stops_logged": 9,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-22",
+          "kpi": "availability",
+          "plant": 0.2318,
+          "racklore": 0.6894,
+          "difference_points": 45.76,
+          "stops_logged": 14,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-22",
+          "kpi": "performance",
+          "plant": 0.9393,
+          "racklore": 0.3158,
+          "difference_points": -62.35,
+          "stops_logged": 14,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-23",
+          "kpi": "availability",
+          "plant": 0.4094,
+          "racklore": 0.8631,
+          "difference_points": 45.37,
+          "stops_logged": 7,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-23",
+          "kpi": "performance",
+          "plant": 0.9115,
+          "racklore": 0.4323,
+          "difference_points": -47.92,
+          "stops_logged": 7,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-24",
+          "kpi": "availability",
+          "plant": 0.3586,
+          "racklore": 0.8377,
+          "difference_points": 47.91,
+          "stops_logged": 13,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-24",
+          "kpi": "performance",
+          "plant": 0.8667,
+          "racklore": 0.371,
+          "difference_points": -49.57,
+          "stops_logged": 13,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-27",
+          "kpi": "availability",
+          "plant": 0.4472,
+          "racklore": 0.9258,
+          "difference_points": 47.86,
+          "stops_logged": 7,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-27",
+          "kpi": "performance",
+          "plant": 0.943,
+          "racklore": 0.4555,
+          "difference_points": -48.75,
+          "stops_logged": 7,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-29",
+          "kpi": "availability",
+          "plant": 0.312,
+          "racklore": 0.7521,
+          "difference_points": 44.01,
+          "stops_logged": 12,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-29",
+          "kpi": "performance",
+          "plant": 0.8911,
+          "racklore": 0.3696,
+          "difference_points": -52.15,
+          "stops_logged": 12,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-30",
+          "kpi": "availability",
+          "plant": 0.4153,
+          "racklore": 0.8748,
+          "difference_points": 45.95,
+          "stops_logged": 8,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-30",
+          "kpi": "performance",
+          "plant": 0.9252,
+          "racklore": 0.4392,
+          "difference_points": -48.6,
+          "stops_logged": 8,
+          "coverage_warning": true
+        },
+        {
+          "shift": "2025-10-31",
+          "kpi": "availability",
+          "plant": 0.5509,
+          "racklore": 0.8219,
+          "difference_points": 27.1,
+          "stops_logged": 7,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-10-31",
+          "kpi": "performance",
+          "plant": 0.9176,
+          "racklore": 0.6151,
+          "difference_points": -30.25,
+          "stops_logged": 7,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-11-04",
+          "kpi": "performance",
+          "plant": 0.9386,
+          "racklore": 0.9601,
+          "difference_points": 2.15,
+          "stops_logged": 10,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-11-06",
+          "kpi": "availability",
+          "plant": 0.7809,
+          "racklore": 0.7605,
+          "difference_points": -2.04,
+          "stops_logged": 8,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-11-06",
+          "kpi": "performance",
+          "plant": 0.9385,
+          "racklore": 0.9637,
+          "difference_points": 2.52,
+          "stops_logged": 8,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-11-10",
+          "kpi": "availability",
+          "plant": 0.7574,
+          "racklore": 0.7273,
+          "difference_points": -3.01,
+          "stops_logged": 9,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-11-10",
+          "kpi": "performance",
+          "plant": 0.9494,
+          "racklore": 0.9887,
+          "difference_points": 3.93,
+          "stops_logged": 9,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-11-12",
+          "kpi": "availability",
+          "plant": 0.5791,
+          "racklore": 0.558,
+          "difference_points": -2.11,
+          "stops_logged": 16,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-11-26",
+          "kpi": "availability",
+          "plant": 0.8161,
+          "racklore": 0.7951,
+          "difference_points": -2.1,
+          "stops_logged": 5,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-11-26",
+          "kpi": "performance",
+          "plant": 0.9515,
+          "racklore": 0.9767,
+          "difference_points": 2.52,
+          "stops_logged": 5,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-12-01",
+          "kpi": "availability",
+          "plant": 0.5039,
+          "racklore": 0.4837,
+          "difference_points": -2.02,
+          "stops_logged": 10,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-12-01",
+          "kpi": "performance",
+          "plant": 0.9312,
+          "racklore": 0.9702,
+          "difference_points": 3.9,
+          "stops_logged": 10,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-12-04",
+          "kpi": "availability",
+          "plant": 0.6244,
+          "racklore": 0.5267,
+          "difference_points": -9.77,
+          "stops_logged": 10,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-12-04",
+          "kpi": "oee",
+          "plant": 0.581,
+          "racklore": 0.4901,
+          "difference_points": -9.09,
+          "stops_logged": 10,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-12-08",
+          "kpi": "availability",
+          "plant": 0.6294,
+          "racklore": 0.5458,
+          "difference_points": -8.36,
+          "stops_logged": 11,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-12-08",
+          "kpi": "performance",
+          "plant": 0.9704,
+          "racklore": 1.119,
+          "difference_points": 14.86,
+          "stops_logged": 11,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-12-18",
+          "kpi": "availability",
+          "plant": 0.5973,
+          "racklore": 0.5318,
+          "difference_points": -6.55,
+          "stops_logged": 7,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2025-12-18",
+          "kpi": "performance",
+          "plant": 0.7788,
+          "racklore": 0.875,
+          "difference_points": 9.62,
+          "stops_logged": 7,
+          "coverage_warning": false
+        }
+      ],
+      "days_left_out": []
+    },
+    "after": {
+      "window": {
+        "start": "2026-01-30T00:00:00Z",
+        "end": "2026-04-04T00:00:00Z"
+      },
+      "shifts": 43,
+      "tiles": {
+        "availability": {
+          "compared": 43,
+          "within": 42,
+          "share_within": 0.9767,
+          "max_abs_difference_points": 5.79,
+          "coverage_warnings": 0
+        },
+        "performance": {
+          "compared": 43,
+          "within": 42,
+          "share_within": 0.9767,
+          "max_abs_difference_points": 23.51,
+          "coverage_warnings": 0
+        },
+        "quality": {
+          "compared": 43,
+          "within": 43,
+          "share_within": 1.0,
+          "max_abs_difference_points": 0.0,
+          "coverage_warnings": 0
+        },
+        "oee": {
+          "compared": 43,
+          "within": 42,
+          "share_within": 0.9767,
+          "max_abs_difference_points": 9.71,
+          "coverage_warnings": 0
+        }
+      },
+      "expected_share_within": {
+        "oee": 0.98,
+        "availability": 0.98,
+        "quality": 1.0
+      },
+      "expected_shifts": 43,
+      "coverage_warnings": [],
+      "ideal_cycle_basis": "derived",
+      "independence": {
+        "availability": "Independent: Racklore's availability comes only from the imported stop log and the period length, never from the plant's availability.",
+        "performance": "Performance is not independent here: the ideal cycle time was derived from the plant's own run time (plant run time / plant ideal quantity), so performance and OEE mostly re-state the plant's numbers. OEE = good x ideal cycle / planned production time, so it checks planned production time and counts; availability is the independent check.",
+        "quality": "Independent: good / total from the imported counts."
+      },
+      "notes": [],
+      "misses": [
+        {
+          "shift": "2026-04-03",
+          "kpi": "availability",
+          "plant": 0.6281,
+          "racklore": 0.686,
+          "difference_points": 5.79,
+          "stops_logged": 7,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2026-04-03",
+          "kpi": "performance",
+          "plant": 1.0796,
+          "racklore": 0.8445,
+          "difference_points": -23.51,
+          "stops_logged": 7,
+          "coverage_warning": false
+        },
+        {
+          "shift": "2026-04-03",
+          "kpi": "oee",
+          "plant": 0.6667,
+          "racklore": 0.5696,
+          "difference_points": -9.71,
+          "stops_logged": 7,
+          "coverage_warning": false
+        }
+      ],
+      "days_left_out": []
+    }
+  },
+  "caveat": "The plant's improvement between the campaigns came from its own Lean Six Sigma project. This check only says whether Racklore's KPI matches the plant's own number for the same shift."
+}
