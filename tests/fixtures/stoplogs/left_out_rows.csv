@@ -1,0 +1,7 @@
+Machine,Start,End,Reason
+Filler 1,2026-11-02 06:10,2026-11-02 06:25,Jam
+Filler 1,2026-11-02 07:00,,Open stop
+Capper,2026-11-02 08:30,2026-11-02 08:00,Negative
+Filler 1,2026-11-02 06:10,2026-11-02 06:40,Same start again
+Capper,not a date,2026-11-02 09:00,Bad start
+Capper,2026-11-02 10:00,2026-11-02 10:30,Fine

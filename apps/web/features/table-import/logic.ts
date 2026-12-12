@@ -82,6 +82,17 @@ export function rowsLabel(r: TableImportReason): string {
   return `${r.count === 1 ? "row" : "rows"} ${shown}${more > 0 ? ` and ${more} more` : ""}`;
 }
 
+/** Every row of a reason, "rows 3, 4, 9" (the API lists up to 200 per reason; the count is always complete). */
+export function allRowsLabel(r: TableImportReason): string {
+  const more = r.count - r.rows.length;
+  return `${r.count === 1 ? "row" : "rows"} ${r.rows.join(", ")}${more > 0 ? ` and ${more} more` : ""}`;
+}
+
+/** Headers of columns that look like people's names (brief 171): the preview asks for personal data to be removed. */
+export function personalDataColumns(columns: TableImportColumn[]): string[] {
+  return columns.filter((c) => c.warnings.some((w) => /personal data/i.test(w))).map((c) => c.header);
+}
+
 /** Columns of the preview table for a target, in the order they are stored. */
 export function previewColumns(target: TableImportPreview["target"]): { key: string; label: string; mono?: boolean }[] {
   const machine = { key: "machine", label: "Machine" };

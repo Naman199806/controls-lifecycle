@@ -376,7 +376,7 @@ def build_preview(*, f: AnyTableFile, sheet: Optional[str], line_id: Any, line: 
                                             c.samples, c.warnings)
     mapping = {c.header: c.field or tm.NOTES for c in cols}
     placed = {f for f in mapping.values()}
-    missing = [" or ".join(g) for g in tm.REQUIRED[tgt] if not placed & set(g)]
+    missing = tm.missing_for(tgt, placed)
     conv, rows_out, ms, needs, ready = None, [], {}, [], False
     try:
         idx = tm.check_mapping(t.headers, mapping, tgt)
