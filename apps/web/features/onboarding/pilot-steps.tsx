@@ -40,7 +40,7 @@ export function LineStep({ o, defaultSource, onSave }: { o: Onboarding; defaultS
       <CardHeader title={`1. ${o.line}: cost of downtime`} subtitle={`${o.plant} · ${o.machines} machine${o.machines === 1 ? "" : "s"}`}
         actions={p ? <Badge tone="success">Pilot started {p.start_date}</Badge> : <Badge>Not started</Badge>} />
       <div className="grid gap-4 p-4 md:grid-cols-2">
-        <Field label="Cost of downtime per hour (USD)" hint={o.cost_is_default && !p ? "Default $25K an hour. Edit it to your plant's figure." : undefined}>
+        <Field label="Cost of downtime per hour (USD)" hint={o.cost_is_default && !p ? `Default ${money(o.cost_per_hour)} an hour (a benchmark). Edit it to your plant's figure.` : undefined}>
           <Input inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} aria-invalid={value == null}
             aria-describedby="cost-source-note" />
         </Field>

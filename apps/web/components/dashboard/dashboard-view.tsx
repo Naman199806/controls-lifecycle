@@ -26,7 +26,7 @@ export function DashboardView() {
         eyebrow={active?.name}
         title="Overview"
         description="Your morning view: what is down now, the biggest loss, the best fix, and the parts at risk."
-        actions={data?.sample ? <><Badge tone="info">Sample data</Badge><TakeTourButton /></> : undefined}
+        actions={data?.sample ? <><Badge tone="info">Sample data</Badge><TakeTourButton className="min-h-11 md:min-h-0" /></> : undefined}
       />
       {error ? <DashboardError error={error} onRetry={reload} />
         : !data ? <DashboardSkeleton />
@@ -62,7 +62,7 @@ function DashboardBody({ data, tenantKey }: { data: DashboardData; tenantKey: st
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>
           <CardHeader title="Top risks" subtitle="Machines and parts, highest rule-based risk score first"
-            actions={<ButtonLink href="/installed-base" size="sm" variant="ghost">View all</ButtonLink>} />
+            actions={<ButtonLink className="min-h-11 md:min-h-0" href="/installed-base" size="sm" variant="ghost">View all</ButtonLink>} />
           <ol className="divide-y divide-line">
             {s.top.map((r, i) => <RiskRow key={`${r.kind ?? "part"}/${r.machineId}/${r.name}`} rank={i + 1} row={r} />)}
           </ol>
@@ -82,7 +82,7 @@ function DashboardBody({ data, tenantKey }: { data: DashboardData; tenantKey: st
                 <span className="font-semibold text-ink tabular-nums">{data.plants}</span> plant{data.plants === 1 ? "" : "s"},{" "}
                 <span className="font-semibold text-ink tabular-nums">{s.machines}</span> machine{s.machines === 1 ? "" : "s"}
               </p>
-              <ButtonLink href="/plants" size="sm">Open</ButtonLink>
+              <ButtonLink className="min-h-11 md:min-h-0" href="/plants" size="sm">Open</ButtonLink>
             </div>
           </Card>
         </div>
@@ -168,7 +168,7 @@ function RiskScore({ score }: { score: number | null }) {
   return (
     <span className="inline-flex flex-col items-end leading-tight">
       <span className="text-base font-semibold text-ink tabular-nums">{score}</span>
-      <span className="text-[11px] text-ink-faint">risk</span>
+      <span className="text-xs text-ink-faint">risk</span>
     </span>
   );
 }
@@ -181,7 +181,7 @@ function ReviewCard({ pending, more }: { pending: number | null; more: boolean }
         {pending == null
           ? <p className="text-sm text-ink-muted">Not available for this sign-in.</p>
           : <p className="text-sm text-ink-muted"><span className="text-2xl font-semibold text-ink tabular-nums">{pending}{more ? "+" : ""}</span> pending</p>}
-        {pending != null && pending > 0 && <ButtonLink href="/review" variant="primary" size="sm">Review now</ButtonLink>}
+        {pending != null && pending > 0 && <ButtonLink className="min-h-11 md:min-h-0" href="/review" variant="primary" size="sm">Review now</ButtonLink>}
       </div>
     </Card>
   );
@@ -248,7 +248,7 @@ export function DashboardError({ error, onRetry }: { error: unknown; onRetry: ()
   return (
     <div className="space-y-3">
       <ErrorNotice error={error} />
-      <Button onClick={onRetry}>Try again</Button>
+      <Button className="min-h-11 md:min-h-0" onClick={onRetry}>Try again</Button>
     </div>
   );
 }

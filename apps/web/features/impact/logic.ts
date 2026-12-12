@@ -1,6 +1,7 @@
 /** Downtime minutes recovered (brief 140): the web mirror of `rules.impact`, for the offline demo only.
  *  The API's numbers come from the Python rule; `impact-vectors.json` (written by `python -m rules.impact`) pins this
  *  mirror to it, field for field. Method in plain English: docs/impact-method.md. No network, no AI. */
+import { DOWNTIME_BENCHMARK } from "../../lib/downtime-benchmark";
 import type { ImpactCheck, ImpactCost, ImpactFigure, ImpactResult, ImpactSide } from "./types";
 
 export const METHOD_VERSION = "impact-1";
@@ -15,10 +16,9 @@ export const METHOD_SOURCE =
   `month is baseline minus pilot stop minutes, each per ${DAYS_PER_MONTH} days. At least ${MIN_STOPS} stops in each ` +
   "window, or there is no comparison.";
 export const BENCHMARK = {
-  cost_per_hour: 36_000,
-  citation: "Public benchmark, not this plant's figure: Siemens, The True Cost of Downtime 2024 (blog summary, July " +
-    "2024): FMCG/CPG, about $36,000 per hour of downtime.",
-  url: "https://blog.siemens.com/2024/07/the-true-cost-of-an-hours-downtime-an-industry-analysis/",
+  cost_per_hour: DOWNTIME_BENCHMARK.cost_per_hour,
+  citation: `Public benchmark, not this plant's figure: ${DOWNTIME_BENCHMARK.source}`,
+  url: DOWNTIME_BENCHMARK.url,
 };
 
 /** The vector input format (ISO strings), shared with `rules.impact.compute_from_json`. */

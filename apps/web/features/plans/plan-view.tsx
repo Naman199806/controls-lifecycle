@@ -134,7 +134,7 @@ function StartPilot({ plantId, criteria, onDone }: { plantId: string; criteria: 
         </fieldset>
         {act.error != null && <ErrorNotice error={act.error} />}
         <div className="flex justify-end border-t border-line pt-3">
-          <Button type="submit" variant="primary" disabled={act.busy || !!invalid} title={invalid ?? ""}>{act.busy ? "Starting…" : "Start free pilot"}</Button>
+          <Button className="min-h-11 md:min-h-0" type="submit" variant="primary" disabled={act.busy || !!invalid} title={invalid ?? ""}>{act.busy ? "Starting…" : "Start free pilot"}</Button>
         </div>
       </form>
     </Card>
@@ -161,8 +161,8 @@ function EvidenceDialog({ c, planId, onClose, onDone }: { c: PlanCriterion; plan
         </Field>
         {act.error != null && <ErrorNotice error={act.error} />}
         <div className="flex justify-end gap-2 border-t border-line pt-3">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary" disabled={act.busy || !text.trim()}>{act.busy ? "Saving…" : "Add evidence"}</Button>
+          <Button className="min-h-11 md:min-h-0" onClick={onClose}>Cancel</Button>
+          <Button className="min-h-11 md:min-h-0" type="submit" variant="primary" disabled={act.busy || !text.trim()}>{act.busy ? "Saving…" : "Add evidence"}</Button>
         </div>
       </form>
     </Dialog>
@@ -193,13 +193,13 @@ function CriterionRow({ c, planId, canEdit, onChanged }: { c: PlanCriterion; pla
       )}
       {canEdit && (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => setAdding(true)}>Add evidence</Button>
+          <Button size="sm" className="min-h-11 md:min-h-0" onClick={() => setAdding(true)}>Add evidence</Button>
           {c.met === null ? (
             <>
-              <Button size="sm" variant="primary" disabled={act.busy} onClick={() => confirm(true)}>Confirm met</Button>
-              <Button size="sm" disabled={act.busy} onClick={() => confirm(false)}>Confirm not met</Button>
+              <Button size="sm" className="min-h-11 md:min-h-0" variant="primary" disabled={act.busy} onClick={() => confirm(true)}>Confirm met</Button>
+              <Button size="sm" className="min-h-11 md:min-h-0" disabled={act.busy} onClick={() => confirm(false)}>Confirm not met</Button>
             </>
-          ) : <Button size="sm" variant="ghost" disabled={act.busy} onClick={() => confirm(null)}>Undo confirmation</Button>}
+          ) : <Button size="sm" className="min-h-11 md:min-h-0" variant="ghost" disabled={act.busy} onClick={() => confirm(null)}>Undo confirmation</Button>}
         </div>
       )}
       {act.error != null && <ErrorNotice error={act.error} />}
@@ -228,8 +228,8 @@ function PilotCard({ d, clock, onChanged }: { d: PlanDetail; clock: PilotClock |
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => pdf(false)} disabled={act.busy}>Results PDF</Button>
-          {d.referral && <Button onClick={() => pdf(true)} disabled={act.busy}>Copy for {d.referral.integrator}</Button>}
+          <Button className="min-h-11 md:min-h-0" onClick={() => pdf(false)} disabled={act.busy}>Results PDF</Button>
+          {d.referral && <Button className="min-h-11 md:min-h-0" onClick={() => pdf(true)} disabled={act.busy}>Copy for {d.referral.integrator}</Button>}
         </div>
       </div>
       {clock && <div className="border-b border-line px-4 py-3"><PilotStages clock={clock} /></div>}
@@ -266,8 +266,8 @@ function SignDialog({ q, onClose, onDone }: { q: Quote; onClose: () => void; onD
         <Field label="Signed on"><Input required type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         {act.error != null && <ErrorNotice error={act.error} />}
         <div className="flex justify-end gap-2 border-t border-line pt-3">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary" disabled={act.busy || !!invalid} title={invalid ?? ""}>Record signature</Button>
+          <Button className="min-h-11 md:min-h-0" onClick={onClose}>Cancel</Button>
+          <Button className="min-h-11 md:min-h-0" type="submit" variant="primary" disabled={act.busy || !!invalid} title={invalid ?? ""}>Record signature</Button>
         </div>
       </form>
     </Dialog>
@@ -292,9 +292,9 @@ function QuoteRow({ q, onChanged }: { q: Quote; onChanged: () => void }) {
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={act.busy} onClick={() => act.run(() => downloadQuote(q))}>Quote PDF</Button>
-        <Button size="sm" disabled={act.busy} onClick={() => act.run(() => downloadOrderForm(q))}>Order form</Button>
-        {q.status === "issued" && <Button size="sm" variant="primary" onClick={() => setSigning(true)}>Record signature</Button>}
+        <Button size="sm" className="min-h-11 md:min-h-0" disabled={act.busy} onClick={() => act.run(() => downloadQuote(q))}>Quote PDF</Button>
+        <Button size="sm" className="min-h-11 md:min-h-0" disabled={act.busy} onClick={() => act.run(() => downloadOrderForm(q))}>Order form</Button>
+        {q.status === "issued" && <Button size="sm" className="min-h-11 md:min-h-0" variant="primary" onClick={() => setSigning(true)}>Record signature</Button>}
       </div>
       {act.error != null && <div className="w-full"><ErrorNotice error={act.error} /></div>}
       {signing && <SignDialog q={q} onClose={() => setSigning(false)} onDone={onChanged} />}
@@ -349,7 +349,7 @@ function QuotesCard({ page, planId, clock, onChanged }: { page: PlantPlan; planI
           <Field label="Start" hint="Next budget year when empty">
             <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
           </Field>
-          <Button type="submit" variant="primary" disabled={act.busy}>{act.busy ? "Making…" : "Make quote"}</Button>
+          <Button className="min-h-11 md:min-h-0" type="submit" variant="primary" disabled={act.busy}>{act.busy ? "Making…" : "Make quote"}</Button>
         </form>
       )}
       {act.error != null && <div className="px-4 pb-3"><ErrorNotice error={act.error} /></div>}
@@ -372,7 +372,7 @@ function IntegratorCard({ page, onChanged }: { page: PlantPlan; onChanged: () =>
       <CardHeader title="Your system integrator"
         subtitle={page.referral ? <>Referred by <span className="font-medium text-ink">{page.referral.integrator}</span>. They get a co-branded copy of the pilot results and the line health report.</>
           : "If an integrator suggested Racklore, add them: they show on your plan and get a co-branded copy of the pilot results and the line health report."}
-        actions={!editing && <Button size="sm" onClick={() => setEditing(true)}>{page.referral ? "Change" : "Add integrator"}</Button>} />
+        actions={!editing && <Button size="sm" className="min-h-11 md:min-h-0" onClick={() => setEditing(true)}>{page.referral ? "Change" : "Add integrator"}</Button>} />
       {editing && (
         <form className="flex flex-wrap items-end gap-3 px-4 py-3" onSubmit={async (e) => {
           e.preventDefault();
@@ -380,9 +380,9 @@ function IntegratorCard({ page, onChanged }: { page: PlantPlan; onChanged: () =>
         }}>
           <Field label="Integrator company"><Input required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></Field>
           <Field label="Referral code" hint="Optional, from their link"><Input maxLength={40} className="font-mono" value={code} onChange={(e) => setCode(e.target.value)} /></Field>
-          <Button type="submit" variant="primary" disabled={act.busy || !!invalid} title={invalid ?? ""}>Save</Button>
-          {page.referral && <Button variant="ghost" disabled={act.busy} onClick={() => act.run(() => setReferral(page.plant_id, null)).then((ok) => { if (ok) { setEditing(false); setName(""); setCode(""); onChanged(); } })}>Remove</Button>}
-          <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+          <Button className="min-h-11 md:min-h-0" type="submit" variant="primary" disabled={act.busy || !!invalid} title={invalid ?? ""}>Save</Button>
+          {page.referral && <Button className="min-h-11 md:min-h-0" variant="ghost" disabled={act.busy} onClick={() => act.run(() => setReferral(page.plant_id, null)).then((ok) => { if (ok) { setEditing(false); setName(""); setCode(""); onChanged(); } })}>Remove</Button>}
+          <Button className="min-h-11 md:min-h-0" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
         </form>
       )}
       {act.error != null && <div className="px-4 pb-3"><ErrorNotice error={act.error} /></div>}

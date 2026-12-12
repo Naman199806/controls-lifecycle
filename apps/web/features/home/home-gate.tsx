@@ -32,7 +32,7 @@ export function HomeGate({ dashboard }: { dashboard: ReactNode }) {
       {needsLinePick(profile) && !search?.has("tour") && (
         <div className="mx-auto mb-4 flex max-w-[1400px] flex-wrap items-center justify-between gap-3 rounded-lg border border-accent bg-accent-soft px-4 py-3">
           <p className="text-sm text-ink"><span className="font-semibold">Start with your lines.</span> Pick the lines you own and the app opens on them.</p>
-          <ButtonLink href="/settings/lines" variant="primary">Pick my lines</ButtonLink>
+          <ButtonLink className="min-h-11 md:min-h-0" href="/settings/lines" variant="primary">Pick my lines</ButtonLink>
         </div>
       )}
       {dashboard}
