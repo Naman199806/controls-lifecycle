@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { Answer, Details } from "@/components/ui/page-parts";
+import { Explain } from "@/components/ui/explain";
+import { whatToDo } from "@/lib/glossary";
 import { Badge, Card, CardHeader, EmptyState, Stat, Table, Td, Th } from "@/components/ui/primitives";
 import { OeeTrendChart, ParetoChart } from "./charts";
 import { changeText, formatCount, formatMinutes, formatPct, windowText } from "./logic";
@@ -21,6 +23,7 @@ export function LineKpiView({ data }: { data: LineKpis }) {
   }
   const i = c.inputs;
   const top = data.top_losses[0] ?? null;
+  const oeeAction = whatToDo("oee", c.oee, data.previous.oee, top ? `${top.reason_text ?? top.label}${top.machine_name ? ` on ${top.machine_name}` : ""}` : null);
   return (
     <div className="space-y-4">
       <Answer tone={top ? "bad" : "good"} source={`${windowText(data.window)} · from the line's MES exports, read-only.`}>
@@ -28,23 +31,23 @@ export function LineKpiView({ data }: { data: LineKpis }) {
           : "No unplanned stops in this period."}
       </Answer>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label="OEE" value={formatPct(c.oee)} tone={data.change.direction === "down" ? "danger" : undefined}
-          hint={changeText(data.change)} />
-        <Stat label="Availability" value={formatPct(c.availability)}
+        <Stat label={<><Explain term="oee" /> · {windowText(data.window)}</>} value={formatPct(c.oee)} tone={data.change.direction === "down" ? "danger" : undefined}
+          hint={<>{changeText(data.change)}{oeeAction && <span data-what-to-do className="mt-1 block text-ink">What to do: {oeeAction}</span>}</>} />
+        <Stat label={<><Explain term="availability" /> · {windowText(data.window)}</>} value={formatPct(c.availability)}
           hint={`${formatMinutes(i.unplanned_downtime_minutes)} unplanned down of ${formatMinutes(i.planned_production_minutes)}`} />
-        <Stat label="Performance" value={formatPct(c.performance)}
+        <Stat label={<><Explain term="performance" /> · {windowText(data.window)}</>} value={formatPct(c.performance)}
           hint={`${formatMinutes(i.ideal_output_minutes)} ideal output in ${formatMinutes(i.run_minutes)} run`} />
       </div>
       {c.warnings.length > 0 && (
         <ul className="rounded-lg border border-line bg-accent-soft px-4 py-2 text-sm text-ink">
-          {c.warnings.map((w) => <li key={w}>{w}</li>)}
+          {c.warnings.map((w, n) => <li key={w}>{n === 0 && <><Explain term="coverage_warning" />: </>}{w}</li>)}
         </ul>
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <TopLosses losses={data.top_losses} />
         <Card>
-          <CardHeader title="Downtime by reason" subtitle={`Unplanned only · ${formatMinutes(data.planned_downtime_minutes)} planned downtime excluded`} />
+          <CardHeader title="Downtime by reason" subtitle={<>Unplanned only · {formatMinutes(data.planned_downtime_minutes)} <Explain term="planned_stop" /> time excluded</>} />
           <div className="px-4 py-3">
             {data.pareto_reason.length ? <ParetoChart losses={data.pareto_reason} /> : <p className="text-sm text-ink-muted">No unplanned stops in this period.</p>}
           </div>
@@ -78,7 +81,7 @@ export function LineKpiView({ data }: { data: LineKpis }) {
               ["MTBF", r.mtbf_minutes == null ? "No failures" : formatMinutes(r.mtbf_minutes)], ["MTTR", formatMinutes(r.mttr_minutes)]],
           }))} />
           <div className="hidden md:block"><Table>
-            <thead><tr><Th>Machine</Th><Th className="text-right">Failures</Th><Th className="text-right">Unplanned down</Th><Th className="text-right">MTBF</Th><Th className="text-right">MTTR</Th></tr></thead>
+            <thead><tr><Th>Machine</Th><Th className="text-right">Failures</Th><Th className="text-right">Unplanned down</Th><Th className="text-right"><Explain term="mtbf" /></Th><Th className="text-right"><Explain term="mttr" /></Th></tr></thead>
             <tbody>
               {data.reliability.map((r) => (
                 <tr key={r.machine_id}>
@@ -94,7 +97,7 @@ export function LineKpiView({ data }: { data: LineKpis }) {
         </section>
       )}
 
-      <p className="text-sm text-ink-muted">Quality {formatPct(c.quality)}: {formatCount(i.good_count)} good · {formatCount(i.scrap_count)} scrap.</p>
+      <p className="text-sm text-ink-muted"><Explain term="quality" /> {formatPct(c.quality)}: {formatCount(i.good_count)} good · {formatCount(i.scrap_count)} scrap.</p>
       <HowComputed oee={c} />
       </Details>
     </div>
@@ -143,7 +146,7 @@ function OeeTable({ title, rows }: { title: string; rows: KpiOee[] }) {
       }))} />
       <div className="hidden md:block"><Table>
         <thead>
-          <tr><Th>{title === "By shift" ? "Shift" : "Machine"}</Th><Th className="text-right">OEE</Th><Th className="text-right">Availability</Th><Th className="text-right">Performance</Th><Th className="text-right">Quality</Th><Th className="text-right">Good</Th><Th className="text-right">Scrap</Th><Th className="text-right">Unplanned down</Th></tr>
+          <tr><Th>{title === "By shift" ? "Shift" : "Machine"}</Th><Th className="text-right"><Explain term="oee" /></Th><Th className="text-right"><Explain term="availability" /></Th><Th className="text-right"><Explain term="performance" /></Th><Th className="text-right"><Explain term="quality" /></Th><Th className="text-right">Good</Th><Th className="text-right">Scrap</Th><Th className="text-right">Unplanned down</Th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (
