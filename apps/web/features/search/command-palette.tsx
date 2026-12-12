@@ -8,23 +8,29 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cx } from "@/components/ui/primitives";
 import { loadSearchIndex } from "./load";
-import { KIND_LABEL, KIND_ORDER, pageEntries, rankSearch, type SearchItem } from "./rank";
+import { KIND_LABEL, pageEntries, rankSearch, type SearchItem } from "./rank";
+import { pushRecent, readPins, readRecent, togglePin, type PinnedLine } from "./recent";
 
 export interface PaletteContext { lineId?: string | null; machineId?: string | null; machineLineId?: string | null }
 
 const looksLikePart = (q: string) => /\d/.test(q) && q.replace(/\s/g, "").length >= 3;
 
-export function CommandPalette({ open, onClose, context }: { open: boolean; onClose: () => void; context: PaletteContext }) {
+export function CommandPalette({ open, onClose, context, seed = "" }: { open: boolean; onClose: () => void; context: PaletteContext; seed?: string }) {
   if (!open) return null;
-  return <PaletteDialog onClose={onClose} context={context} />;
+  return <PaletteDialog onClose={onClose} context={context} seed={seed} />;
 }
 
-function PaletteDialog({ onClose, context }: { onClose: () => void; context: PaletteContext }) {
+interface Group { key: string; label: string; items: { item: SearchItem; n: number }[] }
+const lineIdOf = (item: SearchItem) => (item.kind === "line" ? /^\/lines\/([^/?#]+)/.exec(item.href)?.[1] ?? null : null);
+
+function PaletteDialog({ onClose, context, seed }: { onClose: () => void; context: PaletteContext; seed: string }) {
   const router = useRouter();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(seed);
+  const [recent] = useState<SearchItem[]>(() => readRecent());
+  const [pins, setPins] = useState<PinnedLine[]>(() => readPins());
   const [active, setActive] = useState(0);
   const [index, setIndex] = useState<{ items: SearchItem[]; loading: boolean; failed: boolean }>({ items: [], loading: true, failed: false });
 
@@ -44,7 +50,7 @@ function PaletteDialog({ onClose, context }: { onClose: () => void; context: Pal
   const pages = useMemo(() => pageEntries(context), [context]);
   const results = useMemo(() => {
     const query = q.trim();
-    if (!query) return pages.filter((p) => p.sublabel === "Menu" || p.sublabel?.startsWith("Line ›")).slice(0, 12);
+    if (!query) return [];
     const ranked = rankSearch([...pages, ...index.items], query, { perKind: 6, limit: 30 });
     if (looksLikePart(query)) {
       ranked.push({ kind: "catalog", label: `Look up “${query}” in Spares`, href: `/spares?catalog=${encodeURIComponent(query)}`, sublabel: "Catalog" });
@@ -53,15 +59,20 @@ function PaletteDialog({ onClose, context }: { onClose: () => void; context: Pal
   }, [q, pages, index.items]);
 
   const grouped = useMemo(() => {
-    const out: { kind: SearchItem["kind"]; items: { item: SearchItem; n: number }[] }[] = [];
-    let n = 0;
-    for (const kind of q.trim() ? uniqueKinds(results) : KIND_ORDER) {
-      const items = results.filter((r) => r.kind === kind).map((item) => ({ item, n: 0 }));
-      if (items.length) out.push({ kind, items });
+    const out: Group[] = [];
+    const add = (key: string, label: string, list: SearchItem[]) => { if (list.length) out.push({ key, label, items: list.map((item) => ({ item, n: 0 })) }); };
+    if (q.trim()) {
+      for (const kind of uniqueKinds(results)) add(kind, KIND_LABEL[kind], results.filter((r) => r.kind === kind));
+    } else {
+      // Before typing: your pinned lines, the last 8 things you opened, then the main places.
+      add("pinned", "Pinned lines", pins.map((p): SearchItem => ({ kind: "line", label: p.name, href: `/lines/${encodeURIComponent(p.id)}`, sublabel: "Pinned" })));
+      add("recent", "Recent", recent);
+      add("go", "Go to", pages.filter((p) => p.sublabel === "Menu" || p.sublabel?.startsWith("Line ›")).slice(0, 12));
     }
+    let n = 0;
     for (const g of out) for (const it of g.items) it.n = n++;
     return out;
-  }, [results, q]);
+  }, [results, q, pins, recent, pages]);
   const flat = useMemo(() => grouped.flatMap((g) => g.items.map((i) => i.item)), [grouped]);
   const current = Math.min(active, Math.max(flat.length - 1, 0));
 
@@ -71,8 +82,14 @@ function PaletteDialog({ onClose, context }: { onClose: () => void; context: Pal
 
   function go(item: SearchItem | undefined) {
     if (!item) return;
+    pushRecent(item);
     onClose();
     router.push(item.href);
+  }
+
+  function pin(item: SearchItem | undefined) {
+    const id = item && lineIdOf(item);
+    if (item && id) setPins(togglePin({ id: decodeURIComponent(id), name: item.label }));
   }
 
   function onKey(e: React.KeyboardEvent) {
@@ -81,6 +98,7 @@ function PaletteDialog({ onClose, context }: { onClose: () => void; context: Pal
     else if (e.key === "Home" && e.ctrlKey) { e.preventDefault(); setActive(0); }
     else if (e.key === "End" && e.ctrlKey) { e.preventDefault(); setActive(Math.max(flat.length - 1, 0)); }
     else if (e.key === "Enter") { e.preventDefault(); go(flat[current]); }
+    else if (e.altKey && e.key.toLowerCase() === "p") { e.preventDefault(); pin(flat[current]); }
     else if (e.key === "Escape") { e.preventDefault(); onClose(); }
     else if (e.key === "Tab") { e.preventDefault(); } // focus stays in the dialog: one field, arrows move
   }
@@ -108,13 +126,13 @@ function PaletteDialog({ onClose, context }: { onClose: () => void; context: Pal
         </div>
         <ul ref={list} id={listId} role="listbox" aria-label="Search results" className="min-h-0 flex-1 overflow-y-auto py-1">
           {grouped.map((g) => (
-            <li key={g.kind} role="presentation">
+            <li key={g.key} role="presentation">
               <p aria-hidden className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">
-                {q.trim() ? KIND_LABEL[g.kind] : "Go to"}
+                {g.label}
               </p>
-              <ul role="group" aria-label={q.trim() ? KIND_LABEL[g.kind] : "Go to"}>
+              <ul role="group" aria-label={g.label}>
                 {g.items.map(({ item, n }) => (
-                  <li key={`${item.kind}-${item.href}-${item.label}`} id={optId(n)} data-n={n} role="option" aria-selected={n === current}
+                  <li key={`${g.key}-${item.kind}-${item.href}-${item.label}`} id={optId(n)} data-n={n} role="option" aria-selected={n === current}
                     onMouseEnter={() => setActive(n)} onMouseDown={(e) => e.preventDefault()} onClick={() => go(item)}
                     className={cx("mx-1 flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5",
                       n === current ? "bg-accent-soft text-ink" : "text-ink")}>
@@ -122,6 +140,16 @@ function PaletteDialog({ onClose, context }: { onClose: () => void; context: Pal
                       {item.label}
                     </span>
                     {item.sublabel && <span className="max-w-[50%] shrink-0 truncate text-xs text-ink-muted">{item.sublabel}</span>}
+                    {lineIdOf(item) && (() => {
+                      const pinned = pins.some((p) => encodeURIComponent(p.id) === lineIdOf(item));
+                      return (
+                        <button type="button" tabIndex={-1} aria-pressed={pinned} aria-label={`${pinned ? "Unpin" : "Pin"} ${item.label}`}
+                          onClick={(e) => { e.stopPropagation(); pin(item); }}
+                          className={cx("grid size-8 shrink-0 place-items-center rounded-md text-xs hover:bg-surface-sunken", pinned ? "text-accent" : "text-ink-faint")}>
+                          {pinned ? "★" : "☆"}
+                        </button>
+                      );
+                    })()}
                   </li>
                 ))}
               </ul>
@@ -133,7 +161,7 @@ function PaletteDialog({ onClose, context }: { onClose: () => void; context: Pal
             : index.failed ? "Could not load machines and parts. Pages are still searchable."
             : q.trim() && flat.length === 0 ? `Nothing matches “${q.trim()}”.`
             : q.trim() ? `${flat.length} result${flat.length === 1 ? "" : "s"}. Arrow keys to move, Enter to open.`
-            : "Type to search. Arrow keys to move, Enter to open."}
+            : "Type to search. Arrow keys to move, Enter to open. Alt P pins a line."}
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@ import { Menu, type MenuItem } from "@/components/ui/menu";
 import { cx } from "@/components/ui/primitives";
 import { getLine, getMachine, getPlant, listLines, listMachines, listPlants } from "@/features/plants/api";
 import type { Line, Machine, Plant } from "@/lib/types";
+import { tabCrumb } from "./breadcrumbs";
 import { routeContext, siblingHref, type ContextRef } from "./context";
 import { activeItem, NAV_GROUPS } from "./nav-items";
 import { useShell } from "./shell-state";
@@ -120,7 +121,8 @@ function SwitcherTrail({ trail, pathname, kind }: { trail: Trail; pathname: stri
   const machineItems: MenuItem[] = machines.map((m) => ({
     label: m.name, href: kind === "machine" && machine ? siblingHref(pathname, "machine", machine.id, m.id) : `/machines/${enc(m.id)}`, current: m.id === machine?.id,
   }));
-  const deepest = machine ? "machine" : line ? "line" : "plant";
+  const tab = machine ? tabCrumb("machine", machine.id, pathname, line?.id) : line ? tabCrumb("line", line.id, pathname) : null;
+  const deepest = tab ? "tab" : machine ? "machine" : line ? "line" : "plant";
   return (
     <nav aria-label="Breadcrumb">
       <ol className="flex items-center whitespace-nowrap text-ink-muted">
@@ -138,10 +140,20 @@ function SwitcherTrail({ trail, pathname, kind }: { trail: Trail; pathname: stri
         {line && machines.length > 0 && (
           <li className="flex items-center"><Sep />
             {machine
-              ? <Link href={`/machines/${enc(machine.id)}`} className={cx(SEG, "font-medium text-ink")} aria-current="location">{machine.name}</Link>
+              ? <Link href={`/machines/${enc(machine.id)}`} className={cx(SEG, deepest === "machine" ? "font-medium text-ink" : "")} aria-current={deepest === "machine" ? "location" : undefined}>{machine.name}</Link>
               : null}
             <Menu label={machine ? "Switch machine" : "Choose a machine"} heading="Machines" items={machineItems}
               buttonLabel={machine ? undefined : <span className="text-sm">Machines</span>} buttonClassName={machine ? CHEV : "h-8 px-1.5 text-ink-muted hover:bg-surface-sunken hover:text-ink"} />
+          </li>
+        )}
+        {tab && (
+          <li className="flex items-center"><Sep />
+            <span className="px-1.5 py-1 text-sm font-medium text-ink" aria-current="location">{tab}</span>
+          </li>
+        )}
+        {line && kind === "machine" && (
+          <li className="ml-3 hidden items-center sm:flex">
+            <Link href={`/lines/${enc(line.id)}`} className="rounded-md px-1.5 py-1 text-xs text-ink-muted hover:bg-surface-sunken hover:text-ink">Back to my line</Link>
           </li>
         )}
       </ol>
@@ -161,7 +173,7 @@ function PlainTrail({ pathname, lastLine }: { pathname: string; lastLine: string
       <Link href={item.href === "/lines" ? "/lines" : item.href} className={cx(SEG, "font-medium text-ink")}>{onLines && pathname.startsWith("/lines") ? "All lines" : item.label}</Link>
       {lastLine && !onLines && (
         <Link href={`/lines/${enc(lastLine)}`} className="ml-3 hidden rounded-md px-1.5 py-1 text-xs text-ink-muted hover:bg-surface-sunken hover:text-ink sm:inline">
-          Back to your line
+          Back to my line
         </Link>
       )}
     </div>

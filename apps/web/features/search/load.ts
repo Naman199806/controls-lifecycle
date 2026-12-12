@@ -5,6 +5,8 @@
  */
 import { listLines, listMachineDevices, listMachines, listPlants } from "@/features/plants/api";
 import { listIncidents } from "@/features/incidents/api";
+import { listAlarmMap } from "@/features/hmi/api";
+import { listMachineWorkOrders } from "@/features/work-orders/api";
 import { listFaultCodes } from "@/features/troubleshoot/api";
 import type { Line, Machine, Plant } from "@/lib/types";
 import type { SearchItem } from "./rank";
@@ -37,11 +39,16 @@ async function build(): Promise<SearchItem[]> {
       keywords: [m.model, m.category].filter((x): x is string => !!x) })),
   ];
   const deep = h.machines.slice(0, CAP.deepMachines);
-  const [devices, faults, incidents] = await Promise.all([
+  const [devices, faults, alarms, orders, incidents] = await Promise.all([
     Promise.all(deep.map(async (m) => ({ m, list: await settle(listMachineDevices(m.id), []) }))),
     Promise.all(deep.map(async (m) => ({ m, list: await settle(listFaultCodes(m.id), []) }))),
+    Promise.all(deep.map(async (m) => ({ m, list: (await settle(listAlarmMap(m.id), { items: [], next_cursor: null })).items }))),
+    Promise.all(deep.map(async (m) => ({ m, list: await settle(listMachineWorkOrders(m.id), []) }))),
     settle(listIncidents(), { items: [], next_cursor: null }),
   ]);
+  for (const m of h.machines) {
+    items.push({ kind: "hmi", label: `${m.name} HMI screen`, sublabel: m.lineName, href: `/hmi/setup/${enc(m.id)}`, keywords: ["hmi", "panel", "alarm map", "screen"] });
+  }
   for (const { m, list } of devices) {
     const seen = new Set<string>();
     for (const d of list) {
@@ -53,8 +60,21 @@ async function build(): Promise<SearchItem[]> {
   }
   for (const { m, list } of faults) {
     for (const f of list) {
-      items.push({ kind: "fault", label: f.code, sublabel: `${m.name}${f.meaning ? ` · ${f.meaning}` : ""}`,
+      items.push({ kind: "fault", label: f.code, sublabel: `${m.name} · ${m.lineName}${f.meaning ? ` · ${f.meaning}` : ""}`,
         href: `/machines/${enc(m.id)}/troubleshoot?code=${enc(f.code)}`, keywords: f.meaning ? [f.meaning] : [] });
+    }
+  }
+  for (const { m, list } of alarms) {
+    for (const a of list) {
+      items.push({ kind: "alarm", label: a.alarm_text, sublabel: `${m.name} · ${m.lineName}${a.fault_code ? ` · ${a.fault_code}` : ""}`,
+        href: a.fault_code ? `/machines/${enc(m.id)}/troubleshoot?code=${enc(a.fault_code)}` : `/hmi/setup/${enc(m.id)}`,
+        keywords: a.fault_code ? [a.fault_code] : [] });
+    }
+  }
+  for (const { m, list } of orders) {
+    for (const w of list.filter((o) => !o.closed_at)) {
+      items.push({ kind: "workorder", label: w.description || w.external_id, sublabel: `${m.name} · ${m.lineName} · ${w.external_id}`,
+        href: `/machines/${enc(m.id)}/work-orders`, keywords: [w.external_id, w.part_ref ?? "", w.failure_code ?? ""].filter(Boolean) });
     }
   }
   for (const i of incidents.items.slice(0, CAP.incidents)) {

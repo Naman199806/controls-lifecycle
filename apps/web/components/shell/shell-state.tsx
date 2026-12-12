@@ -13,6 +13,9 @@ interface ShellState {
   rememberLine: (lineId: string) => void;
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
+  /** Open search with this text already typed (the sidebar's Go to… hands its query over). */
+  openSearch: (seed?: string) => void;
+  searchSeed: string;
   collapsed: boolean;
   toggleCollapsed: () => void;
   drawerOpen: boolean;
@@ -20,7 +23,7 @@ interface ShellState {
 }
 
 const Ctx = createContext<ShellState>({
-  lastLine: null, rememberLine: () => {}, searchOpen: false, setSearchOpen: () => {},
+  lastLine: null, rememberLine: () => {}, searchOpen: false, setSearchOpen: () => {}, openSearch: () => {}, searchSeed: "",
   collapsed: false, toggleCollapsed: () => {}, drawerOpen: false, setDrawerOpen: () => {},
 });
 
@@ -30,7 +33,10 @@ export function ShellStateProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [lastLine, setLastLine] = useState<string | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpen, setSearchOpenRaw] = useState(false);
+  const [searchSeed, setSearchSeed] = useState("");
+  const setSearchOpen = useCallback((open: boolean) => { setSearchOpenRaw(open); if (!open) setSearchSeed(""); }, []);
+  const openSearch = useCallback((seed = "") => { setSearchSeed(seed); setSearchOpenRaw(true); }, []);
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -58,15 +64,16 @@ export function ShellStateProvider({ children }: { children: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setSearchOpen((o) => !o);
+        setSearchSeed("");
+        setSearchOpenRaw((o) => !o);
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const value = useMemo(() => ({ lastLine, rememberLine, searchOpen, setSearchOpen, collapsed, toggleCollapsed, drawerOpen, setDrawerOpen }),
-    [lastLine, rememberLine, searchOpen, collapsed, toggleCollapsed, drawerOpen]);
+  const value = useMemo(() => ({ lastLine, rememberLine, searchOpen, setSearchOpen, openSearch, searchSeed, collapsed, toggleCollapsed, drawerOpen, setDrawerOpen }),
+    [lastLine, rememberLine, searchOpen, setSearchOpen, openSearch, searchSeed, collapsed, toggleCollapsed, drawerOpen]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
