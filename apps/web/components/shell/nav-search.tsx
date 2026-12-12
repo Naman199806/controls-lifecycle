@@ -9,12 +9,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Icon } from "./icons";
 import { isTypingTarget, matchModules, moduleHref, type NavItem } from "./nav-items";
+import { useShell } from "./shell-state";
 
 export function NavSearch({ query, onQuery, items, lineId, onNavigate, shortcut = false, listId }: {
   query: string; onQuery: (q: string) => void; items: NavItem[]; lineId: string | null;
   onNavigate?: () => void; shortcut?: boolean; listId: string;
 }) {
   const router = useRouter();
+  const { openSearch } = useShell();
   const box = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -45,6 +47,12 @@ export function NavSearch({ query, onQuery, items, lineId, onNavigate, shortcut 
             onQuery("");
             box.current?.blur();
             onNavigate?.();
+          } else if (e.key === "Enter" && query.trim()) {
+            e.preventDefault();
+            openSearch(query.trim());          // no module by that name: search machines, parts, faults and the rest
+            onQuery("");
+            box.current?.blur();
+            onNavigate?.();
           } else if (e.key === "Escape" && query) {
             e.preventDefault();
             e.stopPropagation();
@@ -62,13 +70,22 @@ export function NavSearch({ query, onQuery, items, lineId, onNavigate, shortcut 
 }
 
 /** The matches, shown instead of the sections while the box has text. */
-export function NavSearchResults({ id, query, items, render }: {
-  id: string; query: string; items: NavItem[]; render: (item: NavItem) => React.ReactNode;
+export function NavSearchResults({ id, query, items, render, onSearchAll }: {
+  id: string; query: string; items: NavItem[]; render: (item: NavItem) => React.ReactNode; onSearchAll?: (q: string) => void;
 }) {
   const hits = matchModules(query, items);
   return (
     <ul id={id} aria-label="Matching modules" className="space-y-0.5">
-      {hits.length ? hits.map(render) : <li className="px-3 py-2 text-sm text-sidebar-ink/70">No module called “{query.trim()}”. Ctrl K searches everything.</li>}
+      {hits.length ? hits.map(render) : <li className="px-3 py-2 text-sm text-sidebar-ink/70">No module called “{query.trim()}”.</li>}
+      {onSearchAll && (
+        <li>
+          <button type="button" onClick={() => onSearchAll(query.trim())}
+            className="flex h-10 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-sidebar-ink hover:bg-sidebar-active/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <Icon name="search" className="size-4 shrink-0" />
+            <span className="min-w-0 truncate">Search everything for “{query.trim()}”</span>
+          </button>
+        </li>
+      )}
     </ul>
   );
 }
