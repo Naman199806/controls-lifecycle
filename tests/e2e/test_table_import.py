@@ -54,7 +54,8 @@ def test_excel_downtime_sheet_with_merged_headers():
         {"header": "Operator", "field": "notes", "reason": "names of people, kept with the stop"}]}))])
     p = _preview("downtime_merged_headers.xlsx", llm=llm)
     assert p.file.sheets[0].merged_header and p.target == "stops" and p.ready
-    assert {c.header: c.origin for c in p.columns}["Operator"] == "ai"
+    op = next(c for c in p.columns if c.header == "Operator")
+    assert (op.field, op.origin) == ("skip", "header") and op.warnings      # names: flagged and left out (brief 171)
     assert [r["source_row"] for r in p.preview_rows] == [5, 6, 7, 9, 11]
     assert p.preview_rows[3]["ended_at"] == "2026-11-05T00:25:00Z"           # crossed midnight
     assert {r.code: r.rows for r in p.summary.reasons} == {
@@ -172,3 +173,32 @@ def test_any_table_through_the_api_feeds_the_stop_history(engine, tenants, monke
     assert again.status_code == 201 and again.json()["used_saved_mapping"]
     who.current = principal(tenant=tenants[1][0], user=tenants[1][1], scopes=SCOPES)
     assert c.get(f"/lines/{ln.id}/table-mappings").status_code == 404
+
+
+# ---- brief 171: the stop logs plants really have, each through readers -> rules -> preview ---------------------------
+
+STOPLOGS = ROOT / "tests" / "fixtures" / "stoplogs"
+
+
+@pytest.mark.parametrize("name,imported,skipped", [
+    ("duration_seconds_no_end.csv", 3, 0), ("duration_hhmmss_no_end.csv", 3, 0),
+    ("duration_decimal_minutes_no_end.csv", 3, 0), ("duration_decimal_hours_no_end.csv", 3, 0),
+    ("excel_serial_dates.csv", 2, 0), ("split_date_time_dayfirst_12h.csv", 3, 0),
+    ("state_changes.csv", 2, 5), ("reason_code_and_text_machine_code_and_name.csv", 2, 0),
+    ("shift_and_person_columns.csv", 3, 0), ("left_out_rows.csv", 2, 4),
+])
+def test_real_stop_log_shapes_import_with_a_clear_preview(name, imported, skipped):
+    from api.routes.table_import import build_preview
+    from parser.tables import read_pasted
+
+    f = read_pasted((STOPLOGS / name).read_text(encoding="utf-8"))
+    p = build_preview(f=f, sheet=None, line_id=uuid.uuid4(), line="Line 3", machines=[(uuid.uuid4(), "Filler 1"), (uuid.uuid4(), "Capper")], aliases={},
+                      source_name=name, target=None, locale="en-GB", saved=None, person=None, llm=None, use_ai=False,
+                      ideal_cycle_seconds=None, duration_units={})[0]
+    assert p.target == "stops" and p.ready and not p.missing
+    assert (p.summary.imported, p.summary.skipped) == (imported, skipped)
+    listed = sum(len(r.rows) for r in p.summary.reasons)
+    assert listed == skipped                                  # every row left out is listed, with its reason
+    if name.startswith("shift_and_person"):
+        op = next(c for c in p.columns if c.header == "Operator")
+        assert "Remove personal data" in op.warnings[0] and "John" not in json.dumps([c.samples for c in p.columns])

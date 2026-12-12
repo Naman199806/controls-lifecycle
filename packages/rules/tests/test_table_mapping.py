@@ -58,8 +58,8 @@ def test_excel_mapping_by_header_words():
     _, p, _ = _run("downtime_merged_headers.xlsx")
     assert _fields(p) == {"Date": "date", "Machine": "machine", "Stop Start": "start", "Stop End": "end",
                           "Duration": "duration", "Reason": "reason", "Action taken": "action", "Shift": "shift",
-                          "Operator": None}
-    assert [c.header for c in p.unplaced] == ["Operator"]          # for the AI, then a person
+                          "Operator": "skip"}
+    assert p.unplaced == []        # a column of names is not imported and not sent to the AI (brief 171)
     assert p.missing == ()
     assert all(c.origin == "header" for c in p.columns if c.field)
 
@@ -73,7 +73,7 @@ def test_excel_rows_as_stored():
     assert (s[7].end_rule, s[7].minutes) == ("duration", 90)          # no end, "1.5 h"
     assert (s[9].end_rule, s[9].end) == ("next_day", datetime(2026, 11, 5, 0, 25, tzinfo=UTC))
     assert s[9].minutes == 45
-    assert s[6].reason_text() == "Cap chute jam · Action: Cleared chute, adjusted guide rail · Shift: A · Operator: K. Lee"
+    assert s[6].reason_text() == "Cap chute jam · Action: Cleared chute, adjusted guide rail · Shift: A"       # the operator's name is not stored (brief 171)
 
 
 def test_excel_summary_lists_every_skipped_row():
@@ -82,7 +82,7 @@ def test_excel_summary_lists_every_skipped_row():
     assert got == {"above_header": [1], "duplicate": [8], "blank": [12], "totals": [13], "no_end": [10]}
     s = conv.summary()
     assert (s["data_rows"], s["imported"], s["skipped"]) == (6, 5, 5)
-    assert s["notes_columns"] == ["Operator"]                          # kept, never dropped
+    assert s["skipped_columns"] == ["Operator"]       # names: left out by default and listed, never silent
 
 
 # ---- SQL Server ---------------------------------------------------------------------------------------

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_PREVIEW } from "./demo";
 import {
-  applyEdits, blockers, cell, duplicateFields, fieldOptions, mappingOf, originLabel, rowsLabel, savedNote, summaryLine,
+  allRowsLabel, applyEdits, blockers, cell, duplicateFields, fieldOptions, mappingOf, originLabel, personalDataColumns, rowsLabel, savedNote, summaryLine,
 } from "./logic";
 
 test("the demo is the real preview of the synthetic SQL Server export", () => {
@@ -66,4 +66,14 @@ test("saved note: reused and changed", () => {
   assert.equal(savedNote(reused), 'Same columns as the last import of "Dashboard" (confirmed 2026-11-07). Nothing to confirm.');
   const changed = { ...reused, saved: { ...reused.saved, status: "changed" as const, added_headers: ["Reason"], removed_headers: ["StopReason"] } };
   assert.equal(savedNote(changed), 'The columns changed since the last import of "Dashboard" (new: Reason; gone: StopReason). Confirm them again.');
+});
+
+test("every skipped row is listed, and a names column is called out (brief 171)", () => {
+  const r = { code: "no_end", stage: "rules" as const, reason: "x", count: 10, rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] };
+  assert.equal(allRowsLabel(r), "rows 1, 2, 3, 4, 5, 6, 7, 8, 9, 10");
+  assert.equal(allRowsLabel({ ...r, count: 205, rows: [3, 4] }), "rows 3, 4 and 203 more");
+  const cols = DEMO_PREVIEW.columns.map((c, i) => (i === 0
+    ? { ...c, warnings: ["Looks like people's names. Remove personal data from the file before importing."] } : c));
+  assert.deepEqual(personalDataColumns(cols), [DEMO_PREVIEW.columns[0].header]);
+  assert.deepEqual(personalDataColumns(DEMO_PREVIEW.columns), []);
 });

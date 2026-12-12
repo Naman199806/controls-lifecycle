@@ -1,0 +1,4 @@
+Machine,Start,Stop Duration (min),Reason
+Filler 1,2026-11-02 06:10:00,12.5,Jam
+Filler 1,2026-11-02 07:00:00,1.5,Sensor
+Capper,2026-11-02 08:30:00,60,Changeover

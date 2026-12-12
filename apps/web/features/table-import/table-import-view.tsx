@@ -11,7 +11,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, Field, Input, Select, Skeleton, Stat, Table, Td, Th, cx } from "@/components/ui/primitives";
 import { importTable, previewTable } from "./api";
 import {
-  LOCALES, applyEdits, blockers, cell, fieldOptions, mappingOf, originLabel, plural, previewColumns, rowsLabel, savedNote,
+  LOCALES, allRowsLabel, applyEdits, blockers, cell, fieldOptions, mappingOf, originLabel, personalDataColumns, plural, previewColumns, rowsLabel, savedNote,
   summaryLine,
 } from "./logic";
 import type { TableImportColumn, TableImportPreview, TableImportResult, TableTarget } from "./types";
@@ -171,6 +171,12 @@ function PreviewPanel({ p, columns, lineName, busy, ideal, setIdeal, checked, se
           </div>
         </div>
         <p className="mt-2 text-xs text-ink-faint">Why: {p.target_reason}. Dates: {p.date_order === "day_first" ? "day first" : "month first"} ({p.date_order_reason}).</p>
+        {personalDataColumns(p.columns).length > 0 && (
+          <p role="alert" data-testid="personal-data-warning" className="mt-2 rounded-lg border border-danger/40 bg-danger/5 px-3 py-2 text-sm text-danger">
+            Remove personal data before importing: {personalDataColumns(p.columns).join(", ")} looks like people&apos;s names.
+            {" "}Those columns are not imported unless you choose a field for them. Shift and crew stay as context.
+          </p>
+        )}
         {p.file.unreadable_sheets.length > 0 && (
           <p className="mt-1 text-xs text-ink-faint">Not read: {p.file.unreadable_sheets.map((s) => `"${s.name}" (${s.why})`).join(", ")}.</p>
         )}
@@ -242,9 +248,17 @@ function PreviewPanel({ p, columns, lineName, busy, ideal, setIdeal, checked, se
             <h3 className="text-sm font-semibold text-ink">Skipped, and why</h3>
             <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
               {p.summary.reasons.map((r) => (
-                <li key={r.code} className="flex flex-wrap items-baseline justify-between gap-2 px-3 py-2 text-sm">
-                  <span className="text-ink"><span className="font-semibold tabular-nums">{r.count}</span> {r.reason}</span>
-                  <span className="text-xs text-ink-faint">{rowsLabel(r)}{r.stage === "file" ? " · in the file" : ""}</span>
+                <li key={r.code} className="px-3 py-2 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-ink"><span className="font-semibold tabular-nums">{r.count}</span> {r.reason}</span>
+                    <span className="text-xs text-ink-faint">{rowsLabel(r)}{r.stage === "file" ? " · in the file" : ""}</span>
+                  </div>
+                  {r.rows.length > 8 && (
+                    <details className="mt-1 text-xs text-ink-muted">
+                      <summary className="cursor-pointer">Show every row</summary>
+                      <p className="mt-1" data-testid={`skipped-rows-${r.code}`}>{allRowsLabel(r)}</p>
+                    </details>
+                  )}
                 </li>
               ))}
             </ul>

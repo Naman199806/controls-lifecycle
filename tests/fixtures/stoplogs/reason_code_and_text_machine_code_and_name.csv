@@ -1,0 +1,3 @@
+Machine Code,Machine Name,Reason Code,Reason Text,Start,End
+M-101,Filler 1,E102,Bottle jam,2026-11-02 06:10,2026-11-02 06:25
+M-102,Capper,E210,Cap feeder empty,2026-11-02 07:00,2026-11-02 07:30
