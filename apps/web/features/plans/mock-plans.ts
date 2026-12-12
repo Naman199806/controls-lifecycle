@@ -54,7 +54,7 @@ export type MockPlansDb = {
   itQuestions: Record<string, ItQuestionAdmin[]>;
 };
 
-export function seedPlans(today = "2027-01-28"): MockPlansDb {
+export function seedPlans(today = "2026-11-26"): MockPlansDb {
   return { seq: 1, today, plans: [], criteria: {}, quotes: [], referrals: {}, seeded: new Set(), reviews: {}, itQuestions: {} };
 }
 
@@ -110,7 +110,7 @@ const MTTR_EVIDENCE = `MTTR ${MTTR_B} min in the 30 days before the pilot (${DEM
 function seedPlant(db: MockPlansDb, plant: PlantInfo) {
   if (db.seeded.has(plant.id) || !plant.lines.length) return;
   db.seeded.add(plant.id);
-  const d = startPilotIn(db, plant, { line_id: plant.lines[0].id, start_date: "2027-01-04", fiscal_year_start_month: 1,
+  const d = startPilotIn(db, plant, { line_id: plant.lines[0].id, start_date: "2026-11-02", fiscal_year_start_month: 1,
     criteria: [{ key: "discontinued_no_spare", target: 10 }, { key: "mttr_repeat_faults", target: 20 }, { key: "cited_rungs_check_out" }] });
   mockPlans.evidence(db, plant, d.plan.id, "discontinued_no_spare", { text: "Line health report: 14 discontinued or end-of-life parts with no spare on the shelf", value: 14, ref: "pilot_result:sample" });
   mockPlans.confirm(db, plant, d.plan.id, "discontinued_no_spare", true);
@@ -118,7 +118,7 @@ function seedPlant(db: MockPlansDb, plant: PlantInfo) {
   // Brief 116: IT approved on 4 Jan after two questions, so day 1 is 4 Jan.
   const rid = id(db, "c3");
   db.reviews[d.plan.id] = { id: rid, plan_id: d.plan.id, status: "approved", reviewer_name: "Ida Kowalski (plant IT)",
-    reviewer_email: "ida.kowalski@plant.example", approved_on: "2027-01-04", clock_start: "2027-01-04", not_needed: false,
+    reviewer_email: "ida.kowalski@plant.example", approved_on: "2026-11-02", clock_start: "2026-11-02", not_needed: false,
     notes: "Collector reviewed with OT security.", pack_sent_at: "2026-12-29T15:00:00Z", decided_at: "2027-01-04T08:40:00Z",
     link_expires_at: "2027-01-12T15:00:00Z" };
   db.itQuestions[rid] = [

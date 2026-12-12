@@ -73,7 +73,7 @@ test("read-only proof covers each source with what we never do", () => {
 });
 
 test("offline: seeded pilot was approved by IT, and its clock is at day 25", () => {
-  const db = seedPlans("2027-01-28");
+  const db = seedPlans("2026-11-26");
   const page = mockPlans.plantPlan(db, PLANT);
   const a = mockItReview.get(db, page.current!.id);
   assert.equal(a.review?.status, "approved");
