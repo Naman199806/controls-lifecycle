@@ -5,6 +5,9 @@ import { DEMO_IMPACT } from "../impact/demo";
 import { impactCompare } from "../impact/logic";
 import type { LineHealth, Onboarding, PilotLayout, ReviewQueue, Tracker } from "./pilot-types";
 
+/** Minutes to hours, 2 decimals. */
+const hours = (min: number | null | undefined): number => Math.round(((min ?? 0) / 60) * 100) / 100;
+
 const NEVER = "Read-only: we read this file and never write anything back to your systems.";
 export const DEMO_LINE_ID = "demo-line-1";
 
@@ -32,8 +35,10 @@ export const DEMO_LAYOUT: PilotLayout = {
 const PILOT = {
   id: "demo-pilot-1", line_id: DEMO_LINE_ID, start_date: "2026-11-02", status: "active" as const,
   goals: ["Find every discontinued part with no spare", "Halve repeat comms faults on the filler"],
-  baseline: { downtime_hours: 14, mttr_hours: 2.1, repeat_faults: 3, failures: 9, since: "2026-08-03", until: "2026-11-01",
-    captured_at: "2026-11-02", source: "work_orders" },
+  // The same windows and stop log as Results (DEMO_IMPACT), so the two pages never disagree.
+  baseline: { downtime_hours: hours(DEMO_IMPACT.baseline.downtime_minutes), mttr_hours: hours(DEMO_IMPACT.baseline.mttr_minutes),
+    repeat_faults: DEMO_IMPACT.baseline.repeat_stops, failures: DEMO_IMPACT.baseline.stops,
+    since: DEMO_IMPACT.baseline.start, until: DEMO_IMPACT.baseline.end, captured_at: "2026-11-02", source: "stops" },
   cost_per_hour: 25000, cost_source: "Plant controller, 2026 budget", created_at: "2026-11-02T09:00:00Z",
   updated_at: "2026-11-02T09:00:00Z",
 };
@@ -102,7 +107,9 @@ export const DEMO_HEALTH: LineHealth = {
     { machine_id: "m-cap", machine: "Capper", missing: ["manual", "fault_codes"], evidence: ["machine:m-cap"] },
     { machine_id: "m-lab", machine: "Labeller", missing: ["fault_codes"], evidence: ["machine:m-lab"] },
   ],
-  kpis: { since: "2026-09-09", until: "2026-12-08", failures: 11, downtime_hours: 9.25, mttr_hours: 1.4, repeat_faults: 2 },
+  kpis: { since: DEMO_IMPACT.pilot.start, until: DEMO_IMPACT.pilot.end, failures: DEMO_IMPACT.pilot.stops,
+    downtime_hours: hours(DEMO_IMPACT.pilot.downtime_minutes), mttr_hours: hours(DEMO_IMPACT.pilot.mttr_minutes),
+    repeat_faults: DEMO_IMPACT.pilot.repeat_stops },
   headline: { template_id: "obsolete_no_spare_and_faults",
     text: "3 discontinued or end-of-life parts with no spare on a line that costs $25K an hour, and repeat faults cost 7.5 hours ($187.5K) in the last 90 days.",
     values: {} },

@@ -2,7 +2,7 @@
  *  MOCK_TEXTS is what the API returns for /text; logic.test.ts checks toPlainText against it. */
 import type { PilotWeek, PilotWeekListItem } from "./types";
 
-export const MOCK_TODAY = "2027-01-15";
+export const MOCK_TODAY = "2026-11-13";
 
 export const MOCK_PILOTS: PilotWeekListItem[] = [
   {
@@ -10,8 +10,8 @@ export const MOCK_PILOTS: PilotWeekListItem[] = [
     "tenant": "Synthetic Foods",
     "plant": "Plant North",
     "line": "Filler line 3",
-    "start": "2027-01-04",
-    "end": "2027-02-02",
+    "start": "2026-11-02",
+    "end": "2026-12-01",
     "week": 2,
     "weeks_total": 5,
     "pilot_day": 12,
@@ -24,8 +24,8 @@ export const MOCK_PILOTS: PilotWeekListItem[] = [
     "tenant": "Lakeside Beverages",
     "plant": "Plant South",
     "line": "Bottling line 1",
-    "start": "2027-01-04",
-    "end": "2027-02-02",
+    "start": "2026-11-02",
+    "end": "2026-12-01",
     "week": 2,
     "weeks_total": 5,
     "pilot_day": 12,
@@ -38,8 +38,8 @@ export const MOCK_PILOTS: PilotWeekListItem[] = [
     "tenant": "Synthetic Foods",
     "plant": "Plant East",
     "line": "Case packer line 2",
-    "start": "2027-01-04",
-    "end": "2027-02-02",
+    "start": "2026-11-02",
+    "end": "2026-12-01",
     "week": 2,
     "weeks_total": 5,
     "pilot_day": 12,
@@ -60,10 +60,10 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
     "weeks_total": 5,
     "window": {
       "week": 2,
-      "start": "2027-01-11",
-      "end": "2027-01-17"
+      "start": "2026-11-09",
+      "end": "2026-11-15"
     },
-    "as_of": "2027-01-15",
+    "as_of": "2026-11-13",
     "is_current": true,
     "pilot_day": 12,
     "pilot_days": 30,
@@ -79,7 +79,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
         "trend": "up",
         "state": "moving",
         "confirmed_met": null,
-        "last_evidence_at": "2027-01-14T10:00:00Z",
+        "last_evidence_at": "2026-11-12T10:00:00Z",
         "ref": "criterion:mttr_repeat_faults",
         "reason": "9 to 15, toward 20."
       },
@@ -94,7 +94,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
         "trend": "flat",
         "state": "met",
         "confirmed_met": null,
-        "last_evidence_at": "2027-01-05T10:00:00Z",
+        "last_evidence_at": "2026-11-03T10:00:00Z",
         "ref": "criterion:line_live_hours",
         "reason": "6 meets the target of 8."
       }
@@ -116,7 +116,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
       "logged": 5,
       "handled_with_racklore": 5,
       "open_at_end": 0,
-      "last_stop_at": "2027-01-15T10:00:00Z",
+      "last_stop_at": "2026-11-13T10:00:00Z",
       "handled_refs": [
         "incident:stop-8",
         "incident:stop-9",
@@ -158,10 +158,10 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
     "weeks_total": 5,
     "window": {
       "week": 2,
-      "start": "2027-01-11",
-      "end": "2027-01-17"
+      "start": "2026-11-09",
+      "end": "2026-11-15"
     },
-    "as_of": "2027-01-15",
+    "as_of": "2026-11-13",
     "is_current": true,
     "pilot_day": 12,
     "pilot_days": 30,
@@ -177,7 +177,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
         "trend": "down",
         "state": "off_track",
         "confirmed_met": null,
-        "last_evidence_at": "2027-01-13T10:00:00Z",
+        "last_evidence_at": "2026-11-11T10:00:00Z",
         "ref": "criterion:mttr_repeat_faults",
         "reason": "10 to 8, not closer to 20."
       },
@@ -202,7 +202,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
       "logged": 2,
       "handled_with_racklore": 1,
       "open_at_end": 0,
-      "last_stop_at": "2027-01-12T10:00:00Z",
+      "last_stop_at": "2026-11-10T10:00:00Z",
       "handled_refs": [
         "incident:stop-9"
       ],
@@ -221,7 +221,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
     "gaps": [
       {
         "key": "stop_log",
-        "message": "No stop log since Tuesday 12 Jan (3 days).",
+        "message": "No stop log since Tuesday 10 Nov (3 days).",
         "ref": "incident:stop-9",
         "days": 3
       }
@@ -242,7 +242,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
       {
         "rule": "data_gap",
         "severity": "amber",
-        "message": "No stop log since Tuesday 12 Jan (3 days).",
+        "message": "No stop log since Tuesday 10 Nov (3 days).",
         "ref": "incident:stop-9"
       },
       {
@@ -268,7 +268,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
       {
         "rule": "data_gap",
         "severity": "amber",
-        "message": "No stop log since Tuesday 12 Jan (3 days).",
+        "message": "No stop log since Tuesday 10 Nov (3 days).",
         "ref": "incident:stop-9"
       }
     ],
@@ -286,10 +286,10 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
     "weeks_total": 5,
     "window": {
       "week": 2,
-      "start": "2027-01-11",
-      "end": "2027-01-17"
+      "start": "2026-11-09",
+      "end": "2026-11-15"
     },
-    "as_of": "2027-01-15",
+    "as_of": "2026-11-13",
     "is_current": true,
     "pilot_day": 12,
     "pilot_days": 30,
@@ -305,7 +305,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
         "trend": "up",
         "state": "moving",
         "confirmed_met": null,
-        "last_evidence_at": "2027-01-15T10:00:00Z",
+        "last_evidence_at": "2026-11-13T10:00:00Z",
         "ref": "criterion:cited_answers_verified",
         "reason": "70 to 82, toward 90."
       },
@@ -320,7 +320,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
         "trend": "flat",
         "state": "met",
         "confirmed_met": null,
-        "last_evidence_at": "2027-01-06T10:00:00Z",
+        "last_evidence_at": "2026-11-04T10:00:00Z",
         "ref": "criterion:discontinued_no_spare",
         "reason": "6 meets the target of 5."
       }
@@ -330,7 +330,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
       "logged": 5,
       "handled_with_racklore": 5,
       "open_at_end": 0,
-      "last_stop_at": "2027-01-15T10:00:00Z",
+      "last_stop_at": "2026-11-13T10:00:00Z",
       "handled_refs": [
         "incident:stop-8",
         "incident:stop-9",
@@ -372,7 +372,7 @@ export const MOCK_PAGES: Record<string, PilotWeek> = {
 };
 
 export const MOCK_TEXTS: Record<string, string> = {
-  "0190a1b2-0000-7000-8000-000000000001": "Plant North - Filler line 3: pilot week 2 of 5 (11 Jan to 17 Jan 2027), status GREEN\n\nSuccess criteria\n- Cuts mean time to repair on repeat faults by at least 20%: 15 (last week 9), moving\n- Line live, files in to first report, within 8 hours: 6 (last week 6), met\n\nImpact so far: Too few stops to compare: 8 in the baseline window, 12 in the pilot window (need 10 in each).\n  Note: Pilot window is 12 days, baseline 30 days: per-month figures are scaled.\nStops this week: 5 logged, 5 handled with Racklore\nAnswers this week: 6 shown, 4 confirmed, 0 partly right, 0 rejected, 2 unanswered\n\nTo raise on the call:\n- Nothing flagged. Ask what would make next week better.\n",
-  "0190a1b2-0000-7000-8000-000000000002": "Plant South - Bottling line 1: pilot week 2 of 5 (11 Jan to 17 Jan 2027), status RED\n\nSuccess criteria\n- Cuts mean time to repair on repeat faults by at least 20%: 8 (last week 10), off track\n- Avoids at least 4 hours of unplanned stop, confirmed by the plant: none, off track\n\nImpact so far: not computed yet\nStops this week: 2 logged, 1 handled with Racklore\nAnswers this week: 3 shown, 1 confirmed, 0 partly right, 2 rejected, 0 unanswered\nData still missing:\n- No stop log since Tuesday 12 Jan (3 days).\n\nTo raise on the call:\n1. Off track: Cuts mean time to repair on repeat faults by at least 20%. 10 to 8, not closer to 20.\n2. Off track: Avoids at least 4 hours of unplanned stop, confirmed by the plant. No value yet in week 2.\n3. No stop log since Tuesday 12 Jan (3 days).\n",
-  "0190a1b2-0000-7000-8000-000000000003": "Plant East - Case packer line 2: pilot week 2 of 5 (11 Jan to 17 Jan 2027), status AMBER\n\nSuccess criteria\n- At least 90% of cited answers have every citation verified: 82 (last week 70), moving\n- Flags at least 5 discontinued or end-of-life parts with no spare on the shelf: 6 (last week 6), met\n\nImpact so far: not computed yet\nStops this week: 5 logged, 5 handled with Racklore\nAnswers this week: 2 shown, 2 confirmed, 0 partly right, 0 rejected, 0 unanswered\n\nTo raise on the call:\n1. Use dropped: 2 answers this week against 10 last week.\n"
+  "0190a1b2-0000-7000-8000-000000000001": "Plant North - Filler line 3: pilot week 2 of 5 (09 Nov to 15 Nov 2026), status GREEN\n\nSuccess criteria\n- Cuts mean time to repair on repeat faults by at least 20%: 15 (last week 9), moving\n- Line live, files in to first report, within 8 hours: 6 (last week 6), met\n\nImpact so far: Too few stops to compare: 8 in the baseline window, 12 in the pilot window (need 10 in each).\n  Note: Pilot window is 12 days, baseline 30 days: per-month figures are scaled.\nStops this week: 5 logged, 5 handled with Racklore\nAnswers this week: 6 shown, 4 confirmed, 0 partly right, 0 rejected, 2 unanswered\n\nTo raise on the call:\n- Nothing flagged. Ask what would make next week better.\n",
+  "0190a1b2-0000-7000-8000-000000000002": "Plant South - Bottling line 1: pilot week 2 of 5 (09 Nov to 15 Nov 2026), status RED\n\nSuccess criteria\n- Cuts mean time to repair on repeat faults by at least 20%: 8 (last week 10), off track\n- Avoids at least 4 hours of unplanned stop, confirmed by the plant: none, off track\n\nImpact so far: not computed yet\nStops this week: 2 logged, 1 handled with Racklore\nAnswers this week: 3 shown, 1 confirmed, 0 partly right, 2 rejected, 0 unanswered\nData still missing:\n- No stop log since Tuesday 10 Nov (3 days).\n\nTo raise on the call:\n1. Off track: Cuts mean time to repair on repeat faults by at least 20%. 10 to 8, not closer to 20.\n2. Off track: Avoids at least 4 hours of unplanned stop, confirmed by the plant. No value yet in week 2.\n3. No stop log since Tuesday 10 Nov (3 days).\n",
+  "0190a1b2-0000-7000-8000-000000000003": "Plant East - Case packer line 2: pilot week 2 of 5 (09 Nov to 15 Nov 2026), status AMBER\n\nSuccess criteria\n- At least 90% of cited answers have every citation verified: 82 (last week 70), moving\n- Flags at least 5 discontinued or end-of-life parts with no spare on the shelf: 6 (last week 6), met\n\nImpact so far: not computed yet\nStops this week: 5 logged, 5 handled with Racklore\nAnswers this week: 2 shown, 2 confirmed, 0 partly right, 0 rejected, 0 unanswered\n\nTo raise on the call:\n1. Use dropped: 2 answers this week against 10 last week.\n"
 };
