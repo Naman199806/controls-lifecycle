@@ -13,10 +13,10 @@ Write them into the pilot's goals on step 1 of /onboard; they print on the pilot
 
 | Criterion | Measured by | Typical target |
 |---|---|---|
+| **Downtime minutes recovered per month** | Tracker, rule `impact-1` (`docs/impact-method.md`): baseline (30 days before kickoff) vs the first 30 days; at least 10 stops in each | A positive number the maintenance lead accepts, with the checks shown |
 | Obsolete parts with no spare found on the pilot line | Line health report, "with no spare" (cited device rows) | Every one on the line named by end of week 1 |
 | Repeat faults named with their cost | Line health report, repeat faults (cited work orders) | Top 3 have an owner by week 4 |
-| Downtime hours on the line | Tracker: baseline (90 days before start) vs now (last 90 days) | Down, or explained |
-| MTTR | Tracker: opened to closed time of failure work orders | Down, or explained |
+| MTTR on repeat faults | Tracker: mean minutes from stop to running again, same machine and fault within 14 days | Down, or explained |
 | Results the plant confirms | Tracker: confirmed results ("found 14 parts", "avoided a 6-hour stop") | At least 2 by week 4 |
 
 The cost of downtime per hour is the plant's figure (finance, line P&L, or an agreed estimate) and its
@@ -32,6 +32,7 @@ Every file is optional: the report says which inputs are missing and works with 
 | Robot / HMI backups | FANUC `.LS`, ABB RAPID, robot alarm logs; HMI alarm list (FactoryTalk, WinCC, Weintek, Pro-face) | Controls / robot tech | 15 min |
 | Manuals | OEM manual PDFs for the line's machines | Maintenance planner | 15 min |
 | Spares list | Storeroom export (part number, quantity on hand, bin) | Storeroom / MRO buyer | 10 min |
+| **Stop / downtime log** | Start, end or duration, machine, reason (MES export or the line's stop sheet) for the 30 days before kickoff and since | MES admin / line supervisor | 20 min |
 | CMMS work orders | Work-order export with asset, dates, failure code and downtime (Maximo, SAP PM, Fiix or any CSV), 12 months | Maintenance planner | 20 min |
 
 Strip anything sensitive first (see `data-request.md`). No network access, VPN or plant credentials.
@@ -39,8 +40,9 @@ Strip anything sensitive first (see `data-request.md`). No network access, VPN o
 ## Day 1 (one working day)
 
 1. **Name the line and its cost of downtime per hour.** Keep the default $25K or enter the plant's
-   figure with its source. Add the goals agreed above. Start the pilot: the baseline (downtime hours,
-   MTTR, repeat faults over the 90 days before the start date) is captured from the work orders.
+   figure with its source. Add the goals agreed above. Start the pilot: the baseline (stop minutes,
+   MTTR, repeat faults over the 30 days before the start date) is captured from the stop log, or from
+   the failure work orders if there is none.
 2. **Drop files, one card each.** Each card says what we read and that we never write back; it ticks
    when its file is in. Skip what you do not have.
 3. **Work the review queue.** The short list of matches that need a person, biggest downtime impact

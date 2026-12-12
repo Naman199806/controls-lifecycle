@@ -1,18 +1,19 @@
 # 30-day pilot plan
 
-**Goal:** in 30 days, prove on one plant area (one or two lines and the machines around them) that
-Racklore builds an accurate installed base from files the plant already has, for every kind of
-equipment, finds the spares gaps that would stop a line, and does it in a fraction of the time of
-a manual walkdown. Read-only toward plant systems throughout. The pilot is free.
+**Goal:** in 30 days on one automated line, measure how many **downtime minutes per month Racklore
+helps the plant recover**, compared with the 30 days before kickoff. The number comes from the
+plant's own stop log and work orders, by a published method (`docs/impact-method.md`). Along the
+way Racklore builds the installed base from files the plant already has and finds the discontinued
+parts that have no spare. Read-only toward plant systems throughout. The pilot is free.
 
 For a faster, one-week guided version, see `guided-pilot.md`.
 
 ## Scope
 
-- **Area:** 1 or 2 lines, with at least one machine the plant considers critical. Mixed equipment
-  is ideal: PLC-controlled machines plus compressors, robots, drives or CNC machines.
-- **Data:** the files in `data-request.md`: asset list, PLC exports, storeroom list, a few OEM
-  manuals; work orders and nameplate photos if available.
+- **Area:** one automated line, with at least one machine the plant considers critical. The line
+  needs enough stops to compare: at least 10 in the 30 days before kickoff and 10 in the pilot.
+- **Data:** the files in `data-request.md`: the stop / downtime log first, then work orders, asset
+  list, PLC exports, storeroom list and a few OEM manuals; nameplate photos if available.
 - **Out of scope:** any connection to PLCs, MES or CMMS; any change to plant systems; any purchase
   or installation decision based only on the pilot.
 
@@ -32,13 +33,14 @@ For a faster, one-week guided version, see `guided-pilot.md`.
 | Day | Activity | Owner |
 |---|---|---|
 | 1 | Kickoff (1 h): goals, success criteria, contacts, data checklist | All |
-| 1-3 | Export and upload the asset list (`/import/assets`); check the preview and column mapping | Maintenance planner |
+| 1-2 | Export and upload the stop / downtime log for the pilot line (baseline window included); confirm the column mapping on the preview | MES admin or line supervisor, with the maintenance planner |
+| 1-3 | Export and upload work orders and the asset list (`/import/assets`); check the preview and column mapping | Maintenance planner |
 | 2-3 | Export PLC projects for the pilot lines and upload them (or set up the optional collector: `collector-install.md`) | Controls engineer |
 | 3-4 | Upload the storeroom list | Storeroom lead |
 | 3-5 | Upload 3 to 5 OEM manuals for critical machines with no PLC (machine page → Manuals) | Maintenance engineer |
 | 4-5 | Set criticality (1-5) and downtime cost per hour on critical machines | Maintenance lead + Racklore |
 
-**Checkpoint:** every file imported, bad rows listed with their reason and fixed or accepted.
+**Checkpoint:** every file imported, bad rows listed with their reason and fixed or accepted. The baseline (30 days before kickoff) is captured and shows at least 10 stops, or we say now that it will not.
 
 ## Week 2: review and verify
 
@@ -49,7 +51,7 @@ For a faster, one-week guided version, see `guided-pilot.md`.
 | Record matches, misses (on the floor, not in the data) and extras; time the check per item: this is the manual baseline | Same |
 | Fill gaps: nameplate photos for equipment in no file | Technician |
 
-**Checkpoint:** installed-base coverage measured (definition below).
+**Checkpoint:** the spot check is recorded. It confirms the installed base the spares and lifecycle review rests on; it is not a success criterion.
 
 ## Week 3: spares, lifecycle and risk
 
@@ -65,23 +67,31 @@ For a faster, one-week guided version, see `guided-pilot.md`.
 
 | Activity | Owner |
 |---|---|
-| Measure the success criteria | Racklore, checked by sponsor |
+| Measure the success criteria (the pilot window is the first 30 days) | Racklore, checked by sponsor |
 | Results readout (1 h): numbers, gaps found, what did not work; final risk report handed over | All |
 | Decision: expand, extend, or stop | Sponsor |
 | If stop: exit and deletion (below) | Racklore + plant IT |
 
 ## Success criteria
 
-Agreed at kickoff; the targets below are our proposal.
+Agreed at kickoff and written into the pilot agreement. The pilot measures against a **baseline of
+the 30 days before kickoff**; the pilot window is the first 30 days after it. Every number is
+computed by rule `impact-1` (`docs/impact-method.md`) from the plant's own records and shown with
+the checks behind it.
 
 | Criterion | How it is measured | Target |
 |---|---|---|
-| **Installed-base coverage** | Items found in the data ÷ items found in the spot check, for the sample. Manufacturer and model (or catalog number and series for PLC modules) must match. | ≥ 90 % |
-| **Spares gaps found** | Critical-machine parts with no valid spare (none in stock, or only a near miss), confirmed by the maintenance lead | Every gap in the pilot area listed; the plant judges which were unknown before |
-| **Hours saved** | (Manual minutes per item from week 2 × items in the pilot area) − (hours spent on exports, review and spot check) | ≥ 50 % fewer hours than a full manual walkdown |
+| **Downtime minutes recovered per month** | Baseline downtime per month minus pilot downtime per month, from the stop log (or failure work orders if there is no log). Needs at least 10 stops in each window; otherwise we show both sides and no recovered number. | A positive number the maintenance lead accepts. A negative number is shown as it is. |
+| **MTTR on repeat faults** | Mean minutes from stop to running again, for stops on the same machine with the same fault code within 14 days of an earlier one, baseline vs pilot | Down, or explained |
+| **Answers with every citation checked** | Troubleshooting answers the plant's engineers read during the pilot: share where every cited source (manual page, fault-code row, past work order) was opened and found to say what the answer says | Every answer checked by an engineer; the unchecked ones are not counted |
+| **Discontinued parts with no spare** | Discontinued or end-of-life parts installed on the pilot line with no valid spare on the shelf (none in stock, or only a near miss), confirmed by the maintenance lead | Every one on the line named, with its source |
+
+The run-hours and production-volume checks of `impact-1` are reported next to the first number, so
+a change from running the line differently is visible. We do not claim Racklore caused the whole
+change.
 
 We report misses honestly: equipment that appears in no file is listed separately as "not in any
-export".
+export", and results the plant does not confirm are not counted.
 
 ## Roles
 
@@ -97,6 +107,8 @@ export".
 
 ## What you get
 
+- The downtime minutes recovered per month for the pilot line, with the "How we got this number"
+  panel: the method, the source (stop log or work orders), every check passed or not.
 - The installed base for the pilot area, with sources.
 - The plant risk report as PDF and Excel. `sample/` holds one generated from synthetic demo data
   (`scripts/sample_report.py`), so you can see the format before sending anything.
