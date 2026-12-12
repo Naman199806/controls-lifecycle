@@ -18,6 +18,7 @@ import {
 import type { LineCtx } from "./engineering-shell";
 import { apTone, blankRow, fmtDate, revTone, statusLabel } from "./logic";
 import type { Fmea, FmeaRow, FmeaRowOut, FmeaType } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 const TYPES: { key: FmeaType; label: string }[] = [
   { key: "pfmea", label: "Process FMEA (PFMEA)" }, { key: "dfmea", label: "Design FMEA (DFMEA)" }, { key: "efmea", label: "Equipment FMEA" },
@@ -33,7 +34,7 @@ export function FmeaListView({ ctx }: { ctx: LineCtx }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<unknown>(null);
   const [report, setReport] = useState<string | null>(null);
-  const go = (f: Fmea) => router.push(`/lines/${encodeURIComponent(ctx.line.id)}/engineering/fmea/${encodeURIComponent(f.id)}`);
+  const go = (f: Fmea) => openCreated(`/lines/${encodeURIComponent(ctx.line.id)}/engineering/fmea/${encodeURIComponent(f.id)}`);
   async function create() {
     setBusy(true); setErr(null);
     try { go(await createFmea(ctx.line.id, type, title.trim() || TYPES.find((t) => t.key === type)!.label, machineId || null)); }

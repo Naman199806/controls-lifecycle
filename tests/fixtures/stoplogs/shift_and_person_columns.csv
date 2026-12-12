@@ -1,0 +1,4 @@
+Shift,Operator,Machine,Start,End,Reason
+A,John Smith,Filler 1,2026-11-02 06:10,2026-11-02 06:25,Jam
+B,Maria Garcia,Capper,2026-11-02 14:00,2026-11-02 14:30,Changeover
+A,Wei Chen,Filler 1,2026-11-02 07:10,2026-11-02 07:20,Sensor

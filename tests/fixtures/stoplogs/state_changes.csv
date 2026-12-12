@@ -1,0 +1,10 @@
+Timestamp,Machine,State
+2026-11-02 06:00:00,Filler 1,Running
+2026-11-02 06:10:00,Filler 1,Stopped
+2026-11-02 06:25:00,Filler 1,Running
+2026-11-02 07:00:00,Capper,Stopped
+2026-11-02 07:30:00,Capper,Running
+2026-11-02 09:00:00,Filler 1,Stopped
+2026-11-02 09:10:00,Filler 1,Stopped
+2026-11-02 09:40:00,Capper,Running
+2026-11-02 10:00:00,Filler 1,Calibrating

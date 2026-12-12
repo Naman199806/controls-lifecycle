@@ -1,7 +1,10 @@
 # Guided pilot: one week from sign-up to a cited risk report
 
 **Goal:** in five working days, one plant goes from a new account to a lifecycle risk report it
-trusts, built from files it already has (an asset list, a PLC project or an OEM manual). Every
+trusts, built from files it already has (an asset list, a PLC project or an OEM manual), and sees
+its own **baseline downtime** from the stop log. The headline pilot number, downtime minutes
+recovered per month, needs the full 30 days (see the [30-day pilot plan](pilot-plan.md)); this
+week sets the baseline for it. Every
 status in the report cites its source. Racklore reads files only; nothing is written to a PLC,
 MES or CMMS.
 
@@ -39,13 +42,16 @@ wants to see its own report before it commits to the full pilot.
 
 Ask for what exists. One file is enough to start; more files give a fuller report.
 
+- [ ] **Stop / downtime log** for the pilot line (start, end or duration, machine, reason), the 30
+      days before kickoff and since. MES export or the line's stop sheet; you confirm the column
+      mapping on the preview (`data-request.md`, item 1).
 - [ ] **Asset list** for the pilot lines from the CMMS (Maximo, SAP PM, Fiix or any CSV/Excel).
       Manufacturer and model columns matter most. Location and parent help build the hierarchy.
 - [ ] **PLC project exports** for the pilot lines' controllers (L5X, AML or GX Works CSV). Exports,
       not the native project files: Racklore never needs an `.ACD` or a live connection.
 - [ ] **OEM manuals** (PDF) for machines with no PLC export, for example a packaged skid.
 - [ ] **Storeroom list** (CSV): part number and quantity on hand; bin and manufacturer if available.
-- [ ] **Work orders** (optional, last 12 to 24 months): failure history for the pilot lines.
+- [ ] **Work orders** (last 12 to 24 months): failure history for the pilot lines. Needed for repeat faults, and used for downtime if there is no stop log.
 
 Data handling: synthetic examples are available on request so IT can review the formats before
 real files are shared. Files go to the plant's tenant only and can be deleted at the end of the
@@ -96,6 +102,7 @@ Agree the targets on day 0 and measure them on day 5.
 | Parts covered | Parts in the report divided by parts the plant expects on the pilot lines | 80% or more |
 | Researched | Parts with a cited lifecycle status, not Unknown | 70% or more by day 5 |
 | Review accuracy | AI suggestions confirmed without change in the day 3 review | Recorded, no target |
+| Baseline downtime | Stop minutes per month and MTTR for the 30 days before kickoff, from the stop log; at least 10 stops | Captured, with the source named |
 | Risk found | End of Life and Discontinued parts on critical machines with no spare | Recorded and agreed by the planner |
 | Plant effort | Plant hours spent across the week | 4 hours or less |
 

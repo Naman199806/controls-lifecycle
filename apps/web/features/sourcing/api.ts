@@ -4,6 +4,7 @@
  * in memory for the session and keep the last API-computed comparison (the rules cannot run in the browser).
  */
 import { api, ApiError, API_CONFIGURED } from "@/lib/api";
+import { loadSession, saveSession } from "@/lib/session-state";
 import { DEMO_EXTRACT, DEMO_LINE, DEMO_MESSAGES, DEMO_PLANT, DEMO_POLICY, DEMO_REPLY, DEMO_RFQS, DEMO_SUPPLIERS } from "./demo-data";
 import { confirmBody } from "./logic";
 import type {
@@ -19,8 +20,9 @@ export const OFFLINE_AI = "Sample data: the AI reads replies on the API. Here it
 
 interface Mock { suppliers: Supplier[]; rfqs: Record<string, Rfq>; n: number }
 let mock: Mock | null = null;
+const RFQ_KEY = "racklore.mock.sourcing.v1";
 function db(): Mock {
-  if (!mock) mock = { suppliers: structuredClone(DEMO_SUPPLIERS), rfqs: Object.fromEntries(structuredClone(DEMO_RFQS).map((r) => [r.id, r])), n: 0 };
+  if (!mock) mock = loadSession<Mock>(RFQ_KEY) ?? { suppliers: structuredClone(DEMO_SUPPLIERS), rfqs: Object.fromEntries(structuredClone(DEMO_RFQS).map((r) => [r.id, r])), n: 0 };
   return mock;
 }
 function nf(what: string): never {
@@ -113,6 +115,7 @@ export async function createRfq(body: RfqCreate): Promise<Rfq> {
       })),
     };
     d.rfqs[id] = r;
+    saveSession(RFQ_KEY, d);
     return structuredClone(r);
   }
   return api.post<Rfq>("/sourcing/rfqs", { body });

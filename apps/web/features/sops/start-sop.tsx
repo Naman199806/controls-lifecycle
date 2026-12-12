@@ -3,25 +3,24 @@
  *  - StartSop: the one-click "Write an SOP / one-point lesson" on a resolved incident or an approved 3D / 8D.
  *  - MachineSops: "SOP for this fault" links for troubleshoot and the HMI view. */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Badge, Button } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { createSopFrom, machineSops } from "./api";
 import { KIND_LABEL, sopHref } from "./logic";
 import type { SopKind } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 export function StartSop({ incidentId, reportId, ready, lineId }: {
   incidentId?: string; reportId?: string; lineId?: string | null;
   /** The incident is resolved / the report is approved. Otherwise the buttons explain why they wait. */
   ready: boolean;
 }) {
-  const router = useRouter();
   const [busy, setBusy] = useState<SopKind | null>(null);
   const [error, setError] = useState<string | null>(null);
   async function go(kind: SopKind) {
     setBusy(kind); setError(null);
-    try { const x = await createSopFrom({ incidentId, reportId }, kind); router.push(sopHref(lineId ?? x.line_id, x.id)); }
+    try { const x = await createSopFrom({ incidentId, reportId }, kind); openCreated(sopHref(lineId ?? x.line_id, x.id)); }
     catch (e) { setError((e as Error).message); setBusy(null); }
   }
   return (

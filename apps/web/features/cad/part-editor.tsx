@@ -17,6 +17,7 @@ import { GlbViewer } from "./glb-viewer";
 import { FILE_LABELS, fmtBytes, formErrors, normalize, partStatus, sameParams, withDefaults } from "./logic";
 import { ParamForm } from "./param-form";
 import type { CadPart, CheckResult, FileKind, Params, SuggestResult, Template, TemplateKey, TemplateList } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 type Props = {
   templates: TemplateList;
@@ -153,7 +154,7 @@ export function PartEditor({ templates, part: initial, start, onSaved }: Props) 
         saved = await createPart({ title: name, template: tplKey, parameters: normalized, proposal_id: proposalId,
           origin: fromAi ? "ai" : "manual", request: request.trim() || null, ai_reasons: reasons,
           model: fromAi ? suggestion?.model ?? null : null });
-        router.replace(`/cad/${encodeURIComponent(saved.id)}`);
+        openCreated(`/cad/${encodeURIComponent(saved.id)}`);
       }
       setPart(saved);
       setTitle(saved.title);

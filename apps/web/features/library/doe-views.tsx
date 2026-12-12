@@ -13,6 +13,7 @@ import { createDoe, download, getDoe, listDoes, saveResults } from "./api";
 import type { LineCtx } from "./engineering-shell";
 import { effectBars, fmtDate, fmtNum, fmtP, parseNumbers, resultsComplete, sortedRuns } from "./logic";
 import type { Analysis, DoeStudy, Factor, Goal, ResponseDef, Results } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 const FRACTIONS: Record<number, number[]> = { 1: [0], 2: [0], 3: [0, 1], 4: [0, 1], 5: [0, 1, 2], 6: [0, 1, 2, 3], 7: [0, 1, 2, 3, 4] };
 
@@ -70,7 +71,7 @@ function DoeCreate({ ctx }: { ctx: LineCtx }) {
     setBusy(true); setErr(null);
     try {
       const d = await createDoe(ctx.line.id, { title: title.trim(), machineId: machineId || null, factors, responses: [resp], fraction });
-      router.push(`/lines/${encodeURIComponent(ctx.line.id)}/engineering/doe/${encodeURIComponent(d.id)}`);
+      openCreated(`/lines/${encodeURIComponent(ctx.line.id)}/engineering/doe/${encodeURIComponent(d.id)}`);
     } catch (x) { setErr(x); } finally { setBusy(false); }
   }
   return (

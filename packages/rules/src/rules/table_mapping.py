@@ -24,7 +24,7 @@ import hashlib
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from typing import Any, Literal, Mapping, Optional, Sequence
 
 from parser.messy import match_machine_names, name_score, normalise_machine_name
@@ -55,7 +55,7 @@ TARGET_LABELS = {"stops": "Stops / downtime events", "work_orders": "Work orders
 TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
     "stops": {"start": ("start",), "end": ("end",), "duration": ("duration",), "date": ("date",),
               "machine": ("machine",), "line": ("line",), "fault_code": ("fault_code",), "reason": ("reason",),
-              "action": ("action",), "shift": ("shift",), "planned": ("planned",),
+              "action": ("action",), "shift": ("shift",), "planned": ("planned",), "state": ("state",),
               NOTES: ("notes", "reason_group", "product")},
     "work_orders": {"external_id": ("external_id",), "opened_at": ("opened", "start"), "closed_at": ("closed", "end"),
                     "machine": ("machine",), "line": ("line",), "description": ("reason",),
@@ -70,7 +70,7 @@ TARGET_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
 FIELD_LABELS: dict[str, str] = {
     "start": "Start", "end": "End", "duration": "Duration", "date": "Date", "machine": "Machine", "line": "Line",
     "fault_code": "Fault code", "reason": "Reason", "action": "Action taken", "shift": "Shift",
-    "planned": "Planned / unplanned", NOTES: "Keep as note", SKIP: "Skip (not imported)",
+    "planned": "Planned / unplanned", "state": "Machine state (Running / Stopped)", NOTES: "Keep as note", SKIP: "Skip (not imported)",
     "external_id": "Work order number", "opened_at": "Opened", "closed_at": "Closed", "description": "Description",
     "failure_code": "Failure code", "downtime": "Downtime", "type": "Work type", "part": "Part used",
     "good": "Good parts", "bad": "Bad / scrap parts", "total": "Total parts", "interval": "Interval length",
@@ -83,6 +83,7 @@ FIELD_HELP: dict[str, str] = {
     "machine": "which machine", "line": "which line (rows of other lines are skipped)",
     "fault_code": "the fault, alarm or stop code", "reason": "the reason or description in words",
     "action": "what was done to fix it", "shift": "shift or crew", "planned": "planned or unplanned stop",
+    "state": "one row per state change (Running / Stopped): a stop runs from Stopped to the next Running",
     "external_id": "the work order number", "opened_at": "when the work order was opened",
     "closed_at": "when it was completed", "description": "the problem in words", "failure_code": "failure code",
     "downtime": "downtime it caused", "type": "corrective, preventive, ...", "part": "part number used",
@@ -103,6 +104,110 @@ _NOTE_CONCEPTS = {"reason_group": "the reason category", "product": "the product
 
 _DATE_FIELDS = {"start", "end", "date", "opened_at", "closed_at"}
 _CODE = re.compile(r"^(?=.*\d)(?=.*[A-Za-z])[A-Za-z]{0,5}[-_ .]?\d{1,5}[A-Za-z]?$")
+
+
+# ---- stop-log shapes (brief 171) ----------------------------------------------------------------------
+
+#: headers of a machine-state column; "Status" alone is left to work orders.
+_STATE_HEADERS = frozenset({"state", "machinestate", "machinestatus", "runstate", "runningstate", "status",
+                            "machinestatename", "estado", "estadomaquina", "zustand", "maschinenzustand", "etat"})
+_STOP_STATES = frozenset({"stopped", "stop", "stopping", "down", "fault", "faulted", "alarm", "estop", "parado",
+                          "parada", "paro", "detenido", "stoerung", "storung", "stillstand", "gestoppt", "arret",
+                          "arrete", "stopped(unplanned)"})
+_RUN_STATES = frozenset({"running", "run", "runs", "producing", "production", "auto", "up", "enmarcha", "marcha",
+                         "produciendo", "funcionando", "laeuft", "lauft", "enproduction", "enmarche", "ok"})
+
+#: headers that name a person; the column is flagged whatever it holds
+_PERSON_HEADERS = frozenset({
+    "operator", "operatorname", "operators", "technician", "technicianname", "tech", "employee", "employeename",
+    "employeeid", "fullname", "reportedby", "reporter", "supervisor", "worker", "staff", "signedoffby",
+    "assignedto", "mechanic", "electrician", "repairedby", "person", "user", "username", "crewmember", "foreman",
+    "operador", "tecnico", "mecanico", "empleado", "nombre", "responsable", "bediener", "mitarbeiter", "techniker",
+    "monteur", "operateur", "technicien", "operatorid"})
+#: first names common enough to tell "John Smith" (a person) from "Belt Jam" (a reason)
+_FIRST_NAMES = frozenset("""
+john james robert michael william david richard joseph thomas charles daniel matthew mark paul steven andrew
+kevin brian george edward peter jason jeff gary eric scott larry frank jose juan carlos luis miguel pedro jorge
+antonio manuel francisco javier ricardo fernando sergio hans peter klaus jurgen thomas stefan michael andreas
+wolfgang uwe jean pierre luc marc nicolas olivier mary patricia jennifer linda elizabeth barbara susan jessica
+sarah karen nancy lisa betty margaret sandra ashley kimberly emily donna michelle carol amanda melissa maria
+ana carmen rosa laura sofia lucia isabel elena marta anna petra sabine monika julia claudia sophie camille
+nathalie wei li ming jun hui yan xin lei jing chen yuki hiro kenji takashi akira raj amit priya anil sunil
+ahmed mohammed ali omar hassan fatima aisha ivan sergei olga natasha dmitri tom tim jim bob bill joe sam ben
+dan dave steve chris mike nick matt alex adam luke jake ryan kyle brandon justin tyler
+""".split())
+_NAME_TOKEN = re.compile(r"^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’\-]+\.?$")
+_INITIAL = re.compile(r"^[A-Z]\.?$")
+PERSONAL_WARNING = ("Looks like people's names. Remove personal data from the file before importing; this column "
+                    "is not imported unless you choose to.")
+HIDDEN_SAMPLE = "(hidden: looks like people's names)"
+
+
+def _is_person_name(v: Any) -> bool:
+    """"John Smith", "Smith, John", "J. Smith": a first name from a fixed list, or an initial, plus a surname."""
+    t = (as_text(v) or "").strip()
+    if not t or len(t) > 40 or any(c.isdigit() for c in t):
+        return False
+    if "," in t:
+        last, _, first = (x.strip() for x in t.partition(","))
+        toks = [first.split(" ")[0] if first else "", *last.split(" ")]
+    else:
+        toks = t.split()
+        if len(toks) < 2 or len(toks) > 3:
+            return False
+    toks = [x for x in toks if x]
+    if len(toks) < 2 or not all(_NAME_TOKEN.match(x) or _INITIAL.match(x) for x in toks):
+        return False
+    head = toks[0].rstrip(".").lower()
+    return head in _FIRST_NAMES or bool(_INITIAL.match(toks[0]))
+
+
+def looks_like_person_column(header: str, vals: Sequence[Any]) -> bool:
+    """A column of people's names: the header names a person, or most values read as names."""
+    if not vals:
+        return False
+    key = fold_header(header)
+    if key in _PERSON_HEADERS:
+        return True
+    return len(vals) >= 2 and _share(vals, _is_person_name) >= 0.6 or (len(vals) == 1 and _is_person_name(vals[0]))
+
+
+def _is_code_header(h: str) -> bool:
+    k = fold_header(h)
+    return bool(re.search(r"(code|id|num|number|no|nr|tag)$", k)) and not k.endswith(("name", "desc", "description"))
+
+
+def _is_negative(v: Any) -> bool:
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, (int, float)):
+        return v < 0
+    return bool(re.match(r"^\s*-\s*\d", str(v or "")))
+
+
+def _state_of(v: Any) -> Optional[str]:
+    """stop | run | None for a machine-state cell."""
+    k = fold_header(as_text(v) or "")
+    if k in _STOP_STATES:
+        return "stop"
+    if k in _RUN_STATES:
+        return "run"
+    return None
+
+
+def _unit_of_header(header: str) -> Optional[str]:
+    """The unit a duration header names. ``parser.tables`` misses "(s)" and "[sec]" at the end of a header."""
+    u = duration_unit_for_header(header)
+    if u:
+        return u
+    h = header.strip().lower()
+    if re.search(r"[\(\[](s|sec|secs|seconds?)[\)\]]\s*$", h):
+        return "seconds"
+    if re.search(r"[\(\[](m|min|mins|minutes?)[\)\]]\s*$", h):
+        return "minutes"
+    if re.search(r"[\(\[](h|hr|hrs|hours?)[\)\]]\s*$", h):
+        return "hours"
+    return None
 
 
 class MappingInvalid(ValueError):
@@ -152,6 +257,13 @@ class MappingProposal:
 def header_signature(headers: Sequence[str]) -> str:
     """The shape of a table: its folded headers in order. A changed header changes the signature."""
     return hashlib.sha256("|".join(fold_header(h) or f"#{i}" for i, h in enumerate(headers)).encode()).hexdigest()[:32]
+
+
+def missing_for(target: str, placed: Sequence[Any] | set) -> list[str]:
+    """The required groups no placed field fills, as "end or duration". A state column (one row per state
+    change) ends each stop at the next Running row, so it stands in for the end and the duration."""
+    have = set(placed) | ({"end", "duration"} if "state" in placed else set())
+    return [" or ".join(g) for g in REQUIRED[target] if not have & set(g)]
 
 
 def fields_for(target: str) -> list[str]:
@@ -239,6 +351,12 @@ def propose_mapping(t: AnyTable, target: str, *, machines: Sequence[str] = (), l
         # 2. header words
         for i, h in enumerate(t.headers):
             c = concept_of(h)
+            if not c and target == "stops" and fold_header(h) in _STATE_HEADERS and "state" not in taken \
+                    and _share(_values(t, i), lambda v: _state_of(v) is not None) >= VALUE_SHARE:
+                field_of[i] = ("state", "header", f"header {h!r} names the machine state and its values are "
+                                                  "Running / Stopped: one row per state change", [])
+                taken["state"] = i
+                continue
             if not c:
                 continue
             concept, lang, how = c
@@ -256,6 +374,18 @@ def propose_mapping(t: AnyTable, target: str, *, machines: Sequence[str] = (), l
                                (", kept as a note" if concept in _NOTE_CONCEPTS else ""), [])
                 continue
             if f in taken:
+                j = taken[f]
+                if f == "machine" and _is_code_header(t.headers[j]) != _is_code_header(h):
+                    # a machine code next to a machine name: the name is matched to the line's machines, the code
+                    # stays on the record as a note (brief 171)
+                    code_i, name_i = (j, i) if _is_code_header(t.headers[j]) else (i, j)
+                    field_of[code_i] = (NOTES, "header", f"{t.headers[code_i]!r} is the machine code; "
+                                                         f"{t.headers[name_i]!r} (the name) is used to match machines, "
+                                                         "the code is kept as a note", [])
+                    field_of[name_i] = (f, "header", f"{words} {t.headers[name_i]!r} means machine (the name; the "
+                                                     "code column is kept as a note)", [])
+                    taken[f] = name_i
+                    continue
                 field_of[i] = (None, "unplaced", f"{words} {h!r} also reads as {FIELD_LABELS[f].lower()}, already "
                                                  f"taken by {t.headers[taken[f]]!r}", [])
                 continue
@@ -295,6 +425,8 @@ def propose_mapping(t: AnyTable, target: str, *, machines: Sequence[str] = (), l
         for i in range(n):
             if i in field_of and field_of[i][0] is not None:
                 continue
+            if target == "stops" and fold_header(t.headers[i]) in _PERSON_HEADERS:      # never placed by what the values look like
+                continue
             vals = _values(t, i)
             if not vals:
                 continue
@@ -317,7 +449,7 @@ def propose_mapping(t: AnyTable, target: str, *, machines: Sequence[str] = (), l
             if _share(vals, _is_time_only) >= VALUE_SHARE and "date" not in taken:
                 w.append("times of day only and no date column: map a date column")
         if f in ("duration", "downtime", "interval") and vals:
-            unit = duration_unit_for_header(h)
+            unit = _unit_of_header(h)
             ok = _share(vals, lambda v: read_duration(v, unit=unit or "minutes").minutes is not None)
             if ok < VALUE_SHARE:
                 w.append(f"only {round(ok * 100)}% of the values read as durations")
@@ -325,10 +457,16 @@ def propose_mapping(t: AnyTable, target: str, *, machines: Sequence[str] = (), l
             ok = _share(vals, lambda v: read_count(v)[0] is not None)
             if ok < VALUE_SHARE:
                 w.append(f"only {round(ok * 100)}% of the values read as whole counts")
-        cols.append(ColumnProposal(i, h, f, origin, why, _samples(t, i), tuple(w)))
+        samples = _samples(t, i)
+        if target == "stops" and f in (None, NOTES, "shift") and looks_like_person_column(h, vals):
+            # Shift and crew are context, never a person; a column of names is flagged and left out by default.
+            w.append(PERSONAL_WARNING)
+            f, samples = SKIP, (HIDDEN_SAMPLE,)
+            origin = "header" if fold_header(h) in _PERSON_HEADERS else "values"
+            why = f"{h!r} looks like people's names: not imported, as personal data is never stored"
+        cols.append(ColumnProposal(i, h, f, origin, why, samples, tuple(w)))
 
-    placed = {c.field for c in cols}
-    missing = tuple(" or ".join(g) for g in REQUIRED[target] if not placed & set(g))
+    missing = tuple(missing_for(target, {c.field for c in cols}))
     return MappingProposal(target, tuple(cols), sig, order.order, order.reason, missing, target_reason)
 
 
@@ -336,6 +474,9 @@ def _by_values(t: AnyTable, i: int, vals: Sequence[Any], target: str, taken: Map
                refs: Sequence[NameRef], order: str) -> Optional[tuple[str, str]]:
     fields = TARGET_FIELDS[target]
     h = t.headers[i]
+    if target == "stops" and "state" not in taken and fold_header(h) in _STATE_HEADERS \
+            and _share(vals, lambda v: _state_of(v) is not None) >= VALUE_SHARE:
+        return "state", f"{h!r} holds machine states such as {as_text(vals[0])!r}"
     # machine names of this line
     if "machine" in fields and "machine" not in taken and refs:
         distinct = sorted({str(as_text(v)) for v in vals})
@@ -388,7 +529,7 @@ def check_mapping(headers: Sequence[str], mapping: Mapping[str, str], target: st
                 raise MappingInvalid(f"{FIELD_LABELS[f]} is mapped twice ({used[f]!r} and {h!r})", field_name=f)
             used[f] = h
         out[i] = f
-    missing = [" or ".join(g) for g in REQUIRED[target] if not set(used) & set(g)]
+    missing = missing_for(target, set(used))
     if missing:
         raise MappingInvalid(f"map a column to: {'; '.join(missing)}", missing=missing)
     return out
@@ -404,6 +545,10 @@ ROW_SKIPS: dict[str, str] = {
     "end_before_start": "ends before it starts",
     "too_long": "lasts more than 7 days (a typo or an open stop)",
     "unreadable_duration": "duration not readable",
+    "negative_duration": "negative duration",
+    "unknown_state": "a machine state that is not Running or Stopped (not counted as a stop)",
+    "repeat_state": "the machine was already in this state (the first row of the stop is kept)",
+    "run_without_stop": "Running with no stop before it, so there is no stop to end",
     "other_line": "belongs to another line",
     "duplicate_event": "same machine and start as an earlier row",
     "no_counts": "no good or total count",
@@ -428,7 +573,7 @@ class StopRecord:
     start: datetime
     end: datetime
     minutes: int
-    end_rule: str                   # end | duration | next_day (end time after midnight)
+    end_rule: str                   # end | duration | next_day (end time after midnight) | state_change
     machine: Optional[str]
     line: Optional[str]
     fault_code: Optional[str]
@@ -527,10 +672,14 @@ def _exact_minutes(v: Any, unit: str) -> Optional[float]:
     minutes, which loses about 0.3 min per stop on exports with decimal durations. None for anything else."""
     if isinstance(v, bool):
         return None
+    if isinstance(v, time):
+        return round(v.hour * 60 + v.minute + v.second / 60, 4)
     if isinstance(v, (int, float)):
         n = float(v)
     else:
         t = (as_text(v) or "").strip()
+        if m := re.fullmatch(r"(\d+):([0-5]\d):([0-5]\d)", t):      # hh:mm:ss keeps its seconds
+            return round(int(m[1]) * 60 + int(m[2]) + int(m[3]) / 60, 4)
         if not re.fullmatch(r"\d+(?:[.,]\d+)?", t):
             return None
         n = float(t.replace(",", "."))
@@ -610,7 +759,7 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
     for f in ("duration", "downtime", "interval"):
         if f in cols:
             h = t.headers[cols[f]]
-            u = (duration_units or {}).get(h) or duration_unit_for_header(h)
+            u = (duration_units or {}).get(h) or _unit_of_header(h)
             why = "named in the header" if u else ""
             if not u:
                 u, why = guess_plain_unit(t.column(cols[f]))
@@ -631,6 +780,8 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
         out.skipped.append(RowSkip(row.source_row, code, reason, "rules"))
 
     seen: dict[tuple, int] = {}
+    pair_states = target == "stops" and "state" in cols and "end" not in cols and "duration" not in cols
+    state_rows: list[tuple[Any, datetime, str]] = []      # (row, when, stop | run), for pairing
     for row in t.rows:
         line = _text(get(row, "line"), 200)
         if line and not _line_ok(line, line_name):
@@ -642,6 +793,18 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
             _work_order(out, row, get, notes, skip, day, order, units, source_name)
             continue
         start_v = get(row, "start")
+        if pair_states:
+            when, how = _when(start_v, day, order)
+            if when is None:
+                skip(row, "no_start" if how == "empty" else "unreadable_start",
+                     None if how == "empty" else str(_text(start_v, 30)))
+                continue
+            kind = _state_of(get(row, "state"))
+            if kind is None:
+                skip(row, "unknown_state", str(_text(get(row, "state"), 30)))
+                continue
+            state_rows.append((row, when, kind))
+            continue
         if is_blank(start_v) and target == "production" and day is not None:
             start, how = day, "date"
         else:
@@ -665,6 +828,9 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
             exact = _exact_minutes(get(row, dur_f), units.get(dur_f, "minutes"))
             if exact is not None and abs((end - start).total_seconds() / 60 - exact) <= 1:
                 end, end_rule = start + timedelta(minutes=exact), "duration"
+        if end is None and dur_f in cols and _is_negative(get(row, dur_f)):
+            skip(row, "negative_duration", str(_text(get(row, dur_f), 30)))
+            continue
         if end is None and dur_f in cols and not is_blank(get(row, dur_f)):
             d = read_duration(get(row, dur_f), unit=units.get(dur_f, "minutes"))
             if d.minutes is None:
@@ -716,7 +882,49 @@ def convert(t: AnyTable, target: str, mapping: Mapping[int, str], *, locale: Opt
                 ideal = 3600 / rate
             out.counts.append(CountRecord(row.source_row, start, end, _text(get(row, "shift"), 40), machine, line,
                                           good, bad or 0, ideal if ideal and ideal > 0 else None, notes(row)))
+    if pair_states:
+        _pair_states(out, state_rows, get, notes, skip)
     return out
+
+
+def _pair_states(out: Conversion, rows: list, get, notes, skip) -> None:
+    """One row per state change (Running / Stopped / Running): a stop runs from a Stopped row to the next Running
+    row of the same machine. A Stopped row with no Running after it is an open stop (listed, not counted); a
+    Running row with no stop before it and a second Stopped row in a row are listed too. Nothing is dropped
+    silently."""
+    by_machine: dict[str, list] = {}
+    for row, when, kind in rows:
+        by_machine.setdefault((_text(get(row, "machine"), 200) or "").lower(), []).append((when, row.source_row, row, kind))
+    stops: list[StopRecord] = []
+    for items in by_machine.values():
+        open_: Optional[tuple[datetime, Any]] = None
+        for when, _n, row, kind in sorted(items, key=lambda x: (x[0], x[1])):
+            if kind == "stop":
+                if open_ is not None:
+                    skip(row, "repeat_state", f"already stopped since row {open_[1].source_row}")
+                else:
+                    open_ = (when, row)
+                continue
+            if open_ is None:
+                skip(row, "run_without_stop")
+                continue
+            start, srow = open_
+            open_ = None
+            minutes = int(round((when - start).total_seconds() / 60))
+            if minutes > MAX_STOP_MINUTES:
+                skip(srow, "too_long")
+                continue
+            planned, oee_loss = read_stop_class(get(srow, "planned"))
+            stops.append(StopRecord(
+                source_row=srow.source_row, start=start, end=when, minutes=minutes, end_rule="state_change",
+                machine=_text(get(srow, "machine"), 200), line=_text(get(srow, "line"), 200),
+                fault_code=_text(get(srow, "fault_code"), 40), reason=_text(get(srow, "reason"), 1000),
+                action=_text(get(srow, "action"), 1000), shift=_text(get(srow, "shift"), 40), planned=planned,
+                oee_loss=oee_loss, notes=notes(srow)))
+        if open_ is not None:
+            skip(open_[1], "no_end", "still stopped at the last row of the file")
+    out.stops.extend(sorted(stops, key=lambda r: r.source_row))
+    out.skipped.sort(key=lambda r: (r.stage != "file", r.row))
 
 
 def _work_order(out: Conversion, row, get, notes, skip, day, order, units, source_name) -> None:
@@ -838,6 +1046,6 @@ __all__ = [
     "FIELD_HELP", "FIELD_LABELS", "METHOD_VERSION", "NOTES", "PREVIEW_ROWS", "REQUIRED", "ROW_SKIPS", "SKIP",
     "TARGETS", "TARGET_FIELDS", "TARGET_LABELS", "ColumnProposal", "Conversion", "CountRecord", "MachineMatch",
     "MappingInvalid", "MappingProposal", "RowSkip", "StopRecord", "Target", "check_mapping", "convert",
-    "detect_target", "fields_for", "header_signature", "match_machines", "preview_rows", "propose_mapping",
+    "detect_target", "fields_for", "header_signature", "match_machines", "missing_for", "preview_rows", "propose_mapping",
     "read_planned", "read_stop_class",
 ]
