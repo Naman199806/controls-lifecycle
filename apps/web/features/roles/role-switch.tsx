@@ -25,13 +25,13 @@ export function RoleCard() {
   return (
     <section aria-label="Pick your role" data-role-card-picker className="mx-auto mb-4 max-w-[1400px] rounded-lg border border-accent bg-accent-soft p-4">
       <h2 className="text-base font-semibold text-ink">What do you do here?</h2>
-      <p className="mt-0.5 text-sm text-ink-muted">Home will lead with what you need today. You can change this any time.</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+      <p className="mt-0.5 hidden text-sm text-ink-muted sm:block">Home will lead with what you need today. You can change this any time.</p>
+      <div className="mt-3 grid grid-cols-3 gap-2">
         {(["manager", "maintenance", "line-owner"] as Role[]).map((r) => (
           <button key={r} type="button" onClick={() => setRole(r)} data-role-pick={r}
-            className="min-h-11 rounded-lg border border-line bg-surface p-3 text-left hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            className="min-h-11 rounded-lg border border-line bg-surface p-2 text-left sm:p-3 hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <span className="block text-sm font-semibold text-ink">{ROLE_LABEL[r]}</span>
-            <span className="block text-xs text-ink-muted">{ROLE_HINT[r]}</span>
+            <span className="hidden text-xs text-ink-muted sm:block">{ROLE_HINT[r]}</span>
           </button>
         ))}
       </div>
