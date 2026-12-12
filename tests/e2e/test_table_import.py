@@ -156,7 +156,10 @@ def test_any_table_through_the_api_feeds_the_stop_history(engine, tenants, monke
 
     pv = c.post(f"/lines/{ln.id}/table-import/preview", files=files, data=form)
     assert pv.status_code == 200, pv.text
-    assert pv.json()["ai"]["status"] == "not_configured"
+    # Every column is placed by rules now (the Operator column holds people's names, so it is skipped by
+    # default, brief 171), so the AI is not asked at all.
+    assert pv.json()["ai"]["status"] == "not_asked"
+    assert any(col["header"] == "Operator" and col["field"] == "skip" for col in pv.json()["columns"]), pv.json()["columns"]
     confirmed = {col["header"]: col["field"] or "notes" for col in pv.json()["columns"]}
     r = c.post(f"/lines/{ln.id}/table-import", files=files, data=form | {"mapping": json.dumps(confirmed)})
     assert r.status_code == 201, r.text
