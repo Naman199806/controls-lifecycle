@@ -35,6 +35,9 @@ test.describe("UI regressions", () => {
     await page.locator("button, [role=radio], label").filter({ hasText: "Hardware lists and logic" }).first().click();
     await page.getByRole("button", { name: "Start project" }).click();
     await expect(page).toHaveURL(/\/migrate\/mig-new-/);
+    // the project page itself, not the old page under a new URL
+    await expect(page.getByRole("button", { name: /Starting/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("PLC, robot and HMI projects");
     await page.reload();
     await expect(page.locator("main")).not.toContainText("not found");
   });
