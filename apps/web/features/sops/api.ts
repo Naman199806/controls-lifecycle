@@ -3,6 +3,7 @@
  *  they serve the generated demo data (./demo-data), keep edits in memory for the session, keep the last
  *  API-computed check (it cannot be rerun in the browser) and refuse PDF export. Read-only toward the plant. */
 import { api, API_CONFIGURED, createClient } from "@/lib/api";
+import { loadSession, saveSession } from "@/lib/session-state";
 import { DEMO_MATRIX, DEMO_OPL_APPROVED, DEMO_SIGNOFFS, DEMO_SOP_APPROVED, DEMO_SOP_DRAFT } from "./demo-data";
 import type { Cell, Matrix, Person, Signoff, Sop, SopDoc, SopKind, SopList, SopMatch, SopStatus } from "./types";
 
@@ -14,9 +15,10 @@ export const OFFLINE_PDF = "Sample data: the PDF is made on the API. Connect the
 export const OFFLINE_LEVEL = "Sample data: levels are confirmed on the API. Connect the app to an API to confirm.";
 
 let mock: { sops: Record<string, Sop>; matrix: Matrix; signoffs: Signoff[] } | null = null;
+const SOP_KEY = "racklore.mock.sops.v1";
 function demo() {
   if (!mock) {
-    mock = structuredClone({
+    mock = loadSession<NonNullable<typeof mock>>(SOP_KEY) ?? structuredClone({
       sops: { [DEMO_SOP_APPROVED.id]: DEMO_SOP_APPROVED, [DEMO_OPL_APPROVED.id]: DEMO_OPL_APPROVED, [DEMO_SOP_DRAFT.id]: DEMO_SOP_DRAFT },
       matrix: DEMO_MATRIX, signoffs: DEMO_SIGNOFFS,
     });
@@ -30,6 +32,7 @@ function find(id: string): Sop {
 }
 function put(x: Sop): Sop {
   demo().sops[x.id] = x;
+  saveSession(SOP_KEY, demo());
   return structuredClone(x);
 }
 

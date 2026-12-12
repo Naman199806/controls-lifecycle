@@ -14,6 +14,7 @@ import { KIND_LABEL, OFFLINE_KEY, getOffline, lineDiff, putOffline, readOfflineS
 import { DiffView } from "@/components/ui/diff-view";
 import { Body, LineHubFrame, myName } from "./shared";
 import type { ChangeRequest, MainItem } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 const enc = encodeURIComponent;
 
@@ -96,7 +97,7 @@ function ItemBody({ lineId, itemId }: { lineId: string; itemId: string }) {
         <Card className="space-y-2 px-4 py-3">
           <Button variant="primary" className="w-full" onClick={() => setSuggesting(true)} disabled={suggesting || !!sent || !!offline}>Suggest an edit</Button>
           <Button className="w-full" disabled={!!offline} onClick={async () => {
-            try { const w = await branchFromMain(item.id); router.push(`/workspace/items/${enc(w.id)}`); } catch (e) { setErr(e); }
+            try { const w = await branchFromMain(item.id); openCreated(`/workspace/items/${enc(w.id)}`); } catch (e) { setErr(e); }
           }}>Copy to my workspace</Button>
           <p className="text-xs text-ink-faint">{item.trust}</p>
         </Card>

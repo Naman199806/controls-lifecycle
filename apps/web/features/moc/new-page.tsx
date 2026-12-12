@@ -1,7 +1,6 @@
 "use client";
 /** Line › Changes › Request (brief 125): why, which machines, the risk check (PFMEA rows with their RPN) and the
  *  rollback plan. Sending it for approval routes it by a fixed rule (rules.moc_routing); the server says who. */
-import { useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Field, Input, Select } from "@/components/ui/primitives";
@@ -11,6 +10,7 @@ import { createMoc, fmeaOptions, lineMachines } from "./api";
 import { KINDS, KIND_LABEL, emptyForm, rpnLabel, validateForm } from "./logic";
 import { MocFrame, myName } from "./shared";
 import type { MocForm } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 const enc = encodeURIComponent;
 const Textarea = (p: React.ComponentProps<"textarea">) => (
@@ -22,7 +22,6 @@ function toggle(list: string[], id: string): string[] {
 }
 
 function FormBody({ lineId }: { lineId: string }) {
-  const router = useRouter();
   const [f, setF] = useState<MocForm>(() => emptyForm(myName()));
   const [errors, setErrors] = useState<string[]>([]);
   const [err, setErr] = useState<unknown>(null);
@@ -39,7 +38,7 @@ function FormBody({ lineId }: { lineId: string }) {
     setBusy(true); setErr(null);
     try {
       const m = await createMoc(lineId, next);
-      router.push(`/lines/${enc(lineId)}/changes/${enc(m.id)}`);
+      openCreated(`/lines/${enc(lineId)}/changes/${enc(m.id)}`);
     } catch (e) { setErr(e); setBusy(false); }
   };
 

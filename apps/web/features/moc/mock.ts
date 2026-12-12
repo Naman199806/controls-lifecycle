@@ -1,5 +1,6 @@
 /** Offline stand-in for the management-of-change API (no API configured). It mirrors the server's routing
  *  (rules.moc_routing) only so the screens can be seen; on the real app the server decides who may approve. */
+import { loadSession, saveSession } from "../../lib/session-state";
 import { SLOT_LABEL, UNAPPROVED } from "./logic";
 import type {
   Moc, MocApproval, MocDecision, MocFmeaOption, MocForm, MocKpiCheck, MocMachine, MocRouting, MocSlot, Person, SlotKey,
@@ -53,7 +54,8 @@ function seed(): Db {
       summary: { rungs_changed: 2, tags_changed: 1 }, candidates: [], pending: [], href: "/machines/m-filler/changes?change=chg-1" }],
   };
 }
-const get = () => (db ??= seed());
+const KEY = "racklore.mock.moc.v1";
+const get = () => (db ??= loadSession<Db>(KEY) ?? seed());
 
 function route(m: Moc): MocRouting {
   const words = SAFETY_WORDS.exec(`${m.title} ${m.reason} ${m.risk_notes ?? ""}`);
@@ -112,6 +114,7 @@ export function mockCreate(f: MocForm): Moc {
     approvals: [], links: [], routing: null, next_step: "", created_at: day(0), updated_at: day(0),
   };
   d.mocs.unshift(m);
+  saveSession(KEY, d);
   return view(m);
 }
 

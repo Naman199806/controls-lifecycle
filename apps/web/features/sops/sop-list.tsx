@@ -2,16 +2,15 @@
 /** The line's SOPs and one-point lessons: counts, filters, a card per document, and "write one by hand". Drafting
  *  from a fixed breakdown starts on the incident or the approved report (one click there). */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Badge, Button, Card, EmptyState, Field, Input, Select, Stat } from "@/components/ui/primitives";
 import { createSop } from "./api";
 import { KindBadge, StatusBadge } from "./bits";
 import { countByStatus, filterSops, formatUtc, sopHref, type SopFilter } from "./logic";
 import type { Sop, SopKind } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 export function SopList({ lineId, items }: { lineId: string; items: Sop[] }) {
-  const router = useRouter();
   const [f, setF] = useState<SopFilter>({ kind: "all", status: "all", q: "" });
   const [newKind, setNewKind] = useState<SopKind | null>(null);
   const [title, setTitle] = useState("");
@@ -23,7 +22,7 @@ export function SopList({ lineId, items }: { lineId: string; items: Sop[] }) {
   async function create() {
     if (!newKind) return;
     setBusy(true); setError(null);
-    try { const x = await createSop(lineId, newKind, title.trim()); router.push(sopHref(lineId, x.id)); }
+    try { const x = await createSop(lineId, newKind, title.trim()); openCreated(sopHref(lineId, x.id)); }
     catch (e) { setError((e as Error).message); setBusy(false); }
   }
 

@@ -7,7 +7,6 @@
  * nothing on Line main unless `showEmpty`), error, data.
  */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { PartChip } from "@/components/parts/part-chip";
@@ -16,6 +15,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { draftFromFix, lineCandidates, machineCandidates } from "./api";
 import { agoLabel, candidateKey, draftedLine, fixLabel, forMachine, typicalLabel } from "./logic";
 import type { Candidate, CandidateList, DraftOut } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 function CandidateRow({ c, showMachine, onDrafted }: { c: Candidate; showMachine: boolean; onDrafted: (d: DraftOut & { offline?: string }) => void }) {
   const [open, setOpen] = useState(false);
@@ -68,7 +68,6 @@ function CandidateRow({ c, showMachine, onDrafted }: { c: Candidate; showMachine
 }
 
 export function MakeSopCard({ lineId, machineId, showEmpty = false }: { lineId: string; machineId?: string | null; showEmpty?: boolean }) {
-  const router = useRouter();
   const got = useLoad<CandidateList>(() => (machineId ? machineCandidates(machineId) : lineCandidates(lineId)), [lineId, machineId]);
   const [done, setDone] = useState<(DraftOut & { offline?: string }) | null>(null);
   const items = got.data ? forMachine(got.data.items, machineId) : [];
@@ -95,7 +94,7 @@ export function MakeSopCard({ lineId, machineId, showEmpty = false }: { lineId: 
           <ul className="divide-y divide-line" aria-label="Proven fixes">
             {items.map((c) => (
               <CandidateRow key={candidateKey(c)} c={c} showMachine={!machineId}
-                onDrafted={(d) => { setDone(d); if (!d.offline) router.push(d.href); }} />
+                onDrafted={(d) => { setDone(d); if (!d.offline) openCreated(d.href); }} />
             ))}
           </ul>
         )}

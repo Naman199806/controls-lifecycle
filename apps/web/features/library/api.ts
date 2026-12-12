@@ -3,6 +3,7 @@
  *  services serve the generated demo data (./demo-data), keep edits in memory for the session, and refuse what only
  *  the API can do (scoring, analysis, file bytes, exports). Read-only toward the plant. */
 import { api, API_CONFIGURED, createClient } from "@/lib/api";
+import { loadSession, saveSession } from "@/lib/session-state";
 import {
   DEMO_COMPARE, DEMO_DOES, DEMO_EFMEA, DEMO_FMEA, DEMO_FMEAS, DEMO_HISTORY, DEMO_ITEMS, DEMO_KNOWLEDGE, DEMO_MANUAL,
   DEMO_PFMEA_SUGGESTIONS, DEMO_SUGGEST,
@@ -19,7 +20,11 @@ export const OFFLINE = "Sample data: this runs on the API. Connect the app to an
 export const OFFLINE_SCORES = "Sample data: AP and checks are computed on the API, so they show the last result, not your edits.";
 
 let mock: { items: Record<string, LibraryItem>; fmeas: Record<string, Fmea>; does: Record<string, DoeStudy>; knowledge: Knowledge } | null = null;
+const LIB_KEY = "racklore.mock.library.v1";
 function demo() {
+  if (!mock) {
+    mock = loadSession<NonNullable<typeof mock>>(LIB_KEY);
+  }
   if (!mock) {
     const items = Object.fromEntries(DEMO_ITEMS.map((i) => [i.id, i.id === DEMO_MANUAL.id ? DEMO_MANUAL : i]));
     const fmeas: Record<string, Fmea> = Object.fromEntries(DEMO_FMEAS.map((f) => [f.id, f]));
@@ -200,6 +205,7 @@ export async function createFmea(lineId: string, type: FmeaType, title: string, 
       type_label: { pfmea: "Process FMEA", dfmea: "Design FMEA", efmea: "Equipment FMEA" }[type],
       item_label: { pfmea: "Process step", dfmea: "Item / component", efmea: "Machine / subsystem" }[type] };
     demo().fmeas[id] = f;
+    saveSession(LIB_KEY, demo());
     return structuredClone(f);
   }
   return api.post<Fmea>(`/lines/${enc(lineId)}/fmeas`, { body: { type, title, machine_id: machineId, rows: [] } });

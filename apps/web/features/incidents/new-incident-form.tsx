@@ -8,6 +8,7 @@ import { createIncident, prefillIncident } from "./api";
 import { SEVERITIES, localToIso, type OpenFrom } from "./logic";
 import { SeenBefore } from "./side-panels";
 import type { Prefill } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 const SOURCE_TEXT: Record<string, string> = {
   live: "Prefilled from the machine's live fault",
@@ -73,7 +74,7 @@ export function NewIncidentForm({ from }: { from: OpenFrom }) {
     try {
       const i = await createIncident({ title: title.trim(), machine_id: machineId || null, severity,
         fault_code: code.trim() || null, started_at: localToIso(started), downtime_event_id: pre?.downtime_event_id ?? null });
-      router.push(`/incidents/${encodeURIComponent(i.id)}`);
+      openCreated(`/incidents/${encodeURIComponent(i.id)}`);
     } catch (e) { setError(e); setBusy(false); }
   }
 

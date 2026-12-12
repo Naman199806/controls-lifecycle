@@ -1,7 +1,6 @@
 "use client";
 /** New publication: a manual (link), a fault-code set (pasted list) or a service bulletin. Saved as a draft;
  *  publishing is a separate step on the publication page. */
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Card, CardHeader, Field, Input, PageHeader, Select, Skeleton } from "@/components/ui/primitives";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -9,12 +8,12 @@ import { createPublication, listProducts } from "./api";
 import { KIND_LABEL, SEVERITY_LABEL, isHttps, parseFaultCodes } from "./logic";
 import type { Membership, PublicationBody, PublicationKind, Severity } from "./types";
 import { useLoad } from "./use-load";
+import { openCreated } from "@/lib/open-created";
 
 const TEXTAREA = "block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-accent";
 const SAMPLE = "E-101 | Bottle jammed in the infeed star wheel | Fallen bottle; Sensor B12 dirty | Clear the infeed with the machine locked out\nE-114 | Fill valve did not close | Worn valve seal | Replace seal kit 42-SK-12";
 
 export function PublicationEditor({ m }: { m: Membership }) {
-  const router = useRouter();
   const products = useLoad(() => listProducts(m.org.id), [m.org.id]);
   const [kind, setKind] = useState<PublicationKind>("fault_code_set");
   const [productId, setProductId] = useState("");
@@ -49,7 +48,7 @@ export function PublicationEditor({ m }: { m: Membership }) {
     try {
       const p = await createPublication(m.org.id, { product_id: product, kind, title: title.trim(), body: b,
         severity: kind === "service_bulletin" ? severity : null });
-      router.push(`/oem/publications/${p.id}`);
+      openCreated(`/oem/publications/${encodeURIComponent(p.id)}`);
     } catch (err) {
       setError(err);
       setBusy(false);

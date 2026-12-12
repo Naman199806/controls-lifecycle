@@ -1,7 +1,6 @@
 "use client";
 /** New request for quote: one line, the parts (quantity, need-by, allowed conditions, safety part) and the suppliers. */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select, cx } from "@/components/ui/primitives";
@@ -14,6 +13,7 @@ import {
   type RfqPrefill,
 } from "./logic";
 import type { Condition, RfqCreate, RfqLineIn } from "./types";
+import { openCreated } from "@/lib/open-created";
 
 const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "MXN"];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -65,7 +65,6 @@ function PartRow({ line, index, onChange, onRemove }: { line: RfqLineIn; index: 
 }
 
 export function NewRfqForm({ prefill }: { prefill: RfqPrefill }) {
-  const router = useRouter();
   const [lineId, setLineId] = useState<string | null>(prefill.line);
   const ctx = useLineContext(lineId);
   const sups = useLoad(() => listSuppliers(true), []);
@@ -99,7 +98,7 @@ export function NewRfqForm({ prefill }: { prefill: RfqPrefill }) {
     setError(null);
     try {
       const r = await createRfq(body);
-      router.push(rfqHref(r.id));
+      openCreated(rfqHref(r.id));
     } catch (e) { setError(e); setBusy(false); }
   }
 
