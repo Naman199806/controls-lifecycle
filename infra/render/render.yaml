@@ -4,6 +4,10 @@
 # Blueprint first creates the service (later, set them on the service's Environment page).
 # Never put a value for them in this file. Step by step: docs/runbooks/go-live.md.
 # Render sets RENDER_EXTERNAL_URL (this service's onrender.com URL) itself; the go-live doctor uses it.
+# Checked (brief 172) against the API: start command is the image's uvicorn CMD on $PORT, /ready is the
+# health path, every env var name below is read by the API or the go-live doctor, Python is 3.12 (image
+# python:3.12-slim). No worker service: JOBS_MODE=inline. For an always-on pilot change `plan: free` to
+# `plan: starter` (no sleeping; still ONE instance). Step by step: docs/runbooks/first-deploy.md.
 # Checked against render.com/docs/blueprint-spec on 2026-12-09 (autoDeploy is deprecated there).
 services:
   - type: web

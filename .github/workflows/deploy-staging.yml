@@ -1,6 +1,7 @@
 # Staging deploys are MANUAL: Actions > deploy-staging > Run workflow.
 #   target=free (default): API + inline jobs on Render's free tier, web on Netlify, Supabase for
 #                          Postgres, auth and documents. No Redis, no worker. docs/runbooks/deploy-free.md
+#   target=smoke:          deploy nothing; run scripts/smoke_hosted.py against `smoke_url` (brief 172)
 #   target=fly:            the paid shape (Fly api + worker, Redis, Vercel web). docs/runbooks/deploy.md
 # PRs that touch image inputs only build the images (no secrets needed).
 # All credentials come from GitHub secrets in the `staging` environment; none live in the repo.
@@ -12,7 +13,7 @@ on:
       target:
         description: "Where to deploy"
         type: choice
-        options: [free, fly]
+        options: [free, fly, smoke]
         default: free
       migrate:
         description: "Apply new db/migrations to Supabase first"
@@ -22,6 +23,14 @@ on:
         description: "Also deploy the web app"
         type: boolean
         default: true
+      smoke_url:
+        description: "target=smoke only: the API URL to test, e.g. https://<api>.onrender.com"
+        type: string
+        default: ""
+      smoke_origin:
+        description: "target=smoke only: the web site URL (Netlify) for the CORS check"
+        type: string
+        default: ""
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
@@ -45,7 +54,7 @@ permissions:
 jobs:
   # Ungated: needs no secrets, proves every image builds and reports its size.
   docker-build:
-    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    if: ${{ (github.event_name != 'pull_request' || !github.event.pull_request.draft) && inputs.target != 'smoke' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -220,6 +229,34 @@ jobs:
           cat doctor.txt
           { echo '### Go-live doctor'; echo '```'; cat doctor.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then echo "::error::the go-live doctor found problems (list above)"; exit 1; fi
+
+  # ---------------------------------------------------------------- smoke: test a URL, deploy nothing
+  # Read-only. The URLs come in as inputs (passed through env, never spliced into the shell). The optional
+  # test-tenant key is the `staging` environment secret STAGING_SMOKE_API_KEY (a key with plant:read only).
+  smoke-hosted:
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'smoke'
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      SMOKE_URL: ${{ inputs.smoke_url }}
+      SMOKE_ORIGIN: ${{ inputs.smoke_origin }}
+      SMOKE_API_KEY: ${{ secrets.STAGING_SMOKE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/smoke_hosted.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Smoke test the hosted API (a sleeping free service can take about a minute)
+        run: |
+          test -n "$SMOKE_URL" && test -n "$SMOKE_ORIGIN" || { echo "::error::fill in smoke_url and smoke_origin"; exit 1; }
+          status=0
+          python scripts/smoke_hosted.py --base-url "$SMOKE_URL" --origin "$SMOKE_ORIGIN" > smoke.txt || status=$?
+          cat smoke.txt
+          { echo '### Hosted API smoke test'; echo '```'; cat smoke.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
 
   # ---------------------------------------------------------------- fly: paid shape
   deploy-api:
