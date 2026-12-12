@@ -21,7 +21,7 @@ export function HowWeGotThis({ impact, defaultOpen = false, label = "How we got 
   const id = useId();
   return (
     <div>
-      <Button variant="ghost" size="sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+      <Button variant="ghost" size="sm" className="min-h-11 md:min-h-0" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
         {open ? "Hide how we got this number" : label}
       </Button>
       {open && <div id={id} className="mt-2"><ImpactMethod impact={impact} /></div>}

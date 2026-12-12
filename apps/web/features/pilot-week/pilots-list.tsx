@@ -27,7 +27,7 @@ function Rows({ items }: { items: PilotWeekListItem[] }) {
                 <Td><div className="font-medium text-ink">{p.plant}</div><div className="text-xs text-ink-muted">{p.line} · {p.tenant}</div></Td>
                 <Td className="tabular-nums"><div>{weekLabel(p)}</div><div className="text-xs text-ink-muted">Day {p.pilot_day} · started {dayLabel(p.start)}</div></Td>
                 <Td className="max-w-md text-ink-muted">{p.to_raise ? p.status_reason : "Nothing flagged"}</Td>
-                <Td className="text-right"><ButtonLink size="sm" href={href(p)} aria-label={`Open the check-in for ${p.plant}, ${p.line}`}>Open</ButtonLink></Td>
+                <Td className="text-right"><ButtonLink size="sm" className="min-h-11 md:min-h-0" href={href(p)} aria-label={`Open the check-in for ${p.plant}, ${p.line}`}>Open</ButtonLink></Td>
               </tr>
             ))}
           </tbody>
@@ -42,7 +42,7 @@ function Rows({ items }: { items: PilotWeekListItem[] }) {
             </div>
             <div className="text-xs text-ink-muted">{p.line} · {weekLabel(p)}, day {p.pilot_day}</div>
             <div className="text-sm text-ink-muted">{p.to_raise ? p.status_reason : "Nothing flagged"}</div>
-            <ButtonLink size="sm" href={href(p)} className="w-full">Open check-in</ButtonLink>
+            <ButtonLink size="sm" href={href(p)} className="w-full min-h-11 md:min-h-0">Open check-in</ButtonLink>
           </li>
         ))}
       </ul>

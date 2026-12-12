@@ -77,8 +77,8 @@ function SendDialog({ planId, onClose, onDone }: { planId: string; onClose: () =
         </Field>
         {act.error != null && <ErrorNotice error={act.error} />}
         <div className="flex justify-end gap-2 border-t border-line pt-3">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary" disabled={act.busy || !!invalid} title={invalid ?? ""}>{act.busy ? "Making link…" : "Make the link"}</Button>
+          <Button className="min-h-11 md:min-h-0" onClick={onClose}>Cancel</Button>
+          <Button className="min-h-11 md:min-h-0" type="submit" variant="primary" disabled={act.busy || !!invalid} title={invalid ?? ""}>{act.busy ? "Making link…" : "Make the link"}</Button>
         </div>
       </form>
     </Dialog>
@@ -98,8 +98,8 @@ function NotNeededDialog({ planId, onClose, onDone }: { planId: string; onClose:
         <Field label="Your name"><Input required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>
         {act.error != null && <ErrorNotice error={act.error} />}
         <div className="flex justify-end gap-2 border-t border-line pt-3">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary" disabled={act.busy || !name.trim()}>Start the clock today</Button>
+          <Button className="min-h-11 md:min-h-0" onClick={onClose}>Cancel</Button>
+          <Button className="min-h-11 md:min-h-0" type="submit" variant="primary" disabled={act.busy || !name.trim()}>Start the clock today</Button>
         </div>
       </form>
     </Dialog>
@@ -132,7 +132,7 @@ function QuestionRow({ q, planId, canAnswer, onChanged }: { q: ItQuestionAdmin; 
           </p>
         </div>
       )}
-      {canAnswer && !open && <Button size="sm" variant={q.answer ? "ghost" : "primary"} onClick={() => setOpen(true)}>{q.answer ? "Edit answer" : "Answer"}</Button>}
+      {canAnswer && !open && <Button size="sm" className="min-h-11 md:min-h-0" variant={q.answer ? "ghost" : "primary"} onClick={() => setOpen(true)}>{q.answer ? "Edit answer" : "Answer"}</Button>}
       {open && (
         <form className="space-y-3" onSubmit={async (e) => {
           e.preventDefault();
@@ -156,8 +156,8 @@ function QuestionRow({ q, planId, canAnswer, onChanged }: { q: ItQuestionAdmin; 
           </fieldset>
           {act.error != null && <ErrorNotice error={act.error} />}
           <div className="flex justify-end gap-2">
-            <Button onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="primary" disabled={act.busy || !answer.trim()}>{act.busy ? "Saving…" : "Save answer"}</Button>
+            <Button className="min-h-11 md:min-h-0" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button className="min-h-11 md:min-h-0" type="submit" variant="primary" disabled={act.busy || !answer.trim()}>{act.busy ? "Saving…" : "Save answer"}</Button>
           </div>
         </form>
       )}
@@ -194,8 +194,8 @@ export function ItReviewCard({ planId, data, onChanged }: { planId: string; data
         </div>
         {!approved && (
           <div className="flex flex-wrap gap-2">
-            <Button variant="primary" onClick={() => setSending(true)}>{r?.pack_sent_at ? "Send a new link" : "Send to IT"}</Button>
-            {waiting && <Button variant="ghost" onClick={() => setSkipping(true)}>No review needed</Button>}
+            <Button className="min-h-11 md:min-h-0" variant="primary" onClick={() => setSending(true)}>{r?.pack_sent_at ? "Send a new link" : "Send to IT"}</Button>
+            {waiting && <Button className="min-h-11 md:min-h-0" variant="ghost" onClick={() => setSkipping(true)}>No review needed</Button>}
           </div>
         )}
       </div>
@@ -204,7 +204,7 @@ export function ItReviewCard({ planId, data, onChanged }: { planId: string; data
           <CopyField label="Reviewer's link" value={itReviewUrl(origin, data.link)} />
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
             <span>No login needed. Works until {dateLabel(r?.link_expires_at)}{r?.reviewer_email && <> · for {r.reviewer_email}</>}.</span>
-            <Button size="sm" variant="ghost" disabled={act.busy} onClick={() => act.run(() => stopItLink(planId)).then((ok) => ok && onChanged())}>Stop link</Button>
+            <Button size="sm" className="min-h-11 md:min-h-0" variant="ghost" disabled={act.busy} onClick={() => act.run(() => stopItLink(planId)).then((ok) => ok && onChanged())}>Stop link</Button>
           </div>
         </div>
       )}

@@ -1,9 +1,13 @@
 /** Synthetic sample data for /onboard when no API is configured (screenshots, demos). Not a real plant.
  *  Numbers follow rules.line_health on this data: 3 obsolete parts with no spare, COMMLOSS 3 times (4.5 h) and
- *  a capper torque jam 2 times (3 h) in 90 days, at $25K an hour. */
+ *  a capper torque jam 2 times (3 h) in 90 days, at the $36K an hour benchmark. */
 import { DEMO_IMPACT } from "../impact/demo";
 import { impactCompare } from "../impact/logic";
+import { DOWNTIME_BENCHMARK } from "../../lib/downtime-benchmark";
 import type { LineHealth, Onboarding, PilotLayout, ReviewQueue, Tracker } from "./pilot-types";
+
+const COST = DOWNTIME_BENCHMARK.cost_per_hour;
+const SOURCE = `${DOWNTIME_BENCHMARK.label}: ${DOWNTIME_BENCHMARK.source}`;
 
 /** Minutes to hours, 2 decimals. */
 const hours = (min: number | null | undefined): number => Math.round(((min ?? 0) / 60) * 100) / 100;
@@ -24,8 +28,8 @@ export const DEMO_LAYOUT: PilotLayout = {
     { key: "work_orders", label: "CMMS work-order export", accepts: ".csv", never_writes: NEVER,
       reads: "CMMS work-order export (Maximo, SAP PM, Fiix or any CSV): asset, dates, failure code and downtime." },
   ],
-  default_cost_per_hour: 25000,
-  default_cost_source: "Racklore default for a high-volume line (industry surveys put unplanned downtime at about $25K an hour). Replace it with your plant's own figure.",
+  default_cost_per_hour: COST,
+  default_cost_source: SOURCE + " Replace it with your plant's own figure.",
   window_days: 90,
   result_kinds: ["parts_found", "stop_avoided", "downtime_reduced", "repeat_fault_fixed", "knowledge_added", "other"],
   units: ["parts", "hours", "faults", "machines", "usd", "count"],
@@ -39,13 +43,13 @@ const PILOT = {
   baseline: { downtime_hours: hours(DEMO_IMPACT.baseline.downtime_minutes), mttr_hours: hours(DEMO_IMPACT.baseline.mttr_minutes),
     repeat_faults: DEMO_IMPACT.baseline.repeat_stops, failures: DEMO_IMPACT.baseline.stops,
     since: DEMO_IMPACT.baseline.start, until: DEMO_IMPACT.baseline.end, captured_at: "2026-11-02", source: "stops" },
-  cost_per_hour: 25000, cost_source: "Plant controller, 2026 budget", created_at: "2026-11-02T09:00:00Z",
+  cost_per_hour: COST, cost_source: SOURCE, created_at: "2026-11-02T09:00:00Z",
   updated_at: "2026-11-02T09:00:00Z",
 };
 
 export const DEMO_ONBOARDING: Onboarding = {
   line_id: DEMO_LINE_ID, line: "Filler line 1", plant_id: "demo-plant", plant: "Akron bottling", machines: 4,
-  pilot: PILOT, cost_per_hour: 25000, cost_source: PILOT.cost_source, cost_is_default: false, done: 3,
+  pilot: PILOT, cost_per_hour: COST, cost_source: PILOT.cost_source, cost_is_default: false, done: 3,
   missing: ["robot_hmi", "manuals"], ready_for_report: true,
   cards: DEMO_LAYOUT.cards.map((c) => ({
     ...c,
@@ -60,20 +64,20 @@ export const DEMO_ONBOARDING: Onboarding = {
 };
 
 export const DEMO_QUEUE: ReviewQueue = {
-  line_id: DEMO_LINE_ID, cost_per_hour: 25000,
+  line_id: DEMO_LINE_ID, cost_per_hour: COST,
   items: [
     { kind: "machine", ref: "FL1-CONV-3", label: "FL1-CONV-3", detail: "5 work orders name this asset; match it to a machine",
-      count: 5, impact_hours: 3.5, impact_cost: 87500, machine_id: null, target: "work_orders" },
+      count: 5, impact_hours: 3.5, impact_cost: 126000, machine_id: null, target: "work_orders" },
     { kind: "part", ref: "x1", label: "Capper: spare part 6ES7 315-2AG10-0AB0", detail: "Proposed spare part waiting for a person to confirm or reject",
-      count: 1, impact_hours: 3, impact_cost: 75000, machine_id: "m-cap", target: "review" },
+      count: 1, impact_hours: 3, impact_cost: 108000, machine_id: "m-cap", target: "review" },
     { kind: "machine", ref: "LABELLER #2", label: "LABELLER #2", detail: "2 work orders name this asset; match it to a machine",
-      count: 2, impact_hours: 0.5, impact_cost: 12500, machine_id: null, target: "work_orders" },
+      count: 2, impact_hours: 0.5, impact_cost: 18000, machine_id: null, target: "work_orders" },
   ],
 };
 
 const SRC = "https://example.test/lifecycle/synthetic";
 export const DEMO_HEALTH: LineHealth = {
-  line_id: DEMO_LINE_ID, line: "Filler line 1", plant: "Akron bottling", as_of: "2026-12-08", cost_per_hour: 25000,
+  line_id: DEMO_LINE_ID, line: "Filler line 1", plant: "Akron bottling", as_of: "2026-12-08", cost_per_hour: COST,
   cost_source: PILOT.cost_source, machines: 4,
   obsolete: {
     installed: 4, no_spare: 3, spares_checked: true, unknown: 2,
@@ -91,14 +95,14 @@ export const DEMO_HEALTH: LineHealth = {
     unknown_evidence: ["device:d5", "device:d6"],
   },
   faults: {
-    window_days: 90, since: "2026-09-09", until: "2026-12-08", failures: 11, total_hours: 7.5, total_cost: 187500,
+    window_days: 90, since: "2026-09-09", until: "2026-12-08", failures: 11, total_hours: 7.5, total_cost: 270000,
     evidence: ["work_order:w1", "work_order:w2", "work_order:w3", "work_order:w4", "work_order:w5"],
     rows: [
       { machine_id: "m-fill", machine: "Filler", fault: "COMMLOSS", by: "failure_code", occurrences: 3, hours_lost: 4.5,
-        cost: 112500, without_downtime: 0, first_opened: "2026-10-02", last_opened: "2026-11-30",
+        cost: 162000, without_downtime: 0, first_opened: "2026-10-02", last_opened: "2026-11-30",
         evidence: ["work_order:w3", "work_order:w2", "work_order:w1"] },
       { machine_id: "m-cap", machine: "Capper", fault: "torque head jam", by: "description", occurrences: 2, hours_lost: 3,
-        cost: 75000, without_downtime: 0, first_opened: "2026-10-20", last_opened: "2026-11-25",
+        cost: 108000, without_downtime: 0, first_opened: "2026-10-20", last_opened: "2026-11-25",
         evidence: ["work_order:w4", "work_order:w5"] },
     ],
   },
@@ -111,7 +115,7 @@ export const DEMO_HEALTH: LineHealth = {
     downtime_hours: hours(DEMO_IMPACT.pilot.downtime_minutes), mttr_hours: hours(DEMO_IMPACT.pilot.mttr_minutes),
     repeat_faults: DEMO_IMPACT.pilot.repeat_stops },
   headline: { template_id: "obsolete_no_spare_and_faults",
-    text: "3 discontinued or end-of-life parts with no spare on a line that costs $25K an hour, and repeat faults cost 7.5 hours ($187.5K) in the last 90 days.",
+    text: "3 discontinued or end-of-life parts with no spare on a line that costs $36K an hour (benchmark), and repeat faults cost 7.5 hours ($270K) in the last 90 days.",
     values: {} },
   missing: ["robot_hmi", "manuals"],
   method: [
