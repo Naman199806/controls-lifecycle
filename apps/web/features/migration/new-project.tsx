@@ -1,6 +1,5 @@
 "use client";
 /** Start a migration: pick the source, then the scope (one line first, or a whole plant). */
-import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Field, Input, Select } from "@/components/ui/primitives";
@@ -11,7 +10,6 @@ import type { Scope, SourceCard } from "./center-types";
 import { SourceCards } from "./source-cards";
 
 export function NewProject({ sources }: { sources: SourceCard[] }) {
-  const router = useRouter();
   const [source, setSource] = useState<string | null>(null);
   const [scope, setScope] = useState<Scope>("line");
   const [plants, setPlants] = useState<Plant[]>([]);
@@ -43,11 +41,10 @@ export function NewProject({ sources }: { sources: SourceCard[] }) {
     try {
       const p = await createProject({ name: name.trim() || suggested, source, scope, plant_id: plantId,
         line_id: scope === "line" ? lineId || null : null });
-      const href = `/migrate/${encodeURIComponent(p.id)}`;
-      router.push(href);
-      // If the in-app navigation stalls (slow or failed page fetch on the host), load the page directly.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate fallback when push stalls
-      window.setTimeout(() => { if (!window.location.pathname.startsWith(href)) window.location.assign(href); }, 4000);
+      // A full page load, not router.push: on the Netlify host the in-app fetch for a brand-new project id
+      // was aborted, leaving the new URL with the old page and the button stuck on "Starting…" (11 Dec 2026).
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- see above
+      window.location.assign(`/migrate/${encodeURIComponent(p.id)}`);
     } catch (err) {
       setError(err);
       setBusy(false);
