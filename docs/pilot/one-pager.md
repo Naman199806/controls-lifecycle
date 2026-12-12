@@ -1,12 +1,30 @@
-# Racklore: know what's installed, what's at risk, and whether the spare will fit
+# Racklore: get downtime minutes back on your line
 
 *For plant managers and maintenance leaders.*
+
+## The number we report
+
+**Downtime minutes recovered per month**: the line's stop minutes in the 30 days before the pilot,
+minus the first 30 days of the pilot, from your own stop log. One published method (rule `impact-1`,
+`docs/impact-method.md`); you can redo it with a calculator. It needs at least 10 stops in each
+window, shows every check next to the result, and never claims Racklore caused the whole change.
+If the line lost time, it says so.
+
+Racklore also reports mean time to repair on repeat faults, and the discontinued parts on the line
+that have no spare.
+
+**What we have proved so far, and what we have not.** We have no customer pilot result yet.
+`proof.html` on our site replays public stop logs through the same rules: on a brick line's
+published logs our number was 176.9 minutes per month against 185.6 from the plant's own OEE
+export, 4.7 % lower. That checks our *accuracy* on data we did not write. It is not an impact claim
+and not a pilot result.
 
 ## The problem
 
 A plant runs on hundreds of machines from dozens of vendors: compressors, robots, CNC machines,
-drives, sensors, gauges and the PLCs that tie them together. Some of it is 20 years old. When
-something fails, three questions decide how long the line is down:
+drives, sensors, gauges and the PLCs that tie them together. Some of it is 20 years old. Every
+stop costs minutes, and the same faults come back. When something fails, three questions decide how
+long the line is down:
 
 1. **What exactly is installed?** The asset list in the CMMS is incomplete, the drawings are out of date.
 2. **Is there a spare, and will it actually fit?** "Same family" is not the same part.
@@ -69,13 +87,14 @@ as a one-page PDF for the plant manager. Only confirmed results appear on it.
 
 | Week | What happens | Your team's time |
 |---|---|---|
-| 1 | Send the asset list, PLC exports for one or two lines, a few manuals and the storeroom list | Maintenance planner ~half a day, controls engineer ~half a day |
+| 1 | Send the stop log and work orders for one automated line, the asset list, PLC exports, a few manuals and the storeroom list | Maintenance planner ~half a day, controls engineer ~half a day |
 | 2 | Review AI suggestions; spot-check the data against real equipment | Engineer ~1 day |
 | 3 | Review spares gaps and end-of-life equipment on critical machines | Maintenance lead ~half a day |
 | 4 | Results, risk report, and a go / no-go decision | 1 hour meeting |
 
-**We measure three things:** how much of the installed base we captured, how many spares gaps we
-found on critical machines, and the hours saved compared with a manual walkdown.
+**We measure four things, agreed up front:** downtime minutes recovered per month (baseline: the 30
+days before kickoff), MTTR on repeat faults, answers with every citation checked, and discontinued
+parts with no spare. Week 1 also needs the line's **stop log**; see `data-request.md`.
 
 The pilot is free. At the end, or whenever you ask, we delete your data and confirm in writing.
 
