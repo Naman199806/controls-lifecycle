@@ -1,6 +1,7 @@
 /** OEM portal API calls (brief 100). OEM users call /oem/* with their own session (oem:read / oem:write scopes,
  *  no tenant); plant users call /oem-sharing and /lines/{id}/oem/*. Offline (no API configured): mock data. */
 import { API_CONFIGURED, api } from "@/lib/api";
+import { loadSession, saveSession } from "@/lib/session-state";
 import {
   MOCK_INVITES, MOCK_ME, MOCK_ORG_ID, MOCK_PRODUCTS, MOCK_PUBLICATIONS, MOCK_SHARES, MOCK_STATS, mockLinePublications,
 } from "./mock";
@@ -41,8 +42,10 @@ export async function listPublications(orgId: string, q: { kind?: PublicationKin
   return api.get<PublicationPage>(`/oem/orgs/${enc(orgId)}/publications`, { query: { ...q, limit: 200 } });
 }
 
+const PUB_KEY = "racklore.mock.oem-publications.v1";
+
 export async function getPublication(id: string): Promise<Publication> {
-  if (!API_CONFIGURED) return MOCK_PUBLICATIONS.find((p) => p.id === id) ?? MOCK_PUBLICATIONS[0];
+  if (!API_CONFIGURED) return [...(loadSession<Publication[]>(PUB_KEY) ?? []), ...MOCK_PUBLICATIONS].find((p) => p.id === id) ?? MOCK_PUBLICATIONS[0];
   return api.get<Publication>(`/oem/publications/${enc(id)}`);
 }
 
@@ -53,9 +56,11 @@ export interface NewPublication {
 export async function createPublication(orgId: string, p: NewPublication): Promise<Publication> {
   if (!API_CONFIGURED) {
     const product = MOCK_PRODUCTS.find((x) => x.id === p.product_id) ?? MOCK_PRODUCTS[0];
-    return { ...MOCK_PUBLICATIONS[0], id: "mock-new", product_id: product.id, model: product.model, kind: p.kind, title: p.title,
+    const made: Publication = { ...MOCK_PUBLICATIONS[0], id: `mock-new-${Date.now().toString(36)}`, product_id: product.id, model: product.model, kind: p.kind, title: p.title,
       severity: p.severity ?? null, status: "draft", published_at: null, body: p.body, current_version: 1,
       versions: [{ version: 1, body: p.body, notes: p.notes ?? null, created_at: new Date().toISOString() }] };
+    saveSession(PUB_KEY, [made, ...(loadSession<Publication[]>(PUB_KEY) ?? [])].slice(0, 20));
+    return made;
   }
   return api.post<Publication>(`/oem/orgs/${enc(orgId)}/publications`, { body: { ...p, severity: p.severity ?? null } });
 }

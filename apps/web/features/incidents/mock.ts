@@ -1,6 +1,7 @@
 /** Offline incidents (no API configured): an in-memory copy of the rules the API enforces, seeded with a
  *  synthetic breakdown on the demo filler and one resolved incident for "Seen before". Kept for the session. */
 import { demoOpenStops } from "../../lib/mock/demo-line";
+import { loadSession, saveSession } from "../../lib/session-state";
 import { closeBlockers } from "./logic";
 import type {
   ActionItem, ActionKind, ActionStatus, GenerateResult, Incident, IncidentEvent, IncidentStatus, IncidentView,
@@ -107,9 +108,11 @@ function seed(): Db {
 }
 
 function state(): Db {
-  if (!db) db = seed();
+  if (!db) db = loadSession<Db>(KEY) ?? seed();
   return db;
 }
+const KEY = "racklore.mock.incidents.v1";
+const persist = () => saveSession(KEY, db);
 
 /** Test hook: start again from the seed. */
 export function resetMock() { db = null; }
@@ -124,6 +127,7 @@ function put(i: Incident): Incident {
   const d = state();
   const next = { ...i, updated_at: new Date().toISOString() };
   d.incidents = d.incidents.map((x) => (x.id === i.id ? next : x));
+  persist();
   return next;
 }
 
@@ -225,6 +229,7 @@ export function mockCreate(body: NewIncident): Incident {
   state().incidents = [i, ...state().incidents];
   state().events[newId] = [event(newId, { kind: "status_change", ts: new Date().toISOString(), text: "Incident opened",
     data: { from: null, to: "open" } })];
+  persist();
   return i;
 }
 
