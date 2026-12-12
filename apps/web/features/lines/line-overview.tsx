@@ -52,9 +52,9 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
   return (
     <>
       <PageQuestion context={<>{plant.name} · {line.name}</>} question={`How is ${line.name} doing this week?`}
-        action={<ButtonLink href={newIncidentHref({})} variant="primary">Log a stop</ButtonLink>}
+        action={<ButtonLink href={newIncidentHref({})} variant="primary" className="min-h-11 md:min-h-0">Log a stop</ButtonLink>}
         secondary={<Menu label="More actions" align="end" buttonLabel={<span className="text-sm">More actions</span>}
-          buttonClassName="h-10 border border-line bg-surface px-3 font-medium text-ink shadow-card hover:border-line-strong"
+          buttonClassName="h-11 border border-line bg-surface px-3 font-medium text-ink shadow-card hover:border-line-strong md:h-10"
           items={[
             { label: "Ask the line", href: `/lines/${enc(line.id)}/ask` },
             { label: "Add a machine", href: `/lines/${enc(line.id)}/equipment#add-machine` },

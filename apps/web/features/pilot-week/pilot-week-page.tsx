@@ -111,7 +111,7 @@ function CopyText({ page }: { page: PilotWeek }) {
   return (
     <Card className="print:hidden">
       <CardHeader title="Text to paste" subtitle="Copy it into your own email. Racklore never sends it."
-        actions={<Button size="sm" variant="primary" onClick={async () => {
+        actions={<Button size="sm" className="min-h-11 md:min-h-0" variant="primary" onClick={async () => {
           await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000);
         }}>{copied ? "Copied" : "Copy text"}</Button>} />
       <pre className="overflow-x-auto whitespace-pre-wrap px-4 py-3 font-mono text-xs leading-relaxed text-ink">{text}</pre>
@@ -124,7 +124,7 @@ function WeekPicker({ page, onPick, latest }: { page: PilotWeek; onPick: (w: num
   return (
     <nav aria-label="Pilot week" className="flex flex-wrap gap-1.5 print:hidden">
       {weeks.map((w) => (
-        <Button key={w} size="sm" variant={w === page.week ? "primary" : "secondary"} aria-current={w === page.week ? "page" : undefined}
+        <Button key={w} size="sm" className="min-h-11 md:min-h-0" variant={w === page.week ? "primary" : "secondary"} aria-current={w === page.week ? "page" : undefined}
           disabled={w > latest} title={w > latest ? "Not started yet" : undefined}
           onClick={() => onPick(w)}>Week {w}</Button>
       ))}
@@ -142,7 +142,7 @@ function Body({ page, onPick, latest }: { page: PilotWeek; onPick: (w: number) =
         description={`${page.tenant} · ${weekLabel(page)} (${windowLabel(page)}) · day ${page.pilot_day} of ${page.pilot_days}${page.is_current ? ", so far" : ""}`}
         actions={<div className="flex items-center gap-2 print:hidden">
           {!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}
-          <Button size="sm" onClick={() => window.print()}>Print or save as PDF</Button>
+          <Button size="sm" className="min-h-11 md:min-h-0" onClick={() => window.print()}>Print or save as PDF</Button>
         </div>} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <WeekPicker page={page} onPick={onPick} latest={latest} />
@@ -214,8 +214,8 @@ export function PilotWeekPage({ planId }: { planId: string }) {
         <div className="space-y-3">
           <ErrorNotice error={error} />
           <div className="flex gap-2 print:hidden">
-            <Button size="sm" onClick={reload}>Try again</Button>
-            <ButtonLink size="sm" href="/admin/pilots">Back to pilots</ButtonLink>
+            <Button size="sm" className="min-h-11 md:min-h-0" onClick={reload}>Try again</Button>
+            <ButtonLink size="sm" className="min-h-11 md:min-h-0" href="/admin/pilots">Back to pilots</ButtonLink>
           </div>
         </div>
       ) : null}

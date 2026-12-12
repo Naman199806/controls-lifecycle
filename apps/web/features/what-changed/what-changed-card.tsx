@@ -64,7 +64,7 @@ function Phrase({ lineId, asOf }: { lineId: string; asOf?: string }) {
     try { setOut(await phraseWhatChanged(lineId, asOf)); } catch (e) { setError(e); } finally { setBusy(false); }
   }
   if (error != null) return <ErrorNotice error={error} />;
-  if (!out) return <Button size="sm" variant="ghost" onClick={run} disabled={busy}>{busy ? "Rewording…" : "Reword in plain words"}</Button>;
+  if (!out) return <Button size="sm" variant="ghost" className="min-h-11 md:min-h-0" onClick={run} disabled={busy}>{busy ? "Rewording…" : "Reword in plain words"}</Button>;
   const ai = out.ai_status === "ok";
   return (
     <div className="rounded-md border border-line bg-surface-sunken px-3 py-2" role="note" aria-label="Reworded card">

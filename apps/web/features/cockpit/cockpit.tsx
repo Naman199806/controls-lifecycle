@@ -174,7 +174,7 @@ function DigestPreview({ lineId }: { lineId: string }) {
   const digest = useLoad(() => (open ? getCockpitDigest(lineId) : Promise.resolve(null)), [lineId, open]);
   return (
     <div>
-      <Button size="sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>{open ? "Hide morning digest" : "Preview morning digest"}</Button>
+      <Button size="sm" className="min-h-11 md:min-h-0" onClick={() => setOpen((v) => !v)} aria-expanded={open}>{open ? "Hide morning digest" : "Preview morning digest"}</Button>
       {open && (
         <div className="mt-2 rounded-lg border border-line bg-surface-sunken px-4 py-3" role="region" aria-label="Morning digest">
           {digest.error != null ? <ErrorNotice error={digest.error} /> : !digest.data ? <p className="text-sm text-ink-muted">Loading…</p> : (
