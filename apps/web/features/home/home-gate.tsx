@@ -3,6 +3,8 @@
  * "/" per persona (brief 104): managers get the plant scorecard here; an engineer with a home line and a
  * maintenance technician are sent to their landing page (My line, My work); anyone else sees the risk dashboard.
  * Never redirects while the guided tour runs (`?tour=`).
+ * Brief 173: once a person has picked a role (Plant manager, Maintenance, Line owner) Home is that role's three cards
+ * and the persona redirect is skipped; until then the pages above stay, with a card asking for the role.
  */
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -11,24 +13,30 @@ import { homeRedirect, needsLinePick } from "@/features/personas/logic";
 import { FocusHome, useFocus } from "@/features/focus";
 import { usePersona } from "@/features/personas/persona-provider";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { RoleCard, useRole } from "@/features/roles";
 import { EngineerHome } from "./engineer-home";
 import { PlantScorecard } from "./plant-scorecard";
+import { RoleHome } from "./role-home-view";
 
 export function HomeGate({ dashboard }: { dashboard: ReactNode }) {
   const { persona, homeLineId, profile } = usePersona();
   const search = useSearchParams();
   const router = useRouter();
   const focus = useFocus();
+  const { role, chosen } = useRole();
   const tour = search?.has("tour") ?? false;
+  const byRole = chosen && role != null && !tour;
   // Pilot focus (brief 141): Home leads with the one number for everyone; no redirect while focus is on or loading.
-  const to = focus.loading || (focus.enabled && !tour) ? null : homeRedirect(persona, homeLineId, { tour });
+  const to = focus.loading || (focus.enabled && !tour) || byRole ? null : homeRedirect(persona, homeLineId, { tour });
   useEffect(() => { if (to) router.replace(to); }, [to, router]);
   if (!persona || focus.loading || to) return <SkeletonRows rows={6} label="Opening your workspace" />;
   if (focus.enabled && !tour) return <FocusHome lineId={focus.lineId} />;
-  if (persona === "manager") return <PlantScorecard />;
-  if (persona === "engineer" && homeLineId && !search?.has("tour")) return <EngineerHome lineId={homeLineId} />;
+  if (byRole) return <RoleHome key={role} role={role} />;
+  if (persona === "manager") return <><RoleCard /><PlantScorecard /></>;
+  if (persona === "engineer" && homeLineId && !search?.has("tour")) return <><RoleCard /><EngineerHome lineId={homeLineId} /></>;
   return (
     <>
+      {!tour && <RoleCard />}
       {needsLinePick(profile) && !search?.has("tour") && (
         <div className="mx-auto mb-4 flex max-w-[1400px] flex-wrap items-center justify-between gap-3 rounded-lg border border-accent bg-accent-soft px-4 py-3">
           <p className="text-sm text-ink"><span className="font-semibold">Start with your lines.</span> Pick the lines you own and the app opens on them.</p>
