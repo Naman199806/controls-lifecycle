@@ -2,6 +2,7 @@
  *  `{ error: { code, message, request_id } }`; legacy `{ detail }` bodies are tolerated. */
 import type { paths } from "./schema";
 import { markServerUp } from "./server-status";
+import { withRetry, type RetryOptions } from "./retry";
 import {
   FIRST_CALL_TIMEOUT_MS, DOWN_MESSAGE, WOKE_RESEND_MESSAGE, healthProbe, isColdSignal, isFirstContact, waitForWake,
 } from "./wake";
@@ -33,6 +34,8 @@ export interface ClientOptions {
   getTenantId?: () => string | null;
   /** Detect a sleeping free-tier host and wait for it (default true). See ./wake.ts. */
   wakeOnColdStart?: boolean;
+  /** GET retry with backoff (brief 188). Defaults: 2 retries. `{ retries: 0 }` turns it off. */
+  retry?: RetryOptions;
 }
 
 let defaultTokenProvider: (() => Promise<string | null>) | undefined;
@@ -72,7 +75,12 @@ export function createClient(opts: ClientOptions = {}) {
   const apiKey = opts.apiKey ?? process.env.NEXT_PUBLIC_API_KEY;
   const doFetch = opts.fetch ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
 
-  async function request<T>(method: Method, path: string, o: RequestOptions = {}): Promise<T> {
+  function request<T>(method: Method, path: string, o: RequestOptions = {}): Promise<T> {
+    if (method !== "get") return requestOnce<T>(method, path, o);
+    return withRetry(() => requestOnce<T>(method, path, o), o.signal, opts.retry);
+  }
+
+  async function requestOnce<T>(method: Method, path: string, o: RequestOptions = {}): Promise<T> {
     if (!baseUrl) throw new ApiError("CLIENT_NOT_CONFIGURED", "NEXT_PUBLIC_INGEST_URL is not set", 0, null);
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(o.query ?? {})) if (v !== undefined) qs.set(k, String(v));
