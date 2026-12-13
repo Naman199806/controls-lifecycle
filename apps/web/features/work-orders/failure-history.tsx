@@ -40,7 +40,7 @@ export function FailureHistory({ deviceId, machineId, asOf }: { deviceId?: strin
           <EmptyState
             title="No work orders yet"
             body="Failure history comes from work orders exported from Maximo, SAP PM, Fiix or any CMMS CSV. Import one to see repairs and downtime here."
-            action={<ButtonLink href="/work-orders" variant="primary">Import work orders</ButtonLink>}
+            action={<ButtonLink href="/work-orders/import" variant="primary">Import work orders</ButtonLink>}
           />
         ) : (
           <>

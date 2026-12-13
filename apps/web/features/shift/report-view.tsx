@@ -14,7 +14,7 @@ import type { ShiftReport } from "./types";
 
 const TEXTAREA = "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent";
 
-export function ReportView({ report, onChange }: { report: ShiftReport; onChange: (r: ShiftReport) => void }) {
+export function ReportView({ report, onChange, hideAck = false }: { report: ShiftReport; onChange: (r: ShiftReport) => void; hideAck?: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [copied, setCopied] = useState(false);
@@ -121,7 +121,7 @@ export function ReportView({ report, onChange }: { report: ShiftReport; onChange
       )}
 
       {report.can_edit && <EditPanel report={report} busy={busy} run={run} />}
-      {report.status === "signed" && <AckPanel report={report} busy={busy} run={run} />}
+      {!hideAck && report.status === "signed" && <AckPanel report={report} busy={busy} run={run} />}
 
       {report.edits.length > 0 && (
         <details className="text-xs text-ink-muted print:hidden">
