@@ -5267,6 +5267,36 @@
         "title": "Body_day_one_lines__line_id__day_one_post",
         "type": "object"
       },
+      "Body_import_parts_machines__machine_id__parts_import_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_parts_machines__machine_id__parts_import_post",
+        "type": "object"
+      },
+      "Body_import_stock_plants__plant_id__spares_stock_import_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_stock_plants__plant_id__spares_stock_import_post",
+        "type": "object"
+      },
       "Body_import_table_lines__line_id__table_import_post": {
         "properties": {
           "duration_units": {
@@ -11102,6 +11132,47 @@
           "excluded"
         ],
         "title": "Counts",
+        "type": "object"
+      },
+      "CoverageOut": {
+        "properties": {
+          "covered": {
+            "title": "Covered",
+            "type": "integer"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__spares_book__GapOut"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "note": {
+            "default": "Covered means at least one available in the plant storeroom (or the minimum, if higher). Exact part and series.",
+            "title": "Note",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "covered",
+          "total",
+          "gaps"
+        ],
+        "title": "CoverageOut",
         "type": "object"
       },
       "CrItemOut": {
@@ -20123,81 +20194,6 @@
           }
         },
         "title": "FromSourceIn",
-        "type": "object"
-      },
-      "GapOut": {
-        "properties": {
-          "best_level": {
-            "title": "Best Level",
-            "type": "integer"
-          },
-          "machine_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Machine Id"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "people": {
-            "items": {
-              "type": "string"
-            },
-            "title": "People",
-            "type": "array"
-          },
-          "severity": {
-            "enum": [
-              "nobody",
-              "single"
-            ],
-            "title": "Severity",
-            "type": "string"
-          },
-          "shift": {
-            "title": "Shift",
-            "type": "string"
-          },
-          "skill_key": {
-            "title": "Skill Key",
-            "type": "string"
-          },
-          "skill_name": {
-            "title": "Skill Name",
-            "type": "string"
-          },
-          "sop_href": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sop Href"
-          }
-        },
-        "required": [
-          "skill_key",
-          "skill_name",
-          "shift",
-          "severity",
-          "best_level",
-          "people",
-          "message",
-          "machine_id",
-          "sop_href"
-        ],
-        "title": "GapOut",
         "type": "object"
       },
       "GenerateIn": {
@@ -34547,7 +34543,7 @@
           },
           "gaps": {
             "items": {
-              "$ref": "#/components/schemas/GapOut"
+              "$ref": "#/components/schemas/api__routes__sops__GapOut"
             },
             "title": "Gaps",
             "type": "array"
@@ -38061,6 +38057,59 @@
         "title": "MoveOut",
         "type": "object"
       },
+      "MovementOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "on_hand_after": {
+            "title": "On Hand After",
+            "type": "integer"
+          },
+          "work_order_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Order Ref"
+          }
+        },
+        "required": [
+          "kind",
+          "delta",
+          "on_hand_after",
+          "work_order_ref",
+          "note",
+          "created_at"
+        ],
+        "title": "MovementOut",
+        "type": "object"
+      },
       "MyLinesIn": {
         "properties": {
           "line_ids": {
@@ -41448,6 +41497,57 @@
         "title": "PartCreate",
         "type": "object"
       },
+      "PartIn": {
+        "properties": {
+          "catalog_number": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "critical": {
+            "default": false,
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "qty_installed": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Qty Installed",
+            "type": "integer"
+          },
+          "source": {
+            "default": "manual",
+            "pattern": "^(manual|recommendation)$",
+            "title": "Source",
+            "type": "string"
+          },
+          "vendor": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog_number"
+        ],
+        "title": "PartIn",
+        "type": "object"
+      },
       "PartLine": {
         "additionalProperties": false,
         "properties": {
@@ -41648,6 +41748,60 @@
           "items"
         ],
         "title": "PartPage",
+        "type": "object"
+      },
+      "PartPatch": {
+        "properties": {
+          "critical": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critical"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "qty_installed": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Installed"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "title": "PartPatch",
         "type": "object"
       },
       "PartPlan": {
@@ -42793,6 +42947,27 @@
           "url"
         ],
         "title": "PartnerSourceOut",
+        "type": "object"
+      },
+      "PartsImported": {
+        "properties": {
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/Rejected"
+            },
+            "title": "Rejected",
+            "type": "array"
+          },
+          "written": {
+            "title": "Written",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "written",
+          "rejected"
+        ],
+        "title": "PartsImported",
         "type": "object"
       },
       "PaybackInputs": {
@@ -54207,6 +54382,24 @@
         "title": "RejectManualPartIn",
         "type": "object"
       },
+      "Rejected": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "reason"
+        ],
+        "title": "Rejected",
+        "type": "object"
+      },
       "RejectedCellOut": {
         "properties": {
           "column": {
@@ -55378,6 +55571,114 @@
           "text"
         ],
         "title": "RequirementTextIn",
+        "type": "object"
+      },
+      "ReservationOut": {
+        "properties": {
+          "bin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bin"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "qty": {
+            "title": "Qty",
+            "type": "integer"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "stock_id": {
+            "title": "Stock Id",
+            "type": "string"
+          },
+          "work_order_ref": {
+            "title": "Work Order Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "stock_id",
+          "plant_id",
+          "catalog_number",
+          "series",
+          "bin",
+          "work_order_ref",
+          "qty",
+          "status",
+          "created_at",
+          "closed_at"
+        ],
+        "title": "ReservationOut",
+        "type": "object"
+      },
+      "ReserveIn": {
+        "properties": {
+          "qty": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Qty",
+            "type": "integer"
+          },
+          "work_order_ref": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Work Order Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "work_order_ref",
+          "qty"
+        ],
+        "title": "ReserveIn",
         "type": "object"
       },
       "ResolveOut": {
@@ -65048,6 +65349,267 @@
         "title": "StockDecisionIn",
         "type": "object"
       },
+      "StockIn": {
+        "properties": {
+          "bin": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bin"
+          },
+          "catalog_number": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "clear_max": {
+            "default": false,
+            "title": "Clear Max",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "lead_time_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Time Days"
+          },
+          "max_qty": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Qty"
+          },
+          "min_qty": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Qty"
+          },
+          "on_hand": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Hand"
+          },
+          "unit_cost": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Cost"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "catalog_number"
+        ],
+        "title": "StockIn",
+        "type": "object"
+      },
+      "StockOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "base_catalog_number": {
+            "title": "Base Catalog Number",
+            "type": "string"
+          },
+          "bin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bin"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lead_time_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Time Days"
+          },
+          "low": {
+            "title": "Low",
+            "type": "boolean"
+          },
+          "max_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Qty"
+          },
+          "min_qty": {
+            "title": "Min Qty",
+            "type": "integer"
+          },
+          "on_hand": {
+            "title": "On Hand",
+            "type": "integer"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "reorder_qty": {
+            "title": "Reorder Qty",
+            "type": "integer"
+          },
+          "reserved": {
+            "title": "Reserved",
+            "type": "integer"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "unit_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Cost"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "vendor",
+          "catalog_number",
+          "base_catalog_number",
+          "series",
+          "description",
+          "on_hand",
+          "reserved",
+          "available",
+          "min_qty",
+          "max_qty",
+          "bin",
+          "unit_cost",
+          "lead_time_days",
+          "low",
+          "reorder_qty",
+          "updated_at"
+        ],
+        "title": "StockOut",
+        "type": "object"
+      },
       "StockPage": {
         "properties": {
           "items": {
@@ -71855,6 +72417,44 @@
         "title": "WhatChangedWindow",
         "type": "object"
       },
+      "WhereUsedOut": {
+        "properties": {
+          "critical": {
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "qty_installed": {
+            "title": "Qty Installed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name",
+          "line_id",
+          "line_name",
+          "qty_installed",
+          "critical"
+        ],
+        "title": "WhereUsedOut",
+        "type": "object"
+      },
       "Why": {
         "additionalProperties": false,
         "properties": {
@@ -74907,6 +75507,81 @@
         "title": "SourceOut",
         "type": "object"
       },
+      "api__routes__sops__GapOut": {
+        "properties": {
+          "best_level": {
+            "title": "Best Level",
+            "type": "integer"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "type": "string"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "severity": {
+            "enum": [
+              "nobody",
+              "single"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "shift": {
+            "title": "Shift",
+            "type": "string"
+          },
+          "skill_key": {
+            "title": "Skill Key",
+            "type": "string"
+          },
+          "skill_name": {
+            "title": "Skill Name",
+            "type": "string"
+          },
+          "sop_href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sop Href"
+          }
+        },
+        "required": [
+          "skill_key",
+          "skill_name",
+          "shift",
+          "severity",
+          "best_level",
+          "people",
+          "message",
+          "machine_id",
+          "sop_href"
+        ],
+        "title": "GapOut",
+        "type": "object"
+      },
       "api__routes__sops__PersonIn": {
         "properties": {
           "name": {
@@ -74938,6 +75613,158 @@
           "name"
         ],
         "title": "PersonIn",
+        "type": "object"
+      },
+      "api__routes__spares_book__GapOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "catalog_number": {
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "criticality": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criticality"
+          },
+          "installed": {
+            "title": "Installed",
+            "type": "integer"
+          },
+          "lead_time_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Time Days"
+          },
+          "lifecycle_status": {
+            "title": "Lifecycle Status",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "integer"
+          },
+          "reasons": {
+            "description": "Each reason ends with (source: ...).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog_number",
+          "vendor",
+          "machines",
+          "installed",
+          "available",
+          "needed",
+          "criticality",
+          "lifecycle_status",
+          "lead_time_days",
+          "reasons"
+        ],
+        "title": "GapOut",
+        "type": "object"
+      },
+      "api__routes__spares_book__PartOut": {
+        "properties": {
+          "base_catalog_number": {
+            "title": "Base Catalog Number",
+            "type": "string"
+          },
+          "catalog_number": {
+            "description": "As typed, e.g. 1756-L61/B.",
+            "title": "Catalog Number",
+            "type": "string"
+          },
+          "critical": {
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "qty_installed": {
+            "title": "Qty Installed",
+            "type": "integer"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "machine_id",
+          "vendor",
+          "catalog_number",
+          "base_catalog_number",
+          "series",
+          "description",
+          "qty_installed",
+          "critical",
+          "source"
+        ],
+        "title": "PartOut",
         "type": "object"
       },
       "api__routes__tickets__EventOut": {
@@ -93617,6 +94444,49 @@
         ]
       }
     },
+    "/lines/{line_id}/spares/coverage": {
+      "get": {
+        "operationId": "line_coverage_route_lines__line_id__spares_coverage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Coverage Route",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
     "/lines/{line_id}/stewards": {
       "get": {
         "operationId": "get_stewards_lines__line_id__stewards_get",
@@ -94412,6 +95282,93 @@
         "summary": "Delete Alias",
         "tags": [
           "day-one"
+        ]
+      }
+    },
+    "/machine-parts/{part_id}": {
+      "delete": {
+        "operationId": "remove_part_machine_parts__part_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Part Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Part",
+        "tags": [
+          "spares"
+        ]
+      },
+      "patch": {
+        "operationId": "update_part_machine_parts__part_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "part_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Part Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__spares_book__PartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Part",
+        "tags": [
+          "spares"
         ]
       }
     },
@@ -97660,6 +98617,157 @@
         "summary": "Manual Page",
         "tags": [
           "manuals"
+        ]
+      }
+    },
+    "/machines/{machine_id}/parts": {
+      "get": {
+        "operationId": "list_parts_machines__machine_id__parts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/api__routes__spares_book__PartOut"
+                  },
+                  "title": "Response List Parts Machines  Machine Id  Parts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Parts",
+        "tags": [
+          "spares"
+        ]
+      },
+      "post": {
+        "operationId": "add_part_machines__machine_id__parts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__spares_book__PartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Part",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/machines/{machine_id}/parts/import": {
+      "post": {
+        "operationId": "import_parts_machines__machine_id__parts_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_parts_machines__machine_id__parts_import_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartsImported"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Parts",
+        "tags": [
+          "spares"
         ]
       }
     },
@@ -105191,6 +106299,94 @@
         ]
       }
     },
+    "/plants/{plant_id}/spares/low-stock": {
+      "get": {
+        "description": "Below minimum (reservations taken out), most short first, each with the quantity to reach max.",
+        "operationId": "low_stock_plants__plant_id__spares_low_stock_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StockOut"
+                  },
+                  "title": "Response Low Stock Plants  Plant Id  Spares Low Stock Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Low Stock",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/plants/{plant_id}/spares/low-stock.csv": {
+      "get": {
+        "description": "For purchasing to pick up. Nothing is ordered or paid from here.",
+        "operationId": "low_stock_csv_plants__plant_id__spares_low_stock_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "The low-stock list for purchasing."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Low Stock Csv",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
     "/plants/{plant_id}/spares/recommendations": {
       "get": {
         "operationId": "spares_recommendations_plants__plant_id__spares_recommendations_get",
@@ -105324,6 +106520,274 @@
           }
         },
         "summary": "Spares Recommendations Csv",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/plants/{plant_id}/spares/reservations": {
+      "get": {
+        "operationId": "plant_reservations_plants__plant_id__spares_reservations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "open_only",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Open Only",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReservationOut"
+                  },
+                  "title": "Response Plant Reservations Plants  Plant Id  Spares Reservations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Reservations",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/plants/{plant_id}/spares/stock": {
+      "get": {
+        "operationId": "list_stock_plants__plant_id__spares_stock_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StockOut"
+                  },
+                  "title": "Response List Stock Plants  Plant Id  Spares Stock Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Stock",
+        "tags": [
+          "spares"
+        ]
+      },
+      "put": {
+        "description": "A manual count or an edit of min, max, bin, cost: only the fields sent change.",
+        "operationId": "set_stock_plants__plant_id__spares_stock_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Stock",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/plants/{plant_id}/spares/stock/import": {
+      "post": {
+        "description": "Storeroom or CMMS export as CSV. Rows upsert by part; a bad row is reported and the rest still land.",
+        "operationId": "import_stock_plants__plant_id__spares_stock_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_stock_plants__plant_id__spares_stock_import_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartsImported"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Stock",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/plants/{plant_id}/spares/where-used": {
+      "get": {
+        "operationId": "where_used_plants__plant_id__spares_where_used_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "catalog_number",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Catalog Number",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WhereUsedOut"
+                  },
+                  "title": "Response Where Used Plants  Plant Id  Spares Where Used Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Where Used",
         "tags": [
           "spares"
         ]
@@ -111599,6 +113063,149 @@
         ]
       }
     },
+    "/spares/reservations/{reservation_id}/release": {
+      "post": {
+        "operationId": "release_reservation_spares_reservations__reservation_id__release_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reservation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reservation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release Reservation",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/spares/stock/{stock_id}/movements": {
+      "get": {
+        "operationId": "stock_movements_spares_stock__stock_id__movements_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stock_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stock Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MovementOut"
+                  },
+                  "title": "Response Stock Movements Spares Stock  Stock Id  Movements Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stock Movements",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/spares/stock/{stock_id}/reserve": {
+      "post": {
+        "operationId": "reserve_part_spares_stock__stock_id__reserve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stock_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stock Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReserveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reserve Part",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
     "/storeroom-items/{item_id}/partner-facts": {
       "get": {
         "operationId": "storeroom_item_partner_facts_storeroom_items__item_id__partner_facts_get",
@@ -113970,6 +115577,99 @@
         "summary": "Match Work Order",
         "tags": [
           "work-orders"
+        ]
+      }
+    },
+    "/work-orders/{work_order_ref}/spares": {
+      "get": {
+        "operationId": "order_reservations_work_orders__work_order_ref__spares_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "work_order_ref",
+            "required": true,
+            "schema": {
+              "title": "Work Order Ref",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReservationOut"
+                  },
+                  "title": "Response Order Reservations Work Orders  Work Order Ref  Spares Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Order Reservations",
+        "tags": [
+          "spares"
+        ]
+      }
+    },
+    "/work-orders/{work_order_ref}/spares/close": {
+      "post": {
+        "description": "The order closed: its open reservations are used up and on hand drops. Calling it twice takes nothing more.",
+        "operationId": "close_order_work_orders__work_order_ref__spares_close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "work_order_ref",
+            "required": true,
+            "schema": {
+              "title": "Work Order Ref",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReservationOut"
+                  },
+                  "title": "Response Close Order Work Orders  Work Order Ref  Spares Close Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Order",
+        "tags": [
+          "spares"
         ]
       }
     },
