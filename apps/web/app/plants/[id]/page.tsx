@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { ButtonLink, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui/primitives";
-import { createLine, createStoreroom, getPlant, listStorerooms } from "@/features/plants/api";
+import { createStoreroom, getPlant, listStorerooms } from "@/features/plants/api";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { MachineTable } from "@/features/plants/machine-table";
 import { NameForm } from "@/features/plants/name-form";
@@ -54,7 +54,7 @@ function PlantPageInner() {
 
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <Card>
-            <CardHeader title="Lines" subtitle="Production lines in this plant." />
+            <CardHeader title="Lines" subtitle="Production lines in this plant. Adding one takes five short steps." />
             <div className="space-y-3 px-4 py-3">
               {lines.error != null ? <ErrorNotice error={lines.error} /> : !lines.data ? <SkeletonRows rows={2} /> : lines.data.length === 0 ? (
                 <EmptyState title="No lines yet" body="Add a production line, then add the machines on it." />
@@ -70,7 +70,7 @@ function PlantPageInner() {
                   ))}
                 </ul>
               )}
-              <NameForm label="Add line" placeholder="Line 3 – Filling" onSubmit={async (name) => { await createLine(id, { name }); lines.reload(); }} />
+              <ButtonLink href={`/lines/new?plant=${encodeURIComponent(id)}`} variant="primary" className="min-h-11 md:min-h-0">Add line</ButtonLink>
             </div>
           </Card>
           <Card>
