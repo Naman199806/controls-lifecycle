@@ -32,6 +32,8 @@ async function audit(page: Page) {
     }
     const short = new Set<string>();
     for (const el of Array.from(document.querySelectorAll("main button, main a[class*='whitespace-nowrap'][class*='rounded-md'], main [role=button]"))) {
+      // A glossary term inside a sentence (brief 174) is an inline target: WCAG 2.5.8 exempts it from the size rule.
+      if (el.hasAttribute("data-explain")) continue;
       if (!vis(el)) continue;
       if (el.tagName === "A" && el.closest("nav")) continue; // settings section links are navigation (app/settings/layout, not owned here)
       if (el.closest("[aria-label=\"Line sections\"]")) continue; // the tab row is shell navigation (components/ui/section-nav), scrolls inside itself

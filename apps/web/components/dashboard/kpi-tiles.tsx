@@ -2,6 +2,7 @@
 /** Dashboard tiles: "OEE this week" across lines with counts, and the single biggest loss.
  *  Loaded on their own so a missing KPI service never blocks the rest of the overview. */
 import Link from "next/link";
+import { Explain } from "@/components/ui/explain";
 import { Card } from "@/components/ui/primitives";
 import { getKpiSummary } from "@/features/kpis/api";
 import { changeText, formatMinutes, formatPct } from "@/features/kpis/logic";
@@ -16,7 +17,7 @@ export function KpiTiles({ tenantKey }: { tenantKey: string | null }) {
   return (
     <div data-tour="kpi-tiles" className="grid gap-4 md:grid-cols-2">
       <Card className="px-4 py-3">
-        <div className="text-xs font-medium text-ink-muted">OEE this week</div>
+        <div className="text-xs font-medium text-ink-muted"><Explain term="oee" /> · last 7 days</div>
         <div className="mt-1 flex items-baseline gap-3">
           <span className={`text-2xl font-semibold tabular-nums ${data.change.direction === "down" ? "text-danger" : "text-ink"}`}>{formatPct(data.current.oee)}</span>
           <span className="text-xs text-ink-faint">{changeText(data.change)}</span>
@@ -24,7 +25,7 @@ export function KpiTiles({ tenantKey }: { tenantKey: string | null }) {
         <div className="mt-0.5 text-xs text-ink-faint">
           {line ? <Link href={line.href} className="hover:text-ink hover:underline">{line.name}</Link>
             : `${data.lines.length} lines with production counts`}
-          {" · "}A {formatPct(data.current.availability, 0)} · P {formatPct(data.current.performance, 0)} · Q {formatPct(data.current.quality, 0)}
+          {" · "}<Explain term="availability" /> {formatPct(data.current.availability, 0)} · <Explain term="performance" /> {formatPct(data.current.performance, 0)} · <Explain term="quality" /> {formatPct(data.current.quality, 0)}
         </div>
       </Card>
       <Card className="px-4 py-3">

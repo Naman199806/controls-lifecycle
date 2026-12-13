@@ -12,7 +12,7 @@ import { openCreated } from "@/lib/open-created";
 
 const SOURCE_TEXT: Record<string, string> = {
   live: "Prefilled from the machine's live fault",
-  downtime: "Prefilled from the downtime event",
+  downtime: "Prefilled from the stop",
   troubleshoot: "Prefilled from the troubleshoot answer",
   machine: "Prefilled from the machine",
 };
