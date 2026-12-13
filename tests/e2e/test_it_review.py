@@ -38,6 +38,7 @@ def env(monkeypatch):
     from v3_harness import install_fake_store, make_client, principal
 
     db = install_fake_store(monkeypatch)
+    monkeypatch.setattr(plans, "load_view", lambda *a, **k: None)   # the stop-log read needs a real database (brief 184)
     install(monkeypatch, db)
     c, who = make_client(plants.router, plans.router, it_review.router)   # until main.py registers them
     clock = Clock()

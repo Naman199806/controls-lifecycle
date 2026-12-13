@@ -503,6 +503,8 @@ def render_results_pdf(d: PlanDetailOut, *, integrator: Optional[str] = None, vi
     else:
         story += [Paragraph(escape(d.summary.headline), st["big"]), Spacer(1, 4)]
     story.append(Paragraph("Success criteria agreed at the start", st["h2"]))
+    if view is not None:
+        story.append(Paragraph(escape(d.summary.headline), st["b"]))
     rows: list[list[Any]] = [["Criterion", "Target", "Found", "Confirmed by the plant"]]
     for c in d.criteria:
         if c.met is None:
