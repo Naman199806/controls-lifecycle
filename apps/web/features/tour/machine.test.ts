@@ -43,10 +43,11 @@ test("no step is skipped or conditional, and the tour fills in and saves nothing
   assert.deepEqual(ALL.filter((s) => s.skipUnless || s.requires || s.fill), []);
 });
 
-test("every role gets a tour of at most six steps (one tour until brief 173 adds roles)", () => {
-  for (const role of [undefined, null, "engineer", "technician", "manager"]) {
+test("every role gets the six steps, in its own order", () => {
+  for (const role of [undefined, null, "manager", "maintenance", "line-owner"] as const) {
     const steps = tourStepsFor(role);
     assert.ok(steps.length > 0 && steps.length <= MAX_TOUR_STEPS, String(role));
+    assert.deepEqual(steps.map((s) => s.id).sort(), ALL.map((s) => s.id).sort(), `${role}: the same six steps`);
   }
 });
 

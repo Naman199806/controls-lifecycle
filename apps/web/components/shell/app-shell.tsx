@@ -7,8 +7,9 @@ import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
 import { useUnreadAlerts } from "@/features/alerts/unread-badge";
 import { focusPhoneBar, useFocus } from "@/features/focus";
+import { useRole } from "@/features/roles";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
-import { CommandPalette } from "@/features/search";
+import { CommandPalette, ShortcutsHost } from "@/features/search";
 import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
@@ -82,7 +83,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
 /** Path-aware extras: phone bar, voice button and search (inside Suspense: they read the URL). */
 function ShellExtras() {
-  const { drawerOpen, setDrawerOpen, searchOpen, setSearchOpen, lastLine } = useShell();
+  const { drawerOpen, setDrawerOpen, searchOpen, setSearchOpen, searchSeed, lastLine } = useShell();
   const { persona } = usePersona();
   const focus = useFocus();
   const pathname = usePathname() ?? "/";
@@ -95,7 +96,8 @@ function ShellExtras() {
     <>
       <PhoneBar items={focus.enabled ? focusPhoneBar(focus.lineId) : phoneBar(persona)} pathname={pathname} onSearch={() => setSearchOpen(true)} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
       <VoiceFab lineId={lineId} onHub={onHub} pathname={pathname} />
-      <CommandPalette open={searchOpen} onClose={closeSearch}
+      <ShortcutsHost lineId={lineId} />
+      <CommandPalette open={searchOpen} onClose={closeSearch} seed={searchSeed}
         context={{ lineId, machineId: ref?.kind === "machine" ? ref.id : null, machineLineId: trail?.line?.id ?? null }} />
     </>
   );
@@ -158,12 +160,14 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
   const { persona, admin, homeLineId } = usePersona();
   const { lastLine } = useShell();
   const { sidebar } = useFocus();
+  const { role } = useRole();
+  const { openSearch } = useShell();
   const alerts = useUnreadAlerts();
   const badges: BadgeCounts = { review, alerts };
   const lineId = lineInPath(pathname) ?? lastLine ?? homeLineId;
   const focusOn = sidebar.mode === "focus";
   const top = focusOn ? sidebar.items : [HOME_ITEM];
-  const sections = sidebarSections({ admin, keep: focusOn ? focusKeep(sidebar.items, sidebar.more) : undefined });
+  const sections = sidebarSections({ admin, role, keep: focusOn ? focusKeep(sidebar.items, sidebar.more) : undefined });
   const current = sections.find((s) => s.items.some((i) => isActive(i, pathname)))?.key ?? null;
   const { isOpen, toggle } = useSectionState(current, pathname, !!onNavigate);
   const [query, setQuery] = useState("");
@@ -180,6 +184,7 @@ function NavList({ pathname, review, onNavigate, collapsed }: {
       {query && !collapsed ? (
         <div className="px-3">
           <NavSearchResults id={listId} query={query} items={all}
+            onSearchAll={(q) => { setQuery(""); onNavigate?.(); openSearch(q); }}
             render={(item) => <NavLink key={item.label} item={item} {...link} onNavigate={() => { setQuery(""); onNavigate?.(); }} />} />
         </div>
       ) : (

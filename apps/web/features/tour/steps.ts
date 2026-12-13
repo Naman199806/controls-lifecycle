@@ -1,3 +1,4 @@
+import type { Role } from "@/features/roles";
 import type { TourStep } from "./machine";
 
 export const TOUR_NAME = "Take the tour";
@@ -55,11 +56,15 @@ export const TOUR_STEPS: TourStep[] = [
   },
 ];
 
-/**
- * TODO(brief 173): pick the tour by the person's role (engineer, technician, manager) once the role preference is merged
- * (features/roles). Until then everyone gets the same tour. Keep every tour at MAX_TOUR_STEPS or fewer.
- */
-export function tourStepsFor(role?: string | null): TourStep[] {
-  void role;                       // not read yet: see the TODO above
-  return TOUR_STEPS;
+/** The same six steps, in the order each role needs them (brief 173's roles). No role chosen: the default order. */
+const ORDER: Record<Role, string[]> = {
+  manager: ["home", "results", "add-data", "stops", "spares", "review"],
+  maintenance: ["home", "stops", "spares", "add-data", "results", "review"],
+  "line-owner": TOUR_STEPS.map((s) => s.id),
+};
+
+/** The tour for a role: never more than MAX_TOUR_STEPS, never a step the others lack. */
+export function tourStepsFor(role?: Role | null): TourStep[] {
+  if (!role) return TOUR_STEPS;
+  return ORDER[role].flatMap((id) => TOUR_STEPS.filter((s) => s.id === id));
 }

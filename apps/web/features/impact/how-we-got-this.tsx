@@ -4,6 +4,7 @@
  *  hidden), the cost per hour and where it comes from, and the method version. Display only: every value comes from
  *  `rules.impact` through the API (or its tested mirror in the offline demo). Nothing here writes anywhere. */
 import { useId, useState } from "react";
+import { Explain } from "@/components/ui/explain";
 import { Badge, Button, Card, CardHeader, Stat, cx } from "@/components/ui/primitives";
 import { CHECK_LABEL, dollarsText, minutesText } from "./logic";
 import type { ImpactResult } from "./types";
@@ -43,7 +44,7 @@ export function ImpactMethod({ impact: r }: { impact: ImpactResult }) {
         <dl className="grid gap-3 sm:grid-cols-2">
           {[r.baseline, r.pilot].map((s) => (
             <div key={s.label} className="rounded-md bg-surface-sunken px-3 py-2">
-              <dt className="text-xs uppercase tracking-wide text-ink-muted">{s.label} window</dt>
+              <dt className="text-xs uppercase tracking-wide text-ink-muted">{s.label.toLowerCase().startsWith("base") ? <Explain term="baseline" /> : <Explain term="pilot_window" />} window</dt>
               <dd className="mt-1 tabular-nums text-ink">
                 {s.start} to {s.end} <span className="text-ink-muted">({s.days} days)</span>
               </dd>
@@ -113,11 +114,11 @@ export function ImpactTiles({ impact: r, className }: { impact: ImpactResult; cl
   const ok = r.status === "ok";
   return (
     <div className={cx("grid grid-cols-2 gap-4 lg:grid-cols-4", className)}>
-      <Stat label="Downtime minutes recovered a month" tone={ok ? "accent" : undefined}
+      <Stat label={<><Explain term="recovered" /> a month</>} tone={ok ? "accent" : undefined}
         value={ok ? minutesText(r.recovered_minutes_per_month) : "Too few stops"}
         hint={ok ? `${minutesText(r.recovered_from_faster_fixes)} from faster fixes, ${minutesText(r.recovered_from_fewer_stops)} from fewer stops` : r.message} />
-      <Stat label="MTTR, minutes" value={`${minutesText(r.mttr_before_minutes)} → ${minutesText(r.mttr_after_minutes)}`} hint="Baseline → pilot, mean minutes to running again" />
-      <Stat label="Repeat stops" value={`${r.repeat_stops_before} → ${r.repeat_stops_after}`} hint="Same fault, same machine, within 14 days" />
+      <Stat label={<><Explain term="mttr" />, minutes</>} value={`${minutesText(r.mttr_before_minutes)} → ${minutesText(r.mttr_after_minutes)}`} hint="Baseline → pilot, mean minutes to running again" />
+      <Stat label={<Explain term="repeat_stop" />} value={`${r.repeat_stops_before} → ${r.repeat_stops_after}`} hint="Same fault, same machine, within 14 days" />
       <Stat label={r.cost.basis === "plant" ? "Value a month" : "Value a month (benchmark)"}
         value={r.dollars_per_month == null ? "—" : dollarsText(r.dollars_per_month)}
         hint={r.cost.basis === "plant" ? "At the plant's own cost per hour" : "At a public benchmark, not this plant's figure"} />

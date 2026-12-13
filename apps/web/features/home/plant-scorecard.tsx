@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import { useState } from "react";
+import { Explain } from "@/components/ui/explain";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, EmptyState, PageHeader, cx } from "@/components/ui/primitives";
 import { formatPct } from "@/features/kpis/logic";
@@ -50,7 +51,7 @@ function Card({ c }: { c: LineCard }) {
         <>
           <div className="mt-3 flex items-end justify-between gap-3">
             <div>
-              <div className="text-xs text-ink-muted">OEE today</div>
+              <div className="text-xs text-ink-muted"><span onClick={(e) => e.preventDefault()}><Explain term="oee" /></span> today</div>
               <div className="text-2xl font-semibold tabular-nums text-ink">{formatPct(c.oeeToday)}</div>
             </div>
             <Sparkline values={c.oeeTrend} label={`OEE over the last ${c.oeeTrend.length} days`} />

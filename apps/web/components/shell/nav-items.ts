@@ -206,12 +206,29 @@ export function sectionOf(pathname: string | null | undefined): SectionKey | nul
   return NAV_SECTIONS.find((s) => s.items.includes(item))?.key ?? null;
 }
 
+/** Brief 173: the home roles (mirrors features/roles; a plain union so the shell data stays dependency-free). */
+export type HomeRole = "manager" | "maintenance" | "line-owner";
+
+/** Section order per role, most used first. Every section is listed, so none disappears. */
+export const ROLE_SECTION_ORDER: Record<HomeRole, SectionKey[]> = {
+  manager: ["improve", "plant", "maintenance", "parts", "data", "admin"],
+  maintenance: ["maintenance", "parts", "plant", "improve", "data", "admin"],
+  "line-owner": ["plant", "maintenance", "improve", "parts", "data", "admin"],
+};
+
+/** The sections in the role's order; no role keeps the default order. Same sections and items, only reordered. */
+export function roleOrdered(sections: NavSection[], role: HomeRole | null | undefined): NavSection[] {
+  if (!role) return sections;
+  const rank = (k: SectionKey) => ROLE_SECTION_ORDER[role].indexOf(k);
+  return [...sections].sort((a, b) => rank(a.key) - rank(b.key));
+}
+
 /**
  * The sections to render. Admin hides for people known not to be owners/admins (unknown keeps it, so nobody is
  * locked out by a UI guess). `keep` trims modules (pilot focus, brief 141); a section left empty is hidden.
  */
-export function sidebarSections(opts: { admin?: boolean | null; keep?: (item: NavItem) => boolean } = {}): NavSection[] {
-  return NAV_SECTIONS
+export function sidebarSections(opts: { admin?: boolean | null; keep?: (item: NavItem) => boolean; role?: HomeRole | null } = {}): NavSection[] {
+  return roleOrdered(NAV_SECTIONS, opts.role)
     .filter((s) => !(s.key === "admin" && opts.admin === false))
     .map((s) => ({ ...s, items: opts.keep ? s.items.filter(opts.keep) : s.items }))
     .filter((s) => s.items.length > 0);

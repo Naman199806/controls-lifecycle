@@ -4,6 +4,7 @@
  *  the narrative lines, each citing facts. */
 import Link from "next/link";
 import { useState } from "react";
+import { Explain } from "@/components/ui/explain";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Field, Input, cx } from "@/components/ui/primitives";
 import { acknowledgeShiftReport, editShiftReport, rebuildShiftReport, signShiftReport } from "./api";
@@ -168,7 +169,7 @@ function EditPanel({ report, busy, run }: { report: ShiftReport; busy: string | 
         <Field label="Your name">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ana" maxLength={120} />
         </Field>
-        <Field label="Safety events this shift" hint="Injuries, first aid and near misses. 0 if none: needed to sign.">
+        <Field label="Safety events this shift" hint={<>Injuries, first aid and <Explain term="near_miss">near miss</Explain>es. 0 if none: needed to sign.</>}>
           <Input type="number" min={0} max={999} inputMode="numeric" value={events} onChange={(e) => setEvents(e.target.value)}
             aria-invalid={!evOk} />
         </Field>

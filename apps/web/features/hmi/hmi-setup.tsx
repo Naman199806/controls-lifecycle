@@ -144,7 +144,7 @@ export function AlarmHistoryImport({ machineId }: { machineId: string }) {
   }
   return (
     <Card>
-      <CardHeader title="Alarm history" subtitle="For lines with no live connection: past HMI alarms become downtime events."
+      <CardHeader title="Alarm history" subtitle="For lines with no live connection: past HMI alarms become stops."
         actions={<FilePick label="Import alarm log" accept=".csv,.xlsx" onPick={upload} busy={busy} />} />
       <div className="space-y-3 px-4 py-3">
         <Field label="Time zone of the HMI clock" hint="Alarm logs store local time without an offset.">

@@ -51,13 +51,14 @@ function LogLine({ log, waiting, t }: { log: Pick<FloorLogOut, "note" | "voice_t
   );
 }
 
-export function MachineCard({ machineId, onLog, onBack }: { machineId: string; onLog: () => void; onBack: () => void }) {
+export function MachineCard({ machineId, onLog, onFault, onBack }: { machineId: string; onLog: () => void; onFault: (code: string) => void; onBack: () => void }) {
   const { t, locale } = useT();
   const when = whenIn(locale);
   const sync = useFloorSync();
   const load = useLoad(() => loadCard(machineId), [machineId, sync.lastSent]);
   const [started, setStartedAt] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
+  const [typed, setTyped] = useState("");
 
   useEffect(() => {
     // localStorage is only readable after mount.
@@ -97,6 +98,27 @@ export function MachineCard({ machineId, onLog, onBack }: { machineId: string; o
           </p>
         </div>
       </header>
+
+      <section aria-label="What's wrong?" className="rounded-lg border-2 border-danger bg-surface" data-testid="whats-wrong">
+        <h2 className="border-b-2 border-danger bg-danger-soft px-4 py-2.5 text-base font-semibold text-danger">What&apos;s wrong?</h2>
+        <div className="space-y-3 px-4 py-3">
+          {card.open_faults.length > 0 && (
+            <div className="grid gap-2">
+              <p className="text-sm text-ink-muted">Open stops, newest first</p>
+              {[...card.open_faults].sort((a, b) => b.started_at.localeCompare(a.started_at)).map((f) => (
+                <BigButton key={f.id} onClick={() => onFault(f.fault_code || "UNKNOWN")} className="min-h-14 w-full justify-start text-left" aria-label={`${f.fault_code ?? "Fault"}: ${f.title}`}>
+                  {f.fault_code ? <span className="font-mono">{f.fault_code}</span> : null}<span className="min-w-0">{f.title}</span>
+                </BigButton>
+              ))}
+            </div>
+          )}
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) onFault(typed.trim()); }}>
+            <input aria-label="Type the fault code" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Fault code, e.g. F-217" maxLength={40}
+              className="min-h-12 min-w-0 flex-1 rounded-lg border-2 border-ink/60 bg-surface px-3 text-base text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none" />
+            <BigButton type="submit" disabled={!typed.trim()}>Find</BigButton>
+          </form>
+        </div>
+      </section>
 
       <div className="grid gap-3 sm:grid-cols-2">
         {started ? (

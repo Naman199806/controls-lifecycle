@@ -12,6 +12,7 @@ import {
   IDLE, activeSteps, keyAction, placePopover, progressLabel, readSeen, reduce, routeFound, routeMatches, startRequested, stepPath,
   writeSeen, type Placement, type Rect, type TourAction, type TourStep,
 } from "./machine";
+import { useRole } from "@/features/roles";
 import { TOUR_NAME, tourStepsFor } from "./steps";
 
 interface TourApi {
@@ -128,10 +129,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
 }
 
 const OPTIONAL_ROUTES = [...new Set(tourStepsFor().flatMap((s) => (s.requires ? [s.requires] : [])))];
-const CORE_STEPS = activeSteps(tourStepsFor(), () => false);
 
 /** Core steps at once; an optional step joins when a HEAD request finds its page (e.g. proposals, brief 78). */
 function useAvailableSteps(): TourStep[] {
+  const { role } = useRole();
   const [found, setFound] = useState<ReadonlySet<string>>(() => new Set());
   useEffect(() => {
     if (!OPTIONAL_ROUTES.length) return;
@@ -143,7 +144,7 @@ function useAvailableSteps(): TourStep[] {
     });
     return () => { cancelled = true; };
   }, []);
-  return useMemo(() => (found.size ? activeSteps(tourStepsFor(), (p) => found.has(p)) : CORE_STEPS), [found]);
+  return useMemo(() => activeSteps(tourStepsFor(role), (p) => found.has(p)), [found, role]);
 }
 
 /** Read-only demo lookup: type into a React-controlled field and submit its form, as a person would. */
