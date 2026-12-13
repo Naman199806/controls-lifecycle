@@ -54858,6 +54858,39 @@
         "title": "ResubmitIn",
         "type": "object"
       },
+      "ResultDay": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "window": {
+            "enum": [
+              "baseline",
+              "pilot"
+            ],
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "window",
+          "minutes",
+          "stops"
+        ],
+        "title": "ResultDay",
+        "type": "object"
+      },
       "ResultIn": {
         "properties": {
           "evidence_ids": {
@@ -55013,6 +55046,152 @@
           "confirmed_at"
         ],
         "title": "ResultOut",
+        "type": "object"
+      },
+      "ResultStop": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "machine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "window": {
+            "enum": [
+              "baseline",
+              "pilot"
+            ],
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "day",
+          "started_at",
+          "window",
+          "machine",
+          "reason",
+          "minutes",
+          "href"
+        ],
+        "title": "ResultStop",
+        "type": "object"
+      },
+      "ResultsView": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/ResultDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/ImpactResult"
+          },
+          "line_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Name"
+          },
+          "pilot_start": {
+            "format": "date",
+            "title": "Pilot Start",
+            "type": "string"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "boolean"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/ResultStop"
+            },
+            "title": "Stops",
+            "type": "array"
+          },
+          "stops_cut": {
+            "title": "Stops Cut",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan_id",
+          "plant_name",
+          "line_name",
+          "sample",
+          "answer",
+          "pilot_start",
+          "impact",
+          "days",
+          "stops",
+          "stops_cut"
+        ],
+        "title": "ResultsView",
         "type": "object"
       },
       "RetireIn": {
@@ -100928,6 +101107,58 @@
         "summary": "Draft Story",
         "tags": [
           "references"
+        ]
+      }
+    },
+    "/plans/{plan_id}/results": {
+      "get": {
+        "description": "The Results page: the answer, the per-day picture, every fairness check and the stops behind the numbers.",
+        "operationId": "plan_results_plans__plan_id__results_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultsView"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Plan Results Plans  Plan Id  Results Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Results",
+        "tags": [
+          "plans"
         ]
       }
     },

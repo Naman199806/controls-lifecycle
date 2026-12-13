@@ -1,7 +1,8 @@
 /** Offline plans: same shapes and rules as the API (mirrored in ./logic), synthetic data, kept in memory for the
  *  session. Prices copy rules.pricing.PRICE_BOOK (a test keeps them equal). No payment anywhere. */
 import { ApiError } from "../../lib/api/client";
-import { DEMO_IMPACT } from "../impact/demo";
+import { DEMO_IMPACT, DEMO_IMPACT_STOPS } from "../impact/demo";
+import { buildResultsView, type ResultsView } from "../impact/results-view";
 import { DEMO_PILOT_WINDOWS } from "../../lib/mock/demo-line";
 import {
   budgetYearStart, money, pilotEnd, planPrice, recommendPlan, resultsDue, suggestMet, termEnd, validatePicks, validateReferral,
@@ -149,6 +150,13 @@ function editCrit(db: MockPlansDb, planId: string, key: string, fn: (c: PlanCrit
 }
 
 export const mockPlans = {
+  /** Sample data: the demo line's synthetic stop log through the same arrangement the API uses. */
+  results(db: MockPlansDb, plant: PlantInfo, planId: string): ResultsView | null {
+    const d = mockPlans.plan(db, plant, planId);
+    if (d.plan.kind !== "pilot" || !d.plan.line_id) return null;
+    return buildResultsView({ planId, plantName: d.plant_name, lineName: d.line_name, sample: true, result: DEMO_IMPACT, stops: DEMO_IMPACT_STOPS,
+      label: () => ({ href: `/lines/${d.plan.line_id}/kpis` }) });
+  },
   pricing(lines: number): Pricing {
     return { messaging: MESSAGING, book: MOCK_BOOK, lines, recommended: recommendPlan(MOCK_BOOK, lines),
       plans: (["pilot", "line", "plant"] as const).map((k) => planPrice(MOCK_BOOK, k, k === "pilot" ? 1 : lines)),

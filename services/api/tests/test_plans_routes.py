@@ -25,6 +25,7 @@ def env(monkeypatch):
     db = install_fake_store(monkeypatch)
     repo = FakePlans(db)
     monkeypatch.setattr(store, "plans", repo, raising=False)
+    monkeypatch.setattr(routes, "load_view", lambda *a, **k: None)   # the stop-log read needs a real database (brief 184)
     client, who = make_client(routes.router)
     client.app.dependency_overrides[routes.get_plans_today] = lambda: TODAY
     who.current = principal(scopes=SCOPES)
@@ -225,3 +226,30 @@ def test_scopes_and_tenants(env):
     assert c.get(f"/plans/{pid}").status_code == 404
     assert c.get(f"/plans/{pid}/results.pdf").status_code == 404
     assert c.get(f"/plants/{env['plant'].id}/plan").status_code == 404
+
+
+def test_results_view_route_and_pdf_carry_the_answer(env, monkeypatch):
+    """Brief 184: GET /plans/{id}/results serves the view; the PDF prints its answer, chart and fairness box."""
+    import io
+    from datetime import timedelta
+    from datetime import datetime as dt, timezone as tz
+
+    from rules import impact
+
+    from api.reports import results_view as rv
+
+    pid = start_pilot(env)["plan"]["id"]
+    b, p = impact.ImpactWindow(date(2026, 12, 4), date(2027, 1, 2)), impact.ImpactWindow(date(2027, 1, 4), date(2027, 2, 2))
+    st = [impact.ImpactStop(start=dt(d.year, d.month, d.day, 6, tzinfo=tz.utc), end=dt(d.year, d.month, d.day, 6, tzinfo=tz.utc) + timedelta(minutes=m),
+                            machine="Filler", fault_code="JAM", ref=f"r{i}")
+          for w, m in ((b, 50), (p, 30)) for i, d in enumerate(w.start + timedelta(days=2 * k) for k in range(12))]
+    r = impact.compute(baseline=b, pilot=p, stops=st)
+    view = rv.build_view(plan_id=pid, plant_name="Plant North", line_name="Filler line 1", sample=False, r=r, used=st)
+    monkeypatch.setattr(routes, "load_view", lambda *a, **k: view)
+    c = env["client"]
+    j = c.get(f"/plans/{pid}/results").json()
+    assert j["answer"].startswith("Filler line 1 lost 240 fewer minutes") and len(j["days"]) == 60 and len(j["stops"]) == 24
+    assert [x["key"] for x in j["impact"]["checks"]][0] == "min_sample"
+    pypdf = pytest.importorskip("pypdf")
+    text = "\n".join(pg.extract_text() for pg in pypdf.PdfReader(io.BytesIO(c.get(f"/plans/{pid}/results.pdf").content)).pages)
+    assert "Filler line 1 lost 240 fewer minutes" in text and "Is this fair?" in text

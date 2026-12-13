@@ -3,6 +3,8 @@
 import { api, API_CONFIGURED, createClient } from "@/lib/api";
 import { getPlant, listLines } from "@/features/plants/api";
 import { filenameFrom } from "@/features/reports/report-url";
+import { buildResultsPdf } from "../impact/results-pdf";
+import type { ResultsView } from "../impact/results-view";
 import { mockPlans, seedPlans, type MockPlansDb } from "./mock-plans";
 import { orderFormPath, quotePdfPath, resultsPdfPath } from "./logic";
 import { mockItReview, mockPublicReview } from "./mock-it-review";
@@ -46,6 +48,12 @@ export async function startPilot(plantId: string, body: PilotStartIn): Promise<P
 export async function getPlan(planId: string): Promise<PlanDetail> {
   if (!API_CONFIGURED) return mockPlans.plan(mock(), await planPlant(planId), planId);
   return api.get<PlanDetail>(`/plans/${enc(planId)}`);
+}
+
+/** Brief 184: the Results panel's data (answer, per-day series, fairness checks, stops). Null: the plan has no line. */
+export async function getResults(planId: string): Promise<ResultsView | null> {
+  if (!API_CONFIGURED) return mockPlans.results(mock(), await planPlant(planId), planId);
+  return api.get<ResultsView | null>(`/plans/${enc(planId)}/results`);
 }
 
 export async function addEvidence(planId: string, key: string, body: EvidenceIn): Promise<PlanCriterion> {
@@ -106,8 +114,24 @@ async function download(path: string, fallbackName: string): Promise<string> {
   return name;
 }
 
+/** Offline: a one-page "Sample data" PDF built in the browser (the live app downloads the API's PDF with the chart). */
+async function downloadSampleResults(planId: string, cobrand: boolean): Promise<string> {
+  const [d, view] = await Promise.all([getPlan(planId), getResults(planId)]);
+  if (!view) throw new Error(OFFLINE_PDF);
+  const crit = d.criteria.map((c) => ({ label: c.label, target: `${c.target} ${c.unit}`, found: `${c.observed ?? "-"}`,
+    confirmed: c.met === null ? "Not yet confirmed" : c.met ? "Met" : "Not met" }));
+  const bytes = buildResultsPdf(view, crit, `Free 30-day pilot, ${d.plan.start_date} to ${d.plan.end_date}${cobrand && d.referral ? ` · prepared with ${d.referral.integrator}` : ""}`);
+  const name = cobrand ? "pilot-results-cobranded.pdf" : "pilot-results.pdf";
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return name;
+}
+
 export const downloadResults = (planId: string, cobrand = false) =>
-  download(resultsPdfPath(planId, cobrand), cobrand ? "pilot-results-cobranded.pdf" : "pilot-results.pdf");
+  !API_CONFIGURED ? downloadSampleResults(planId, cobrand)
+    : download(resultsPdfPath(planId, cobrand), cobrand ? "pilot-results-cobranded.pdf" : "pilot-results.pdf");
 export const downloadQuote = (q: Quote) => download(quotePdfPath(q.id), `${q.number}.pdf`);
 export const downloadOrderForm = (q: Quote) => download(orderFormPath(q.id), `${q.number}-order-form.pdf`);
 
