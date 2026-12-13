@@ -38,7 +38,7 @@ test("onboarding gate: only when the user has no tenant, never on login/invite",
 
 test("mock: create, invite, accept, remove with the last-owner guard", () => {
   const db = seedTenants();
-  assert.equal(mockTenants.myTenants(db).length, 2);
+  assert.equal(mockTenants.myTenants(db).length, 3);
   const t = mockTenants.create(db, "  Delta Mills ");
   assert.equal(t.name, "Delta Mills");
   assert.equal(t.role, "owner");

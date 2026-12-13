@@ -1,12 +1,13 @@
 "use client";
 /**
- * Workspace switcher in the sidebar's user area (brief 104): Line engineer · Manager · Maintenance, and for an
- * engineer their home line. It changes the landing page and sidebar only, never what the user may do.
+ * The Role control in the sidebar's user area (brief 104, 183): Line owner · Plant manager · Maintenance, and for a
+ * line owner their home line. The one place a role is switched; it shapes Home and the sidebar, never what the user may do.
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { loadAllLines, type LineOption } from "@/features/personas/all-lines";
 import { landingPath, PERSONA_LABEL, PERSONAS, type Persona } from "@/features/personas/logic";
+import { ROLE_CONTROL_ID } from "@/features/roles/role-control";
 import { usePersona } from "@/features/personas/persona-provider";
 
 const SELECT = "h-10 w-full rounded-md border border-white/10 bg-sidebar-active px-2 text-sm text-white focus:border-accent focus:outline-none md:h-9";
@@ -26,13 +27,13 @@ export function PersonaMenu({ onNavigate }: { onNavigate?: () => void }) {
   const go = async (p: Persona) => {
     await setPersona(p);
     onNavigate?.();
-    router.push(landingPath(p, homeLineId));
+    router.push("/");   // Home is the role's Home (brief 183)
   };
   return (
     <div className="space-y-2 px-3" data-persona={persona}>
       <label className="block">
-        <span className="mb-1 block px-1 text-[11px] font-medium uppercase tracking-wide text-sidebar-ink/70">Workspace</span>
-        <select aria-label="Switch workspace" value={persona} onChange={(e) => void go(e.target.value as Persona)} className={SELECT}>
+        <span className="mb-1 block px-1 text-[11px] font-medium uppercase tracking-wide text-sidebar-ink/70">Role</span>
+        <select id={ROLE_CONTROL_ID} data-role-control aria-label="Role" value={persona} onChange={(e) => void go(e.target.value as Persona)} className={SELECT}>
           {PERSONAS.map((p) => <option key={p} value={p}>{PERSONA_LABEL[p]}{profile?.persona_source === "default" && p === persona ? " (default)" : ""}</option>)}
         </select>
       </label>

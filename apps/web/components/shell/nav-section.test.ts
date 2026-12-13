@@ -7,11 +7,11 @@ const section = (key: string) => NAV_SECTIONS.find((s) => s.key === key)!;
 test("first visit: Maintenance open for everyone; line owner adds Plant + Improve, admins add Data & setup", () => {
   assert.deepEqual(defaultOpen("engineer"), ["plant", "maintenance", "improve"]);
   assert.deepEqual(defaultOpen(null), ["plant", "maintenance", "improve"]);
-  assert.deepEqual(defaultOpen("manager"), ["maintenance"]);
+  assert.deepEqual(defaultOpen("manager"), ["improve"]);   // brief 183: the manager has no Fix section
   assert.deepEqual(defaultOpen("maintenance", false), ["maintenance"]);
-  assert.deepEqual(defaultOpen("manager", true), ["maintenance", "data"]);
+  assert.deepEqual(defaultOpen("manager", true), ["improve", "data"]);
   assert.deepEqual(defaultOpen("engineer", null), ["plant", "maintenance", "improve"], "unknown role: no admin default");
-  for (const p of ["engineer", "manager", "maintenance", null] as const) assert.ok(defaultOpen(p).includes("maintenance"), `${p}: Work orders one click away`);
+  for (const p of ["engineer", "maintenance", null] as const) assert.ok(defaultOpen(p).includes("maintenance"), `${p}: Work orders one click away`);
 });
 
 test("the current section is always open; others follow what was remembered, else the default", () => {

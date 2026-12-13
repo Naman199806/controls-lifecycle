@@ -7,6 +7,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cx } from "@/components/ui/primitives";
+import { usePersona } from "@/features/personas/persona-provider";
+import { useRole } from "@/features/roles";
 import { loadSearchIndex } from "./load";
 import { KIND_LABEL, pageEntries, rankSearch, type SearchItem } from "./rank";
 import { pushRecent, readPins, readRecent, togglePin, type PinnedLine } from "./recent";
@@ -47,7 +49,9 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
     return () => { live = false; document.body.style.overflow = overflow; before?.focus?.(); };
   }, []);
 
-  const pages = useMemo(() => pageEntries(context), [context]);
+  const { role } = useRole();
+  const { admin } = usePersona();
+  const pages = useMemo(() => pageEntries(context, { role, admin }), [context, role, admin]);
   const results = useMemo(() => {
     const query = q.trim();
     if (!query) return [];

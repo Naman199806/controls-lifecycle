@@ -33,7 +33,7 @@ export function clearDemoState(stores: (KeyStore | undefined)[]): number {
   return removed;
 }
 
-interface StoredProfile { persona?: string; home_line_id?: string | null; lines?: unknown }
+interface StoredProfile { persona?: string; home_line_id?: string | null; lines?: unknown; auto?: boolean }
 
 /**
  * The tour starts on Home showing the line cockpit (brief 123 / #158), which Home renders for an engineer with a
@@ -47,5 +47,6 @@ export function demoHomeProfile(raw: string | null, lineId: string): string | nu
     if (v && typeof v === "object" && !Array.isArray(v)) cur = v as StoredProfile;
   } catch { /* unreadable: replace it */ }
   if (cur.persona === "engineer" && cur.home_line_id === lineId) return null;
-  return JSON.stringify({ ...cur, persona: "engineer", home_line_id: lineId });
+  // auto: the demo's starting persona, not a pick, so Home stays the line cockpit the tour points at (brief 183).
+  return JSON.stringify({ ...cur, persona: "engineer", home_line_id: lineId, auto: true });
 }

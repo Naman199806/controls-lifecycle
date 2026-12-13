@@ -6,7 +6,7 @@ import { WIDTHS, runJourney } from "../../journeys/journey";
  * parts at risk, the review
  * queue, approve one item, see it reflected where it appears.
  */
-const NO_WORKSPACE = "No workspace fits a maintenance manager: Manager has no Review or Spares in its sidebar, Maintenance has no Review or line pages. The journey uses Line engineer, the full sidebar.";
+const NO_WORKSPACE = "No role fits a maintenance manager (brief 183): Line owner has Review but no Spares, Maintenance has Spares but no Review. The journey starts as Line owner and switches to Maintenance for the spares.";
 
 for (const size of WIDTHS) {
   test(`maintenance manager's week @ ${size.width}`, async ({ page }, info) => {
@@ -15,7 +15,7 @@ for (const size of WIDTHS) {
       const main = page.getByRole("main");
       // The sidebar by role and name (j.sidebar): on a phone it opens the menu first.
       const nav = (name: string | RegExp) => j.sidebar(name);
-      j.open("Pick a workspace", NO_WORKSPACE);
+      j.open("Pick a role", NO_WORKSPACE);
       const queueCount = async () =>
         ((await main.getByText(/^\d+\s*waiting$/).filter({ visible: true }).first().innerText()).match(/(\d+)/)?.[1] ?? "");
 
@@ -54,6 +54,7 @@ for (const size of WIDTHS) {
       });
 
       await j.step("Parts at risk: spares to buy", async () => {
+        await j.switchRole("maintenance");
         await j.go(await nav("Spares"), /\/spares/, async () => {
           await expect(page.getByRole("heading", { level: 1, name: "Spares to buy" })).toBeVisible();
         });
@@ -63,6 +64,7 @@ for (const size of WIDTHS) {
 
       let waiting = 0;
       await j.step("Open the review queue", async () => {
+        await j.switchRole("engineer");
         const link = await nav(/^Review/);
         const badge = (await link.innerText()).match(/\d+/)?.[0] ?? "";
         await j.go(link, /\/review$/, async () => {

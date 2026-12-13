@@ -22,7 +22,8 @@ test("brief 178: at most 6 sections and 6 items each; More tools last and shut b
     for (const a of [true, false, null]) assert.equal(defaultOpen(p, a).includes("more"), false);
   }
   assert.equal(sectionOf("/roi"), "more");
-  for (const r of ["manager", "maintenance", "line-owner"] as const) assert.equal(sidebarSections({ role: r }).at(-1)?.key, "more");
+  // brief 183: no role sees More tools in the sidebar (every item is still found by "Go to…")
+  for (const r of ["manager", "maintenance", "line-owner"] as const) assert.equal(sidebarSections({ role: r, admin: false }).some((s) => s.key === "more"), false);
 });
 
 test("brief 178: More tools stays searchable; admin-only items hide for people known not to be admins", () => {

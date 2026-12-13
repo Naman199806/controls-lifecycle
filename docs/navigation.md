@@ -91,11 +91,11 @@ Plant hub (`/plants/{id}`): Overview · Roadmap · Sharing · Add data.
 
 A persona shapes the app for one person: landing page, sidebar, density. It is **not** a permission; every page
 stays reachable by search and links. Default from the tenant role (owner/admin → Manager, others → Line
-engineer); switch any time in the sidebar's **Workspace** menu. Stored per member (`member_profile`, 0037).
+engineer); switch any time in the sidebar's **Role** control (brief 183: one role, one control; each role sees only its sections, see module-map.md). Stored per member (`member_profile`, 0037).
 
 | Persona | Lands on | Sidebar | Phone bar |
 |---|---|---|---|
-| **Line engineer** | their line `/lines/{home}` (no line yet: `/` with a "Pick my lines" prompt) | Home, Lines, Incidents, Review, Alerts · Spares, Find a part, Sourcing, Fixtures · Add data · Settings | Home, Lines, Incidents, Search, More |
+| **Line owner** (engineer) | their line `/lines/{home}` (no line yet: `/` with a "Pick my lines" prompt) | Home, Lines, Incidents, Review, Alerts · Spares, Find a part, Sourcing, Fixtures · Add data · Settings | Home, Lines, Incidents, Search, More |
 | **Manager** | plant scorecard `/` (line filter, remembered) → line story `/lines/{id}/story` | Home, Lines, Incidents, Reports · Settings | Home, Lines, Incidents, Search, More |
 | **Maintenance** | My work `/my-work` | My work, Incidents · Find a part, Spares · Settings | My work, Incidents, Spares, Search, More |
 

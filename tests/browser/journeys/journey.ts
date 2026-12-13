@@ -53,7 +53,7 @@ export class Journey {
       if (window.sessionStorage.getItem("cl.journey.seeded")) return;
       window.localStorage.setItem(k, v);
       window.sessionStorage.setItem("cl.journey.seeded", "1");
-    }, [PERSONA_KEY, JSON.stringify(profile)] as const);
+    }, [PERSONA_KEY, JSON.stringify({ ...profile, auto: true })] as const);   // auto: the starting persona, not a pick (brief 183: a pick opens the role's Home)
   }
 
   /** The one address the person is given (a bookmark, the link in an alert). Every later page is reached by clicking. */
@@ -128,6 +128,16 @@ export class Journey {
     if (had && known && v !== had.value) { this.open(msg, known); return; }
     if (had) expect(v, msg).toBe(had.value);
     else this.numbers.set(key, { value: v, where });
+  }
+
+  /** Brief 183: the one Role control in the sidebar (on a phone it opens the menu first). It opens that role's Home. */
+  async switchRole(persona: "engineer" | "manager" | "maintenance") {
+    if (this.phone) {
+      await this.page.getByRole("navigation", { name: "Phone" }).getByRole("button", { name: /^(More|Menu)$/ })
+        .or(this.page.getByRole("banner").getByRole("button", { name: /^(Open menu|Menu)$/ })).first().click();
+    }
+    await this.page.getByRole("combobox", { name: "Role" }).filter({ visible: true }).first().selectOption(persona);
+    await expect(this.page).toHaveURL(/\/$/);
   }
 
   /**
