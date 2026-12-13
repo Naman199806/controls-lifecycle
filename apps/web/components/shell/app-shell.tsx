@@ -10,6 +10,7 @@ import { focusPhoneBar, useFocus } from "@/features/focus";
 import { useRole } from "@/features/roles";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
 import { CommandPalette, ShortcutsHost } from "@/features/search";
+import { InboxBell } from "@/features/notifications/inbox-bell";
 import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
@@ -61,7 +62,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
       <header data-shell-chrome className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-white/5 bg-sidebar px-3 md:hidden">
         <Link href="/" className="rounded-md px-1 py-2 text-sidebar-ink"><Wordmark tone="light" /></Link>
-        <Suspense fallback={null}><TopBarReview /></Suspense>
+        <div className="ml-auto flex items-center"><InboxBell /><Suspense fallback={null}><TopBarReview /></Suspense></div>
       </header>
 
       <Drawer open={drawerOpen} onClose={closeDrawer} />
@@ -111,7 +112,9 @@ function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => voi
         <Link href="/" onClick={onNavigate} className="rounded-md py-1" aria-label={collapsed ? "Racklore home" : undefined}>
           {collapsed ? <span aria-hidden className="grid size-8 place-items-center rounded-md bg-sidebar-active text-sm font-semibold text-white">R</span> : <Wordmark tone="light" />}
         </Link>
+        {!onNavigate && !collapsed && <InboxBell className="ml-auto" />}
       </div>
+      {!onNavigate && collapsed && <div className="flex shrink-0 justify-center px-2"><InboxBell /></div>}
       <nav aria-label="Primary" className={cx("flex-1 overflow-y-auto pb-2", collapsed ? "px-2 pt-2" : "pt-0")}>
         <Suspense fallback={<NavList pathname={null} review={{ count: null }} collapsed={collapsed} onNavigate={onNavigate} />}>
           <ActiveNavList onNavigate={onNavigate} collapsed={collapsed} />
