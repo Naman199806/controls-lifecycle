@@ -3,12 +3,12 @@ import { FAKE_API } from "../fixtures/demo-data";
 
 /**
  * The web app is built with NEXT_PUBLIC_INGEST_URL pointing at a fake origin; Playwright answers it.
- * A forced 500 on /plants must show ErrorNotice with the error code and the request_id.
+ * A forced 500 on /plants must show ErrorNotice with the plain message, and keep the code and request_id off the screen (brief 193).
  */
 const CODE = "STORE_UNAVAILABLE";
 const REQUEST_ID = "e2e-req-0000-forced-500";
 
-test("ErrorNotice shows code and request_id on a forced 500", async ({ page }) => {
+test("ErrorNotice shows a plain message, no code or request_id, on a forced 500", async ({ page }) => {
   await page.route(`${FAKE_API}/**`, async (route) => {
     const req = route.request();
     const cors = {
@@ -34,8 +34,8 @@ test("ErrorNotice shows code and request_id on a forced 500", async ({ page }) =
   await page.goto("/plants");
   const alert = page.getByRole("alert").filter({ hasText: "Database unavailable" }).first();
   await expect(alert).toBeVisible();
-  await expect(alert.getByText(CODE, { exact: true })).toBeVisible();
-  await expect(alert.getByText(REQUEST_ID, { exact: true })).toBeVisible();
+  await expect(alert).not.toContainText(CODE);
+  await expect(alert).not.toContainText(REQUEST_ID);
   await expect(alert.getByRole("button", { name: "Copy details" })).toBeVisible();
   // Never a stack trace to the user.
   await expect(alert).not.toContainText(/Traceback|at .*\.tsx?:\d+/);
