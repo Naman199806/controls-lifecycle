@@ -13,7 +13,7 @@ const LINE = { id: "line-a1", name: "Filler line 1" };
 const OTHER_LINE = { id: "line-a2", name: "Packaging line 2" };
 const MACHINE = { id: "mach-press", name: "Cap press" };
 
-const LINE_SECTIONS = ["Overview", "Equipment", "Work", "Improve"];
+const LINE_SECTIONS = ["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"];
 const MACHINE_SECTIONS = ["Now", "Parts and documents", "History"];
 /** Tabs whose pages show as pills under them. */
 const WITH_PILLS = new Set(["Work", "Improve", "Parts and documents"]);
@@ -42,11 +42,11 @@ async function visitSections(page: Page, nav: string, labels: string[]) {
 }
 
 test.describe("navigation", () => {
-  test("sidebar (brief 162): Home, then six sections that fold open; focus order skip link, Go to…, Home, Plant", async ({ page }) => {
+  test("sidebar (brief 162): Home, then six sections that fold open; focus order skip link, Go to…, Home, My line", async ({ page }) => {
     await page.goto("/");
     const primary = page.getByRole("navigation", { name: "Primary" });
     const headers = primary.locator("button[aria-expanded]");
-    for (const name of ["Plant", "Maintenance", "Improve", "Parts", "Data", "Admin"]) await expect(primary.getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();
+    for (const name of ["My line", "Fix", "Improve", "Parts", "Data & setup", "More tools"]) await expect(primary.getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();
     expect(await headers.count()).toBe(6);
     await expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
@@ -58,7 +58,7 @@ test.describe("navigation", () => {
     await page.keyboard.press("Tab");
     await expect(primary.getByRole("link", { name: "Home" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(primary.getByRole("button", { name: /^Plant/ })).toBeFocused();
+    await expect(primary.getByRole("button", { name: /^My line/ })).toBeFocused();
   });
 
   test("home → line → switch line → every line section → machine → every machine section → search → back", async ({ page }) => {
@@ -94,10 +94,10 @@ test.describe("navigation", () => {
     // Everything else on the line is in one grouped More menu, one click away.
     await page.getByRole("button", { name: "More", exact: true }).click();
     const lineMore = page.getByRole("menu", { name: "More line sections" });
-    await expect(lineMore.getByRole("menuitem")).toHaveCount(19);
-    await lineMore.getByRole("menuitem", { name: "Shift report" }).click();
-    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/shift$`));
-    await expect(page.getByRole("button", { name: "More · Shift report" })).toBeVisible();
+    await expect(lineMore.getByRole("menuitem")).toHaveCount(16);
+    await lineMore.getByRole("menuitem", { name: "Live" }).click();
+    await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/live`));
+    await expect(page.getByRole("button", { name: "More · Live" })).toBeVisible();
 
     // Into a machine from the context bar.
     await page.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Overview" }).click();
@@ -175,10 +175,10 @@ test.describe("navigation", () => {
     await expect(page.getByRole("link", { name: "Voice mode for this line" })).toHaveAttribute("href", `/voice/${LINE.id}`);
     await bar.getByRole("button", { name: "More" }).click();
     const drawer = page.getByRole("dialog", { name: "Navigation" });
-    // the same sections, folded: the one holding this page (Plant) open, Data shut until tapped
-    await expect(drawer.getByRole("button", { name: /^Plant/ })).toHaveAttribute("aria-expanded", "true");
+    // the same sections, folded: the one holding this page (My line) open, Data & setup shut until tapped
+    await expect(drawer.getByRole("button", { name: /^My line/ })).toHaveAttribute("aria-expanded", "true");
     await expect(drawer.getByRole("link", { name: "Add data" })).toBeHidden();
-    await drawer.getByRole("button", { name: /^Data/ }).click();
+    await drawer.getByRole("button", { name: /^Data & setup/ }).click();
     await expect(drawer.getByRole("link", { name: "Add data" })).toBeVisible();
     await page.keyboard.press("Escape");
     await bar.getByRole("button", { name: "Search" }).click();

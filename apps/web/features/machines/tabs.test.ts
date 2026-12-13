@@ -5,13 +5,13 @@ import { activeMachineSection, badgeText, MACHINE_SECTION_KEYS, machineDestinati
 import { placeOf } from "../lines/hierarchy";
 import { activeLineSection, activePlantSection, LINE_SECTION_KEYS, lineDestinations, lineMore, lineSections, plantSections } from "../lines/tabs";
 
-test("line: four tabs (Overview, Equipment, Work, Improve), pills as in brief 143", () => {
+test("line: six tabs (Overview, Equipment, Work, Improve, Handover, Line main), pills as in brief 143/178", () => {
   const s = lineSections("line-a1");
-  assert.deepEqual(s.map((x) => x.label), ["Overview", "Equipment", "Work", "Improve"]);
+  assert.deepEqual(s.map((x) => x.label), ["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"]);
   assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [
-    [], [], ["All work", "PM plan"], ["KPIs and losses", "KPI check", "Projects", "Changes", "Ideas to improve", "Line story", "Adoption"],
+    [], [], ["All work", "PM plan"], ["KPIs and losses", "KPI check", "Projects", "Changes", "Ideas to improve", "Line story", "Adoption"], [], [],
   ]);
-  assert.deepEqual(s.map((x) => x.href), ["/lines/line-a1", "/lines/line-a1/equipment", "/lines/line-a1/work", "/lines/line-a1/kpis"]);
+  assert.deepEqual(s.map((x) => x.href), ["/lines/line-a1", "/lines/line-a1/equipment", "/lines/line-a1/work", "/lines/line-a1/kpis", "/lines/line-a1/shift", "/lines/line-a1/hub"]);
   assert.equal(lineSections("l 1")[3].subs[0].href, "/lines/l%201/kpis");
 });
 
@@ -20,11 +20,11 @@ test("line: everything else sits under one grouped More menu, one click away", (
   assert.deepEqual(m.map((g) => g.label), ["Run the shift", "What the line knows", "Safety and people", "Plan and buy", "Check the setup"]);
   const labels = m.flatMap((g) => g.items.map((p) => p.label));
   for (const want of ["Library", "FMEAs", "DOE", "Designs and fixtures", "SOPs", "Skills", "Safety and quality", "Roadmap", "Sourcing", "From the OEM",
-    "Simulate", "Readiness", "Answer accuracy", "Members", "Daily meeting", "Shift report", "Live"]) assert.ok(labels.includes(want), want);
+    "Simulate", "Readiness", "Answer accuracy", "Members", "Live"]) assert.ok(labels.includes(want), want);
   const href = Object.fromEntries(m.flatMap((g) => g.items).map((p) => [p.key, p.href]));
   assert.equal(href.safety, "/lines/line-a1/loto");
   assert.equal(href.library, "/lines/line-a1/engineering");
-  assert.equal(href.hub, "/lines/line-a1/hub");
+  assert.equal(lineSections("line-a1")[5].href, "/lines/line-a1/hub");
   const keys = [...s(lineSections("x")), ...m.flatMap((g) => g.items.map((p) => p.key))];
   assert.equal(new Set(keys).size, keys.length, "every page in exactly one place");
   function s(secs: ReturnType<typeof lineSections>) { return secs.flatMap((x) => x.subs.map((p) => p.key)); }
@@ -41,7 +41,9 @@ test("line: active tab, pill or More item from the URL", () => {
   assert.deepEqual(a("/lines/line-a1/projects/p1"), { section: "improve", sub: "projects" });
   assert.deepEqual(a("/lines/line-a1/changes/new"), { section: "improve", sub: "changes" });
   assert.deepEqual(a("/lines/line-a1/proposals?id=3"), { section: "improve", sub: "improvements" });
-  assert.deepEqual(a("/lines/line-a1/shift"), { section: "more", sub: "shift" });
+  assert.deepEqual(a("/lines/line-a1/shift"), { section: "handover", sub: null });
+  assert.deepEqual(a("/lines/line-a1/meeting"), { section: "handover", sub: null });
+  assert.deepEqual(a("/lines/line-a1/hub/stewards"), { section: "hub", sub: null });
   assert.deepEqual(a("/lines/line-a1/engineering"), { section: "more", sub: "library" });
   assert.deepEqual(a("/lines/line-a1/engineering/fmea/f1"), { section: "more", sub: "fmea" });
   assert.deepEqual(a("/lines/line-a1/sops/sop-1"), { section: "more", sub: "sops" });
@@ -158,8 +160,8 @@ test("strict hierarchy: every app route maps to exactly one place (plant, line, 
   assert.deepEqual(placeOf("/plants/p1/sharing"), { level: "plant", id: "p1", section: "sharing", sub: null });
 });
 
-test("brief 143: a line shows 4 tabs, a machine 3, a plant at most 6", () => {
-  assert.equal(lineSections("l").length, 4);
+test("brief 143: a line shows 6 tabs (brief 178), a machine 3, a plant at most 6", () => {
+  assert.equal(lineSections("l").length, 6);
   assert.equal(machineSections("m", "l").length, 3);
   assert.ok(plantSections("p").length <= 6);
 });
