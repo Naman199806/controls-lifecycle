@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Try it in five minutes · Racklore AI",
-  description: "A sample messy plant to explore. No signup, nothing connected.",
+  title: "Try it · Racklore AI",
+  description: "See your own minutes lost from your stop log, in your browser. Or explore a sample plant. No account.",
 };
 
-export { default } from "@/features/sandbox/try-page";
+export { default } from "@/features/try/choose-page";
