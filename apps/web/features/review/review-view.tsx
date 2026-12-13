@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CatalogNo, cx, EmptyState, Input, PageHeader, Skeleton, StatusPill } from "@/components/ui/primitives";
 import { SuggestionsChip, SuggestionsInbox } from "@/features/suggestions/suggestions-inbox";
@@ -89,35 +90,38 @@ function listHint(item: ReviewItem): string {
   }
 }
 
-function ListItem({ item, selected, now, onSelect }: { item: ReviewItem; selected: boolean; now: number; onSelect: () => void }) {
+function itemCell(item: ReviewItem, onSelect: () => void, selected: boolean) {
   const p = payloadOf(item);
   const kind = kindOf(item);
   const sub = kind === "lifecycle" ? null : itemSubtitle(item);
   return (
-    <li>
-      <button type="button" onClick={onSelect} aria-current={selected ? "true" : undefined}
-        className={cx("block w-full border-l-2 px-4 py-3 text-left transition-colors",
-          selected ? "border-accent bg-accent-soft/60" : "border-transparent hover:bg-surface-sunken")}>
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{KIND_LABEL[kind]}</span>
-            <span className="truncate"><CatalogNo>{itemTitle(item)}</CatalogNo></span>
-          </span>
-          <span className="shrink-0 text-xs tabular-nums text-ink-faint" title={item.created_at ?? ""}>{ageLabel(item.created_at ?? "", now)}</span>
-        </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          {kind === "lifecycle" && <StatusPill status={p.lifecycle_status} />}
-          {sub && <span className="min-w-0 truncate text-sm text-ink">{sub}</span>}
-          {!item.verified && <Badge tone="danger">Failed verification</Badge>}
-          {item.verified && !!item.missing_fields?.length && <Badge tone="info">Needs {item.missing_fields.join(", ")}</Badge>}
-        </div>
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <ConfidenceBar value={item.confidence} />
-          <span className="min-w-0 truncate text-xs text-ink-muted">{listHint(item)}</span>
-        </div>
-      </button>
-    </li>
+    <button type="button" onClick={onSelect} aria-current={selected ? "true" : undefined}
+      className="block w-full min-w-[14rem] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{KIND_LABEL[kind]}</span>
+        <span className="truncate"><CatalogNo>{itemTitle(item)}</CatalogNo></span>
+      </span>
+      <span className="mt-1 flex flex-wrap items-center gap-2">
+        {kind === "lifecycle" && <StatusPill status={p.lifecycle_status} />}
+        {sub && <span className="min-w-0 truncate text-sm text-ink">{sub}</span>}
+        {!item.verified && <Badge tone="danger">Failed verification</Badge>}
+        {item.verified && !!item.missing_fields?.length && <Badge tone="info">Needs {item.missing_fields.join(", ")}</Badge>}
+        <span className="min-w-0 truncate text-xs text-ink-muted">{listHint(item)}</span>
+      </span>
+    </button>
   );
+}
+
+function reviewColumns(now: number, activeId: string | null, select: (item: ReviewItem) => void): Column<ReviewItem>[] {
+  return [
+    { id: "item", header: "Proposal", pinned: true, phone: 1, value: (x) => itemTitle(x), searchText: (x) => `${KIND_LABEL[kindOf(x)]} ${itemSubtitle(x) ?? ""} ${listHint(x)}`,
+      cell: (x) => itemCell(x, () => select(x), x.id === activeId), card: (x) => `${KIND_LABEL[kindOf(x)]} ${itemTitle(x)}` },
+    { id: "kind", header: "Kind", phone: 2, filter: "select", defaultHidden: true, value: (x) => KIND_LABEL[kindOf(x)] },
+    { id: "confidence", header: "Confidence", unit: "%", numeric: true, phone: 3, value: (x) => Math.round(x.confidence * 100),
+      cell: (x) => <ConfidenceBar value={x.confidence} /> },
+    { id: "waiting", header: "Waiting", value: (x) => x.created_at ?? null, sortValue: (x) => x.created_at ?? null, date: true, className: "whitespace-nowrap text-xs text-ink-muted",
+      cell: (x) => ageLabel(x.created_at ?? "", now), card: (x) => ageLabel(x.created_at ?? "", now) },
+  ];
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -307,7 +311,7 @@ function Detail({ item, busy, fix, onFix, rejectRef, onConfirm, onReject, onBack
 
 function QueueSkeleton() {
   return (
-    <div role="status" aria-label="Loading review queue" className="grid gap-4 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
+    <div role="status" aria-label="Loading review queue" className="grid gap-4 lg:grid-cols-[minmax(380px,520px)_minmax(0,1fr)]">
       <Card className="divide-y divide-line">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="space-y-2 px-4 py-3"><Skeleton className="h-4 w-1/2" /><Skeleton className="h-4 w-1/3" /><Skeleton className="h-2 w-full" /></div>
@@ -376,6 +380,7 @@ export function ReviewView() {
   }
 
   const selected = items?.find((x) => x.id === selectedId) ?? items?.[0] ?? null;
+  const columns = useMemo(() => reviewColumns(now, selected?.id ?? null, (x) => { setSelectedId(x.id); setMobileOpen(true); }), [now, selected?.id]);
   const manufacturer = selected && fix.id === selected.id ? fix.manufacturer : "";
 
   /** Remove the item now and move to the next one; put it back if the server says no. */
@@ -460,18 +465,17 @@ export function ReviewView() {
           action={kind !== "all" && counts.all > 0 ? <Button onClick={() => changeKind("all")}>Show all kinds</Button> : undefined} />
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-line px-4 py-2">
                 <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Proposals</h2>
                 <span className="text-xs tabular-nums text-ink-faint">{items.length}</span>
               </div>
-              <ul className="divide-y divide-line" aria-label="Proposals waiting for review">
-                {items.map((x) => (
-                  <ListItem key={x.id} item={x} now={now} selected={x.id === selected?.id}
-                    onSelect={() => { setSelectedId(x.id); setMobileOpen(true); }} />
-                ))}
-              </ul>
+              <div className="p-3">
+                <DataTable<ReviewItem> tableId="review-queue" label="Proposals waiting for review" noun={{ one: "proposal", many: "proposals" }}
+                  columns={columns} rows={items} rowId={(x) => x.id} activeId={selected?.id ?? null} jkKeys={false}
+                  onRowOpen={(x) => { setSelectedId(x.id); setMobileOpen(true); }} csvName="review-queue" maxHeightClass="max-h-[65vh]" />
+              </div>
               {cursor && <div className="border-t border-line px-4 py-2"><Button size="sm" onClick={loadMore}>Load more</Button></div>}
             </Card>
             <p className="hidden items-center gap-1.5 px-1 text-xs text-ink-muted md:flex" aria-label="Keyboard shortcuts">

@@ -1,58 +1,28 @@
 "use client";
-/** Machines and HMI screens index (brief 167): search, a line filter, a link to each machine or HMI setup, and an
- *  empty state that says how to add one. Read-only. */
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ErrorNotice } from "@/components/ui/error-notice";
-import { ButtonLink, Card, EmptyState, Input, PageHeader, Select } from "@/components/ui/primitives";
-import { SkeletonRows } from "@/features/plants/skeleton-list";
+/** Machines and HMI screens index (brief 167; table by brief 181): the shared DataTable over the machines the caller
+ *  can see, with line and plant filters, sorting, CSV export and a card per machine on a phone. Read-only. */
+import { useMemo } from "react";
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { loadAllMachines } from "./load";
-import { COPY, filterMachines, lineChoices, machineHref, type IndexKind } from "./logic";
+import { COPY, machineHref, type IndexKind, type IndexMachine } from "./logic";
 
 export function MachineIndex({ kind }: { kind: IndexKind }) {
   const copy = COPY[kind];
   const data = useLoad(loadAllMachines, []);
-  const [query, setQuery] = useState("");
-  const [lineId, setLineId] = useState("");
-  const rows = data.data;
-  const shown = useMemo(() => (rows ? filterMachines(rows, query, lineId || null) : []), [rows, query, lineId]);
-  const lines = useMemo(() => (rows ? lineChoices(rows) : []), [rows]);
+  const columns = useMemo<Column<IndexMachine>[]>(() => [
+    { id: "name", header: "Machine", value: (m) => m.name, pinned: true, phone: 1 },
+    { id: "line", header: "Line", value: (m) => m.lineName, filter: "select", phone: 2 },
+    { id: "plant", header: "Plant", value: (m) => m.plantName, filter: "select", phone: 3 },
+  ], []);
   return (
     <div className="mx-auto min-w-0 max-w-[1100px] space-y-4">
       <PageHeader eyebrow="Plant" title={copy.title} description={copy.description} />
-      {data.error != null ? <ErrorNotice error={data.error} /> : !rows ? <SkeletonRows rows={5} label={`Loading ${copy.title.toLowerCase()}`} /> : rows.length === 0 ? (
-        <EmptyState title={copy.emptyTitle} body={copy.emptyBody} action={<ButtonLink href="/lines" variant="secondary">Go to lines</ButtonLink>} />
-      ) : (
-        <>
-          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_16rem]">
-            <Input type="search" aria-label={`Search ${copy.title.toLowerCase()}`} placeholder="Search by machine, line or plant"
-              value={query} onChange={(e) => setQuery(e.target.value)} />
-            <Select aria-label="Line" value={lineId} onChange={(e) => setLineId(e.target.value)}>
-              <option value="">All lines</option>
-              {lines.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-            </Select>
-          </div>
-          <p className="text-sm text-ink-muted" role="status">{shown.length} of {rows.length} {rows.length === 1 ? "machine" : "machines"}</p>
-          {shown.length === 0 ? (
-            <EmptyState title="Nothing matches" body="Try a shorter search, or choose All lines." />
-          ) : (
-            <Card>
-              <ul className="divide-y divide-line" aria-label={copy.title}>
-                {shown.map((m) => (
-                  <li key={m.id} className="flex min-h-12 items-center justify-between gap-3 px-4 py-2.5">
-                    <span className="min-w-0">
-                      <Link href={machineHref(kind, m.id)} className="text-sm font-medium text-ink hover:underline">{m.name}</Link>
-                      <span className="block truncate text-xs text-ink-muted">{m.plantName} · {m.lineName}</span>
-                    </span>
-                    <ButtonLink href={machineHref(kind, m.id)} size="sm" variant="ghost">{copy.open}</ButtonLink>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-        </>
-      )}
+      <DataTable<IndexMachine> tableId={kind === "hmi" ? "hmi-machines" : "machines"} label={copy.title}
+        noun={{ one: "machine", many: "machines" }} columns={columns} rows={data.data} error={data.error}
+        rowId={(m) => m.id} rowHref={(m) => machineHref(kind, m.id)} csvName={kind === "hmi" ? "hmi-screens" : "machines"}
+        empty={<EmptyState title={copy.emptyTitle} body={copy.emptyBody} action={<ButtonLink href="/lines" variant="secondary">Go to lines</ButtonLink>} />} />
     </div>
   );
 }

@@ -20,7 +20,7 @@ test.describe("tidy pages (brief 143)", () => {
     await expect(answer).toContainText("417 minutes lost to stops in the pilot, 2 Nov to 1 Dec, down from 731 in the 30 days before the pilot, 3 Oct to 1 Nov.");
     await expect(page.locator("[data-key-number]").filter(visible)).toHaveCount(3);
     await expect(main(page).getByRole("link", { name: "Log a stop" }).first()).toBeVisible();
-    await expect(main(page).getByRole("list", { name: "Open stops" })).toContainText("Filler PLC cell faulted: infeed jam");
+    await expect(main(page).getByTestId("dt-line-open-stops")).toContainText("Filler PLC cell faulted: infeed jam");
     await expect(main(page).getByRole("region", { name: "Biggest loss" })).toContainText("Nothing open on Cap press for this yet.");
     // The OEE cockpit is still there, one click away.
     await expect(page.getByRole("region", { name: "Line cockpit" }).filter(visible)).toHaveCount(0);

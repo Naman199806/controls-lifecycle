@@ -13,7 +13,7 @@ import { Answer, Details, KeyNumber, KeyNumbers, PageQuestion, StatusDot } from 
 import { ButtonLink, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { LineCockpit } from "@/features/cockpit/cockpit";
 import { getFocusHome } from "@/features/focus/api";
-import { dayLabel, formatValue, isWeek, severityLabel } from "@/features/focus/logic";
+import { dayLabel, formatValue, isWeek } from "@/features/focus/logic";
 import { openActionItems } from "@/features/incidents/api";
 import { newIncidentHref } from "@/features/incidents/logic";
 import { getLineLive } from "@/features/live/api";
@@ -29,6 +29,7 @@ import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
 import type { LineCtx } from "./line-frame";
 import { FirstDayEmpty } from "@/features/onboarding/first-day-empty";
 import { LineTabs } from "./line-tabs";
+import { OpenStopsTable } from "./open-stops-table";
 
 const enc = encodeURIComponent;
 
@@ -96,19 +97,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
             <div className="p-4"><EmptyState title="No open stops" body="When a machine stops, log it here so the fix and its cause are kept for next time."
               action={<ButtonLink href={newIncidentHref({})} variant="secondary">Log a stop</ButtonLink>} /></div>
           ) : (
-            <ul className="divide-y divide-line" aria-label="Open stops">
-              {home.data.open_stops.map((s) => (
-                <li key={s.id} className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="min-w-0">
-                    <Link href={`/incidents/${enc(s.id)}`} className="text-sm font-medium text-ink hover:underline">{s.title}</Link>
-                    <span className="block text-xs text-ink-muted">
-                      {severityLabel(s.severity)}{s.fault_code ? ` · ${s.fault_code}` : ""} · since {dayLabel(s.started_at)}
-                    </span>
-                  </span>
-                  {s.machine_id && <Link href={`/machines/${enc(s.machine_id)}`} className="text-xs text-ink-muted hover:text-ink hover:underline">{s.machine}</Link>}
-                </li>
-              ))}
-            </ul>
+            <OpenStopsTable stops={home.data.open_stops} lineId={line.id} />
           )}
         </section>
 
