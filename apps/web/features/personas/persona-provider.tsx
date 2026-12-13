@@ -5,9 +5,10 @@
  * the shell shows the full sidebar. If /me/profile cannot answer, the persona comes from the tenant role and this
  * browser's own choice, so switching still works.
  */
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTenant } from "@/features/tenants/tenant-provider";
 import { fallbackProfile, getMyProfile, resetMyProfile, setFallback, setMyLines as saveMyLines, setMyProfile } from "./api";
+import { migratedPersona, ROLE_KEY } from "@/features/roles/logic";
 import { isAdminRole, type Persona, type Profile } from "./logic";
 
 interface PersonaState {
@@ -48,6 +49,19 @@ export function PersonaProvider({ children }: { children: ReactNode }) {
     try { setProfile(await setMyProfile(patch)); }
     catch { setOffline(true); setProfile(setFallback(userId, role, patch)); }
   }, [offline, userId, role]);
+
+  // Brief 183: the old separate role preference moves into the persona once, then the key is gone.
+  const migrated = useRef(false);
+  useEffect(() => {
+    if (!profile || migrated.current) return;
+    migrated.current = true;
+    let raw: string | null = null;
+    try { raw = window.localStorage.getItem(ROLE_KEY); } catch { return; }
+    const p = migratedPersona(raw);
+    if (raw == null) return;
+    try { window.localStorage.removeItem(ROLE_KEY); } catch { /* blocked storage: nothing to clean */ }
+    if (p && (p !== profile.persona || profile.persona_source !== "chosen")) queueMicrotask(() => { void update({ persona: p }); });
+  }, [profile, update]);
 
   const setPersona = useCallback((p: Persona) => update({ persona: p }), [update]);
   const setHomeLine = useCallback((lineId: string | null) => update({ home_line_id: lineId }), [update]);

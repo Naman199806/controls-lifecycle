@@ -6,6 +6,11 @@
  * Every `/lines/[id]/...` route belongs to exactly one tab or More item; the active one comes from the URL.
  * Pure: unit-tested in features/machines/tabs.test.ts together with the machine map.
  */
+import type { HomeRole } from "../../components/shell/nav-items";
+
+/** Who is looking (brief 183). Owners and admins (admin === true) see every tab; no role (loading) sees every tab. */
+export interface RoleView { role?: HomeRole | null; admin?: boolean | null }
+
 export type LineSectionKey = "overview" | "equipment" | "work" | "improve" | "handover" | "hub" | "more";
 export type LineSubKey =
   | "work" | "pm"
@@ -55,9 +60,32 @@ const MORE_MAP: { label: string; items: Row[] }[] = [
 
 const enc = encodeURIComponent;
 
-export function lineSections(lineId: string): Section<LineSectionKey, LineSubKey>[] {
+/**
+ * Brief 183: the line tabs and More groups each role sees. Hidden is not blocked: every page still opens by its URL.
+ * The manager has no Work tab (Fix is not theirs) and no shift or setup checks; maintenance has no Improve tab, no
+ * Plan and buy and no setup checks; the line owner sees everything but the setup checks. Admins see all.
+ */
+const LINE_VIEW: Record<HomeRole, { tabs: LineSectionKey[]; groups: string[] }> = {
+  manager: { tabs: ["overview", "equipment", "improve", "handover", "hub"], groups: ["What the line knows", "Safety and people", "Plan and buy"] },
+  maintenance: { tabs: ["overview", "equipment", "work", "handover", "hub"], groups: ["Run the shift", "What the line knows", "Safety and people"] },
+  "line-owner": { tabs: LINE_SECTION_KEYS, groups: ["Run the shift", "What the line knows", "Safety and people", "Plan and buy"] },
+};
+
+const seesTab = (v: RoleView | undefined, key: LineSectionKey) => !v?.role || v.admin === true || LINE_VIEW[v.role].tabs.includes(key);
+const seesGroup = (v: RoleView | undefined, label: string) => !v?.role || v.admin === true || LINE_VIEW[v.role].groups.includes(label);
+
+/** True when this view's tabs do not hold the page a path belongs to (it still opens, with a banner). */
+export function lineTabHidden(pathname: string, lineId: string, v: RoleView | undefined): boolean {
+  const a = activeLineSection(pathname, lineId);
+  if (!a) return false;
+  if (a.section !== "more") return !seesTab(v, a.section);
+  const group = MORE_MAP.find((g) => g.items.some(([key]) => key === a.sub));
+  return !!group && !seesGroup(v, group.label);
+}
+
+export function lineSections(lineId: string, view?: RoleView): Section<LineSectionKey, LineSubKey>[] {
   const base = `/lines/${enc(lineId)}`;
-  return LINE_MAP.map((s) => ({
+  return LINE_MAP.filter((s) => seesTab(view, s.key)).map((s) => ({
     key: s.key, label: s.label, description: s.description,
     href: s.seg ? `${base}/${s.seg}` : base,
     subs: s.subs.map(([key, label, seg]) => ({ key, label, href: `${base}/${seg}` })),
@@ -65,9 +93,9 @@ export function lineSections(lineId: string): Section<LineSectionKey, LineSubKey
 }
 
 /** The line's More menu: every page that is not one of the four tabs, grouped. */
-export function lineMore(lineId: string): MoreGroup<LineSubKey>[] {
+export function lineMore(lineId: string, view?: RoleView): MoreGroup<LineSubKey>[] {
   const base = `/lines/${enc(lineId)}`;
-  return MORE_MAP.map((g) => ({ label: g.label, items: g.items.map(([key, label, seg]) => ({ key, label, href: `${base}/${seg}` })) }));
+  return MORE_MAP.filter((g) => seesGroup(view, g.label)).map((g) => ({ label: g.label, items: g.items.map(([key, label, seg]) => ({ key, label, href: `${base}/${seg}` })) }));
 }
 
 const SEG_TO: Record<string, { section: LineSectionKey; sub: LineSubKey | null }> = Object.fromEntries([
@@ -96,14 +124,16 @@ export function activeLineSection(pathname: string, lineId: string): ActiveSecti
 }
 
 /** Every page as "Tab › Page" (or "More › Group") for search, with its URL for one line. */
-export function lineDestinations(lineId: string): { label: string; section: string; href: string }[] {
+export function lineDestinations(lineId: string, view?: RoleView): { label: string; section: string; href: string }[] {
   return [
-    ...lineSections(lineId).flatMap((s) =>
+    ...lineSections(lineId, view).flatMap((s) =>
       s.subs.length ? s.subs.map((p) => ({ label: p.label, section: s.label, href: p.href })) : [{ label: s.label, section: s.label, href: s.href }]),
-    ...lineMore(lineId).flatMap((g) => g.items.map((p) => ({ label: p.label, section: `More › ${g.label}`, href: p.href }))),
+    ...lineMore(lineId, view).flatMap((g) => g.items.map((p) => ({ label: p.label, section: `More › ${g.label}`, href: p.href }))),
     // Old names people still search for: both open the Handover tab (brief 180).
-    { label: "Shift report", section: "Handover", href: `/lines/${enc(lineId)}/shift` },
-    { label: "Daily meeting", section: "Handover", href: `/lines/${enc(lineId)}/shift?view=day` },
+    ...(seesTab(view, "handover") ? [
+      { label: "Shift report", section: "Handover", href: `/lines/${enc(lineId)}/shift` },
+      { label: "Daily meeting", section: "Handover", href: `/lines/${enc(lineId)}/shift?view=day` },
+    ] : []),
   ];
 }
 

@@ -9,7 +9,8 @@ import { Badge, PageHeader, cx } from "@/components/ui/primitives";
 import { usePersona } from "@/features/personas/persona-provider";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
-import { ROLE_HINT, ROLE_LABEL, RoleSwitch, type Role } from "@/features/roles";
+import { focusRoleControl, ROLE_HINT, ROLE_LABEL, type Role } from "@/features/roles";
+import { useShell } from "@/components/shell/shell-state";
 import { API_CONFIGURED } from "@/lib/api";
 import { loadRoleCards } from "./role-load";
 import type { RoleCard } from "./role-home";
@@ -31,11 +32,13 @@ function Card({ c }: { c: RoleCard }) {
 
 export function RoleHome({ role }: { role: Role }) {
   const { homeLineId } = usePersona();
+  const { setDrawerOpen } = useShell();
   const data = useLoad(() => loadRoleCards(role, homeLineId), [role, homeLineId]);
   return (
     <div className="mx-auto max-w-[1400px] space-y-5" data-role-home={role}>
       <PageHeader title={`Home · ${ROLE_LABEL[role]}`} description={ROLE_HINT[role]}
-        actions={<>{!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}<RoleSwitch /></>} />
+        actions={<>{!API_CONFIGURED && <Badge tone="info">Sample data</Badge>}<button type="button" data-change-role onClick={() => { if (!focusRoleControl()) setDrawerOpen(true); }}
+          className="min-h-11 rounded-md px-2 text-sm text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-9">Change role</button></>} />
       {data.error != null ? <ErrorNotice error={data.error} />
         : !data.data ? <SkeletonRows rows={3} label="Loading what needs you today" />
         : <div className="grid gap-4 md:grid-cols-3">{data.data.map((c) => <Card key={c.key} c={c} />)}</div>}

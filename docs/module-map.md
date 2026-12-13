@@ -12,7 +12,7 @@ Verdicts: **Main** = in the main sidebar, **More** = under "More tools" (shut by
 ## Sidebar
 
 Home stays on top, alone. Then five sections and "More tools" (6 sections in all, at most 6 items each).
-Order follows the person's role; the section holding the page is always open; open/shut is remembered.
+Order and content follow the person's role (next section); the section holding the page is always open; open/shut is remembered.
 
 | Section | Item | Opens | Job | Who | Verdict |
 |---|---|---|---|---|---|
@@ -44,6 +44,46 @@ Order follows the person's role; the section holding the page is always open; op
 
 Not in the sidebar on purpose (sign-in, other audiences): `/login`, `/auth`, `/invite`, `/try`, `/embed`,
 `/onboarding`, `/oem/*` (OEM portal), `/design`, `/it-review/<token>` (IT reviewer's page, lights Settings).
+
+## One role, and what each role sees (brief 183)
+
+The sidebar's **Role** control is the only place a role is switched (Line owner, Plant manager, Maintenance). The role is
+the persona (line owner = engineer), one setting; the old separate `rl.role.v1` preference is moved into it once.
+Code: `ROLE_NAV` in `components/shell/nav-items.ts`, `LINE_VIEW` in `features/lines/tabs.ts`.
+
+| Section | Plant manager | Maintenance | Line owner |
+|---|---|---|---|
+| My line | Plants and lines | all four (lines included: line pages hold the stops and handover it uses) | all four |
+| Fix | – | all four | Work orders, Incidents |
+| Improve | all three (Results are the Reports) | – | all three |
+| Parts | – | all four | – |
+| Data & setup | owners and admins only (all three roles) | owners and admins only | owners and admins only |
+| More tools | – | – | – |
+
+Hidden is not blocked: a page outside the role opens by its address (inbox links, shared links) under a thin banner
+"This page is usually used by <role>. Switch role"; API scopes still decide what anyone may do. Search (Ctrl K) does not
+list pages outside the role; machines, faults, parts and work orders are still found. Line tabs follow the same rule:
+the manager has no Work tab, maintenance has no Improve tab, the line owner has no "Check the setup" group; admins see all.
+
+## One role, and what each role sees (brief 183)
+
+The sidebar's **Role** control is the only place a role is switched (Line owner, Plant manager, Maintenance). The role is
+the persona (line owner = engineer), one setting; the old separate `rl.role.v1` preference is moved into it once.
+Code: `ROLE_NAV` in `components/shell/nav-items.ts`, `LINE_VIEW` in `features/lines/tabs.ts`.
+
+| Section | Plant manager | Maintenance | Line owner |
+|---|---|---|---|
+| My line | Plants and lines | all four (lines included: line pages hold the stops and handover it uses) | all four |
+| Fix | – | all four | Work orders, Incidents |
+| Improve | all three (results are the Reports) | – | all three |
+| Parts | – | all four | – |
+| Data & setup | owners and admins only | owners and admins only | owners and admins only |
+| More tools | – | – | – |
+
+Hidden is not blocked: a page outside the role opens by its address (inbox links, shared links) under a thin banner
+"This page is usually used by <role>. Switch role"; API scopes still decide what anyone may do. Search (Ctrl K) does not
+list pages outside the role; machines, faults, parts and work orders are still found. Line tabs follow the same rule:
+the manager has no Work tab, maintenance has no Improve tab, the line owner has no "Check the setup" group; admins see all.
 
 ## Line tabs
 

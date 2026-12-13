@@ -19,6 +19,7 @@ import { focusKeep, HOME_ITEM, isActive, phoneBar, pendingLabel, sidebarSections
 import { NavSearch, NavSearchResults } from "./nav-search";
 import { NavLink, NavSectionBlock, RailSection, useSectionState } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
+import { RoleBanner } from "./role-banner";
 import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
 import { usePendingCount } from "./use-pending-count";
@@ -72,6 +73,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <Suspense fallback={<div data-shell-chrome className="h-12 border-b border-line bg-surface" />}><ContextBar /></Suspense>
         <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-6 pt-5 md:px-8 md:py-7">
           <StaleDataNote />
+          <Suspense fallback={null}><RoleBanner /></Suspense>
           {children}
         </main>
         <ServerStatusFooter className="mb-24 md:mb-0" />

@@ -18,13 +18,15 @@ const shotsDir = "../../docs/screenshots/104";
 const CATALOG = /\b\d{2,4}[A-Z]?-[A-Z]{1,3}\d/;
 const PLC_TERMS = /\b(PLC|L5X|ladder|rung|firmware|controller tag|I\/O module)\b/i;
 
+// `auto`: the persona is the starting one, not picked by the person, so Home keeps its per-persona landing (brief 183:
+// a persona the person picked opens the role's Home instead; that is covered by home-by-role and role-nav).
 async function as(page: Page, profile: { persona: string; home_line_id?: string | null }) {
   // Seed once per tab, like a real login: later navigations keep what the user changed (My lines, Workspace).
   await page.addInitScript(([k, v]) => {
     if (window.sessionStorage.getItem("cl.test.seeded")) return;
     window.localStorage.setItem(k, v);
     window.sessionStorage.setItem("cl.test.seeded", "1");
-  }, [KEY, JSON.stringify(profile)] as const);
+  }, [KEY, JSON.stringify({ ...profile, auto: true })] as const);
 }
 
 async function sidebar(page: Page) {
@@ -63,7 +65,7 @@ async function shoot(page: Page, name: string) {
 }
 
 test.describe("personas", () => {
-  test("engineer: lands on their line, full engineering sidebar", async ({ page }) => {
+  test("engineer: lands on their line, the line owner's sidebar", async ({ page }) => {
     await as(page, { persona: "engineer", home_line_id: LINE.id });
     await page.goto("/");
     await expect(page).toHaveURL(/\/$/);                                                       // Home stays Home
@@ -72,9 +74,9 @@ test.describe("personas", () => {
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
     await expect(page.getByRole("heading", { level: 1, name: LINE.name })).toBeVisible();
     await expect(await openSections(page, ["My line", "Fix", "Improve"])).toHaveText(["Home", "Plants and lines", "Machines", "Floor view", "Walkdown",
-      "Work orders", "Incidents", "My work", "Capture a fix",
+      "Work orders", "Incidents",
       /^Review/, /^Alerts/, "Reports", ...DATA_ADMIN]);
-    await expect(page.getByRole("combobox", { name: "Switch workspace" })).toHaveValue("engineer");
+    await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("engineer");
     await expect(page.getByRole("navigation", { name: "Line sections" }).getByRole("link"))
       .toHaveText(["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"]);   // briefs 143, 178
     await shoot(page, "engineer");
@@ -85,7 +87,7 @@ test.describe("personas", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
-    await expect(await openSections(page, ["Fix"])).toHaveText(["Home", "Work orders", "Incidents", "My work", "Capture a fix", ...DATA_ADMIN]);
+    await expect(await openSections(page, ["Improve"])).toHaveText(["Home", /^Review/, /^Alerts/, "Reports", ...DATA_ADMIN]);   // brief 183: no Fix for a manager
     const banner = page.getByRole("alert").filter({ hasText: "Abnormal downtime today" });
     await expect(banner).toContainText("Packaging line 2");
     await expect(banner).toContainText("more than 2× the line's median daily downtime");
@@ -135,18 +137,19 @@ test.describe("personas", () => {
     await expect(page.getByRole("navigation", { name: "Phone" }).getByRole("link")).toHaveText(["My work", "Incidents", "Spares"]);
   });
 
-  test("switching workspace in the sidebar changes landing and sidebar; any page is still reachable", async ({ page }) => {
+  test("switching role in the sidebar opens that role's Home; any page is still reachable", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("combobox", { name: "Switch workspace" })).toHaveValue("engineer");
-    await page.getByRole("combobox", { name: "Switch workspace" }).selectOption("manager");
-    await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("engineer");
+    await page.getByRole("combobox", { name: "Role" }).selectOption("manager");
+    await expect(page.getByRole("heading", { level: 1, name: "Home · Plant manager" })).toBeVisible();
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
-    // A manager can still open any machine page they may see (search, links): personas shape, never block.
+    await expect(page.getByRole("heading", { level: 1, name: "Home · Plant manager" })).toBeVisible();
+    // A manager can still open any machine page (search, links): roles shape, never block.
     await page.goto("/machines/mach-press/troubleshoot");
     await expect(page.getByRole("button", { name: "More · Ask / fault code" })).toBeVisible();             // brief 143: under More
-    await page.getByRole("combobox", { name: "Switch workspace" }).selectOption("maintenance");
-    await expect(page).toHaveURL(/\/my-work$/);
+    await page.getByRole("combobox", { name: "Role" }).selectOption("maintenance");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Home · Maintenance" })).toBeVisible();
   });
 
   test("context bar: each switcher opens and picks a sibling, keeping the section", async ({ page }) => {

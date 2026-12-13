@@ -1,6 +1,7 @@
 /**
- * Roles (brief 173): who is looking at Home. A role only shapes what Home leads with and the order of the sidebar;
- * it is not a permission (the API scopes decide what anyone may do) and no page is hidden by it. Pure: unit-tested.
+ * Roles (brief 173, 183): who is looking. A role is the persona under another name (line owner = engineer), 1:1: the
+ * persona is the single source of truth. It shapes Home and which sidebar sections and tabs show; it is not a permission
+ * (the API scopes decide what anyone may do) and no page is blocked by it. Pure: unit-tested.
  */
 import type { Persona } from "../personas/logic";
 
@@ -20,7 +21,7 @@ export const ROLE_HINT: Record<Role, string> = {
   "line-owner": "Your line: minutes lost today and this week, the biggest loss, open stops.",
 };
 
-/** localStorage key of the preference (per browser; the API has no per-user setting for it yet). */
+/** The pre-183 localStorage key of the separate role preference. Read once, moved into the persona, then ignored. */
 export const ROLE_KEY = "rl.role.v1";
 
 export function isRole(v: unknown): v is Role {
@@ -32,10 +33,21 @@ export function parseRole(raw: string | null | undefined): Role | null {
   return isRole(raw) ? raw : null;
 }
 
-/** The role that fits a persona (brief 104), used until the person picks one. */
+/** The role of a persona (1:1). */
 export function roleForPersona(persona: Persona | null | undefined): Role | null {
   if (persona === "manager") return "manager";
   if (persona === "maintenance") return "maintenance";
   if (persona === "engineer") return "line-owner";
   return null;
+}
+
+/** The persona of a role (1:1; the line owner is the engineer persona). */
+export function personaForRole(role: Role): Persona {
+  return role === "manager" ? "manager" : role === "maintenance" ? "maintenance" : "engineer";
+}
+
+/** The persona a stored pre-183 role preference migrates to, or null when nothing valid is stored. */
+export function migratedPersona(raw: string | null | undefined): Persona | null {
+  const r = parseRole(raw);
+  return r ? personaForRole(r) : null;
 }

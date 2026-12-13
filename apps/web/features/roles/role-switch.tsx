@@ -1,22 +1,7 @@
 "use client";
-/** The role picker: a first-visit card on Home and a small switch for changing it later (brief 173). */
-import { cx } from "@/components/ui/primitives";
-import { ROLES, ROLE_HINT, ROLE_LABEL, type Role } from "./logic";
+/** The first-visit role card on Home (brief 173). Changing the role later is the sidebar's Role control (brief 183). */
+import { ROLE_HINT, ROLE_LABEL, type Role } from "./logic";
 import { useRole } from "./use-role";
-
-export function RoleSwitch({ className }: { className?: string }) {
-  const { role, setRole } = useRole();
-  return (
-    <div role="radiogroup" aria-label="Your role" className={cx("inline-flex rounded-md border border-line bg-surface p-0.5", className)}>
-      {ROLES.map((r) => (
-        <button key={r} type="button" role="radio" aria-checked={role === r} data-role-option={r} onClick={() => setRole(r)}
-          className={cx("min-h-11 rounded px-3 text-sm md:min-h-9", role === r ? "bg-accent text-white" : "text-ink hover:bg-surface-sunken")}>
-          {ROLE_LABEL[r]}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 /** First visit: one question, three answers. Shown until a role is chosen. */
 export function RoleCard() {

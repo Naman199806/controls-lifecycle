@@ -1,0 +1,47 @@
+"use client";
+/**
+ * Brief 183: a page outside the person's role still opens (a link from the inbox, a shared link); a thin banner says
+ * who usually uses it and offers the Role control. No 404 and no permission change: the API scopes decide what anyone
+ * may do.
+ */
+import { usePathname } from "next/navigation";
+import { usePersona } from "@/features/personas/persona-provider";
+import { lineTabHidden, type RoleView } from "@/features/lines/tabs";
+import { focusRoleControl, ROLE_LABEL, ROLES, useRole } from "@/features/roles";
+import { pageHiddenForRole, rolesForPath, type HomeRole } from "./nav-items";
+import { useShell } from "./shell-state";
+
+const lineOf = (path: string) => /^\/lines\/([^/?#]+)/.exec(path)?.[1] ?? null;
+
+/** The roles that have this page in their sidebar or line tabs (pure; unit-tested). */
+export function rolesUsingPath(pathname: string): HomeRole[] {
+  const lineId = lineOf(pathname);
+  if (lineId) return ROLES.filter((r) => !lineTabHidden(pathname, decodeURIComponent(lineId), { role: r, admin: false }));
+  return ROLES.filter((r) => rolesForPath(pathname).includes(r));
+}
+
+/** True when the page is outside this person's role (pure; unit-tested). */
+export function outsideRole(pathname: string, view: RoleView): boolean {
+  if (!view.role) return false;
+  const lineId = lineOf(pathname);
+  if (lineId) return lineTabHidden(pathname, decodeURIComponent(lineId), view) || pageHiddenForRole(pathname, view.role, view.admin);
+  return pageHiddenForRole(pathname, view.role, view.admin);
+}
+
+export function RoleBanner() {
+  const pathname = usePathname() ?? "/";
+  const { role } = useRole();
+  const { admin } = usePersona();
+  const { setDrawerOpen } = useShell();
+  if (!outsideRole(pathname, { role, admin })) return null;
+  const users = rolesUsingPath(pathname);
+  return (
+    <div data-role-banner role="status" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line bg-surface-sunken px-3 py-1.5 text-sm text-ink-muted">
+      <span>This page is usually used by {users.length ? users.map((r) => ROLE_LABEL[r]).join(" or ") : "admins"}.</span>
+      {users.length > 0 && (
+        <button type="button" onClick={() => { if (!focusRoleControl()) setDrawerOpen(true); }}
+          className="min-h-11 text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0">Switch role</button>
+      )}
+    </div>
+  );
+}

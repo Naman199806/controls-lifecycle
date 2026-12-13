@@ -5,17 +5,19 @@ import { expect, test, type Page } from "@playwright/test";
  * action; switching role swaps Home in place (no reload); the sidebar order follows the role and no item disappears.
  */
 
-const ROLE_KEY = "rl.role.v1";
 const PERSONA_KEY = "cl.persona.v1";
+const PERSONA_OF: Record<string, string> = { manager: "manager", maintenance: "maintenance", "line-owner": "engineer" };
 
+/** Brief 183: the role is the persona. null = nobody picked yet (no stored persona). */
 async function as(page: Page, role: string | null) {
-  await page.addInitScript(([rk, role, pk]) => {
+  await page.addInitScript(([pk, persona]) => {
     if (window.sessionStorage.getItem("cl.test.seeded")) return;
-    window.localStorage.setItem(pk, JSON.stringify({ persona: "engineer", home_line_id: "line-a1" }));
-    if (role) window.localStorage.setItem(rk, role);
+    if (persona) window.localStorage.setItem(pk, JSON.stringify({ persona, home_line_id: "line-a1" }));
     window.sessionStorage.setItem("cl.test.seeded", "1");
-  }, [ROLE_KEY, role, PERSONA_KEY] as const);
+  }, [PERSONA_KEY, role ? PERSONA_OF[role] : ""] as const);
 }
+
+const roleControl = (page: Page) => page.getByRole("combobox", { name: "Role" });
 
 const cards = (page: Page) => page.locator("[data-role-card]");
 
@@ -65,11 +67,12 @@ test.describe("home by role @ 1440", () => {
     await page.goto("/");
     await expectCards(page, ["downtime", "look-at", "pilot"]);
     await page.evaluate(() => { (window as unknown as { __same?: boolean }).__same = true; });
-    await page.getByRole("radio", { name: "Maintenance" }).click();
+    await roleControl(page).selectOption("maintenance");
     await expectCards(page, ["stops", "repeats", "spares"]);
     await expect(page.locator("[data-role-home=maintenance]")).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);   // same document: no reload
-    await page.getByRole("radio", { name: "Line owner" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await roleControl(page).selectOption("engineer");
     await expectCards(page, ["lost", "biggest", "stops"]);
     await page.reload();
     await expectCards(page, ["lost", "biggest", "stops"]);
@@ -81,19 +84,19 @@ test.describe("home by role @ 1440", () => {
     await expect(page.locator("[data-role-card-picker]")).toBeVisible();
     await page.locator("[data-role-pick=maintenance]").click();
     await expectCards(page, ["stops", "repeats", "spares"]);
+    await expect(roleControl(page)).toHaveValue("maintenance");
     await expect(page.locator("[data-role-card-picker]")).toHaveCount(0);
   });
 
-  test("the sidebar follows the role and no item disappears", async ({ page }) => {
+  test("the sidebar follows the role: each role's sections lead and only its own show", async ({ page }) => {
     const nav = page.getByRole("navigation", { name: "Primary" });
     const sections = async () => (await nav.locator("button[aria-expanded]").allInnerTexts()).map((t) => t.split("\n")[0].trim());
     await as(page, "maintenance");
     await page.goto("/");
     await expect(page.locator("[data-role-home]")).toBeVisible();
-    const maint = await sections();
-    expect(maint[0]).toMatch(/^fix/i);
-    await page.getByRole("radio", { name: "Plant manager" }).click();
+    expect((await sections())[0]).toMatch(/^fix/i);
+    await roleControl(page).selectOption("manager");
     await expect.poll(async () => (await sections())[0]).toMatch(/^improve/i);
-    expect([...(await sections())].sort()).toEqual([...maint].sort());
+    expect((await sections()).some((t) => /^fix/i.test(t))).toBe(false);
   });
 });

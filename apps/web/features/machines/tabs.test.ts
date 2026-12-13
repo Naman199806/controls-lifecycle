@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { appRoutes, sample } from "../../components/shell/route-list";
 import { activeMachineSection, badgeText, MACHINE_SECTION_KEYS, machineDestinations, machineMore, machineSections } from "./tabs";
 import { placeOf } from "../lines/hierarchy";
-import { activeLineSection, activePlantSection, LINE_SECTION_KEYS, lineDestinations, lineMore, lineSections, plantSections } from "../lines/tabs";
+import { activeLineSection, activePlantSection, LINE_SECTION_KEYS, lineDestinations, lineTabHidden, lineMore, lineSections, plantSections } from "../lines/tabs";
 
 test("line: six tabs (Overview, Equipment, Work, Improve, Handover, Line main), pills as in brief 143/178", () => {
   const s = lineSections("line-a1");
@@ -171,4 +171,26 @@ test("badges only above zero", () => {
   assert.equal(badgeText(null), null);
   assert.equal(badgeText(3), "3");
   assert.equal(badgeText(120), "99+");
+});
+
+test("brief 183: each role sees its line tabs and More groups; admins and no role see all", () => {
+  const tabs = (v?: Parameters<typeof lineSections>[1]) => lineSections("l1", v).map((s) => s.key);
+  assert.equal(tabs().length, 6);
+  assert.equal(tabs({ role: "manager", admin: false }).includes("work"), false);
+  assert.equal(tabs({ role: "maintenance", admin: false }).includes("improve"), false);
+  assert.equal(tabs({ role: "line-owner", admin: false }).length, 6);
+  assert.equal(tabs({ role: "manager", admin: true }).length, 6);
+  const groups = (v?: Parameters<typeof lineMore>[1]) => lineMore("l1", v).map((g) => g.label);
+  assert.equal(groups().length, 5);
+  assert.equal(groups({ role: "maintenance", admin: false }).includes("Plan and buy"), false);
+  assert.equal(groups({ role: "manager", admin: false }).includes("Run the shift"), false);
+  assert.equal(groups({ role: "line-owner", admin: false }).includes("Check the setup"), false);
+  assert.equal(groups({ role: "line-owner", admin: true }).includes("Check the setup"), true);
+  // search follows the same rule
+  assert.equal(lineDestinations("l1", { role: "manager", admin: false }).some((d) => d.label === "Simulate"), false);
+  assert.equal(lineDestinations("l1").some((d) => d.label === "Simulate"), true);
+  // hidden is not blocked: the page maps to its tab and is flagged
+  assert.equal(lineTabHidden("/lines/l1/work", "l1", { role: "manager", admin: false }), true);
+  assert.equal(lineTabHidden("/lines/l1/work", "l1", { role: "maintenance", admin: false }), false);
+  assert.equal(lineTabHidden("/lines/l1/simulate", "l1", { role: "line-owner", admin: false }), true);
 });

@@ -12,6 +12,8 @@ export function seedTenants(): MockTenantDb {
     tenants: [
       { id: "0193a000-0000-7000-8000-00000000acme", name: "Acme Plastics", role: "owner" },
       { id: "0193a000-0000-7000-8000-0000000north", name: "Northwind Foods", role: "admin" },
+      // Brief 183: a company where the demo user is a plain member (no Data & setup, no Settings), for role specs.
+      { id: "0193a000-0000-7000-8000-0000lakeside", name: "Lakeside Bottling", role: "member" },
     ],
     members: {
       "0193a000-0000-7000-8000-00000000acme": [
@@ -23,6 +25,10 @@ export function seedTenants(): MockTenantDb {
         { user_id: "0193b000-0000-7000-8000-0000000000n1", role: "owner", email: "j.lindqvist@northwind.example", name: "Jonas Lindqvist" },
         { user_id: MOCK_USER_ID, role: "admin", email: "dana.whitfield@acme-plastics.example", name: "Dana Whitfield" },
         { user_id: "0193b000-0000-7000-8000-0000000000n3", role: "member", email: "planner@northwind.example", name: "Mei Tanaka" },
+      ],
+      "0193a000-0000-7000-8000-0000lakeside": [
+        { user_id: "0193b000-0000-7000-8000-0000000000l1", role: "owner", email: "owner@lakeside.example", name: "Sam Lake" },
+        { user_id: MOCK_USER_ID, role: "member", email: "dana.whitfield@acme-plastics.example", name: "Dana Whitfield" },
       ],
     },
     invites: {},

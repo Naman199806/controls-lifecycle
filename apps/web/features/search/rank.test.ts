@@ -78,3 +78,12 @@ test("page entries: every sidebar item and every line and machine section, scope
   assert.equal(noLine.some((p) => p.label === "PLC logic"), false, "machine pages need a machine");
   assert.equal(new Set(withLine.map((p) => `${p.label}|${p.href}`)).size, withLine.length, "no duplicates");
 });
+
+test("brief 183: pages outside the role are not listed; no role lists them all", () => {
+  const labels = (view?: Parameters<typeof pageEntries>[1]) => pageEntries({ lineId: "l1" }, view).map((p) => p.label);
+  assert.equal(labels().includes("Spares"), true);
+  assert.equal(labels({ role: "manager", admin: false }).includes("Spares"), false);
+  assert.equal(labels({ role: "manager", admin: false }).includes("Reports"), true);
+  assert.equal(labels({ role: "manager", admin: false }).includes("Simulate"), false);
+  assert.equal(labels({ role: "manager", admin: true }).includes("Settings"), true);
+});

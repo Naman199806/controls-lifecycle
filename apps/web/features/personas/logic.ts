@@ -14,8 +14,8 @@ export type LineRole = "owner" | "member";
 export const PERSONAS: Persona[] = ["engineer", "manager", "maintenance"];
 
 export const PERSONA_LABEL: Record<Persona, string> = {
-  engineer: "Line engineer",
-  manager: "Manager",
+  engineer: "Line owner",
+  manager: "Plant manager",
   maintenance: "Maintenance",
 };
 

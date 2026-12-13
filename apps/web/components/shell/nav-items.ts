@@ -229,12 +229,57 @@ export function roleOrdered(sections: NavSection[], role: HomeRole | null | unde
 }
 
 /**
+ * Brief 183: what each role sees in the sidebar. A section lists the hrefs the role sees ("all" = every item).
+ * Sections not listed are hidden for the role. Hidden is not blocked: every page still opens by its URL (the shell
+ * shows a thin banner), and the API scopes decide what anyone may do. Owners and admins also see Data & setup.
+ * Maintenance also sees Plants and lines (a reason, see the PR): line pages hold the stops, work and handover it uses.
+ */
+export const ROLE_NAV: Record<HomeRole, Partial<Record<SectionKey, string[] | "all">>> = {
+  manager: { plant: ["/lines"], improve: "all" },
+  maintenance: { plant: "all", maintenance: "all", parts: "all" },
+  "line-owner": { plant: "all", maintenance: ["/work-orders", "/incidents"], improve: "all" },
+};
+
+/** True when this role's sidebar holds the item. No role (still loading) sees everything. */
+export function roleSeesItem(role: HomeRole | null | undefined, admin: boolean | null | undefined, section: SectionKey, item: NavItem): boolean {
+  if (!role) return true;
+  if (section === "data" && admin === true) return true;
+  const rule = ROLE_NAV[role][section];
+  return rule === "all" || (Array.isArray(rule) && rule.includes(item.href));
+}
+
+/** The section holding a module, or null (Home). */
+export function sectionKeyOfItem(item: NavItem): SectionKey | null {
+  return NAV_SECTIONS.find((s) => s.items.includes(item))?.key ?? null;
+}
+
+/** Whether a path belongs to a module this role's sidebar does not hold. Home and pages outside the sidebar are never hidden. */
+export function pageHiddenForRole(pathname: string | null | undefined, role: HomeRole | null | undefined, admin: boolean | null | undefined): boolean {
+  if (!role) return false;
+  const item = sectionItem(pathname);
+  const key = item ? sectionKeyOfItem(item) : null;
+  return !!item && !!key && !roleSeesItem(role, admin, key, item);
+}
+
+/** The roles whose sidebar holds the module a path belongs to (empty: only admins, or not a sidebar page). */
+export function rolesForPath(pathname: string | null | undefined): HomeRole[] {
+  const item = sectionItem(pathname);
+  const key = item ? sectionKeyOfItem(item) : null;
+  if (!item || !key) return [];
+  return (["line-owner", "manager", "maintenance"] as HomeRole[]).filter((r) => roleSeesItem(r, false, key, item));
+}
+
+/**
  * The sections to render. Admin items hide for people known not to be owners/admins (unknown keeps it, so nobody is
  * locked out by a UI guess). `keep` trims modules (pilot focus, brief 141); a section left empty is hidden.
+ * Brief 183: a role sees only its own sections and items (`ROLE_NAV`); owners and admins also see Data & setup.
  */
 export function sidebarSections(opts: { admin?: boolean | null; keep?: (item: NavItem) => boolean; role?: HomeRole | null } = {}): NavSection[] {
   return roleOrdered(NAV_SECTIONS, opts.role)
-    .map((s) => ({ ...s, items: s.items.filter((i) => !(i.admin && opts.admin === false) && (!opts.keep || opts.keep(i))) }))
+    .map((s) => ({
+      ...s,
+      items: s.items.filter((i) => !(i.admin && opts.admin === false) && roleSeesItem(opts.role, opts.admin, s.key, i) && (!opts.keep || opts.keep(i))),
+    }))
     .filter((s) => s.items.length > 0);
 }
 
@@ -259,7 +304,8 @@ export function moduleHref(item: NavItem, lineId: string | null | undefined): st
  * owner also gets Plant and Improve, admins add Data & setup. More tools stays shut until opened.
  */
 export function defaultOpen(persona: Persona | null | undefined, admin?: boolean | null): SectionKey[] {
-  const base: SectionKey[] = persona === "manager" || persona === "maintenance" ? ["maintenance"] : ["plant", "maintenance", "improve"];
+  // Brief 183: each role opens the section it works in (the plant manager has no Fix section).
+  const base: SectionKey[] = persona === "manager" ? ["improve"] : persona === "maintenance" ? ["maintenance"] : ["plant", "maintenance", "improve"];
   return admin === true ? [...base, "data"] : base;
 }
 

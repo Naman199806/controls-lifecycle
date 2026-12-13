@@ -17,7 +17,8 @@ export interface LineAssignment { line_id: string; user_id: string; role: LineRo
 // ---- offline mock ----------------------------------------------------------------------------
 
 /** `lines`: the lines the demo user picked themselves (Settings › My lines), kept across reloads. */
-interface Stored { persona?: Persona; home_line_id?: string | null; lines?: string[] }
+/** `auto`: the persona is the demo's starting one, not picked by the person (brief 183: the first-visit role card shows). */
+interface Stored { persona?: Persona; home_line_id?: string | null; lines?: string[]; auto?: boolean }
 interface MockDb {
   roles: Record<string, string>;
   profiles: Record<string, Stored>;
@@ -35,7 +36,7 @@ function seed(): MockDb {
       "0193b000-0000-7000-8000-0000000000a3": "member",
     },
     profiles: {
-      [MOCK_ME]: { persona: "engineer", home_line_id: null },
+      [MOCK_ME]: { persona: "engineer", home_line_id: null, auto: true },
       "0193b000-0000-7000-8000-0000000000a3": { persona: "maintenance" },
     },
     people: [
@@ -68,7 +69,7 @@ function mock(): MockDb {
     const mine = readMine();
     if (mine) {
       const { lines, ...rest } = mine;
-      db.profiles[MOCK_ME] = { ...db.profiles[MOCK_ME], ...rest };
+      db.profiles[MOCK_ME] = { ...db.profiles[MOCK_ME], ...rest, ...(rest.persona ? { auto: rest.auto ?? false } : {}) };   // a stored persona was picked by the person
       for (const id of Array.isArray(lines) ? lines.slice(0, 200) : []) {
         if (typeof id === "string") db.people.push({ line_id: id, user_id: MOCK_ME, role: "owner", created_at: AT, confirmed: false });
       }
@@ -88,14 +89,14 @@ function mockProfile(d: MockDb, userId: string, roleHint?: string | null): Profi
   return {
     user_id: userId, tenant_role: role,
     persona: stored?.persona ?? defaultPersona(role),
-    persona_source: stored?.persona ? "chosen" : "default",
+    persona_source: stored?.persona && !stored.auto ? "chosen" : "default",
     chosen_home_line_id: chosen, home_line_id: resolveHomeLine(chosen, lines), lines, updated_at: null,
   };
 }
 
 function mockSet(userId: string, patch: Stored): Profile {
   const d = mock();
-  d.profiles[userId] = { ...d.profiles[userId], ...patch };
+  d.profiles[userId] = { ...d.profiles[userId], ...patch, ...(patch.persona ? { auto: false } : {}) };
   if (userId === MOCK_ME) writeMine({ ...d.profiles[userId], lines: myPicked(d) });
   return mockProfile(d, userId);
 }
