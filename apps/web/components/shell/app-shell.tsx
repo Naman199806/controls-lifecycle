@@ -107,20 +107,21 @@ function ShellExtras() {
 function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const { toggleCollapsed } = useShell();
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       <div className={cx("flex h-14 shrink-0 items-center text-sidebar-ink", collapsed ? "justify-center px-2" : "px-4")}>
         <Link href="/" onClick={onNavigate} className="rounded-md py-1" aria-label={collapsed ? "Racklore home" : undefined}>
           {collapsed ? <span aria-hidden className="grid size-8 place-items-center rounded-md bg-sidebar-active text-sm font-semibold text-white">R</span> : <Wordmark tone="light" />}
         </Link>
-        {!onNavigate && !collapsed && <InboxBell className="ml-auto" />}
       </div>
-      {!onNavigate && collapsed && <div className="flex shrink-0 justify-center px-2"><InboxBell /></div>}
       <nav aria-label="Primary" className={cx("flex-1 overflow-y-auto pb-2", collapsed ? "px-2 pt-2" : "pt-0")}>
         <Suspense fallback={<NavList pathname={null} review={{ count: null }} collapsed={collapsed} onNavigate={onNavigate} />}>
           <ActiveNavList onNavigate={onNavigate} collapsed={collapsed} />
         </Suspense>
       </nav>
+      {/* After the nav in tab order (brief 162 focus order); drawn top right, or above the collapse button on the rail. */}
+      {!onNavigate && !collapsed && <InboxBell className="absolute right-3 top-2" />}
       <div className="shrink-0 space-y-3 border-t border-white/5 py-3">
+        {!onNavigate && collapsed && <div className="flex justify-center"><InboxBell /></div>}
         {!collapsed && <SidebarTourButton onClick={onNavigate} />}
         {!collapsed && <TenantMenu />}
         {!collapsed && <PersonaMenu onNavigate={onNavigate} />}

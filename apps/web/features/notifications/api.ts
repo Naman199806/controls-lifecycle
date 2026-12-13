@@ -28,7 +28,7 @@ function row(i: number, over: Partial<Delivery>): Delivery {
   return {
     id: `mock-dlv-${i}`, user_id: "00000000-0000-7000-8000-00000000me01", kind: "shift_end", channel: "email",
     subject: "End of shift: Filler line 1, Early", body: FIGS.map((f) => `[${f.id}] ${f.text}`).join("\n"), status: "sent",
-    attempts: 1, error: null, figures: FIGS, summary: [], ai_label: "Figures from fixed rules", link: "/lines/line-a1/shifts",
+    attempts: 1, error: null, figures: FIGS, summary: [], ai_label: "Figures from fixed rules", link: "/lines/line-a1/shift",
     created_at: at, sent_at: at, read_at: null, ...over,
   };
 }
