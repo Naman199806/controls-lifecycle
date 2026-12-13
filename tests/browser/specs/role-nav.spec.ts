@@ -83,8 +83,9 @@ test.describe("one role, and role navigation @ 1440", () => {
     await expect(banner).toContainText("Maintenance");
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await expect(page.getByText("This page could not be found")).toHaveCount(0);
-    await banner.getByRole("button", { name: "Switch role" }).click();
-    await expect(roleControl(page)).toBeFocused();
+    await banner.getByRole("button", { name: "Switch to Maintenance" }).click();   // the first role that uses the page
+    await expect(page.locator("[data-role-banner]")).toHaveCount(0);
+    await expect(roleControl(page)).toHaveValue("maintenance");
     await page.goto("/reports");
     await expect(page.locator("[data-role-banner]")).toHaveCount(0);
   });

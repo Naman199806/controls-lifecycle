@@ -7,9 +7,8 @@
 import { usePathname } from "next/navigation";
 import { usePersona } from "@/features/personas/persona-provider";
 import { lineTabHidden, type RoleView } from "@/features/lines/tabs";
-import { focusRoleControl, ROLE_LABEL, ROLES, useRole } from "@/features/roles";
+import { ROLE_LABEL, ROLES, useRole } from "@/features/roles";
 import { pageHiddenForRole, rolesForPath, type HomeRole } from "./nav-items";
-import { useShell } from "./shell-state";
 
 const lineOf = (path: string) => /^\/lines\/([^/?#]+)/.exec(path)?.[1] ?? null;
 
@@ -30,17 +29,17 @@ export function outsideRole(pathname: string, view: RoleView): boolean {
 
 export function RoleBanner() {
   const pathname = usePathname() ?? "/";
-  const { role } = useRole();
+  const { role, setRole } = useRole();
   const { admin } = usePersona();
-  const { setDrawerOpen } = useShell();
   if (!outsideRole(pathname, { role, admin })) return null;
   const users = rolesUsingPath(pathname);
   return (
     <div data-role-banner role="status" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line bg-surface-sunken px-3 py-1.5 text-sm text-ink-muted">
       <span>This page is usually used by {users.length ? users.map((r) => ROLE_LABEL[r]).join(" or ") : "admins"}.</span>
       {users.length > 0 && (
-        <button type="button" onClick={() => { if (!focusRoleControl()) setDrawerOpen(true); }}
-          className="min-h-11 text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0">Switch role</button>
+        // Switches to the role that uses this page: the banner goes away and the sidebar changes (same Role as the sidebar control).
+        <button type="button" onClick={() => setRole(users[0])}
+          className="min-h-11 text-accent underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-0">Switch to {ROLE_LABEL[users[0]]}</button>
       )}
     </div>
   );

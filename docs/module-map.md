@@ -61,7 +61,7 @@ Code: `ROLE_NAV` in `components/shell/nav-items.ts`, `LINE_VIEW` in `features/li
 | More tools | – | – | – |
 
 Hidden is not blocked: a page outside the role opens by its address (inbox links, shared links) under a thin banner
-"This page is usually used by <role>. Switch role"; API scopes still decide what anyone may do. Search (Ctrl K) does not
+"This page is usually used by <role>. Switch to <role>"; API scopes still decide what anyone may do. Search (Ctrl K) does not
 list pages outside the role; machines, faults, parts and work orders are still found. Line tabs follow the same rule:
 the manager has no Work tab, maintenance has no Improve tab, the line owner has no "Check the setup" group; admins see all.
 
@@ -81,7 +81,7 @@ Code: `ROLE_NAV` in `components/shell/nav-items.ts`, `LINE_VIEW` in `features/li
 | More tools | – | – | – |
 
 Hidden is not blocked: a page outside the role opens by its address (inbox links, shared links) under a thin banner
-"This page is usually used by <role>. Switch role"; API scopes still decide what anyone may do. Search (Ctrl K) does not
+"This page is usually used by <role>. Switch to <role>"; API scopes still decide what anyone may do. Search (Ctrl K) does not
 list pages outside the role; machines, faults, parts and work orders are still found. Line tabs follow the same rule:
 the manager has no Work tab, maintenance has no Improve tab, the line owner has no "Check the setup" group; admins see all.
 

@@ -209,11 +209,11 @@ test("the tour makes the demo user the engineer on the demo line so Home is the 
   const personas = readFileSync(new URL("../personas/api.ts", import.meta.url), "utf8");
   assert.match(personas, new RegExp(`PERSONA_STORAGE_KEY = "${DEMO_PROFILE_KEY.replace(/\./g, "\\.")}"`));
   const line = DEMO_LINE.id;
-  assert.deepEqual(JSON.parse(demoHomeProfile(null, line)!), { persona: "engineer", home_line_id: line });
+  assert.deepEqual(JSON.parse(demoHomeProfile(null, line)!), { persona: "engineer", home_line_id: line, auto: true });
   assert.deepEqual(JSON.parse(demoHomeProfile('{"persona":"manager","lines":["line-a3"]}', line)!),
-    { persona: "engineer", home_line_id: line, lines: ["line-a3"] });
+    { persona: "engineer", home_line_id: line, lines: ["line-a3"], auto: true });
   assert.equal(demoHomeProfile(JSON.stringify({ persona: "engineer", home_line_id: line }), line), null, "already there");
-  assert.deepEqual(JSON.parse(demoHomeProfile("{not json", line)!), { persona: "engineer", home_line_id: line });
-  assert.deepEqual(JSON.parse(demoHomeProfile("[1,2]", line)!), { persona: "engineer", home_line_id: line });
-  assert.deepEqual(JSON.parse(demoHomeProfile("x".repeat(3000), line)!), { persona: "engineer", home_line_id: line });
+  assert.deepEqual(JSON.parse(demoHomeProfile("{not json", line)!), { persona: "engineer", home_line_id: line, auto: true });
+  assert.deepEqual(JSON.parse(demoHomeProfile("[1,2]", line)!), { persona: "engineer", home_line_id: line, auto: true });
+  assert.deepEqual(JSON.parse(demoHomeProfile("x".repeat(3000), line)!), { persona: "engineer", home_line_id: line, auto: true });
 });
