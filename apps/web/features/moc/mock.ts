@@ -151,7 +151,7 @@ export function mockLink(id: string, changeId: string): Moc {
   const d = get();
   const m = d.mocs.find((x) => x.id === id);
   const c = d.changes.find((x) => x.change_id === changeId);
-  if (!m || !c) throw new Error("Not found");
+  if (!m || !c) throw new Error("We could not find that. Refresh the page and try again.");
   if (!["approved", "implemented", "verified"].includes(m.status)) throw new Error("Link evidence to an approved change");
   m.links.push({ id: nid("lk"), plc_change_id: changeId, parameter_id: null, project_id: null, library_revision_id: null,
     retroactive: false, note: null, created_at: day(0), href: c.href });

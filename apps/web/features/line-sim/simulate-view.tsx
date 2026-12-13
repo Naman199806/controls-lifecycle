@@ -8,7 +8,7 @@ import { ResultPanel } from "./result-panel";
 import type { LineModelOut, SimRun, SimulateRequest } from "./types";
 import { WhatIfForm, type ProposalOption } from "./what-if-form";
 
-const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
+const msg = (e: unknown) => (e instanceof Error ? e.message : "The simulation did not finish. Try again.");
 
 function CalibrationStrip({ m, busy, onCalibrate, onRebuild }: { m: LineModelOut; busy: boolean;
   onCalibrate: () => void; onRebuild: () => void }) {

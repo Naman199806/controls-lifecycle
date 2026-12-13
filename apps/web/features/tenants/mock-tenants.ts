@@ -75,7 +75,7 @@ export const mockTenants = {
   },
   accept(db: MockTenantDb, token: string, userId = MOCK_USER_ID): Tenant {
     const tenantId = db.invites[token];
-    if (!tenantId) throw new ApiError("NOT_FOUND", "This invite link is invalid or has expired", 404, null);
+    if (!tenantId) throw new ApiError("NOT_FOUND", "This invite link has expired. Ask for a new one", 404, null);
     delete db.invites[token];
     if (!roleIn(db, tenantId, userId)) db.members[tenantId].push({ user_id: userId, role: "member" });
     const t = db.tenants.find((x) => x.id === tenantId)!;

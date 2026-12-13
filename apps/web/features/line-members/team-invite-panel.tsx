@@ -67,7 +67,7 @@ function InviteForm({ tenantId, company, by, lines, onDone }: {
       )}
       {(parsed.invalid.length > 0 || parsed.tooMany > 0) && (
         <p role="status" className="text-xs text-danger">
-          {parsed.invalid.length > 0 && <>Not an email address: {parsed.invalid.slice(0, 5).join(", ")}. </>}
+          {parsed.invalid.length > 0 && <>Check these addresses: {parsed.invalid.slice(0, 5).join(", ")}. </>}
           {parsed.tooMany > 0 && <>Only the first 50 are invited at once; {parsed.tooMany} left out.</>}
         </p>
       )}
