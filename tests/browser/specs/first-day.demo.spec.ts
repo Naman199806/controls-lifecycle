@@ -20,7 +20,7 @@ test.describe("First day, empty tenant", () => {
   test("Home lists the six files in the pilot kit's order, each with why and a link to its importer", async ({ page }) => {
     await page.goto("/?empty=1");
     const box = checklist(page);
-    await expect(box.getByRole("heading", { name: /Your first day/ }).or(box.getByText("Your first day"))).toBeVisible();
+    await expect(box.getByRole("heading", { name: /Your first day/ })).toBeVisible();
     await expect(box.getByText("0 of 6 files in")).toBeVisible();
     await expect(box.getByRole("progressbar", { name: "First day progress" })).toHaveAttribute("aria-valuenow", "0");
     const keys = await box.locator("li[data-step]").evaluateAll((els) => els.map((e) => e.getAttribute("data-step")));
