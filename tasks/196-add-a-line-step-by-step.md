@@ -2,7 +2,7 @@
 
 Why: today "Add line" on the plant page takes only a name. A real line has a product, a flow of stations, machines in order, a bottleneck, shifts and an ideal rate. Without that, KPIs, stops and spares have nothing to hang on.
 
-Own: a new `features/line-setup/**`, `app/lines/new/**` and `app/lines/[id]/setup/**`, the API for line, station and machine create/edit if missing (extend, don't duplicate, `services/api` line/machine routes), browser specs under your own names. Agents for 195, 197, 198, 199 run in parallel: stay in your files.
+Own: a new `features/line-setup/**`, `app/lines/new/**` and `app/lines/[id]/setup/**`, the API for line, station and machine create/edit if missing (extend, don't duplicate, `services/api` line/machine routes), browser specs under your own names. Agents for 195, 200, 201, 197, 198, 199 run in parallel: stay in your files.
 
 1. **Wizard, 5 short steps, saved as you go** (leave and resume):
    1. Line basics: name, plant, product(s), shift pattern, ideal rate (units/min), planned stops (breaks, changeover).

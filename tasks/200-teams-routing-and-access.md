@@ -1,8 +1,10 @@
-# 195 Every action item reaches the right team and person
+# 200 Every ticket reaches the right team and person
+
+Depends on 195 (tickets). Start after 195 is merged; build on its ticket model, don't create a second one.
 
 Why: a plant is not three roles. Quality, controls, maintenance technicians, rework, production and engineering each own different actions. Today Racklore has one role control (line owner, manager, maintenance) and work orders assigned by hand. Nothing says "this belongs to Controls on nights", and people outside the app never see their items.
 
-Own: `features/work-orders/**`, new `features/teams/**` and `features/action-routing/**`, `features/roles/**` and `components/shell/nav-items.ts` only for the two new roles, API routes/tables in `services/api` for teams, action items and assignment, browser specs under your own names. Agents for 196 to 199 run in parallel: stay in your files; shared changes go in "Integration notes".
+Own: new `features/teams/**` and `features/action-routing/**`, `features/tickets/**` only for routing fields, `features/roles/**` and `components/shell/nav-items.ts` only for the two new roles, API routes/tables in `services/api` for teams, action items and assignment, browser specs under your own names. Agents for 196 to 199 and 201 run in parallel: stay in your files; shared changes go in "Integration notes".
 
 ## Decisions (fixed)
 - **Role** decides what you see (navigation, permissions). **Team** decides what lands on you. A person has one role and can be on several teams.
@@ -10,7 +12,7 @@ Own: `features/work-orders/**`, new `features/teams/**` and `features/action-rou
 - Default teams per plant: Maintenance, Controls, Quality, Rework, Production, Engineering. Admins can rename, add or remove.
 
 ## Build
-1. **Action items, one model.** Kinds: work order, quality hold, rework job, controls check (PLC/program/sensor), follow-up (from a fix check, meeting or handover). Each has line, machine, kind, priority, due, team, assignee, status, history. Existing work orders become the "work order" kind; nothing lost.
+1. **Use the tickets from 195.** Add team and shift to them; don't change the ticket page layout beyond adding the routing reason and Accept / Hand back.
 2. **Routing rules (fixed, visible, editable by admin).** Kind + machine + shift → team → person:
    - fault code families map to a team (e.g. drive/servo/PLC faults → Controls; mechanical → Maintenance; reject rate or spec deviation → Quality; parts on hold → Rework);
    - inside the team, the owner of that machine on the current shift, then backup, then team lead;

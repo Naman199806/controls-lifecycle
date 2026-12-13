@@ -2,7 +2,7 @@
 
 Why: the machine page shows stops, history and PM, but not the things a tech needs at 3 a.m.: nameplate, manuals, fault codes, PLC program, wiring, who to call. And nobody can see what is missing.
 
-Own: `features/machines/**`, `features/manuals/**` only for linking, a new `features/machine-record/**`, API for machine fields/attachments if missing, browser specs under your own names. Agents for 195, 196, 198, 199 run in parallel: stay in your files.
+Own: `features/machines/**`, `features/manuals/**` only for linking, a new `features/machine-record/**`, API for machine fields/attachments if missing, browser specs under your own names. Agents for 195, 200, 201, 196, 198, 199 run in parallel: stay in your files.
 
 1. **Record tab** on each machine with sections: Nameplate (vendor, model, catalog, serial, year, voltage, PLC/controller and firmware), Documents (manuals, drawings, wiring, PLC program backup reference; upload or link, never parsed by AI for verdicts), Fault codes (code, meaning, usual fix, source cited), PM plan (link to existing PM), Spares (link to 198's list), Contacts (OEM, integrator, internal owner from 195), Notes.
 2. **Completeness:** a score per machine and per line ("Filler: 6 of 9") with a "What's missing" list, each item one click to fill. Criticality A machines first.

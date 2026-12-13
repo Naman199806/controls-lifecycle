@@ -2,7 +2,7 @@
 
 Why: spares today are recommendations. A maintenance lead needs: which parts each machine uses, how many we have, where they are, what is below minimum, and to grab one for a work order.
 
-Own: `features/spares/**`, `features/storeroom/**`, `app/spares/**`, API for parts BOM and stock if missing, browser specs under your own names. Agents for 195, 196, 197, 199 run in parallel: stay in your files.
+Own: `features/spares/**`, `features/storeroom/**`, `app/spares/**`, API for parts BOM and stock if missing, browser specs under your own names. Agents for 195, 200, 201, 196, 197, 199 run in parallel: stay in your files.
 
 1. **Parts list per machine (BOM):** part, vendor (full name), catalog (normalized), qty installed, critical yes/no; add by hand, import CSV, or accept a recommendation. Where-used shows every machine and line using a part.
 2. **Stock:** on hand, min, max, storeroom location (bin), unit cost optional. Manual counts and CSV import from the storeroom/CMMS; read-only sync stays as is.
