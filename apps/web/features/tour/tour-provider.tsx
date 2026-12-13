@@ -12,7 +12,7 @@ import {
   IDLE, activeSteps, keyAction, placePopover, progressLabel, readSeen, reduce, routeFound, routeMatches, startRequested, stepPath,
   writeSeen, type Placement, type Rect, type TourAction, type TourStep,
 } from "./machine";
-import { TOUR_NAME, TOUR_STEPS } from "./steps";
+import { TOUR_NAME, tourStepsFor } from "./steps";
 
 interface TourApi {
   start: () => void;
@@ -127,8 +127,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const OPTIONAL_ROUTES = [...new Set(TOUR_STEPS.flatMap((s) => (s.requires ? [s.requires] : [])))];
-const CORE_STEPS = activeSteps(TOUR_STEPS, () => false);
+const OPTIONAL_ROUTES = [...new Set(tourStepsFor().flatMap((s) => (s.requires ? [s.requires] : [])))];
+const CORE_STEPS = activeSteps(tourStepsFor(), () => false);
 
 /** Core steps at once; an optional step joins when a HEAD request finds its page (e.g. proposals, brief 78). */
 function useAvailableSteps(): TourStep[] {
@@ -143,7 +143,7 @@ function useAvailableSteps(): TourStep[] {
     });
     return () => { cancelled = true; };
   }, []);
-  return useMemo(() => (found.size ? activeSteps(TOUR_STEPS, (p) => found.has(p)) : CORE_STEPS), [found]);
+  return useMemo(() => (found.size ? activeSteps(tourStepsFor(), (p) => found.has(p)) : CORE_STEPS), [found]);
 }
 
 /** Read-only demo lookup: type into a React-controlled field and submit its form, as a person would. */

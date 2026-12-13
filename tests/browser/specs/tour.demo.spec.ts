@@ -1,16 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Guided tour v3, "Show me Racklore" (brief 137): for investors and buyers. It starts on Home (the demo line's
- * cockpit) and follows the five demo use cases of brief 133 on the demo line, then the review queue.
+ * The first-day tour (brief 176, was "Show me Racklore" of brief 137): at most six steps from Home to Review. It is
+ * skippable, never blocks a click, and the sidebar entry reopens it from any page.
  * Runs on the offline mock build; the file name ends in `demo.spec.ts` so the "mock" project picks it up.
  * It is skipped on the stack project, where the tour starts only by hand and the data differ.
- *
- * A use case whose page or demo data is missing is skipped. The last step (the five stories page) appears only
- * when /use-cases exists (brief 133): the spec asks the server, and a separate test fakes that answer.
  */
 
-const USE_CASES = "/use-cases";
+const TOTAL = 6;
 const SHOTS = process.env.TOUR_SHOTS === "1";
 const card = (page: Page) => page.getByRole("dialog").filter({ has: page.getByText(/^Step \d+ of \d+$/) });
 const next = (page: Page) => card(page).getByRole("button", { name: "Next" }).click();
@@ -37,69 +34,39 @@ async function shot(page: Page, name: string) {
   if (!SHOTS) return;
   await page.waitForTimeout(400);
   const w = page.viewportSize()?.width ?? 1440;
-  await page.screenshot({ path: `../../docs/screenshots/137/${name}-${w}.png` });
+  await page.screenshot({ path: `../../docs/screenshots/176/${name}-${w}.png` });
 }
 
-test.describe("Show me Racklore tour", () => {
+test.describe("First-day tour", () => {
   test.beforeEach(({}, info) => {
     test.skip(info.project.name === "stack", "Tour runs on the mock build.");
   });
 
-  test("?tour=1 starts on Home and walks the five use cases", async ({ page, request }) => {
-    const hasUseCases = (await request.head(USE_CASES)).ok();
-    const TOTAL = hasUseCases ? 8 : 7;
-
+  test("?tour=1 starts on Home and walks six steps to Review", async ({ page }) => {
     await page.goto("/?tour=1");
-    // Home is the demo line's cockpit; the address bar drops ?tour once the tour runs.
-    await expectStep(page, 1, TOTAL, "Home: the line owner's day", /\/$/);
+    await expectStep(page, 1, TOTAL, "Home: your first day", /\/$/);
     await expect(page.getByRole("heading", { level: 1, name: "Home · Filler line 1" })).toBeVisible();
-    const today = page.locator('main section[aria-label="Line cockpit"] section[aria-label="Do today"]');
-    await expectSpotlightOn(page, today);
+    await expectSpotlightOn(page, page.locator('main section[aria-label="Line cockpit"]'));
     await expect(card(page).getByRole("button", { name: "Back" })).toBeDisabled();
     await expect(card(page).getByRole("button", { name: "Next" })).toBeFocused();
-    await expect(card(page).getByRole("button", { name: "Reset demo" })).toBeVisible();
     await shot(page, "tour-home");
 
     await next(page);
-    await expectStep(page, 2, TOTAL, "1 · Night-shift stop, owner away", /\/machines\/mach-press\/troubleshoot$/);
-    // The tour looks the demo fault up (read-only) and the answer cites the manual and the last work order.
-    await expect(page.getByLabel("Fault code on the screen")).toHaveValue("E-415");
-    const answer = page.locator("main .scroll-mt-4 > .space-y-4");
-    await expect(answer.getByText("WO-1142").first()).toBeVisible();
-    await expect(answer.getByText("CP-200 manual.pdf p.14").first()).toBeVisible();
-    const lastTime = page.locator('main [data-tour="last-time"]');
-    await expectSpotlightOn(page, lastTime);
-    await shot(page, "tour-night-stop");
-
+    await expectStep(page, 2, TOTAL, "Add data: where files go in", /\/add-data$/);
     // Arrow keys move too.
     await page.keyboard.press("ArrowLeft");
-    await expectStep(page, 1, TOTAL, "Home: the line owner's day", /\/$/);
+    await expectStep(page, 1, TOTAL, "Home: your first day", /\/$/);
     await page.keyboard.press("ArrowRight");
-    await expectStep(page, 2, TOTAL, "1 · Night-shift stop, owner away", /troubleshoot$/);
+    await expectStep(page, 2, TOTAL, "Add data: where files go in", /\/add-data$/);
 
     await next(page);
-    await expectStep(page, 3, TOTAL, "2 · A discontinued part, flagged early", /\/spares\?plant=plant-akron$/);
-    await expect(page.locator('[aria-labelledby="spares-list-title"]')).toContainText("22F-D013N104");
-
+    await expectStep(page, 3, TOTAL, "Stops: where a stop is worked", /\/incidents$/);
     await next(page);
-    await expectStep(page, 4, TOTAL, "3 · The PLC change nobody approved", /\/lines\/line-a1\/changes$/);
-    await expectSpotlightOn(page, page.locator('main section[aria-label="Unapproved PLC changes"]'));
-    await shot(page, "tour-unapproved-change");
-
+    await expectStep(page, 4, TOTAL, "Spares: flagged before they fail", /\/spares$/);
     await next(page);
-    await expectStep(page, 5, TOTAL, "4 · A retrofit that proves itself", /\/lines\/line-a1\/projects$/);
-
+    await expectStep(page, 5, TOTAL, "Results: minutes recovered", /\/settings\/plan$/);
     await next(page);
-    await expectStep(page, 6, TOTAL, "5 · New tech, senior expert retired", /\/lines\/line-a1\/hub$/);
-    await expectSpotlightOn(page, page.locator('main section[aria-label="Line main"]'));
-
-    await next(page);
-    await expectStep(page, 7, TOTAL, "AI suggestions need a person", /\/review$/);
-
-    if (hasUseCases) {
-      await next(page);
-      await expectStep(page, 8, TOTAL, "The five stories, with sources", /\/use-cases$/);
-    }
+    await expectStep(page, 6, TOTAL, "AI suggestions need a person", /\/review$/);
 
     await card(page).getByRole("button", { name: "Finish" }).click();
     await expect(card(page)).toHaveCount(0);
@@ -107,40 +74,28 @@ test.describe("Show me Racklore tour", () => {
     expect(await page.evaluate(() => localStorage.getItem("racklore.tour.seen"))).toBe("1");
   });
 
-  test("a use case whose demo data is missing is skipped, forward and back", async ({ page }) => {
+  test("it never blocks a click: the highlight and the page under it take clicks", async ({ page }) => {
     await page.goto("/?tour=1");
-    await expect(card(page).getByRole("heading", { name: "Home: the line owner's day" })).toBeVisible();
-    await next(page);
-    await expect(card(page).getByRole("heading", { name: "1 · Night-shift stop, owner away" })).toBeVisible();
-    await next(page);
-    await expect(card(page).getByRole("heading", { name: "2 · A discontinued part, flagged early" })).toBeVisible();
-    // As if brief 133's change-request scenario were not seeded: its cards never show on the page.
-    await page.addStyleTag({ content: 'section[aria-label="Unapproved PLC changes"], section[aria-label="Change requests"] { display: none !important; }' });
-    await next(page);
-    await expect(card(page).getByRole("heading", { name: "4 · A retrofit that proves itself" })).toBeVisible({ timeout: 15_000 });
-    await expect(card(page).getByText("Step 5 of", { exact: false })).toBeVisible();
-    await expect(page).toHaveURL(/\/lines\/line-a1\/projects$/);
-    await page.keyboard.press("ArrowLeft");                  // going back skips it the other way
-    await expect(card(page).getByRole("heading", { name: "2 · A discontinued part, flagged early" })).toBeVisible({ timeout: 15_000 });
-    await expect(page).toHaveURL(/\/spares\?plant=plant-akron$/);
+    await expectStep(page, 1, TOTAL, "Home: your first day", /\/$/);
+    const spot = page.locator("[data-tour-spotlight]");
+    await expect(spot).toBeVisible();
+    await expect(spot).toHaveCSS("pointer-events", "none");
+    await expect(card(page)).toHaveAttribute("aria-modal", "false");
+    // The element under the middle of the highlight is the page, not the overlay.
+    const underneath = await page.evaluate(() => {
+      const r = document.querySelector("[data-tour-spotlight]")!.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!el && !el.closest("[data-tour-spotlight],[data-tour-card]");
+    });
+    expect(underneath).toBe(true);
   });
 
-  test("the five-stories step joins the tour when its page exists", async ({ page }) => {
-    await page.route(`**${USE_CASES}`, (route) =>
-      route.request().method() === "HEAD" ? route.fulfill({ status: 200 }) : route.fallback());
-    await page.goto("/?tour=1");
-    await expectStep(page, 1, 8, "Home: the line owner's day", /\/$/);
-    await page.keyboard.press("Escape");
-    await expect(card(page)).toHaveCount(0);
-  });
-
-  test("390px: started from the dashboard button, opens on Home's cockpit as a bottom sheet", async ({ page }) => {
+  test("390px: started from the dashboard button, opens on Home as a bottom sheet", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.getByRole("main").getByRole("button", { name: "Take the tour" }).click();
-    await expect(card(page).getByRole("heading", { name: "Home: the line owner's day" })).toBeVisible();
+    await expect(card(page).getByRole("heading", { name: "Home: your first day" })).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Home · Filler line 1" })).toBeVisible();
     const box = await card(page).boundingBox();
     expect(box).not.toBeNull();
     expect(Math.round(box!.x)).toBe(0);
@@ -153,9 +108,7 @@ test.describe("Show me Racklore tour", () => {
     }
     await shot(page, "tour-home");
     await next(page);
-    await expect(card(page).getByRole("heading", { name: "1 · Night-shift stop, owner away" })).toBeVisible();
-    await expect(page.locator("main .scroll-mt-4 > .space-y-4").getByText("WO-1142").first()).toBeVisible();
-    await shot(page, "tour-night-stop");
+    await expect(card(page).getByRole("heading", { name: "Add data: where files go in" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(card(page)).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem("racklore.tour.seen"))).toBe("1");
@@ -163,7 +116,7 @@ test.describe("Show me Racklore tour", () => {
 
   test("Reset demo clears the demo's changes and reopens Home as on a first visit", async ({ page }) => {
     await page.goto("/?tour=1");
-    await expect(card(page).getByRole("heading", { name: "Home: the line owner's day" })).toBeVisible();
+    await expect(card(page).getByRole("heading", { name: "Home: your first day" })).toBeVisible();
     await page.evaluate(() => { localStorage.setItem("cl.mock-plants.v2", "{}"); localStorage.setItem("keep.me", "1"); });
     await card(page).getByRole("button", { name: "Reset demo" }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -182,7 +135,7 @@ test.describe("Show me Racklore tour", () => {
     const entry = page.getByRole("complementary", { name: "Main" }).getByRole("button", { name: /Take the tour/ });
     await expect(entry.getByText("New")).toHaveCount(1);
     await entry.click();
-    await expect(card(page).getByRole("heading", { name: "Home: the line owner's day" })).toBeVisible();
+    await expect(card(page).getByRole("heading", { name: "Home: your first day" })).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
     await card(page).getByRole("button", { name: "Exit tour" }).click();
     await expect(card(page)).toHaveCount(0);

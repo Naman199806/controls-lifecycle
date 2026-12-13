@@ -11,10 +11,16 @@ import { homeRedirect, needsLinePick } from "@/features/personas/logic";
 import { FocusHome, useFocus } from "@/features/focus";
 import { usePersona } from "@/features/personas/persona-provider";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { FirstDayChecklist } from "@/features/onboarding/first-day-checklist";
 import { EngineerHome } from "./engineer-home";
 import { PlantScorecard } from "./plant-scorecard";
 
+/** Brief 176: a new tenant sees "Your first day" above whatever Home its person gets. */
 export function HomeGate({ dashboard }: { dashboard: ReactNode }) {
+  return <><FirstDayChecklist /><HomeByPersona dashboard={dashboard} /></>;
+}
+
+function HomeByPersona({ dashboard }: { dashboard: ReactNode }) {
   const { persona, homeLineId, profile } = usePersona();
   const search = useSearchParams();
   const router = useRouter();

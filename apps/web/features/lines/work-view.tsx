@@ -18,6 +18,7 @@ import { listTasks } from "@/features/pm/api";
 import { listMachineWorkOrders } from "@/features/work-orders/api";
 import { API_CONFIGURED } from "@/lib/api";
 import type { LineCtx } from "./line-frame";
+import { FirstDayEmpty } from "@/features/onboarding/first-day-empty";
 import { LineTabs } from "./line-tabs";
 import { LinePmRollup } from "./pm-rollup";
 import { buildWorkList, chipCounts, DEFAULT_WORK_FILTER, filterWork, WORK_KIND_LABEL, workAnswer, type WorkFilter, type WorkItem } from "./work-list";
@@ -78,10 +79,9 @@ export function WorkPage({ line, plant, machines }: LineCtx) {
         {work.error != null ? <div className="p-4"><ErrorNotice error={work.error} /></div> : !work.data ? <div className="p-4"><SkeletonRows rows={5} label="Loading the work" /></div>
           : shown.length === 0 ? (
             <div className="p-4">
-              <EmptyState title={all.length ? "Nothing matches these filters" : "Nothing to do on this line yet"}
-                body={all.length ? "Turn a chip off to see more." : "Stops you log, PMs from the plan and work orders from your CMMS export appear here."}
-                action={all.length ? <Button onClick={() => setFilter({ ...DEFAULT_WORK_FILTER, open: false })}>Show everything</Button>
-                  : <ButtonLink href="/add-data" variant="primary">Import work orders</ButtonLink>} />
+              {!all.length ? <FirstDayEmpty kind="work_orders" lineId={line.id} /> : <EmptyState title="Nothing matches these filters"
+                body="Turn a chip off to see more."
+                action={<Button onClick={() => setFilter({ ...DEFAULT_WORK_FILTER, open: false })}>Show everything</Button>} />}
             </div>
           ) : (
             <ul className="divide-y divide-line">

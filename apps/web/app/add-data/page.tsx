@@ -5,6 +5,7 @@ import { ADD_DATA_CARDS, cardHref } from "@/components/shell/add-data-cards";
 import { Icon } from "@/components/shell/icons";
 import { useShell } from "@/components/shell/shell-state";
 import { PageHeader } from "@/components/ui/primitives";
+import { FirstDayChecklist } from "@/features/onboarding/first-day-checklist";
 
 export default function AddDataPage() {
   const { lastLine } = useShell();
@@ -12,6 +13,7 @@ export default function AddDataPage() {
     <div className="mx-auto max-w-[1400px]">
       <PageHeader title="Add data"
         description="Everything Racklore knows comes from here: files, spreadsheets, photos and connections. All of it is read only toward your plant systems." />
+      <FirstDayChecklist />
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {ADD_DATA_CARDS.map((c) => (
           <li key={c.key}>

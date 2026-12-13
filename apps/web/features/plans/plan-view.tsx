@@ -13,6 +13,7 @@ import {
   addEvidence, confirmCriterion, createQuote, downloadOrderForm, downloadQuote, downloadResults, getItReview, getPlan,
   getPlantPlan, getPricing, itReviewNotNeeded, sendItPack, setReferral, signQuote, startPilot,
 } from "./api";
+import { FirstDayHint } from "@/features/onboarding/first-day-empty";
 import { ItReviewCard, PilotStages } from "./it-review-card";
 import {
   criterionState, dateLabel, KIND_LABEL, money, MONTHS, quoteStatusBadge, targetLabel, validatePicks,
@@ -412,6 +413,7 @@ function PlantPlanView({ plantId }: { plantId: string }) {
   const running = current && (current.status === "active" || current.status === "proposed");
   return (
     <div className="space-y-4">
+      <FirstDayHint kind="stops" />
       <PriceStrip page={p} />
       {pilotId && pilot.data ? <PilotCard d={pilot.data} clock={clock} onChanged={reload} />
         : !running && pricing.data ? <StartPilot plantId={plantId} criteria={pricing.data.criteria} onDone={reload} />

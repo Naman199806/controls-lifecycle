@@ -27,6 +27,7 @@ import { LineProblemSolvingCard } from "@/features/problem-reports/line-problem-
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
 import type { LineCtx } from "./line-frame";
+import { FirstDayEmpty } from "@/features/onboarding/first-day-empty";
 import { LineTabs } from "./line-tabs";
 
 const enc = encodeURIComponent;
@@ -89,7 +90,9 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="open-stops-h" className="min-w-0 rounded-lg border border-line bg-surface shadow-card">
           <h2 id="open-stops-h" className="border-b border-line px-4 py-3 text-sm font-semibold text-ink">Open stops</h2>
-          {!home.data ? <div className="p-4"><SkeletonRows rows={2} label="Loading open stops" /></div> : home.data.open_stops.length === 0 ? (
+          {!home.data ? <div className="p-4"><SkeletonRows rows={2} label="Loading open stops" /></div> : home.data.open_stops.length === 0 && home.data.week.stops + home.data.baseline.stops === 0 ? (
+            <div className="p-4"><FirstDayEmpty kind="stops" lineId={line.id} /></div>
+          ) : home.data.open_stops.length === 0 ? (
             <div className="p-4"><EmptyState title="No open stops" body="When a machine stops, log it here so the fix and its cause are kept for next time."
               action={<ButtonLink href={newIncidentHref({})} variant="secondary">Log a stop</ButtonLink>} /></div>
           ) : (

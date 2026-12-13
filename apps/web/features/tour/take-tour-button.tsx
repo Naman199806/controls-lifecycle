@@ -1,11 +1,10 @@
 "use client";
-import { API_CONFIGURED } from "@/lib/api";
 import { Button, cx } from "@/components/ui/primitives";
 import { TOUR_NAME } from "./steps";
 import { useTour } from "./tour-provider";
 
-/** The tour entry points show in mock mode only. With a real API the tour starts only from `?tour=1`. */
-export const TOUR_OFFERED = !API_CONFIGURED;
+/** The first-day tour (brief 176) is offered to everyone, in sample mode and with a real API; the sidebar entry reopens it. */
+export const TOUR_OFFERED = true;
 
 /** "Take the tour" on the dashboard header. */
 export function TakeTourButton({ className }: { className?: string }) {

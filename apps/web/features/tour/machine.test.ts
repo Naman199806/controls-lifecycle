@@ -4,8 +4,8 @@ import {
   DEFAULT_DEVICE_PATH, IDLE, SEEN_KEY, activeSteps, devicePathFrom, keyAction, placePopover, progressLabel, readSeen, reduce,
   routeFound, routeMatches, startRequested, stepPath, writeSeen, type TourState, type TourStep,
 } from "./machine";
-import { TOUR_STEPS, USE_CASES_PATH } from "./steps";
-import { DEMO_FAULT, DEMO_FIX_PART, DEMO_LINE, DEMO_MACHINES, DEMO_PLANT } from "../demo";
+import { MAX_TOUR_STEPS, TOUR_STEPS, tourStepsFor } from "./steps";
+import { DEMO_LINE } from "../demo";
 import { DEMO_PROFILE_KEY, clearDemoState, demoHomeProfile, isDemoKey } from "./demo-state";
 import { readFileSync } from "node:fs";
 
@@ -16,11 +16,10 @@ const run = (index: number, device: string | null = null, dir?: 1 | -1): TourSta
 const ALL = TOUR_STEPS;
 const ctx = { devicePath: null };
 const paths = (steps: TourStep[]) => steps.map((s) => stepPath(s, ctx));
-const ids = (steps: TourStep[]) => steps.map((s) => s.id);
 
-test("Show me Racklore: 7 core steps plus the optional use-cases page, each short and plain", () => {
-  assert.equal(ALL.length, 8);
-  assert.equal(activeSteps(ALL, () => false).length, 7);
+test("the first-day tour: at most six steps, each short and plain", () => {
+  assert.ok(ALL.length >= 1 && ALL.length <= MAX_TOUR_STEPS, `${ALL.length} steps`);
+  assert.equal(activeSteps(ALL, () => false).length, ALL.length);
   const seen = new Set<string>();
   for (const s of ALL) {
     assert.ok(!seen.has(s.id), `duplicate id ${s.id}`);
@@ -33,45 +32,22 @@ test("Show me Racklore: 7 core steps plus the optional use-cases page, each shor
   }
 });
 
-test("it starts on Home (the line cockpit) and follows the five use cases in order", () => {
-  const line = `/lines/${DEMO_LINE.id}`;
-  assert.deepEqual(paths(ALL), [
-    "/", `/machines/${DEMO_MACHINES.capper.id}/troubleshoot`, `/spares?plant=${DEMO_PLANT.id}`, `${line}/changes`,
-    `${line}/projects`, `${line}/hub`, "/review", USE_CASES_PATH,
-  ]);
+test("it starts on Home with the setup checklist, then walks files in, stops, spares, results, review", () => {
+  assert.deepEqual(paths(ALL), ["/", "/add-data", "/incidents", "/spares", "/settings/plan", "/review"]);
   assert.equal(ALL[0].id, "home");
-  assert.match(ALL[0].target[0], /Line cockpit/);
-  assert.match(ALL[0].body, new RegExp(DEMO_LINE.name));
-  assert.deepEqual(ALL.slice(1, 6).map((s) => s.title.slice(0, 1)), ["1", "2", "3", "4", "5"]);
-  assert.match(ALL[1].body, new RegExp(DEMO_FAULT.code));
-  assert.match(ALL[2].body, new RegExp(DEMO_FIX_PART.catalogNumber));
-  assert.match(ALL[3].title, /PLC change/);
-  assert.match(ALL[4].body, /OEE before and after/);
-  assert.match(ALL[5].body, /line main/);
+  assert.match(ALL[0].target[0], /first-day/);
+  assert.match(ALL[1].body, /stop log, then work orders, the asset list, PLC exports, the storeroom list and manuals/);
 });
 
-test("Home and the first two use cases always show; the others are skipped when their page or data is missing", () => {
-  assert.deepEqual(ids(ALL.filter((s) => !s.skipUnless && !s.requires)), ["home", "night-stop", "discontinued", "review"]);
-  for (const s of ALL.filter((x) => x.skipUnless)) {
-    assert.ok(s.skipUnless!.length > 0);
-    assert.ok(!s.skipUnless!.some((sel) => /main h1|^main$/.test(sel)), `${s.id}: a 404 page must not count as found`);
+test("no step is skipped or conditional, and the tour fills in and saves nothing", () => {
+  assert.deepEqual(ALL.filter((s) => s.skipUnless || s.requires || s.fill), []);
+});
+
+test("every role gets a tour of at most six steps (one tour until brief 173 adds roles)", () => {
+  for (const role of [undefined, null, "engineer", "technician", "manager"]) {
+    const steps = tourStepsFor(role);
+    assert.ok(steps.length > 0 && steps.length <= MAX_TOUR_STEPS, String(role));
   }
-});
-
-test("the troubleshoot step looks up the demo fault code (read-only), no other step fills anything", () => {
-  const withFill = ALL.filter((s) => s.fill);
-  assert.deepEqual(withFill.map((s) => s.id), ["night-stop"]);
-  assert.equal(withFill[0].fill!.value, DEMO_FAULT.code);
-});
-
-test("the use-cases step shows only when its page exists (brief 133)", () => {
-  const last = ALL[ALL.length - 1];
-  assert.equal(last.requires, USE_CASES_PATH);
-  assert.ok(ALL.slice(0, -1).every((s) => !s.requires));
-  assert.equal(activeSteps(ALL, (p) => p === USE_CASES_PATH).length, 8);
-  assert.deepEqual(ids(activeSteps(ALL, () => false)), ids(ALL.slice(0, -1)));
-  assert.match(last.body, /source/i);
-  assert.match(last.body, /demo scenario on sample data/);
 });
 
 test("routeFound: a page that answers below 400 exists; 404 and network errors do not", () => {
@@ -147,7 +123,7 @@ test("stepPath uses the found device for function paths and returns fixed paths 
   const dev = { ...ALL[0], path: (c: { devicePath: string | null }) => `${c.devicePath ?? DEFAULT_DEVICE_PATH}?tab=x` };
   assert.equal(stepPath(dev, { devicePath: "/devices/DO_Slot3" }), "/devices/DO_Slot3?tab=x");
   assert.equal(stepPath(dev, { devicePath: null }), `${DEFAULT_DEVICE_PATH}?tab=x`);
-  assert.equal(stepPath(ALL[1], { devicePath: "/devices/X" }), `/machines/${DEMO_MACHINES.capper.id}/troubleshoot`);
+  assert.equal(stepPath(ALL[1], { devicePath: "/devices/X" }), "/add-data");
 });
 
 test("routeMatches compares path (decoded, no trailing slash) and the step's query params only", () => {
