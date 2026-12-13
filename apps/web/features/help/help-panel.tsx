@@ -53,7 +53,7 @@ export function HelpButton() {
     <>
       <button ref={button} type="button" data-testid="help-button" aria-label="Help for this page" aria-haspopup="dialog" aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="inline-flex size-9 items-center justify-center rounded-full border border-line text-sm font-semibold text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        className="inline-flex size-11 md:size-9 items-center justify-center rounded-full border border-line text-sm font-semibold text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
         <span aria-hidden>?</span>
       </button>
       {open && <HelpPanel path={pathname ?? "/"} onClose={close} />}

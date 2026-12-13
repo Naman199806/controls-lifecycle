@@ -111,7 +111,7 @@ test.describe("ask the line @ 1440", () => {
       const p = await page.context().newPage();
       await as(p, role);
       await p.goto("/lines/line-a1/ask");
-      const b = p.locator("button", { hasText: /\?$/ }).first();
+      const b = p.locator("button:not([data-testid=help-button])", { hasText: /\?$/ }).first();
       await expect(b).toBeVisible();
       const t = await b.innerText();
       await p.close();
