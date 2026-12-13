@@ -30,11 +30,14 @@ export const DEMO_PROJECT_IMPACT: ImpactResult = computeImpact({
   ],
 });
 
+/** The stop log behind DEMO_IMPACT (Results lists these as the stops behind each number). */
+export const DEMO_IMPACT_STOPS: ImpactStopIn[] = [
+  ...stops("2026-10-03", 16, 43, [52, 38, 61, 44, 47], 3, 9),
+  ...stops("2026-11-02", 12, 57, [36, 29, 41, 33], 6),
+];
+
 export const DEMO_IMPACT: ImpactResult = computeImpact({
   baseline: ["2026-10-03", "2026-11-01"], pilot: ["2026-11-02", "2026-12-01"],
-  stops: [
-    ...stops("2026-10-03", 16, 43, [52, 38, 61, 44, 47], 3, 9),
-    ...stops("2026-11-02", 12, 57, [36, 29, 41, 33], 6),
-  ],
+  stops: DEMO_IMPACT_STOPS,
   baseline_volume: 1_840_000, pilot_volume: 1_610_000,
 });

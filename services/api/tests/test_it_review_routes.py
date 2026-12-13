@@ -32,6 +32,7 @@ class Clock:
 @pytest.fixture
 def env(monkeypatch):
     db = install_fake_store(monkeypatch)
+    monkeypatch.setattr(plan_routes, "load_view", lambda *a, **k: None)   # needs a real database (brief 184)
     plans, reviews = install(monkeypatch, db)
     client, who = make_client(plan_routes.router, routes.router)
     clock = Clock()

@@ -40,6 +40,7 @@ from rules.pricing import (
 )
 
 from ..db import tenant_db
+from ..reports.results_view import ResultsView, load_view
 from ..deps import require
 
 router = APIRouter(tags=["plans"])
@@ -427,8 +428,61 @@ def _num(v: Optional[float]) -> str:
     return "-" if v is None else f"{v:g}"
 
 
-def render_results_pdf(d: PlanDetailOut, *, integrator: Optional[str] = None) -> bytes:
-    """One page for the budget holder: the agreed criteria, what was found, what a person confirmed, next step."""
+def _results_chart(view: Any, width: float, height: float):
+    """Downtime minutes per day, baseline then pilot side by side, the pilot start marked. Plain reportlab shapes."""
+    from reportlab.graphics.shapes import Drawing, Line, Rect, String
+    from reportlab.lib import colors
+
+    days = list(view.days)
+    dr = Drawing(width, height)
+    if not days:
+        return dr
+    top = max([d.minutes for d in days] + [1.0])
+    left, bottom, gap = 26.0, 14.0, 10.0
+    plot_w, plot_h = width - left - 4, height - bottom - 12
+    bw = (plot_w - gap) / len(days)
+    dr.add(String(0, height - 8, f"{top:g} min", fontName="Helvetica", fontSize=6.5, fillColor=colors.grey))
+    dr.add(Line(left, bottom, width - 4, bottom, strokeColor=colors.grey, strokeWidth=0.5))
+    x = left
+    for i, d in enumerate(days):
+        if i and d.window != days[i - 1].window:
+            x += gap
+            dr.add(Line(x - gap / 2, bottom, x - gap / 2, height - 10, strokeColor=colors.HexColor("#0f766e"), strokeWidth=0.8,
+                        strokeDashArray=[2, 2]))
+            dr.add(String(x - gap / 2 + 2, height - 8, f"Pilot starts {view.pilot_start:%d %b}", fontName="Helvetica-Bold",
+                          fontSize=6.5, fillColor=colors.HexColor("#0f766e")))
+        h = plot_h * d.minutes / top
+        fill = colors.HexColor("#0f766e") if d.window == "pilot" else colors.HexColor("#a8a29e")
+        dr.add(Rect(x, bottom, max(bw - 0.4, 0.5), h, fillColor=fill, strokeColor=None))
+        x += bw
+    dr.add(String(left, 3, f"Baseline {days[0].day:%d %b}", fontName="Helvetica", fontSize=6.5, fillColor=colors.grey))
+    return dr
+
+
+def _results_story(view: Any, st: dict, width: float) -> list[Any]:
+    """Answer, chart, MTTR and stops, then the fairness box with every check in plain words."""
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, Spacer
+
+    r = view.impact
+    out: list[Any] = []
+    if view.sample:
+        out.append(Paragraph("Sample data", st["s"]))
+    out += [Paragraph(escape(view.answer), st["big"]), Spacer(1, 4)]
+    if r.status == "ok":
+        out.append(_results_chart(view, width, 70 * mm / 2))
+        out.append(Paragraph(escape(
+            f"MTTR {_num(r.baseline.mttr_minutes)} min before, {_num(r.pilot.mttr_minutes)} min in the pilot. "
+            f"Stops {r.baseline.stops} before, {r.pilot.stops} in the pilot. Rule {r.method_version}."), st["b"]))
+    out.append(Paragraph("Is this fair?", st["h2"]))
+    for c in r.checks:
+        out.append(Paragraph(escape(f"{'Pass' if c.ok else 'Warning'}: {c.message}"), st["b"]))
+    out.append(Spacer(1, 3))
+    return out
+
+
+def render_results_pdf(d: PlanDetailOut, *, integrator: Optional[str] = None, view: Any = None) -> bytes:
+    """One page for the budget holder: the answer, the chart, the fairness box, the agreed criteria, next step."""
     from reportlab.lib.units import mm
     from reportlab.platypus import Paragraph, Spacer
 
@@ -443,8 +497,12 @@ def render_results_pdf(d: PlanDetailOut, *, integrator: Optional[str] = None) ->
               Paragraph(escape(f"Free {PRICE_BOOK.pilot_days}-day pilot, {p.start_date:%d %b %Y} to {p.end_date:%d %b %Y}"
                                f" · results on day {PRICE_BOOK.pilot_results_day} ({d.results_due:%d %b %Y})"
                                if d.results_due else ""), st["s"]),
-              Spacer(1, 6), Paragraph(escape(d.summary.headline), st["big"]), Spacer(1, 4),
-              Paragraph("Success criteria agreed at the start", st["h2"])]
+              Spacer(1, 6)]
+    if view is not None:
+        story += _results_story(view, st, width)
+    else:
+        story += [Paragraph(escape(d.summary.headline), st["big"]), Spacer(1, 4)]
+    story.append(Paragraph("Success criteria agreed at the start", st["h2"]))
     rows: list[list[Any]] = [["Criterion", "Target", "Found", "Confirmed by the plant"]]
     for c in d.criteria:
         if c.met is None:
@@ -657,17 +715,30 @@ def unconfirm_plan_criterion(plan_id: UUID, key: str = Path(pattern=KEY_PATTERN)
         return _crit_out(_repo().unconfirm(s, plan_id, key))
 
 
-@router.get("/plans/{plan_id}/results.pdf", response_class=Response, responses=_PDF)
-def plan_results_pdf(plan_id: UUID, cobrand: bool = Query(default=False, description="Add the integrator's name"),
-                     principal=Depends(require("plant:read"))) -> Response:
+@router.get("/plans/{plan_id}/results", response_model=Optional[ResultsView])
+def plan_results(plan_id: UUID, principal=Depends(require("plant:read")),
+                 today: date = Depends(get_plans_today)) -> Optional[ResultsView]:
+    """The Results page: the answer, the per-day picture, every fairness check and the stops behind the numbers."""
     with tenant_db(principal) as s:
         plan = _repo().get_plan(s, plan_id)
         if plan.kind != "pilot":
             raise HTTPException(422, "Pilot results exist for a pilot plan only")
         d = _detail(s, plan)
+        return load_view(s, plan, plant_name=d.plant_name, line_name=d.line_name, as_of=today)
+
+
+@router.get("/plans/{plan_id}/results.pdf", response_class=Response, responses=_PDF)
+def plan_results_pdf(plan_id: UUID, cobrand: bool = Query(default=False, description="Add the integrator's name"),
+                     principal=Depends(require("plant:read")), today: date = Depends(get_plans_today)) -> Response:
+    with tenant_db(principal) as s:
+        plan = _repo().get_plan(s, plan_id)
+        if plan.kind != "pilot":
+            raise HTTPException(422, "Pilot results exist for a pilot plan only")
+        d = _detail(s, plan)
+        view = load_view(s, plan, plant_name=d.plant_name, line_name=d.line_name, as_of=today)
     if cobrand and d.referral is None:
         raise HTTPException(409, "No system integrator is recorded for this plant; add one to co-brand the report")
-    data = render_results_pdf(d, integrator=d.referral.integrator if cobrand and d.referral else None)
+    data = render_results_pdf(d, integrator=d.referral.integrator if cobrand and d.referral else None, view=view)
     return _pdf(data, f"pilot-results{'-cobranded' if cobrand else ''}.pdf")
 
 
