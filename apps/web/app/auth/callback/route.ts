@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     if (!error) return NextResponse.redirect(new URL(next, url.origin));
   }
   const back = new URL("/login", url.origin);
-  back.searchParams.set("error", "The sign-in link is invalid or has expired. Request a new one.");
+  back.searchParams.set("error", "This sign-in link has expired or was already used. Request a new one.");
   back.searchParams.set("next", next);
   return NextResponse.redirect(back);
 }

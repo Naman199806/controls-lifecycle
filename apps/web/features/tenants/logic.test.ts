@@ -48,7 +48,7 @@ test("mock: create, invite, accept, remove with the last-owner guard", () => {
   assert.throws(() => mockTenants.invite(db, acme.id, { email: "nope", role: "member" }), /valid email/);
   mockTenants.accept(db, inv.token, "new-user");
   assert.ok(db.members[acme.id].some((m) => m.user_id === "new-user"));
-  assert.throws(() => mockTenants.accept(db, inv.token, "x"), /invalid or has expired/);
+  assert.throws(() => mockTenants.accept(db, inv.token, "x"), /has expired/);
   mockTenants.remove(db, acme.id, "new-user");
   assert.ok(!db.members[acme.id].some((m) => m.user_id === "new-user"));
 });

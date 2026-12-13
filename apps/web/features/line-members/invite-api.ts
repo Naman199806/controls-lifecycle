@@ -64,7 +64,7 @@ export { removeMember };
  */
 export async function acceptWithPreset(token: string, preset: InvitePreset) {
   if (!API_CONFIGURED && !readInvites(preset.companyId).some((r) => r.token === token)) {
-    throw new ApiError("NOT_FOUND", "This invite link is invalid, was revoked, or has expired", 404, null);
+    throw new ApiError("NOT_FOUND", "This invite link has expired or was cancelled. Ask your team owner for a new one.", 404, null);
   }
   let tenant;
   try { tenant = await acceptInvite(token); }

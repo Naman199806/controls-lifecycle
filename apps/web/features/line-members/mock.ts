@@ -52,7 +52,7 @@ export function mockAdd(lineId: string, f: LineMemberIn): LineMember {
 
 export function mockUpdate(id: string, patch: { role?: LineMemberRole; until?: string | null }): LineMember {
   const m = get().members.find((x) => x.id === id);
-  if (!m) throw new Error("Not found");
+  if (!m) throw new Error("We could not find that. Refresh the page and try again.");
   if (patch.role) m.role = patch.role;
   if (patch.until !== undefined) m.until = patch.until;
   return withState(m, mockToday());
