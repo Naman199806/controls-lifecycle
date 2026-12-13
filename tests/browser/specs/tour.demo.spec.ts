@@ -84,7 +84,11 @@ test.describe("First-day tour", () => {
     // The element under the middle of the highlight is the page, not the overlay.
     const underneath = await page.evaluate(() => {
       const r = document.querySelector("[data-tour-spotlight]")!.getBoundingClientRect();
-      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      // A point inside the highlight that the step card does not cover (the card may sit over a tall highlight).
+      const c = document.querySelector("[data-tour-card]")!.getBoundingClientRect();
+      const x = r.left + Math.min(r.width / 2, 24), y = r.top + Math.min(r.height / 2, 24);
+      const inCard = x >= c.left && x <= c.right && y >= c.top && y <= c.bottom;
+      const el = document.elementFromPoint(inCard ? r.right - 24 : x, y);
       return !!el && !el.closest("[data-tour-spotlight],[data-tour-card]");
     });
     expect(underneath).toBe(true);

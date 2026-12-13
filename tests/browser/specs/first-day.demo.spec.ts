@@ -70,8 +70,7 @@ test.describe("First day, empty tenant", () => {
   });
 
   test("Results says what fills it and links to the stop log import", async ({ page }) => {
-    await page.goto("/?empty=1");
-    await page.goto("/settings/plan");
+    await page.goto("/settings/plan?empty=1");
     const empty = page.getByRole("main").getByText("No stops yet");
     await expect(empty).toBeVisible();
     await expect(page.getByRole("main").getByText("Import your stop log to see minutes lost")).toBeVisible();
