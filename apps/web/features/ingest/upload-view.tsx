@@ -17,6 +17,8 @@ import {
 } from "./logic";
 import { resolveMachine, TargetFields, useTargetPicker, type TargetChoice } from "./target-picker";
 import { Notice, UploadIcon } from "./ui";
+import { plainImportError } from "./hub-logic";
+import { recordImport } from "./hub-store";
 import { PartChip } from "@/components/parts/part-chip";
 
 const INGEST_URL = process.env.NEXT_PUBLIC_INGEST_URL;
@@ -54,7 +56,7 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
     if (!file || busy) return;
     setError(null);
     const problem = fileProblem(file);
-    if (problem) { setError(problem); return; }
+    if (problem) { setError(problem); recordImport({ source: "plc", file: file.name, result: "failed", rowsIn: 0, rowsSkipped: 0, message: problem }); return; }
     setBusy(true); setJob(null); setOutcome(null); setFileName(file.name);
     try {
       const machine = await resolveMachine(picker.resolved, machineNameFromFile(file.name));
@@ -73,10 +75,16 @@ export function UploadView({ initialTarget, embedded = false, onImported, doneAc
       }
       const o = { fileName: file.name, machine, devices, warnings, summary: summarize(devices, lifecycleOf) };
       setOutcome(o);
+      recordImport({ source: "plc", file: file.name, result: "ok", rowsIn: devices.length, rowsSkipped: 0,
+        message: warnings.length ? warnings.join(" ") : undefined,
+        preview: { summary: `${devices.length} device${devices.length === 1 ? "" : "s"} found in ${file.name}.`,
+          columns: [{ header: "Catalog number", field: "device" }], rows: devices.slice(0, 5).map((d) => ({ "Catalog number": d.catalog_number })) } });
       onImported?.(o);
     } catch (e) {
       setJob((j) => (j ? "failed" : j));
-      setError(e);
+      const message = plainImportError(e);
+      setError(message);
+      recordImport({ source: "plc", file: file.name, result: "failed", rowsIn: 0, rowsSkipped: 0, message });
     } finally {
       setBusy(false);
       if (input.current) input.current.value = "";

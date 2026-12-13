@@ -10,6 +10,8 @@ import { useMemo, useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, ButtonLink, Card, Field, Input, Select, Skeleton, Stat, Table, Td, Th, cx } from "@/components/ui/primitives";
 import { importTable, previewTable } from "./api";
+import { explainMissing, plainImportError } from "../ingest/hub-logic";
+import { recordImport } from "../ingest/hub-store";
 import {
   LOCALES, allRowsLabel, applyEdits, blockers, cell, fieldOptions, mappingOf, originLabel, personalDataColumns, plural, previewColumns, rowsLabel, savedNote,
   summaryLine,
@@ -44,7 +46,11 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
 
   async function read(extra: Parameters<typeof input>[0] = {}) {
     setBusy("read"); setError(null); setResult(null); setChecked(false);
-    try { setPreview(await previewTable(lineId, input(extra))); } catch (e) { setError(e); } finally { setBusy(null); }
+    try { setPreview(await previewTable(lineId, input(extra))); } catch (e) {
+      const message = plainImportError(e);
+      setError(message);
+      recordImport({ source: "stops", file: name, result: "failed", rowsIn: 0, rowsSkipped: 0, message });
+    } finally { setBusy(null); }
   }
 
   const columns: TableImportColumn[] = useMemo(() => (preview ? applyEdits(preview.columns, edits) : []), [preview, edits]);
@@ -55,9 +61,18 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
     if (!preview) return;
     setBusy("import"); setError(null);
     try {
-      setResult(await importTable(lineId, input({ target: preview.target, sheet: preview.file.sheet,
-        mapping: preview.no_questions && !Object.keys(edits).length ? null : mappingOf(columns) })));
-    } catch (e) { setError(e); } finally { setBusy(null); }
+      const r = await importTable(lineId, input({ target: preview.target, sheet: preview.file.sheet,
+        mapping: preview.no_questions && !Object.keys(edits).length ? null : mappingOf(columns) }));
+      setResult(r);
+      recordImport({ source: r.target === "work_orders" ? "work_orders" : "stops", file: name, result: "ok", rowsIn: r.imported,
+        rowsSkipped: r.summary.skipped, message: r.summary.skipped ? summaryLine(r.summary, true) : undefined,
+        preview: { summary: summaryLine(r.summary, true), columns: columns.map((c) => ({ header: c.header, field: c.field ?? "notes" })),
+          rows: preview.preview_rows.slice(0, 5) } });
+    } catch (e) {
+      const message = plainImportError(e);
+      setError(message);
+      recordImport({ source: "stops", file: name, result: "failed", rowsIn: 0, rowsSkipped: 0, message });
+    } finally { setBusy(null); }
   }
 
   function choose(header: string, field: string) {
@@ -285,6 +300,7 @@ function PreviewPanel({ p, columns, lineName, busy, ideal, setIdeal, checked, se
           </label>
         )}
         {open.length > 0 && <ul className="mt-2 list-disc pl-5 text-xs text-ink-muted">{open.map((b) => <li key={b}>{b}</li>)}</ul>}
+        {p.missing.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs text-ink" data-testid="missing-help">{p.missing.map((m) => <li key={m}>{explainMissing(m, columns.map((c) => c.header))}</li>)}</ul>}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button variant="primary" className="h-10" disabled={!canImport} onClick={onImport}>
             {busy === "import" ? "Importing…" : `Import ${plural(p.summary.imported, "row")}`}
