@@ -26,7 +26,7 @@ test.describe("machine record @ 1440", () => {
   test("edit the nameplate: score rises, the change is logged with who, and a missing item goes to its field", async ({ page }) => {
     await page.goto(PRESS);
     await page.getByLabel("Your name").fill("Erin Walsh");
-    await page.getByRole("button", { name: "Fill in: Serial number" }).click();
+    await page.getByRole("link", { name: "Fill in: Serial number" }).click();
     await expect(NP(page).getByLabel("Vendor", { exact: true })).toBeFocused();
     await NP(page).getByLabel("Vendor", { exact: true }).fill("Schuler");
     await NP(page).getByLabel("Model", { exact: true }).fill("MC-40");
@@ -39,7 +39,7 @@ test.describe("machine record @ 1440", () => {
     await expect(page.getByRole("status").filter({ hasText: "Nameplate saved." })).toBeVisible();
     await expect(score(page)).toHaveText("Cap press: 1 of 9");
     await expect(page.getByRole("list", { name: "Record changes" })).toContainText("Erin Walsh changed vendor");
-    await expect(page.getByRole("button", { name: "Fill in: Vendor, model and catalog number" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Fill in: Vendor, model and catalog number" })).toHaveCount(0);
   });
 
   test("a nameplate photo only suggests: nothing is saved until Save, and typed values are not overwritten", async ({ page }) => {
@@ -119,7 +119,7 @@ test.describe("machine record @ 390", () => {
     await expect(score(page)).toHaveText("Cap press: 0 of 9");
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
     expect(await fits()).toBe(true);
-    await page.getByRole("button", { name: "Fill in: A manual" }).click();
+    await page.getByRole("link", { name: "Fill in: A manual" }).click();
     await expect(page.getByLabel("Document kind")).toBeFocused();
     await page.getByLabel("Nameplate photo").scrollIntoViewIfNeeded();
     await expect(page.getByLabel("Nameplate photo")).toBeVisible();

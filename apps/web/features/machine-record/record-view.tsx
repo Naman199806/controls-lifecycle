@@ -83,11 +83,11 @@ export function MachineRecord({ machine, line }: { machine: Machine; line: Line 
             <ul className="grid gap-2 sm:grid-cols-2">
               {c.missing.map((m) => (
                 <li key={m.key}>
-                  <button type="button" onClick={() => goToSection(m.section)} aria-label={`Fill in: ${m.label}`}
+                  <a href={`#record-${m.section}`} onClick={() => goToSection(m.section)} aria-label={`Fill in: ${m.label}`}
                     className="flex min-h-11 w-full flex-col items-start rounded-md border border-line px-3 py-2 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-accent">
                     <span className="text-sm font-medium text-ink">{m.label}</span>
                     <span className="text-xs text-ink-muted">{m.hint}</span>
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>)}
