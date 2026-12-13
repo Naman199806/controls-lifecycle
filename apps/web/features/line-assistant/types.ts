@@ -41,3 +41,8 @@ export interface LineAnswer {
 
 export interface Suggestion { question: string; why: string }
 export interface Suggestions { line_id: string; items: Suggestion[]; missing: MissingData[] }
+
+export type Rating = "right" | "partly" | "wrong";
+export interface FeedbackIn { rating: Rating; note: string }
+/** One remembered question and its answer (browser storage for now, see PR integration notes). */
+export interface HistoryEntry { id: string; question: string; at: string; answer: LineAnswer }
