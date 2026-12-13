@@ -1,0 +1,12 @@
+name: csv_dropped_twice
+title: Same CSV dropped twice
+description: >
+  Somebody copies an export into the folder again under another name. The collector recognises the bytes it already sent and
+  uploads them once, so no stop is stored twice.
+seed: 34
+hours: 8
+channels: [csv]
+faults:
+  - {type: csv_twice}
+expect:
+  health: none

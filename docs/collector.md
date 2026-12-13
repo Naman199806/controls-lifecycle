@@ -153,3 +153,7 @@ One JSON object per line: `ts` (UTC ISO-8601), `event`, plus fields. Events:
 pip install -e packages/parser -e services/collector[dev]
 pytest services/collector     # no network: respx mocks HTTP, time is injected
 ```
+
+## Test before you connect to a plant
+
+See [docs/connect/test-before-plant.md](connect/test-before-plant.md): bad-day scenarios against a simulated line with ground truth, and a read-only soak on your own demo equipment.

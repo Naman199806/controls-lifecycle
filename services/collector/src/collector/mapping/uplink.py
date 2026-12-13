@@ -11,6 +11,7 @@ permanent rejects (400/404/413/422) drop the batch and count it so one bad value
 from __future__ import annotations
 
 import logging
+import math
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -90,6 +91,14 @@ class Uplink:
             ids, items = buffer.batch(MAX_BATCH)
             if not items:
                 break
+            clean = [i for i in items if not (isinstance(i["value"], float) and not math.isfinite(i["value"]))]
+            if len(clean) != len(items):                         # left in the buffer by an older version: NaN is not JSON
+                keep = {id(i) for i in clean}
+                buffer.delete([n for n, i in zip(ids, items) if id(i) not in keep])
+                dropped += len(items) - len(clean)
+                ids, items = [n for n, i in zip(ids, items) if id(i) in keep], clean
+                if not items:
+                    continue
             try:
                 r = self._http.post(self._path("signals"), json={"items": items, "sent_at": _now_iso()})
             except httpx.HTTPError as e:

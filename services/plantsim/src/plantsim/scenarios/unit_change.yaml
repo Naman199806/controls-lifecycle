@@ -1,0 +1,12 @@
+name: unit_change
+title: Unit change mid-shift
+description: >
+  At 04:00 the speed tag is changed from parts per minute to parts per second (values 60 times smaller). Racklore stores the
+  number the PLC sent and never rescales it, so the change must show up in the stored values and nothing else may move.
+seed: 23
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: unit_change, at_min: 240, tag: Speed, factor: 0.0166667, unit: parts/s}
+expect:
+  health: none

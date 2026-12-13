@@ -1,0 +1,10 @@
+name: normal_shift
+title: Normal 8-hour shift
+description: >
+  A quiet shift with no faults, played at the speed of a test. Every stop, count and alarm the line makes must be
+  stored exactly once, and the connection page must stay green. This is the baseline the other scenarios are
+  measured against.
+seed: 1
+hours: 8
+expect:
+  health: none

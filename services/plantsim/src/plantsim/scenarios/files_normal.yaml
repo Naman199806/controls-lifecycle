@@ -1,0 +1,10 @@
+name: files_normal
+title: Stop table and CSV exports, normal shift
+description: >
+  The line's stops reach us two ways with no live connection: the collector's read-only query of the plant's SQL stop table,
+  and the MES dropping stop-log CSVs in a watched folder. Every stop must be stored exactly once with its reason.
+seed: 31
+hours: 8
+channels: [sql, csv]
+expect:
+  health: none

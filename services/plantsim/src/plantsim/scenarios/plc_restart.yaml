@@ -1,0 +1,13 @@
+name: plc_restart
+title: PLC restart
+description: >
+  The PLC reboots for 6 minutes. Every tag reads Bad quality, then the counters start again from 0. The collector must not
+  store Bad readings as values, must not count the reset as a negative or a huge jump, and the counts must come to
+  the true total less only the parts made while the PLC could not be read.
+seed: 13
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: plc_restart, at_min: 150, minutes: 6}
+expect:
+  health: gap

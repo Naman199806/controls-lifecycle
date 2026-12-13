@@ -24,7 +24,7 @@ from typing import Any, Callable, ClassVar, Optional, Sequence
 
 log = logging.getLogger("collector.sources")
 
-READ_ONLY_API = frozenset({"connect", "close", "browse", "read", "subscribe", "unsubscribe", "kind", "connected"})
+READ_ONLY_API = frozenset({"connect", "check", "close", "browse", "read", "subscribe", "unsubscribe", "kind", "connected"})
 MAX_BROWSE = 5_000
 
 
@@ -87,6 +87,10 @@ class Source(ABC):
 
     @abstractmethod
     async def connect(self) -> None: ...
+
+    async def check(self) -> None:
+        """Raise if the source is no longer answering (a cable pulled, a server restarted), so the caller reconnects.
+        Sources that fail loudly on their own (polling sources raise from `read`) need not override this."""
 
     @abstractmethod
     async def close(self) -> None: ...

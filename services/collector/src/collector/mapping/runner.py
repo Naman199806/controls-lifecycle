@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
+import time
 from typing import Any, Optional
 
 import httpx
@@ -25,6 +27,8 @@ from collector.mapping.uplink import SignalMap, Uplink
 from collector.sources.base import Source, Value
 
 log = logging.getLogger("collector.connection")
+
+CHECK_EVERY_S = 5.0                      # how often a quiet source is asked "are you still there?"
 
 
 async def _sleep(stop: asyncio.Event, seconds: float) -> None:
@@ -44,6 +48,9 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
 
     def on_value(v: Value) -> None:
         if not v.good:
+            return
+        if isinstance(v.value, float) and not math.isfinite(v.value):     # NaN / inf cannot be sent as JSON
+            stats["not_finite"] = stats.get("not_finite", 0) + 1
             return
         buffer.add([v])
         stats["values"] += 1
@@ -69,20 +76,25 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             try:
                 nodes = await source.browse()
                 await asyncio.to_thread(_quiet, uplink.send_browse, nodes, ok=True)
+                next_map = 0.0
                 while not stop.is_set():
-                    m = await asyncio.to_thread(_map_or_none, uplink)
-                    if m is not None and m.addresses != current:
-                        await source.unsubscribe()
-                        if m.addresses:
-                            await source.subscribe(m.addresses, on_value, period_ms=cfg.period_ms)
-                        current = m.addresses
-                        stats["subscribed"] = len(current)
-                    await _sleep(stop, cfg.map_refresh_s)
+                    await source.check()                         # a dead link raises here, and we reconnect below
+                    if time.monotonic() >= next_map:
+                        next_map = time.monotonic() + cfg.map_refresh_s
+                        m = await asyncio.to_thread(_map_or_none, uplink)
+                        if m is not None and m.addresses != current:
+                            await source.unsubscribe()
+                            if m.addresses:
+                                await source.subscribe(m.addresses, on_value, period_ms=cfg.period_ms)
+                            current = m.addresses
+                            stats["subscribed"] = len(current)
+                    await _sleep(stop, min(cfg.map_refresh_s, CHECK_EVERY_S))
             except CollectorConfigError as e:                        # e.g. an OPC UA user that can write
                 fatal.append(e)
                 stop.set()
             except Exception as e:
                 stats["last_error"] = f"{type(e).__name__}: {e}"
+                stats["reconnects"] = stats.get("reconnects", 0) + 1
                 log.warning("connection source lost; reconnecting", extra={"kind": cfg.kind})
                 await asyncio.to_thread(uplink.send_health, "down", buffered=buffer.count(), error=stats["last_error"])
             finally:

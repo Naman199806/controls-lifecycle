@@ -1,0 +1,13 @@
+name: outbox_nearly_full
+title: Outbox disk nearly full
+description: >
+  The API is down for 2 hours while the collector's disk only has room for 80 readings. The oldest are dropped first and
+  every drop is counted and shown, the newest are kept and replayed in order, and nothing crashes or stores twice.
+seed: 26
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: api_down, at_min: 120, minutes: 120}
+  - {type: buffer_full, at_min: 120, minutes: 120, max_rows: 80}
+expect:
+  health: down

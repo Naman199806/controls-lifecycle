@@ -1,0 +1,29 @@
+[project]
+name = "plantsim"
+version = "0.1.0"
+description = "Plant in a box: a simulated packaging line with ground truth, served over OPC UA, MQTT Sparkplug B, SQL and CSV, to break the collector before a plant does"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6",
+    "collector",   # local: pip install -e ../collector[dev]  (the system under test; read-only toward the sim)
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+plantsim = "plantsim.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+plantsim = ["scenarios/*.yaml"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
