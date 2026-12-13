@@ -30,7 +30,7 @@ export function ActOnThis({ loss, lineId, lineName }: { loss: LossToAct; lineId:
       Work order <Link className="font-medium text-accent-strong underline" href={`/work-orders/${encodeURIComponent(made.id)}`}>{made.number}</Link> made.
       When it is marked done, Racklore counts this fault for 14 days before and after.</p>;
   }
-  if (!open) return <Button variant="primary" onClick={() => setOpen(true)} aria-expanded={false}>Act on this</Button>;
+  if (!open) return <Button className="min-h-11 md:min-h-0" variant="primary" onClick={() => setOpen(true)} aria-expanded={false}>Act on this</Button>;
   const valid = what.trim().length > 0;
   return (
     <form aria-label="Act on this loss" className="space-y-3 rounded-md border border-line bg-surface-sunken p-3"
