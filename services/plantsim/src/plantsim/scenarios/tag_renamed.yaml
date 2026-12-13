@@ -1,0 +1,14 @@
+name: tag_renamed
+title: Tag renamed mid-shift
+description: >
+  A programmer renames the good-count tag in the PLC at 04:00. The signal map still points at the old name, so the counts
+  stop. Stops keep coming (they use another tag). The connection page must show the stale tag, and nothing may be
+  invented for the missing counts.
+seed: 14
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: tag_rename, at_min: 240, tag: GoodCount}
+expect:
+  health: stale
+  health_clears: false

@@ -1,0 +1,12 @@
+name: flapping_link
+title: Flapping link
+description: >
+  The link drops six times in an hour, each time for about a minute. Reconnects must not duplicate stops, lose the stops
+  that straddle a reconnect, or leave the collector stuck.
+seed: 12
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: flapping_link, at_min: 120, minutes: 60, flaps: 6}
+expect:
+  health: gap

@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Optional
 
@@ -48,6 +48,13 @@ class LiveChannel:
         self.speed_noise = True
         self.running = True
         self.map_alarms = False
+        self.skew = timedelta(0)                                  # the PLC's own clock is off by this much
+        self.count_offset = (0, 0)                                # counters restarted from 0 at this reading
+        self.frozen = False                                       # the PLC is not publishing (restarting)
+        self.speed_factor = 1.0                                   # a unit change rescales the speed tag
+        self.bad_values: list[float] = []                         # NaN / negative / huge readings to inject
+        self._bad_i = 0
+        self.alarm_last = 0
 
     # ---- addresses and the signal map ----------------------------------------------------------
 
@@ -140,6 +147,13 @@ class LiveChannel:
     # ---- the PLC publishing ------------------------------------------------------------------------
 
     async def put(self, tag: str, value: Any, ts: datetime, *, good: bool = True) -> None:
+        ts = ts + self.skew
+        if tag == "Speed" and good and isinstance(value, (int, float)):
+            if self.bad_values:
+                value = self.bad_values[self._bad_i % len(self.bad_values)]
+                self._bad_i += 1
+            else:
+                value = value * self.speed_factor
         if self.plc:
             await self.plc.put(self.tag_names.get(tag, tag), value, ts, good=good)
         else:
@@ -158,19 +172,31 @@ class LiveChannel:
                 await self.put("State", ev.state_code, ev.ts)
                 await self.put("Speed", 0.1, ev.ts)
         elif ev.kind == "count":
-            await self.put("GoodCount", ev.good, ev.ts)
-            await self.put("RejectCount", ev.reject, ev.ts)
+            await self.put("GoodCount", ev.good - self.count_offset[0], ev.ts)
+            await self.put("RejectCount", ev.reject - self.count_offset[1], ev.ts)
             if self.speed_noise:                              # an analog tag moves a little on every reading
                 await self.put("Speed", (118.0 + ev.ts.minute % 5) if running else 0.1 * (1 + ev.ts.minute % 5), ev.ts)
         elif ev.kind == "alarm":
+            self.alarm_last = ev.alarms_active
             await self.put("AlarmCount", ev.alarms_active, ev.ts)
 
     # ---- faults ---------------------------------------------------------------------------------------
 
+    async def _until(self, cond, timeout: float) -> bool:
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if cond():
+                return True
+            await asyncio.sleep(0.05)
+        return False
+
     async def link_down(self) -> None:
+        """Pull the cable. Real outages last longer than the collector needs to notice, so wait until it has."""
         self.link_up_flag = False
+        before = self.stats.get("reconnects", 0)
         if self.plc:
             await self.plc.stop()
+            await self._until(lambda: self.stats.get("reconnects", 0) > before, 25)
         else:
             self.edge.disconnect()
 
@@ -178,24 +204,46 @@ class LiveChannel:
         self.link_up_flag = True
         if self.plc:
             await self.plc.start()
+            await self._until(lambda: self.stats.get("connected") and self.stats.get("subscribed"), 25)
+            await asyncio.sleep(0.3)
         else:
             self.edge.connect()
             self.edge.birth(ts)
+            await asyncio.sleep(0.3)
 
     async def plc_restart_begin(self, ts: datetime) -> None:
-        """The PLC reboots: every tag reads Bad quality."""
+        """The PLC reboots: every tag reads Bad quality and nothing new is published."""
         for tag in TAGS.values():
-            await self.put(tag, 0 if tag not in ("FaultCode",) else "", ts, good=False)
+            await self.put(tag, "" if tag == "FaultCode" else 0, ts, good=False)
+        self.frozen = True
 
-    async def plc_restart_end(self, ts: datetime, *, state: int, fault: str, alarms: int) -> None:
-        """The PLC is back: counters restart from 0, state and alarms are republished, tags are Good again."""
+    async def plc_restart_end(self, ts: datetime, *, state: int, fault: str, alarms: int, counts: tuple[int, int]) -> None:
+        """The PLC is back: counters restart from 0, state and alarms are republished, every tag is Good again."""
+        self.frozen = False
+        self.count_offset = counts
         await self.put("GoodCount", 0, ts)
         await self.put("RejectCount", 0, ts)
         await self.put("FaultCode", fault, ts)
         await self.put("State", state, ts)
-        await self.put("AlarmCount", alarms, ts)
-        await self.put("Speed", 120.0 if state == 1 else 0.0, ts)
-        if self.edge:
+        await self.put("AlarmCount", alarms, ts) if self.map_alarms else None
+        await self.put("Speed", 119.0 if state == 1 else 0.1, ts)
+        if self.edge and self.edge.connected:
+            self.edge.birth(ts)
+
+    async def rename_tag(self, tag: str, ts: datetime, *, remove: bool) -> None:
+        """A tag is renamed (or removed) in the PLC program mid-shift."""
+        new = f"{tag}_v2"
+        if self.plc:
+            if remove:
+                await self.plc.remove(tag)
+            else:
+                await self.plc.rename(tag, new, ts)
+                self.tag_names[tag] = new
+        else:
+            if remove:
+                self.edge.names[MQTT_NAMES[tag]] = MQTT_NAMES[tag] + "/removed"
+            else:
+                self.edge.names[MQTT_NAMES[tag]] = MQTT_NAMES[tag] + "_v2"
             self.edge.birth(ts)
 
 

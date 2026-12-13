@@ -45,6 +45,12 @@ class SparkplugEdge:
         self.connected = False
         self.published: Counter = Counter()
         self._lock = threading.Lock()
+        self.dup_every = 0                  # every Nth data message is delivered twice
+        self.swap_every = 0                 # every Nth data message is delivered after the next one
+        self.duplicated = 0
+        self.out_of_order = 0
+        self._n = 0
+        self._held: Optional[tuple[str, bytes]] = None
 
     # ---- connection ---------------------------------------------------------------------------
 
@@ -52,7 +58,13 @@ class SparkplugEdge:
         self.edge = F.EdgeNode(self.port, client_id=f"edge-{time.time_ns()}")
         self.connected = True
 
+    def flush_held(self) -> None:
+        if self._held is not None and self.connected:
+            held, self._held = self._held, None
+            self._send(*held)
+
     def disconnect(self) -> None:
+        self._held = None
         if self.edge is not None:
             self.edge.stop()
         self.edge, self.connected = None, False
@@ -60,6 +72,25 @@ class SparkplugEdge:
     def _publish(self, topic: str, data: bytes) -> None:
         if not self.connected:
             return
+        if self.swap_every and topic.endswith("/" + DEVICE) and "DDATA" in topic:
+            self._n += 1
+            if self._held is not None:                       # the late message arrives after the one that followed it
+                held, self._held = self._held, None
+                self._send(topic, data)
+                self._send(*held)
+                return
+            if self._n % self.swap_every == 0:
+                self._held = (topic, data)
+                self.out_of_order += 1
+                return
+        self._send(topic, data)
+        if self.dup_every and "DDATA" in topic:
+            self._n += 1
+            if self._n % self.dup_every == 0:
+                self._send(topic, data)                      # the broker redelivers it: same bytes, same timestamp
+                self.duplicated += 1
+
+    def _send(self, topic: str, data: bytes) -> None:
         self.published[(topic, data)] += 1
         self.edge.publish(topic, data)
 

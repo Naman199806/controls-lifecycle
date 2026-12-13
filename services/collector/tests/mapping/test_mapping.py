@@ -220,3 +220,52 @@ def test_runner_tests_browses_subscribes_and_forwards(tmp_path):
     assert stats["buffered"] == 0 and stats["connected"] is False and stats["values"] == 2
     assert {h["status"] for h in api.posted("/collector/health")} >= {"up"}
     assert src.closed >= 1
+
+
+class DyingSource(FakeSource):
+    """A source whose link drops once (a data-change subscription goes silent, `check` is what notices)."""
+
+    def __init__(self):
+        super().__init__()
+        self.connects = 0
+        self.dead = False
+
+    async def connect(self):
+        self.connects += 1
+        self.dead = False
+
+    async def check(self):
+        if self.dead:
+            raise SourceUnavailable("server stopped answering")
+
+
+def test_runner_notices_a_dropped_link_reconnects_and_resubscribes(tmp_path):
+    """Brief 194 (found by the plant rig): a pulled cable never raised, so the collector sat on a dead subscription."""
+    api = FakeApi(map_items=[{"address": "ns=2;s=Filler3.State", "machine_id": "m1", "role": "run_state", "params": {}}])
+    cfg = ConnectionConfig(api_url="https://api.example.test", api_key_env="K", connection_id=CID, kind="opcua",
+                           source={}, state_dir=tmp_path, flush_interval_s=0.05, health_interval_s=0.05,
+                           map_refresh_s=0.1, reconnect_max_s=0.05)
+    src = DyingSource()
+    stats: dict = {}
+
+    async def scenario():
+        stop = asyncio.Event()
+        task = asyncio.create_task(run_connection(cfg, source=src, http=client(api), stop=stop, stats_out=stats))
+        for _ in range(100):
+            if src.cb:
+                break
+            await asyncio.sleep(0.02)
+        src.dead = True                                                      # the cable is pulled
+        for _ in range(200):
+            if src.connects >= 2 and len(src.subscribed) >= 2:
+                break
+            await asyncio.sleep(0.02)
+        src.cb(Value("ns=2;s=Filler3.State", 3, T0))                         # data flows again on the new subscription
+        await asyncio.sleep(0.3)
+        stop.set()
+        await task
+
+    asyncio.run(asyncio.wait_for(scenario(), 15))
+    assert src.connects >= 2 and len(src.subscribed) >= 2 and src.closed >= 1
+    assert "down" in {h["status"] for h in api.posted("/collector/health")}      # the page was told
+    assert {i["value"] for b in api.posted("/collector/signals") for i in b["items"]} == {3}

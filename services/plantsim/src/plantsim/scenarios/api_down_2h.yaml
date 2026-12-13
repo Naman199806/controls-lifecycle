@@ -1,0 +1,12 @@
+name: api_down_2h
+title: Racklore API down for 2 hours
+description: >
+  The API is unreachable from 02:00 to 04:00 into the shift. The collector keeps buffering to disk and replays everything
+  when the API returns, with no stop lost and none stored twice. While it is down the connection page must say so.
+seed: 24
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: api_down, at_min: 120, minutes: 120}
+expect:
+  health: down

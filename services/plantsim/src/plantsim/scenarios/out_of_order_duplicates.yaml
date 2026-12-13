@@ -1,0 +1,13 @@
+name: out_of_order_duplicates
+title: Out-of-order and duplicate messages
+description: >
+  The broker delivers every 5th data message after the one that followed it, and every 3rd message twice. Stops are
+  rebuilt from source timestamps, so order must not matter, and a repeated message must be stored once.
+seed: 19
+hours: 8
+channels: [mqtt]
+faults:
+  - {type: out_of_order, at_min: 0, minutes: 470, every: 5}
+  - {type: duplicates, at_min: 0, minutes: 470, every: 3}
+expect:
+  health: none

@@ -1,0 +1,12 @@
+name: stuck_alarm
+title: Stuck alarm that never clears
+description: >
+  One alarm is raised at 01:00 and never clears. The alarm count must stay at 1 on top of the line's own fault alarms to
+  the end of the shift, without opening phantom stops or hiding the real ones.
+seed: 18
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: stuck_alarm, at_min: 60, code: A99}
+expect:
+  health: none

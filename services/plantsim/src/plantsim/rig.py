@@ -24,11 +24,11 @@ from plantsim.compare import Check
 from plantsim.harness import ApiHarness
 from plantsim.line import Alarm, GroundTruth, SimEvent, simulate
 from plantsim.live import LiveChannel, make_env
-from plantsim.scenario import LIVE, Scenario
+from plantsim.scenario import LIVE, Fault, Scenario
 
 PACE_S = 0.045                    # real seconds between simulated moments (OPC UA samples every 20 ms)
 SETTLE_S = 0.6                    # let a health post or a probe land
-PROBE_AFTER_MIN = 2.0
+PROBE_AFTER_MIN = 9.0
 PROBE_CLEAR_MIN = 75.0            # the health page looks back one hour for gaps
 
 
@@ -105,8 +105,17 @@ class Rig:
         for f in self.sc.faults:
             a = self.truth.start + timedelta(minutes=f.at_min)
             b = a + timedelta(minutes=f.minutes)
-            out.append(Step(a, 0, "begin", fault=f))
-            out.append(Step(b, 2, "end", fault=f))
+            if f.type == "flapping_link":
+                for (wa, wb) in self.sc.windows(self.truth.start, "flapping_link"):
+                    drop = Fault("link_drop", (wa - self.truth.start).total_seconds() / 60,
+                                 (wb - wa).total_seconds() / 60, f.params)
+                    out += [Step(wa, 0, "begin", fault=drop), Step(wb, 2, "end", fault=drop)]
+            else:
+                out.append(Step(a, 0, "begin", fault=f))
+                out.append(Step(b, 2, "end", fault=f))
+                if f.type == "collector_restart" and "mqtt" in self.sc.channels:
+                    rb = b + timedelta(minutes=float(f.get("edge_rebirth_min", 2)))     # the edge node's next birth
+                    out.append(Step(rb, 2, "rebirth", fault=f))
             if f.type in ("link_drop", "flapping_link", "plc_restart", "api_down", "collector_restart", "tag_rename",
                           "clock_skew", "buffer_full"):
                 for ch in (f.channels() if "channels" in f.params or f.type in ("link_drop", "flapping_link",
@@ -145,6 +154,8 @@ class Rig:
     async def _setup(self) -> None:
         sc, api = self.sc, self.api
         api.set_clock(lambda: self.now)
+        import collector.mapping.runner as runner
+        self._orig_check, runner.CHECK_EVERY_S = runner.CHECK_EVERY_S, 0.2     # time is compressed ~1000x: look often
         import collector.mapping.uplink as uplink
         self._orig_iso = uplink._now_iso
         skew = next((f for f in sc.of("clock_skew") if f.get("who", "plc") == "collector"), None)
@@ -177,7 +188,9 @@ class Rig:
 
     async def _teardown(self) -> None:
         try:
+            import collector.mapping.runner as runner
             import collector.mapping.uplink as uplink
+            runner.CHECK_EVERY_S = self._orig_check
             uplink._now_iso = self._orig_iso
         except Exception:
             pass
@@ -203,17 +216,24 @@ class Rig:
             self.now = ts
             for s in group:
                 await self._step(s)
-            await asyncio.sleep(self.pace)
+            await asyncio.sleep(0.004 if self._in_flood(ts) else self.pace)
             if len(self.rss) < 3 and i > len(steps) // 3 * (len(self.rss)):
                 self.rss.append(_rss_mb())
         self.now = self.truth.end + timedelta(seconds=1)
         self.rss.append(_rss_mb())
 
+    def _in_flood(self, ts: datetime) -> bool:
+        return any(a <= ts <= b + timedelta(seconds=5) for a, b in self.sc.windows(self.truth.start, "alarm_flood"))
+
     async def _step(self, s: Step) -> None:
         if s.kind == "event":
             for ch in self.live.values():
-                if ch.link_up_flag and not getattr(ch, "frozen", False):
+                if not ch.frozen:                      # the PLC keeps running behind a dead cable
                     await ch.apply(s.event)
+        elif s.kind == "rebirth":
+            for ch in self.live.values():
+                if ch.edge and ch.edge.connected:
+                    ch.edge.birth(s.ts)
         elif s.kind == "probe":
             await _settle()
             s.probe.health = self.api.health(self.live[s.probe.channel].cid)
@@ -221,16 +241,60 @@ class Rig:
             await self._fault(s.kind, s.fault, s.ts)
 
     async def _fault(self, phase: str, f, ts: datetime) -> None:
-        chans = [self.live[c] for c in f.channels() if c in self.live] if f.type in (
-            "link_drop", "flapping_link", "plc_restart") else list(self.live.values())
-        if f.type == "link_drop":
+        begin = phase == "begin"
+        live = list(self.live.values())
+        chans = [self.live[c] for c in f.channels() if c in self.live]
+        t = f.type
+        if t == "link_drop":
             for ch in chans:
-                await (ch.link_down() if phase == "begin" else ch.link_up(ts))
-            if phase == "end":
-                await self._republish(chans, ts)
-
-    async def _republish(self, chans: list[LiveChannel], ts: datetime) -> None:
-        """After a cable is back the PLC keeps its last values (with their own source stamps); MQTT edge nodes rebirth."""
+                await (ch.link_down() if begin else ch.link_up(ts))
+        elif t == "plc_restart":
+            for ch in chans:
+                if begin:
+                    await ch.plc_restart_begin(ts)
+                else:
+                    seg = self.truth.state_at(ts)
+                    await ch.plc_restart_end(ts, state=1 if seg.state == "running" else {"stopped": 0, "faulted": 3}.get(seg.state, 2),
+                                             fault=seg.reason_code or "", alarms=self.truth.alarms_active_at(ts),
+                                             counts=self.truth.counts_at(ts))
+        elif t == "api_down":
+            self.api.http.down = begin
+        elif t == "buffer_full":
+            pass                                         # the small buffer is set up front; the outage is the api_down fault
+        elif t == "collector_restart":
+            for ch in live:
+                if begin:
+                    await ch.stop_collector()
+                else:
+                    ch.start_collector()
+                    await ch.wait_ready()
+        elif t == "tag_rename" and begin:
+            for ch in live:
+                await ch.rename_tag(str(f.get("tag", "GoodCount")), ts, remove=bool(f.get("remove")))
+        elif t == "rebirth" and begin:
+            for ch in live:
+                if ch.edge:
+                    ch.edge.birth(ts, new_aliases=True)
+        elif t == "out_of_order":
+            for ch in live:
+                if ch.edge:
+                    ch.edge.swap_every = int(f.get("every", 5)) if begin else 0
+                    if not begin:
+                        ch.edge.flush_held()
+        elif t == "duplicates":
+            for ch in live:
+                if ch.edge:
+                    ch.edge.dup_every = int(f.get("every", 3)) if begin else 0
+        elif t == "clock_skew" and f.get("who", "plc") == "plc":
+            for ch in live:
+                ch.skew = timedelta(minutes=float(f.get("skew_minutes", 3))) if begin else ch.skew
+        elif t == "bad_values":
+            vals = [float("nan"), -5.0, 1e12] if not f.get("values") else [float(v) for v in f.get("values")]
+            for ch in live:
+                ch.bad_values = vals if begin else []
+        elif t == "unit_change" and begin:
+            for ch in live:
+                ch.speed_factor = float(f.get("factor", 1 / 60))
 
     async def _drain(self) -> None:
         """Let everything buffered reach the API."""

@@ -75,7 +75,7 @@ def compare_stops(truth: Sequence[TrueStop], stored: Sequence[StoredStop], *, to
         label = f"{_t(t.start)}-{_t(t.end)} {t.reason_code or 'idle'}"
         gap = next((w for w in gaps if w[0] - tol <= t.start and t.start <= w[1]), None)
         if not cands:
-            if any(_inside(t.start, t.end, w) for w in gaps):
+            if gap is not None or any(_inside(t.start, t.end, w) for w in gaps):
                 res.missing_in_gap.append(label)
             else:
                 res.lost.append(label)

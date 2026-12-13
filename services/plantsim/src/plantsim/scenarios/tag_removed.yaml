@@ -1,0 +1,13 @@
+name: tag_removed
+title: Tag removed mid-shift
+description: >
+  The good-count tag is deleted from the PLC program at 04:00. Same expectations as a rename: stale warning, no invented
+  counts, stops unaffected.
+seed: 15
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: tag_rename, at_min: 240, tag: GoodCount, remove: true}
+expect:
+  health: stale
+  health_clears: false

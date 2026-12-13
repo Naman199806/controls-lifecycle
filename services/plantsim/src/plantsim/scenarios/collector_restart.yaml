@@ -1,0 +1,13 @@
+name: collector_restart
+title: Collector restarted mid-shift
+description: >
+  The collector service is stopped for 4 minutes at 03:00 and started again. Its disk buffer survives. OPC UA gives back
+  the current value with its original timestamp, so stops are recovered. A Sparkplug subscriber cannot ask for a rebirth, so
+  MQTT data returns when the edge node next births (2 minutes after the restart here).
+seed: 25
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: collector_restart, at_min: 180, minutes: 4, edge_rebirth_min: 2}
+expect:
+  health: gap
