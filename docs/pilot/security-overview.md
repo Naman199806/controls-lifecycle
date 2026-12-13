@@ -170,6 +170,15 @@ SAML SSO and enforced MFA are not built; sign-in inherits MFA from Google Worksp
   pilot stack.
 - The collector keeps a local audit log of paths, hashes and outcomes on your host
   (`services/collector/src/collector/audit.py`).
+- **Product analytics (adoption funnel).** To see where new people get stuck we record six
+  product events: invited, first login, first upload, first stop viewed, first fix logged, first
+  result viewed. Each carries your company, a role, a line, an opaque account id and a time. It
+  holds no names, email addresses, file contents or screen recording. After the first upload and
+  first fix we ask one optional "Was this easy?" question (1 to 5 and a comment). **Each company
+  can switch this off in Settings > Product analytics; off means nothing is recorded and the
+  question is never shown.** Today (sample mode) events stay in the browser's local storage; the
+  server-side events table is not built yet, and this section will be updated when it is
+  (`apps/web/features/adoption-funnel/store.ts`, `logic.ts` `shouldRecord`).
 
 ## 9. Retention and deletion
 
