@@ -8,6 +8,6 @@ seed: 11
 hours: 8
 channels: [opcua, mqtt]
 faults:
-  - {type: link_drop, at_min: 120, minutes: 5}
+  - {type: link_drop, at_min: 119.5, minutes: 5}
 expect:
   health: gap
