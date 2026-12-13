@@ -14,6 +14,8 @@ import { useLocale, useT } from "@/lib/i18n/use-locale";
 import { resolveToken } from "./api";
 import { cachedCard, recentCards } from "./idb";
 import { cacheAgeLabel } from "./logic";
+import { normCode, rankCauses } from "./fault-logic";
+import { FaultView } from "./fault-view";
 import { LogWork } from "./log-work";
 import { MachineCard } from "./machine-card";
 import { Scanner } from "./scan";
@@ -107,11 +109,16 @@ function Home() {
   );
 }
 
-function LogView({ machineId, tagId }: { machineId: string; tagId: string | null }) {
+function LogView({ machineId, tagId, fault, cause }: { machineId: string; tagId: string | null; fault: string | null; cause: number }) {
   const { t } = useT();
   const c = useLoad(async () => ({ hit: await cachedCard(machineId) }), [machineId]);
   if (!c.data && c.error == null) return <Skeleton className="h-28 w-full" />;
-  return <LogWork machineId={machineId} machineName={c.data?.hit?.card.machine.name ?? t("floor.this_machine")} tagId={tagId}
+  const card = c.data?.hit?.card;
+  const code = normCode(fault);
+  const open = card?.open_faults.find((f) => normCode(f.fault_code) === code);
+  const steps = card && fault && cause >= 0 ? rankCauses(card, code)[cause]?.steps ?? [] : [];
+  return <LogWork machineId={machineId} machineName={card?.machine.name ?? t("floor.this_machine")} tagId={tagId}
+    faultCode={fault ? code : null} steps={steps} openStop={open ? { title: open.title, startedAt: open.started_at } : null}
     onDone={() => go({ m: machineId, tag: tagId })} />;
 }
 
@@ -123,6 +130,8 @@ function FloorInner() {
   const machine = q.get("m");
   const tag = q.get("tag");
   const log = q.get("log") === "1";
+  const fault = q.get("fault");
+  const cause = Number(q.get("cause") ?? "-1");
   const back = useCallback(() => go({}), []);
 
   return (
@@ -130,8 +139,8 @@ function FloorInner() {
       <div className="mx-auto max-w-5xl space-y-4 px-4 py-3">
         <nav className="flex items-center justify-between gap-3">
           {machine || token ? (
-            <BigButton onClick={() => (log ? go({ m: machine, tag }) : back())} aria-label={log ? t("floor.back_machine_aria") : t("floor.back_scan_aria")}>
-              ← {log ? t("floor.nav_machine") : t("floor.nav_scan")}
+            <BigButton onClick={() => (log && fault ? go({ m: machine, tag, fault }) : log || fault ? go({ m: machine, tag }) : back())} aria-label={log || fault ? t("floor.back_machine_aria") : t("floor.back_scan_aria")}>
+              ← {log || fault ? t("floor.nav_machine") : t("floor.nav_scan")}
             </BigButton>
           ) : <span className="text-lg font-bold">{t("floor.title")}</span>}
           <span className="flex items-center gap-1">
@@ -142,8 +151,10 @@ function FloorInner() {
         </nav>
         <SyncBar />
         {token ? <Resolving key={token} token={token} />
-          : machine && log ? <LogView key={`log-${machine}`} machineId={machine} tagId={tag} />
-          : machine ? <MachineCard key={machine} machineId={machine} onLog={() => go({ m: machine, tag, log: "1" })} onBack={back} />
+          : machine && log ? <LogView key={`log-${machine}-${fault}`} machineId={machine} tagId={tag} fault={fault} cause={cause} />
+          : machine && fault ? <FaultView key={`fault-${machine}-${fault}`} machineId={machine} code={fault}
+              onLog={(i) => go({ m: machine, tag, log: "1", fault, cause: String(i) })} onBack={() => go({ m: machine, tag })} />
+          : machine ? <MachineCard key={machine} machineId={machine} onLog={() => go({ m: machine, tag, log: "1" })} onFault={(code) => go({ m: machine, tag, fault: code })} onBack={back} />
           : <Home />}
       </div>
     </main>

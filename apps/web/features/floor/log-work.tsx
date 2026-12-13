@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { canRecognize, listen, type Listening } from "@/features/voice/speech";
 import { useT } from "@/lib/i18n/use-locale";
+import { composeNote, draftKey, readDraft, writeDraft } from "./fault-logic";
 import { cachedCard } from "./idb";
 import { EmptyLogError, durationLabel, makeLog, minutesBetween, newId } from "./logic";
 import type { PartUsed } from "./types";
@@ -13,7 +14,12 @@ import { loadStarted, setStarted, useFloorSync } from "./use-floor-sync";
 
 const QUICK_MINUTES = [15, 30, 60, 120];
 
-export function LogWork({ machineId, machineName, tagId, onDone }: { machineId: string; machineName: string; tagId?: string | null; onDone: () => void }) {
+export interface OpenStop { title: string; startedAt: string }
+
+export function LogWork({ machineId, machineName, tagId, faultCode = null, steps = [], openStop = null, onDone }: {
+  machineId: string; machineName: string; tagId?: string | null; onDone: () => void;
+  faultCode?: string | null; steps?: string[]; openStop?: OpenStop | null;   // log the fix for a fault (brief 177)
+}) {
   const { t, locale } = useT();
   const sync = useFloorSync();
   const [note, setNote] = useState("");
@@ -28,6 +34,9 @@ export function LogWork({ machineId, machineName, tagId, onDone }: { machineId: 
   const [minutes, setMinutes] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);   // a catalog key, or raw text from makeLog
   const [saving, setSaving] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);          // steps tapped as "what was done"
+  const [restored, setRestored] = useState(false);
+  const dKey = draftKey(machineId, faultCode);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -38,6 +47,18 @@ export function LogWork({ machineId, machineName, tagId, onDone }: { machineId: 
     if (s) setMinutes(minutesBetween(s, new Date()));
     void cachedCard(machineId).then((c) => setKnown(c?.card.spares.map((p) => p.raw_catalog_number) ?? []));
   }, [machineId]);
+
+  // A draft survives leaving the page, a reload or a dropped network: it is kept on this phone until saved.
+  useEffect(() => {
+    const d = readDraft(window.localStorage, dKey);
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (d) { setNote(d.note); setPicked(d.steps); setParts(d.parts); if (d.minutes != null) setMinutes(d.minutes); }
+    setRestored(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [dKey]);
+  useEffect(() => {
+    if (restored) writeDraft(window.localStorage, dKey, { note, steps: picked, parts, minutes });
+  }, [restored, dKey, note, picked, parts, minutes]);
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
 
@@ -65,7 +86,8 @@ export function LogWork({ machineId, machineName, tagId, onDone }: { machineId: 
     const photoId = photo ? newId() : null;
     let log;
     try {
-      log = makeLog({ machineId, tagId, note, voiceText: voice, photoId, caption, parts, minutes, startedAt: started });
+      log = makeLog({ machineId, tagId, note: [faultCode ? `Fault ${faultCode}` : "", composeNote({ note, steps: picked })].filter(Boolean).join(": "), voiceText: voice, photoId, caption, parts, minutes,
+        startedAt: started ?? openStop?.startedAt ?? null });   // an open stop: its end time is the moment of this log
     } catch (e) {
       setError(e instanceof EmptyLogError ? "floor.empty_log" : (e as Error).message);
       return;
@@ -73,6 +95,7 @@ export function LogWork({ machineId, machineName, tagId, onDone }: { machineId: 
     setSaving(true);
     await sync.add({ log, photoId: photoId ?? undefined, queuedAt: new Date().toISOString(), status: "waiting" }, photo?.blob);
     setStarted(machineId, null);
+    writeDraft(window.localStorage, dKey, { note: "", steps: [], parts: [], minutes: null });
     setSaving(false);
     onDone();
   };
@@ -85,6 +108,26 @@ export function LogWork({ machineId, machineName, tagId, onDone }: { machineId: 
         <p className="text-sm font-medium text-ink-muted">{t("floor.log_work")}</p>
         <h1 className="text-2xl font-bold text-ink">{machineName}</h1>
       </header>
+
+      {faultCode && (
+        <p className="rounded-lg border-2 border-ink/50 bg-surface px-3 py-2 text-base text-ink" data-testid="fix-for">
+          Fix for <span className="font-mono font-semibold">{faultCode}</span>{openStop ? `: ${openStop.title}. The stop ends when you save.` : ""}
+        </p>
+      )}
+      {steps.length > 0 && (
+        <div className="space-y-2" role="group" aria-label="What was done">
+          <span className="block text-base font-semibold text-ink">What was done? Tap the steps you did</span>
+          {steps.map((st) => {
+            const on = picked.includes(st);
+            return (
+              <BigButton key={st} tone={on ? "primary" : "secondary"} aria-pressed={on} className="min-h-14 w-full justify-start text-left"
+                onClick={() => setPicked(on ? picked.filter((x) => x !== st) : [...picked, st])}>
+                {on ? "✓ " : ""}{st}
+              </BigButton>
+            );
+          })}
+        </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2">
         <label className="block">
