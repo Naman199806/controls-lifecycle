@@ -9,6 +9,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cx } from "@/components/ui/primitives";
 import { usePersona } from "@/features/personas/persona-provider";
 import { useRole } from "@/features/roles";
+import { helpSearchItems } from "../help/pages";
 import { loadSearchIndex } from "./load";
 import { KIND_LABEL, pageEntries, rankSearch, type SearchItem } from "./rank";
 import { pushRecent, readPins, readRecent, togglePin, type PinnedLine } from "./recent";
@@ -16,6 +17,8 @@ import { pushRecent, readPins, readRecent, togglePin, type PinnedLine } from "./
 export interface PaletteContext { lineId?: string | null; machineId?: string | null; machineLineId?: string | null }
 
 const looksLikePart = (q: string) => /\d/.test(q) && q.replace(/\s/g, "").length >= 3;
+
+const HELP_ITEMS = helpSearchItems();
 
 export function CommandPalette({ open, onClose, context, seed = "" }: { open: boolean; onClose: () => void; context: PaletteContext; seed?: string }) {
   if (!open) return null;
@@ -55,7 +58,7 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
   const results = useMemo(() => {
     const query = q.trim();
     if (!query) return [];
-    const ranked = rankSearch([...pages, ...index.items], query, { perKind: 6, limit: 30 });
+    const ranked = rankSearch([...pages, ...HELP_ITEMS, ...index.items], query, { perKind: 6, limit: 30 });
     if (looksLikePart(query)) {
       ranked.push({ kind: "catalog", label: `Look up “${query}” in Spares`, href: `/spares?catalog=${encodeURIComponent(query)}`, sublabel: "Catalog" });
     }
