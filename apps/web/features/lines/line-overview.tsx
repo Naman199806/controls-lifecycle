@@ -17,6 +17,8 @@ import { dayLabel, formatValue, isWeek } from "@/features/focus/logic";
 import { openActionItems } from "@/features/incidents/api";
 import { newIncidentHref } from "@/features/incidents/logic";
 import { getLineLive } from "@/features/live/api";
+import { ActOnThis } from "@/features/fix-check/act-on-this";
+import { FixesThisMonth } from "@/features/fix-check/fixes-list";
 import { lineHubLinks } from "@/features/machines/hub-links";
 import { HierarchyStats } from "@/features/plants/plant-stats";
 import { addCounts } from "@/features/plants/rollup";
@@ -111,6 +113,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
                 <span className="font-medium">{top.fault}</span> on {top.machine_id ? <Link className="underline" href={`/machines/${enc(top.machine_id)}`}>{top.machine}</Link> : top.machine}
                 <span className="text-ink-muted"> · {top.stops} stops, {formatValue(top.downtime_minutes, "minutes")} down, last on {dayLabel(top.last_stop)}</span>
               </p>
+              <ActOnThis loss={{ fault: top.fault, machineId: top.machine_id, machine: top.machine, minutes: top.downtime_minutes, stops: top.stops }} lineId={line.id} lineName={line.name} />
               {doing.data && (doing.data.href
                 ? <p className="text-sm"><Link href={doing.data.href} className="text-accent-strong hover:underline">{doing.data.text}</Link></p>
                 : <p className="text-sm text-ink-muted">{doing.data.text} {top.machine_id && <Link className="text-accent-strong underline" href={`/machines/${enc(top.machine_id)}/history`}>See its history</Link>}</p>)}
@@ -118,6 +121,8 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
           )}
         </section>
       </div>
+
+      <FixesThisMonth lineId={line.id} />
 
       <Details hint="OEE, today's list, lifecycle of the machines, problem solving">
         <div className="flex justify-end"><LifecycleSourceNote /></div>

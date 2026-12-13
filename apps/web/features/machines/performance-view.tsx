@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Card, CardHeader, EmptyState, Select, Stat } from "@/components/ui/primitives";
+import { FixesThisMonth } from "@/features/fix-check/fixes-list";
 import { getLineKpis } from "@/features/kpis/api";
 import { ParetoChart } from "@/features/kpis/charts";
 import { formatMinutes, formatPct, windowText } from "@/features/kpis/logic";
@@ -59,6 +60,7 @@ export function MachinePerformanceView({ machine, line }: { machine: Machine; li
           </Card>
         </>
       )}
+      <FixesThisMonth machineId={machine.id} />
       <div className="flex flex-wrap gap-3 text-sm">
         <Link className="text-accent-strong hover:underline" href={href.live}>Live state now</Link>
         <Link className="text-accent-strong hover:underline" href={href.process}>Process parameters</Link>
