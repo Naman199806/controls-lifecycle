@@ -40,7 +40,7 @@ for (const size of WIDTHS) {
         // The step before ends on the cap press history page; come back to the line Overview.
         await page.goBack();
         await expect(page).toHaveURL(/\/lines\/line-a1$/);
-        const stops = main.getByRole("list", { name: "Open stops" }).getByRole("listitem");
+        const stops = main.getByTestId("dt-line-open-stops").locator("[data-testid=dt-row],[data-testid=dt-card]").filter({ visible: true });
         await expect(stops.first()).toBeVisible();
         const onOverview = String(await stops.count());
         await j.go(main.getByRole("navigation", { name: "Line sections" }).getByRole("link", { name: "Work" }), /\/lines\/line-a1\/work$/);

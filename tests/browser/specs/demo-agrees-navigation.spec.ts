@@ -16,7 +16,7 @@ const mins = (s: string) => {
 test.describe("the demo agrees with itself", () => {
   test("open stops: the Overview, the Work page and the incident list count the same", async ({ page }) => {
     await page.goto("/lines/line-a1");
-    const overview = main(page).getByRole("list", { name: "Open stops" }).getByRole("listitem");
+    const overview = main(page).getByTestId("dt-line-open-stops").getByTestId("dt-row");
     await expect(overview.first()).toBeVisible();
     const n = await overview.count();
     await expect(overview.first()).toContainText("F-231");
@@ -52,15 +52,14 @@ test.describe("the demo agrees with itself", () => {
   });
 
   test("machines and HMI screens have list pages with search and a line filter", async ({ page }) => {
-    for (const [path, open, href] of [["/machines", "Open", /^\/machines\//], ["/hmi", "Set up", /^\/hmi\/setup\//]] as const) {
+    for (const [path, href] of [["/machines", /^\/machines\//], ["/hmi", /^\/hmi\/setup\//]] as const) {
       await page.goto(path);
-      const list = main(page).getByRole("list").filter({ has: page.getByRole("link", { name: "Cap press" }) });
+      const list = main(page).getByRole("table");
       await expect(list.getByRole("link", { name: "Cap press" }).first()).toHaveAttribute("href", href);
-      await expect(list.getByRole("link", { name: open }).first()).toBeVisible();
       await main(page).getByRole("searchbox").fill("zzzz");
       await expect(main(page).getByText("Nothing matches")).toBeVisible();
       await main(page).getByRole("searchbox").fill("cap");
-      await expect(list.getByRole("listitem")).toHaveCount(1);
+      await expect(list.getByTestId("dt-row")).toHaveCount(1);
     }
   });
 });

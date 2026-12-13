@@ -1,10 +1,11 @@
 "use client";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import {
-  Badge, Button, ButtonLink, Card, CardHeader, EmptyState, Field, Input, PageHeader, Select, Skeleton, Stat,
-  StatusPill, Table, Td, Th, cx,
+  Badge, Button, ButtonLink, Card, CardHeader, EmptyState, Field, PageHeader, Select, Skeleton, Stat,
+  StatusPill, cx,
 } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { availability } from "@/features/parts/api";
@@ -13,7 +14,7 @@ import { PartAvailability } from "@/features/parts/part-availability";
 import { getRecommendations, listSparePlants } from "./api";
 import {
   DEFAULT_FILTERS, LIFECYCLE_FILTERS, PRIORITY_FILTERS, PRIORITY_LABEL, PRIORITY_TONE, applyFilters, countSpares,
-  criticalityText, csvFilename, isFiltered, migrationHref, sourceParts, sparesToCsv, splitReason,
+  criticalityText, csvFilename, isFiltered, migrationHref, sourceParts, splitReason,
 } from "./logic";
 import { scenarioFrom } from "./mock";
 import type { LifecycleFilter, SpareFilters, SpareRecommendation, SparesRecommendations } from "./types";
@@ -37,7 +38,8 @@ export function SparesView({ mock, plant: plantParam }: { mock?: string | null; 
 
   // Data for another plant is still on screen until the new load lands: treat it as loading.
   const data = recs.data && recs.data.plant_id === plantId ? recs.data : null;
-  const shown = data ? applyFilters(data.items, filters) : null;
+  const shown = data ? applyFilters(data.items, { ...filters, query: "" }) : null;
+  const seeded = data ? applyFilters(data.items, { ...filters, query: catalogParam ?? "" }) : null;
   const counts = data ? countSpares(data.items) : null;
   const error = plants.error ?? recs.error;
 
@@ -50,12 +52,40 @@ export function SparesView({ mock, plant: plantParam }: { mock?: string | null; 
   }, [shownKey, plantId]);
   // The ?catalog= row starts open until the user closes it.
   // Exact part (base and series) first; a link without a series opens the row when it is the only one left.
-  const autoOpen = !catalogParam || !shown ? null
-    : shown.find((r) => catalogKey(r.catalog_number) === catalogKey(catalogParam))?.catalog_number
-      ?? (shown.length === 1 ? shown[0].catalog_number : null);
+  const autoOpen = !catalogParam || !seeded ? null
+    : seeded.find((r) => catalogKey(r.catalog_number) === catalogKey(catalogParam))?.catalog_number
+      ?? (seeded.length === 1 ? seeded[0].catalog_number : null);
   const [autoClosed, setAutoClosed] = useState(false);
   const isOpen = (cat: string) => open.has(cat) || (cat === autoOpen && !autoClosed);
   const noPlants = plants.data?.length === 0;
+  const expandedIds = useMemo(() => new Set((shown ?? []).filter((r) => isOpen(r.catalog_number)).map((r) => r.catalog_number)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shown, open, autoOpen, autoClosed]);
+  const toggleButton = (r: SpareRecommendation) => {
+    const rowOpen = isOpen(r.catalog_number);
+    return (
+      <Button size="sm" variant="ghost" aria-expanded={rowOpen} onClick={() => toggle(r.catalog_number)}>
+        {rowOpen ? "Hide details" : `Where and why (${r.reasons.length})`}
+      </Button>
+    );
+  };
+  const columns = useMemo<Column<SpareRecommendation>[]>(() => [
+    { id: "priority", header: "Priority", value: (r) => PRIORITY_LABEL[r.priority], sortValue: (r) => r.priority_points, cell: (r) => <PriorityBadge r={r} />, phone: 2, filter: "select" },
+    { id: "part", header: "Part", value: (r) => r.catalog_number, pinned: true, phone: 1, className: "min-w-[220px]",
+      searchText: (r) => `${r.description ?? ""} ${r.vendor}`,
+      cell: (r) => (<><PartChip catalog={r.catalog_number} noReserve /><div className="text-xs text-ink-muted">{r.description ?? "No description"} · {r.vendor || "Vendor not given"}</div></>) },
+    { id: "lifecycle", header: "Lifecycle", value: (r) => r.lifecycle_status, cell: (r) => <StatusPill status={r.lifecycle_status} />, filter: "select" },
+    { id: "installed", header: "Installed", unit: "units", numeric: true, value: (r) => r.installed_qty },
+    { id: "shelf", header: "On the shelf", unit: "units", numeric: true, value: (r) => r.on_shelf,
+      cell: (r) => (<>{r.on_shelf}{r.mismatch_on_shelf > 0 && <div className="text-xs text-ink-faint">+{r.mismatch_on_shelf} other series</div>}</>) },
+    { id: "target", header: "Target", unit: "units", numeric: true, value: (r) => r.target_qty },
+    { id: "shortfall", header: "Shortfall", unit: "units", numeric: true, value: (r) => r.shortfall, phone: 3,
+      cell: (r) => <span className={cx("font-semibold", r.shortfall ? "text-ink" : "text-ink-faint")}>{r.shortfall}</span> },
+    { id: "last_time_buy", header: "Last-time-buy", date: true, value: (r) => r.last_time_buy, defaultHidden: true },
+    { id: "action", header: "Action", value: (r) => r.action, className: "min-w-[180px]", cell: (r) => <ActionText r={r} /> },
+    { id: "why", header: "Reasons", sortable: false, noExport: true, value: (r) => r.reasons.length, cell: (r) => <div className="text-right">{toggleButton(r)}</div> },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [open, autoOpen, autoClosed]);
 
   function toggle(cat: string) {
     if (cat === autoOpen && !autoClosed && !open.has(cat)) { setAutoClosed(true); return; }
@@ -64,16 +94,6 @@ export function SparesView({ mock, plant: plantParam }: { mock?: string | null; 
       if (next.has(cat)) next.delete(cat); else next.add(cat);
       return next;
     });
-  }
-
-  function download() {
-    if (!data || !shown) return;
-    const url = URL.createObjectURL(new Blob([sparesToCsv(data, shown)], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = csvFilename(data.plant_name, data.as_of);
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   return (
@@ -90,7 +110,6 @@ export function SparesView({ mock, plant: plantParam }: { mock?: string | null; 
               {plants.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </Select>
           </div>
-          <Button variant="primary" onClick={download} disabled={!shown || shown.length === 0}>Download CSV</Button>
         </>}
       />
 
@@ -133,11 +152,7 @@ export function SparesView({ mock, plant: plantParam }: { mock?: string | null; 
               );
             })}
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_260px]">
-            <Field label="Search">
-              <Input type="search" placeholder="Catalog number, description or vendor" value={filters.query}
-                onChange={(e) => setFilters((cur) => ({ ...cur, query: e.target.value }))} />
-            </Field>
+          <div className="sm:max-w-[260px]">
             <Field label="Lifecycle">
               <Select value={filters.lifecycle}
                 onChange={(e) => setFilters((cur) => ({ ...cur, lifecycle: e.target.value as LifecycleFilter }))}>
@@ -173,68 +188,16 @@ export function SparesView({ mock, plant: plantParam }: { mock?: string | null; 
               action={<Button onClick={() => setFilters(DEFAULT_FILTERS)}>Clear filters</Button>}
             />
           ) : (
-            <>
-              <div className="hidden md:block">
-                <Table>
-                  <thead>
-                    <tr>
-                      <Th>Priority</Th>
-                      <Th>Part</Th>
-                      <Th>Lifecycle</Th>
-                      <Th className="text-right">Installed</Th>
-                      <Th className="text-right">On the shelf</Th>
-                      <Th className="text-right">Target</Th>
-                      <Th className="text-right">Shortfall</Th>
-                      <Th>Action</Th>
-                      <Th><span className="sr-only">Reasons</span></Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {shown.map((r) => {
-                      const rowOpen = isOpen(r.catalog_number);
-                      const id = `why-${r.catalog_number.replace(/[^A-Za-z0-9]/g, "-")}`;
-                      return [
-                        <tr key={r.catalog_number} className={cx(rowOpen && "bg-surface-sunken/50")}>
-                          <Td><PriorityBadge r={r} /></Td>
-                          <Td className="min-w-[220px]">
-                            <PartChip catalog={r.catalog_number} noReserve />
-                            <div className="text-xs text-ink-muted">{r.description ?? "No description"} · {r.vendor || "Vendor not given"}</div>
-                          </Td>
-                          <Td><StatusPill status={r.lifecycle_status} /></Td>
-                          <Td className="text-right tabular-nums">{r.installed_qty}</Td>
-                          <Td className="text-right tabular-nums">
-                            {r.on_shelf}
-                            {r.mismatch_on_shelf > 0 && <div className="text-xs text-ink-faint">+{r.mismatch_on_shelf} other series</div>}
-                          </Td>
-                          <Td className="text-right tabular-nums">{r.target_qty}</Td>
-                          <Td className={cx("text-right font-semibold tabular-nums", r.shortfall ? "text-ink" : "text-ink-faint")}>{r.shortfall}</Td>
-                          <Td className="min-w-[180px] text-sm"><ActionText r={r} /></Td>
-                          <Td className="text-right">
-                            <Button size="sm" variant="ghost" aria-expanded={rowOpen} aria-controls={id} onClick={() => toggle(r.catalog_number)}>
-                              {rowOpen ? "Hide details" : `Where and why (${r.reasons.length})`}
-                            </Button>
-                          </Td>
-                        </tr>,
-                        rowOpen && (
-                          <tr key={`${r.catalog_number}-why`} id={id}>
-                            <td colSpan={9} className="space-y-3 border-b border-line bg-surface-sunken/50 px-3 pb-3 pt-1">
-                              {plantId && <PartAvailability catalogNumber={r.catalog_number} plantId={plantId} from="spares" hide={["spares"]} />}
-                              <Reasons r={r} />
-                              <SparetechFacts catalogNumber={r.catalog_number} />
-                            </td>
-                          </tr>
-                        ),
-                      ];
-                    })}
-                  </tbody>
-                </Table>
-              </div>
-              <ul className="space-y-2 md:hidden">
-                {shown.map((r) => (
-                  <SpareCard key={r.catalog_number} r={r} plantId={plantId} open={isOpen(r.catalog_number)} onToggle={() => toggle(r.catalog_number)} />
-                ))}
-              </ul>
-            </>
+            <DataTable<SpareRecommendation> tableId="spares" label="Spares recommendations" noun={{ one: "part", many: "parts" }}
+              columns={columns} rows={shown} rowId={(r) => r.catalog_number} initialQuery={catalogParam ?? undefined}
+              csvName={data ? csvFilename(data.plant_name, data.as_of).replace(/\.csv$/, "") : "spares"}
+              expandedIds={expandedIds} maxHeightClass="max-h-[75vh]"
+              cardFooter={(r) => <div className="mt-1 flex justify-end">{toggleButton(r)}</div>}
+              renderExpanded={(r) => (<>
+                {plantId && <PartAvailability catalogNumber={r.catalog_number} plantId={plantId} from="spares" hide={["spares"]} />}
+                <Reasons r={r} />
+                <SparetechFacts catalogNumber={r.catalog_number} />
+              </>)} />
           )}
         </div>
       </Card>
@@ -282,41 +245,5 @@ function Reasons({ r }: { r: SpareRecommendation }) {
         })}
       </ul>
     </div>
-  );
-}
-
-function SpareCard({ r, plantId, open, onToggle }: { r: SpareRecommendation; plantId: string | null; open: boolean; onToggle: () => void }) {
-  const id = `why-m-${r.catalog_number.replace(/[^A-Za-z0-9]/g, "-")}`;
-  return (
-    <li className="rounded-md border border-line bg-surface px-3 py-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <PriorityBadge r={r} />
-        <StatusPill status={r.lifecycle_status} />
-      </div>
-      <div className="mt-1.5"><PartChip catalog={r.catalog_number} noReserve /></div>
-      <div className="text-xs text-ink-muted">{r.description ?? "No description"} · {r.vendor || "Vendor not given"}</div>
-      <dl className="mt-2 grid grid-cols-4 gap-2 text-center">
-        {([["Installed", r.installed_qty], ["On the shelf", r.on_shelf], ["Target", r.target_qty], ["Short", r.shortfall]] as const).map(([k, v]) => (
-          <div key={k} className="rounded-md bg-surface-sunken px-1 py-1.5">
-            <dt className="text-[11px] uppercase tracking-wide text-ink-muted">{k}</dt>
-            <dd className="text-base font-semibold tabular-nums text-ink">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      {r.mismatch_on_shelf > 0 && <p className="mt-1 text-xs text-ink-faint">{r.mismatch_on_shelf} more on the shelf in another series, not counted</p>}
-      <div className="mt-2 flex items-start justify-between gap-2 text-sm">
-        <ActionText r={r} />
-        <Button size="md" variant="ghost" aria-expanded={open} aria-controls={id} onClick={onToggle}>
-          {open ? "Hide details" : `Where and why (${r.reasons.length})`}
-        </Button>
-      </div>
-      {open && (
-        <div id={id} className="mt-2 space-y-2 border-t border-line pt-2">
-          {plantId && <PartAvailability catalogNumber={r.catalog_number} plantId={plantId} from="spares" hide={["spares"]} />}
-          <Reasons r={r} />
-          <SparetechFacts catalogNumber={r.catalog_number} />
-        </div>
-      )}
-    </li>
   );
 }
