@@ -12,7 +12,7 @@ import { NAV_ITEMS, pageHiddenForRole } from "../../components/shell/nav-items";
 import { lineDestinations, type RoleView } from "../lines/tabs";
 import { machineDestinations } from "../machines/tabs";
 
-export type SearchKind = "page" | "machine" | "line" | "plant" | "fault" | "alarm" | "catalog" | "workorder" | "incident" | "hmi";
+export type SearchKind = "page" | "machine" | "line" | "plant" | "fault" | "alarm" | "catalog" | "workorder" | "incident" | "hmi" | "help";
 
 export interface SearchItem {
   kind: SearchKind;
@@ -22,10 +22,10 @@ export interface SearchItem {
   keywords?: string[];
 }
 
-export const KIND_ORDER: SearchKind[] = ["page", "machine", "line", "plant", "hmi", "fault", "alarm", "catalog", "workorder", "incident"];
+export const KIND_ORDER: SearchKind[] = ["page", "machine", "line", "plant", "hmi", "fault", "alarm", "catalog", "workorder", "incident", "help"];
 export const KIND_LABEL: Record<SearchKind, string> = {
   page: "Pages", machine: "Machines", line: "Lines", plant: "Plants", fault: "Fault codes", alarm: "Alarm texts", catalog: "Parts and catalog numbers",
-  workorder: "Work orders", incident: "Stops", hmi: "HMI screens",
+  workorder: "Work orders", incident: "Stops", hmi: "HMI screens", help: "Help",
 };
 
 const lower = (s: string) => s.toLowerCase();
