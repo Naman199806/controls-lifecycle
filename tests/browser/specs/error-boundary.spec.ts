@@ -9,20 +9,23 @@ test("an unknown route shows a way home, inside the app", async ({ page }) => {
 });
 
 test("a page that throws shows Try again and a link home, and Try again recovers", async ({ page }) => {
-  // Make the next list render on the Machines page throw once, then behave normally.
+  // On the client-side move to Machines, the list render throws (React re-renders once before giving up, so twice); after Try again it renders normally.
   await page.addInitScript(() => {
-    const w = window as unknown as { __boom?: boolean };
-    w.__boom = location.pathname.startsWith("/machines");
+    const w = window as unknown as { __boom?: number };
     const orig = Array.prototype.map;
     Array.prototype.map = function (this: unknown[], ...args: Parameters<typeof orig>) {
-      if (w.__boom && new Error().stack?.includes("machine")) {
-        w.__boom = false;
+      if (w.__boom && w.__boom > 0) {
+        w.__boom--;
         throw new Error("Synthetic render failure");
       }
       return orig.apply(this, args);
     } as typeof orig;
   });
-  await page.goto("/machines");
+  await page.goto("/lines");
+  await expect(page.locator("main#main")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => { (window as unknown as { __boom: number }).__boom = 2; });
+  await page.evaluate(() => (window as unknown as { next: { router: { push: (u: string) => void } } }).next.router.push("/machines"));
   const boundary = page.locator("[data-route-error]");
   await expect(boundary).toBeVisible();
   await expect(boundary.getByRole("button", { name: "Try again" })).toBeVisible();
