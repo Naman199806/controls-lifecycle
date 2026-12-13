@@ -27,7 +27,7 @@ TAGS = {"state": "State", "fault": "FaultCode", "good": "GoodCount", "reject": "
 MQTT_NAMES = {"State": "Status/State", "FaultCode": "Status/FaultCode", "GoodCount": "Counts/Good",
               "RejectCount": "Counts/Reject", "AlarmCount": "Alarms/Active", "Speed": "Process/Speed"}
 IDEAL_CYCLE_S = 0.6                       # 100 parts a minute
-FLUSH_S = 0.02                            # the collector uploads often, so the lock-step wait below stays short
+FLUSH_S = 0.005                           # the collector uploads often, so the lock-step wait below stays short
 SETTLE_TIMEOUT_S = 3.0
 MS = timedelta(milliseconds=2)            # Sparkplug timestamps are whole milliseconds
 

@@ -226,11 +226,10 @@ class Rig:
             self.now = ts
             for s in group:
                 await self._step(s)
-            changes_state = any(s.kind == "event" and s.event.kind == "state" for s in group)
             if self.files:
                 self.files.due(ts)
                 self.files.tick()
-            await self._settle_moment(ts, flush=changes_state)
+            await self._settle_moment(ts)
             if len(self.rss) < 3 and i > len(steps) // 3 * (len(self.rss)):
                 self.rss.append(_rss_mb())
         self.now = self.truth.end + timedelta(seconds=1)
@@ -240,12 +239,11 @@ class Rig:
             self.files.settle()
         self.rss.append(_rss_mb())
 
-    async def _settle_moment(self, ts: datetime, *, flush: bool) -> None:
+    async def _settle_moment(self, ts: datetime) -> None:
         """Lock-step: the next simulated moment starts when the collector has this one, not after a fixed real-time pause."""
         flood = self._in_flood(ts)
         await asyncio.sleep(0.004 if flood else self.pace)
-        for ch in self.live.values():
-            await ch.settle(flush=flush and not flood)
+        await asyncio.gather(*(ch.settle(flush=not flood) for ch in self.live.values()))
 
     def _in_flood(self, ts: datetime) -> bool:
         return any(a <= ts <= b + timedelta(seconds=5) for a, b in self.sc.windows(self.truth.start, "alarm_flood"))

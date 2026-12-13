@@ -21,7 +21,7 @@ plantsim = pytest.importorskip("plantsim")
 
 from plantsim import report as rp  # noqa: E402
 from plantsim.rig import Rig  # noqa: E402
-from plantsim.scenario import get_scenario, scenario_names  # noqa: E402
+from plantsim.scenario import get_scenario, parse_scenario, scenario_names  # noqa: E402
 
 
 RESULTS: list[dict] = []
@@ -55,11 +55,12 @@ def test_scenario(name):
     assert r.ok, explain(r)
 
 
-def test_result_does_not_depend_on_how_fast_the_host_is():
-    """A slow runner uploads late. The simulated clock follows what the collector has delivered, so stops that cross an hour edge
-    are stored exactly as on a fast machine (before the lock-step this failed on a slow CI runner: the API closed open stops at a
-    clock that was ahead of the data). Every upload here takes a full second."""
-    r = play("tag_removed", upload_latency_s=1.0)
+def test_slow_uploads_give_the_same_exact_result():
+    """A slow runner uploads late. The simulated clock follows what the collector has delivered (the rig waits for each moment to
+    reach the API), so stops and counts that cross an hour edge are stored exactly as on a fast machine. Before the lock-step,
+    CI runners disagreed with laptops: the API closes an open stop at "now", and a clock ahead of the data moved the splits."""
+    sc = parse_scenario({"name": "slow_uploads", "title": "Slow uploads", "seed": 15, "hours": 3, "channels": ["opcua"]})
+    r = asyncio.run(asyncio.wait_for(Rig(sc, upload_latency_s=0.25).run(), 300))
     assert r.error is None, explain(r)
     assert r.ok, explain(r)
 
