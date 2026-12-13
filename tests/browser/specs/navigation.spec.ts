@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
  * strict Plant › Line › Machine hierarchy (the demo user is a line engineer; personas are in personas.spec.ts).
  * Home → Lines → switch line in the context bar → every line section → a machine → every machine section →
  * Ctrl+K to a fault code → back. Checks focus order and that no page shows more than 6 primary tabs.
- * Brief 143: a line has four tabs (Overview · Equipment · Work · Improve), a machine three (Now · Parts and documents
+ * Brief 143: a line has four tabs (Overview · Equipment · Work · Improve), a machine four (Now · Record · Parts and documents
  * · History); every other page is one click away in each one's grouped More menu.
  */
 
@@ -14,7 +14,7 @@ const OTHER_LINE = { id: "line-a2", name: "Packaging line 2" };
 const MACHINE = { id: "mach-press", name: "Cap press" };
 
 const LINE_SECTIONS = ["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"];
-const MACHINE_SECTIONS = ["Now", "Parts and documents", "History"];
+const MACHINE_SECTIONS = ["Now", "Record", "Parts and documents", "History"];
 /** Tabs whose pages show as pills under them. */
 const WITH_PILLS = new Set(["Work", "Improve", "Parts and documents"]);
 

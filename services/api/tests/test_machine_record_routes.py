@@ -114,7 +114,7 @@ def test_record_flow_edit_documents_fault_codes_copy_changes_and_line_view(engin
     assert {"firmware", "vendor"} <= {x["field"] for x in ch} and ch[0]["changed_by_name"] in ("Erin Walsh", None)
 
     rec = c.get(f"/lines/{line}/machine-records").json()
-    assert [x["name"] for x in rec] == ["Filler 1", "Filler 2"] and rec[0]["record"]["vendor"] == "Krones"
+    assert [x["name"] for x in rec] == ["Filler 2", "Filler 1"] and rec[1]["record"]["vendor"] == "Krones"
 
     doc = c.get(f"/machines/{m1}/record").json()["documents"][0]["id"]
     assert c.delete(f"/machine-record/documents/{doc}").status_code == 204

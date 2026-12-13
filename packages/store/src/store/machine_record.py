@@ -309,7 +309,7 @@ def changes(s: TenantSession, machine_id: UUID, *, limit: int = 50) -> list[Chan
 def for_line(s: TenantSession, line_id: UUID) -> list[tuple[Any, Record]]:
     """Every machine of a line (at most MAX_LINE_MACHINES) with its record, for the line completeness view."""
     require_visible(s, "line", line_id)
-    ms = rows(s, "select id, name, criticality from machine where line_id = :l order by criticality nulls last, name, id limit :n",
+    ms = rows(s, "select id, name, criticality from machine where line_id = :l order by criticality desc nulls last, name, id limit :n",
               l=line_id, n=MAX_LINE_MACHINES)
     ids = [m.id for m in ms]
     if not ids:

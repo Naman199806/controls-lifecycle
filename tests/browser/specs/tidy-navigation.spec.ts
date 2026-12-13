@@ -61,7 +61,7 @@ test.describe("tidy pages (brief 143)", () => {
   test("machine: Now answers first; History filters by kind; old URLs open under More; a stop shows its chain", async ({ page }) => {
     await page.goto("/machines/mach-filler");
     await expect(page.getByRole("heading", { level: 1, name: "Is Filler PLC cell running, and what needs doing?" })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Machine sections" }).filter(visible).getByRole("link")).toHaveText(["Now", "Parts and documents", "History"]);
+    await expect(page.getByRole("navigation", { name: "Machine sections" }).filter(visible).getByRole("link")).toHaveText(["Now", "Record", "Parts and documents", "History"]);
     await expect(page.locator("[data-answer]").filter(visible)).toContainText(/stops? in the last 30 days|No stops in the last 30 days/);
     await expect(page.locator("[data-key-number]").filter(visible)).toHaveCount(3);
     await expect(main(page).getByRole("img", { name: /stops from|No stops from/ })).toBeVisible();

@@ -99,7 +99,7 @@ def test_for_line_lists_critical_first_and_is_tenant_isolated(a, b):
         m2 = machines.create(s, ln.id, "Capper", criticality=3)
         mr.update(s, m2.id, {"vendor": "Sidel"})
         got = mr.for_line(s, ln.id)
-        assert [m.name for m, _ in got] == [m1.name, "Capper"] and got[1][1].vendor == "Sidel"
+        assert [m.name for m, _ in got] == ["Capper", m1.name] and got[0][1].vendor == "Sidel"
         mid = m1.id
     with b() as s:
         with pytest.raises(StoreNotFound):
