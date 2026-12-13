@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 
 import pytest
 
@@ -23,8 +24,21 @@ from plantsim.rig import Rig  # noqa: E402
 from plantsim.scenario import get_scenario, scenario_names  # noqa: E402
 
 
-def play(name: str):
-    return asyncio.run(asyncio.wait_for(Rig(get_scenario(name)).run(), 240))
+RESULTS: list[dict] = []
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _readiness_report():
+    """With PLANTSIM_REPORT_DIR set (CI does), the scenarios played here are also written up as the readiness report, so each
+    scenario is played once."""
+    yield
+    out = os.environ.get("PLANTSIM_REPORT_DIR")
+    if out and RESULTS:
+        rp.write(rp.to_json(rp.SIM_LABEL, sorted(RESULTS, key=lambda r: r["name"])), out)
+
+
+def play(name: str, **kw):
+    return asyncio.run(asyncio.wait_for(Rig(get_scenario(name), **kw).run(), 300))
 
 
 def explain(r) -> str:
@@ -35,8 +49,18 @@ def explain(r) -> str:
 @pytest.mark.parametrize("name", scenario_names())
 def test_scenario(name):
     r = play(name)
+    RESULTS.append(rp.scenario_result(r))
     assert r.error is None, explain(r)
     assert r.checks, "a scenario must check something"
+    assert r.ok, explain(r)
+
+
+def test_result_does_not_depend_on_how_fast_the_host_is():
+    """A slow runner uploads late. The simulated clock follows what the collector has delivered, so stops that cross an hour edge
+    are stored exactly as on a fast machine (before the lock-step this failed on a slow CI runner: the API closed open stops at a
+    clock that was ahead of the data). Every upload here takes a full second."""
+    r = play("tag_removed", upload_latency_s=1.0)
+    assert r.error is None, explain(r)
     assert r.ok, explain(r)
 
 

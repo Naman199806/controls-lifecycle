@@ -76,6 +76,7 @@ that. Use a read-only OPC UA user (`docs/connect/opcua.md`). The report is label
 
 ## Limits you should know
 
+* The simulated clock follows what the collector has delivered (the rig waits for each moment to reach the API before the next one), so a slow computer gives the same result as a fast one. Without that, the API would close open stops at a clock that is ahead of the data.
 * The API in the rig is the real routes on the e2e suite's in-memory store stand-ins, not Postgres.
 * The simulator publishes what a well-behaved PLC would. It cannot know your quirks: run the soak on your own equipment.
 * Everything is read-only toward the simulated plant, as it must be toward a real one.

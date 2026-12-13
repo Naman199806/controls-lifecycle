@@ -27,6 +27,9 @@ TAGS = {"state": "State", "fault": "FaultCode", "good": "GoodCount", "reject": "
 MQTT_NAMES = {"State": "Status/State", "FaultCode": "Status/FaultCode", "GoodCount": "Counts/Good",
               "RejectCount": "Counts/Reject", "AlarmCount": "Alarms/Active", "Speed": "Process/Speed"}
 IDEAL_CYCLE_S = 0.6                       # 100 parts a minute
+FLUSH_S = 0.02                            # the collector uploads often, so the lock-step wait below stays short
+SETTLE_TIMEOUT_S = 3.0
+MS = timedelta(milliseconds=2)            # Sparkplug timestamps are whole milliseconds
 
 
 class LiveChannel:
@@ -55,6 +58,15 @@ class LiveChannel:
         self.bad_values: list[float] = []                         # NaN / negative / huge readings to inject
         self._bad_i = 0
         self.alarm_last = 0
+        # Lock-step delivery. The shift is time compressed, so the simulated clock must not run ahead of what the collector has
+        # delivered: the API closes an open stop at "now", and a clock that is ahead of the data makes the result depend on how
+        # fast this machine is. `put` records what the collector should receive, `settle` waits for it.
+        self.seen: dict[str, datetime] = {}                       # newest source timestamp the collector received, per address
+        self._expect: dict[str, datetime] = {}
+        self._last_put: dict[str, tuple] = {}
+        self._deaf: set[str] = set()                              # addresses the collector never got (renamed, removed tag)
+        self._flush_wait = buffer_max_rows >= 2_000_000           # a disk that drops values on purpose never "catches up"
+        self.barrier_timeouts: list[str] = []
 
     # ---- addresses and the signal map ----------------------------------------------------------
 
@@ -90,15 +102,27 @@ class LiveChannel:
 
     def config(self) -> ConnectionConfig:
         return ConnectionConfig(api_url=BASE, api_key_env="COLLECTOR_API_KEY", connection_id=self.cid, kind=self.kind,
-                                source={}, state_dir=self.workdir / self.kind, flush_interval_s=0.1,
+                                source={}, state_dir=self.workdir / self.kind, flush_interval_s=FLUSH_S,
                                 health_interval_s=0.25, map_refresh_s=0.2, reconnect_max_s=1.0,
                                 buffer_max_rows=self.buffer_max_rows, period_ms=self.period_ms)
 
     def _source(self):
         if self.plc:
-            return OpcuaSource(self.plc.endpoint)
-        return MqttSource(BrokerConfig(host="127.0.0.1", port=self.edge.port, tls=False,
-                                       client_id=f"plantsim-collector-{self.collector_runs}"), listen_seconds=0.3)
+            src = OpcuaSource(self.plc.endpoint)
+        else:
+            src = MqttSource(BrokerConfig(host="127.0.0.1", port=self.edge.port, tls=False,
+                                          client_id=f"plantsim-collector-{self.collector_runs}"), listen_seconds=0.3)
+        subscribe = src.subscribe
+
+        async def tapped(addresses, callback, **kw):             # note what arrived, then hand it on unchanged
+            def tap(v):
+                if v.ts is not None and v.ts > self.seen.get(v.address, v.ts - timedelta(days=1)):
+                    self.seen[v.address] = v.ts
+                return callback(v)
+            return await subscribe(addresses, tap, **kw)
+
+        src.subscribe = tapped
+        return src
 
     async def _run(self, stop: asyncio.Event) -> None:
         try:
@@ -110,6 +134,7 @@ class LiveChannel:
 
     def start_collector(self) -> None:
         self.collector_runs += 1
+        self.forget_deaf()
         self._stop = asyncio.Event()
         self.task = asyncio.create_task(self._run(self._stop))
 
@@ -154,10 +179,54 @@ class LiveChannel:
                 self._bad_i += 1
             else:
                 value = value * self.speed_factor
+        key = (repr(value), good)
+        changed = self._last_put.get(tag) != key
+        self._last_put[tag] = key
+        watched = tag != "AlarmCount" or self.map_alarms        # the collector only subscribes to what is in the signal map
         if self.plc:
+            if self.plc.up and changed and watched:                          # an unchanged value is not a data change: no notification
+                self._expect[self.address(tag)] = ts
             await self.plc.put(self.tag_names.get(tag, tag), value, ts, good=good)
         else:
+            if self.edge.connected and watched:                  # the edge node publishes every value it is given
+                self._expect[self.address(tag)] = ts
             self.edge.put(MQTT_NAMES[tag], value, ts, good=good, send=self.edge.connected)
+
+    def _delivered(self) -> bool:
+        return all(self.seen.get(a) is not None and self.seen[a] >= t - MS for a, t in self._expect.items()
+                   if a not in self._deaf)
+
+    def _flushed(self) -> bool:
+        st = self.stats
+        return st.get("sent", 0) + st.get("dropped", 0) >= st.get("values", 0)
+
+    async def settle(self, *, flush: bool = True, timeout: float = SETTLE_TIMEOUT_S) -> None:
+        """Wait until the collector has received what the PLC just published and (with `flush`) sent it to the API, so the next
+        moment starts only then. A value that never arrives (a renamed or removed tag) is waited for once, then ignored."""
+        if self.frozen or not self.link_up_flag or not self.collector_alive or not self.stats.get("subscribed"):
+            self._expect.clear()
+            return
+        want_flush = flush and self._flush_wait and not getattr(self.api.http, "down", False)
+        end = time.monotonic() + timeout
+        while True:
+            if self._delivered() and (not want_flush or self._flushed()):
+                break
+            if time.monotonic() > end:
+                lost = [a for a, t in self._expect.items() if a not in self._deaf and not (self.seen.get(a) and self.seen[a] >= t - MS)]
+                if lost:
+                    self._deaf.update(lost)
+                    self.barrier_timeouts.append(f"{self.kind}: never received {lost[0][-40:]}")
+                else:
+                    self._flush_wait = False
+                    self.barrier_timeouts.append(f"{self.kind}: collector did not finish uploading in {timeout:.0f} s")
+                break
+            await asyncio.sleep(0.003)
+        self._expect.clear()
+
+    def forget_deaf(self) -> None:
+        """The collector reconnected or restarted and re-reads its map: give every address a fresh chance."""
+        self._deaf.clear()
+        self._flush_wait = self.buffer_max_rows >= 2_000_000
 
     async def apply(self, ev: SimEvent, *, running: bool = True) -> None:
         running = ev.kind != 'count' or self.running
@@ -202,6 +271,7 @@ class LiveChannel:
 
     async def link_up(self, ts: datetime) -> None:
         self.link_up_flag = True
+        self.forget_deaf()
         if self.plc:
             await self.plc.start()
             await self._until(lambda: self.stats.get("connected") and self.stats.get("subscribed"), 25)

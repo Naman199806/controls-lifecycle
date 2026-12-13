@@ -33,9 +33,9 @@ jobs:
         run: |
           pytest -q services/plantsim
           pytest -q services/collector/tests/mapping
-      - name: every scenario, with the readiness report
-        run: python -m plantsim run --scenario all --report out/
-      - name: the same scenarios as e2e tests
+      - name: every scenario as an e2e test, which also writes the readiness report
+        env:
+          PLANTSIM_REPORT_DIR: out
         run: pytest -q tests/e2e/test_plant_in_a_box.py
       - name: put the report on the run page
         if: always()

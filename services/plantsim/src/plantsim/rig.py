@@ -27,7 +27,7 @@ from plantsim.files import FileChannels
 from plantsim.live import LiveChannel, make_env
 from plantsim.scenario import LIVE, Fault, Scenario
 
-PACE_S = 0.045                    # real seconds between simulated moments (OPC UA samples every 20 ms)
+PACE_S = 0.005                    # least real pause between simulated moments; the lock-step wait does the rest
 SETTLE_S = 0.6                    # let a health post or a probe land
 PROBE_AFTER_MIN = 12.0
 PROBE_CLEAR_MIN = 75.0            # the health page looks back one hour for gaps
@@ -88,8 +88,9 @@ async def _settle(seconds: float = SETTLE_S) -> None:
 
 
 class Rig:
-    def __init__(self, sc: Scenario, workdir: Optional[Path] = None, *, pace: float = PACE_S) -> None:
-        self.sc, self.pace = sc, pace
+    def __init__(self, sc: Scenario, workdir: Optional[Path] = None, *, pace: float = PACE_S,
+                 upload_latency_s: float = 0.0) -> None:
+        self.sc, self.pace, self.upload_latency_s = sc, pace, upload_latency_s
         self.workdir = Path(workdir or tempfile.mkdtemp(prefix=f"plantsim-{sc.name}-"))
         self.truth = simulate(sc.spec(), extra_alarms=extra_alarms(sc, sc.spec().start))
         self.api: Optional[ApiHarness] = None
@@ -158,6 +159,7 @@ class Rig:
     async def _setup(self) -> None:
         sc, api = self.sc, self.api
         api.set_clock(lambda: self.now)
+        api.http.latency_s = self.upload_latency_s
         import collector.mapping.runner as runner
         self._orig_check, runner.CHECK_EVERY_S = runner.CHECK_EVERY_S, 0.2     # time is compressed ~1000x: look often
         import collector.mapping.uplink as uplink
@@ -224,10 +226,11 @@ class Rig:
             self.now = ts
             for s in group:
                 await self._step(s)
+            changes_state = any(s.kind == "event" and s.event.kind == "state" for s in group)
             if self.files:
                 self.files.due(ts)
                 self.files.tick()
-            await asyncio.sleep(0.004 if self._in_flood(ts) else self.pace)
+            await self._settle_moment(ts, flush=changes_state)
             if len(self.rss) < 3 and i > len(steps) // 3 * (len(self.rss)):
                 self.rss.append(_rss_mb())
         self.now = self.truth.end + timedelta(seconds=1)
@@ -236,6 +239,13 @@ class Rig:
             self.files.finish(self.truth.end)
             self.files.settle()
         self.rss.append(_rss_mb())
+
+    async def _settle_moment(self, ts: datetime, *, flush: bool) -> None:
+        """Lock-step: the next simulated moment starts when the collector has this one, not after a fixed real-time pause."""
+        flood = self._in_flood(ts)
+        await asyncio.sleep(0.004 if flood else self.pace)
+        for ch in self.live.values():
+            await ch.settle(flush=flush and not flood)
 
     def _in_flood(self, ts: datetime) -> bool:
         return any(a <= ts <= b + timedelta(seconds=5) for a, b in self.sc.windows(self.truth.start, "alarm_flood"))
@@ -253,10 +263,7 @@ class Rig:
                     ch.edge.birth(s.ts)
         elif s.kind == "probe":
             ch = self.live[s.probe.channel]
-            for _ in range(60):                           # what the collector holds has reached the API before we look
-                if ch.stats.get("buffered", 0) == 0 and not self.api.http.down:
-                    break
-                await asyncio.sleep(0.1)
+            await ch.settle(flush=True)                  # what the collector holds has reached the API before we look
             await _settle(1.0)
             s.probe.health = self.api.health(self.live[s.probe.channel].cid)
         elif s.kind in ("begin", "end"):
@@ -321,16 +328,20 @@ class Rig:
                 ch.speed_factor = float(f.get("factor", 1 / 60))
 
     async def _drain(self) -> None:
-        """Let everything buffered reach the API."""
-        end = time.monotonic() + 30
-        last = -1
+        """Let everything the collector received reach the API: wait for its count of uploaded values to catch up with its count of
+        received values (not for a fixed time). A scenario that drops values on purpose (a full disk) is done once uploads stop."""
+        end = time.monotonic() + 120
+        last, still = -1, 0
         while time.monotonic() < end:
+            done = all(ch.stats.get("sent", 0) + ch.stats.get("dropped", 0) >= ch.stats.get("values", 0)
+                       for ch in self.live.values())
             pending = sum(ch.stats.get("buffered", 0) for ch in self.live.values())
             sent = sum(ch.stats.get("sent", 0) for ch in self.live.values())
-            if pending == 0 and sent == last:
+            still = still + 1 if (pending == 0 and sent == last) else 0
+            if done or still >= 3:
                 break
             last = sent
-            await asyncio.sleep(0.4)
+            await asyncio.sleep(0.2)
         await asyncio.sleep(0.3)
 
     def _evidence(self) -> Evidence:

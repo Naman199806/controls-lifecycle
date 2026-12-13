@@ -7,6 +7,7 @@ its real code. It needs the repository checkout. A Postgres-backed variant is an
 from __future__ import annotations
 
 import sys
+import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Optional
 
@@ -47,12 +48,15 @@ class GatedHttp:
         self.down = False
         self.calls = 0
         self.refused = 0
+        self.latency_s = 0.0                    # every upload takes this long: a slow runner, on purpose
 
     def _go(self, method: str, *a, **kw):
         self.calls += 1
         if self.down:
             self.refused += 1
             raise httpx.ConnectError("API unreachable (simulated outage)")
+        if self.latency_s and method == "post":
+            time.sleep(self.latency_s)
         return getattr(self.inner, method)(*a, **kw)
 
     def get(self, *a, **kw):
