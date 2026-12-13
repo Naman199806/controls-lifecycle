@@ -91,7 +91,7 @@ test.describe("home by role @ 1440", () => {
     await page.goto("/");
     await expect(page.locator("[data-role-home]")).toBeVisible();
     const maint = await sections();
-    expect(maint[0]).toMatch(/^maintenance/i);
+    expect(maint[0]).toMatch(/^fix/i);
     await page.getByRole("radio", { name: "Plant manager" }).click();
     await expect.poll(async () => (await sections())[0]).toMatch(/^improve/i);
     expect([...(await sections())].sort()).toEqual([...maint].sort());

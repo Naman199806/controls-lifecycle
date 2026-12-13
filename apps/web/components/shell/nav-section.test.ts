@@ -4,12 +4,12 @@ import { defaultOpen, isSectionOpen, NAV_SECTIONS, parseStoredSections, sectionB
 
 const section = (key: string) => NAV_SECTIONS.find((s) => s.key === key)!;
 
-test("first visit: Maintenance open for everyone; line owner adds Plant + Improve, admins add Admin + Data", () => {
+test("first visit: Maintenance open for everyone; line owner adds Plant + Improve, admins add Data & setup", () => {
   assert.deepEqual(defaultOpen("engineer"), ["plant", "maintenance", "improve"]);
   assert.deepEqual(defaultOpen(null), ["plant", "maintenance", "improve"]);
   assert.deepEqual(defaultOpen("manager"), ["maintenance"]);
   assert.deepEqual(defaultOpen("maintenance", false), ["maintenance"]);
-  assert.deepEqual(defaultOpen("manager", true), ["maintenance", "admin", "data"]);
+  assert.deepEqual(defaultOpen("manager", true), ["maintenance", "data"]);
   assert.deepEqual(defaultOpen("engineer", null), ["plant", "maintenance", "improve"], "unknown role: no admin default");
   for (const p of ["engineer", "manager", "maintenance", null] as const) assert.ok(defaultOpen(p).includes("maintenance"), `${p}: Work orders one click away`);
 });
@@ -20,7 +20,7 @@ test("the current section is always open; others follow what was remembered, els
   assert.equal(isSectionOpen("plant", base), false, "remembered shut beats the default");
   assert.equal(isSectionOpen("data", base), true, "remembered open");
   assert.equal(isSectionOpen("improve", base), true, "default");
-  assert.equal(isSectionOpen("admin", base), false);
+  assert.equal(isSectionOpen("more", base), false, "More tools is shut until opened");
   assert.equal(isSectionOpen("parts", { ...base, foldedHere: "parts" }), false, "folded by hand on this page");
 });
 
@@ -31,7 +31,7 @@ test("phone More: the same sections, folded (only the current one open)", () => 
 
 test("remembered state: key rl.nav.sections, junk ignored", () => {
   assert.equal(SECTIONS_KEY, "rl.nav.sections");
-  assert.deepEqual(parseStoredSections('{"plant":false,"admin":true,"bogus":true,"parts":"yes"}'), { plant: false, admin: true });
+  assert.deepEqual(parseStoredSections('{"plant":false,"more":true,"admin":true,"bogus":true,"parts":"yes"}'), { plant: false, more: true });
   assert.equal(parseStoredSections("not json"), null);
   assert.equal(parseStoredSections("[1]"), null);
   assert.equal(parseStoredSections(null), null);

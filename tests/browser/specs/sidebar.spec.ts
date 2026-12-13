@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Brief 162: a sidebar people can find things in. Mock project (offline web build).
- * Home on top, then Plant · Maintenance · Improve · Parts · Data · Admin, each folding open with a chevron; the
+ * Home on top, then My line · Fix · Improve · Parts · Data & setup · More tools (shut by default), each folding open with a chevron; the
  * section holding the page is always open; open/shut is remembered per browser (localStorage rl.nav.sections).
  * "Go to…" filters modules by name; the collapsed icon rail opens one flyout per section; on a phone the bottom
  * bar stays and More opens the same sections, folded.
@@ -43,8 +43,8 @@ test.describe("sidebar sections @ 1440", () => {
     await as(page, "engineer");
     await page.goto("/");
     await ready(page);
-    // line owner, first visit: Plant, Maintenance and Improve open; the demo user is also an admin, so Data and Admin too
-    for (const [name, open] of [["Plant", "true"], ["Maintenance", "true"], ["Improve", "true"], ["Parts", "false"], ["Data", "true"], ["Admin", "true"]]) {
+    // line owner, first visit: My line, Fix and Improve open; the demo user is also an admin, so Data & setup too; More tools stays shut
+    for (const [name, open] of [["My line", "true"], ["Fix", "true"], ["Improve", "true"], ["Parts", "false"], ["Data & setup", "true"], ["More tools", "false"]]) {
       await expect(header(page, name)).toHaveAttribute("aria-expanded", open);
     }
     await shoot(page, "sections-open");
@@ -52,28 +52,28 @@ test.describe("sidebar sections @ 1440", () => {
     await header(page, "Parts").click();
     await expect(header(page, "Parts")).toHaveAttribute("aria-expanded", "true");
     await expect(primary(page).getByRole("link", { name: "Installed base" })).toBeVisible();
-    await header(page, "Plant").click();
+    await header(page, "My line").click();
     await expect(primary(page).getByRole("link", { name: "Machines" })).toBeHidden();
 
-    await header(page, "Data").focus();
+    await header(page, "Data & setup").focus();
     await page.keyboard.press("Enter");
-    await expect(header(page, "Data")).toHaveAttribute("aria-expanded", "false");
+    await expect(header(page, "Data & setup")).toHaveAttribute("aria-expanded", "false");
     await page.keyboard.press("Space");
-    await expect(header(page, "Data")).toHaveAttribute("aria-expanded", "true");
+    await expect(header(page, "Data & setup")).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Enter");
-    await expect(header(page, "Data")).toHaveAttribute("aria-expanded", "false");
-    const controls = await header(page, "Data").getAttribute("aria-controls");
+    await expect(header(page, "Data & setup")).toHaveAttribute("aria-expanded", "false");
+    const controls = await header(page, "Data & setup").getAttribute("aria-controls");
     expect(controls).toBeTruthy();
     await expect(page.locator(`[id="${controls}"]`)).toBeHidden();
 
     await page.reload();
     await ready(page);
     await expect(header(page, "Parts")).toHaveAttribute("aria-expanded", "true");
-    await expect(header(page, "Plant")).toHaveAttribute("aria-expanded", "false");
+    await expect(header(page, "My line")).toHaveAttribute("aria-expanded", "false");
     const stored = await page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) ?? "{}"), SECTIONS_KEY);
     expect(stored).toMatchObject({ parts: true, plant: false, data: false });
 
-    for (const name of ["Maintenance", "Improve", "Parts", "Admin"]) await header(page, name).click();
+    for (const name of ["Fix", "Improve", "Parts"]) await header(page, name).click();
     await shoot(page, "sections-shut");
   });
 
@@ -93,9 +93,9 @@ test.describe("sidebar sections @ 1440", () => {
     await as(page, "engineer", { maintenance: false, plant: false });
     await page.goto("/work-orders/stops");
     await ready(page);
-    await expect(header(page, "Maintenance")).toHaveAttribute("aria-expanded", "true");
+    await expect(header(page, "Fix")).toHaveAttribute("aria-expanded", "true");
     await expect(primary(page).getByRole("link", { name: "Work orders" })).toHaveAttribute("aria-current", "page");
-    await expect(header(page, "Plant")).toHaveAttribute("aria-expanded", "false");
+    await expect(header(page, "My line")).toHaveAttribute("aria-expanded", "false");
   });
 
   for (const persona of ["engineer", "manager", "maintenance"]) {
@@ -103,7 +103,7 @@ test.describe("sidebar sections @ 1440", () => {
       await as(page, persona);
       await page.goto("/");
       await ready(page);
-      await expect(header(page, "Maintenance")).toHaveAttribute("aria-expanded", "true");
+      await expect(header(page, "Fix")).toHaveAttribute("aria-expanded", "true");
       await primary(page).getByRole("link", { name: "Work orders" }).click();
       await expect(page).toHaveURL(/\/work-orders$/);
     });
@@ -124,7 +124,25 @@ test.describe("sidebar sections @ 1440", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/work-orders$/);
     await expect(box).toHaveValue("");
-    await expect(header(page, "Maintenance")).toHaveAttribute("aria-expanded", "true");
+    await expect(header(page, "Fix")).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("More tools is shut by default, holds the rarely used modules, and Go to… still finds them (brief 178)", async ({ page }) => {
+    await as(page, "engineer");
+    await page.goto("/");
+    await ready(page);
+    await expect(header(page, "More tools")).toHaveAttribute("aria-expanded", "false");
+    await expect(primary(page).getByRole("link", { name: "ROI" })).toBeHidden();
+    await header(page, "More tools").click();
+    for (const name of ["HMI screens", "Voice notes", "Use cases", "ROI", "Fixtures and brackets", "Move from another system"]) {
+      await expect(primary(page).getByRole("link", { name })).toBeVisible();
+    }
+    await header(page, "More tools").click();
+    await primary(page).getByRole("searchbox", { name: "Go to…" }).fill("roi");
+    await primary(page).getByRole("list", { name: "Matching modules" }).getByRole("link", { name: "ROI" }).click();
+    await expect(page).toHaveURL(/\/roi$/);
+    await expect(header(page, "More tools")).toHaveAttribute("aria-expanded", "true");   // the page's own section opens
+    await expect(page.getByRole("main").locator("[data-page-purpose], header p").first()).toBeVisible();   // every header says what the page is for
   });
 
   test("collapsed rail: one icon per section, a flyout with its modules, Escape closes it", async ({ page }) => {
@@ -134,9 +152,9 @@ test.describe("sidebar sections @ 1440", () => {
     await page.getByRole("button", { name: "Collapse menu" }).click();
     const rail = primary(page).getByRole("list", { name: "Sections" });
     await expect(rail.getByRole("button")).toHaveCount(6);
-    const maint = rail.getByRole("button", { name: /^Maintenance/ });
+    const maint = rail.getByRole("button", { name: /^Fix/ });
     await maint.click();
-    const fly = primary(page).getByRole("group", { name: "Maintenance modules" });
+    const fly = primary(page).getByRole("group", { name: "Fix modules" });
     await expect(fly.getByRole("link")).toHaveText(["Work orders", "Incidents", "My work", "Capture a fix"]);
     // labels are shown, not only read out
     const label = await fly.getByText("Work orders", { exact: true }).boundingBox();
@@ -168,13 +186,13 @@ test.describe("sidebar sections @ 390", () => {
     await expect(heads).toHaveCount(6);
     await expect(drawer.locator('[data-nav-section] > button[aria-expanded="true"]')).toHaveCount(0);   // on Home: all folded
     await shoot(page, "phone-more");
-    await drawer.getByRole("button", { name: /^Maintenance/ }).click();
+    await drawer.getByRole("button", { name: /^Fix/ }).click();
     await drawer.getByRole("link", { name: "Work orders" }).click();
     await expect(page).toHaveURL(/\/work-orders$/);
     await expect(bar.getByRole("button", { name: "More" })).toHaveAttribute("aria-expanded", "false");   // the drawer closed
 
     await bar.getByRole("button", { name: "More" }).click();
-    await expect(drawer.getByRole("button", { name: /^Maintenance/ })).toHaveAttribute("aria-expanded", "true");
+    await expect(drawer.getByRole("button", { name: /^Fix/ })).toHaveAttribute("aria-expanded", "true");
     await drawer.getByRole("searchbox", { name: "Go to…" }).fill("roi");
     await drawer.getByRole("link", { name: "ROI" }).click();
     await expect(page).toHaveURL(/\/roi$/);

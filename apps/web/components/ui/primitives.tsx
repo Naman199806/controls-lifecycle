@@ -5,6 +5,7 @@
  */
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { PagePurposeLine } from "@/components/shell/page-purpose-line";
 import { LIFECYCLE_LABEL, toLifecycleStatus, type LifecycleStatus } from "./lifecycle";
 
 function cx(...parts: Array<string | false | null | undefined>) {
@@ -60,7 +61,7 @@ export function PageHeader({ title, description, actions, eyebrow }:
       <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-xs text-ink-muted">{eyebrow}</div>}
         <h1 className="truncate text-xl font-semibold tracking-tight text-ink">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-sm text-ink-muted">{description}</p>}
+        {description ? <p className="mt-1 max-w-2xl text-sm text-ink-muted">{description}</p> : <PagePurposeLine />}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

@@ -28,6 +28,8 @@ export interface NavItem {
   /** Opens `/lines/{line}{lineHref}` when a line is known (current, last or home line); `href` otherwise. */
   lineHref?: string;
   badge?: "review" | "alerts";
+  /** Shown only to owners and admins (and when the role is unknown). */
+  admin?: boolean;
 }
 
 export interface NavGroup { label: string; items: NavItem[] }
@@ -138,23 +140,25 @@ export function phoneBar(persona: Persona | null | undefined): PhoneItem[] {
  * Brief 162: sections that fold open. Home stays on top, alone; every module sits in one of six sections.
  * --------------------------------------------------------------------------------------------------------------- */
 
-export type SectionKey = "plant" | "maintenance" | "improve" | "parts" | "data" | "admin";
+export type SectionKey = "plant" | "maintenance" | "improve" | "parts" | "data" | "more";
 
 export interface NavSection { key: SectionKey; label: string; icon: NavIcon; items: NavItem[] }
 
 export const HOME_ITEM: NavItem = { href: "/", label: "Home", icon: "home" };
 
+/** Brief 178: at most this many sections (More tools counts) and items per section. */
+export const MAX_SECTIONS = 6;
+export const MAX_ITEMS = 6;
+
 export const NAV_SECTIONS: NavSection[] = [
-  { key: "plant", label: "Plant", icon: "plants", items: [
+  { key: "plant", label: "My line", icon: "plants", items: [
     { href: "/lines", label: "Plants and lines", icon: "lines", also: ["/plants"] },
-    // No /machines or /hmi list page yet: both open the line's Equipment list (machines, each with its HMI view).
+    // No /machines list page yet: it opens the line's Equipment list (machines, each with its HMI view).
     { href: "/machines", label: "Machines", icon: "machines" },
     { href: "/floor", label: "Floor view", icon: "floor" },
     { href: "/walkdown", label: "Walkdown", icon: "walkdown" },
-    { href: "/hmi", label: "HMI screens", icon: "hmi" },
-    { href: "/voice", label: "Voice notes", icon: "voice" },
   ] },
-  { key: "maintenance", label: "Maintenance", icon: "maintenance", items: [
+  { key: "maintenance", label: "Fix", icon: "maintenance", items: [
     { href: "/work-orders", label: "Work orders", icon: "workorders" },
     { href: "/incidents", label: "Incidents", icon: "incidents" },
     { href: "/my-work", label: "My work", icon: "work" },
@@ -164,27 +168,28 @@ export const NAV_SECTIONS: NavSection[] = [
     { href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
     { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
     { href: "/reports", label: "Reports", icon: "reports" },
-    { href: "/use-cases", label: "Use cases", icon: "usecases" },
-    { href: "/roi", label: "ROI", icon: "roi" },
   ] },
   { key: "parts", label: "Parts", icon: "spares", items: [
     { href: "/select", label: "Find a part", icon: "devices" },
     { href: "/spares", label: "Spares", icon: "spares" },
     { href: "/installed-base", label: "Installed base", icon: "installed", also: ["/devices"] },
     { href: "/sourcing", label: "Sourcing", icon: "sourcing" },
-    { href: "/cad", label: "Fixtures and brackets", icon: "fixtures" },
   ] },
-  { key: "data", label: "Data", icon: "data", items: [
+  { key: "data", label: "Data & setup", icon: "data", items: [
     { href: "/add-data", label: "Add data", icon: "upload", also: ["/upload", "/import", "/onboard"] },
-    { href: "/migrate", label: "Move from another system", icon: "migrate" },
-  ] },
-  { key: "admin", label: "Admin", icon: "admin", items: [
-    { href: "/settings/team", label: "Settings", icon: "settings", match: ["/settings"] },
+    { href: "/settings/team", label: "Settings", icon: "settings", // The IT review runs from the pilot plan under Settings; its reviewer page (/it-review/<token>) lights this item.
+    match: ["/settings", "/it-review"], admin: true },
     // No /admin index page: the link opens Pilots, and every /admin page lights the item up.
-    { href: "/admin/pilots", label: "Admin", icon: "admin", match: ["/admin"] },
-    // The IT reviewer's own page is /it-review/<token> (outside the shell); the owner runs the review from the
-    // pilot plan, so the link opens that and /it-review pages light the item up.
-    { href: "/settings/plan", label: "IT review", icon: "itreview", match: ["/it-review"] },
+    { href: "/admin/pilots", label: "Admin", icon: "admin", match: ["/admin"], admin: true },
+  ] },
+  // Shut by default; every item here is still found by "Go to..." search and opens like any other.
+  { key: "more", label: "More tools", icon: "more", items: [
+    { href: "/hmi", label: "HMI screens", icon: "hmi" },
+    { href: "/voice", label: "Voice notes", icon: "voice" },
+    { href: "/use-cases", label: "Use cases", icon: "usecases" },
+    { href: "/roi", label: "ROI", icon: "roi" },
+    { href: "/cad", label: "Fixtures and brackets", icon: "fixtures" },
+    { href: "/migrate", label: "Move from another system", icon: "migrate" },
   ] },
 ];
 
@@ -211,9 +216,9 @@ export type HomeRole = "manager" | "maintenance" | "line-owner";
 
 /** Section order per role, most used first. Every section is listed, so none disappears. */
 export const ROLE_SECTION_ORDER: Record<HomeRole, SectionKey[]> = {
-  manager: ["improve", "plant", "maintenance", "parts", "data", "admin"],
-  maintenance: ["maintenance", "parts", "plant", "improve", "data", "admin"],
-  "line-owner": ["plant", "maintenance", "improve", "parts", "data", "admin"],
+  manager: ["improve", "plant", "maintenance", "parts", "data", "more"],
+  maintenance: ["maintenance", "parts", "plant", "improve", "data", "more"],
+  "line-owner": ["plant", "maintenance", "improve", "parts", "data", "more"],
 };
 
 /** The sections in the role's order; no role keeps the default order. Same sections and items, only reordered. */
@@ -224,13 +229,12 @@ export function roleOrdered(sections: NavSection[], role: HomeRole | null | unde
 }
 
 /**
- * The sections to render. Admin hides for people known not to be owners/admins (unknown keeps it, so nobody is
+ * The sections to render. Admin items hide for people known not to be owners/admins (unknown keeps it, so nobody is
  * locked out by a UI guess). `keep` trims modules (pilot focus, brief 141); a section left empty is hidden.
  */
 export function sidebarSections(opts: { admin?: boolean | null; keep?: (item: NavItem) => boolean; role?: HomeRole | null } = {}): NavSection[] {
   return roleOrdered(NAV_SECTIONS, opts.role)
-    .filter((s) => !(s.key === "admin" && opts.admin === false))
-    .map((s) => ({ ...s, items: opts.keep ? s.items.filter(opts.keep) : s.items }))
+    .map((s) => ({ ...s, items: s.items.filter((i) => !(i.admin && opts.admin === false) && (!opts.keep || opts.keep(i))) }))
     .filter((s) => s.items.length > 0);
 }
 
@@ -252,18 +256,18 @@ export function moduleHref(item: NavItem, lineId: string | null | undefined): st
 
 /**
  * First-visit open sections. Maintenance is open for everyone, so Work orders is one click on the first visit; the line
- * owner also gets Plant and Improve, admins add Admin and Data.
+ * owner also gets Plant and Improve, admins add Data & setup. More tools stays shut until opened.
  */
 export function defaultOpen(persona: Persona | null | undefined, admin?: boolean | null): SectionKey[] {
   const base: SectionKey[] = persona === "manager" || persona === "maintenance" ? ["maintenance"] : ["plant", "maintenance", "improve"];
-  return admin === true ? [...base, "admin", "data"] : base;
+  return admin === true ? [...base, "data"] : base;
 }
 
 export const SECTIONS_KEY = "rl.nav.sections";
 
 export type StoredSections = Partial<Record<SectionKey, boolean>>;
 
-const SECTION_KEYS = new Set<string>(["plant", "maintenance", "improve", "parts", "data", "admin"]);
+const SECTION_KEYS = new Set<string>(["plant", "maintenance", "improve", "parts", "data", "more"]);
 
 /** The remembered open/shut map from localStorage; anything unreadable is ignored. */
 export function parseStoredSections(raw: string | null | undefined): StoredSections | null {

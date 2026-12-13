@@ -15,7 +15,7 @@ test.describe("tidy pages (brief 143)", () => {
   test("line: answer first, at most three key numbers, everything else under Show details", async ({ page }) => {
     await page.goto(`/lines/${LINE.id}`);
     await expect(page.getByRole("heading", { level: 1, name: `How is ${LINE.name} doing this week?` })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Line sections" }).filter(visible).getByRole("link")).toHaveText(["Overview", "Equipment", "Work", "Improve"]);
+    await expect(page.getByRole("navigation", { name: "Line sections" }).filter(visible).getByRole("link")).toHaveText(["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"]);
     const answer = page.locator("[data-answer]").filter(visible);
     await expect(answer).toContainText("417 minutes lost to stops in the pilot, 2 Nov to 1 Dec, down from 731 in the 30 days before the pilot, 3 Oct to 1 Nov.");
     await expect(page.locator("[data-key-number]").filter(visible)).toHaveCount(3);

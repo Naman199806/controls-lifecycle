@@ -21,7 +21,7 @@ test.describe("guided pilot flow", () => {
 
     // Step 2: plant and line
     await page.getByRole("main").getByRole("textbox", { name: "Plant", exact: true }).fill("Dayton Molding");
-    await page.getByLabel("Line").fill("Press line 1");
+    await page.getByRole("main").getByRole("textbox", { name: "Line", exact: true }).fill("Press line 1");
     await page.getByRole("button", { name: "Continue" }).click();
 
     // Step 3: three cards, each says what file it needs and where it comes from
