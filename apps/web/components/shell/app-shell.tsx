@@ -10,6 +10,7 @@ import { focusPhoneBar, useFocus } from "@/features/focus";
 import { useRole } from "@/features/roles";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
 import { CommandPalette, ShortcutsHost } from "@/features/search";
+import { InboxBell } from "@/features/notifications/inbox-bell";
 import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
@@ -61,7 +62,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
       <header data-shell-chrome className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-white/5 bg-sidebar px-3 md:hidden">
         <Link href="/" className="rounded-md px-1 py-2 text-sidebar-ink"><Wordmark tone="light" /></Link>
-        <Suspense fallback={null}><TopBarReview /></Suspense>
+        <div className="ml-auto flex items-center"><InboxBell /><Suspense fallback={null}><TopBarReview /></Suspense></div>
       </header>
 
       <Drawer open={drawerOpen} onClose={closeDrawer} />
@@ -106,7 +107,7 @@ function ShellExtras() {
 function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const { toggleCollapsed } = useShell();
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       <div className={cx("flex h-14 shrink-0 items-center text-sidebar-ink", collapsed ? "justify-center px-2" : "px-4")}>
         <Link href="/" onClick={onNavigate} className="rounded-md py-1" aria-label={collapsed ? "Racklore home" : undefined}>
           {collapsed ? <span aria-hidden className="grid size-8 place-items-center rounded-md bg-sidebar-active text-sm font-semibold text-white">R</span> : <Wordmark tone="light" />}
@@ -117,7 +118,10 @@ function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => voi
           <ActiveNavList onNavigate={onNavigate} collapsed={collapsed} />
         </Suspense>
       </nav>
+      {/* After the nav in tab order (brief 162 focus order); drawn top right, or above the collapse button on the rail. */}
+      {!onNavigate && !collapsed && <InboxBell className="absolute right-3 top-2" />}
       <div className="shrink-0 space-y-3 border-t border-white/5 py-3">
+        {!onNavigate && collapsed && <div className="flex justify-center"><InboxBell /></div>}
         {!collapsed && <SidebarTourButton onClick={onNavigate} />}
         {!collapsed && <TenantMenu />}
         {!collapsed && <PersonaMenu onNavigate={onNavigate} />}
