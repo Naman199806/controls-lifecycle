@@ -36,7 +36,8 @@ for (const size of WIDTHS) {
         await main.getByRole("button", { name: "Create the line and start" }).click();
         await expect(page.getByRole("heading", { level: 1, name: `Set up ${lineName}` })).toBeVisible();
         await j.shoot("line-added");
-        await page.goto("/plants/plant-toledo"); // the new line is listed on the plant page
+        await page.goBack(); await page.goBack(); // back to the plant page, where the new line is listed
+        await expect(page).toHaveURL(/\/plants\/plant-toledo$/);
       });
 
       await j.step("Open the new line and its onboarding", async () => {
