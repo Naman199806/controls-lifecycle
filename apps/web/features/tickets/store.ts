@@ -1,0 +1,214 @@
+"use client";
+/**
+ * Where tickets live in the browser demo (brief 195). The API tables and routes exist (db/migrations/0074, services/api
+ * routes/tickets.py) but are wired by the lead (see docs/tickets.md), so until then tickets and each person's view
+ * settings are kept in this browser (localStorage) behind one external-store hook: the list, the ticket page, My work
+ * and a stop's linked tickets all agree. Offline demo mode starts with synthetic tickets. Older work orders saved by
+ * brief 179 are migrated on first read (kind "Work order", history kept).
+ * Read-only toward the plant's CMMS and PLCs: nothing here writes to either.
+ */
+import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { usePersona } from "@/features/personas/persona-provider";
+import { listLines, listMachines, listPlants } from "@/features/plants/api";
+import { useLoad } from "@/features/plants/use-load";
+import { API_CONFIGURED } from "@/lib/api";
+import {
+  addView, applyBulk, buildTicket, canSee, dayOf, editComment, migrateOrder, noticesFor, readFilters, readViews, removeComment,
+  TicketError, type Change, type NewTicket, type Notice,
+} from "./logic";
+import { DEMO_LINE_OWNERS, DEMO_MACHINE_OWNERS, ME, PEOPLE, seedNotices, seedTickets } from "./seed";
+import { NO_FILTERS, type Filters, type Person, type SavedView, type SortKey, type Ticket, type Viewer } from "./types";
+
+export { ME };
+const TICKETS_KEY = "racklore.tickets.v1";
+const OLD_ORDERS_KEY = "racklore.workorders.v1";
+const NOTICES_KEY = "racklore.tickets.notices.v1";
+const listeners = new Set<() => void>();
+const memory = new Map<string, string>();
+
+function read(key: string): string {
+  try { return window.localStorage.getItem(key) ?? ""; } catch { return ""; }
+}
+function write(key: string, value: string) {
+  try { window.localStorage.setItem(key, value); memory.delete(key); } catch { /* private mode or full: the change lives until reload */ memory.set(key, value); }
+  listeners.forEach((f) => f());
+}
+const get = (key: string) => memory.get(key) ?? read(key);
+
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  window.addEventListener("storage", cb);
+  return () => { listeners.delete(cb); window.removeEventListener("storage", cb); };
+}
+
+let seeded: string | null = null;
+let seededNotices: string | null = null;
+/** Stored tickets, else older work orders migrated, else the demo seed (offline) or nothing (API configured). */
+function ticketsRaw(): string {
+  const have = get(TICKETS_KEY);
+  if (have) return have;
+  if (seeded === null) {
+    const old = get(OLD_ORDERS_KEY);
+    let list: Ticket[] = [];
+    if (old) { try { const v = JSON.parse(old); if (Array.isArray(v)) list = v.map((o, i) => migrateOrder(o, i)).filter((t): t is Ticket => !!t); } catch { /* unreadable: start clean */ } }
+    else if (!API_CONFIGURED) list = seedTickets(new Date());
+    seeded = JSON.stringify(list);
+  }
+  return seeded;
+}
+function noticesRaw(): string {
+  const have = get(NOTICES_KEY);
+  if (have) return have;
+  if (seededNotices === null) seededNotices = JSON.stringify(API_CONFIGURED ? [] : seedNotices(new Date()));
+  return seededNotices;
+}
+
+const parse = <T,>(raw: string): T[] => { try { const v = JSON.parse(raw); return Array.isArray(v) ? v : []; } catch { return []; } };
+const uid = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+const allTickets = (): Ticket[] => parse<unknown>(ticketsRaw()).map((o, i) => migrateOrder(o, i)).filter((t): t is Ticket => !!t);
+const saveTickets = (ts: Ticket[]) => write(TICKETS_KEY, JSON.stringify(ts));
+
+/** The person in this browser. Tickets are kept here, so "me" is one fixed id. */
+export const useMe = (): Person => ME;
+
+/** Admins see restricted tickets. Unknown (offline, API key) counts as not admin: the safe side. */
+export function useViewer(): Viewer {
+  const { admin } = usePersona();
+  return useMemo(() => ({ id: ME.id, name: ME.name, admin: admin === true }), [admin]);
+}
+
+/** Key for per-person settings (saved filters, sort): the signed-in user when known. */
+function usePrefId(): string {
+  const { profile } = usePersona();
+  return profile?.user_id ?? "local";
+}
+
+/** Everyone a ticket can be given to or @mentioned: the crew plus me. */
+export function usePeople(): Person[] {
+  return PEOPLE;
+}
+
+export interface ActResult { skipped: { id: string; message: string }[] }
+
+export interface TicketApi {
+  ready: boolean;
+  /** Everything this person may open (restricted tickets of others are not here). */
+  tickets: Ticket[];
+  /** Legacy name: the fix check and My work read `orders`. */
+  orders: Ticket[];
+  /** One change on a set of tickets; every change records who and when. Rule breaks are reported, never thrown. */
+  act: (ids: string[], change: Change) => ActResult;
+  create: (n: NewTicket) => Ticket;
+  editComment: (ticketId: string, entryId: string, text: string) => void;
+  removeComment: (ticketId: string, entryId: string) => void;
+}
+
+export function useTickets(): TicketApi {
+  const me = useMe();
+  const viewer = useViewer();
+  const raw = useSyncExternalStore(subscribe, ticketsRaw, () => "");
+  const tickets = useMemo<Ticket[]>(() => {
+    if (!raw) return [];
+    return parse<unknown>(raw).map((o, i) => migrateOrder(o, i)).filter((t): t is Ticket => !!t && canSee(t, viewer));
+  }, [raw, viewer]);
+
+  const act = useCallback((ids: string[], change: Change): ActResult => {
+    const at = new Date().toISOString();
+    const before = allTickets();
+    const res = applyBulk(before, new Set(ids), change, me, at, uid);
+    const notes: Notice[] = [];
+    res.tickets.forEach((t, i) => { if (t !== before[i]) notes.push(...noticesFor(before[i], t, change, me, at, uid)); });
+    saveTickets(res.tickets);
+    if (notes.length) write(NOTICES_KEY, JSON.stringify([...notes, ...parse<Notice>(noticesRaw())].slice(0, 200)));
+    return { skipped: res.skipped };
+  }, [me]);
+
+  const create = useCallback((n: NewTicket): Ticket => {
+    const all = allTickets();
+    const t = buildTicket(n, all, me, new Date().toISOString(), uid);
+    saveTickets([t, ...all]);
+    return t;
+  }, [me]);
+
+  const edit = useCallback((ticketId: string, entryId: string, text: string) => {
+    const all = allTickets();
+    saveTickets(all.map((t) => (t.id === ticketId ? editComment(t, entryId, text, me, new Date().toISOString()) : t)));
+  }, [me]);
+  const remove = useCallback((ticketId: string, entryId: string) => {
+    const all = allTickets();
+    saveTickets(all.map((t) => (t.id === ticketId ? removeComment(t, entryId, me, new Date().toISOString()) : t)));
+  }, [me]);
+
+  return { ready: raw !== "", tickets, orders: tickets, act, create, editComment: edit, removeComment: remove };
+}
+
+/** In-app notices for me: a new comment or status change on a ticket I follow. Email and Teams are a preview only:
+ *  nothing is sent from the demo. */
+export function useNotices(): { notices: Notice[]; unread: number; markRead: (ticketId?: string) => void } {
+  const raw = useSyncExternalStore(subscribe, noticesRaw, () => "");
+  const notices = useMemo(() => parse<Notice>(raw).filter((n) => n.to === ME.id), [raw]);
+  const markRead = useCallback((ticketId?: string) => {
+    write(NOTICES_KEY, JSON.stringify(parse<Notice>(noticesRaw()).map((n) => (n.to === ME.id && (!ticketId || n.ticket_id === ticketId) ? { ...n, read: true } : n))));
+  }, []);
+  return { notices, unread: notices.filter((n) => !n.read).length, markRead };
+}
+
+export { TicketError };
+
+/* ---------- per-person view settings ---------- */
+
+/** The filters you last used, kept per person so they are still there tomorrow. */
+export function useFilters(): [Filters, (f: Filters) => void] {
+  const key = `racklore.tickets.filters.${usePrefId()}`;
+  const raw = useSyncExternalStore(subscribe, () => get(key), () => "");
+  const filters = useMemo(() => { try { return raw ? readFilters(JSON.parse(raw)) : NO_FILTERS; } catch { return NO_FILTERS; } }, [raw]);
+  return [filters, (f) => write(key, JSON.stringify(f))];
+}
+
+export function useSort(): [SortKey, (s: SortKey) => void] {
+  const key = `racklore.tickets.sort.${usePrefId()}`;
+  const raw = useSyncExternalStore(subscribe, () => get(key), () => "");
+  const ok: SortKey[] = ["smart", "newest", "oldest", "updated", "priority", "due"];
+  return [(ok as string[]).includes(raw) ? (raw as SortKey) : "smart", (s) => write(key, s)];
+}
+
+export function useSavedViews(): { views: SavedView[]; save: (name: string, f: Filters) => void; remove: (id: string) => void } {
+  const key = `racklore.tickets.views.${usePrefId()}`;
+  const raw = useSyncExternalStore(subscribe, () => get(key), () => "");
+  const views = useMemo(() => { try { return raw ? readViews(JSON.parse(raw)) : []; } catch { return []; } }, [raw]);
+  return {
+    views,
+    save: (name, f) => write(key, JSON.stringify(addView(views, name, f, uid()))),
+    remove: (id) => write(key, JSON.stringify(views.filter((v) => v.id !== id))),
+  };
+}
+
+/* ---------- the plant's lines and machines (for filters and the create form) ---------- */
+
+export interface Place { machine_id: string; machine: string; line_id: string; line: string }
+
+export function usePlaces() {
+  return useLoad<Place[]>(async () => {
+    const plants = await listPlants();
+    const lines = (await Promise.all(plants.slice(0, 5).map((p) => listLines(p.id).catch(() => [])))).flat().slice(0, 40);
+    const out = await Promise.all(lines.map(async (l) => (await listMachines(l.id).catch(() => [])).map((m) => ({ machine_id: m.id, machine: m.name, line_id: l.id, line: l.name }))));
+    return out.flat();
+  }, []);
+}
+
+/** Who owns a machine, else its line (demo plant only; with the API this comes from line members, brief 200). */
+export function ownerFor(machineId: string | null, lineId: string | null): Person | null {
+  if (API_CONFIGURED) return null;
+  return (machineId && DEMO_MACHINE_OWNERS[machineId]) || (lineId && DEMO_LINE_OWNERS[lineId]) || null;
+}
+
+const noopSubscribe = () => () => {};
+/** Today's plant day (YYYY-MM-DD). Empty during the server render so a page never freezes a date at build time. */
+export function useToday(): string {
+  return useSyncExternalStore(noopSubscribe, () => dayOf(new Date()), () => "");
+}
+
+/** The time now, to the minute (0 during the server render). For ages and the comment edit window. */
+export function useNowMs(): number {
+  return useSyncExternalStore(noopSubscribe, () => Math.floor(Date.now() / 60000) * 60000, () => 0);
+}
