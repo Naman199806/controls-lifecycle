@@ -28,12 +28,16 @@ for (const size of WIDTHS) {
       });
 
       await j.step("Add a line", async () => {
-        const name = main.locator("form").filter({ has: page.getByRole("button", { name: "Add line" }) }).getByLabel("Name");
-        await j.next(name, "the new line's name", j.phone ? "On a phone the Add line form sits under the machines table." : undefined);
+        // Since brief 196 "Add line" opens the step-by-step wizard instead of a one-field form.
+        await j.go(main.getByRole("link", { name: "Add line" }), /\/lines\/new\?plant=/);
+        const name = main.getByLabel("Line name");
+        await j.next(name, "the new line's name");
         await name.fill(lineName);
-        await main.getByRole("button", { name: "Add line" }).click();
-        await expect(main.getByRole("link", { name: new RegExp(lineName) }).first()).toBeVisible();
+        await main.getByRole("button", { name: "Create the line and start" }).click();
+        await expect(page.getByRole("heading", { level: 1, name: `Set up ${lineName}` })).toBeVisible();
         await j.shoot("line-added");
+        await page.goBack(); await page.goBack(); // back to the plant page, where the new line is listed
+        await expect(page).toHaveURL(/\/plants\/plant-toledo$/);
       });
 
       await j.step("Open the new line and its onboarding", async () => {
