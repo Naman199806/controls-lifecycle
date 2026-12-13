@@ -465,7 +465,7 @@ export function ReviewView() {
           action={kind !== "all" && counts.all > 0 ? <Button onClick={() => changeKind("all")}>Show all kinds</Button> : undefined} />
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-line px-4 py-2">
                 <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Proposals</h2>

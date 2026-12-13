@@ -140,17 +140,17 @@ export function DataTable<T>(p: DataTableProps<T>) {
   const toolbar = (
     <div className="flex flex-wrap items-end gap-2" role="group" aria-label={`${p.label}: search and options`}>
       <div className="min-w-[12rem] flex-1 sm:max-w-sm">
-        <Input type="search" aria-label={`Search ${noun.many}`} placeholder={`Search ${noun.many}`} value={prefs.query}
+        <Input className="min-h-11 md:min-h-0" type="search" aria-label={`Search ${noun.many}`} placeholder={`Search ${noun.many}`} value={prefs.query}
           onChange={(e) => update({ query: e.target.value })} />
       </div>
       {filterCols.length > 0 && (
-        <Button aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)}>
+        <Button className="min-h-11 md:min-h-0" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)}>
           Filters{Object.keys(prefs.filters).length > 0 ? ` (${Object.keys(prefs.filters).length})` : ""}
         </Button>
       )}
       <label className="flex items-center gap-1 text-xs text-ink-muted md:hidden">
         <span className="sr-only">Sort by</span>
-        <Select aria-label="Sort by" className="w-40" value={prefs.sort ? `${prefs.sort.id}:${prefs.sort.dir}` : ""}
+        <Select aria-label="Sort by" className="w-40 min-h-11" value={prefs.sort ? `${prefs.sort.id}:${prefs.sort.dir}` : ""}
           onChange={(e) => { const [id, dir] = e.target.value.split(":"); update({ sort: id ? { id, dir: dir === "desc" ? "desc" : "asc" } : null }); }}>
           <option value="">Sort: default</option>
           {columns.filter((c) => c.sortable !== false).flatMap((c) => [
@@ -162,7 +162,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {p.toolbar}
         <details className="relative hidden md:block">
-          <summary className="inline-flex h-9 cursor-pointer list-none items-center rounded-md border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink hover:bg-surface-sunken">Columns</summary>
+          <summary className="inline-flex h-9 min-h-11 md:min-h-0 cursor-pointer list-none items-center rounded-md border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink hover:bg-surface-sunken">Columns</summary>
           <fieldset className="absolute right-0 z-20 mt-1 w-56 rounded-lg border border-line bg-surface p-2 shadow-card">
             <legend className="sr-only">Columns shown</legend>
             {columns.map((c) => (
@@ -177,12 +177,12 @@ export function DataTable<T>(p: DataTableProps<T>) {
         <div role="group" aria-label="Row density" className="hidden md:inline-flex">
           {(["comfortable", "compact"] as Density[]).map((d) => (
             <Button key={d} variant={prefs.density === d ? "primary" : "secondary"} aria-pressed={prefs.density === d}
-              className={d === "comfortable" ? "rounded-r-none" : "rounded-l-none border-l-0"} onClick={() => update({ density: d })}>
+              className={d === "comfortable" ? "min-h-11 rounded-r-none md:min-h-0" : "min-h-11 rounded-l-none border-l-0 md:min-h-0"} onClick={() => update({ density: d })}>
               {d === "comfortable" ? "Comfortable" : "Compact"}
             </Button>
           ))}
         </div>
-        <Button onClick={download} disabled={!rows || shown.length === 0}>Export CSV</Button>
+        <Button className="min-h-11 md:min-h-0" onClick={download} disabled={!rows || shown.length === 0}>Export CSV</Button>
       </div>
     </div>
   );
@@ -191,7 +191,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
   if (p.error != null) body = <ErrorNotice error={p.error} />;
   else if (!rows) body = <SkeletonRows rows={5} label={`Loading ${noun.many}`} />;
   else if (rows.length === 0) body = p.empty ?? <EmptyState title={p.emptyText?.title ?? `No ${noun.many} yet`} body={p.emptyText?.body} />;
-  else if (shown.length === 0) body = <EmptyState title="Nothing matches" body="Try a shorter search or clear the filters." action={<Button onClick={clear}>Clear filters</Button>} />;
+  else if (shown.length === 0) body = <EmptyState title="Nothing matches" body="Try a shorter search or clear the filters." action={<Button className="min-h-11 md:min-h-0" onClick={clear}>Clear filters</Button>} />;
   else {
     const pad = compact ? "py-1" : "py-2.5";
     body = (
@@ -259,7 +259,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                 </dl>
               </>
             );
-            const box = "block min-h-10 rounded-lg border border-line bg-surface px-4 py-3 shadow-card text-left w-full";
+            const box = "block min-h-11 rounded-lg border border-line bg-surface px-4 py-3 shadow-card text-left w-full";
             return (
               <li key={id} data-testid="dt-card">
                 {p.rowHref ? <Link href={p.rowHref(r)} className={box}>{inner}</Link>
@@ -285,13 +285,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
             <label key={c.id} className="block text-xs font-medium text-ink">
               <span className="mb-1 block">{c.header}</span>
               {c.filter === "select" ? (
-                <Select aria-label={`Filter ${c.header}`} value={prefs.filters[c.id] ?? ""}
+                <Select className="min-h-11 md:min-h-0" aria-label={`Filter ${c.header}`} value={prefs.filters[c.id] ?? ""}
                   onChange={(e) => { const f = { ...prefs.filters }; if (e.target.value) f[c.id] = e.target.value; else delete f[c.id]; update({ filters: f }); }}>
                   <option value="">All</option>
                   {distinctValues(rows ?? [], c).map((v) => <option key={v} value={v}>{v}</option>)}
                 </Select>
               ) : (
-                <Input aria-label={`Filter ${c.header}`} value={prefs.filters[c.id] ?? ""}
+                <Input className="min-h-11 md:min-h-0" aria-label={`Filter ${c.header}`} value={prefs.filters[c.id] ?? ""}
                   onChange={(e) => { const f = { ...prefs.filters }; if (e.target.value) f[c.id] = e.target.value; else delete f[c.id]; update({ filters: f }); }} />
               )}
             </label>
@@ -301,7 +301,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       {hasRows && (
         <p className="text-sm text-ink-muted" role="status" data-testid="dt-count">
           {countLabel(shown.length, rows.length, noun)}
-          {filtered && <> · <button type="button" className="text-accent-strong underline" onClick={clear}>Clear filters</button></>}
+          {filtered && <> · <button type="button" className="inline-flex min-h-11 items-center text-accent-strong underline md:min-h-0" onClick={clear}>Clear filters</button></>}
         </p>
       )}
       {body}
