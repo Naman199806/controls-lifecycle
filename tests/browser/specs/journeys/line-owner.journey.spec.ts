@@ -75,9 +75,9 @@ for (const size of WIDTHS) {
       await j.step("Export the one-page summary", async () => {
         const button = main.getByRole("button", { name: "Results PDF" });
         await j.next(button);
-        await button.click();
-        // Offline there is no server to build the PDF: the app says so instead of doing nothing.
-        await expect(main.getByText("Sample data: the PDFs are made by the API.")).toBeVisible();
+        // Offline the app builds a one-page "Sample data" PDF in the browser (brief 184).
+        const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+        expect(download.suggestedFilename()).toBe("pilot-results.pdf");
       });
     });
   });

@@ -7961,6 +7961,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plans/{plan_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plan Results
+         * @description The Results page: the answer, the per-day picture, every fairness check and the stops behind the numbers.
+         */
+        get: operations["plan_results_plans__plan_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plans/{plan_id}/results.pdf": {
         parameters: {
             query?: never;
@@ -30229,6 +30249,23 @@ export interface components {
             /** Reason */
             reason?: string | null;
         };
+        /** ResultDay */
+        ResultDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Minutes */
+            minutes: number;
+            /** Stops */
+            stops: number;
+            /**
+             * Window
+             * @enum {string}
+             */
+            window: "baseline" | "pilot";
+        };
         /** ResultIn */
         ResultIn: {
             /** Evidence Ids */
@@ -30287,6 +30324,59 @@ export interface components {
             unit: "parts" | "hours" | "faults" | "machines" | "usd" | "count";
             /** Value */
             value: number;
+        };
+        /** ResultStop */
+        ResultStop: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Href */
+            href: string | null;
+            /** Machine */
+            machine: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason: string | null;
+            /** Ref */
+            ref: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Window
+             * @enum {string}
+             */
+            window: "baseline" | "pilot";
+        };
+        /** ResultsView */
+        ResultsView: {
+            /** Answer */
+            answer: string;
+            /** Days */
+            days: components["schemas"]["ResultDay"][];
+            impact: components["schemas"]["ImpactResult"];
+            /** Line Name */
+            line_name: string | null;
+            /**
+             * Pilot Start
+             * Format: date
+             */
+            pilot_start: string;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Sample */
+            sample: boolean;
+            /** Stops */
+            stops: components["schemas"]["ResultStop"][];
+            /** Stops Cut */
+            stops_cut: number;
         };
         /** RetireIn */
         RetireIn: {
@@ -53862,6 +53952,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoryDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_results_plans__plan_id__results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsView"] | null;
                 };
             };
             /** @description Validation Error */

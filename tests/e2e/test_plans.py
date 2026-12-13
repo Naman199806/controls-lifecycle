@@ -35,6 +35,7 @@ def env(monkeypatch):
 
     db = install_fake_store(monkeypatch)
     monkeypatch.setattr(store, "plans", FakePlans(db), raising=False)
+    monkeypatch.setattr(plans, "load_view", lambda *a, **k: None)   # the stop-log read needs a real database (brief 184)
     c, who = make_client(plants.router, plans.router)          # until main.py registers the plans router
     c.app.dependency_overrides[plans.get_plans_today] = lambda: date(2026, 12, 8)
     who.current = principal(scopes=frozenset({"plant:read", "plant:write"}))

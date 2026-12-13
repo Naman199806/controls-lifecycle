@@ -10,9 +10,10 @@ import { listLines, listPlants } from "@/features/plants/api";
 import { useLoad } from "@/features/plants/use-load";
 import { CopyButton, Dialog, ListSkeleton, Notice } from "@/features/tenants/settings-ui";
 import {
-  addEvidence, confirmCriterion, createQuote, downloadOrderForm, downloadQuote, downloadResults, getItReview, getPlan,
+  addEvidence, confirmCriterion, createQuote, downloadOrderForm, downloadQuote, downloadResults, getItReview, getPlan, getResults,
   getPlantPlan, getPricing, itReviewNotNeeded, sendItPack, setReferral, signQuote, startPilot,
 } from "./api";
+import { ResultsPanel } from "@/features/impact/results-panel";
 import { FirstDayHint } from "@/features/onboarding/first-day-empty";
 import { ItReviewCard, PilotStages } from "./it-review-card";
 import {
@@ -182,7 +183,7 @@ function CriterionRow({ c, planId, canEdit, onChanged }: { c: PlanCriterion; pla
           <p className="text-sm font-medium text-ink">{c.label}</p>
           <p className="text-xs text-ink-muted">
             Target {targetLabel(c)} · found <span className="tabular-nums text-ink">{c.observed ?? "-"}</span>
-            {c.confirmed_at && <> · confirmed {dateLabel(c.confirmed_at)}</>}
+            {c.confirmed_at && <> · confirmed by a person at the plant on {dateLabel(c.confirmed_at)}</>}
           </p>
         </div>
         <span title={st.hint}><Badge tone={st.tone}>{st.label}</Badge></span>
@@ -211,6 +212,7 @@ function CriterionRow({ c, planId, canEdit, onChanged }: { c: PlanCriterion; pla
 
 function PilotCard({ d, clock, onChanged }: { d: PlanDetail; clock: PilotClock | null; onChanged: () => void }) {
   const act = useAction();
+  const results = useLoad(() => getResults(d.plan.id), [d.plan.id]);
   const [note, setNote] = useState<string | null>(null);
   const active = d.plan.status === "active" && (clock?.clock_started ?? true);
   const pdf = (cobrand: boolean) => act.run(async () => setNote(`Saved ${await downloadResults(d.plan.id, cobrand)}`));
@@ -234,7 +236,10 @@ function PilotCard({ d, clock, onChanged }: { d: PlanDetail; clock: PilotClock |
         </div>
       </div>
       {clock && <div className="border-b border-line px-4 py-3"><PilotStages clock={clock} /></div>}
-      <div className="grid grid-cols-3 gap-2 px-4 pt-3">
+      {results.data && <div className="border-b border-line"><ResultsPanel view={results.data} /></div>}
+      {results.error != null && <div className="px-4 pt-3"><ErrorNotice error={results.error} /></div>}
+      <h3 className="px-4 pt-3 text-sm font-semibold text-ink">Success criteria</h3>
+      <div className="grid grid-cols-3 gap-2 px-4 pt-2">
         <Stat label="Criteria agreed" value={d.summary.total} />
         <Stat label="Confirmed" value={d.summary.confirmed} />
         <Stat label="Met" value={d.summary.met} tone={d.summary.all_met ? undefined : "accent"} />
