@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import time
 from typing import Any, Optional
 
@@ -47,6 +48,9 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
 
     def on_value(v: Value) -> None:
         if not v.good:
+            return
+        if isinstance(v.value, float) and not math.isfinite(v.value):     # NaN / inf cannot be sent as JSON
+            stats["not_finite"] = stats.get("not_finite", 0) + 1
             return
         buffer.add([v])
         stats["values"] += 1

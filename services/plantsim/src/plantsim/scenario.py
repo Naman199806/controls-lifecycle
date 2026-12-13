@@ -18,7 +18,7 @@ few seconds of real time, because only the timestamps are simulated.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
@@ -81,11 +81,14 @@ class Scenario:
     description: str
     seed: int = 1
     hours: float = 8.0
+    start: Optional[str] = None            # UTC start of the shift, ISO 8601 (default 2026-03-10 06:00:20Z)
     channels: tuple[str, ...] = CHANNELS
     faults: tuple[Fault, ...] = ()
     expect: Mapping[str, Any] = field(default_factory=dict)
 
     def spec(self) -> LineSpec:
+        if self.start:
+            return LineSpec(seed=self.seed, hours=self.hours, start=datetime.fromisoformat(self.start.replace("Z", "+00:00")))
         return LineSpec(seed=self.seed, hours=self.hours)
 
     def of(self, *types: str) -> list[Fault]:
@@ -116,7 +119,7 @@ class Scenario:
 
 
 def parse_scenario(raw: Mapping[str, Any], *, source: str = "scenario") -> Scenario:
-    allowed = {"name", "title", "description", "seed", "hours", "channels", "faults", "expect"}
+    allowed = {"name", "title", "description", "seed", "hours", "start", "channels", "faults", "expect"}
     extra = sorted(set(raw) - allowed)
     if extra:
         raise ScenarioError(f"{source}: unknown keys {extra}")
@@ -144,7 +147,7 @@ def parse_scenario(raw: Mapping[str, Any], *, source: str = "scenario") -> Scena
     if expect.get("health", "none") not in HEALTH:
         raise ScenarioError(f"{source}: expect.health must be one of {list(HEALTH)}")
     return Scenario(name=str(raw["name"]), title=str(raw["title"]), description=str(raw.get("description", "")).strip(),
-                    seed=int(raw.get("seed", 1)), hours=float(raw.get("hours", 8.0)), channels=channels,
+                    seed=int(raw.get("seed", 1)), hours=float(raw.get("hours", 8.0)), start=raw.get("start"), channels=channels,
                     faults=tuple(faults), expect=expect)
 
 

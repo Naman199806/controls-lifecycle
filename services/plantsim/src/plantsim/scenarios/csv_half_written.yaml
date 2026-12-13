@@ -1,0 +1,12 @@
+name: csv_half_written
+title: Half-written CSV
+description: >
+  The MES is still writing an export when the folder agent looks. The agent waits until size and time stop changing, so the
+  half file is never uploaded and the whole file is, once.
+seed: 33
+hours: 8
+channels: [csv]
+faults:
+  - {type: csv_half_written}
+expect:
+  health: none

@@ -23,12 +23,13 @@ from plantsim.checks import Evidence, evaluate
 from plantsim.compare import Check
 from plantsim.harness import ApiHarness
 from plantsim.line import Alarm, GroundTruth, SimEvent, simulate
+from plantsim.files import FileChannels
 from plantsim.live import LiveChannel, make_env
 from plantsim.scenario import LIVE, Fault, Scenario
 
 PACE_S = 0.045                    # real seconds between simulated moments (OPC UA samples every 20 ms)
 SETTLE_S = 0.6                    # let a health post or a probe land
-PROBE_AFTER_MIN = 9.0
+PROBE_AFTER_MIN = 12.0
 PROBE_CLEAR_MIN = 75.0            # the health page looks back one hour for gaps
 
 
@@ -97,11 +98,14 @@ class Rig:
         self.probes: list[Probe] = []
         self.notes: list[str] = []
         self.rss: list[float] = []
+        self.files: Optional[FileChannels] = None
 
     # ---- the plan: events and fault markers in time order ------------------------------------------
 
     def steps(self) -> list[Step]:
         out = [Step(e.ts, 1, "event", event=e) for e in self.truth.events]
+        if any(c in self.sc.channels for c in ("sql", "csv")):
+            out += [Step(seg.end, 1, "stopend", fault=seg) for seg in self.truth.stops]
         for f in self.sc.faults:
             a = self.truth.start + timedelta(minutes=f.at_min)
             b = a + timedelta(minutes=f.minutes)
@@ -162,6 +166,8 @@ class Rig:
         offset = timedelta(minutes=float(skew.get("skew_minutes", 3))) if skew else timedelta(0)
         uplink._now_iso = lambda: (self.now + offset).isoformat()
         buf = next((int(f.get("max_rows", 80)) for f in sc.of("buffer_full")), 2_000_000)
+        if any(c in sc.channels for c in ("sql", "csv")):
+            self.files = FileChannels(sc, self.truth, self.workdir)
         for kind in LIVE:
             if kind in sc.channels:
                 ch = LiveChannel(kind, api, self.workdir, machine_name=f"Filler 3 ({kind})", buffer_max_rows=buf)
@@ -199,6 +205,8 @@ class Rig:
                 await ch.stop()
             except Exception as e:
                 self.notes.append(f"stop {ch.kind}: {e}")
+        if self.files:
+            self.files.close()
         if self.api:
             self.api.close()
 
@@ -216,10 +224,17 @@ class Rig:
             self.now = ts
             for s in group:
                 await self._step(s)
+            if self.files:
+                self.files.due(ts)
+                self.files.tick()
             await asyncio.sleep(0.004 if self._in_flood(ts) else self.pace)
             if len(self.rss) < 3 and i > len(steps) // 3 * (len(self.rss)):
                 self.rss.append(_rss_mb())
         self.now = self.truth.end + timedelta(seconds=1)
+        if self.files:
+            self.files.unlock_table()
+            self.files.finish(self.truth.end)
+            self.files.settle()
         self.rss.append(_rss_mb())
 
     def _in_flood(self, ts: datetime) -> bool:
@@ -230,12 +245,19 @@ class Rig:
             for ch in self.live.values():
                 if not ch.frozen:                      # the PLC keeps running behind a dead cable
                     await ch.apply(s.event)
+        elif s.kind == "stopend":
+            self.files.stop_ended(s.fault)
         elif s.kind == "rebirth":
             for ch in self.live.values():
                 if ch.edge and ch.edge.connected:
                     ch.edge.birth(s.ts)
         elif s.kind == "probe":
-            await _settle()
+            ch = self.live[s.probe.channel]
+            for _ in range(60):                           # what the collector holds has reached the API before we look
+                if ch.stats.get("buffered", 0) == 0 and not self.api.http.down:
+                    break
+                await asyncio.sleep(0.1)
+            await _settle(1.0)
             s.probe.health = self.api.health(self.live[s.probe.channel].cid)
         elif s.kind in ("begin", "end"):
             await self._fault(s.kind, s.fault, s.ts)
@@ -257,6 +279,8 @@ class Rig:
                     await ch.plc_restart_end(ts, state=1 if seg.state == "running" else {"stopped": 0, "faulted": 3}.get(seg.state, 2),
                                              fault=seg.reason_code or "", alarms=self.truth.alarms_active_at(ts),
                                              counts=self.truth.counts_at(ts))
+        elif t == "sql_locked":
+            self.files.lock_table() if begin else self.files.unlock_table()
         elif t == "api_down":
             self.api.http.down = begin
         elif t == "buffer_full":
@@ -311,7 +335,7 @@ class Rig:
 
     def _evidence(self) -> Evidence:
         final = {k: self.api.health(ch.cid) for k, ch in self.live.items()}
-        return Evidence(final_health=final, api=self.api, live=self.live, probes=self.probes, rss=self.rss, workdir=self.workdir,
+        return Evidence(final_health=final, files=self.files, api=self.api, live=self.live, probes=self.probes, rss=self.rss, workdir=self.workdir,
                         notes=self.notes)
 
 

@@ -269,3 +269,38 @@ def test_runner_notices_a_dropped_link_reconnects_and_resubscribes(tmp_path):
     assert src.connects >= 2 and len(src.subscribed) >= 2 and src.closed >= 1
     assert "down" in {h["status"] for h in api.posted("/collector/health")}      # the page was told
     assert {i["value"] for b in api.posted("/collector/signals") for i in b["items"]} == {3}
+
+
+def test_not_finite_readings_are_not_sent_and_do_not_stop_the_collector(tmp_path):
+    """Brief 194 (found by the plant rig): a NaN reading made the JSON upload raise and killed the whole connection."""
+    api = FakeApi(map_items=[{"address": "ns=2;s=Filler3.Good", "machine_id": "m1", "role": "speed", "params": {}}])
+    cfg = ConnectionConfig(api_url="https://api.example.test", api_key_env="K", connection_id=CID, kind="opcua",
+                           source={}, state_dir=tmp_path, flush_interval_s=0.05, health_interval_s=0.05,
+                           map_refresh_s=0.1, reconnect_max_s=0.05)
+    src = FakeSource()
+    stats: dict = {}
+
+    async def scenario():
+        stop = asyncio.Event()
+        task = asyncio.create_task(run_connection(cfg, source=src, http=client(api), stop=stop, stats_out=stats))
+        for _ in range(100):
+            if src.cb:
+                break
+            await asyncio.sleep(0.02)
+        for v in (float("nan"), float("inf"), -5.0, 1e12, 7.0):
+            src.cb(Value("ns=2;s=Filler3.Good", v, T0))
+        await asyncio.sleep(0.4)
+        stop.set()
+        await task
+
+    asyncio.run(asyncio.wait_for(scenario(), 15))
+    sent = [i["value"] for b in api.posted("/collector/signals") for i in b["items"]]
+    assert sent == [-5.0, 1e12, 7.0] and stats["not_finite"] == 2 and stats["buffered"] == 0
+    # a NaN already sitting in an old buffer is dropped at upload time, not sent
+    from collector.mapping.buffer import SignalBuffer
+    from collector.mapping.uplink import Uplink
+    buf = SignalBuffer(tmp_path / "old.sqlite")
+    buf.add([Value("a", float("nan"), T0), Value("a", 1.0, T0)])
+    api2 = FakeApi()
+    res = Uplink(client(api2), CID).flush(buf)
+    assert res.sent == 1 and res.dropped == 1 and buf.count() == 0

@@ -1,0 +1,12 @@
+name: sql_locked
+title: Locked SQL stop table
+description: >
+  The plant's own program holds the stop table locked for two hours. The collector's query waits and tries again on its next
+  run; when the table is free every stop that ended meanwhile is picked up. Nothing is lost and nothing is written to the table.
+seed: 32
+hours: 8
+channels: [sql]
+faults:
+  - {type: sql_locked, at_min: 120, minutes: 120}
+expect:
+  health: none

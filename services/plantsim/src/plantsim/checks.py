@@ -124,7 +124,7 @@ def _view(h: dict, ch) -> dict:
     gaps = [g for g in h.get("gaps", []) if g["address"] in mine]
     stale = [a for a in h.get("stale", []) if a in mine]
     return {"status": "down" if h["status"] == "down" else ("degraded" if gaps or stale else "ok"), "gaps": gaps,
-            "stale": stale, "warnings": h.get("warnings", []), "clock": h.get("clock_drift_seconds"),
+            "stale": stale, "stale_all": h.get("stale", []), "warnings": h.get("warnings", []), "clock": h.get("clock_drift_seconds"),
             "alert": h.get("alert")}
 
 
@@ -156,9 +156,10 @@ def health_checks(sc: Scenario, ev: Evidence) -> list[Check]:
             out.append(Check(f"{kind}: health says connection down", shown,
                              f"during the fault: {during.get('status')} {during.get('alert') or ''}" if during else "no probe"))
         elif want == "stale":
-            shown = bool(after) and (bool(after["stale"]) or after["status"] != "ok")
+            shown = bool(after) and bool(after["stale_all"])
             out.append(Check(f"{kind}: health shows the stale tag", shown,
-                             f"{after.get('status')} stale={len(after.get('stale', []))}" if after else "no probe"))
+                             f"{len(after.get('stale_all', []))} tag(s) with no value for over 10 minutes, e.g. "
+                             f"{(after.get('stale_all') or ['-'])[0][-24:]}" if after else "no probe"))
         elif want == "drift":
             out.append(Check(f"{kind}: health shows the clock warning", _drift(raw_final),
                              f"{raw_final.get('status')} {raw_final.get('warnings')}" if raw_final else "no health"))

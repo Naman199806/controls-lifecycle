@@ -88,7 +88,7 @@ def extra_checks(sc: Scenario, truth: GroundTruth, ev) -> list[Check]:
     if sc.has("rebirth"):
         for kind, ch in live.items():
             if ch.edge:
-                out.append(Check("mqtt: aliases changed", ch.edge.bdseq >= 3 and max(ch.edge.aliases.values()) > 120,
+                out.append(Check("mqtt: aliases changed", ch.edge.bdseq >= 3 and min(ch.edge.aliases.values()) > 105,
                                  f"edge node birthed {ch.edge.bdseq} times, aliases now {sorted(ch.edge.aliases.values())[:2]}..."))
     return out
 
