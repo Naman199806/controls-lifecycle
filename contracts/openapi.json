@@ -4165,6 +4165,30 @@
         "title": "AssignIn",
         "type": "object"
       },
+      "AssigneesIn": {
+        "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
+            },
+            "maxItems": 20,
+            "title": "Assignees",
+            "type": "array"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "assignees"
+        ],
+        "title": "AssigneesIn",
+        "type": "object"
+      },
       "AttachIn": {
         "additionalProperties": false,
         "properties": {
@@ -4233,6 +4257,131 @@
           "url"
         ],
         "title": "AttachOut",
+        "type": "object"
+      },
+      "AttachmentIn": {
+        "properties": {
+          "mime": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Mime",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "preview_key": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Phone-size copy of a picture; the original is kept",
+            "title": "Preview Key"
+          },
+          "sample": {
+            "default": false,
+            "title": "Sample",
+            "type": "boolean"
+          },
+          "size_bytes": {
+            "description": "Over 25 MB is refused with TICKET_FILE_TOO_LARGE",
+            "exclusiveMinimum": 0.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "storage_key": {
+            "description": "tickets/<tenant id>/…; object storage, never a public link",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Storage Key",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "name",
+          "mime",
+          "size_bytes",
+          "storage_key"
+        ],
+        "title": "AttachmentIn",
+        "type": "object"
+      },
+      "AttachmentOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "has_preview": {
+            "title": "Has Preview",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "boolean"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "event_id",
+          "name",
+          "mime",
+          "size_bytes",
+          "sample",
+          "has_preview",
+          "created_by_name",
+          "created_at"
+        ],
+        "title": "AttachmentOut",
         "type": "object"
       },
       "AuditEntryOut": {
@@ -5001,6 +5150,89 @@
           "n"
         ],
         "title": "BaselineOut",
+        "type": "object"
+      },
+      "BasicsIn": {
+        "properties": {
+          "ideal_rate_per_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ideal Rate Per Min"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "planned_stops": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Stops"
+          },
+          "products": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Products"
+          },
+          "shift_pattern": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Pattern"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "title": "BasicsIn",
         "type": "object"
       },
       "Body_day_one_lines__line_id__day_one_post": {
@@ -8585,77 +8817,6 @@
         "title": "Check",
         "type": "object"
       },
-      "CheckOut": {
-        "properties": {
-          "measured": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Measured"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "required": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Required"
-          },
-          "rule_id": {
-            "title": "Rule Id",
-            "type": "string"
-          },
-          "source": {
-            "title": "Source",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "pass",
-              "fail"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "subject": {
-            "title": "Subject",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "unit": {
-            "title": "Unit",
-            "type": "string"
-          }
-        },
-        "required": [
-          "rule_id",
-          "title",
-          "subject",
-          "status",
-          "measured",
-          "required",
-          "unit",
-          "message",
-          "source"
-        ],
-        "title": "CheckOut",
-        "type": "object"
-      },
       "CheckResultOut": {
         "properties": {
           "citation_id": {
@@ -9919,6 +10080,60 @@
           "items"
         ],
         "title": "CollectorMapOut",
+        "type": "object"
+      },
+      "CommentEditIn": {
+        "properties": {
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "CommentEditIn",
+        "type": "object"
+      },
+      "CommentIn": {
+        "properties": {
+          "attachment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Attachment Ids",
+            "type": "array"
+          },
+          "people": {
+            "description": "People an @Name in the text may mean",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
+            },
+            "maxItems": 50,
+            "title": "People",
+            "type": "array"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Text",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "CommentIn",
         "type": "object"
       },
       "CompareOut": {
@@ -19811,6 +20026,26 @@
         "title": "FocusWindowOut",
         "type": "object"
       },
+      "FollowIn": {
+        "properties": {
+          "follow": {
+            "title": "Follow",
+            "type": "boolean"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "follow"
+        ],
+        "title": "FollowIn",
+        "type": "object"
+      },
       "FormatOut": {
         "properties": {
           "label": {
@@ -21631,39 +21866,120 @@
         "title": "ImportErrorOut",
         "type": "object"
       },
-      "ImportIn": {
+      "ImportRow": {
         "properties": {
-          "csv": {
+          "bottleneck": {
+            "default": false,
+            "title": "Bottleneck",
+            "type": "boolean"
+          },
+          "catalog_number": {
             "anyOf": [
               {
-                "maxLength": 2097152,
+                "maxLength": 120,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "CSV text: oem, model, title, part_numbers (a|b), fault_codes (a;b) ...",
-            "title": "Csv"
+            "title": "Catalog Number"
           },
-          "rows": {
+          "category": {
             "anyOf": [
               {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "maxItems": 2000,
-                "type": "array"
+                "maxLength": 40,
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Rows"
+            "title": "Category"
+          },
+          "criticality_class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criticality Class"
+          },
+          "install_year": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 1900.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Install Year"
+          },
+          "machine": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Machine",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "serial": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial"
+          },
+          "station": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Station",
+            "type": "string"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
           }
         },
-        "title": "ImportIn",
+        "required": [
+          "station",
+          "machine"
+        ],
+        "title": "ImportRow",
         "type": "object"
       },
       "InboxOut": {
@@ -22328,7 +22644,7 @@
           },
           "people": {
             "items": {
-              "$ref": "#/components/schemas/PersonOut"
+              "$ref": "#/components/schemas/api__routes__incidents__PersonOut"
             },
             "title": "People",
             "type": "array"
@@ -30047,22 +30363,69 @@
         "title": "LineSourcingOut",
         "type": "object"
       },
-      "LinkOut": {
+      "LinkIn": {
         "properties": {
+          "href": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "pattern": "^/[^/]",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
           "kind": {
+            "enum": [
+              "blocks",
+              "caused_by",
+              "duplicate_of",
+              "related"
+            ],
             "title": "Kind",
             "type": "string"
           },
-          "source_url": {
-            "title": "Source Url",
+          "label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "ref": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Ref",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "ticket",
+              "stop",
+              "alarm",
+              "work_order",
+              "plc_change"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
             "type": "string"
           }
         },
         "required": [
+          "your_name",
           "kind",
-          "source_url"
+          "target",
+          "ref",
+          "label"
         ],
-        "title": "LinkOut",
+        "title": "LinkIn",
         "type": "object"
       },
       "LinkPage": {
@@ -32350,6 +32713,116 @@
         "title": "LotoTemplateOut",
         "type": "object"
       },
+      "MachineBody": {
+        "properties": {
+          "catalog_number": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "criticality_class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criticality Class"
+          },
+          "install_year": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 1900.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Install Year"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "serial": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial"
+          },
+          "station_id": {
+            "format": "uuid",
+            "title": "Station Id",
+            "type": "string"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "name",
+          "station_id"
+        ],
+        "title": "MachineBody",
+        "type": "object"
+      },
       "MachineCreate": {
         "properties": {
           "category": {
@@ -32464,92 +32937,11 @@
         "title": "MachineOptions",
         "type": "object"
       },
-      "MachineOut": {
-        "properties": {
-          "category": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)",
-            "title": "Category"
-          },
-          "criticality": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Criticality"
-          },
-          "downtime_cost_per_hour": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Downtime Cost Per Hour"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "line_id": {
-            "title": "Line Id",
-            "type": "string"
-          },
-          "model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The OEM's model (\"GA37\")",
-            "title": "Model"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "oem": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Who built the machine, full name (\"Atlas Copco\"). With model it finds the machine's own lifecycle.",
-            "title": "Oem"
-          }
-        },
-        "required": [
-          "id",
-          "line_id",
-          "name"
-        ],
-        "title": "MachineOut",
-        "type": "object"
-      },
       "MachinePage": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/MachineOut"
+              "$ref": "#/components/schemas/api__schemas__machines__MachineOut"
             },
             "title": "Items",
             "type": "array"
@@ -32570,6 +32962,127 @@
           "items"
         ],
         "title": "MachinePage",
+        "type": "object"
+      },
+      "MachinePatch": {
+        "description": "Only the fields sent change; null clears vendor, model, catalog number, serial, install year, criticality.",
+        "properties": {
+          "catalog_number": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "criticality_class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criticality Class"
+          },
+          "install_year": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 1900.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Install Year"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "serial": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial"
+          },
+          "station_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Id"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "title": "MachinePatch",
         "type": "object"
       },
       "MachinePmOut": {
@@ -37920,6 +38433,34 @@
         "title": "NarrativeOut",
         "type": "object"
       },
+      "NewLineIn": {
+        "properties": {
+          "copy_from_line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Copy stations and machines from this line as a template",
+            "title": "Copy From Line Id"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "NewLineIn",
+        "type": "object"
+      },
       "NewRevisionIn": {
         "properties": {
           "change_note": {
@@ -38048,6 +38589,65 @@
           "notes"
         ],
         "title": "NotesImportIn",
+        "type": "object"
+      },
+      "NoticeOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "ticket_id": {
+            "format": "uuid",
+            "title": "Ticket Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ticket_id",
+          "number",
+          "code",
+          "title",
+          "text",
+          "created_at",
+          "read_at"
+        ],
+        "title": "NoticeOut",
         "type": "object"
       },
       "NotifyChannelOut": {
@@ -39742,6 +40342,25 @@
           "detail"
         ],
         "title": "OwnedOut",
+        "type": "object"
+      },
+      "OwnerIn": {
+        "properties": {
+          "owner": {
+            "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "owner"
+        ],
+        "title": "OwnerIn",
         "type": "object"
       },
       "PackIn": {
@@ -42382,6 +43001,72 @@
         "title": "PaybackResult",
         "type": "object"
       },
+      "PeopleIn": {
+        "properties": {
+          "maintenance_lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeoplePersonIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeoplePersonIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "title": "PeopleIn",
+        "type": "object"
+      },
+      "PeoplePersonIn": {
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PeoplePersonIn",
+        "type": "object"
+      },
       "PermissionOut": {
         "properties": {
           "proof": {
@@ -42412,70 +43097,6 @@
           "proof"
         ],
         "title": "PermissionOut",
-        "type": "object"
-      },
-      "PersonIn": {
-        "properties": {
-          "name": {
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "role": {
-            "anyOf": [
-              {
-                "maxLength": 80,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Role"
-          },
-          "shift": {
-            "default": "",
-            "maxLength": 40,
-            "title": "Shift",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "title": "PersonIn",
-        "type": "object"
-      },
-      "PersonOut": {
-        "properties": {
-          "is_you": {
-            "title": "Is You",
-            "type": "boolean"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "user_id": {
-            "format": "uuid",
-            "title": "User Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "user_id",
-          "name",
-          "is_you"
-        ],
-        "title": "PersonOut",
         "type": "object"
       },
       "PersonPatch": {
@@ -52432,6 +53053,24 @@
         "title": "Reach",
         "type": "object"
       },
+      "ReadIn": {
+        "properties": {
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          }
+        },
+        "title": "ReadIn",
+        "type": "object"
+      },
       "ReadinessCapabilityOut": {
         "properties": {
           "fix_kind": {
@@ -53834,7 +54473,7 @@
             "type": "string"
           },
           "link": {
-            "$ref": "#/components/schemas/LinkOut"
+            "$ref": "#/components/schemas/api__routes__public_lookup__LinkOut"
           },
           "manufacturer": {
             "title": "Manufacturer",
@@ -59613,6 +60252,96 @@
         "title": "SentIn",
         "type": "object"
       },
+      "SetupOut": {
+        "properties": {
+          "basics": {
+            "additionalProperties": true,
+            "title": "Basics",
+            "type": "object"
+          },
+          "checklist": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__line_setup__CheckOut"
+            },
+            "title": "Checklist",
+            "type": "array"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "people": {
+            "additionalProperties": true,
+            "title": "People",
+            "type": "object"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "ready": {
+            "description": "True when Finish is allowed (a station and a machine exist)",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "boolean"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/StationOut"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          },
+          "unassigned": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__line_setup__MachineOut"
+            },
+            "title": "Unassigned",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "plant_id",
+          "basics",
+          "people",
+          "step",
+          "sample",
+          "finished_at",
+          "stations",
+          "unassigned",
+          "checklist",
+          "ready"
+        ],
+        "title": "SetupOut",
+        "type": "object"
+      },
       "ShareIn": {
         "additionalProperties": false,
         "properties": {
@@ -62306,6 +63035,63 @@
         "title": "SopUpdateIn",
         "type": "object"
       },
+      "SourceIn": {
+        "properties": {
+          "href": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "pattern": "^/[^/]",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "default": "manual",
+            "enum": [
+              "stop",
+              "fault",
+              "machine",
+              "manual",
+              "alarm",
+              "fix_check",
+              "ask_the_line"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "title": "SourceIn",
+        "type": "object"
+      },
       "SourcingConfirmIn": {
         "properties": {
           "catalog_number": {
@@ -63711,6 +64497,100 @@
         "title": "Station",
         "type": "object"
       },
+      "StationBody": {
+        "properties": {
+          "buffer_after": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buffer After"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "is_bottleneck": {
+            "default": false,
+            "title": "Is Bottleneck",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "StationBody",
+        "type": "object"
+      },
+      "StationOut": {
+        "properties": {
+          "buffer_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buffer After"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_bottleneck": {
+            "title": "Is Bottleneck",
+            "type": "boolean"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__line_setup__MachineOut"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "position",
+          "is_bottleneck",
+          "buffer_after",
+          "machines"
+        ],
+        "title": "StationOut",
+        "type": "object"
+      },
       "StationStats": {
         "additionalProperties": false,
         "properties": {
@@ -63754,6 +64634,36 @@
           "bottleneck_share"
         ],
         "title": "StationStats",
+        "type": "object"
+      },
+      "StationsIn": {
+        "properties": {
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/StationBody"
+            },
+            "maxItems": 100,
+            "title": "Stations",
+            "type": "array"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "required": [
+          "stations"
+        ],
+        "title": "StationsIn",
         "type": "object"
       },
       "StatusChangeOut": {
@@ -67544,6 +68454,1006 @@
         "title": "ThresholdsIO",
         "type": "object"
       },
+      "TicketDetailOut": {
+        "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__PersonOut"
+            },
+            "title": "Assignees",
+            "type": "array"
+          },
+          "attachment_count": {
+            "title": "Attachment Count",
+            "type": "integer"
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentOut"
+            },
+            "title": "Attachments",
+            "type": "array"
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause"
+          },
+          "cause_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause Source"
+          },
+          "close_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fixed",
+                  "not_a_problem",
+                  "duplicate",
+                  "wont_fix"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Reason"
+          },
+          "code": {
+            "description": "#1042",
+            "title": "Code",
+            "type": "string"
+          },
+          "comment_count": {
+            "title": "Comment Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__EventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "followers": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__PersonOut"
+            },
+            "title": "Followers",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "work_order",
+              "quality_hold",
+              "rework",
+              "controls_check",
+              "follow_up",
+              "improvement"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__LinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/api__routes__tickets__PersonOut"
+          },
+          "parts_note": {
+            "title": "Parts Note",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "urgent",
+              "high",
+              "normal",
+              "low"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filled in by projects (brief 201)",
+            "title": "Project Id"
+          },
+          "restricted": {
+            "title": "Restricted",
+            "type": "boolean"
+          },
+          "source": {
+            "additionalProperties": true,
+            "title": "Source",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "todo",
+              "in_progress",
+              "waiting",
+              "done",
+              "verified"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stop_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Minutes"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "parts",
+                  "vendor",
+                  "approval"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Reason"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "number",
+          "code",
+          "title",
+          "description",
+          "kind",
+          "status",
+          "priority",
+          "owner",
+          "assignees",
+          "team",
+          "labels",
+          "line_id",
+          "machine_id",
+          "due_on",
+          "restricted",
+          "wait_reason",
+          "close_reason",
+          "duplicate_of",
+          "source",
+          "fault_code",
+          "stop_minutes",
+          "cause",
+          "cause_source",
+          "parts_note",
+          "project_id",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "comment_count",
+          "attachment_count",
+          "events",
+          "attachments",
+          "links",
+          "followers"
+        ],
+        "title": "TicketDetailOut",
+        "type": "object"
+      },
+      "TicketIn": {
+        "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
+            },
+            "maxItems": 20,
+            "title": "Assignees",
+            "type": "array"
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only a cause cited on the source; never invented",
+            "title": "Cause"
+          },
+          "cause_source": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause Source"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Description",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "kind": {
+            "default": "work_order",
+            "enum": [
+              "work_order",
+              "quality_hold",
+              "rework",
+              "controls_check",
+              "follow_up",
+              "improvement"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Labels",
+            "type": "array"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/api__routes__tickets__PersonIn",
+            "description": "Accountable. Required: the caller picks, or the machine/line owner is used"
+          },
+          "priority": {
+            "default": "normal",
+            "enum": [
+              "urgent",
+              "high",
+              "normal",
+              "low"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "restricted": {
+            "default": false,
+            "title": "Restricted",
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceIn"
+          },
+          "stop_minutes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Minutes"
+          },
+          "team": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Team",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "your_name": {
+            "description": "Shown on the timeline as who did it",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "your_name",
+          "owner"
+        ],
+        "title": "TicketIn",
+        "type": "object"
+      },
+      "TicketListOut": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TicketOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "open",
+          "closed"
+        ],
+        "title": "TicketListOut",
+        "type": "object"
+      },
+      "TicketOut": {
+        "properties": {
+          "assignees": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__PersonOut"
+            },
+            "title": "Assignees",
+            "type": "array"
+          },
+          "attachment_count": {
+            "title": "Attachment Count",
+            "type": "integer"
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause"
+          },
+          "cause_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause Source"
+          },
+          "close_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fixed",
+                  "not_a_problem",
+                  "duplicate",
+                  "wont_fix"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Reason"
+          },
+          "code": {
+            "description": "#1042",
+            "title": "Code",
+            "type": "string"
+          },
+          "comment_count": {
+            "title": "Comment Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "work_order",
+              "quality_hold",
+              "rework",
+              "controls_check",
+              "follow_up",
+              "improvement"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/api__routes__tickets__PersonOut"
+          },
+          "parts_note": {
+            "title": "Parts Note",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "urgent",
+              "high",
+              "normal",
+              "low"
+            ],
+            "title": "Priority",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filled in by projects (brief 201)",
+            "title": "Project Id"
+          },
+          "restricted": {
+            "title": "Restricted",
+            "type": "boolean"
+          },
+          "source": {
+            "additionalProperties": true,
+            "title": "Source",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "todo",
+              "in_progress",
+              "waiting",
+              "done",
+              "verified"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stop_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Minutes"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "parts",
+                  "vendor",
+                  "approval"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Reason"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "number",
+          "code",
+          "title",
+          "description",
+          "kind",
+          "status",
+          "priority",
+          "owner",
+          "assignees",
+          "team",
+          "labels",
+          "line_id",
+          "machine_id",
+          "due_on",
+          "restricted",
+          "wait_reason",
+          "close_reason",
+          "duplicate_of",
+          "source",
+          "fault_code",
+          "stop_minutes",
+          "cause",
+          "cause_source",
+          "parts_note",
+          "project_id",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "comment_count",
+          "attachment_count"
+        ],
+        "title": "TicketOut",
+        "type": "object"
+      },
+      "TicketPatch": {
+        "properties": {
+          "clear_due": {
+            "default": false,
+            "title": "Clear Due",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "work_order",
+                  "quality_hold",
+                  "rework",
+                  "controls_check",
+                  "follow_up",
+                  "improvement"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "labels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labels"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "parts_note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parts Note"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "enum": [
+                  "urgent",
+                  "high",
+                  "normal",
+                  "low"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "restricted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restricted"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "TicketPatch",
+        "type": "object"
+      },
       "TileOut": {
         "properties": {
           "display": {
@@ -68262,6 +70172,30 @@
           "ai_status"
         ],
         "title": "TroubleshootOut",
+        "type": "object"
+      },
+      "UnfinishedOut": {
+        "properties": {
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_id",
+          "name",
+          "step"
+        ],
+        "title": "UnfinishedOut",
         "type": "object"
       },
       "UnknownModule": {
@@ -70884,6 +72818,41 @@
         "title": "YearPlan",
         "type": "object"
       },
+      "api__routes__bulletins__ImportIn": {
+        "properties": {
+          "csv": {
+            "anyOf": [
+              {
+                "maxLength": 2097152,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CSV text: oem, model, title, part_numbers (a|b), fault_codes (a;b) ...",
+            "title": "Csv"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "maxItems": 2000,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows"
+          }
+        },
+        "title": "ImportIn",
+        "type": "object"
+      },
       "api__routes__cad__CheckIn": {
         "properties": {
           "parameters": {
@@ -70921,11 +72890,82 @@
         "title": "CheckIn",
         "type": "object"
       },
+      "api__routes__cad__CheckOut": {
+        "properties": {
+          "measured": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "title",
+          "subject",
+          "status",
+          "measured",
+          "required",
+          "unit",
+          "message",
+          "source"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
       "api__routes__cad__CheckResult": {
         "properties": {
           "checks": {
             "items": {
-              "$ref": "#/components/schemas/CheckOut"
+              "$ref": "#/components/schemas/api__routes__cad__CheckOut"
             },
             "title": "Checks",
             "type": "array"
@@ -71074,7 +73114,7 @@
           },
           "checks": {
             "items": {
-              "$ref": "#/components/schemas/CheckOut"
+              "$ref": "#/components/schemas/api__routes__cad__CheckOut"
             },
             "title": "Checks",
             "type": "array"
@@ -71936,6 +73976,37 @@
         "title": "PartOut",
         "type": "object"
       },
+      "api__routes__incidents__PersonOut": {
+        "properties": {
+          "is_you": {
+            "title": "Is You",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "is_you"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
       "api__routes__incidents__StatusIn": {
         "properties": {
           "defer": {
@@ -72053,6 +74124,195 @@
           "why"
         ],
         "title": "SuggestionOut",
+        "type": "object"
+      },
+      "api__routes__line_setup__CheckOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "done",
+          "step",
+          "detail",
+          "required"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "api__routes__line_setup__ImportIn": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ImportRow"
+            },
+            "maxItems": 500,
+            "title": "Rows",
+            "type": "array"
+          },
+          "sample": {
+            "default": false,
+            "description": "Fill the line from the sample packaging line (labelled sample)",
+            "title": "Sample",
+            "type": "boolean"
+          }
+        },
+        "title": "ImportIn",
+        "type": "object"
+      },
+      "api__routes__line_setup__ImportOut": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "setup": {
+            "$ref": "#/components/schemas/SetupOut"
+          }
+        },
+        "required": [
+          "added",
+          "setup"
+        ],
+        "title": "ImportOut",
+        "type": "object"
+      },
+      "api__routes__line_setup__MachineOut": {
+        "properties": {
+          "catalog_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "criticality_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criticality Class"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "install_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Install Year"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "serial": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial"
+          },
+          "station_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Station Id"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "station_id",
+          "position",
+          "vendor",
+          "model",
+          "category",
+          "catalog_number",
+          "serial",
+          "install_year",
+          "criticality_class"
+        ],
+        "title": "MachineOut",
         "type": "object"
       },
       "api__routes__problem_reports__CheckIn": {
@@ -72605,6 +74865,24 @@
         "title": "CitationOut",
         "type": "object"
       },
+      "api__routes__public_lookup__LinkOut": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "source_url"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
       "api__routes__public_lookup__SourceOut": {
         "properties": {
           "quote": {
@@ -72627,6 +74905,293 @@
           "url"
         ],
         "title": "SourceOut",
+        "type": "object"
+      },
+      "api__routes__sops__PersonIn": {
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "shift": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Shift",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PersonIn",
+        "type": "object"
+      },
+      "api__routes__tickets__EventOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "attachment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Attachment Ids",
+            "type": "array"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "by_name": {
+            "title": "By Name",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "struck_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Struck At"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "body",
+          "by_name",
+          "at",
+          "edited_at",
+          "struck_at",
+          "attachment_ids"
+        ],
+        "title": "EventOut",
+        "type": "object"
+      },
+      "api__routes__tickets__LinkOut": {
+        "properties": {
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "blocks",
+              "caused_by",
+              "duplicate_of",
+              "related"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "ticket",
+              "stop",
+              "alarm",
+              "work_order",
+              "plc_change"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "target",
+          "ref",
+          "label",
+          "href"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
+      "api__routes__tickets__PersonIn": {
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name"
+        ],
+        "title": "PersonIn",
+        "type": "object"
+      },
+      "api__routes__tickets__PersonOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
+      "api__routes__tickets__StatusIn": {
+        "properties": {
+          "close_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fixed",
+                  "not_a_problem",
+                  "duplicate",
+                  "wont_fix"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Reason"
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "todo",
+              "in_progress",
+              "waiting",
+              "done",
+              "verified"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "parts",
+                  "vendor",
+                  "approval"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Reason"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "status"
+        ],
+        "title": "StatusIn",
         "type": "object"
       },
       "api__routes__troubleshoot__CitationOut": {
@@ -72822,6 +75387,87 @@
           }
         },
         "title": "MatchIn",
+        "type": "object"
+      },
+      "api__schemas__machines__MachineOut": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Machine category from data/taxonomy/equipment.yml (compressor, robot_cell, cnc_machine...)",
+            "title": "Category"
+          },
+          "criticality": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criticality"
+          },
+          "downtime_cost_per_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Cost Per Hour"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The OEM's model (\"GA37\")",
+            "title": "Model"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "oem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who built the machine, full name (\"Atlas Copco\"). With model it finds the machine's own lifecycle.",
+            "title": "Oem"
+          }
+        },
+        "required": [
+          "id",
+          "line_id",
+          "name"
+        ],
+        "title": "MachineOut",
         "type": "object"
       },
       "api__schemas__risk__MatchIn": {
@@ -76459,7 +79105,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ImportIn"
+                "$ref": "#/components/schemas/api__routes__bulletins__ImportIn"
               }
             }
           },
@@ -83878,6 +86524,60 @@
         ]
       }
     },
+    "/line-setups/unfinished": {
+      "get": {
+        "operationId": "get_unfinished_line_setups_unfinished_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UnfinishedOut"
+                  },
+                  "title": "Response Get Unfinished Line Setups Unfinished Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Unfinished",
+        "tags": [
+          "line-setup"
+        ]
+      }
+    },
     "/lines/{line_id}/access/me": {
       "get": {
         "operationId": "my_line_access_lines__line_id__access_me_get",
@@ -86552,7 +89252,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MachineOut"
+                  "$ref": "#/components/schemas/api__schemas__machines__MachineOut"
                 }
               }
             },
@@ -87635,7 +90335,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PersonIn"
+                "$ref": "#/components/schemas/api__routes__sops__PersonIn"
               }
             }
           },
@@ -89500,6 +92200,358 @@
         "summary": "Create Scenario",
         "tags": [
           "roadmaps"
+        ]
+      }
+    },
+    "/lines/{line_id}/setup": {
+      "get": {
+        "operationId": "get_setup_lines__line_id__setup_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Setup",
+        "tags": [
+          "line-setup"
+        ]
+      }
+    },
+    "/lines/{line_id}/setup/basics": {
+      "put": {
+        "operationId": "put_basics_lines__line_id__setup_basics_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasicsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Basics",
+        "tags": [
+          "line-setup"
+        ]
+      }
+    },
+    "/lines/{line_id}/setup/finish": {
+      "post": {
+        "operationId": "post_finish_lines__line_id__setup_finish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Finish",
+        "tags": [
+          "line-setup"
+        ]
+      }
+    },
+    "/lines/{line_id}/setup/import": {
+      "post": {
+        "description": "Add stations and machines from an asset list (the web reads the CSV/Excel), or the sample packaging line.",
+        "operationId": "post_import_lines__line_id__setup_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__line_setup__ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_setup__ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Import",
+        "tags": [
+          "line-setup"
+        ]
+      }
+    },
+    "/lines/{line_id}/setup/machines": {
+      "post": {
+        "operationId": "post_machine_lines__line_id__setup_machines_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_setup__MachineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Machine",
+        "tags": [
+          "line-setup"
+        ]
+      }
+    },
+    "/lines/{line_id}/setup/people": {
+      "put": {
+        "operationId": "put_people_lines__line_id__setup_people_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeopleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put People",
+        "tags": [
+          "line-setup"
+        ]
+      }
+    },
+    "/lines/{line_id}/setup/stations": {
+      "put": {
+        "operationId": "put_stations_lines__line_id__setup_stations_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StationsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Stations",
+        "tags": [
+          "line-setup"
         ]
       }
     },
@@ -91383,7 +94435,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MachineOut"
+                  "$ref": "#/components/schemas/api__schemas__machines__MachineOut"
                 }
               }
             },
@@ -91435,7 +94487,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MachineOut"
+                  "$ref": "#/components/schemas/api__schemas__machines__MachineOut"
                 }
               }
             },
@@ -95736,6 +98788,59 @@
         "summary": "Machine Robot",
         "tags": [
           "machines"
+        ]
+      }
+    },
+    "/machines/{machine_id}/setup": {
+      "patch": {
+        "operationId": "patch_machine_machines__machine_id__setup_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachinePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_setup__MachineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Machine",
+        "tags": [
+          "line-setup"
         ]
       }
     },
@@ -101531,6 +104636,60 @@
         ]
       }
     },
+    "/plants/{plant_id}/lines/setup": {
+      "post": {
+        "description": "Start a line for the wizard: empty, or copied from another line (a template; the template is not changed).",
+        "operationId": "post_new_line_plants__plant_id__lines_setup_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLineIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post New Line",
+        "tags": [
+          "line-setup"
+        ]
+      }
+    },
     "/plants/{plant_id}/pilot": {
       "post": {
         "operationId": "start_pilot_plants__plant_id__pilot_post",
@@ -102290,6 +105449,366 @@
         "summary": "Create Storeroom",
         "tags": [
           "storerooms"
+        ]
+      }
+    },
+    "/plants/{plant_id}/tickets": {
+      "get": {
+        "operationId": "list_tickets_plants__plant_id__tickets_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tab",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tab"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "todo",
+                    "in_progress",
+                    "waiting",
+                    "done",
+                    "verified"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "work_order",
+                    "quality_hold",
+                    "rework",
+                    "controls_check",
+                    "follow_up",
+                    "improvement"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "owner_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Owner Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assignee_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assignee Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "team",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Team"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Label"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "urgent",
+                    "high",
+                    "normal",
+                    "low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "description": "Today's plant day: only tickets due before it",
+            "in": "query",
+            "name": "overdue_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Today's plant day: only tickets due before it",
+              "title": "Overdue On"
+            }
+          },
+          {
+            "in": "query",
+            "name": "following",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Following",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Tickets",
+        "tags": [
+          "tickets"
+        ]
+      },
+      "post": {
+        "operationId": "create_ticket_plants__plant_id__tickets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Ticket",
+        "tags": [
+          "tickets"
         ]
       }
     },
@@ -109072,6 +112591,722 @@
         "summary": "Remove Member",
         "tags": [
           "tenants"
+        ]
+      }
+    },
+    "/ticket-comments/{comment_id}": {
+      "delete": {
+        "operationId": "remove_comment_ticket_comments__comment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Comment",
+        "tags": [
+          "tickets"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_comment_ticket_comments__comment_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentEditIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Comment",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/ticket-notices": {
+      "get": {
+        "operationId": "my_notices_ticket_notices_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "unread",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unread",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NoticeOut"
+                  },
+                  "title": "Response My Notices Ticket Notices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Notices",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/ticket-notices/read": {
+      "post": {
+        "operationId": "read_notices_ticket_notices_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Notices",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}": {
+      "get": {
+        "operationId": "get_ticket_tickets__ticket_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ticket",
+        "tags": [
+          "tickets"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_ticket_tickets__ticket_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Ticket",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/assignees": {
+      "put": {
+        "operationId": "set_assignees_tickets__ticket_id__assignees_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssigneesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Assignees",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/attachments": {
+      "post": {
+        "operationId": "add_attachment_tickets__ticket_id__attachments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Attachment",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/comments": {
+      "post": {
+        "operationId": "add_comment_tickets__ticket_id__comments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Comment",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/following": {
+      "put": {
+        "operationId": "set_following_tickets__ticket_id__following_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Following",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/links": {
+      "post": {
+        "operationId": "add_link_tickets__ticket_id__links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Link",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/links/{link_id}": {
+      "delete": {
+        "operationId": "remove_link_tickets__ticket_id__links__link_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Your Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Link",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/owner": {
+      "put": {
+        "operationId": "set_owner_tickets__ticket_id__owner_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Owner",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/status": {
+      "post": {
+        "operationId": "set_status_tickets__ticket_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__tickets__StatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Status",
+        "tags": [
+          "tickets"
         ]
       }
     },

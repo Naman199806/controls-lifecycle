@@ -50,7 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
   ] },
   { label: "Data", items: [
     { href: "/add-data", label: "Add data", icon: "upload",
-      also: ["/upload", "/import", "/capture", "/walkdown", "/work-orders", "/migrate", "/onboard"] },
+      also: ["/upload", "/import", "/capture", "/walkdown", "/work-orders", "/tickets", "/migrate", "/onboard"] },
   ] },
   { label: "Admin", items: [
     { href: "/settings/team", label: "Settings", icon: "settings", also: ["/settings", "/admin"] },
@@ -159,7 +159,7 @@ export const NAV_SECTIONS: NavSection[] = [
     { href: "/walkdown", label: "Walkdown", icon: "walkdown" },
   ] },
   { key: "maintenance", label: "Fix", icon: "maintenance", items: [
-    { href: "/work-orders", label: "Work orders", icon: "workorders" },
+    { href: "/work-orders", label: "Work orders", icon: "workorders", also: ["/tickets"] },
     { href: "/incidents", label: "Incidents", icon: "incidents" },
     { href: "/my-work", label: "My work", icon: "work" },
     { href: "/capture", label: "Capture a fix", icon: "capture" },

@@ -105,6 +105,8 @@ from .routes.suggestions import router as suggestions_router
 from .routes.job_notes import router as job_notes_router
 from .routes.sop_from_fix import router as sop_from_fix_router
 from .routes.kpi_check import router as kpi_check_router
+from .routes.tickets import router as tickets_router
+from .routes.line_setup import router as line_setup_router
 
 
 def create_app() -> FastAPI:
@@ -135,6 +137,7 @@ def create_app() -> FastAPI:
         table_import_router, pilot_week_router, adoption_router, derived_stops_router,
         back_up_time_router, input_checks_router, what_changed_router,
         suggestions_router, job_notes_router, sop_from_fix_router, kpi_check_router,
+        tickets_router, line_setup_router,
     ):
         app.include_router(r)
     register_readiness(app)
