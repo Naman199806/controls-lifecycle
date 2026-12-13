@@ -1,15 +1,33 @@
-# 195 Work orders that reach the right person
+# 195 Every action item reaches the right team and person
 
-Why: today a work order can be assigned by hand, but nobody owns a machine, nothing routes itself, and nobody knows if the person saw it. In a plant a ticket that sits unassigned on nights is lost downtime.
+Why: a plant is not three roles. Quality, controls, maintenance technicians, rework, production and engineering each own different actions. Today Racklore has one role control (line owner, manager, maintenance) and work orders assigned by hand. Nothing says "this belongs to Controls on nights", and people outside the app never see their items.
 
-Own: `features/work-orders/**`, a new `features/ownership/**`, the matching API routes/tables in `services/api` only for work-order ownership and assignment, browser specs under your own names. Agents for 196 to 199 run in parallel: stay in your files; anything shared goes in "Integration notes".
+Own: `features/work-orders/**`, new `features/teams/**` and `features/action-routing/**`, `features/roles/**` and `components/shell/nav-items.ts` only for the two new roles, API routes/tables in `services/api` for teams, action items and assignment, browser specs under your own names. Agents for 196 to 199 run in parallel: stay in your files; shared changes go in "Integration notes".
 
-1. **Who owns what.** On each line, set an owner per machine (or per area) for each shift, plus a backup and a role (maintenance, line owner). Default: the line owner. Editable on the line's Team page; shown on the machine page.
-2. **Auto-assign.** A work order made from a stop, alarm, PM or "Act on this" goes to the machine's owner on the current shift; if none, the backup; if none, the line's maintenance lead. Show "Assigned to Priya (owner of Filler, night shift)" so the reason is visible. Fixed rules only, no AI.
-3. **Accept, hand back, reassign.** The assignee can Accept or Hand back with a reason; anyone with rights can Reassign with a reason. Every change is in the order's history (who, when, why).
-4. **Not picked up = escalate.** If a high-priority order isn't accepted in 30 minutes (setting per plant), it moves up to the backup, then the lead, and shows in the inbox. Notifications in-app; email/SMS only as a preview unless a channel is configured (nothing sent from demo).
-5. **My work and workload.** "My work" lists my orders by priority and due time; a Workload view shows open orders per person per shift so a manager can rebalance by dragging or with Reassign.
-6. **Filters and bulk.** Filter by owner, shift, "unassigned", "waiting to be accepted"; bulk reassign.
-7. Tests first: unit tests for the routing rules (shift, backup, lead, escalation timer); e2e for create-from-stop to accepted; browser specs for assign, hand back, escalate, workload; phone 390px works.
+## Decisions (fixed)
+- **Role** decides what you see (navigation, permissions). **Team** decides what lands on you. A person has one role and can be on several teams.
+- Add two roles to the existing three: **Quality** (sees plant, quality holds, rework, incidents, improve) and **Controls** (sees plant, PLC changes, what changed, data and connections). Technicians use Maintenance. Follow brief 183's pattern: one role control, per-role nav, hidden-not-blocked banner.
+- Default teams per plant: Maintenance, Controls, Quality, Rework, Production, Engineering. Admins can rename, add or remove.
+
+## Build
+1. **Action items, one model.** Kinds: work order, quality hold, rework job, controls check (PLC/program/sensor), follow-up (from a fix check, meeting or handover). Each has line, machine, kind, priority, due, team, assignee, status, history. Existing work orders become the "work order" kind; nothing lost.
+2. **Routing rules (fixed, visible, editable by admin).** Kind + machine + shift → team → person:
+   - fault code families map to a team (e.g. drive/servo/PLC faults → Controls; mechanical → Maintenance; reject rate or spec deviation → Quality; parts on hold → Rework);
+   - inside the team, the owner of that machine on the current shift, then backup, then team lead;
+   - the reason is shown: "Controls · Ravi (owns Capper, night shift) · rule: servo fault F-4xx".
+   No AI decides routing; AI may suggest a kind, a person confirms.
+3. **Team queues.** Each team has a queue page: unassigned first, then by priority and due. Team members can take an item; leads can assign. Accept / hand back with reason / reassign with reason, all in history.
+4. **Escalation.** High priority not accepted in 30 minutes (per-plant setting): backup, then lead, then the line owner; shows in the inbox.
+5. **Hand-offs between teams.** "Needs Quality sign-off" or "Send to Rework" moves an item to another team's queue with the context kept; the item can't close until required sign-offs are done (e.g. quality hold needs Quality to release).
+6. **How people outside the desk get their items:**
+   - phone view of "My work" (works at 390px, big buttons, offline-tolerant read);
+   - a QR code per machine: scan to see and take that machine's open items;
+   - a shift board (TV/kiosk URL, read-only, no login on the screen itself; per-plant token that an admin can revoke) showing open items by team;
+   - notifications: in-app always; email, SMS and Microsoft Teams/Slack messages as a preview with a per-plant switch, sent only when a channel is configured, never from the demo;
+   - a daily or per-shift digest per team (same channel rules);
+   - guest link for an outside OEM tech or contractor: one item, read and comment, expires.
+   Racklore stays read-only toward CMMS: items can be exported or linked to a CMMS ticket number, never written into the CMMS.
+7. **Workload.** Open items per person and team per shift; a manager can rebalance.
+8. Tests first: unit tests for routing (fault family, shift, backup, lead, escalation timer, required sign-off); e2e: stop with a servo fault → Controls item → accepted → sent to Quality → released; browser specs for team queue, take/hand back, QR page, shift board, guest link expiry, the two new roles' nav, phone 390px.
 
 Done means: web tests, tsc, lint, touched Python tests, your specs (one file at a time, `--workers=1`). Normal PR. Report under 200 words.
