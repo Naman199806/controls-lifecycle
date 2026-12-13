@@ -1,10 +1,10 @@
 import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { ImportView } from "@/features/work-orders/import-view";
+import { OrdersView } from "@/features/work-orders/orders-view";
 
 export default function WorkOrdersPage() {
   return (
     <ErrorBoundary>
-      <ImportView />
+      <OrdersView />
     </ErrorBoundary>
   );
 }
