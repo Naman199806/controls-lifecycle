@@ -190,7 +190,7 @@ function BoardBox({ admin }: { admin: boolean }) {
       <div className="space-y-2 px-4 py-3">
         {access.board ? <p className="text-sm">A board link is live. <Badge tone="success">Live</Badge></p> : <p className="text-sm text-ink-muted">No board link yet.</p>}
         {admin && <div className="flex flex-wrap gap-2">
-          <Button variant="primary" onClick={() => { const l = access.createBoard(ME.id); setFresh(`${origin}${boardPath(l.token)}`); }}>{access.board ? "Make a new link (switches the old one off)" : "Create board link"}</Button>
+          <Button variant="primary" onClick={async () => { const l = await access.createBoard(ME.id); setFresh(`${origin}${boardPath(l.token)}`); }}>{access.board ? "Make a new link (switches the old one off)" : "Create board link"}</Button>
           {access.board && <Button variant="danger" onClick={() => { access.revoke(access.board!.token); setFresh(""); }}>Revoke</Button>}
         </div>}
         {url && access.board && <><p data-testid="board-url" className="break-all rounded-md bg-surface-sunken px-3 py-2 font-mono text-xs">{url}</p>
@@ -201,13 +201,14 @@ function BoardBox({ admin }: { admin: boolean }) {
 }
 
 export function TeamsSettings() {
-  const { cfg, ready, update } = useRoutingConfig();
+  const { cfg, ready, update, error } = useRoutingConfig();
   const admin = useIsAdmin();
   if (!ready) return <Loading label="Loading settings…" />;
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <Breadcrumbs items={[{ label: "Tickets", href: "/tickets" }, { label: "Teams", href: "/tickets/teams" }, { label: "Routing and settings" }]} />
       <PageHeader title="Routing and settings" description={admin ? "Teams, who owns what, the routing rules, escalation and the shift board." : "Only owners and admins can change these. You can read them."} />
+      {error && <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">{error}</p>}
       <TeamsBox cfg={cfg} update={update} admin={admin} />
       <RulesBox cfg={cfg} update={update} admin={admin} />
       <OwnersBox cfg={cfg} update={update} admin={admin} />

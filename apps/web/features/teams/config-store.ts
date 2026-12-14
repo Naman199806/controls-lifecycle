@@ -11,6 +11,8 @@ import { DEFAULT_RULES, DEFAULT_SETTINGS, DEFAULT_SHIFTS, defaultTeams } from ".
 import type { RoutingConfig } from "../action-routing/types";
 import { PEOPLE } from "../tickets/seed";
 import { demoConfig } from "./seed";
+import { SERVER_MODE } from "../tickets/server-store";
+import { useServerRoutingConfig } from "./server-teams";
 
 const KEY = "racklore.teams.config.v1";
 const listeners = new Set<() => void>();
@@ -58,7 +60,15 @@ function save(c: RoutingConfig) {
 const subscribe = (cb: () => void) => { listeners.add(cb); window.addEventListener("storage", cb); return () => { listeners.delete(cb); window.removeEventListener("storage", cb); }; };
 
 /** The routing config and a way to change it (admins and leads; the UI decides who sees the controls). */
-export function useRoutingConfig(): { cfg: RoutingConfig; ready: boolean; update: (fn: (c: RoutingConfig) => RoutingConfig) => void } {
+export function useRoutingConfig(): { cfg: RoutingConfig; ready: boolean; update: (fn: (c: RoutingConfig) => RoutingConfig) => void; error?: string } {
+  // SERVER_MODE is fixed for the page load, so the same hooks run every render. Signed in, the setup is the plant's, on the server.
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  if (SERVER_MODE) return useServerRoutingConfig(blank);
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useLocalRoutingConfig();
+}
+
+function useLocalRoutingConfig(): { cfg: RoutingConfig; ready: boolean; update: (fn: (c: RoutingConfig) => RoutingConfig) => void } {
   const text = useSyncExternalStore(subscribe, raw, () => "");
   const update = useCallback((fn: (c: RoutingConfig) => RoutingConfig) => save(fn(loadRoutingConfig())), []);
   const cfg = useMemo(() => (text ? parseConfig(text) : blank()), [text]);

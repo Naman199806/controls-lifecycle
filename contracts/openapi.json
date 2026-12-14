@@ -60147,38 +60147,6 @@
         "title": "SampleIn",
         "type": "object"
       },
-      "SamplesIn": {
-        "properties": {
-          "machine_id": {
-            "format": "uuid",
-            "title": "Machine Id",
-            "type": "string"
-          },
-          "samples": {
-            "items": {
-              "$ref": "#/components/schemas/SampleIn"
-            },
-            "maxItems": 5000,
-            "title": "Samples",
-            "type": "array"
-          },
-          "source": {
-            "enum": [
-              "opcua",
-              "mqtt"
-            ],
-            "title": "Source",
-            "type": "string"
-          }
-        },
-        "required": [
-          "source",
-          "machine_id",
-          "samples"
-        ],
-        "title": "SamplesIn",
-        "type": "object"
-      },
       "SamplesOut": {
         "properties": {
           "accepted": {
@@ -62430,7 +62398,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/SignoffOut"
+              "$ref": "#/components/schemas/api__routes__sops__SignoffOut"
             },
             "title": "Items",
             "type": "array"
@@ -62440,90 +62408,6 @@
           "items"
         ],
         "title": "SignoffList",
-        "type": "object"
-      },
-      "SignoffOut": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          },
-          "person_id": {
-            "format": "uuid",
-            "title": "Person Id",
-            "type": "string"
-          },
-          "person_name": {
-            "title": "Person Name",
-            "type": "string"
-          },
-          "signed_at": {
-            "format": "date-time",
-            "title": "Signed At",
-            "type": "string"
-          },
-          "sop_id": {
-            "format": "uuid",
-            "title": "Sop Id",
-            "type": "string"
-          },
-          "sop_title": {
-            "title": "Sop Title",
-            "type": "string"
-          },
-          "sop_version": {
-            "title": "Sop Version",
-            "type": "integer"
-          },
-          "trainer_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Trainer Name"
-          },
-          "trainer_person_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Trainer Person Id"
-          }
-        },
-        "required": [
-          "id",
-          "sop_id",
-          "sop_version",
-          "sop_title",
-          "person_id",
-          "person_name",
-          "trainer_person_id",
-          "trainer_name",
-          "note",
-          "signed_at"
-        ],
-        "title": "SignoffOut",
         "type": "object"
       },
       "SimBuildIn": {
@@ -70266,6 +70150,27 @@
             "title": "Restricted",
             "type": "boolean"
           },
+          "routing": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it landed on this team and person; computed on the server (brief 200, 203)",
+            "title": "Routing"
+          },
+          "signoffs": {
+            "description": "Teams that must release it before it can close (brief 200)",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__SignoffOut"
+            },
+            "title": "Signoffs",
+            "type": "array"
+          },
           "source": {
             "additionalProperties": true,
             "title": "Source",
@@ -70297,6 +70202,19 @@
           "team": {
             "title": "Team",
             "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The routed team (brief 200)",
+            "title": "Team Id"
           },
           "title": {
             "title": "Title",
@@ -70374,6 +70292,12 @@
             "maxItems": 20,
             "title": "Assignees",
             "type": "array"
+          },
+          "auto_route": {
+            "default": true,
+            "description": "With no team and no assignee given, the server routes it (brief 200) and stores the reason",
+            "title": "Auto Route",
+            "type": "boolean"
           },
           "cause": {
             "anyOf": [
@@ -70776,6 +70700,19 @@
             "title": "Restricted",
             "type": "boolean"
           },
+          "routing": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it landed on this team and person; computed on the server (brief 200, 203)",
+            "title": "Routing"
+          },
           "source": {
             "additionalProperties": true,
             "title": "Source",
@@ -70807,6 +70744,19 @@
           "team": {
             "title": "Team",
             "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The routed team (brief 200)",
+            "title": "Team Id"
           },
           "title": {
             "title": "Title",
@@ -75231,6 +75181,38 @@
         "title": "SuggestOut",
         "type": "object"
       },
+      "api__routes__collector_ingest__SamplesIn": {
+        "properties": {
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/SampleIn"
+            },
+            "maxItems": 5000,
+            "title": "Samples",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "opcua",
+              "mqtt"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "machine_id",
+          "samples"
+        ],
+        "title": "SamplesIn",
+        "type": "object"
+      },
       "api__routes__fault_trace__ExplainOut": {
         "properties": {
           "ai_status": {
@@ -77782,6 +77764,90 @@
         "title": "PersonIn",
         "type": "object"
       },
+      "api__routes__sops__SignoffOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "person_id": {
+            "format": "uuid",
+            "title": "Person Id",
+            "type": "string"
+          },
+          "person_name": {
+            "title": "Person Name",
+            "type": "string"
+          },
+          "signed_at": {
+            "format": "date-time",
+            "title": "Signed At",
+            "type": "string"
+          },
+          "sop_id": {
+            "format": "uuid",
+            "title": "Sop Id",
+            "type": "string"
+          },
+          "sop_title": {
+            "title": "Sop Title",
+            "type": "string"
+          },
+          "sop_version": {
+            "title": "Sop Version",
+            "type": "integer"
+          },
+          "trainer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trainer Name"
+          },
+          "trainer_person_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trainer Person Id"
+          }
+        },
+        "required": [
+          "id",
+          "sop_id",
+          "sop_version",
+          "sop_title",
+          "person_id",
+          "person_name",
+          "trainer_person_id",
+          "trainer_name",
+          "note",
+          "signed_at"
+        ],
+        "title": "SignoffOut",
+        "type": "object"
+      },
       "api__routes__spares_book__GapOut": {
         "properties": {
           "available": {
@@ -77934,6 +78000,51 @@
         "title": "PartOut",
         "type": "object"
       },
+      "api__routes__ticket_files__LinkOut": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "description": "Path on this API; open it within 5 minutes",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at",
+          "name",
+          "mime"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
+      "api__routes__ticket_files__SamplesIn": {
+        "properties": {
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "SamplesIn",
+        "type": "object"
+      },
       "api__routes__tickets__EventOut": {
         "properties": {
           "at": {
@@ -77959,6 +78070,19 @@
               }
             ],
             "title": "Body"
+          },
+          "by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who did it; null for the system (escalation) and guests",
+            "title": "By Id"
           },
           "by_name": {
             "title": "By Name",
@@ -78197,6 +78321,98 @@
           "name"
         ],
         "title": "PersonOut",
+        "type": "object"
+      },
+      "api__routes__tickets__SignoffOut": {
+        "properties": {
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "done_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done By Id"
+          },
+          "done_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Id"
+          },
+          "requested_by_name": {
+            "title": "Requested By Name",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "team_id",
+          "team_name",
+          "label",
+          "requested_at",
+          "requested_by_id",
+          "requested_by_name",
+          "done_at",
+          "done_by_id",
+          "done_by_name"
+        ],
+        "title": "SignoffOut",
         "type": "object"
       },
       "api__routes__tickets__StatusIn": {
@@ -83859,7 +84075,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SamplesIn"
+                "$ref": "#/components/schemas/api__routes__collector_ingest__SamplesIn"
               }
             }
           },
@@ -110557,6 +110773,63 @@
         ]
       }
     },
+    "/plants/{plant_id}/tickets/samples": {
+      "post": {
+        "operationId": "load_samples_plants__plant_id__tickets_samples_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__ticket_files__SamplesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TicketDetailOut"
+                  },
+                  "title": "Response Load Samples Plants  Plant Id  Tickets Samples Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Load Samples",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/plc-changes/{change_id}": {
       "get": {
         "operationId": "get_plc_change_plc_changes__change_id__get",
@@ -114076,6 +114349,46 @@
         ]
       }
     },
+    "/public/ticket-files/{token}": {
+      "get": {
+        "operationId": "download_public_ticket_files__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/quotes/{quote_id}": {
       "get": {
         "operationId": "get_plan_quote_quotes__quote_id__get",
@@ -116165,7 +116478,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SignoffOut"
+                  "$ref": "#/components/schemas/api__routes__sops__SignoffOut"
                 }
               }
             },
@@ -118197,6 +118510,113 @@
         ]
       }
     },
+    "/ticket-attachments/{attachment_id}": {
+      "delete": {
+        "operationId": "hide_file_ticket_attachments__attachment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Your Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hide File",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/ticket-attachments/{attachment_id}/link": {
+      "get": {
+        "operationId": "file_link_ticket_attachments__attachment_id__link_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__ticket_files__LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "File Link",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/ticket-comments/{comment_id}": {
       "delete": {
         "operationId": "remove_comment_ticket_comments__comment_id__delete",
@@ -118687,6 +119107,89 @@
           }
         },
         "summary": "Add Comment",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/files": {
+      "post": {
+        "operationId": "upload_file_tickets__ticket_id__files_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Your Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "upload_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload File",
         "tags": [
           "tickets"
         ]
