@@ -66,11 +66,11 @@ export function NewTicketView() {
           Made <Link className="font-medium text-accent-strong underline" href={`/tickets/${encodeURIComponent(made.id)}`}>{made.number}</Link>. Make another below.
         </p>
       )}
-      <form onSubmit={(e) => {
+      <form onSubmit={async (e) => {
         e.preventDefault();
         if (!valid) return;
         try {
-          const t = create({
+          const t = await create({
             title: effectiveTitle, description, kind: effectiveKind, priority: effectivePriority,
             owner: people.find((p) => p.id === ownerId) ?? null, assignees: assignee ? people.filter((p) => p.id === assignee) : [],
             labels: labels.split(",").map((l) => l.trim()).filter(Boolean), due_on: due || null, attachments: files,

@@ -4,7 +4,8 @@
  * are cards. 25 MB a file. The demo keeps a phone-size copy of a picture in this browser; with the API the original is
  * stored per tenant and never behind a public link. Demo sample files are labelled sample.
  */
-import { useRef, useState, type ClipboardEvent, type DragEvent } from "react";
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from "react";
+import { fileUrl, SERVER_MODE } from "./server-store";
 import { Button, cx } from "@/components/ui/primitives";
 import { checkFile, isImage, sizeText } from "./logic";
 import type { Attachment, Person } from "./types";
@@ -45,7 +46,7 @@ export async function toAttachment(file: File, by: Person, at: string): Promise<
   if (!ok.ok) return { error: ok.message };
   const mime = file.type || "application/octet-stream";
   const preview = isImage({ mime }) ? await resized(file) : null;
-  return { attachment: { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`, name: file.name || "photo.jpg", mime, size: file.size, at, by, preview, sample: false } };
+  return { attachment: { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`, name: file.name || "photo.jpg", mime, size: file.size, at, by, preview, sample: false, ...(SERVER_MODE ? { file } : {}) } };
 }
 
 /** The buttons and the drop target. `onFiles` gets files from any of: choose, take a photo, drop, paste. */
@@ -72,8 +73,23 @@ export function pastedFiles(e: ClipboardEvent): File[] {
   return [...e.clipboardData.files];
 }
 
+/** A file on the server shows through a short-lived link, asked for when it is on screen and never kept. */
+function useRemotePreview(a: Attachment): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!a.remote || !isImage(a)) return;
+    let live = true;
+    fileUrl(a.id, true).then((u) => { if (live) setUrl(u); }, () => {});
+    return () => { live = false; };
+  }, [a]);
+  return url;
+}
+
 export function AttachmentView({ a, onRemove }: { a: Attachment; onRemove?: () => void }) {
   const [big, setBig] = useState(false);
+  const remote = useRemotePreview(a);
+  if (remote && !a.preview) a = { ...a, preview: remote };
+  const open = async () => { try { window.open(await fileUrl(a.id, false), "_blank", "noopener"); } catch { /* the page shows the server's error elsewhere */ } };
   const note = a.sample ? "Sample file" : null;
   if (isImage(a) && a.preview) {
     return (
@@ -92,8 +108,8 @@ export function AttachmentView({ a, onRemove }: { a: Attachment; onRemove?: () =
     <div data-testid="attachment" className="flex max-w-sm items-center gap-3 rounded-md border border-line bg-surface px-3 py-2">
       <span aria-hidden className="flex h-10 w-9 shrink-0 items-center justify-center rounded bg-surface-sunken text-xs font-semibold text-ink-muted">{(a.name.split(".").pop() ?? "file").slice(0, 4).toUpperCase()}</span>
       <div className="min-w-0 text-sm">
-        <p className="truncate font-medium text-ink" title={a.name}>{a.name}</p>
-        <p className="text-xs text-ink-muted">{sizeText(a.size)}{note && <> · <span className="font-medium">{note}</span></>}{!a.sample && !a.preview && " · the demo keeps the name and size only"}</p>
+        <p className="truncate font-medium text-ink" title={a.name}>{a.remote ? <button type="button" onClick={() => void open()} className="underline">{a.name}</button> : a.name}</p>
+        <p className="text-xs text-ink-muted">{sizeText(a.size)}{note && <> · <span className="font-medium">{note}</span></>}{!a.sample && !a.preview && !a.remote && " · the demo keeps the name and size only"}</p>
       </div>
       {onRemove && <button type="button" onClick={onRemove} className="ml-auto text-xs underline" aria-label={`Remove ${a.name}`}>Remove</button>}
     </div>

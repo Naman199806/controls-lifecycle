@@ -34,11 +34,11 @@ export function ActOnThis({ loss, lineId, lineName }: { loss: LossToAct; lineId:
   const valid = what.trim().length > 0;
   return (
     <form aria-label="Act on this loss" className="space-y-3 rounded-md border border-line bg-surface-sunken p-3"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         if (!valid) return;
         const place = { machine_id: loss.machineId, machine_name: loss.machine, line_id: lineId, line_name: lineName };
-        setMade(create({
+        setMade(await create({
           title: what.trim(), ...place, priority: "high", assignee: people.find((p) => p.id === owner) ?? null, due_on: due || null,
           prefill: { source: { kind: "fault", id: loss.fault, label: `Biggest loss: ${loss.fault} on ${loss.machine}`, href: `/lines/${encodeURIComponent(lineId)}` },
             fault_code: loss.fault, stop_minutes: Math.round(loss.minutes), cause: past.data?.text ?? null, cause_source: past.data?.source ?? null },

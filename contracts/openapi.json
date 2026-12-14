@@ -70234,6 +70234,19 @@
             "title": "Restricted",
             "type": "boolean"
           },
+          "routing": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it landed on this team and person; computed on the server (brief 200, 203)",
+            "title": "Routing"
+          },
           "source": {
             "additionalProperties": true,
             "title": "Source",
@@ -70265,6 +70278,19 @@
           "team": {
             "title": "Team",
             "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The routed team (brief 200)",
+            "title": "Team Id"
           },
           "title": {
             "title": "Title",
@@ -70750,6 +70776,19 @@
             "title": "Restricted",
             "type": "boolean"
           },
+          "routing": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it landed on this team and person; computed on the server (brief 200, 203)",
+            "title": "Routing"
+          },
           "source": {
             "additionalProperties": true,
             "title": "Source",
@@ -70781,6 +70820,19 @@
           "team": {
             "title": "Team",
             "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The routed team (brief 200)",
+            "title": "Team Id"
           },
           "title": {
             "title": "Title",
@@ -78010,6 +78062,19 @@
               }
             ],
             "title": "Body"
+          },
+          "by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who did it; null for the system (escalation) and guests",
+            "title": "By Id"
           },
           "by_name": {
             "title": "By Name",

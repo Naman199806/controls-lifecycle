@@ -18,6 +18,10 @@ import {
 } from "./logic";
 import { attachRouting, routeNew } from "@/features/action-routing/actions";
 import { loadRoutingConfig } from "@/features/teams/config-store";
+import { useAuth } from "@/lib/auth/auth-provider";
+import {
+  actServer, createServer, editCommentServer, loadSamples, markNoticesRead, removeCommentServer, SERVER_MODE, useServerPeople, useServerState, useServerSync,
+} from "./server-store";
 import { DEMO_LINE_OWNERS, DEMO_MACHINE_OWNERS, ME, PEOPLE, seedNotices, seedTickets } from "./seed";
 import { NO_FILTERS, type Filters, type Person, type SavedView, type SortKey, type Ticket, type Viewer } from "./types";
 
@@ -29,9 +33,11 @@ const listeners = new Set<() => void>();
 const memory = new Map<string, string>();
 
 function read(key: string): string {
+  if (SERVER_MODE) return ""; // signed in: nothing is kept in this browser except drafts
   try { return window.localStorage.getItem(key) ?? ""; } catch { return ""; }
 }
 function write(key: string, value: string) {
+  if (SERVER_MODE) { memory.set(key, value); listeners.forEach((f) => f()); return; } // this visit only
   try { window.localStorage.setItem(key, value); memory.delete(key); } catch { /* private mode or full: the change lives until reload */ memory.set(key, value); }
   listeners.forEach((f) => f());
 }
@@ -86,8 +92,16 @@ export function mutateTicket(id: string, fn: (t: Ticket) => Ticket): boolean {
 /** Every ticket, unfiltered: for the escalation tick, which must see items the viewer may not open. */
 export const readAllTickets = allTickets;
 
-/** The person in this browser. Tickets are kept here, so "me" is one fixed id. */
-export const useMe = (): Person => ME;
+/** The person looking. Demo: one fixed id. Signed in: the real user, so comments and "mine" are per person. */
+export function useMe(): Person {
+  const { profile } = usePersona();
+  const { user } = useAuth();
+  if (SERVER_MODE && profile && ME.id !== profile.user_id) {
+    const meta = user?.user_metadata as { full_name?: string; name?: string } | undefined;
+    Object.assign(ME, { id: profile.user_id, name: meta?.full_name || meta?.name || user?.email?.split("@")[0] || "You" });
+  }
+  return ME;
+}
 
 /** Admins see restricted tickets. Unknown (offline, API key) counts as not admin: the safe side. */
 export function useViewer(): Viewer {
@@ -103,6 +117,9 @@ function usePrefId(): string {
 
 /** Everyone a ticket can be given to or @mentioned: the crew plus me. */
 export function usePeople(): Person[] {
+  const me = useMe();
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  if (SERVER_MODE) return useServerPeople(me);
   return PEOPLE;
 }
 
@@ -116,12 +133,38 @@ export interface TicketApi {
   orders: Ticket[];
   /** One change on a set of tickets; every change records who and when. Rule breaks are reported, never thrown. */
   act: (ids: string[], change: Change) => ActResult;
-  create: (n: NewTicket) => Ticket;
+  /** Demo: made at once. Signed in: made on the server (and routed there), so it answers later. */
+  create: (n: NewTicket) => Ticket | Promise<Ticket>;
+  /** The server's last refusal or failure, in words; empty when fine. Signed in only. */
+  error?: string;
+  /** Signed in: add a few labelled sample tickets to an empty plant. */
+  loadSamples?: () => Promise<number>;
   editComment: (ticketId: string, entryId: string, text: string) => void;
   removeComment: (ticketId: string, entryId: string) => void;
 }
 
+function useServerTickets(): TicketApi {
+  const me = useMe();
+  const viewer = useViewer();
+  useServerSync(me);
+  const s = useServerState();
+  const people = useServerPeople(me);
+  const tickets = useMemo(() => s.tickets.filter((t) => canSee(t, viewer)), [s.tickets, viewer]);
+  const act = useCallback((ids: string[], change: Change): ActResult => actServer(ids, change, me, people), [me, people]);
+  const create = useCallback((n: NewTicket) => createServer(n, me), [me]);
+  const editC = useCallback((ticketId: string, entryId: string, text: string) => { void editCommentServer(ticketId, entryId, text); }, []);
+  const removeC = useCallback((ticketId: string, entryId: string) => { void removeCommentServer(ticketId, entryId); }, []);
+  return { ready: s.ready, tickets, orders: tickets, act, create, editComment: editC, removeComment: removeC, error: s.error, loadSamples: () => loadSamples(me) };
+}
+
 export function useTickets(): TicketApi {
+  // SERVER_MODE is fixed for the whole page load, so the same hooks run every render.
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  if (SERVER_MODE) return useServerTickets();
+  return useLocalTickets();
+}
+
+function useLocalTickets(): TicketApi {
   const me = useMe();
   const viewer = useViewer();
   const raw = useSyncExternalStore(subscribe, ticketsRaw, () => "");
@@ -168,11 +211,21 @@ export function useTickets(): TicketApi {
 /** In-app notices for me: a new comment or status change on a ticket I follow. Email and Teams are a preview only:
  *  nothing is sent from the demo. */
 export function useNotices(): { notices: Notice[]; unread: number; markRead: (ticketId?: string) => void } {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  if (SERVER_MODE) return useServerNotices();
   const raw = useSyncExternalStore(subscribe, noticesRaw, () => "");
   const notices = useMemo(() => parse<Notice>(raw).filter((n) => n.to === ME.id), [raw]);
   const markRead = useCallback((ticketId?: string) => {
     write(NOTICES_KEY, JSON.stringify(parse<Notice>(noticesRaw()).map((n) => (n.to === ME.id && (!ticketId || n.ticket_id === ticketId) ? { ...n, read: true } : n))));
   }, []);
+  return { notices, unread: notices.filter((n) => !n.read).length, markRead };
+}
+
+function useServerNotices() {
+  const me = useMe();
+  const s = useServerState();
+  const notices = useMemo(() => s.notices.map((n) => ({ ...n, to: me.id })), [s.notices, me.id]);
+  const markRead = useCallback((ticketId?: string) => { void markNoticesRead(ticketId); }, []);
   return { notices, unread: notices.filter((n) => !n.read).length, markRead };
 }
 

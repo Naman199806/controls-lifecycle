@@ -37050,6 +37050,13 @@ export interface components {
             project_id: string | null;
             /** Restricted */
             restricted: boolean;
+            /**
+             * Routing
+             * @description Why it landed on this team and person; computed on the server (brief 200, 203)
+             */
+            routing?: {
+                [key: string]: unknown;
+            } | null;
             /** Source */
             source: {
                 [key: string]: unknown;
@@ -37063,6 +37070,11 @@ export interface components {
             stop_minutes: number | null;
             /** Team */
             team: string;
+            /**
+             * Team Id
+             * @description The routed team (brief 200)
+             */
+            team_id?: string | null;
             /** Title */
             title: string;
             /**
@@ -37223,6 +37235,13 @@ export interface components {
             project_id: string | null;
             /** Restricted */
             restricted: boolean;
+            /**
+             * Routing
+             * @description Why it landed on this team and person; computed on the server (brief 200, 203)
+             */
+            routing?: {
+                [key: string]: unknown;
+            } | null;
             /** Source */
             source: {
                 [key: string]: unknown;
@@ -37236,6 +37255,11 @@ export interface components {
             stop_minutes: number | null;
             /** Team */
             team: string;
+            /**
+             * Team Id
+             * @description The routed team (brief 200)
+             */
+            team_id?: string | null;
             /** Title */
             title: string;
             /**
@@ -39793,6 +39817,11 @@ export interface components {
             attachment_ids: string[];
             /** Body */
             body: string | null;
+            /**
+             * By Id
+             * @description Who did it; null for the system (escalation) and guests
+             */
+            by_id?: string | null;
             /** By Name */
             by_name: string;
             /** Edited At */
