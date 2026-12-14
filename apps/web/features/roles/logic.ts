@@ -51,3 +51,37 @@ export function migratedPersona(raw: string | null | undefined): Persona | null 
   const r = parseRole(raw);
   return r ? personaForRole(r) : null;
 }
+
+/* ---------- brief 200: Quality and Controls ---------- */
+
+/**
+ * Role decides what you see; team decides what lands on you. Quality and Controls are two more roles. The persona the API
+ * stores has no value for them yet, so they ride on the engineer persona and are remembered in this browser
+ * (`EXTRA_ROLE_KEY`). `Role` itself stays the original three so the pages typed on it keep compiling; `AppRole` is all five.
+ */
+export type ExtraRole = "quality" | "controls";
+export type AppRole = Role | ExtraRole;
+export const EXTRA_ROLES: ExtraRole[] = ["quality", "controls"];
+export const APP_ROLES: AppRole[] = [...ROLES, ...EXTRA_ROLES];
+export const EXTRA_ROLE_KEY = "rl.role.extra.v1";
+
+export const APP_ROLE_LABEL: Record<AppRole, string> = { ...ROLE_LABEL, quality: "Quality", controls: "Controls" };
+export const APP_ROLE_HINT: Record<AppRole, string> = {
+  ...ROLE_HINT,
+  quality: "Quality holds, rework and incidents on your plant.",
+  controls: "PLC changes, what changed, and the data and connections behind it.",
+};
+
+export const isExtraRole = (v: unknown): v is ExtraRole => v === "quality" || v === "controls";
+export const isAppRole = (v: unknown): v is AppRole => isRole(v) || isExtraRole(v);
+
+/** The role a persona shows as: an engineer persona with a remembered Quality or Controls role is that role. */
+export function appRoleForPersona(persona: Persona | null | undefined, extra?: string | null): AppRole | null {
+  if (persona === "engineer" && isExtraRole(extra)) return extra;
+  return roleForPersona(persona);
+}
+
+/** The persona saved for a role (Quality and Controls save the engineer persona). */
+export function personaForAppRole(role: AppRole): Persona {
+  return isExtraRole(role) ? "engineer" : personaForRole(role);
+}

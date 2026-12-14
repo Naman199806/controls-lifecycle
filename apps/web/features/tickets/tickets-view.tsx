@@ -131,6 +131,7 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
         actions={<>
           <Button onClick={() => download(`tickets-${today}.csv`, ticketsToCsv(shown))} disabled={!shown.length}>Download CSV</Button>
           {scopeKind && <ButtonLink href="/tickets">All tickets</ButtonLink>}
+          {!scopeKind && <ButtonLink href="/tickets/teams">Teams</ButtonLink>}
           <ButtonLink href={newHref} variant="primary">{scopeKind ? "New work order" : "New ticket"}</ButtonLink>
         </>} />
       <ReadOnlyNote />

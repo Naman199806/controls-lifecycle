@@ -73,5 +73,5 @@ test("a page outside the role is flagged (it still opens); Home and unlisted pag
   assert.equal(pageHiddenForRole("/", "manager", false), false);
   assert.equal(pageHiddenForRole("/login", "manager", false), false);
   assert.equal(pageHiddenForRole("/work-orders", null, false), false);
-  assert.deepEqual(rolesForPath("/work-orders"), ["line-owner", "maintenance"]);
+  assert.deepEqual(rolesForPath("/work-orders"), ["line-owner", "maintenance", "quality", "controls"]);
 });

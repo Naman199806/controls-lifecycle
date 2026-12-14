@@ -15,6 +15,7 @@ import { Avatar, KindBadge, PriorityBadge, RichText, StatusBadge } from "./bits"
 import {
   CLOSE_LABEL, commentRights, isClosed, isComment, isOverdue, STATUS_LABEL, TicketError, WAIT_LABEL, whenText, type Change,
 } from "./logic";
+import { RoutingPanel } from "@/features/teams/routing-panel";
 import { SidePanel } from "./side-panel";
 import { ME, useNotices, useNowMs, usePeople, usePlaces, useTickets, useToday } from "./store";
 import { CLOSE_REASONS, STATUSES, WAIT_REASONS, type Activity, type Attachment, type CloseReason, type Ticket, type TicketStatus, type WaitReason } from "./types";
@@ -93,7 +94,10 @@ export function TicketPage({ id }: { id: string }) {
           </Card>
           <Composer apply={apply} />
         </main>
-        <SidePanel t={t} all={tickets} apply={apply} canEdit={canEdit} />
+        <div className="space-y-4">
+          <RoutingPanel t={t} />
+          <SidePanel t={t} all={tickets} apply={apply} canEdit={canEdit} />
+        </div>
       </div>
     </div>
   );

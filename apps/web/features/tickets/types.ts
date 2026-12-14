@@ -132,6 +132,8 @@ export interface Ticket extends Order {
   /** Brief 201 fills these in. */
   project: string | null;
   parts_note: string;
+  /** Brief 200: why it landed on this team and person, who accepted it, sign-offs. Absent on older tickets. */
+  routing?: import("../action-routing/types").TicketRouting | null;
 }
 
 export interface Filters {

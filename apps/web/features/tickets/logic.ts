@@ -78,7 +78,7 @@ export interface MoveOptions { wait_reason?: WaitReason | null; close_reason?: C
  *  - Verified only follows Done (the fix check, or a person, confirms the fix held).
  *  - A closed ticket can be reopened to any open status; the closed reason is cleared.
  */
-export function checkMove(t: Pick<Ticket, "id" | "status" | "wait_reason">, to: TicketStatus, o: MoveOptions = {}): { ok: true } | { ok: false; code: string; message: string } {
+export function checkMove(t: Pick<Ticket, "id" | "status" | "wait_reason"> & { routing?: Ticket["routing"] }, to: TicketStatus, o: MoveOptions = {}): { ok: true } | { ok: false; code: string; message: string } {
   if (!STATUSES.includes(to)) return { ok: false, code: "TICKET_STATUS_UNKNOWN", message: "That status does not exist." };
   if (to === "waiting") {
     const r = o.wait_reason ?? t.wait_reason;
@@ -92,6 +92,10 @@ export function checkMove(t: Pick<Ticket, "id" | "status" | "wait_reason">, to: 
       if (!d) return { ok: false, code: "TICKET_DUPLICATE_TARGET_REQUIRED", message: "Pick the ticket this duplicates." };
       if (d === t.id) return { ok: false, code: "TICKET_DUPLICATE_OF_SELF", message: "A ticket cannot be a duplicate of itself." };
     }
+  }
+  if (to === "done" || to === "verified") {
+    const open = (t.routing?.signoffs ?? []).filter((x) => !x.done_at);
+    if (open.length) return { ok: false, code: "TICKET_SIGNOFF_REQUIRED", message: `It cannot close until ${open.map((x) => x.team_name).join(" and ")} signs off: ${open.map((x) => x.label).join(", ")}.` };
   }
   if (to === "verified" && t.status !== "done" && t.status !== "verified") return { ok: false, code: "TICKET_VERIFY_NEEDS_DONE", message: "Only a done ticket can be verified." };
   return { ok: true };

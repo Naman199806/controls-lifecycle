@@ -213,16 +213,20 @@ export function sectionOf(pathname: string | null | undefined): SectionKey | nul
 
 /** Brief 173: the home roles (mirrors features/roles; a plain union so the shell data stays dependency-free). */
 export type HomeRole = "manager" | "maintenance" | "line-owner";
+/** Brief 200: the two roles added after 183. Role decides what you see; team decides what lands on you. */
+export type NavRole = HomeRole | "quality" | "controls";
 
 /** Section order per role, most used first. Every section is listed, so none disappears. */
-export const ROLE_SECTION_ORDER: Record<HomeRole, SectionKey[]> = {
+export const ROLE_SECTION_ORDER: Record<NavRole, SectionKey[]> = {
   manager: ["improve", "plant", "maintenance", "parts", "data", "more"],
   maintenance: ["maintenance", "parts", "plant", "improve", "data", "more"],
   "line-owner": ["plant", "maintenance", "improve", "parts", "data", "more"],
+  quality: ["plant", "maintenance", "improve", "parts", "data", "more"],
+  controls: ["plant", "data", "maintenance", "improve", "parts", "more"],
 };
 
 /** The sections in the role's order; no role keeps the default order. Same sections and items, only reordered. */
-export function roleOrdered(sections: NavSection[], role: HomeRole | null | undefined): NavSection[] {
+export function roleOrdered(sections: NavSection[], role: NavRole | null | undefined): NavSection[] {
   if (!role) return sections;
   const rank = (k: SectionKey) => ROLE_SECTION_ORDER[role].indexOf(k);
   return [...sections].sort((a, b) => rank(a.key) - rank(b.key));
@@ -234,14 +238,18 @@ export function roleOrdered(sections: NavSection[], role: HomeRole | null | unde
  * shows a thin banner), and the API scopes decide what anyone may do. Owners and admins also see Data & setup.
  * Maintenance also sees Plants and lines (a reason, see the PR): line pages hold the stops, work and handover it uses.
  */
-export const ROLE_NAV: Record<HomeRole, Partial<Record<SectionKey, string[] | "all">>> = {
+export const ROLE_NAV: Record<NavRole, Partial<Record<SectionKey, string[] | "all">>> = {
   manager: { plant: ["/lines"], improve: "all" },
   maintenance: { plant: "all", maintenance: "all", parts: "all" },
   "line-owner": { plant: "all", maintenance: ["/work-orders", "/incidents"], improve: "all" },
+  // Brief 200. Quality: the plant, quality holds and rework (tickets), incidents, improve. Controls: the plant, PLC changes and
+  // what changed (review, alerts), and data and connections (Data & setup).
+  quality: { plant: ["/lines", "/machines"], maintenance: ["/work-orders", "/incidents"], improve: "all" },
+  controls: { plant: "all", maintenance: ["/work-orders", "/incidents"], improve: ["/review", "/alerts"], data: "all" },
 };
 
 /** True when this role's sidebar holds the item. No role (still loading) sees everything. */
-export function roleSeesItem(role: HomeRole | null | undefined, admin: boolean | null | undefined, section: SectionKey, item: NavItem): boolean {
+export function roleSeesItem(role: NavRole | null | undefined, admin: boolean | null | undefined, section: SectionKey, item: NavItem): boolean {
   if (!role) return true;
   if (section === "data" && admin === true) return true;
   const rule = ROLE_NAV[role][section];
@@ -254,7 +262,7 @@ export function sectionKeyOfItem(item: NavItem): SectionKey | null {
 }
 
 /** Whether a path belongs to a module this role's sidebar does not hold. Home and pages outside the sidebar are never hidden. */
-export function pageHiddenForRole(pathname: string | null | undefined, role: HomeRole | null | undefined, admin: boolean | null | undefined): boolean {
+export function pageHiddenForRole(pathname: string | null | undefined, role: NavRole | null | undefined, admin: boolean | null | undefined): boolean {
   if (!role) return false;
   const item = sectionItem(pathname);
   const key = item ? sectionKeyOfItem(item) : null;
@@ -262,11 +270,11 @@ export function pageHiddenForRole(pathname: string | null | undefined, role: Hom
 }
 
 /** The roles whose sidebar holds the module a path belongs to (empty: only admins, or not a sidebar page). */
-export function rolesForPath(pathname: string | null | undefined): HomeRole[] {
+export function rolesForPath(pathname: string | null | undefined): NavRole[] {
   const item = sectionItem(pathname);
   const key = item ? sectionKeyOfItem(item) : null;
   if (!item || !key) return [];
-  return (["line-owner", "manager", "maintenance"] as HomeRole[]).filter((r) => roleSeesItem(r, false, key, item));
+  return (["line-owner", "manager", "maintenance", "quality", "controls"] as NavRole[]).filter((r) => roleSeesItem(r, false, key, item));
 }
 
 /**
@@ -274,7 +282,7 @@ export function rolesForPath(pathname: string | null | undefined): HomeRole[] {
  * locked out by a UI guess). `keep` trims modules (pilot focus, brief 141); a section left empty is hidden.
  * Brief 183: a role sees only its own sections and items (`ROLE_NAV`); owners and admins also see Data & setup.
  */
-export function sidebarSections(opts: { admin?: boolean | null; keep?: (item: NavItem) => boolean; role?: HomeRole | null } = {}): NavSection[] {
+export function sidebarSections(opts: { admin?: boolean | null; keep?: (item: NavItem) => boolean; role?: NavRole | null } = {}): NavSection[] {
   return roleOrdered(NAV_SECTIONS, opts.role)
     .map((s) => ({
       ...s,
