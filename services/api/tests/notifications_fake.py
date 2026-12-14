@@ -87,22 +87,52 @@ class FakeNotifications:
         return self.get_prefs(s, user_id)
 
     # ---- channels ----
+    def _settings(self, channel, r):
+        return real.ChannelSettings(channel=channel, enabled=bool(r and r["enabled"]),
+                                    config=real._masked(channel, r["config"]) if r else {},
+                                    updated_at=r["at"] if r else None, tested_at=r.get("tested_at") if r else None,
+                                    last_test=dict(r.get("last_test") or {}) if r else {})
+
     def get_channels(self, s):
         self._admin(s, "read notification channels")
-        out = []
-        for c in real.SETTINGS_CHANNELS:
-            r = self.channels.get((str(s.tenant_id), c))
-            out.append(real.ChannelSettings(channel=c, enabled=r["enabled"] if r else False,
-                                            config=real._masked(c, r["config"]) if r else {},
-                                            updated_at=r["at"] if r else None))
-        return out
+        return [self._settings(c, self.channels.get((str(s.tenant_id), c))) for c in real.SETTINGS_CHANNELS]
 
-    def set_channel(self, s, channel, config, *, enabled=True):
+    def set_channel(self, s, channel, config, *, enabled=False):
         self._admin(s, "change notification channels")
         clean = real.check_channel_config(channel, config)
-        self.channels[(str(s.tenant_id), channel)] = {"enabled": bool(enabled), "config": clean, "at": self.clock()}
-        return real.ChannelSettings(channel=channel, enabled=bool(enabled), config=real._masked(channel, clean),
-                                    updated_at=self.clock())
+        old = self.channels.get((str(s.tenant_id), channel))
+        same = bool(old and old["config"] == clean and old.get("tested_at"))
+        row = {"enabled": bool(enabled and same), "config": clean, "at": self.clock(),
+               "tested_at": old["tested_at"] if same else None, "last_test": old.get("last_test") if same else {}}
+        self.channels[(str(s.tenant_id), channel)] = row
+        return self._settings(channel, row)
+
+    def set_channel_enabled(self, s, channel, enabled):
+        self._admin(s, "change notification channels")
+        r = self.channels.get((str(s.tenant_id), channel))
+        if r is None:
+            raise StoreNotFound(f"{channel} is not configured")
+        if enabled and not r.get("tested_at"):
+            raise StoreInvalidTransition(f"send a test message to {channel} first")
+        r["enabled"] = bool(enabled)
+        return self._settings(channel, r)
+
+    def request_test(self, s, channel, *, to_user=None):
+        self._admin(s, "send a test message")
+        if (str(s.tenant_id), channel) not in self.channels:
+            raise StoreNotFound(f"save the {channel} settings first")
+        d = real.DeliveryIn(kind="test", channel=channel, dedupe_key=f"test:{channel}:{uuid4()}",
+                            subject="Racklore test message", body="test", user_id=to_user or s.user_id,
+                            tenant_id=s.tenant_id, status="pending")
+        did = self.claim(s, d)
+        return next(r for r in self.rows if r.id == did)
+
+    def record_test(self, s, tenant_id, channel, ok, error=None):
+        r = self.channels[(str(tenant_id), channel)]
+        r["last_test"] = {"ok": ok, "error": error}
+        r["tested_at"] = self.clock() if ok else None
+        if not ok:
+            r["enabled"] = False
 
     def delete_channel(self, s, channel):
         self._admin(s, "change notification channels")
@@ -111,7 +141,8 @@ class FakeNotifications:
 
     # ---- worker side (service role) ----
     def channel_configs(self, s, tenant_id):
-        return {c: dict(r["config"]) for (t, c), r in self.channels.items() if t == str(tenant_id) and r["enabled"]}
+        return {c: dict(r["config"]) for (t, c), r in self.channels.items()
+                if t == str(tenant_id) and r["enabled"] and r.get("tested_at")}
 
     def recipients(self, s, tenant_id):
         out = []
@@ -142,11 +173,12 @@ class FakeNotifications:
                 return self.rows[i]
         raise StoreNotFound("delivery not found")
 
-    def finish(self, s, delivery_id, status, *, attempts, error=None):
+    def finish(self, s, delivery_id, status, *, attempts, error=None, next_attempt_at=None):
         if status not in real.STATUSES:
             raise StoreInvalidInput("bad status")
         r = next(x for x in self.rows if x.id == delivery_id)
         self._set(delivery_id, status=status, attempts=attempts, error=error,
+                  next_attempt_at=next_attempt_at if status == "pending" else None,
                   sent_at=r.sent_at or (self.clock() if status == "sent" else None))
 
     def deliveries_with_status(self, s, tenant_id, status, *, kind=None, user_id=None, limit=500):

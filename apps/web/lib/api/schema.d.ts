@@ -6910,6 +6910,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/notification-modes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Modes */
+        get: operations["my_modes_me_notification_modes_get"];
+        /** Set My Modes */
+        put: operations["set_my_modes_me_notification_modes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications": {
         parameters: {
             query?: never;
@@ -7418,6 +7436,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notifications/channels/{channel}/enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enable Channel */
+        put: operations["enable_channel_notifications_channels__channel__enabled_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/channels/{channel}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Channel
+         * @description Queue one test message on the saved settings. Poll GET /notifications/channels for ``last_test``.
+         */
+        post: operations["test_channel_notifications_channels__channel__test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notifications/deliveries": {
         parameters: {
             query?: never;
@@ -7446,6 +7501,24 @@ export interface paths {
         put?: never;
         /** Retry Delivery */
         post: operations["retry_delivery_notifications_deliveries__delivery_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Notification Settings */
+        get: operations["get_notification_settings_notifications_settings_get"];
+        /** Set Notification Settings */
+        put: operations["set_notification_settings_notifications_settings_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10116,6 +10189,27 @@ export interface paths {
         get: operations["sandbox_session_public_sandbox_session_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unsubscribe Preview
+         * @description What the link would turn off. Changes nothing (mail scanners open links).
+         */
+        get: operations["unsubscribe_preview_public_unsubscribe_get"];
+        put?: never;
+        /** Unsubscribe */
+        post: operations["unsubscribe_public_unsubscribe_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -15265,7 +15359,8 @@ export interface components {
             };
             /**
              * Enabled
-             * @default true
+             * @description Honoured only when these exact settings already passed a test; otherwise saved off (turn on with /enabled after a test)
+             * @default false
              */
             enabled: boolean;
         };
@@ -16664,7 +16759,7 @@ export interface components {
              * Channel
              * @enum {string}
              */
-            channel: "in_app" | "email" | "teams" | "slack";
+            channel: "in_app" | "email" | "teams" | "slack" | "sms";
             /**
              * Created At
              * Format: date-time
@@ -16683,11 +16778,19 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "shift_end" | "line_daily" | "plant_weekly" | "my_work" | "alert" | "alert_digest" | "oem_monthly";
+            kind: "shift_end" | "line_daily" | "plant_weekly" | "my_work" | "alert" | "alert_digest" | "oem_monthly" | "event" | "digest" | "test";
             /** Link */
             link: string | null;
+            /** Next Attempt At */
+            next_attempt_at?: string | null;
             /** Read At */
             read_at: string | null;
+            /**
+             * Retried
+             * @description Needed more than one try, or is waiting for its next try
+             * @default false
+             */
+            retried: boolean;
             /** Sent At */
             sent_at: string | null;
             /**
@@ -17801,6 +17904,11 @@ export interface components {
              * @enum {string}
              */
             scope: "machine" | "line";
+        };
+        /** EnabledIn */
+        EnabledIn: {
+            /** Enabled */
+            enabled: boolean;
         };
         /** EndedPilotOut */
         EndedPilotOut: {
@@ -25868,6 +25976,34 @@ export interface components {
              */
             start: string;
         };
+        /** ModesIn */
+        ModesIn: {
+            /** Modes */
+            modes?: {
+                [key: string]: "everything" | "assigned" | "digest" | "off";
+            };
+            /** Phone */
+            phone?: string | null;
+        };
+        /** ModesOut */
+        ModesOut: {
+            /** Labels */
+            labels: {
+                [key: string]: string;
+            };
+            /**
+             * Modes
+             * @description Per channel: in_app, email, sms, teams, slack
+             */
+            modes: {
+                [key: string]: "everything" | "assigned" | "digest" | "off";
+            };
+            /**
+             * Phone
+             * @description My mobile number for text messages (E.164, mine alone)
+             */
+            phone: string | null;
+        };
         /** ModuleChangeOut */
         ModuleChangeOut: {
             /** After */
@@ -26121,10 +26257,10 @@ export interface components {
              * Channel
              * @enum {string}
              */
-            channel: "email" | "teams" | "slack";
+            channel: "email" | "teams" | "slack" | "sms";
             /**
              * Config
-             * @description email: host, port, sender, username, password_env, starttls; teams/slack: webhook_url (masked)
+             * @description email: host, port, sender, username, password_env, starttls; teams/slack: webhook_url (masked) and team_webhooks; sms: provider, account_sid, from_number, auth_token_env
              */
             config: {
                 [key: string]: unknown;
@@ -26133,6 +26269,24 @@ export interface components {
             configured: boolean;
             /** Enabled */
             enabled: boolean;
+            /**
+             * Last Test
+             * @description {ok, error, at} of the latest test
+             */
+            last_test?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Live
+             * @description On and tested: messages really leave Racklore
+             * @default false
+             */
+            live: boolean;
+            /**
+             * Tested At
+             * @description A test message worked with these settings
+             */
+            tested_at?: string | null;
             /** Updated At */
             updated_at: string | null;
         };
@@ -33858,6 +34012,14 @@ export interface components {
             /** Unavailable */
             unavailable?: string[] | null;
         };
+        /** SettingsOut */
+        SettingsOut: {
+            /**
+             * Safety Ignores Quiet
+             * @description Urgent safety items reach people during quiet hours (default off)
+             */
+            safety_ignores_quiet: boolean;
+        };
         /** SetupMachineOut */
         SetupMachineOut: {
             /** Catalog Number */
@@ -37522,6 +37684,21 @@ export interface components {
             label: string;
             /** Reason */
             reason: string;
+        };
+        /** UnsubscribeIn */
+        UnsubscribeIn: {
+            /** Token */
+            token: string;
+        };
+        /** UnsubscribeOut */
+        UnsubscribeOut: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "sms" | "teams" | "slack";
+            /** Done */
+            done: boolean;
         };
         /** UpdateIn */
         UpdateIn: {
@@ -54829,6 +55006,59 @@ export interface operations {
             };
         };
     };
+    my_modes_me_notification_modes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModesOut"];
+                };
+            };
+        };
+    };
+    set_my_modes_me_notification_modes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_notifications_me_notifications_get: {
         parameters: {
             query?: never;
@@ -55926,7 +56156,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                channel: "email" | "teams" | "slack";
+                channel: "email" | "teams" | "slack" | "sms";
             };
             cookie?: never;
         };
@@ -55961,7 +56191,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                channel: "email" | "teams" | "slack";
+                channel: "email" | "teams" | "slack" | "sms";
             };
             cookie?: never;
         };
@@ -55985,13 +56215,79 @@ export interface operations {
             };
         };
     };
+    enable_channel_notifications_channels__channel__enabled_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel: "email" | "teams" | "slack" | "sms";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnabledIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotifyChannelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_channel_notifications_channels__channel__test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel: "email" | "teams" | "slack" | "sms";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_deliveries_notifications_deliveries_get: {
         parameters: {
             query?: {
                 cursor?: string | null;
                 limit?: number;
                 status?: ("pending" | "sent" | "failed" | "held" | "bundled") | null;
-                kind?: ("shift_end" | "line_daily" | "plant_weekly" | "my_work" | "alert" | "alert_digest" | "oem_monthly") | null;
+                kind?: ("shift_end" | "line_daily" | "plant_weekly" | "my_work" | "alert" | "alert_digest" | "oem_monthly" | "event" | "digest" | "test") | null;
                 channel?: ("in_app" | "email" | "teams" | "slack") | null;
             };
             header?: never;
@@ -56038,6 +56334,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_notification_settings_notifications_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+        };
+    };
+    set_notification_settings_notifications_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsOut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
                 };
             };
             /** @description Validation Error */
@@ -61757,6 +62106,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SandboxSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_preview_public_unsubscribe_get: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_public_unsubscribe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsubscribeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeOut"];
                 };
             };
             /** @description Validation Error */

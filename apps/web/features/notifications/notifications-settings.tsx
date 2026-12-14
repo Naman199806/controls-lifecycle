@@ -6,6 +6,7 @@ import { listChannels } from "./api";
 import { ChannelsPanel } from "./channels-panel";
 import { DeliveryLog } from "./delivery-log";
 import type { ChannelSettings, SettingsChannel } from "./logic";
+import { MyModesPanel } from "./my-modes";
 import { MyNotificationsPanel } from "./my-notifications";
 
 export function NotificationsSettings() {
@@ -20,9 +21,10 @@ export function NotificationsSettings() {
     return () => { live = false; };
   }, [admin]);
 
-  const configured = channels ? new Set(channels.filter((c) => c.configured && c.enabled).map((c) => c.channel as SettingsChannel)) : null;
+  const configured = channels ? new Set(channels.filter((c) => c.configured && (c.live ?? c.enabled)).map((c) => c.channel as SettingsChannel)) : null;
   return (
     <div className="space-y-4 md:space-y-5">
+      <MyModesPanel />
       <MyNotificationsPanel configured={admin ? configured : null} />
       {admin && (
         <>

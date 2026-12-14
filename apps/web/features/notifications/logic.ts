@@ -6,9 +6,11 @@
 import type { Persona } from "@/features/personas/logic";
 
 export type NotificationKind = "shift_end" | "line_daily" | "plant_weekly" | "my_work" | "alert";
-export type DeliveryKind = NotificationKind | "alert_digest" | "oem_monthly";
+export type DeliveryKind = NotificationKind | "alert_digest" | "oem_monthly" | "event" | "digest" | "test";
 export type Channel = "in_app" | "email" | "teams" | "slack";
-export type SettingsChannel = "email" | "teams" | "slack";
+export type SettingsChannel = "email" | "teams" | "slack" | "sms";
+/** Everything a delivery can go out on (a schedule preference cannot name SMS). */
+export type DeliveryChannel = Channel | "sms";
 export type DeliveryStatus = "pending" | "sent" | "failed" | "held" | "bundled";
 
 export const KINDS: NotificationKind[] = ["shift_end", "line_daily", "plant_weekly", "my_work", "alert"];
@@ -16,7 +18,7 @@ export const CHANNELS: Channel[] = ["in_app", "email", "teams", "slack"];
 export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
 
-export const CHANNEL_LABEL: Record<Channel, string> = { in_app: "In app", email: "Email", teams: "Teams", slack: "Slack" };
+export const CHANNEL_LABEL: Record<DeliveryChannel, string> = { in_app: "In app", email: "Email", teams: "Teams", slack: "Slack", sms: "Text message" };
 export const WEEKDAY_LABEL: Record<Weekday, string> = {
   mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday",
 };
@@ -33,6 +35,9 @@ export const KIND_LABEL: Record<DeliveryKind, string> = {
   ...Object.fromEntries(KINDS.map((k) => [k, KIND_INFO[k].label])) as Record<NotificationKind, string>,
   alert_digest: "Alert digest",
   oem_monthly: "Monthly OEM stats",
+  event: "Ticket update",
+  digest: "Digest",
+  test: "Test message",
 };
 
 export interface Pref { kind: NotificationKind; enabled: boolean; channels: Channel[]; schedule: string; source?: "default" | "chosen" }
@@ -49,11 +54,14 @@ export interface Delivery {
   id: string;
   user_id: string | null;
   kind: DeliveryKind;
-  channel: Channel;
+  channel: DeliveryChannel;
   subject: string;
   body: string;
   status: DeliveryStatus;
   attempts: number;
+  /** Needed more than one try, or is waiting for its next try. */
+  retried?: boolean;
+  next_attempt_at?: string | null;
   error: string | null;
   figures: Figure[];
   summary: { text: string; cites: string[] }[];
@@ -185,7 +193,26 @@ export function unconfiguredPicks(form: PrefsForm, configured: Set<SettingsChann
 
 // ---- channels (admin) ------------------------------------------------------------------------------------------
 
-export interface ChannelSettings { channel: SettingsChannel; enabled: boolean; configured: boolean; config: Record<string, unknown>; updated_at: string | null }
+export interface ChannelTest { ok: boolean; error?: string | null; at?: string }
+export interface ChannelSettings {
+  channel: SettingsChannel; enabled: boolean; configured: boolean; config: Record<string, unknown>; updated_at: string | null;
+  /** A test message worked with these settings. Nothing leaves Racklore before that and before an admin turns it on. */
+  tested_at?: string | null; last_test?: ChannelTest | null; live?: boolean;
+}
+
+export type ChannelState = "not_set_up" | "needs_test" | "test_failed" | "ready" | "on";
+
+/** Where a channel stands: saved, tested, on. The page only offers the next step that is allowed. */
+export function channelState(c: ChannelSettings): ChannelState {
+  if (!c.configured) return "not_set_up";
+  if (c.live || (c.enabled && c.tested_at)) return "on";
+  if (c.tested_at) return "ready";
+  return c.last_test && c.last_test.ok === false ? "test_failed" : "needs_test";
+}
+
+export const CHANNEL_STATE_LABEL: Record<ChannelState, string> = {
+  not_set_up: "Not set up", needs_test: "Send a test", test_failed: "Test failed", ready: "Tested, turned off", on: "On",
+};
 
 const WEBHOOK_HOSTS: Record<"teams" | "slack", (host: string) => boolean> = {
   teams: (h) => h.endsWith(".webhook.office.com") || h.endsWith(".logic.azure.com") || h.endsWith(".environment.api.powerplatform.com"),
@@ -194,6 +221,12 @@ const WEBHOOK_HOSTS: Record<"teams" | "slack", (host: string) => boolean> = {
 
 /** Same checks as the API (it re-checks): https on the vendor's webhook host; no SMTP password, only its env var. */
 export function checkChannel(channel: SettingsChannel, config: Record<string, string>): string | null {
+  if (channel === "sms") {
+    if (!/^[A-Za-z0-9]{8,64}$/.test(config.account_sid ?? "")) return "Enter the provider account id.";
+    if (!/^\+[0-9]{7,15}$/.test(config.from_number ?? "")) return "The sending number looks like +15551234567.";
+    if (!/^[A-Z][A-Z0-9_]{1,63}$/.test(config.auth_token_env ?? "")) return "The token variable is an env var name like SMS_AUTH_TOKEN.";
+    return null;
+  }
   if (channel === "email") {
     if (!/^[A-Za-z0-9.-]+$/.test(config.host ?? "")) return "Enter the SMTP host name.";
     const port = Number(config.port || 587);
@@ -225,3 +258,29 @@ export function logCounts(items: Delivery[]): Record<DeliveryStatus, number> {
 }
 
 export const canRetry = (d: Delivery) => d.status === "failed";
+
+/** "Sent" or "Sent after 3 tries"; a waiting retry says when. */
+export function statusText(d: Delivery): string {
+  if (d.status === "sent" && d.attempts > 1) return `Sent after ${d.attempts} tries`;
+  if (d.status === "pending" && d.attempts > 0) return "Retrying";
+  return STATUS_LABEL[d.status];
+}
+
+// ---- my modes per channel (brief 204) --------------------------------------------------------------------------
+
+export type Mode = "everything" | "assigned" | "digest" | "off";
+export const MODES: Mode[] = ["everything", "assigned", "digest", "off"];
+export const MODE_LABEL: Record<Mode, string> = {
+  everything: "Everything", assigned: "Only what is assigned to me, and escalations", digest: "Digest only", off: "Off",
+};
+export const MODE_CHANNELS: DeliveryChannel[] = ["in_app", "email", "sms", "teams", "slack"];
+export const DEFAULT_MODES: Record<DeliveryChannel, Mode> = { in_app: "everything", email: "assigned", sms: "off", teams: "off", slack: "off" };
+export interface Modes { modes: Record<string, Mode>; phone: string | null; labels?: Record<string, string> }
+
+/** Mistakes the API would refuse, caught while typing. */
+export function checkModes(m: Modes): string | null {
+  if (m.modes.in_app === "off") return "The in-app inbox is always on.";
+  if (m.phone && !/^\+[0-9]{7,15}$/.test(m.phone)) return "Your number looks like +15551234567.";
+  if (m.modes.sms && m.modes.sms !== "off" && !m.phone) return "Add your mobile number to get text messages.";
+  return null;
+}

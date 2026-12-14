@@ -40,6 +40,8 @@ def make_app() -> Celery:
                                              "schedule": crontab(minute=15, hour=3)},
                        "notifications-tick": {"task": "worker.notifications_tick",
                                               "schedule": crontab(minute="*/5")},
+                       "notifications-queue": {"task": "worker.notifications_queue_tick",
+                                               "schedule": crontab(minute="*")},
                        "cockpit-digest": {"task": "worker.send_cockpit_digest",
                                           "schedule": crontab(minute="*/5")},
                        "weekly-suggestions": {"task": "worker.run_suggestions",
