@@ -86,7 +86,7 @@ function ProjectTable({ items, showLine, info }: { items: Project[]; showLine: b
               <tr key={p.id}>
                 <Td><Link className="font-medium text-accent-strong hover:underline" href={href(p)}>{p.title}</Link>
                   <div className="text-xs text-ink-muted">{KIND_LABEL[p.kind]}{info[p.id]?.plantWide ? " · Plant-wide" : ""}</div>
-                  {info[p.id]?.risks.length ? <Badge tone="danger">At risk: {info[p.id].risks.join("; ")}</Badge> : null}</Td>
+                  {info[p.id]?.risks.length ? <span className="block text-xs font-medium text-danger">At risk: {info[p.id].risks.join("; ")}</span> : null}</Td>
                 {showLine && <Td>{p.line_name}</Td>}
                 <Td><Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge></Td>
                 <Td>{p.owner_name}</Td>

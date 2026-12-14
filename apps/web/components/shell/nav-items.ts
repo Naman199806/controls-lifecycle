@@ -37,7 +37,7 @@ export interface NavGroup { label: string; items: NavItem[] }
 export const NAV_GROUPS: NavGroup[] = [
   { label: "Work", items: [
     { href: "/", label: "Home", icon: "home" },
-    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/reports", "/hmi", "/use-cases", "/roi"] },
+    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/reports", "/hmi", "/use-cases", "/roi", "/projects"] },
     { href: "/incidents", label: "Incidents", icon: "incidents", also: ["/my-work"] },
     { href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
     { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
@@ -152,7 +152,7 @@ export const MAX_ITEMS = 6;
 
 export const NAV_SECTIONS: NavSection[] = [
   { key: "plant", label: "My line", icon: "plants", items: [
-    { href: "/lines", label: "Plants and lines", icon: "lines", also: ["/plants"] },
+    { href: "/lines", label: "Plants and lines", icon: "lines", also: ["/plants", "/projects"] },
     // No /machines list page yet: it opens the line's Equipment list (machines, each with its HMI view).
     { href: "/machines", label: "Machines", icon: "machines" },
     { href: "/floor", label: "Floor view", icon: "floor" },
