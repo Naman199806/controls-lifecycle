@@ -60,17 +60,26 @@ def world(monkeypatch):
         return run_tick(Tick(tenant_id=TENANT_A, now=when, repo=StoreRepo(lambda: nullcontext(None), TENANT_A, module=repo),
                              facts=FakeFacts(), sink_factory=sinks, llm=None, app_url="https://app.example"))
 
-    return as_, tick, sinks, at
+    def go_live(channel):
+        """Brief 204: a channel sends only after a successful test and the admin turning it on."""
+        c = as_("owner")
+        assert c.post(f"/notifications/channels/{channel}/test").status_code == 202
+        repo.record_test(None, TENANT_A, channel, True)                      # the worker sent the test message
+        assert c.put(f"/notifications/channels/{channel}/enabled", json={"enabled": True}).json()["live"] is True
+
+    return as_, tick, sinks, at, go_live
 
 
 def test_shift_end_report_delivered_to_email_and_teams(world):
-    as_, tick, sinks, at = world
+    as_, tick, sinks, at, go_live = world
     owner = as_("owner")
     assert owner.put("/notifications/channels/email", json={"config": {
         "host": "smtp.plant.example", "port": 587, "sender": "reports@plant.example",
         "password_env": "SMTP_PASSWORD"}}).status_code == 200
     r = owner.put("/notifications/channels/teams", json={"config": {"webhook_url": TEAMS}})
     assert r.status_code == 200 and "e2e-token" not in r.text
+    go_live("email")
+    go_live("teams")
     r = owner.put("/me/notifications", json={"items": [
         {"kind": "shift_end", "enabled": True, "channels": ["in_app", "email", "teams"], "schedule": "shift_end"}]})
     assert r.status_code == 200, r.text
@@ -98,7 +107,7 @@ def test_shift_end_report_delivered_to_email_and_teams(world):
     assert "rules.shift.rollup" in figs["output"]["source"]
 
     log = as_("owner").get("/notifications/deliveries").json()["items"]
-    assert {(d["channel"], d["status"]) for d in log} == {("in_app", "sent"), ("email", "sent"), ("teams", "sent")}
+    assert {(d["channel"], d["status"]) for d in log if d["kind"] == "shift_end"} == {("in_app", "sent"), ("email", "sent"), ("teams", "sent")}
     assert as_("tech").get("/notifications/deliveries").status_code == 403          # members: their own rows only
 
     again = tick(at(14, 10))                                                    # nothing is sent twice
@@ -106,11 +115,13 @@ def test_shift_end_report_delivered_to_email_and_teams(world):
 
 
 def test_teams_down_never_blocks_email_and_admin_retries(world):
-    as_, tick, sinks, at = world
+    as_, tick, sinks, at, go_live = world
     owner = as_("owner")
     owner.put("/notifications/channels/email", json={"config": {"host": "smtp.plant.example",
                                                                  "sender": "reports@plant.example"}})
     owner.put("/notifications/channels/teams", json={"config": {"webhook_url": TEAMS}})
+    go_live("email")
+    go_live("teams")
     owner.put("/me/notifications", json={"items": [
         {"kind": "shift_end", "enabled": True, "channels": ["email", "teams"], "schedule": "shift_end"}]})
     sinks.by_channel["teams"].fail = "teams: HTTP 502"

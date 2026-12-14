@@ -19,7 +19,7 @@ def backoff_seconds(retries: int) -> float:
 def make_app() -> Celery:
     url = os.environ.get("REDIS_URL", "memory://")
     app = Celery("worker", broker=url, backend=url if url.startswith("redis") else "cache+memory://",
-                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cockpit_digest", "worker.jobs_chat", "worker.jobs_suggestions",
+                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cockpit_digest", "worker.jobs_chat", "worker.jobs_suggestions", "worker.jobs_escalation",
                           "worker.tasks.bulletins", "worker.schedules.jobs",
                           "worker.tasks.partner_sync"])
     app.conf.update(
@@ -40,8 +40,12 @@ def make_app() -> Celery:
                                              "schedule": crontab(minute=15, hour=3)},
                        "notifications-tick": {"task": "worker.notifications_tick",
                                               "schedule": crontab(minute="*/5")},
+                       "notifications-queue": {"task": "worker.notifications_queue_tick",
+                                               "schedule": crontab(minute="*")},
                        "cockpit-digest": {"task": "worker.send_cockpit_digest",
                                           "schedule": crontab(minute="*/5")},
+                       "ticket-escalation": {"task": "worker.escalate_tickets",
+                                             "schedule": crontab(minute="*")},
                        "weekly-suggestions": {"task": "worker.run_suggestions",
                                               "schedule": crontab(minute=30, hour=5, day_of_week=1)},
                        "daily-partner-sync": {"task": "worker.daily_partner_sync",

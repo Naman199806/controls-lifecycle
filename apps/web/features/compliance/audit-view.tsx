@@ -12,6 +12,7 @@ import { API_CONFIGURED, getActiveTenantId } from "@/lib/api";
 import { exportAuditCsv, searchAudit } from "./api";
 import { SOURCE_LABEL, actionLabel, auditQuery, fmtTime, personLabel } from "./logic";
 import { MOCK_PEOPLE } from "./mock";
+import { AREAS, areaSearch, detailParts } from "@/features/audit/logic";
 import type { AuditEntry, AuditFilters } from "./types";
 
 function usePeople(): Record<string, string> {
@@ -46,7 +47,14 @@ function Detail({ e }: { e: AuditEntry }) {
   const d = e.detail as Record<string, unknown>;
   const parts = ["from_status", "status", "kind", "version", "role", "audit_retention_days"]
     .filter((k) => d[k] != null).map((k) => `${k.replace(/_/g, " ")}: ${String(d[k])}`);
-  return parts.length ? <span className="text-xs text-ink-muted">{parts.join(" · ")}</span> : null;
+  const more = detailParts(d);   // brief 206: device and IP, before/after, a refused permission
+  if (!parts.length && !more.length) return null;
+  return (
+    <span className="block text-xs text-ink-muted">
+      {parts.join(" \u00b7 ")}
+      {more.map((m) => <span key={m} className="block">{m}</span>)}
+    </span>
+  );
 }
 
 export function AuditTrail({ lineId, title = "Audit trail" }: { lineId?: string; title?: string }) {
@@ -94,7 +102,7 @@ export function AuditTrail({ lineId, title = "Audit trail" }: { lineId?: string;
         <Button onClick={csv} disabled={busy === "csv"}>{busy === "csv" ? "Preparing…" : "Export CSV"}</Button>
       </div>
 
-      <form className="grid grid-cols-1 gap-3 border-b border-line px-4 py-3 sm:grid-cols-2 lg:grid-cols-6"
+      <form className="grid grid-cols-1 gap-3 border-b border-line px-4 py-3 sm:grid-cols-2 lg:grid-cols-4"
         onSubmit={(e) => { e.preventDefault(); if (!invalid) setFilters(auditQuery(draft).query as AuditFilters); }}>
         <Field label="Person">
           <Select value={draft.user_id ?? ""} onChange={(e) => set("user_id")(e.target.value)}>
@@ -119,10 +127,16 @@ export function AuditTrail({ lineId, title = "Audit trail" }: { lineId?: string;
             <option value="db">Data changes only</option>
           </Select>
         </Field>
+        <Field label="Area">
+          <Select value={AREAS.find((a) => a.q === draft.q)?.id ?? ""} onChange={(e) => set("q")(areaSearch(e.target.value) ?? "")}>
+            <option value="">Everything</option>
+            {AREAS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+          </Select>
+        </Field>
         <Field label="Search" hint="Action, route, record id or request id">
           <Input value={draft.q ?? ""} maxLength={200} onChange={(e) => set("q")(e.target.value)} placeholder="approved, loto, 0190f3c2…" />
         </Field>
-        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-6">
+        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
           <Button type="submit" variant="primary" disabled={!!invalid}>Search</Button>
           <Button onClick={() => { setDraft({}); setFilters({}); }}>Clear</Button>
           {invalid && <span role="alert" className="text-xs text-danger">{invalid}</span>}

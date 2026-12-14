@@ -36,6 +36,11 @@ def app_url() -> str:
     return os.environ.get("APP_URL", "http://localhost:3000")
 
 
+def signing_key() -> str:
+    """Signs the unsubscribe links in emails (shared with the API through the environment, never stored)."""
+    return os.environ.get("NOTIFY_SIGNING_KEY", "")
+
+
 def platform_email_config() -> Optional[dict[str, Any]]:
     """SMTP for OEM portal users (no tenant settings apply to them): NOTIFY_SMTP_HOST/PORT/SENDER/USERNAME, the
     password from NOTIFY_SMTP_PASSWORD (read by name, never stored)."""
@@ -81,9 +86,9 @@ class StoreRepo:
         with self._svc() as s:
             return self.n.claim(s, d)
 
-    def finish(self, delivery_id, status, *, attempts, error=None):
+    def finish(self, delivery_id, status, *, attempts, error=None, next_attempt_at=None):
         with self._svc() as s:
-            self.n.finish(s, delivery_id, status, attempts=attempts, error=error)
+            self.n.finish(s, delivery_id, status, attempts=attempts, error=error, next_attempt_at=next_attempt_at)
 
     def with_status(self, status, *, kind=None, user_id=None):
         with self._svc() as s:
@@ -92,6 +97,75 @@ class StoreRepo:
     def alerts_since(self, user_id, since):
         with self._svc() as s:
             return self.n.alerts_since(s, self.tenant_id, user_id, since)
+
+
+class StoreEventRepo:
+    """Brief 204: events, modes, the retry queue and digest facts, over ``store.notification_events`` with service
+    sessions (the worker reads every tenant's rows; each call is scoped to one tenant)."""
+
+    def __init__(self, service_session: Callable[[], Any], tenant_id: UUID | str, *, line_book: Any = None):
+        import store.notification_events as ne
+        import store.notifications as n
+
+        self._svc = service_session
+        self.tenant_id = UUID(str(tenant_id))
+        self.ne, self.n = ne, n
+        self._line_book = line_book          # optional: a callable (service session, tenant, user) -> [str]
+
+    def open_events(self):
+        with self._svc() as s:
+            return self.ne.open_events(s, self.tenant_id)
+
+    def mark_processed(self, event_id):
+        with self._svc() as s:
+            self.ne.mark_processed(s, event_id)
+
+    def modes(self):
+        with self._svc() as s:
+            return self.ne.service_modes(s, self.tenant_id)
+
+    def settings(self):
+        with self._svc() as s:
+            return self.ne.service_settings(s, self.tenant_id)
+
+    def due(self, now):
+        with self._svc() as s:
+            return self.n.due_deliveries(s, self.tenant_id, now)
+
+    def sent_count_since(self, channel, since):
+        with self._svc() as s:
+            return self.n.sent_count_since(s, self.tenant_id, channel, since)
+
+    def saved_channel_config(self, channel):
+        with self._svc() as s:
+            return self.n.saved_channel_config(s, self.tenant_id, channel)
+
+    def record_test(self, channel, ok, error=None):
+        with self._svc() as s:
+            self.n.record_test(s, self.tenant_id, channel, ok, error)
+
+    def open_tickets(self):
+        with self._svc() as s:
+            return self.ne.open_tickets(s, self.tenant_id)
+
+    def teams_with_shifts(self):
+        with self._svc() as s:
+            return self.ne.teams_with_shifts(s, self.tenant_id)
+
+    def open_signoffs_by_team(self):
+        with self._svc() as s:
+            return self.ne.open_signoffs_by_team(s, self.tenant_id)
+
+    def member_teams(self):
+        with self._svc() as s:
+            return self.ne.member_teams(s, self.tenant_id)
+
+    def line_book_to_acknowledge(self, user_id):
+        """Line book changes this person must acknowledge (brief 202). Empty until the line book registers a reader."""
+        if self._line_book is None:
+            return []
+        with self._svc() as s:
+            return list(self._line_book(s, self.tenant_id, user_id))
 
 
 class StoreOemRepo:
@@ -260,7 +334,8 @@ def tick_all(engine, *, at: Optional[datetime] = None, sink_factory=real_sink, l
             t = Tick(tenant_id=tgt.tenant_id, now=at,
                      repo=StoreRepo(lambda: store.service_session(engine), tgt.tenant_id),
                      facts=StoreFacts(lambda tgt=tgt: store.tenant_session(engine, tgt.tenant_id, tgt.user_id)),
-                     sink_factory=sink_factory, llm=model, app_url=app_url())
+                     sink_factory=sink_factory, llm=model, app_url=app_url(), signing_key=signing_key(),
+                     events=StoreEventRepo(lambda: store.service_session(engine), tgt.tenant_id))
             for k, v in run_tick(t).items():
                 totals[k] = totals.get(k, 0) + v
             totals["tenants"] += 1
@@ -275,6 +350,38 @@ def tick_all(engine, *, at: Optional[datetime] = None, sink_factory=real_sink, l
     return totals
 
 
+def queue_tick_all(engine, *, at: Optional[datetime] = None, sink_factory=real_sink) -> dict:
+    """The fast path (every minute): events, retries with backoff, test messages. Counts only."""
+    import store
+    import store.alerts as alerts
+
+    from .events import run_queue
+
+    at = at or now()
+    with store.service_session(engine) as svc:
+        targets = alerts.schedule_targets(svc)
+    totals: dict[str, int] = {"tenants": 0, "tenant_errors": 0}
+    for tgt in targets:
+        try:
+            t = Tick(tenant_id=tgt.tenant_id, now=at, repo=StoreRepo(lambda: store.service_session(engine), tgt.tenant_id),
+                     facts=None, sink_factory=sink_factory, app_url=app_url(), signing_key=signing_key(),
+                     events=StoreEventRepo(lambda: store.service_session(engine), tgt.tenant_id))
+            for k, v in run_queue(t).items():
+                totals[k] = totals.get(k, 0) + v
+            totals["tenants"] += 1
+        except Exception as e:  # noqa: BLE001
+            totals["tenant_errors"] += 1
+            logs.log_event("notifications_queue_tenant_failed", logging.WARNING, error_class=type(e).__name__)
+    return totals
+
+
+@app.task(name="worker.notifications_queue_tick", acks_late=True)
+def notifications_queue_tick() -> dict:
+    from worker.jobs import _store_engine
+
+    return queue_tick_all(_store_engine())
+
+
 @app.task(name="worker.notifications_tick", acks_late=True)
 def notifications_tick() -> dict:
     from worker.jobs import _store_engine
@@ -282,5 +389,5 @@ def notifications_tick() -> dict:
     return tick_all(_store_engine())
 
 
-__all__ = ["StoreFacts", "StoreOemRepo", "StoreRepo", "app_url", "connections_down", "notifications_tick", "now", "platform_email_config",
+__all__ = ["StoreEventRepo", "StoreFacts", "StoreOemRepo", "StoreRepo", "app_url", "connections_down", "notifications_queue_tick", "notifications_tick", "now", "queue_tick_all", "signing_key", "platform_email_config",
            "set_clock", "tick_all", "to_periods", "to_stops"]

@@ -10,7 +10,7 @@ import { Badge, Button, Card, CardHeader, EmptyState, Select, Stat, Table, Td, T
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { listDeliveries, retryDelivery } from "./api";
-import { canRetry, CHANNEL_LABEL, KIND_LABEL, logCounts, STATUS_LABEL, statusTone, type Delivery, type DeliveryStatus } from "./logic";
+import { canRetry, CHANNEL_LABEL, KIND_LABEL, logCounts, STATUS_LABEL, statusText, statusTone, type Delivery, type DeliveryStatus } from "./logic";
 
 const FILTERS: (DeliveryStatus | "")[] = ["", "failed", "sent", "held", "pending", "bundled"];
 const when = (iso: string) => new Date(iso).toISOString().slice(0, 16).replace("T", " ") + " UTC";
@@ -28,7 +28,7 @@ export function DeliveryLog() {
   const counts = items ? logCounts(items) : null;
   return (
     <Card>
-      <CardHeader title="Delivery log" subtitle="Owners and admins. Every message on every channel: sent, failed, held or bundled."
+      <CardHeader title="Delivery log" subtitle="Owners and admins. The last 50 messages on every channel: sent, retried, failed, held or bundled."
         actions={
           <Select aria-label="Filter by status" className="w-40" value={status} onChange={(e) => setStatus(e.target.value as DeliveryStatus | "")}>
             {FILTERS.map((f) => <option key={f} value={f}>{f ? STATUS_LABEL[f] : "All statuses"}</option>)}
@@ -40,7 +40,7 @@ export function DeliveryLog() {
             <Stat label="Sent" value={counts.sent} />
             <Stat label="Failed" value={counts.failed} tone={counts.failed ? "danger" : undefined} hint="Retry from the list" />
             <Stat label="Held" value={counts.held} hint="Quiet hours or alert flood" />
-            <Stat label="Retry queued" value={counts.pending} tone={counts.pending ? "accent" : undefined} />
+            <Stat label="Retrying" value={counts.pending} tone={counts.pending ? "accent" : undefined} hint="Tried again with growing waits" />
           </div>
         )}
         {(log.error ?? error) != null && <ErrorNotice error={log.error ?? error} />}
@@ -56,11 +56,11 @@ export function DeliveryLog() {
                   <tbody>
                     {items.map((d) => (
                       <tr key={d.id}>
-                        <Td><Badge tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Badge></Td>
+                        <Td><Badge tone={statusTone(d.status)}>{statusText(d)}</Badge></Td>
                         <Td><div className="font-medium">{d.subject}</div><div className="text-xs text-ink-muted">{KIND_LABEL[d.kind]}</div></Td>
                         <Td>{CHANNEL_LABEL[d.channel]}<div className="text-xs text-ink-muted">{recipient(d)}</div></Td>
                         <Td className="whitespace-nowrap text-ink-muted tabular-nums">{when(d.created_at)}</Td>
-                        <Td className="text-danger">{d.error ?? ""}{d.attempts > 1 && <div className="text-xs text-ink-muted">{d.attempts} attempts</div>}</Td>
+                        <Td className="text-danger">{d.error ?? ""}{d.attempts > 1 && <div className="text-xs text-ink-muted">{d.attempts} attempts</div>}{d.status === "pending" && d.next_attempt_at && <div className="text-xs text-ink-muted">next try {when(d.next_attempt_at)}</div>}</Td>
                         <Td>{canRetry(d) && <Button size="sm" onClick={() => void retry(d)}>Retry</Button>}</Td>
                       </tr>
                     ))}
@@ -75,7 +75,7 @@ export function DeliveryLog() {
                         <p className="truncate text-sm font-medium text-ink">{d.subject}</p>
                         <p className="text-xs text-ink-muted">{KIND_LABEL[d.kind]} · {CHANNEL_LABEL[d.channel]} · {recipient(d)}</p>
                       </div>
-                      <Badge tone={statusTone(d.status)}>{STATUS_LABEL[d.status]}</Badge>
+                      <Badge tone={statusTone(d.status)}>{statusText(d)}</Badge>
                     </div>
                     <p className="mt-1 text-xs text-ink-faint tabular-nums">{when(d.created_at)}</p>
                     {d.error && <p className="mt-1 text-xs text-danger">{d.error}</p>}

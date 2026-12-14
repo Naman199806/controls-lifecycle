@@ -17,12 +17,13 @@ from __future__ import annotations
 import logging
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 from uuid import UUID
 
 from anyio import to_thread
 
+from .audit_context import clean_summary, client_detail
 from .request_id import get_request_id
 
 log = logging.getLogger("api.audit")
@@ -47,6 +48,8 @@ class AuditEvent:
     target_id: str | None
     line_id: str | None
     machine_id: str | None
+    # Brief 206: ip, device type and an optional before/after summary. Never a body, header or token.
+    detail: dict[str, Any] = field(default_factory=dict)
 
 
 class AuditSink(Protocol):
@@ -99,7 +102,7 @@ class StoreAuditSink:
                          status_code=event.status_code, request_id=event.request_id,
                          target_table=event.target_table, target_id=event.target_id,
                          line_id=_uuid(event.line_id), machine_id=_uuid(event.machine_id),
-                         detail={"principal": event.principal_kind})
+                         detail={"principal": event.principal_kind, **event.detail})
 
 
 def default_sink() -> AuditSink:
@@ -184,6 +187,8 @@ class AuditMiddleware:
                                     status_code=int(seen.get("status", 500)), request_id=seen.get("rid"),
                                     principal=principal)
             if event is not None:
+                noted = (scope.get("state") or {}).get("audit_detail") or {}
+                event = replace(event, detail={**client_detail(scope), **clean_summary(noted)})
                 await to_thread.run_sync(self.sink.write, event)
         except Exception as e:  # noqa: BLE001 - auditing never changes the response
             log.warning("audit write failed", extra={"error_type": type(e).__name__})

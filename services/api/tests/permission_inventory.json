@@ -1,0 +1,1846 @@
+{
+ "DELETE /access-links/{link_id}": {
+  "needs": "routing.edit",
+  "status": "pending"
+ },
+ "DELETE /admin/lois/{loi_id}/link": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /admin/pipeline/prospects/{prospect_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /admin/pipeline/prospects/{prospect_id}/not-now": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /ai-usage/budget": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /api-keys/{key_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /chat/installs/{install_id}/channels": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /failure-codes/{entry_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /focus": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /integrations/{integration_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /line-members/{member_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /lines/{line_id}/people/{user_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /lines/{line_id}/roadmap/packages/{key}/estimate": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /machine-aliases/{alias_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /machine-parts/{part_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /machine-record/documents/{document_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /machine-record/fault-codes/{fault_code_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /me/notifications": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /me/profile": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /me/push-subscriptions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /notifications/channels/{channel}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /oem-sharing/{org_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /partners/{connection_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /pfmea/{item_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /pilot-results/{result_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /plans/{plan_id}/criteria/{key}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /plans/{plan_id}/it-review/link": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /plants/{plant_id}/referral": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /project-items/{item_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /project-milestones/{milestone_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /project-views/{view_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /projects/{project_id}": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "DELETE /projects/{project_id}/links/{link_id}": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "DELETE /roadmap-scenarios/{scenario_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /settings/links/{link_id}": {
+  "actions": [
+   "links.manage"
+  ],
+  "status": "checked"
+ },
+ "DELETE /settings/security/sso": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /table-mappings/{mapping_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /teams/{team_id}": {
+  "needs": "routing.edit",
+  "status": "pending"
+ },
+ "DELETE /tenants/{tenant_id}/members/{user_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /ticket-attachments/{attachment_id}": {
+  "needs": "tickets.comment",
+  "status": "pending"
+ },
+ "DELETE /ticket-comments/{comment_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /tickets/{ticket_id}/links/{link_id}": {
+  "needs": "tickets.comment",
+  "status": "pending"
+ },
+ "PATCH /case-studies/{study_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /incident-actions/{action_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /library/items/{item_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /line-members/{member_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /machine-parts/{part_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /machines/{machine_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /machines/{machine_id}/hmi/alarm-maps/{row_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /machines/{machine_id}/record": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /machines/{machine_id}/setup": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /meeting-actions/{action_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /moc/{moc_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /pilots/{pilot_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /plc-versions/{version_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /pm/tasks/{task_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /reference-stories/{story_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /shift-reports/{report_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /skill-people/{person_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /ticket-comments/{comment_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /tickets/{ticket_id}": {
+  "needs": "tickets.create",
+  "status": "pending"
+ },
+ "PATCH /workspace/items/{item_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/lois": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/lois/{loi_id}/declined": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/lois/{loi_id}/expired": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/lois/{loi_id}/link": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/lois/{loi_id}/send": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/lois/{loi_id}/signed": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/pipeline/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/pipeline/prospects": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/pipeline/prospects/{prospect_id}/draft": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/pipeline/prospects/{prospect_id}/not-now": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /admin/pipeline/prospects/{prospect_id}/stage": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /alerts/read": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /alerts/read-all": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /alerts/scan": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /answers/check": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /answers/{answer_id}/feedback": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /api-keys": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /assets/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /assets/imports/{import_id}/normalize": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /assets/preview": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /assets/proposals/{extraction_id}/accept": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /bulletin-alerts/{match_id}/decision": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /bulletins": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /bulletins/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /bulletins/match": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /cad/check": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /cad/parts": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /cad/parts/{part_id}/approve": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /cad/parts/{part_id}/build": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /cad/suggest": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /case-studies/{study_id}/publish": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /case-studies/{study_id}/send": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /case-studies/{study_id}/withdraw": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /change-requests/{cr_id}/close": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /change-requests/{cr_id}/resubmit": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /change-requests/{cr_id}/reviews": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /chat/installs": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /chat/installs/{install_id}/channels": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /chat/installs/{install_id}/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /chat/slack/events": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /chat/teams/messages": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /collector/events": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /collector/samples": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /connections": {
+  "needs": "connections.edit",
+  "status": "pending"
+ },
+ "POST /connections/{connection_id}/collector/browse": {
+  "needs": "connections.edit",
+  "status": "pending"
+ },
+ "POST /connections/{connection_id}/collector/health": {
+  "needs": "connections.edit",
+  "status": "pending"
+ },
+ "POST /connections/{connection_id}/collector/signals": {
+  "needs": "connections.edit",
+  "status": "pending"
+ },
+ "POST /connections/{connection_id}/status": {
+  "needs": "connections.edit",
+  "status": "pending"
+ },
+ "POST /copilot/ask": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /derived-stops/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /derived-stops/find": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /embed/tokens": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /embed/tokens/{token_id}/revoke": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /failure-codes": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /failure-codes/{entry_id}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /floor/logs/{log_id}/stock-decision": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /floor/photos": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /floor/sync": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /floor/tags/{tag_id}/revoke": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /fmeas/{fmea_id}/release": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /fmeas/{fmea_id}/revisions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /fmeas/{fmea_id}/suggestions/{pfmea_item_id}/accept": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /go-live/plants/{plant_id}/rehearsal": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
+ "POST /incident-actions/{action_id}/work-order": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /incidents": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /incidents/{incident_id}/actions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /incidents/{incident_id}/events": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /incidents/{incident_id}/job-summary/draft": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /incidents/{incident_id}/photos": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /incidents/{incident_id}/reports": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /incidents/{incident_id}/sops": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /incidents/{incident_id}/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /incidents/{incident_id}/summary/generate": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /ingest/file": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /input-checks/decisions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /integrations": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /integrations/test": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /integrations/{integration_id}/sync": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /invites/{token}/accept": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /job-summaries/{summary_id}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /jobs/ingest": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /jobs/nameplate": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /knowledge/suggestions/{suggestion_id}/decision": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /kpis/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /kpis/preview": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /library/items/{item_id}/revisions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /library/revisions/{revision_id}/release": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /line-hub/members/{user_id}/handover": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /line-hub/members/{user_id}/handover/skip": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /line-main/{item_id}/branch": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /line-main/{item_id}/suggest": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/ask": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/change-requests": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/day-one": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/does": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/floor/labels.pdf": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/fmeas": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/fmeas/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/hub/adopt-suggestions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/input-checks": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/library": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/machine-aliases": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/machines": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/meeting-actions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/members": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/moc": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/people": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/pfmea": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/pfmea/propose": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/pilot": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/pm/analyse": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/pm/audit/summary": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/pm/tasks": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/pm/tasks/from-cmms": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/pm/tasks/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/projects": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/proposals/generate": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/roadmap/scenarios": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/setup/finish": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/setup/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/setup/machines": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/shift-reports": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/sim-model/build": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/sim-model/calibrate": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/simulate": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/sops": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/suggestions/run": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/table-import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/table-import/preview": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/voice": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/what-changed/phrase": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /loto/{record_id}/release": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /loto/{record_id}/verify": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/fault-codes/extract": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/fault-codes/manuals": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/fault-codes/proposals/{extraction_id}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/fault-codes/proposals/{extraction_id}/reject": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/fault-trace/explain": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/fault-trace/watch": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/floor/tag/reissue": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/hmi/alarm-history": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/hmi/alarm-maps": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/hmi/alarm-maps/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/hmi/sticker.pdf": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/hmi/tokens": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/hmi/tokens/{token_id}/revoke": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/ingest": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/knowledge/suggest": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/knowledge/{section}/restore": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/live-watch": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/loto": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/manual-parts/{extraction_id}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/manual-parts/{extraction_id}/reject": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/manuals": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/parts": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/parts/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/plc-versions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/plc-versions/sync": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/pm/manual-suggestions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/process/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/process/specs": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/record/copy": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/record/documents": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/record/fault-codes": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/retrofit/pack": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/retrofit/pack/pdf": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/risk/refresh": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/sop-candidates/draft": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/troubleshoot": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/walkdowns": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /match": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /me/alerts/{alert_id}/ack": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /me/inbox/{delivery_id}/read": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /me/push-subscriptions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /migration/plan": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /migration/projects": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /migration/projects/{project_id}/detect": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /migration/projects/{project_id}/dry-run": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /migration/projects/{project_id}/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /migration/projects/{project_id}/resync": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /moc/{moc_id}/decisions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /moc/{moc_id}/implemented": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /moc/{moc_id}/links": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /moc/{moc_id}/submit": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /moc/{moc_id}/verify": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /nameplate": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /notifications/channels/{channel}/test": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
+ "POST /notifications/deliveries/{delivery_id}/retry": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /oem/invites/redeem": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /oem/orgs": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /oem/orgs/{org_id}/field-stats/refresh": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /oem/orgs/{org_id}/invites": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /oem/orgs/{org_id}/products": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /oem/orgs/{org_id}/publications": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /oem/publications/{publication_id}/publish": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /oem/publications/{publication_id}/versions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /oem/publications/{publication_id}/withdraw": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /partner-links/{link_id}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /partner-links/{link_id}/reject": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /partners": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /partners/{connection_id}/sync": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /parts/availability": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /payback/calculate": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /pfmea/{item_id}/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /pilot-results/{result_id}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /pilots/{pilot_id}/baseline": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /pilots/{pilot_id}/results": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plans/{plan_id}/case-studies": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plans/{plan_id}/criteria/{key}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plans/{plan_id}/criteria/{key}/evidence": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plans/{plan_id}/it-review/not-needed": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plans/{plan_id}/it-review/questions/{question_id}/answer": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plans/{plan_id}/it-review/send": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plans/{plan_id}/quotes": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plans/{plan_id}/reference-story": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plans/{plan_id}/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plants": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
+ "POST /plants/{plant_id}/access-links": {
+  "needs": "routing.edit",
+  "status": "pending"
+ },
+ "POST /plants/{plant_id}/lines": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plants/{plant_id}/lines/setup": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plants/{plant_id}/pilot": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plants/{plant_id}/routing/escalate": {
+  "needs": "routing.edit",
+  "status": "pending"
+ },
+ "POST /plants/{plant_id}/spares/stock/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plants/{plant_id}/storerooms": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plants/{plant_id}/teams": {
+  "needs": "routing.edit",
+  "status": "pending"
+ },
+ "POST /plants/{plant_id}/tickets": {
+  "needs": "tickets.create",
+  "status": "pending"
+ },
+ "POST /plants/{plant_id}/tickets/samples": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
+ "POST /plc-changes/{change_id}/attach": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /plc-changes/{change_id}/summary": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /pm/recommendations/{rec_id}/decision": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /pm/tasks/{task_id}/retire": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /pm/tasks/{task_id}/review": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /problem-reports/{report_id}/check": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /problem-reports/{report_id}/sops": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /problem-reports/{report_id}/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /problem-reports/{report_id}/suggest-causes": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /process/parameters/{parameter_id}/explain": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /project-items/{item_id}/move": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /projects/{project_id}/items": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "POST /projects/{project_id}/items/tickets": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "POST /projects/{project_id}/links": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "POST /projects/{project_id}/milestones": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "POST /projects/{project_id}/result-check": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "POST /projects/{project_id}/status": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "POST /projects/{project_id}/status-posts": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "POST /projects/{project_id}/updates": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "POST /projects/{project_id}/views": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "POST /proposals/{proposal_id}/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /proposals/{proposal_id}/work-order": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /public/case-study-approvals/{token}/approve": {
+  "status": "scope_only",
+  "why": "public by design: the token is the access"
+ },
+ "POST /public/case-study-approvals/{token}/request-changes": {
+  "status": "scope_only",
+  "why": "public by design: the token is the access"
+ },
+ "POST /public/guest/{token}/comments": {
+  "status": "scope_only",
+  "why": "public by design: the token is the access"
+ },
+ "POST /public/it-review/{token}/decision": {
+  "status": "scope_only",
+  "why": "public by design: the token is the access"
+ },
+ "POST /public/it-review/{token}/questions": {
+  "status": "scope_only",
+  "why": "public by design: the token is the access"
+ },
+ "POST /public/roi": {
+  "status": "scope_only",
+  "why": "public by design: the token is the access"
+ },
+ "POST /public/roi/pdf": {
+  "status": "scope_only",
+  "why": "public by design: the token is the access"
+ },
+ "POST /public/sandbox": {
+  "status": "scope_only",
+  "why": "public by design: the token is the access"
+ },
+ "POST /public/sandbox/ask": {
+  "status": "scope_only",
+  "why": "public by design: the token is the access"
+ },
+ "POST /public/unsubscribe": {
+  "status": "scope_only",
+  "why": "public: a signed one-time unsubscribe token decides"
+ },
+ "POST /quotes/{quote_id}/sign": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /quotes/{quote_id}/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /reference-stories/{story_id}/approve": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /reference-stories/{story_id}/send-back": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /reference-stories/{story_id}/submit": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /reference-stories/{story_id}/withdraw": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /references/call/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /review/{extraction_id}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /review/{extraction_id}/reject": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /risk/devices": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /roadmap-scenarios/{scenario_id}/decision": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /roadmap-scenarios/{scenario_id}/summary": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /selection/match": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /selection/requirement": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /settings/links": {
+  "actions": [
+   "links.manage"
+  ],
+  "status": "checked"
+ },
+ "POST /shift-reports/{report_id}/acknowledge": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /shift-reports/{report_id}/rebuild": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /shift-reports/{report_id}/sign": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sim-runs/{run_id}/apply-to-proposal": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sops/{sop_id}/signoffs": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sops/{sop_id}/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/decisions/{decision_id}/status": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/on-order": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/quotes/{quote_id}/confirm": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/quotes/{quote_id}/withdraw": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/rfqs": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/rfqs/{rfq_id}/cancel": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/rfqs/{rfq_id}/decisions": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/rfqs/{rfq_id}/quotes": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/rfqs/{rfq_id}/quotes/extract": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/rfqs/{rfq_id}/recipients": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/rfqs/{rfq_id}/sent": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /sourcing/suppliers": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /spares/reservations/{reservation_id}/release": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /spares/stock/{stock_id}/reserve": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /storeroom/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /suggestions/{suggestion_id}/accept": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /suggestions/{suggestion_id}/reject": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /tenant/deletion-requests": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /tenant/deletion-requests/{request_id}/cancel": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /tenant/export": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /tenant/exports": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /tenants": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /tenants/{tenant_id}/invites": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /ticket-notices/read": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /ticket-signoffs/{signoff_id}/release": {
+  "needs": "tickets.close",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/attachments": {
+  "needs": "tickets.comment",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/comments": {
+  "needs": "tickets.comment",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/files": {
+  "needs": "tickets.comment",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/hand-back": {
+  "needs": "tickets.assign",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/hand-off": {
+  "needs": "tickets.assign",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/links": {
+  "needs": "tickets.comment",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/reassign": {
+  "needs": "tickets.assign",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/route": {
+  "needs": "tickets.assign",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/status": {
+  "needs": "tickets.close",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/take": {
+  "needs": "tickets.assign",
+  "status": "pending"
+ },
+ "POST /trial/files-only": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /verdict": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /walkdowns/{walkdown_id}/finish": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /walkdowns/{walkdown_id}/observations": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /work-orders/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /work-orders/preview": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /work-orders/{work_order_ref}/spares/close": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /workspace/items": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /workspace/notes/import": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /workspace/projects": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /admin/lois/{loi_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /admin/lois/{loi_id}/notes": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /admin/pipeline/prospects/{prospect_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /admin/pipeline/prospects/{prospect_id}/links": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /ai-usage/budget": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /alerts/preferences": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /cad/parts/{part_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /connections/{connection_id}/automation": {
+  "needs": "connections.edit",
+  "status": "pending"
+ },
+ "PUT /connections/{connection_id}/map": {
+  "needs": "connections.edit",
+  "status": "pending"
+ },
+ "PUT /does/{study_id}/results": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /fmeas/{fmea_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /focus": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /incidents/{incident_id}/summary": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /line-access": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/alert-rules": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/people/{user_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/roadmap/packages/{key}/estimate": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/setup/basics": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/setup/people": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/setup/stations": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/shift-calendar": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/sim-model": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/skills/levels": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/stewards": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/stewards/{user_id}/away": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /machines/{machine_id}/hmi/settings": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /machines/{machine_id}/knowledge/{section}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /machines/{machine_id}/loto/template": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /me/lines": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /me/notification-modes": {
+  "status": "scope_only",
+  "why": "a person's own notification choices; signed-in user only"
+ },
+ "PUT /me/notifications": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /me/profile": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /migration/projects/{project_id}/cutover": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /migration/projects/{project_id}/phase": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /migration/templates/{source}/{entity}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /moc/controls-engineers": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /notifications/channels/{channel}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /notifications/channels/{channel}/enabled": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
+ "PUT /notifications/settings": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
+ "PUT /oem-sharing/{org_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /personas/members/{user_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /pfmea/{item_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /plans/{plan_id}/criteria": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /plants/{plant_id}/referral": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /plants/{plant_id}/routing/owners": {
+  "needs": "routing.edit",
+  "status": "pending"
+ },
+ "PUT /plants/{plant_id}/routing/rules": {
+  "needs": "routing.edit",
+  "status": "pending"
+ },
+ "PUT /plants/{plant_id}/routing/settings": {
+  "needs": "routing.edit",
+  "status": "pending"
+ },
+ "PUT /plants/{plant_id}/security": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
+ "PUT /plants/{plant_id}/spares/stock": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /plants/{plant_id}/teams/{team_id}": {
+  "needs": "routing.edit",
+  "status": "pending"
+ },
+ "PUT /problem-reports/{report_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /process/parameters/{parameter_id}/baseline": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /process/parameters/{parameter_id}/spec": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /project-items/{item_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /project-milestones/{milestone_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /project-views/{view_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /projects/{project_id}": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "PUT /projects/{project_id}/board": {
+  "needs": "projects.edit",
+  "status": "pending"
+ },
+ "PUT /proposals/{proposal_id}/inputs": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /references/call": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /roadmap-scenarios/{scenario_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /settings/compliance": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /settings/permissions": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
+ "PUT /settings/security/sso": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /sops/{sop_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /sourcing/suppliers/{supplier_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /storerooms/{storeroom_id}/items": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /tickets/{ticket_id}/assignees": {
+  "needs": "tickets.assign",
+  "status": "pending"
+ },
+ "PUT /tickets/{ticket_id}/following": {
+  "needs": "tickets.comment",
+  "status": "pending"
+ },
+ "PUT /tickets/{ticket_id}/owner": {
+  "needs": "tickets.assign",
+  "status": "pending"
+ },
+ "PUT /work-orders/{work_order_id}/match": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /workspace/items/{item_id}/sharing": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ }
+}

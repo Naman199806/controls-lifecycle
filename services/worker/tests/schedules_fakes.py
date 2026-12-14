@@ -55,11 +55,12 @@ class MemoryRepo:
         self.rows.append(row)
         return row.id
 
-    def finish(self, delivery_id, status, *, attempts, error=None):
+    def finish(self, delivery_id, status, *, attempts, error=None, next_attempt_at=None):
         assert status in n.STATUSES
         for i, r in enumerate(self.rows):
             if r.id == delivery_id:
                 self.rows[i] = replace(r, status=status, attempts=attempts, error=error,
+                                       next_attempt_at=next_attempt_at if status == "pending" else None,
                                        sent_at=r.sent_at or (self.clock() if status == "sent" else None))
                 return
         raise AssertionError("unknown delivery")

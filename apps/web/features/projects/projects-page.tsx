@@ -66,7 +66,7 @@ function NewProject({ lineId, onDone }: { lineId: string; onDone: (p: Project) =
           const p = await createProject(lineId, { title: title.trim(), kind, owner_name: owner.trim(), due_date: due || null, start_date: start || null,
             budget: b ?? null, kpi, kpi_baseline: bl ?? null, kpi_target: tg ?? null, status: "planned" });
           const starter = buildFromTemplate(template, start || null, due || null);
-          applyTemplate(p.id, p.title, { ...starter, config: { ...starter.config, scope: plantWide ? "plant" : "line" } }, []);
+          await applyTemplate(p.id, p.title, { ...starter, config: { ...starter.config, scope: plantWide ? "plant" : "line" } }, []);
           for (const m of starter.milestones) await addMilestone(p.id, m.title, m.due_date);
           setTitle(""); setStart(""); setBudget(""); setBaseline(""); setTarget(""); setDue(""); onDone(p);
         } catch (e) { setErr(e); } finally { setBusy(false); }
@@ -127,7 +127,7 @@ export function ProjectsPage({ lineId, plantId, initialScope = "line" }: { lineI
   const [status, setStatus] = useState<Status | "">("");
   const load = useLoad(() => scope === "line" ? listLineProjects(lineId, status || undefined) : listPlantProjects(plantId, status || undefined),
     [scope, lineId, plantId, status]);
-  const boards = useAllBoards();
+  const boards = useAllBoards((load.data?.items ?? []).map((p) => p.id));
   const { tickets } = useTickets();
   const today = useToday();
   const open = useMemo(() => (load.data?.items ?? []).filter((p) => p.status !== "done" && p.status !== "dropped").slice(0, 30), [load.data]);

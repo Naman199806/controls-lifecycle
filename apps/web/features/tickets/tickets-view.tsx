@@ -41,7 +41,7 @@ const SORTS: [SortKey, string][] = [["smart", "Overdue first"], ["newest", "Newe
 
 export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: string; title?: string; kind?: TicketKind } }) {
   const scopeLine = scope?.lineId, scopeMachine = scope?.machineId, scopeKind = scope?.kind;
-  const { ready, tickets, act } = useTickets();
+  const { ready, tickets, act, error, loadSamples } = useTickets();
   const { profile } = usePersona();
   const viewer = useViewer();
   const people = usePeople();
@@ -211,11 +211,13 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
       {picked.length > 0 && (
         <BulkBar count={picked.length} dueDate={dueDate} setDueDate={setDueDate} doAct={doAct} onClear={() => setSelected(new Set())} />
       )}
+      {error && <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">{error}</p>}
       {message && <p role="status" className="rounded-md border border-line bg-surface-sunken px-3 py-2 text-sm text-ink">{message}</p>}
 
       {inScope.length === 0 ? (
         <EmptyState title="No tickets yet" body="Make one from a stop, an alarm or a machine page, or start one here."
-          action={<ButtonLink href={newHref} variant="primary">New ticket</ButtonLink>} />
+          action={<span className="flex flex-wrap gap-2"><ButtonLink href={newHref} variant="primary">New ticket</ButtonLink>
+            {loadSamples && <Button onClick={() => { void loadSamples(); }}>Load sample tickets</Button>}</span>} />
       ) : shown.length === 0 ? (
         <EmptyState title={filtered ? "Nothing matches these filters" : tab === "open" ? "Nothing open" : "Nothing closed yet"}
           action={filtered ? <Button onClick={() => set(NO_FILTERS)}>Clear filters</Button> : undefined} />
