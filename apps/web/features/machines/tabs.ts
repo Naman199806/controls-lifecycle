@@ -1,5 +1,5 @@
 /**
- * Machine hub map (brief 143, after briefs 103 and 104): three tabs, Now · Parts and documents · History, and one
+ * Machine hub map (brief 143, after briefs 103 and 104; Record added by brief 197): four tabs, Now · Record · Parts and documents · History, and one
  * grouped "More" menu with every other machine page (fault trace, process, retrofit, LOTO, performance, notes...).
  * Nothing was removed: every old URL still opens and maps to the tab or More item it now lives under.
  * Anything about one machine lives here. Same order and labels on every machine page. Pure: unit-tested.
@@ -7,7 +7,7 @@
 import { cadHref } from "../parts/links";
 import type { ActiveSection, MoreGroup, Section } from "../lines/tabs";
 
-export type MachineSectionKey = "now" | "parts" | "history" | "more";
+export type MachineSectionKey = "now" | "record" | "parts" | "history" | "more";
 export type MachineSubKey =
   | "spares" | "program" | "manuals"
   | "ask" | "logic" | "notes"
@@ -16,8 +16,8 @@ export type MachineSubKey =
   | "retrofit" | "fixtures" | "quotes"
   | "sops" | "hmi";
 
-/** The three tabs, in order. "more" is the More menu, not a tab. */
-export const MACHINE_SECTION_KEYS: MachineSectionKey[] = ["now", "parts", "history"];
+/** The four tabs, in order (brief 197 added Record). "more" is the More menu, not a tab. */
+export const MACHINE_SECTION_KEYS: MachineSectionKey[] = ["now", "record", "parts", "history"];
 
 const enc = encodeURIComponent;
 
@@ -27,6 +27,7 @@ export function machineSections(machineId: string, _lineId?: string | null): Sec
   const m = `/machines/${enc(machineId)}`;
   return [
     { key: "now", label: "Now", description: "Status, stops over 30 days, open work and answers about this machine", href: m, subs: [] },
+    { key: "record", label: "Record", description: "Nameplate, manuals, drawings, fault codes, PLC program backup, contacts and what is still missing", href: `${m}/record`, subs: [] },
     { key: "parts", label: "Parts and documents", description: "Its parts with spares, bin and lifecycle, the PLC program and its manuals", href: `${m}/parts`, subs: [
       { key: "spares", label: "Parts and spares", href: `${m}/parts` },
       { key: "program", label: "PLC program", href: `${m}/devices` },
@@ -74,7 +75,7 @@ export function machineMore(machineId: string, lineId?: string | null): MoreGrou
 }
 
 const SEG_TO: Record<string, [MachineSectionKey, MachineSubKey | null]> = {
-  parts: ["parts", "spares"], devices: ["parts", "program"], manuals: ["parts", "manuals"],
+  record: ["record", null], parts: ["parts", "spares"], devices: ["parts", "program"], manuals: ["parts", "manuals"],
   history: ["history", null],
   troubleshoot: ["more", "ask"], "fault-trace": ["more", "logic"], knowledge: ["more", "notes"],
   performance: ["more", "kpis"], live: ["more", "live"], process: ["more", "process"], downtime: ["more", "downtime"],
