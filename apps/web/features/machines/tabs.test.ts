@@ -66,12 +66,12 @@ test("every existing /lines/[id] route maps to exactly one tab or More item (no 
   }
 });
 
-test("machine: three tabs (Now, Parts and documents, History)", () => {
+test("machine: four tabs (Now, Record, Parts and documents, History)", () => {
   const s = machineSections("mach-press", "line-a1");
-  assert.deepEqual(s.map((x) => x.label), ["Now", "Parts and documents", "History"]);
-  assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [[], ["Parts and spares", "PLC program", "Manuals"], []]);
-  assert.deepEqual(s.map((x) => x.href), ["/machines/mach-press", "/machines/mach-press/parts", "/machines/mach-press/history"]);
-  assert.equal(s[1].subs[1].href, "/machines/mach-press/devices");
+  assert.deepEqual(s.map((x) => x.label), ["Now", "Record", "Parts and documents", "History"]);
+  assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [[], [], ["Parts and spares", "PLC program", "Manuals"], []]);
+  assert.deepEqual(s.map((x) => x.href), ["/machines/mach-press", "/machines/mach-press/record", "/machines/mach-press/parts", "/machines/mach-press/history"]);
+  assert.equal(s[2].subs[1].href, "/machines/mach-press/devices");
 });
 
 test("machine: the other pages are in its grouped More menu", () => {
@@ -96,6 +96,8 @@ test("machine: the other pages are in its grouped More menu", () => {
 test("machine: active tab or More item from the URL", () => {
   const a = (p: string) => activeMachineSection(p, "mach-press");
   assert.deepEqual(a("/machines/mach-press"), { section: "now", sub: null });
+  assert.deepEqual(a("/machines/mach-press/record"), { section: "record", sub: null });
+  assert.deepEqual(a("/machines/mach-press/record#record-documents"), { section: "record", sub: null });
   assert.deepEqual(a("/machines/mach-press/parts"), { section: "parts", sub: "spares" });
   assert.deepEqual(a("/machines/mach-press/devices"), { section: "parts", sub: "program" });
   assert.deepEqual(a("/machines/mach-press/manuals"), { section: "parts", sub: "manuals" });
@@ -160,9 +162,9 @@ test("strict hierarchy: every app route maps to exactly one place (plant, line, 
   assert.deepEqual(placeOf("/plants/p1/sharing"), { level: "plant", id: "p1", section: "sharing", sub: null });
 });
 
-test("brief 143: a line shows 6 tabs (brief 178), a machine 3, a plant at most 6", () => {
+test("brief 143: a line shows 6 tabs (brief 178), a machine 4 (brief 197), a plant at most 6", () => {
   assert.equal(lineSections("l").length, 6);
-  assert.equal(machineSections("m", "l").length, 3);
+  assert.equal(machineSections("m", "l").length, 4);
   assert.ok(plantSections("p").length <= 6);
 });
 
