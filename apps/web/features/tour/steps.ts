@@ -61,6 +61,8 @@ const ORDER: Record<Role, string[]> = {
   manager: ["home", "results", "add-data", "stops", "spares", "review"],
   maintenance: ["home", "stops", "spares", "add-data", "results", "review"],
   "line-owner": TOUR_STEPS.map((s) => s.id),
+  quality: ["home", "stops", "results", "review", "add-data", "spares"],
+  controls: ["home", "add-data", "review", "stops", "results", "spares"],
 };
 
 /** The tour for a role: never more than MAX_TOUR_STEPS, never a step the others lack. */

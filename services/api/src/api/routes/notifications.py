@@ -73,7 +73,7 @@ class QuietHours(BaseModel):
 
 class PrefsOut(BaseModel):
     user_id: UUID
-    persona: Literal["engineer", "manager", "maintenance"]
+    persona: Literal["engineer", "manager", "maintenance", "quality", "controls"]
     items: list[PrefOut]
     quiet_hours: Optional[QuietHours]
     tz: str

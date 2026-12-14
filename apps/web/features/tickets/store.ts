@@ -16,6 +16,8 @@ import {
   addView, applyBulk, buildTicket, canSee, dayOf, editComment, migrateOrder, noticesFor, readFilters, readViews, removeComment,
   TicketError, type Change, type NewTicket, type Notice,
 } from "./logic";
+import { attachRouting, routeNew } from "@/features/action-routing/actions";
+import { loadRoutingConfig } from "@/features/teams/config-store";
 import { DEMO_LINE_OWNERS, DEMO_MACHINE_OWNERS, ME, PEOPLE, seedNotices, seedTickets } from "./seed";
 import { NO_FILTERS, type Filters, type Person, type SavedView, type SortKey, type Ticket, type Viewer } from "./types";
 
@@ -51,7 +53,7 @@ function ticketsRaw(): string {
     const old = get(OLD_ORDERS_KEY);
     let list: Ticket[] = [];
     if (old) { try { const v = JSON.parse(old); if (Array.isArray(v)) list = v.map((o, i) => migrateOrder(o, i)).filter((t): t is Ticket => !!t); } catch { /* unreadable: start clean */ } }
-    else if (!API_CONFIGURED) list = seedTickets(new Date());
+    else if (!API_CONFIGURED) { const cfg = loadRoutingConfig(); list = seedTickets(new Date()).map((t) => attachRouting(t, { by: ME, at: new Date(t.created_at), cfg, newId: uid })); }
     seeded = JSON.stringify(list);
   }
   return seeded;
@@ -67,6 +69,22 @@ const parse = <T,>(raw: string): T[] => { try { const v = JSON.parse(raw); retur
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 const allTickets = (): Ticket[] => parse<unknown>(ticketsRaw()).map((o, i) => migrateOrder(o, i)).filter((t): t is Ticket => !!t);
 const saveTickets = (ts: Ticket[]) => write(TICKETS_KEY, JSON.stringify(ts));
+
+/** Add in-app notices (newest first, at most 200 kept). Brief 200: routing and escalation tell people here. */
+export function pushNotices(notes: Notice[]) {
+  if (notes.length) write(NOTICES_KEY, JSON.stringify([...notes, ...parse<Notice>(noticesRaw())].slice(0, 200)));
+}
+
+/** One ticket changed by a routing action (take, hand back, escalate). Returns false when it is not here. */
+export function mutateTicket(id: string, fn: (t: Ticket) => Ticket): boolean {
+  const all = allTickets();
+  if (!all.some((t) => t.id === id)) return false;
+  saveTickets(all.map((t) => (t.id === id ? fn(t) : t)));
+  return true;
+}
+
+/** Every ticket, unfiltered: for the escalation tick, which must see items the viewer may not open. */
+export const readAllTickets = allTickets;
 
 /** The person in this browser. Tickets are kept here, so "me" is one fixed id. */
 export const useMe = (): Person => ME;
@@ -125,8 +143,13 @@ export function useTickets(): TicketApi {
 
   const create = useCallback((n: NewTicket): Ticket => {
     const all = allTickets();
-    const t = buildTicket(n, all, me, new Date().toISOString(), uid);
+    const at = new Date();
+    const built = buildTicket(n, all, me, at.toISOString(), uid);
+    // Brief 200: kind + machine + shift -> team -> person, with the reason on the ticket. A ticket made with a team already chosen keeps it.
+    const t = built.team ? built : routeNew(built, { by: me, at, cfg: loadRoutingConfig(), newId: uid });
     saveTickets([t, ...all]);
+    const target = t.routing?.target;
+    if (target && target.id !== me.id) pushNotices([{ id: uid(), ticket_id: t.id, number: t.number, title: t.title, to: target.id, at: at.toISOString(), text: `New for you: ${t.routing?.reason ?? t.team}`, read: false }]);
     return t;
   }, [me]);
 

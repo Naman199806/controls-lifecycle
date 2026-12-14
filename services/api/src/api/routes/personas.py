@@ -30,7 +30,7 @@ from ..deps import require
 
 router = APIRouter(tags=["personas"])
 
-Persona = Literal["engineer", "manager", "maintenance"]
+Persona = Literal["engineer", "manager", "maintenance", "quality", "controls"]
 LineRole = Literal["owner", "member"]
 PERSONA_LIST: list[Persona] = ["engineer", "manager", "maintenance"]
 

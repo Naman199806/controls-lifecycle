@@ -6486,6 +6486,22 @@
         "title": "BulletinPage",
         "type": "object"
       },
+      "ByIn": {
+        "properties": {
+          "your_name": {
+            "description": "Shown on the timeline as who did it",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "ByIn",
+        "type": "object"
+      },
       "CadLinkOut": {
         "properties": {
           "href": {
@@ -20685,6 +20701,21 @@
         "title": "GenerateIn",
         "type": "object"
       },
+      "GuestCommentIn": {
+        "properties": {
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "GuestCommentIn",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -20696,6 +20727,49 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HandOffIn": {
+        "properties": {
+          "label": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Label",
+            "type": "string"
+          },
+          "mode": {
+            "default": "send",
+            "enum": [
+              "signoff",
+              "send"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Note",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          },
+          "your_name": {
+            "description": "Shown on the timeline as who did it",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "team_id"
+        ],
+        "title": "HandOffIn",
         "type": "object"
       },
       "HandoverIn": {
@@ -30679,71 +30753,6 @@
           "on_order"
         ],
         "title": "LineSourcingOut",
-        "type": "object"
-      },
-      "LinkIn": {
-        "properties": {
-          "href": {
-            "anyOf": [
-              {
-                "maxLength": 300,
-                "pattern": "^/[^/]",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Href"
-          },
-          "kind": {
-            "enum": [
-              "blocks",
-              "caused_by",
-              "duplicate_of",
-              "related"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "label": {
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Label",
-            "type": "string"
-          },
-          "ref": {
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Ref",
-            "type": "string"
-          },
-          "target": {
-            "enum": [
-              "ticket",
-              "stop",
-              "alarm",
-              "work_order",
-              "plc_change"
-            ],
-            "title": "Target",
-            "type": "string"
-          },
-          "your_name": {
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Your Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "your_name",
-          "kind",
-          "target",
-          "ref",
-          "label"
-        ],
-        "title": "LinkIn",
         "type": "object"
       },
       "LinkPage": {
@@ -40823,25 +40832,6 @@
         "title": "OwnedOut",
         "type": "object"
       },
-      "OwnerIn": {
-        "properties": {
-          "owner": {
-            "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
-          },
-          "your_name": {
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Your Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "your_name",
-          "owner"
-        ],
-        "title": "OwnerIn",
-        "type": "object"
-      },
       "PackIn": {
         "additionalProperties": false,
         "properties": {
@@ -49670,7 +49660,9 @@
             "enum": [
               "engineer",
               "manager",
-              "maintenance"
+              "maintenance",
+              "quality",
+              "controls"
             ],
             "title": "Persona",
             "type": "string"
@@ -50420,7 +50412,9 @@
                 "enum": [
                   "engineer",
                   "manager",
-                  "maintenance"
+                  "maintenance",
+                  "quality",
+                  "controls"
                 ],
                 "type": "string"
               },
@@ -50472,7 +50466,9 @@
             "enum": [
               "engineer",
               "manager",
-              "maintenance"
+              "maintenance",
+              "quality",
+              "controls"
             ],
             "title": "Persona",
             "type": "string"
@@ -50496,7 +50492,9 @@
               "enum": [
                 "engineer",
                 "manager",
-                "maintenance"
+                "maintenance",
+                "quality",
+                "controls"
               ],
               "type": "string"
             },
@@ -53964,6 +53962,56 @@
           "points"
         ],
         "title": "ReadinessPartOut",
+        "type": "object"
+      },
+      "ReasonIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "your_name": {
+            "description": "Shown on the timeline as who did it",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "reason"
+        ],
+        "title": "ReasonIn",
+        "type": "object"
+      },
+      "ReassignIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "to": {
+            "$ref": "#/components/schemas/api__routes__routing__PersonIn"
+          },
+          "your_name": {
+            "description": "Shown on the timeline as who did it",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "reason",
+          "to"
+        ],
+        "title": "ReassignIn",
         "type": "object"
       },
       "Rebuilt": {
@@ -59587,6 +59635,57 @@
         "title": "RowScore",
         "type": "object"
       },
+      "RuleIn": {
+        "properties": {
+          "fault_patterns": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Fault Patterns",
+            "type": "array"
+          },
+          "kinds": {
+            "items": {
+              "enum": [
+                "work_order",
+                "quality_hold",
+                "rework",
+                "controls_check",
+                "follow_up",
+                "improvement"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Kinds",
+            "type": "array"
+          },
+          "label": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "source": {
+            "default": "Added by an admin",
+            "maxLength": 200,
+            "title": "Source",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "team_id"
+        ],
+        "title": "RuleIn",
+        "type": "object"
+      },
       "RuleInfo": {
         "additionalProperties": false,
         "properties": {
@@ -59637,6 +59736,23 @@
           "source"
         ],
         "title": "RuleOut",
+        "type": "object"
+      },
+      "RulesIn": {
+        "properties": {
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIn"
+            },
+            "maxItems": 100,
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "title": "RulesIn",
         "type": "object"
       },
       "Run": {
@@ -61173,6 +61289,71 @@
         "title": "SentIn",
         "type": "object"
       },
+      "SettingsIn": {
+        "properties": {
+          "channels": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channels"
+          },
+          "escalation_minutes": {
+            "anyOf": [
+              {
+                "maximum": 480.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Minutes"
+          },
+          "shifts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ShiftIn"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shifts"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable"
+          }
+        },
+        "title": "SettingsIn",
+        "type": "object"
+      },
       "SetupMachineOut": {
         "properties": {
           "catalog_number": {
@@ -61698,6 +61879,40 @@
           "text"
         ],
         "title": "ShiftFactOut",
+        "type": "object"
+      },
+      "ShiftIn": {
+        "properties": {
+          "end": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "End",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "start": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "start",
+          "end"
+        ],
+        "title": "ShiftIn",
         "type": "object"
       },
       "ShiftOverviewOut": {
@@ -69536,6 +69751,39 @@
         "title": "TaskPatch",
         "type": "object"
       },
+      "TeamIn": {
+        "properties": {
+          "lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/api__routes__routing__PersonIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__routing__PersonIn"
+            },
+            "maxItems": 200,
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "TeamIn",
+        "type": "object"
+      },
       "TeamMember": {
         "additionalProperties": false,
         "properties": {
@@ -77224,6 +77472,208 @@
         "title": "SourceOut",
         "type": "object"
       },
+      "api__routes__routing__LinkIn": {
+        "properties": {
+          "days": {
+            "default": 3,
+            "maximum": 14.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "board",
+              "guest"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Label",
+            "type": "string"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "your_name": {
+            "description": "Shown on the timeline as who did it",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "kind"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
+      "api__routes__routing__LinkOut": {
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page address for this token (web path)",
+            "title": "Path"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown once, when the link is made",
+            "title": "Token"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
+      "api__routes__routing__OwnerIn": {
+        "properties": {
+          "backup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/api__routes__routing__PersonIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/api__routes__routing__PersonIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shift_id": {
+            "default": "*",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Shift Id",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "team_id"
+        ],
+        "title": "OwnerIn",
+        "type": "object"
+      },
+      "api__routes__routing__PersonIn": {
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name"
+        ],
+        "title": "PersonIn",
+        "type": "object"
+      },
       "api__routes__sops__GapOut": {
         "properties": {
           "best_level": {
@@ -77566,6 +78016,71 @@
         "title": "EventOut",
         "type": "object"
       },
+      "api__routes__tickets__LinkIn": {
+        "properties": {
+          "href": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "pattern": "^/[^/]",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "kind": {
+            "enum": [
+              "blocks",
+              "caused_by",
+              "duplicate_of",
+              "related"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "ref": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Ref",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "ticket",
+              "stop",
+              "alarm",
+              "work_order",
+              "plc_change"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "kind",
+          "target",
+          "ref",
+          "label"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
       "api__routes__tickets__LinkOut": {
         "properties": {
           "href": {
@@ -77623,6 +78138,25 @@
           "href"
         ],
         "title": "LinkOut",
+        "type": "object"
+      },
+      "api__routes__tickets__OwnerIn": {
+        "properties": {
+          "owner": {
+            "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "owner"
+        ],
+        "title": "OwnerIn",
         "type": "object"
       },
       "api__routes__tickets__PersonIn": {
@@ -78138,6 +78672,42 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/access-links/{link_id}": {
+      "delete": {
+        "operationId": "revoke_link_access_links__link_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Link",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
     "/admin/doctor": {
       "get": {
         "operationId": "doctor_admin_doctor_get",
@@ -107866,6 +108436,104 @@
         ]
       }
     },
+    "/plants/{plant_id}/access-links": {
+      "get": {
+        "operationId": "list_links_plants__plant_id__access_links_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/api__routes__routing__LinkOut"
+                  },
+                  "title": "Response List Links Plants  Plant Id  Access Links Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Links",
+        "tags": [
+          "routing"
+        ]
+      },
+      "post": {
+        "operationId": "make_link_plants__plant_id__access_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__routing__LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__routing__LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Make Link",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
     "/plants/{plant_id}/lines": {
       "get": {
         "operationId": "list_lines_plants__plant_id__lines_get",
@@ -108497,6 +109165,255 @@
         "summary": "Export Plant Roadmap",
         "tags": [
           "roadmaps"
+        ]
+      }
+    },
+    "/plants/{plant_id}/routing": {
+      "get": {
+        "operationId": "get_routing_plants__plant_id__routing_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Routing Plants  Plant Id  Routing Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Routing",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
+    "/plants/{plant_id}/routing/escalate": {
+      "post": {
+        "operationId": "escalate_plants__plant_id__routing_escalate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Escalate Plants  Plant Id  Routing Escalate Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Escalate",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
+    "/plants/{plant_id}/routing/owners": {
+      "put": {
+        "operationId": "put_owner_plants__plant_id__routing_owners_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__routing__OwnerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Owner",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
+    "/plants/{plant_id}/routing/rules": {
+      "put": {
+        "operationId": "put_rules_plants__plant_id__routing_rules_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RulesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Put Rules Plants  Plant Id  Routing Rules Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Rules",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
+    "/plants/{plant_id}/routing/settings": {
+      "put": {
+        "operationId": "put_settings_plants__plant_id__routing_settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Settings Plants  Plant Id  Routing Settings Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Settings",
+        "tags": [
+          "routing"
         ]
       }
     },
@@ -109157,6 +110074,126 @@
         "summary": "Create Storeroom",
         "tags": [
           "storerooms"
+        ]
+      }
+    },
+    "/plants/{plant_id}/teams": {
+      "post": {
+        "operationId": "add_team_plants__plant_id__teams_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Add Team Plants  Plant Id  Teams Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Team",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
+    "/plants/{plant_id}/teams/{team_id}": {
+      "put": {
+        "operationId": "edit_team_plants__plant_id__teams__team_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "team_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Team Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Edit Team Plants  Plant Id  Teams  Team Id  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Team",
+        "tags": [
+          "routing"
         ]
       }
     },
@@ -111949,6 +112986,50 @@
         ]
       }
     },
+    "/public/board/{token}": {
+      "get": {
+        "operationId": "public_board_public_board__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Public Board Public Board  Token  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Board",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
     "/public/case-studies": {
       "get": {
         "description": "Published studies for the references library and the landing customers page. No login. Withdrawn ones are\ngone at once; demo data never appears.",
@@ -112114,6 +113195,104 @@
         "summary": "Request Changes",
         "tags": [
           "case-studies"
+        ]
+      }
+    },
+    "/public/guest/{token}": {
+      "get": {
+        "operationId": "public_guest_public_guest__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Public Guest Public Guest  Token  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Guest",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
+    "/public/guest/{token}/comments": {
+      "post": {
+        "operationId": "public_guest_comment_public_guest__token__comments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestCommentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Public Guest Comment Public Guest  Token  Comments Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Guest Comment",
+        "tags": [
+          "routing"
         ]
       }
     },
@@ -116392,6 +117571,42 @@
         ]
       }
     },
+    "/teams/{team_id}": {
+      "delete": {
+        "operationId": "remove_team_teams__team_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "team_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Team Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Team",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
     "/tenant/deletion-requests": {
       "get": {
         "operationId": "list_deletions_tenant_deletion_requests_get",
@@ -117169,6 +118384,61 @@
         ]
       }
     },
+    "/ticket-signoffs/{signoff_id}/release": {
+      "post": {
+        "operationId": "release_signoff_ticket_signoffs__signoff_id__release_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "signoff_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Signoff Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ByIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Release Signoff Ticket Signoffs  Signoff Id  Release Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release Signoff",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
     "/tickets/{ticket_id}": {
       "get": {
         "operationId": "get_ticket_tickets__ticket_id__get",
@@ -117475,6 +118745,116 @@
         ]
       }
     },
+    "/tickets/{ticket_id}/hand-back": {
+      "post": {
+        "operationId": "hand_back_ticket_tickets__ticket_id__hand_back_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hand Back Ticket Tickets  Ticket Id  Hand Back Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hand Back Ticket",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/hand-off": {
+      "post": {
+        "operationId": "hand_off_ticket_tickets__ticket_id__hand_off_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandOffIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Hand Off Ticket Tickets  Ticket Id  Hand Off Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hand Off Ticket",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
     "/tickets/{ticket_id}/links": {
       "post": {
         "operationId": "add_link_tickets__ticket_id__links_post",
@@ -117494,7 +118874,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LinkIn"
+                "$ref": "#/components/schemas/api__routes__tickets__LinkIn"
               }
             }
           },
@@ -117611,7 +118991,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OwnerIn"
+                "$ref": "#/components/schemas/api__routes__tickets__OwnerIn"
               }
             }
           },
@@ -117692,6 +119072,116 @@
         ]
       }
     },
+    "/tickets/{ticket_id}/reassign": {
+      "post": {
+        "operationId": "reassign_ticket_tickets__ticket_id__reassign_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reassign Ticket Tickets  Ticket Id  Reassign Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reassign Ticket",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/route": {
+      "post": {
+        "operationId": "route_ticket_tickets__ticket_id__route_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ByIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Route Ticket Tickets  Ticket Id  Route Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Route Ticket",
+        "tags": [
+          "routing"
+        ]
+      }
+    },
     "/tickets/{ticket_id}/status": {
       "post": {
         "operationId": "set_status_tickets__ticket_id__status_post",
@@ -117742,6 +119232,61 @@
         "summary": "Set Status",
         "tags": [
           "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/take": {
+      "post": {
+        "operationId": "take_ticket_tickets__ticket_id__take_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ByIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Take Ticket Tickets  Ticket Id  Take Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Take Ticket",
+        "tags": [
+          "routing"
         ]
       }
     },

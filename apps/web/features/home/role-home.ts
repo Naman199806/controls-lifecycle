@@ -182,4 +182,5 @@ export function lineOwnerCards(o: OwnerInput | null): RoleCard[] {
 
 export const ROLE_TITLE: Record<Role, string> = {
   manager: "What needs you today", maintenance: "What needs you today", "line-owner": "What needs you today",
+  quality: "What needs you today", controls: "What needs you today",
 };

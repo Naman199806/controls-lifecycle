@@ -146,7 +146,7 @@ def mention_names(text: str, names: Sequence[str]) -> list[str]:
 _COLS = """t.id, t.plant_id, t.number, t.title, t.description, t.kind, t.status, t.priority, t.owner_id, t.owner_name,
   t.team, t.labels, t.line_id, t.machine_id, t.due_on, t.restricted, t.wait_reason, t.close_reason, t.duplicate_of,
   t.source, t.fault_code, t.stop_minutes, t.cause, t.cause_source, t.parts_note, t.project_id, t.created_by,
-  t.created_by_name, t.created_at, t.updated_at,
+  t.created_by_name, t.created_at, t.updated_at, t.team_id, t.routing,
   coalesce((select json_agg(json_build_object('user_id', a.user_id, 'name', a.user_name) order by a.user_name)
             from ticket_assignee a where a.ticket_id = t.id), '[]'::json) as assignees,
   (select count(*) from ticket_event e where e.ticket_id = t.id and e.kind = 'comment' and e.struck_at is null) as comment_count,
@@ -398,6 +398,11 @@ def set_status(s: TenantSession, ticket_id: UUID, by: Person, to: str, *, wait_r
     cur = get(s, ticket_id)
     wr, cr, dup = check_move(ticket_id, cur["status"], to, wait_reason=wait_reason, current_wait_reason=cur["wait_reason"],
                              close_reason=close_reason, duplicate_of=duplicate_of)
+    if to in CLOSED:   # brief 200: a hand-off can ask another team to sign off; the ticket cannot close until it is released
+        from . import routing   # local import: routing builds on tickets, never the other way at import time
+        pending = routing.open_signoffs(s, ticket_id)
+        if pending:
+            raise _blocked(routing.SIGNOFF_REQUIRED, "It cannot close until " + " and ".join(sorted({p["team_name"] for p in pending})) + " signs off: " + ", ".join(p["label"] for p in pending) + ".", signoffs=[str(p["id"]) for p in pending])
     if to == "verified":
         cr, dup = cur["close_reason"], cur["duplicate_of"]
     if dup is not None and one_or_none(s, "select 1 as x from ticket where id = :d and plant_id = :p", d=dup, p=cur["plant_id"]) is None:

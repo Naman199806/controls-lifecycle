@@ -336,7 +336,11 @@ test.describe("new ticket and the whole flow", () => {
     await expect(heading(page)).toContainText("#1013");
     await expect(page.getByTestId("source-link")).toHaveAttribute("href", "/incidents/inc-42");
     await expect(page.getByTestId("event").first()).toContainText("Created from Stop on Cap press · E-101");
-    await expect(page.getByText("No assignee yet").first()).toBeVisible();
+    // Brief 200: routing fills it in. E-101 matches no fault rule, so the work order rule sends it to Maintenance, and the machine owner is Maria.
+    await expect(page.getByTestId("routing-reason")).toContainText("Maintenance");
+    await expect(page.getByTestId("routing-reason")).toContainText("Maria");
+    await expect(page.getByTestId("event").filter({ hasText: "Routed to Maintenance" })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Ticket details" }).getByRole("checkbox", { name: "Assignee Maria Gomez" })).toBeChecked();
 
     const composer = page.getByRole("form", { name: "Add a comment" });
     await composer.getByLabel("Attach files").setInputFiles({ name: "encoder.png", mimeType: "image/png", buffer: PNG });
@@ -346,7 +350,7 @@ test.describe("new ticket and the whole flow", () => {
 
     const side = page.getByRole("complementary", { name: "Ticket details" });
     await side.getByRole("checkbox", { name: "Assignee Dev Patel" }).check();
-    await expect(page.getByTestId("event").filter({ hasText: "Assigned to Dev Patel (New → To do)" })).toBeVisible();
+    await expect(page.getByTestId("event").filter({ hasText: /Assigned to .*Dev Patel/ }).first()).toBeVisible();
     const status = vis(page.getByRole("combobox", { name: "Status", exact: true }));
     await status.selectOption({ label: "In progress" });
     await status.selectOption({ label: "Done" });

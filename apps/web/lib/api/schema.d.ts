@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/access-links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Link */
+        delete: operations["revoke_link_access_links__link_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/doctor": {
         parameters: {
             query?: never;
@@ -8422,6 +8439,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/access-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Links */
+        get: operations["list_links_plants__plant_id__access_links_get"];
+        put?: never;
+        /** Make Link */
+        post: operations["make_link_plants__plant_id__access_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/lines": {
         parameters: {
             query?: never;
@@ -8573,6 +8608,91 @@ export interface paths {
         /** Export Plant Roadmap */
         get: operations["export_plant_roadmap_plants__plant_id__roadmap_export_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/routing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Routing */
+        get: operations["get_routing_plants__plant_id__routing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/routing/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Escalate */
+        post: operations["escalate_plants__plant_id__routing_escalate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/routing/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Owner */
+        put: operations["put_owner_plants__plant_id__routing_owners_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/routing/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Rules */
+        put: operations["put_rules_plants__plant_id__routing_rules_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/routing/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Settings */
+        put: operations["put_settings_plants__plant_id__routing_settings_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8761,6 +8881,40 @@ export interface paths {
         put?: never;
         /** Create Storeroom */
         post: operations["create_storeroom_plants__plant_id__storerooms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Team */
+        post: operations["add_team_plants__plant_id__teams_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/teams/{team_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Team */
+        put: operations["edit_team_plants__plant_id__teams__team_id__put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9532,6 +9686,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/board/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public Board */
+        get: operations["public_board_public_board__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/case-studies": {
         parameters: {
             query?: never;
@@ -9598,6 +9769,40 @@ export interface paths {
         put?: never;
         /** Request Changes */
         post: operations["request_changes_public_case_study_approvals__token__request_changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/guest/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public Guest */
+        get: operations["public_guest_public_guest__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/guest/{token}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Public Guest Comment */
+        post: operations["public_guest_comment_public_guest__token__comments_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11091,6 +11296,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teams/{team_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Team */
+        delete: operations["remove_team_teams__team_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tenant/deletion-requests": {
         parameters: {
             query?: never;
@@ -11353,6 +11575,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ticket-signoffs/{signoff_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release Signoff */
+        post: operations["release_signoff_ticket_signoffs__signoff_id__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tickets/{ticket_id}": {
         parameters: {
             query?: never;
@@ -11439,6 +11678,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tickets/{ticket_id}/hand-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand Back Ticket */
+        post: operations["hand_back_ticket_tickets__ticket_id__hand_back_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets/{ticket_id}/hand-off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand Off Ticket */
+        post: operations["hand_off_ticket_tickets__ticket_id__hand_off_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tickets/{ticket_id}/links": {
         parameters: {
             query?: never;
@@ -11507,6 +11780,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tickets/{ticket_id}/reassign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reassign Ticket */
+        post: operations["reassign_ticket_tickets__ticket_id__reassign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets/{ticket_id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Route Ticket */
+        post: operations["route_ticket_tickets__ticket_id__route_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tickets/{ticket_id}/status": {
         parameters: {
             query?: never;
@@ -11518,6 +11825,23 @@ export interface paths {
         put?: never;
         /** Set Status */
         post: operations["set_status_tickets__ticket_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tickets/{ticket_id}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take Ticket */
+        post: operations["take_ticket_tickets__ticket_id__take_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14133,6 +14457,14 @@ export interface components {
             items: components["schemas"]["BulletinOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** ByIn */
+        ByIn: {
+            /**
+             * Your Name
+             * @description Shown on the timeline as who did it
+             */
+            your_name: string;
         };
         /** CadLinkOut */
         CadLinkOut: {
@@ -19271,10 +19603,44 @@ export interface components {
             /** @description Value of a recovered minute; default: each machine's downtime cost per hour / 60 */
             value?: components["schemas"]["ValuePerMinute"] | null;
         };
+        /** GuestCommentIn */
+        GuestCommentIn: {
+            /** Text */
+            text: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HandOffIn */
+        HandOffIn: {
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /**
+             * Mode
+             * @default send
+             * @enum {string}
+             */
+            mode: "signoff" | "send";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+            /**
+             * Your Name
+             * @description Shown on the timeline as who did it
+             */
+            your_name: string;
         };
         /** HandoverIn */
         HandoverIn: {
@@ -22860,27 +23226,6 @@ export interface components {
             /** On Order */
             on_order: components["schemas"]["OnOrderOut"][];
         };
-        /** LinkIn */
-        LinkIn: {
-            /** Href */
-            href?: string | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "blocks" | "caused_by" | "duplicate_of" | "related";
-            /** Label */
-            label: string;
-            /** Ref */
-            ref: string;
-            /**
-             * Target
-             * @enum {string}
-             */
-            target: "ticket" | "stop" | "alarm" | "work_order" | "plc_change";
-            /** Your Name */
-            your_name: string;
-        };
         /** LinkPage */
         LinkPage: {
             /** Items */
@@ -26345,12 +26690,6 @@ export interface components {
             /** Title */
             title: string;
         };
-        /** OwnerIn */
-        OwnerIn: {
-            owner: components["schemas"]["api__routes__tickets__PersonIn"];
-            /** Your Name */
-            your_name: string;
-        };
         /** PackIn */
         PackIn: {
             /**
@@ -29426,7 +29765,7 @@ export interface components {
              * Persona
              * @enum {string}
              */
-            persona: "engineer" | "manager" | "maintenance";
+            persona: "engineer" | "manager" | "maintenance" | "quality" | "controls";
             quiet_hours: components["schemas"]["QuietHours"] | null;
             /** Tz */
             tz: string;
@@ -29676,7 +30015,7 @@ export interface components {
             /** Home Line Id */
             home_line_id?: string | null;
             /** Persona */
-            persona?: ("engineer" | "manager" | "maintenance") | null;
+            persona?: ("engineer" | "manager" | "maintenance" | "quality" | "controls") | null;
         };
         /** ProfileOut */
         ProfileOut: {
@@ -29693,7 +30032,7 @@ export interface components {
              * Persona
              * @enum {string}
              */
-            persona: "engineer" | "manager" | "maintenance";
+            persona: "engineer" | "manager" | "maintenance" | "quality" | "controls";
             /**
              * Persona Source
              * @description default: from the tenant role (owner/admin -> manager, others -> engineer)
@@ -29708,7 +30047,7 @@ export interface components {
              *       "maintenance"
              *     ]
              */
-            personas: ("engineer" | "manager" | "maintenance")[];
+            personas: ("engineer" | "manager" | "maintenance" | "quality" | "controls")[];
             /** Tenant Role */
             tenant_role: string;
             /** Updated At */
@@ -30877,6 +31216,27 @@ export interface components {
              * @description Points this part is worth out of 100
              */
             weight: number;
+        };
+        /** ReasonIn */
+        ReasonIn: {
+            /** Reason */
+            reason: string;
+            /**
+             * Your Name
+             * @description Shown on the timeline as who did it
+             */
+            your_name: string;
+        };
+        /** ReassignIn */
+        ReassignIn: {
+            /** Reason */
+            reason: string;
+            to: components["schemas"]["api__routes__routing__PersonIn"];
+            /**
+             * Your Name
+             * @description Shown on the timeline as who did it
+             */
+            your_name: string;
         };
         /** Rebuilt */
         Rebuilt: {
@@ -32841,6 +33201,25 @@ export interface components {
             /** Rpn */
             rpn: number | null;
         };
+        /** RuleIn */
+        RuleIn: {
+            /** Fault Patterns */
+            fault_patterns?: string[];
+            /** Kinds */
+            kinds?: ("work_order" | "quality_hold" | "rework" | "controls_check" | "follow_up" | "improvement")[];
+            /** Label */
+            label: string;
+            /**
+             * Source
+             * @default Added by an admin
+             */
+            source: string;
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+        };
         /** RuleInfo */
         RuleInfo: {
             /** Code */
@@ -32860,6 +33239,11 @@ export interface components {
             source: string;
             /** Title */
             title: string;
+        };
+        /** RulesIn */
+        RulesIn: {
+            /** Rules */
+            rules: components["schemas"]["RuleIn"][];
         };
         /** Run */
         Run: {
@@ -33461,6 +33845,19 @@ export interface components {
              */
             supplier_id: string;
         };
+        /** SettingsIn */
+        SettingsIn: {
+            /** Channels */
+            channels?: {
+                [key: string]: boolean;
+            } | null;
+            /** Escalation Minutes */
+            escalation_minutes?: number | null;
+            /** Shifts */
+            shifts?: components["schemas"]["ShiftIn"][] | null;
+            /** Unavailable */
+            unavailable?: string[] | null;
+        };
         /** SetupMachineOut */
         SetupMachineOut: {
             /** Catalog Number */
@@ -33660,6 +34057,17 @@ export interface components {
             label: string;
             /** Text */
             text: string;
+        };
+        /** ShiftIn */
+        ShiftIn: {
+            /** End */
+            end: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Start */
+            start: string;
         };
         /** ShiftOverviewOut */
         ShiftOverviewOut: {
@@ -36376,6 +36784,14 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** TeamIn */
+        TeamIn: {
+            lead?: components["schemas"]["api__routes__routing__PersonIn"] | null;
+            /** Members */
+            members?: components["schemas"]["api__routes__routing__PersonIn"][];
+            /** Name */
+            name: string;
+        };
         /** TeamMember */
         TeamMember: {
             /** Name */
@@ -39082,6 +39498,89 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** LinkIn */
+        api__routes__routing__LinkIn: {
+            /**
+             * Days
+             * @default 3
+             */
+            days: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "board" | "guest";
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Ticket Id */
+            ticket_id?: string | null;
+            /**
+             * Your Name
+             * @description Shown on the timeline as who did it
+             */
+            your_name: string;
+        };
+        /** LinkOut */
+        api__routes__routing__LinkOut: {
+            /** Created At */
+            created_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /**
+             * Path
+             * @description The page address for this token (web path)
+             */
+            path?: string | null;
+            /** Ticket Id */
+            ticket_id?: string | null;
+            /**
+             * Token
+             * @description Shown once, when the link is made
+             */
+            token?: string | null;
+        };
+        /** OwnerIn */
+        api__routes__routing__OwnerIn: {
+            backup?: components["schemas"]["api__routes__routing__PersonIn"] | null;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            owner?: components["schemas"]["api__routes__routing__PersonIn"] | null;
+            /**
+             * Shift Id
+             * @default *
+             */
+            shift_id: string;
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+        };
+        /** PersonIn */
+        api__routes__routing__PersonIn: {
+            /** Name */
+            name: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
         /** GapOut */
         api__routes__sops__GapOut: {
             /** Best Level */
@@ -39197,6 +39696,27 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** LinkIn */
+        api__routes__tickets__LinkIn: {
+            /** Href */
+            href?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "blocks" | "caused_by" | "duplicate_of" | "related";
+            /** Label */
+            label: string;
+            /** Ref */
+            ref: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "ticket" | "stop" | "alarm" | "work_order" | "plc_change";
+            /** Your Name */
+            your_name: string;
+        };
         /** LinkOut */
         api__routes__tickets__LinkOut: {
             /** Href */
@@ -39220,6 +39740,12 @@ export interface components {
              * @enum {string}
              */
             target: "ticket" | "stop" | "alarm" | "work_order" | "plc_change";
+        };
+        /** OwnerIn */
+        api__routes__tickets__OwnerIn: {
+            owner: components["schemas"]["api__routes__tickets__PersonIn"];
+            /** Your Name */
+            your_name: string;
         };
         /** PersonIn */
         api__routes__tickets__PersonIn: {
@@ -39418,6 +39944,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    revoke_link_access_links__link_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     doctor_admin_doctor_get: {
         parameters: {
             query?: never;
@@ -57562,6 +58117,72 @@ export interface operations {
             };
         };
     };
+    list_links_plants__plant_id__access_links_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__routes__routing__LinkOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_link_plants__plant_id__access_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["api__routes__routing__LinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["api__routes__routing__LinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_lines_plants__plant_id__lines_get: {
         parameters: {
             query?: {
@@ -57920,6 +58541,179 @@ export interface operations {
                 content: {
                     "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_routing_plants__plant_id__routing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    escalate_plants__plant_id__routing_escalate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_owner_plants__plant_id__routing_owners_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["api__routes__routing__OwnerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_rules_plants__plant_id__routing_rules_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RulesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_settings_plants__plant_id__routing_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -58316,6 +59110,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoreroomOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_team_plants__plant_id__teams_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_team_plants__plant_id__teams__team_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -60065,6 +60934,39 @@ export interface operations {
             };
         };
     };
+    public_board_public_board__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_case_studies_public_case_studies_get: {
         parameters: {
             query?: never;
@@ -60173,6 +61075,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseStudyAnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_guest_public_guest__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_guest_comment_public_guest__token__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestCommentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -63256,6 +64228,35 @@ export interface operations {
             };
         };
     };
+    remove_team_teams__team_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_deletions_tenant_deletion_requests_get: {
         parameters: {
             query?: never;
@@ -63806,6 +64807,43 @@ export interface operations {
             };
         };
     };
+    release_signoff_ticket_signoffs__signoff_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                signoff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ByIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_ticket_tickets__ticket_id__get: {
         parameters: {
             query?: never;
@@ -64012,6 +65050,80 @@ export interface operations {
             };
         };
     };
+    hand_back_ticket_tickets__ticket_id__hand_back_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hand_off_ticket_tickets__ticket_id__hand_off_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandOffIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_link_tickets__ticket_id__links_post: {
         parameters: {
             query?: never;
@@ -64023,7 +65135,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LinkIn"];
+                "application/json": components["schemas"]["api__routes__tickets__LinkIn"];
             };
         };
         responses: {
@@ -64092,7 +65204,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OwnerIn"];
+                "application/json": components["schemas"]["api__routes__tickets__OwnerIn"];
             };
         };
         responses: {
@@ -64147,6 +65259,80 @@ export interface operations {
             };
         };
     };
+    reassign_ticket_tickets__ticket_id__reassign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReassignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    route_ticket_tickets__ticket_id__route_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ByIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_status_tickets__ticket_id__status_post: {
         parameters: {
             query?: never;
@@ -64169,6 +65355,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_ticket_tickets__ticket_id__take_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ByIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

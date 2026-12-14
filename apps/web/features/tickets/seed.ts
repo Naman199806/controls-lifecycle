@@ -9,7 +9,9 @@ export const TEAM: Person[] = [
 ];
 export const BOSS: Person = { id: "u-lead", name: "Priya Raman" };
 /** Everyone a ticket can be given to or @mentioned: the crew, the lead and me. */
-export const PEOPLE: Person[] = [ME, BOSS, ...TEAM];
+/** Brief 200: people on the other teams (controls, quality, rework). */
+export const CREW: Person[] = [{ id: "u-ravi", name: "Ravi Menon" }, { id: "u-lena", name: "Lena Fischer" }, { id: "u-tom", name: "Tom Hughes" }];
+export const PEOPLE: Person[] = [ME, BOSS, ...TEAM, ...CREW];
 
 /** Who owns what in the demo plant, so a new ticket starts with the machine owner, else the line owner. */
 export const DEMO_MACHINE_OWNERS: Record<string, Person> = { "mach-filler": TEAM[1], "mach-press": TEAM[0] };
