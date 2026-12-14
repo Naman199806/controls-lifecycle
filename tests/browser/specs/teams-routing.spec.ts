@@ -10,14 +10,14 @@ const TENANT_KEY = "cl.active-tenant.v1";
 const PERSONA_KEY = "cl.persona.v1";
 const ACME = "0193a000-0000-7000-8000-00000000acme";
 
-async function seeded(page: Page, extra: Record<string, string> = {}) {
-  await page.addInitScript(([tk, pk, tenant, more]) => {
+async function seeded(page: Page, extra: Record<string, string> = {}, persona = "manager") {
+  await page.addInitScript(([tk, pk, tenant, more, who]) => {
     if (window.sessionStorage.getItem("cl.test.seeded")) return;
-    window.localStorage.setItem(pk, JSON.stringify({ persona: "manager", home_line_id: "line-a1" }));
+    window.localStorage.setItem(pk, JSON.stringify({ persona: who, home_line_id: "line-a1" }));
     window.localStorage.setItem(tk, tenant);
     for (const [k, v] of Object.entries(more)) window.localStorage.setItem(k, v);
     window.sessionStorage.setItem("cl.test.seeded", "1");
-  }, [TENANT_KEY, PERSONA_KEY, ACME, extra] as const);
+  }, [TENANT_KEY, PERSONA_KEY, ACME, extra, persona] as const);
 }
 
 test.describe("team queue @ 1440", () => {
@@ -112,5 +112,29 @@ test.describe("My work on a phone @ 390", () => {
       const box = await buttons.nth(i).boundingBox();
       if (box) expect(box.height).toBeGreaterThanOrEqual(44);
     }
+  });
+});
+
+test.describe("the two new roles", () => {
+  const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
+  const headers = async (page: Page) => (await primary(page).locator("button[aria-expanded]").allInnerTexts()).map((t) => t.split("\n")[0].trim().toLowerCase());
+
+  test("the Role control offers five roles and Quality sees plant, fix and improve, not parts", async ({ page }) => {
+    await seeded(page, {}, "quality");
+    await page.goto("/");
+    const role = page.getByRole("combobox", { name: "Role" });
+    await expect(role).toHaveValue("quality");
+    await expect(role.locator("option")).toHaveText(["Line owner", "Plant manager", "Maintenance", "Quality", "Controls"]);
+    expect(await headers(page)).toEqual(["my line", "fix", "improve"]);
+  });
+
+  test("Controls also sees Data & setup, and a page outside the role still opens with a banner", async ({ page }) => {
+    await seeded(page, {}, "controls");
+    await page.goto("/");
+    await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("controls");
+    expect(await headers(page)).toEqual(["my line", "data & setup", "fix", "improve"]);
+    await page.goto("/spares");
+    await expect(page.locator("[data-role-banner]")).toBeVisible();
+    await expect(page.getByRole("main")).toBeVisible();
   });
 });

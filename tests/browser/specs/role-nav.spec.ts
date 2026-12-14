@@ -36,7 +36,7 @@ test.describe("one role, and role navigation @ 1440", () => {
     await ready(page);
     await expect(page.getByRole("combobox", { name: /workspace|role/i })).toHaveCount(1);
     await expect(page.getByRole("radiogroup")).toHaveCount(0);
-    await expect(roleControl(page).locator("option")).toHaveText(["Line owner", "Plant manager", "Maintenance"]);
+    await expect(roleControl(page).locator("option")).toHaveText(["Line owner", "Plant manager", "Maintenance", "Quality", "Controls"]);
     await expect(page.getByRole("heading", { level: 1, name: "Home · Plant manager" })).toBeVisible();
     await page.getByRole("button", { name: "Change role" }).click();
     await expect(roleControl(page)).toBeFocused();

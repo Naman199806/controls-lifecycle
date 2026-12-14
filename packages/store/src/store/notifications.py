@@ -39,7 +39,7 @@ CHANNELS = ("in_app", "email", "teams", "slack")
 SETTINGS_CHANNELS = ("email", "teams", "slack")
 STATUSES = ("pending", "sent", "failed", "held", "bundled")
 ALERT_TYPES = ("critical_fault", "bulletin", "spare_below_min")
-PERSONAS = ("engineer", "manager", "maintenance")
+PERSONAS = ("engineer", "manager", "maintenance", "quality", "controls")
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 OEM_MONTHLY_SCHEDULE = "monthly 1 08:00"
 
@@ -191,6 +191,16 @@ DEFAULTS: dict[str, tuple[Pref, ...]] = {
                     _p("plant_weekly", False, ("email",), "weekly mon 07:00"),
                     _p("my_work", True, ("in_app", "email"), "daily 06:00"),
                     _p("alert", True, ("in_app", "email"), "immediate")),
+    "quality": (_p("shift_end", True, ("in_app", "email"), "shift_end"),
+                _p("line_daily", True, ("in_app",), "daily 18:00"),
+                _p("plant_weekly", False, ("email",), "weekly mon 07:00"),
+                _p("my_work", True, ("in_app",), "daily 06:00"),
+                _p("alert", True, ("in_app", "email"), "immediate")),
+    "controls": (_p("shift_end", True, ("in_app",), "shift_end"),
+                 _p("line_daily", False, ("in_app",), "daily 18:00"),
+                 _p("plant_weekly", False, ("email",), "weekly mon 07:00"),
+                 _p("my_work", True, ("in_app", "email"), "daily 06:00"),
+                 _p("alert", True, ("in_app", "email"), "immediate")),
 }
 
 

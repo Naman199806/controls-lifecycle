@@ -212,9 +212,9 @@ export function sectionOf(pathname: string | null | undefined): SectionKey | nul
 }
 
 /** Brief 173: the home roles (mirrors features/roles; a plain union so the shell data stays dependency-free). */
-export type HomeRole = "manager" | "maintenance" | "line-owner";
+export type HomeRole = "manager" | "maintenance" | "line-owner" | "quality" | "controls";
 /** Brief 200: the two roles added after 183. Role decides what you see; team decides what lands on you. */
-export type NavRole = HomeRole | "quality" | "controls";
+export type NavRole = HomeRole;
 
 /** Section order per role, most used first. Every section is listed, so none disappears. */
 export const ROLE_SECTION_ORDER: Record<NavRole, SectionKey[]> = {

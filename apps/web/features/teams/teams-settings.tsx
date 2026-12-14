@@ -77,7 +77,7 @@ function RulesBox({ cfg, update, admin }: { cfg: RoutingConfig; update: Update; 
             <span className="text-ink-muted">{[...r.kinds.map((k) => KIND_LABEL[k]), ...r.fault_patterns].join(", ")}</span>
             <span>→ <Badge>{teamName(r.team_id)}</Badge></span>
             <span className="text-xs text-ink-muted">{r.source}</span>
-            {admin && <span className="ml-auto flex gap-1"><Button size="sm" variant="ghost" aria-label={`Move ${r.label} up`} onClick={() => move(i, -1)}>Up</Button><Button size="sm" variant="ghost" aria-label={`Move ${r.label} down`} onClick={() => move(i, 1)}>Down</Button><Button size="sm" variant="ghost" aria-label={`Remove rule ${r.label}`} onClick={() => update((c) => ({ ...c, rules: c.rules.filter((x) => x.id !== r.id) }))}>Remove</Button></span>}
+            {admin && <span className="ml-auto flex gap-1"><Button size="sm" variant="ghost" aria-label={`Move ${r.label} up`} disabled={i === 0} onClick={() => move(i, -1)}>Up</Button><Button size="sm" variant="ghost" aria-label={`Move ${r.label} down`} disabled={i === cfg.rules.length - 1} onClick={() => move(i, 1)}>Down</Button><Button size="sm" variant="ghost" aria-label={`Remove rule ${r.label}`} onClick={() => update((c) => ({ ...c, rules: c.rules.filter((x) => x.id !== r.id) }))}>Remove</Button></span>}
           </li>
         ))}
       </ol>

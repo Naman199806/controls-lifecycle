@@ -6,13 +6,13 @@ import { APP_ROLES, appRoleForPersona, isAppRole, personaForAppRole, roleForPers
 const labels = (role: Parameters<typeof sidebarSections>[0] extends infer O ? (O extends { role?: infer R } ? NonNullable<R> : never) : never, admin: boolean) =>
   sidebarSections({ role, admin }).map((s) => [s.label, s.items.map((i) => i.label)] as const);
 
-test("five roles; the extra two ride on the engineer persona and are remembered separately", () => {
+test("five roles, each its own persona (1:1)", () => {
   assert.deepEqual(APP_ROLES, ["manager", "maintenance", "line-owner", "quality", "controls"]);
   assert.ok(isAppRole("quality") && isAppRole("controls") && !isAppRole("admin"));
-  assert.equal(personaForAppRole("quality"), "engineer");
-  assert.equal(appRoleForPersona("engineer", "controls"), "controls");
-  assert.equal(appRoleForPersona("engineer", ""), "line-owner");
-  assert.equal(appRoleForPersona("manager", "controls"), "manager", "a remembered extra role never overrides a different persona");
+  assert.equal(personaForAppRole("quality"), "quality");
+  assert.equal(personaForAppRole("controls"), "controls");
+  assert.equal(appRoleForPersona("controls"), "controls");
+  assert.equal(appRoleForPersona("engineer"), "line-owner");
   assert.equal(roleForPersona("engineer"), "line-owner", "the original mapping is unchanged");
 });
 

@@ -139,3 +139,8 @@ create policy tenant_isolation on ticket_signoff for all to authenticated
 -- Links are managed by admins only; the public board and guest pages read them as the service role.
 create policy admin_only on access_link for all to authenticated
   using (tenant_id in (select my_admin_tenant_ids())) with check (tenant_id in (select my_admin_tenant_ids()));
+
+-- Quality and Controls are roles of their own (brief 200): widen the persona check from 0037.
+alter table member_profile drop constraint if exists member_profile_persona_check;
+alter table member_profile add constraint member_profile_persona_check
+  check (persona in ('engineer', 'manager', 'maintenance', 'quality', 'controls'));

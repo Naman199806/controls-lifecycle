@@ -78,6 +78,12 @@ export const DEFAULTS: Record<Persona, Pref[]> = {
   maintenance: [p("shift_end", true, ["in_app"], "shift_end"), p("line_daily", false, ["in_app"], "daily 18:00"),
     p("plant_weekly", false, ["email"], "weekly mon 07:00"), p("my_work", true, ["in_app", "email"], "daily 06:00"),
     p("alert", true, ["in_app", "email"], "immediate")],
+  quality: [p("shift_end", true, ["in_app", "email"], "shift_end"), p("line_daily", true, ["in_app"], "daily 18:00"),
+    p("plant_weekly", false, ["email"], "weekly mon 07:00"), p("my_work", true, ["in_app"], "daily 06:00"),
+    p("alert", true, ["in_app", "email"], "immediate")],
+  controls: [p("shift_end", true, ["in_app"], "shift_end"), p("line_daily", false, ["in_app"], "daily 18:00"),
+    p("plant_weekly", false, ["email"], "weekly mon 07:00"), p("my_work", true, ["in_app", "email"], "daily 06:00"),
+    p("alert", true, ["in_app", "email"], "immediate")],
 };
 
 export function defaultPrefs(persona: Persona): Pref[] {

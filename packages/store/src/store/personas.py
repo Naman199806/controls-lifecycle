@@ -21,7 +21,7 @@ from .errors import StoreInvalidInput, StoreNotFound
 from .session import TenantSession
 from .tenants import MANAGER_ROLES, TenantForbidden
 
-PERSONAS = ("engineer", "manager", "maintenance")
+PERSONAS = ("engineer", "manager", "maintenance", "quality", "controls")
 LINE_ROLES = ("owner", "member")
 MAX_MEMBERS = 500
 MAX_MY_LINES = 200

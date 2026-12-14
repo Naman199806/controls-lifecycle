@@ -7,22 +7,26 @@
  * - manager: lands on the plant scorecard (`/`), then line stories. KPIs and the story behind them, no device detail.
  * - maintenance: lands on My work (`/my-work`): today's incidents, PMs and work orders for their lines.
  */
-export type Persona = "engineer" | "manager" | "maintenance";
+export type Persona = "engineer" | "manager" | "maintenance" | "quality" | "controls";
 export type TenantRole = "owner" | "admin" | "member" | "viewer";
 export type LineRole = "owner" | "member";
 
-export const PERSONAS: Persona[] = ["engineer", "manager", "maintenance"];
+export const PERSONAS: Persona[] = ["engineer", "manager", "maintenance", "quality", "controls"];
 
 export const PERSONA_LABEL: Record<Persona, string> = {
   engineer: "Line owner",
   manager: "Plant manager",
   maintenance: "Maintenance",
+  quality: "Quality",
+  controls: "Controls",
 };
 
 export const PERSONA_HINT: Record<Persona, string> = {
   engineer: "Opens on your line, with every engineering tool.",
   manager: "Opens on the plant scorecard: KPIs and the story behind them.",
   maintenance: "Opens on My work: today's incidents, PMs and work orders.",
+  quality: "Opens on your team queue: holds, rework and sign-offs.",
+  controls: "Opens on your team queue: controls items, PLC changes and what changed.",
 };
 
 export interface Profile {
@@ -62,6 +66,8 @@ const enc = encodeURIComponent;
 export function landingPath(persona: Persona, homeLineId: string | null | undefined): string {
   if (persona === "manager") return "/";
   if (persona === "maintenance") return "/my-work";
+  if (persona === "quality") return "/tickets/teams/t-quality";
+  if (persona === "controls") return "/tickets/teams/t-controls";
   return homeLineId ? `/lines/${enc(homeLineId)}` : "/";
 }
 

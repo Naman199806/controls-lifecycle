@@ -69,6 +69,8 @@ const LINE_VIEW: Record<HomeRole, { tabs: LineSectionKey[]; groups: string[] }> 
   manager: { tabs: ["overview", "equipment", "improve", "handover", "hub"], groups: ["What the line knows", "Safety and people", "Plan and buy"] },
   maintenance: { tabs: ["overview", "equipment", "work", "handover", "hub"], groups: ["Run the shift", "What the line knows", "Safety and people"] },
   "line-owner": { tabs: LINE_SECTION_KEYS, groups: ["Run the shift", "What the line knows", "Safety and people", "Plan and buy"] },
+  quality: { tabs: ["overview", "equipment", "work", "improve", "handover"], groups: ["What the line knows", "Safety and people"] },
+  controls: { tabs: ["overview", "equipment", "work", "handover", "hub"], groups: ["Run the shift", "What the line knows"] },
 };
 
 const seesTab = (v: RoleView | undefined, key: LineSectionKey) => !v?.role || v.admin === true || LINE_VIEW[v.role].tabs.includes(key);

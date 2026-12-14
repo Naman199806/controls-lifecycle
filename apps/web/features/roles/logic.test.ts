@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { NAV_SECTIONS, pageHiddenForRole, rolesForPath, sidebarSections } from "../../components/shell/nav-items";
 import { isRole, migratedPersona, parseRole, personaForRole, ROLES, roleForPersona } from "./logic";
 
-test("only the three roles parse; anything else is ignored", () => {
+test("only the five roles parse; anything else is ignored", () => {
   assert.equal(parseRole("manager"), "manager");
   assert.equal(parseRole("line-owner"), "line-owner");
   assert.equal(parseRole("admin"), null);
@@ -38,7 +38,7 @@ test("the sidebar order follows the role; no role keeps the default order", () =
   assert.equal(keys("line-owner")[0], "plant");
 });
 
-const labels = (role: "manager" | "maintenance" | "line-owner", admin: boolean) =>
+const labels = (role: import("./logic").Role, admin: boolean) =>
   sidebarSections({ role, admin }).map((s) => [s.label, s.items.map((i) => i.label)] as const);
 
 test("plant manager sees My line (lines), Improve and nothing of Fix, Parts or More", () => {
@@ -58,7 +58,7 @@ test("line owner sees My line, work orders and incidents, Improve; not Parts or 
 });
 
 test("owners and admins also see Data & setup, whatever the role", () => {
-  for (const r of ROLES) {
+  for (const r of ROLES.filter((x) => x !== "controls")) {   // Controls has Data & setup of its own (app-roles.test.ts)
     const got = labels(r, true);
     assert.deepEqual(got.at(-1), ["Data & setup", ["Add data", "Settings", "Admin"]], r);
     assert.equal(labels(r, false).some(([l]) => l === "Data & setup"), false, r);
