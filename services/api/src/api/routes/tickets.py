@@ -84,6 +84,7 @@ class TicketIn(BaseModel):
     stop_minutes: Optional[int] = Field(default=None, ge=0)
     cause: Optional[str] = Field(default=None, max_length=300, description="Only a cause cited on the source; never invented")
     cause_source: Optional[str] = Field(default=None, max_length=200)
+    auto_route: bool = Field(default=True, description="With no team and no assignee given, the server routes it (brief 200) and stores the reason")
 
 
 class TicketPatch(BaseModel):
@@ -326,6 +327,11 @@ def create_ticket(plant_id: UUID, body: TicketIn, principal=Depends(require("pla
             line_id=body.line_id, machine_id=body.machine_id, due_on=body.due_on, restricted=body.restricted,
             source=src.model_dump(exclude_none=True), source_label=src.label if src.kind != "manual" else None,
             fault_code=body.fault_code, stop_minutes=body.stop_minutes, cause=body.cause, cause_source=body.cause_source if body.cause else None)
+        if body.auto_route and not body.team.strip() and not body.assignees:
+            # Brief 203: the routing reason is computed and stored here, when the ticket is made, never trusted from the browser.
+            from store import routing
+
+            t = routing.route_ticket(s, t["id"], _by(principal, body.your_name))
     log.info("ticket_created", extra={"event": "ticket_created", "kind": body.kind})
     return detail_out(t)
 

@@ -60147,38 +60147,6 @@
         "title": "SampleIn",
         "type": "object"
       },
-      "SamplesIn": {
-        "properties": {
-          "machine_id": {
-            "format": "uuid",
-            "title": "Machine Id",
-            "type": "string"
-          },
-          "samples": {
-            "items": {
-              "$ref": "#/components/schemas/SampleIn"
-            },
-            "maxItems": 5000,
-            "title": "Samples",
-            "type": "array"
-          },
-          "source": {
-            "enum": [
-              "opcua",
-              "mqtt"
-            ],
-            "title": "Source",
-            "type": "string"
-          }
-        },
-        "required": [
-          "source",
-          "machine_id",
-          "samples"
-        ],
-        "title": "SamplesIn",
-        "type": "object"
-      },
       "SamplesOut": {
         "properties": {
           "accepted": {
@@ -70375,6 +70343,12 @@
             "title": "Assignees",
             "type": "array"
           },
+          "auto_route": {
+            "default": true,
+            "description": "With no team and no assignee given, the server routes it (brief 200) and stores the reason",
+            "title": "Auto Route",
+            "type": "boolean"
+          },
           "cause": {
             "anyOf": [
               {
@@ -75231,6 +75205,38 @@
         "title": "SuggestOut",
         "type": "object"
       },
+      "api__routes__collector_ingest__SamplesIn": {
+        "properties": {
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/SampleIn"
+            },
+            "maxItems": 5000,
+            "title": "Samples",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "opcua",
+              "mqtt"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "machine_id",
+          "samples"
+        ],
+        "title": "SamplesIn",
+        "type": "object"
+      },
       "api__routes__fault_trace__ExplainOut": {
         "properties": {
           "ai_status": {
@@ -77932,6 +77938,51 @@
           "source"
         ],
         "title": "PartOut",
+        "type": "object"
+      },
+      "api__routes__ticket_files__LinkOut": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "description": "Path on this API; open it within 5 minutes",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at",
+          "name",
+          "mime"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
+      "api__routes__ticket_files__SamplesIn": {
+        "properties": {
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "SamplesIn",
         "type": "object"
       },
       "api__routes__tickets__EventOut": {
@@ -83859,7 +83910,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SamplesIn"
+                "$ref": "#/components/schemas/api__routes__collector_ingest__SamplesIn"
               }
             }
           },
@@ -110557,6 +110608,63 @@
         ]
       }
     },
+    "/plants/{plant_id}/tickets/samples": {
+      "post": {
+        "operationId": "load_samples_plants__plant_id__tickets_samples_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__ticket_files__SamplesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TicketDetailOut"
+                  },
+                  "title": "Response Load Samples Plants  Plant Id  Tickets Samples Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Load Samples",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/plc-changes/{change_id}": {
       "get": {
         "operationId": "get_plc_change_plc_changes__change_id__get",
@@ -114073,6 +114181,46 @@
         "summary": "Sandbox Session",
         "tags": [
           "public"
+        ]
+      }
+    },
+    "/public/ticket-files/{token}": {
+      "get": {
+        "operationId": "download_public_ticket_files__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download",
+        "tags": [
+          "tickets"
         ]
       }
     },
@@ -118197,6 +118345,113 @@
         ]
       }
     },
+    "/ticket-attachments/{attachment_id}": {
+      "delete": {
+        "operationId": "hide_file_ticket_attachments__attachment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Your Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hide File",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/ticket-attachments/{attachment_id}/link": {
+      "get": {
+        "operationId": "file_link_ticket_attachments__attachment_id__link_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__ticket_files__LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "File Link",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/ticket-comments/{comment_id}": {
       "delete": {
         "operationId": "remove_comment_ticket_comments__comment_id__delete",
@@ -118687,6 +118942,89 @@
           }
         },
         "summary": "Add Comment",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/files": {
+      "post": {
+        "operationId": "upload_file_tickets__ticket_id__files_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Your Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "upload_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload File",
         "tags": [
           "tickets"
         ]
