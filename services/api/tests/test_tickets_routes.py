@@ -124,7 +124,7 @@ def world(engine, monkeypatch):
 
 
 def make(c, plant, users, title="Capper torque fault", **extra):
-    body = {"title": title, "your_name": "Boss", "owner": person("Boss", users["boss"][1]), **extra}
+    body = {"title": title, "your_name": "Boss", "owner": person("Boss", users["boss"][1]), "auto_route": False, **extra}
     r = c.post(f"/plants/{plant}/tickets", json=body)
     assert r.status_code == 201, r.text
     return r.json()

@@ -20737,6 +20737,143 @@
         "title": "GenerateIn",
         "type": "object"
       },
+      "GoLiveFacts": {
+        "properties": {
+          "book_bottleneck_set": {
+            "title": "Book Bottleneck Set",
+            "type": "boolean"
+          },
+          "book_has_fault_codes_or_docs": {
+            "title": "Book Has Fault Codes Or Docs",
+            "type": "boolean"
+          },
+          "book_owner_set": {
+            "title": "Book Owner Set",
+            "type": "boolean"
+          },
+          "class_a_ready": {
+            "title": "Class A Ready",
+            "type": "integer"
+          },
+          "class_a_total": {
+            "title": "Class A Total",
+            "type": "integer"
+          },
+          "class_a_with_owner": {
+            "title": "Class A With Owner",
+            "type": "integer"
+          },
+          "connections_mapped": {
+            "title": "Connections Mapped",
+            "type": "integer"
+          },
+          "data_simulated": {
+            "title": "Data Simulated",
+            "type": "boolean"
+          },
+          "first_downtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Downtime Minutes"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "lines_set_up": {
+            "title": "Lines Set Up",
+            "type": "integer"
+          },
+          "lines_total": {
+            "title": "Lines Total",
+            "type": "integer"
+          },
+          "people_invited": {
+            "title": "People Invited",
+            "type": "integer"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "roles_in_use": {
+            "title": "Roles In Use",
+            "type": "integer"
+          },
+          "shift_count": {
+            "title": "Shift Count",
+            "type": "integer"
+          },
+          "shifts_with_data": {
+            "title": "Shifts With Data",
+            "type": "integer"
+          },
+          "signals_live": {
+            "title": "Signals Live",
+            "type": "integer"
+          },
+          "signals_mapped": {
+            "title": "Signals Mapped",
+            "type": "integer"
+          },
+          "teams_total": {
+            "title": "Teams Total",
+            "type": "integer"
+          },
+          "tickets_accepted": {
+            "title": "Tickets Accepted",
+            "type": "integer"
+          },
+          "tickets_routed": {
+            "title": "Tickets Routed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "line_id",
+          "shift_count",
+          "lines_total",
+          "lines_set_up",
+          "class_a_total",
+          "class_a_ready",
+          "teams_total",
+          "class_a_with_owner",
+          "connections_mapped",
+          "signals_mapped",
+          "signals_live",
+          "shifts_with_data",
+          "first_downtime_minutes",
+          "tickets_routed",
+          "tickets_accepted",
+          "book_owner_set",
+          "book_bottleneck_set",
+          "book_has_fault_codes_or_docs",
+          "people_invited",
+          "roles_in_use",
+          "data_simulated"
+        ],
+        "title": "GoLiveFacts",
+        "type": "object"
+      },
       "GuestCommentIn": {
         "properties": {
           "text": {
@@ -40894,6 +41031,55 @@
         "title": "OtherPlantOut",
         "type": "object"
       },
+      "OverrideIn": {
+        "properties": {
+          "action": {
+            "maxLength": 80,
+            "title": "Action",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 40,
+            "title": "Role",
+            "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          }
+        },
+        "required": [
+          "action",
+          "role"
+        ],
+        "title": "OverrideIn",
+        "type": "object"
+      },
+      "OverridesIn": {
+        "properties": {
+          "overrides": {
+            "items": {
+              "$ref": "#/components/schemas/OverrideIn"
+            },
+            "maxItems": 400,
+            "title": "Overrides",
+            "type": "array"
+          }
+        },
+        "required": [
+          "overrides"
+        ],
+        "title": "OverridesIn",
+        "type": "object"
+      },
       "OwnedList": {
         "properties": {
           "handover_required": {
@@ -44752,6 +44938,128 @@
           "text"
         ],
         "title": "PilotEvidenceOut",
+        "type": "object"
+      },
+      "PilotHealth": {
+        "properties": {
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          },
+          "pilots": {
+            "items": {
+              "$ref": "#/components/schemas/PilotHealthRow"
+            },
+            "title": "Pilots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "pilots"
+        ],
+        "title": "PilotHealth",
+        "type": "object"
+      },
+      "PilotHealthRow": {
+        "properties": {
+          "days_since_data": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Since Data"
+          },
+          "downtime_minutes_week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Minutes Week"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "oee_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee Pct"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "people_active_week": {
+            "title": "People Active Week",
+            "type": "integer"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "quiet": {
+            "title": "Quiet",
+            "type": "boolean"
+          },
+          "quiet_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet Reason"
+          },
+          "shifts_with_data": {
+            "title": "Shifts With Data",
+            "type": "integer"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_id",
+          "tenant",
+          "plant",
+          "line",
+          "days_since_data",
+          "open_tickets",
+          "people_active_week",
+          "oee_pct",
+          "downtime_minutes_week",
+          "shifts_with_data",
+          "quiet",
+          "quiet_reason",
+          "simulated"
+        ],
+        "title": "PilotHealthRow",
         "type": "object"
       },
       "PilotIn": {
@@ -55149,6 +55457,206 @@
         "title": "RefreshOut",
         "type": "object"
       },
+      "RehearsalCheck": {
+        "properties": {
+          "detail": {
+            "maxLength": 500,
+            "title": "Detail",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "ok",
+          "detail"
+        ],
+        "title": "RehearsalCheck",
+        "type": "object"
+      },
+      "RehearsalOut": {
+        "properties": {
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RehearsalReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "report"
+        ],
+        "title": "RehearsalOut",
+        "type": "object"
+      },
+      "RehearsalReport": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/RehearsalCheck"
+            },
+            "maxItems": 200,
+            "title": "Checks",
+            "type": "array"
+          },
+          "generated_at": {
+            "maxLength": 40,
+            "title": "Generated At",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 300,
+            "title": "Label",
+            "type": "string"
+          },
+          "passed": {
+            "minimum": 0.0,
+            "title": "Passed",
+            "type": "integer"
+          },
+          "plant_id": {
+            "maxLength": 64,
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "shift": {
+            "$ref": "#/components/schemas/RehearsalShift"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/RehearsalStation"
+            },
+            "maxItems": 200,
+            "title": "Stations",
+            "type": "array"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "simulated",
+          "generated_at",
+          "plant_id",
+          "stations",
+          "checks",
+          "passed",
+          "total",
+          "shift"
+        ],
+        "title": "RehearsalReport",
+        "type": "object"
+      },
+      "RehearsalSetup": {
+        "properties": {
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/SetupStation"
+            },
+            "title": "Stations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "stations"
+        ],
+        "title": "RehearsalSetup",
+        "type": "object"
+      },
+      "RehearsalShift": {
+        "properties": {
+          "downtime_minutes": {
+            "minimum": 0.0,
+            "title": "Downtime Minutes",
+            "type": "integer"
+          },
+          "good_count": {
+            "minimum": 0.0,
+            "title": "Good Count",
+            "type": "integer"
+          },
+          "hours": {
+            "maximum": 48.0,
+            "minimum": 0.0,
+            "title": "Hours",
+            "type": "number"
+          },
+          "stops": {
+            "minimum": 0.0,
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hours",
+          "stops",
+          "downtime_minutes",
+          "good_count"
+        ],
+        "title": "RehearsalShift",
+        "type": "object"
+      },
+      "RehearsalStation": {
+        "properties": {
+          "detail": {
+            "maxLength": 500,
+            "title": "Detail",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "tags": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Tags",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "tags",
+          "ok",
+          "detail"
+        ],
+        "title": "RehearsalStation",
+        "type": "object"
+      },
       "RejectBody": {
         "properties": {
           "reason": {
@@ -60291,38 +60799,6 @@
         "title": "SampleIn",
         "type": "object"
       },
-      "SamplesIn": {
-        "properties": {
-          "machine_id": {
-            "format": "uuid",
-            "title": "Machine Id",
-            "type": "string"
-          },
-          "samples": {
-            "items": {
-              "$ref": "#/components/schemas/SampleIn"
-            },
-            "maxItems": 5000,
-            "title": "Samples",
-            "type": "array"
-          },
-          "source": {
-            "enum": [
-              "opcua",
-              "mqtt"
-            ],
-            "title": "Source",
-            "type": "string"
-          }
-        },
-        "required": [
-          "source",
-          "machine_id",
-          "samples"
-        ],
-        "title": "SamplesIn",
-        "type": "object"
-      },
       "SamplesOut": {
         "properties": {
           "accepted": {
@@ -61014,6 +61490,21 @@
           "facts"
         ],
         "title": "SectionOut",
+        "type": "object"
+      },
+      "SecurityIn": {
+        "properties": {
+          "session_timeout_minutes": {
+            "maximum": 1440.0,
+            "minimum": 15.0,
+            "title": "Session Timeout Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_timeout_minutes"
+        ],
+        "title": "SecurityIn",
         "type": "object"
       },
       "SelectionMatchIn": {
@@ -61714,6 +62205,58 @@
           "ready"
         ],
         "title": "SetupOut",
+        "type": "object"
+      },
+      "SetupStation": {
+        "properties": {
+          "machines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/SetupTag"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "machines",
+          "tags"
+        ],
+        "title": "SetupStation",
+        "type": "object"
+      },
+      "SetupTag": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "role",
+          "machine"
+        ],
+        "title": "SetupTag",
         "type": "object"
       },
       "ShareIn": {
@@ -62588,7 +63131,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/SignoffOut"
+              "$ref": "#/components/schemas/api__routes__sops__SignoffOut"
             },
             "title": "Items",
             "type": "array"
@@ -62598,90 +63141,6 @@
           "items"
         ],
         "title": "SignoffList",
-        "type": "object"
-      },
-      "SignoffOut": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          },
-          "person_id": {
-            "format": "uuid",
-            "title": "Person Id",
-            "type": "string"
-          },
-          "person_name": {
-            "title": "Person Name",
-            "type": "string"
-          },
-          "signed_at": {
-            "format": "date-time",
-            "title": "Signed At",
-            "type": "string"
-          },
-          "sop_id": {
-            "format": "uuid",
-            "title": "Sop Id",
-            "type": "string"
-          },
-          "sop_title": {
-            "title": "Sop Title",
-            "type": "string"
-          },
-          "sop_version": {
-            "title": "Sop Version",
-            "type": "integer"
-          },
-          "trainer_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Trainer Name"
-          },
-          "trainer_person_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Trainer Person Id"
-          }
-        },
-        "required": [
-          "id",
-          "sop_id",
-          "sop_version",
-          "sop_title",
-          "person_id",
-          "person_name",
-          "trainer_person_id",
-          "trainer_name",
-          "note",
-          "signed_at"
-        ],
-        "title": "SignoffOut",
         "type": "object"
       },
       "SimBuildIn": {
@@ -70424,6 +70883,27 @@
             "title": "Restricted",
             "type": "boolean"
           },
+          "routing": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it landed on this team and person; computed on the server (brief 200, 203)",
+            "title": "Routing"
+          },
+          "signoffs": {
+            "description": "Teams that must release it before it can close (brief 200)",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__SignoffOut"
+            },
+            "title": "Signoffs",
+            "type": "array"
+          },
           "source": {
             "additionalProperties": true,
             "title": "Source",
@@ -70455,6 +70935,19 @@
           "team": {
             "title": "Team",
             "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The routed team (brief 200)",
+            "title": "Team Id"
           },
           "title": {
             "title": "Title",
@@ -70532,6 +71025,12 @@
             "maxItems": 20,
             "title": "Assignees",
             "type": "array"
+          },
+          "auto_route": {
+            "default": true,
+            "description": "With no team and no assignee given, the server routes it (brief 200) and stores the reason",
+            "title": "Auto Route",
+            "type": "boolean"
           },
           "cause": {
             "anyOf": [
@@ -70934,6 +71433,19 @@
             "title": "Restricted",
             "type": "boolean"
           },
+          "routing": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it landed on this team and person; computed on the server (brief 200, 203)",
+            "title": "Routing"
+          },
           "source": {
             "additionalProperties": true,
             "title": "Source",
@@ -70965,6 +71477,19 @@
           "team": {
             "title": "Team",
             "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The routed team (brief 200)",
+            "title": "Team Id"
           },
           "title": {
             "title": "Title",
@@ -75428,6 +75953,38 @@
         "title": "SuggestOut",
         "type": "object"
       },
+      "api__routes__collector_ingest__SamplesIn": {
+        "properties": {
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/SampleIn"
+            },
+            "maxItems": 5000,
+            "title": "Samples",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "opcua",
+              "mqtt"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "machine_id",
+          "samples"
+        ],
+        "title": "SamplesIn",
+        "type": "object"
+      },
       "api__routes__fault_trace__ExplainOut": {
         "properties": {
           "ai_status": {
@@ -76707,6 +77264,67 @@
         "title": "RecordOut",
         "type": "object"
       },
+      "api__routes__permissions__LinkIn": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "kind": {
+            "enum": [
+              "board",
+              "guest"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Label",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_id",
+          "kind",
+          "your_name"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
       "api__routes__problem_reports__CheckIn": {
         "properties": {
           "window_days": {
@@ -77979,6 +78597,90 @@
         "title": "PersonIn",
         "type": "object"
       },
+      "api__routes__sops__SignoffOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "person_id": {
+            "format": "uuid",
+            "title": "Person Id",
+            "type": "string"
+          },
+          "person_name": {
+            "title": "Person Name",
+            "type": "string"
+          },
+          "signed_at": {
+            "format": "date-time",
+            "title": "Signed At",
+            "type": "string"
+          },
+          "sop_id": {
+            "format": "uuid",
+            "title": "Sop Id",
+            "type": "string"
+          },
+          "sop_title": {
+            "title": "Sop Title",
+            "type": "string"
+          },
+          "sop_version": {
+            "title": "Sop Version",
+            "type": "integer"
+          },
+          "trainer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trainer Name"
+          },
+          "trainer_person_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trainer Person Id"
+          }
+        },
+        "required": [
+          "id",
+          "sop_id",
+          "sop_version",
+          "sop_title",
+          "person_id",
+          "person_name",
+          "trainer_person_id",
+          "trainer_name",
+          "note",
+          "signed_at"
+        ],
+        "title": "SignoffOut",
+        "type": "object"
+      },
       "api__routes__spares_book__GapOut": {
         "properties": {
           "available": {
@@ -78131,6 +78833,51 @@
         "title": "PartOut",
         "type": "object"
       },
+      "api__routes__ticket_files__LinkOut": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "description": "Path on this API; open it within 5 minutes",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at",
+          "name",
+          "mime"
+        ],
+        "title": "LinkOut",
+        "type": "object"
+      },
+      "api__routes__ticket_files__SamplesIn": {
+        "properties": {
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "SamplesIn",
+        "type": "object"
+      },
       "api__routes__tickets__EventOut": {
         "properties": {
           "at": {
@@ -78156,6 +78903,19 @@
               }
             ],
             "title": "Body"
+          },
+          "by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who did it; null for the system (escalation) and guests",
+            "title": "By Id"
           },
           "by_name": {
             "title": "By Name",
@@ -78394,6 +79154,98 @@
           "name"
         ],
         "title": "PersonOut",
+        "type": "object"
+      },
+      "api__routes__tickets__SignoffOut": {
+        "properties": {
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "done_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done By Id"
+          },
+          "done_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Id"
+          },
+          "requested_by_name": {
+            "title": "Requested By Name",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "team_id",
+          "team_name",
+          "label",
+          "requested_at",
+          "requested_by_id",
+          "requested_by_name",
+          "done_at",
+          "done_by_id",
+          "done_by_name"
+        ],
+        "title": "SignoffOut",
         "type": "object"
       },
       "api__routes__tickets__StatusIn": {
@@ -79602,6 +80454,27 @@
         "summary": "Download Loi",
         "tags": [
           "loi"
+        ]
+      }
+    },
+    "/admin/pilot-health": {
+      "get": {
+        "operationId": "pilot_health_admin_pilot_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotHealth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pilot Health",
+        "tags": [
+          "go-live"
         ]
       }
     },
@@ -84056,7 +84929,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SamplesIn"
+                "$ref": "#/components/schemas/api__routes__collector_ingest__SamplesIn"
               }
             }
           },
@@ -86807,6 +87680,186 @@
         "summary": "Focus Home",
         "tags": [
           "focus"
+        ]
+      }
+    },
+    "/go-live/plants/{plant_id}/facts": {
+      "get": {
+        "operationId": "get_facts_go_live_plants__plant_id__facts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoLiveFacts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Facts",
+        "tags": [
+          "go-live"
+        ]
+      }
+    },
+    "/go-live/plants/{plant_id}/rehearsal": {
+      "get": {
+        "operationId": "get_rehearsal_go_live_plants__plant_id__rehearsal_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Rehearsal",
+        "tags": [
+          "go-live"
+        ]
+      },
+      "post": {
+        "operationId": "post_rehearsal_go_live_plants__plant_id__rehearsal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RehearsalReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Rehearsal",
+        "tags": [
+          "go-live"
+        ]
+      }
+    },
+    "/go-live/plants/{plant_id}/rehearsal-setup": {
+      "get": {
+        "operationId": "get_setup_go_live_plants__plant_id__rehearsal_setup_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalSetup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Setup",
+        "tags": [
+          "go-live"
         ]
       }
     },
@@ -109846,6 +110899,104 @@
         ]
       }
     },
+    "/plants/{plant_id}/security": {
+      "get": {
+        "operationId": "get_security_plants__plant_id__security_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Security Plants  Plant Id  Security Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Security",
+        "tags": [
+          "permissions"
+        ]
+      },
+      "put": {
+        "operationId": "put_security_plants__plant_id__security_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Security Plants  Plant Id  Security Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Security",
+        "tags": [
+          "permissions"
+        ]
+      }
+    },
     "/plants/{plant_id}/sourcing": {
       "get": {
         "operationId": "plant_sourcing_plants__plant_id__sourcing_get",
@@ -110981,6 +112132,63 @@
           }
         },
         "summary": "Create Ticket",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/plants/{plant_id}/tickets/samples": {
+      "post": {
+        "operationId": "load_samples_plants__plant_id__tickets_samples_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__ticket_files__SamplesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TicketDetailOut"
+                  },
+                  "title": "Response Load Samples Plants  Plant Id  Tickets Samples Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Load Samples",
         "tags": [
           "tickets"
         ]
@@ -114505,6 +115713,46 @@
         ]
       }
     },
+    "/public/ticket-files/{token}": {
+      "get": {
+        "operationId": "download_public_ticket_files__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/public/unsubscribe": {
       "get": {
         "description": "What the link would turn off. Changes nothing (mail scanners open links).",
@@ -115976,6 +117224,192 @@
         ]
       }
     },
+    "/settings/links": {
+      "get": {
+        "operationId": "list_links_settings_links_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Links Settings Links Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Links",
+        "tags": [
+          "permissions"
+        ]
+      },
+      "post": {
+        "operationId": "make_link_settings_links_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__permissions__LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Make Link Settings Links Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Make Link",
+        "tags": [
+          "permissions"
+        ]
+      }
+    },
+    "/settings/links/{link_id}": {
+      "delete": {
+        "operationId": "revoke_link_settings_links__link_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Link",
+        "tags": [
+          "permissions"
+        ]
+      }
+    },
+    "/settings/permissions": {
+      "get": {
+        "operationId": "get_permissions_settings_permissions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Permissions Settings Permissions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Permissions",
+        "tags": [
+          "permissions"
+        ]
+      },
+      "put": {
+        "operationId": "put_permissions_settings_permissions_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverridesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Permissions Settings Permissions Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Permissions",
+        "tags": [
+          "permissions"
+        ]
+      }
+    },
     "/settings/security/sso": {
       "delete": {
         "operationId": "delete_sso_settings_settings_security_sso_delete",
@@ -116676,7 +118110,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SignoffOut"
+                  "$ref": "#/components/schemas/api__routes__sops__SignoffOut"
                 }
               }
             },
@@ -118708,6 +120142,113 @@
         ]
       }
     },
+    "/ticket-attachments/{attachment_id}": {
+      "delete": {
+        "operationId": "hide_file_ticket_attachments__attachment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Your Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hide File",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/ticket-attachments/{attachment_id}/link": {
+      "get": {
+        "operationId": "file_link_ticket_attachments__attachment_id__link_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attachment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attachment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__ticket_files__LinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "File Link",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/ticket-comments/{comment_id}": {
       "delete": {
         "operationId": "remove_comment_ticket_comments__comment_id__delete",
@@ -119198,6 +120739,89 @@
           }
         },
         "summary": "Add Comment",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/{ticket_id}/files": {
+      "post": {
+        "operationId": "upload_file_tickets__ticket_id__files_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Your Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "upload_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload File",
         "tags": [
           "tickets"
         ]

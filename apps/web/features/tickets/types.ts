@@ -71,6 +71,10 @@ export interface Attachment {
   preview: string | null;
   /** Demo files are labelled sample. */
   sample: boolean;
+  /** Signed in (brief 203): the bytes are on the server and opened through a short-lived link, never kept here. */
+  remote?: boolean;
+  /** A file just picked, waiting to be sent. Never stored. */
+  file?: Blob;
 }
 
 export interface TicketLink {

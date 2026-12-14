@@ -5,7 +5,7 @@
  * edited (shows "edited"); after 15 minutes it can only be struck through, so the record stays honest.
  */
 import Link from "next/link";
-import { useMemo, useRef, useState, type ClipboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Badge, Button, ButtonLink, Card, CardHeader, cx, EmptyState, Field, Select } from "@/components/ui/primitives";
 import { Loading } from "@/components/ui/states";
@@ -17,11 +17,19 @@ import {
 } from "./logic";
 import { RoutingPanel } from "@/features/teams/routing-panel";
 import { SidePanel } from "./side-panel";
+import { loadTicket, removeFileServer, SERVER_MODE } from "./server-store";
 import { ME, useNotices, useNowMs, usePeople, usePlaces, useTickets, useToday } from "./store";
 import { CLOSE_REASONS, STATUSES, WAIT_REASONS, type Activity, type Attachment, type CloseReason, type Ticket, type TicketStatus, type WaitReason } from "./types";
 
 export function TicketPage({ id }: { id: string }) {
-  const { ready, tickets, act, editComment, removeComment } = useTickets();
+  const { ready, tickets, act, editComment, removeComment, error } = useTickets();
+  // Signed in: the list has no timeline, so open this ticket's own record now and again while it is on screen.
+  useEffect(() => {
+    if (!SERVER_MODE) return;
+    void loadTicket(id);
+    const timer = window.setInterval(() => { if (!document.hidden) void loadTicket(id); }, 20_000);
+    return () => window.clearInterval(timer);
+  }, [id]);
   const { markRead } = useNotices();
   const people = usePeople();
   const places = usePlaces();
@@ -34,7 +42,7 @@ export function TicketPage({ id }: { id: string }) {
 
   if (!ready) return <Loading label="Loading ticket…" />;
   if (!t) {
-    return <EmptyState title="That ticket is not here" body="It may be restricted to its owner and assignees, or it was made in another browser (tickets are kept per browser until the API stores them)."
+    return <EmptyState title="That ticket is not here" body={SERVER_MODE ? "It may be restricted to its owner and assignees, or it is not in this plant." : "It may be restricted to its owner and assignees, or it was made in another browser (tickets are kept per browser until the API stores them)."}
       action={<ButtonLink href="/tickets" variant="primary">Back to tickets</ButtonLink>} />;
   }
   const canEdit = true; // everyone in the plant can comment and follow; edits to fields are recorded with who and when.
@@ -46,6 +54,7 @@ export function TicketPage({ id }: { id: string }) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4" onFocusCapture={unread}>
+      {error && <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">{error}</p>}
       <Breadcrumbs items={[{ label: "Tickets", href: "/tickets" }, ...(t.line_id ? [{ label: t.line_name ?? "Line", href: `/lines/${encodeURIComponent(t.line_id)}` }] : []),
         ...(t.machine_id ? [{ label: t.machine_name ?? "Machine", href: `/machines/${encodeURIComponent(t.machine_id)}` }] : []), { label: t.number }]} />
       <header className="space-y-2">
@@ -186,7 +195,7 @@ function EntryView({ a, t, ctx, numberToId, nowMs, onEdit, onRemove }: {
         <span className="text-ink">{a.text}</span>
         {a.note && <span>· {a.note}</span>}
         <span className="text-xs">{a.by.name} · {whenText(a.at)}</span>
-        {files.length > 0 && <span className="basis-full pl-3.5"><span className="flex flex-wrap gap-2">{files.map((f) => <AttachmentView key={f.id} a={f} />)}</span></span>}
+        {files.length > 0 && <span className="basis-full pl-3.5"><span className="flex flex-wrap gap-2">{files.map((f) => <AttachmentView key={f.id} a={f} onRemove={f.remote && f.by.name === ME.name ? () => void removeFileServer(t.id, f.id, ME) : undefined} />)}</span></span>}
       </li>
     );
   }
@@ -218,7 +227,7 @@ function EntryView({ a, t, ctx, numberToId, nowMs, onEdit, onRemove }: {
           <RichText text={a.note ?? ""} ctx={ctx} numberToId={numberToId} />
         </div>
       )}
-      {files.length > 0 && <div className="flex flex-wrap gap-2">{files.map((f) => <AttachmentView key={f.id} a={f} />)}</div>}
+      {files.length > 0 && <div className="flex flex-wrap gap-2">{files.map((f) => <AttachmentView key={f.id} a={f} onRemove={f.remote && f.by.name === ME.name ? () => void removeFileServer(t.id, f.id, ME) : undefined} />)}</div>}
     </li>
   );
 }

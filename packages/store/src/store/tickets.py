@@ -150,7 +150,7 @@ _COLS = """t.id, t.plant_id, t.number, t.title, t.description, t.kind, t.status,
   coalesce((select json_agg(json_build_object('user_id', a.user_id, 'name', a.user_name) order by a.user_name)
             from ticket_assignee a where a.ticket_id = t.id), '[]'::json) as assignees,
   (select count(*) from ticket_event e where e.ticket_id = t.id and e.kind = 'comment' and e.struck_at is null) as comment_count,
-  (select count(*) from ticket_attachment x where x.ticket_id = t.id) as attachment_count"""
+  (select count(*) from ticket_attachment x where x.ticket_id = t.id and x.hidden_at is null) as attachment_count"""
 
 
 def _ticket(row: Any) -> dict[str, Any]:
@@ -172,10 +172,14 @@ def get(s: TenantSession, ticket_id: UUID) -> dict[str, Any]:
            "where ticket_id = :id order by at, id", id=ticket_id)]
     out["attachments"] = [dict(x._mapping) for x in rows(
         s, "select id, event_id, name, mime, size_bytes, sample, created_by_name, created_at, "
-           "(preview_key is not null) as has_preview from ticket_attachment where ticket_id = :id order by created_at, id",
+           "(preview_key is not null) as has_preview from ticket_attachment where ticket_id = :id and hidden_at is null order by created_at, id",
         id=ticket_id)]
     out["links"] = [dict(x._mapping) for x in rows(
         s, "select id, kind, target, ref, label, href from ticket_link where ticket_id = :id order by created_at, id", id=ticket_id)]
+    out["signoffs"] = [dict(x._mapping) for x in rows(
+        s, "select so.id, so.team_id, tm.name as team_name, so.label, so.requested_at, so.requested_by as requested_by_id, so.requested_by_name, "
+           "so.done_at, so.done_by as done_by_id, so.done_by_name from ticket_signoff so join team tm on tm.id = so.team_id "
+           "where so.ticket_id = :id order by so.requested_at, so.id", id=ticket_id)]
     out["followers"] = [dict(x._mapping) for x in rows(
         s, "select user_id, user_name as name from ticket_follower where ticket_id = :id order by user_name", id=ticket_id)]
     return out
@@ -308,6 +312,8 @@ def create(s: TenantSession, plant_id: UUID, *, title: str, by: Person, owner: O
         raise _bad("TICKET_KIND_UNKNOWN", "unknown kind", kind=kind)
     if priority not in PRIORITIES:
         raise _bad("TICKET_PRIORITY_UNKNOWN", "unknown priority", priority=priority)
+    if one_or_none(s, "select 1 as x from plant where id = :p", p=plant_id) is None:
+        raise StoreNotFound(f"plant {plant_id} not found")      # a plant of another tenant is invisible (RLS), so it is a 404, not a ticket
     number = one_or_none(s, "insert into ticket_counter (tenant_id, plant_id, last_number) values (:t, :p, 1001) "
                             "on conflict (tenant_id, plant_id) do update set last_number = ticket_counter.last_number + 1 "
                             "returning last_number", t=s.tenant_id, p=plant_id).last_number
@@ -539,3 +545,63 @@ def set_following(s: TenantSession, ticket_id: UUID, me: Person, on: bool) -> di
     else:
         execute(s, "delete from ticket_follower where ticket_id = :tk and user_id = :u", tk=ticket_id, u=me[0])
     return get(s, ticket_id)
+
+
+# ---- files on the server (brief 203) --------------------------------------------------------------------------------
+
+def find_upload(s: TenantSession, ticket_id: UUID, upload_id: str) -> Optional[dict[str, Any]]:
+    """The file a phone already sent under this upload id (a retry after a dropped connection finds it)."""
+    r = one_or_none(s, "select id, name, mime, size_bytes, storage_key, preview_key from ticket_attachment "
+                       "where ticket_id = :tk and upload_id = :u and hidden_at is null", tk=ticket_id, u=upload_id)
+    return dict(r._mapping) if r else None
+
+
+def record_upload(s: TenantSession, ticket_id: UUID, by: Person, *, name: str, mime: str, size_bytes: int, storage_key: str,
+                  preview_key: Optional[str], upload_id: Optional[str]) -> UUID:
+    """Like ``add_attachment`` but returns the new file's id and remembers the upload id."""
+    t = add_attachment(s, ticket_id, by, name=name, mime=mime, size_bytes=size_bytes, storage_key=storage_key, preview_key=preview_key)
+    aid = t["attachments"][-1]["id"]
+    if upload_id:
+        execute(s, "update ticket_attachment set upload_id = :u where id = :id", u=upload_id, id=aid)
+    return aid
+
+
+def attachment_file(s: TenantSession, attachment_id: UUID) -> dict[str, Any]:
+    """A visible file's storage keys. Hidden files and files of tickets the caller may not open are not found."""
+    r = one_or_none(s, "select id, ticket_id, name, mime, size_bytes, storage_key, preview_key, created_by from ticket_attachment "
+                       "where id = :id and hidden_at is null", id=attachment_id)
+    if r is None:
+        raise StoreNotFound(f"file {attachment_id} not found")
+    return dict(r._mapping)
+
+
+def hide_attachment(s: TenantSession, attachment_id: UUID, by: Person, *, admin: bool = False) -> dict[str, Any]:
+    """Delete = hide. The row and the bytes stay for audit; the file stops showing and stops downloading.
+    Whoever added it or an admin may hide it."""
+    f = attachment_file(s, attachment_id)
+    if f["created_by"] != by[0] and not admin:
+        raise _blocked("TICKET_FILE_NOT_YOURS", "Only whoever added a file, or an admin, can remove it.")
+    execute(s, "update ticket_attachment set hidden_at = now(), hidden_by = :u, hidden_by_name = :n where id = :id", u=by[0], n=by[1][:120], id=attachment_id)
+    _event(s, f["ticket_id"], "attachment", f"Removed {f['name'][:200]}", by)
+    return get(s, f["ticket_id"])
+
+
+SAMPLE_LABEL = "sample"
+_SAMPLES = (
+    ("Sample: capper torque fault keeps stopping the line", "work_order", "high", "Stops of 3 to 6 minutes, twice a shift."),
+    ("Sample: label printer jams after changeover", "follow_up", "normal", "Operators clear it by hand. Check the roller wear."),
+    ("Sample: hold pallet 14 until Quality releases it", "quality_hold", "urgent", "Short fill found at the checkweigher."),
+    ("Sample: add a light curtain reset button at the case packer", "improvement", "low", "Asked for by the night crew."),
+)
+
+
+def load_samples(s: TenantSession, plant_id: UUID, by: Person) -> list[dict[str, Any]]:
+    """A few synthetic tickets, labelled sample, so a new plant can look around. Run twice it adds nothing the second time."""
+    if one_or_none(s, "select 1 as x from ticket where plant_id = :p and :l = any(labels) limit 1", p=plant_id, l=SAMPLE_LABEL):
+        return []
+    out = []
+    for title, kind, priority, text in _SAMPLES:
+        t = create(s, plant_id, title=title, by=by, owner=by, description=text, kind=kind, priority=priority, labels=[SAMPLE_LABEL],
+                   source={"kind": "manual", "label": "Sample"})
+        out.append(add_comment(s, t["id"], by, "Sample comment: this ticket is made up to show how a ticket looks.", people=[by]))
+    return out

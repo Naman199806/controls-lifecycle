@@ -95,6 +95,7 @@ from .routes.doctor import router as doctor_router
 from .routes.focus import router as focus_router
 from .routes.pipeline import router as pipeline_router
 from .routes.table_import import router as table_import_router
+from .routes.go_live import router as go_live_router
 from .routes.pilot_week import router as pilot_week_router
 from .routes.adoption import router as adoption_router
 from .routes.derived_stops import router as derived_stops_router
@@ -106,11 +107,13 @@ from .routes.job_notes import router as job_notes_router
 from .routes.sop_from_fix import router as sop_from_fix_router
 from .routes.kpi_check import router as kpi_check_router
 from .routes.tickets import router as tickets_router
+from .routes.ticket_files import public_router as ticket_files_public_router, router as ticket_files_router
 from .routes.routing import public_router as routing_public_router, router as routing_router
 from .routes.line_setup import router as line_setup_router
 from .routes.spares_book import router as spares_book_router
 from .routes.machine_record import router as machine_record_router
 from .routes.project_board import router as project_board_router
+from .routes.permissions import router as permissions_router
 
 
 def create_app() -> FastAPI:
@@ -141,7 +144,8 @@ def create_app() -> FastAPI:
         table_import_router, pilot_week_router, adoption_router, derived_stops_router,
         back_up_time_router, input_checks_router, what_changed_router,
         suggestions_router, job_notes_router, sop_from_fix_router, kpi_check_router,
-        tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router,
+        tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router, ticket_files_router, ticket_files_public_router, go_live_router,
+        permissions_router,
     ):
         app.include_router(r)
     register_readiness(app)

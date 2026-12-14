@@ -58,6 +58,13 @@ const e = (id: number, minsAgo: number, over: Partial<AuditEntry>): AuditEntry =
 
 export const MOCK_AUDIT: AuditPage = {
   items: [
+    // Brief 206: permission, link and ticket-routing changes, with device, IP and before/after (sample).
+    e(1015, 4, { source: "app", action: "permissions.changed", line_id: null, machine_id: null, target_table: "permission_override",
+      detail: { device: "desktop", ip: "203.0.113.9", before: { denied: 0 }, after: { denied: 1, rules: ["tickets.close:maintenance"] } } }),
+    e(1014, 9, { source: "app", action: "link.revoked", line_id: null, machine_id: null, target_table: "access_link", target_id: "l-guest",
+      detail: { device: "phone", ip: "198.51.100.4", before: { status: "active" }, after: { status: "revoked", kind: "guest" } } }),
+    e(1013, 12, { source: "api", action: "POST /tickets/{ticket_id}/route", method: "POST", route: "/tickets/{ticket_id}/route", status_code: 200,
+      line_id: null, machine_id: null, detail: { device: "phone", ip: "198.51.100.8" } }),
     e(1012, 17, { action: "loto_record.created", target_table: "loto_record", target_id: "0190f3c2-…-l0c1", detail: { op: "insert", status: "locked" } }),
     e(1011, 17, { source: "api", action: "POST /machines/{machine_id}/loto", method: "POST", route: "/machines/{machine_id}/loto",
       status_code: 201, request_id: "0190f3c2-9a0e-7c11-b2d4-5e6f7a8b9c0d", target_table: "machines", target_id: "mach-filler", detail: { principal: "user" } }),
