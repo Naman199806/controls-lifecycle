@@ -1,0 +1,36 @@
+"use client";
+/** Floor home (brief 205): five big buttons for gloves, the waiting-to-send badge, display and notification settings. */
+import Link from "next/link";
+import { cx } from "@/components/ui/primitives";
+import { useOutbox } from "./floor-outbox";
+import { waitingLabel } from "./outbox";
+import { DisplayToggles, InstallBanner, NotifyMe } from "./settings-bar";
+
+const TILE = "flex min-h-[56px] items-center justify-center rounded-lg border-2 px-4 py-4 text-lg font-bold text-center focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+export function FloorHome({ go }: { go: (v: string) => void }) {
+  const { items } = useOutbox();
+  const tiles: { v: string; label: string; primary?: boolean }[] = [
+    { v: "work", label: "My work", primary: true },
+    { v: "scan", label: "Scan machine", primary: true },
+    { v: "ticket", label: "New ticket with photo" },
+    { v: "board", label: "Shift board" },
+    { v: "book", label: "Line book for this machine" },
+  ];
+  return (
+    <div className="space-y-4" data-testid="floor-home">
+      <InstallBanner />
+      {items.length > 0 && (
+        <p role="status" data-testid="outbox-badge" className="rounded-lg border-2 border-accent bg-accent-soft px-3 py-2 text-base font-semibold text-ink">{waitingLabel(items.length)}</p>
+      )}
+      <div className="grid gap-3 sm:grid-cols-2 landscape:grid-cols-3">
+        {tiles.map((x) => (
+          <button key={x.v} type="button" onClick={() => go(x.v)}
+            className={cx(TILE, x.primary ? "border-transparent bg-accent text-accent-ink" : "border-ink/70 bg-surface text-ink")}>{x.label}</button>
+        ))}
+      </div>
+      <DisplayToggles />
+      <div className="flex flex-wrap items-center gap-2"><NotifyMe /><Link href="/floor/labels" className="min-h-12 content-center px-2 text-sm font-semibold underline">Print labels</Link></div>
+    </div>
+  );
+}

@@ -71,7 +71,7 @@ test.describe("floor app", () => {
     await page.goto(`/floor/t/${code}`);
     await expect(page.getByTestId("machine-card").getByRole("heading", { name: "Cap press" })).toBeVisible();
     await page.evaluate(async () => { await navigator.serviceWorker?.ready; });
-    await page.goto("/floor");
+    await page.goto("/floor?v=scan");
     await expect(page.getByRole("list", { name: "Recent machines" })).toContainText("Cap press");
 
     await context.setOffline(true);

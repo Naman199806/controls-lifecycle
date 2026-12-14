@@ -7,7 +7,7 @@ const PURPOSE: [prefix: string, line: string][] = [
   ["/lines", "Plants and lines: pick your line, then see its status, work and losses. For line owners and managers."],
   ["/plants", "One plant and its lines side by side. For plant managers."],
   ["/machines", "A machine's history, parts, faults and manuals. For maintenance and line owners."],
-  ["/floor", "Machines laid out as the floor looks, with status on each. For line owners and the floor team."],
+  ["/floor", "The phone app for the floor, with my work, machine scan and new tickets that still work offline. For maintenance, quality and controls."],
   ["/walkdown", "Record what you see on the floor, machine by machine. For maintenance walking the line."],
   ["/work-orders", "Planned and open maintenance work in one list. For maintenance planners and technicians."],
   ["/projects", "Plan work as boards, tables and timelines: a shutdown, a changeover, a CAPA, a line install. For engineers, line owners and plant managers."],
