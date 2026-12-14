@@ -41,7 +41,7 @@ test.describe("floor phone app", () => {
     await page.getByRole("button", { name: "Scan machine", exact: true }).click();
     await page.getByRole("textbox").fill("not a code");
     await page.getByRole("button", { name: "Open", exact: true }).click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.locator("main").getByRole("alert")).toBeVisible();
   });
 
   test("high contrast and text size toggles stick after a reload", async ({ page }) => {
@@ -56,10 +56,11 @@ test.describe("floor phone app", () => {
   test("tablet landscape: home tiles sit in three columns", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/floor");
-    const tiles = page.getByTestId("floor-home").getByRole("button", { name: /My work|Scan machine|New ticket with photo/ });
+    const tiles = page.getByTestId("floor-home").locator(".grid > button");
+    await expect(tiles.nth(2)).toBeVisible();
     const a = await tiles.nth(0).boundingBox();
     const c = await tiles.nth(2).boundingBox();
-    expect(a && c && Math.abs(a.y - c.y) < 2).toBeTruthy();
+    expect(a && c && Math.abs(a.y - c.y) < 2, JSON.stringify({ a, c })).toBeTruthy();
   });
 
   test("shift board and my work open", async ({ page }) => {

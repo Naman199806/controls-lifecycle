@@ -23,7 +23,7 @@ export function FloorHome({ go }: { go: (v: string) => void }) {
       {items.length > 0 && (
         <p role="status" data-testid="outbox-badge" className="rounded-lg border-2 border-accent bg-accent-soft px-3 py-2 text-base font-semibold text-ink">{waitingLabel(items.length)}</p>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 landscape:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:landscape:grid-cols-3">
         {tiles.map((x) => (
           <button key={x.v} type="button" onClick={() => go(x.v)}
             className={cx(TILE, x.primary ? "border-transparent bg-accent text-accent-ink" : "border-ink/70 bg-surface text-ink")}>{x.label}</button>
