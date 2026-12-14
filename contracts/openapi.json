@@ -20701,6 +20701,143 @@
         "title": "GenerateIn",
         "type": "object"
       },
+      "GoLiveFacts": {
+        "properties": {
+          "book_bottleneck_set": {
+            "title": "Book Bottleneck Set",
+            "type": "boolean"
+          },
+          "book_has_fault_codes_or_docs": {
+            "title": "Book Has Fault Codes Or Docs",
+            "type": "boolean"
+          },
+          "book_owner_set": {
+            "title": "Book Owner Set",
+            "type": "boolean"
+          },
+          "class_a_ready": {
+            "title": "Class A Ready",
+            "type": "integer"
+          },
+          "class_a_total": {
+            "title": "Class A Total",
+            "type": "integer"
+          },
+          "class_a_with_owner": {
+            "title": "Class A With Owner",
+            "type": "integer"
+          },
+          "connections_mapped": {
+            "title": "Connections Mapped",
+            "type": "integer"
+          },
+          "data_simulated": {
+            "title": "Data Simulated",
+            "type": "boolean"
+          },
+          "first_downtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Downtime Minutes"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "lines_set_up": {
+            "title": "Lines Set Up",
+            "type": "integer"
+          },
+          "lines_total": {
+            "title": "Lines Total",
+            "type": "integer"
+          },
+          "people_invited": {
+            "title": "People Invited",
+            "type": "integer"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "roles_in_use": {
+            "title": "Roles In Use",
+            "type": "integer"
+          },
+          "shift_count": {
+            "title": "Shift Count",
+            "type": "integer"
+          },
+          "shifts_with_data": {
+            "title": "Shifts With Data",
+            "type": "integer"
+          },
+          "signals_live": {
+            "title": "Signals Live",
+            "type": "integer"
+          },
+          "signals_mapped": {
+            "title": "Signals Mapped",
+            "type": "integer"
+          },
+          "teams_total": {
+            "title": "Teams Total",
+            "type": "integer"
+          },
+          "tickets_accepted": {
+            "title": "Tickets Accepted",
+            "type": "integer"
+          },
+          "tickets_routed": {
+            "title": "Tickets Routed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "line_id",
+          "shift_count",
+          "lines_total",
+          "lines_set_up",
+          "class_a_total",
+          "class_a_ready",
+          "teams_total",
+          "class_a_with_owner",
+          "connections_mapped",
+          "signals_mapped",
+          "signals_live",
+          "shifts_with_data",
+          "first_downtime_minutes",
+          "tickets_routed",
+          "tickets_accepted",
+          "book_owner_set",
+          "book_bottleneck_set",
+          "book_has_fault_codes_or_docs",
+          "people_invited",
+          "roles_in_use",
+          "data_simulated"
+        ],
+        "title": "GoLiveFacts",
+        "type": "object"
+      },
       "GuestCommentIn": {
         "properties": {
           "text": {
@@ -44610,6 +44747,128 @@
         "title": "PilotEvidenceOut",
         "type": "object"
       },
+      "PilotHealth": {
+        "properties": {
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          },
+          "pilots": {
+            "items": {
+              "$ref": "#/components/schemas/PilotHealthRow"
+            },
+            "title": "Pilots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "pilots"
+        ],
+        "title": "PilotHealth",
+        "type": "object"
+      },
+      "PilotHealthRow": {
+        "properties": {
+          "days_since_data": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Since Data"
+          },
+          "downtime_minutes_week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downtime Minutes Week"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "oee_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee Pct"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "people_active_week": {
+            "title": "People Active Week",
+            "type": "integer"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "quiet": {
+            "title": "Quiet",
+            "type": "boolean"
+          },
+          "quiet_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quiet Reason"
+          },
+          "shifts_with_data": {
+            "title": "Shifts With Data",
+            "type": "integer"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_id",
+          "tenant",
+          "plant",
+          "line",
+          "days_since_data",
+          "open_tickets",
+          "people_active_week",
+          "oee_pct",
+          "downtime_minutes_week",
+          "shifts_with_data",
+          "quiet",
+          "quiet_reason",
+          "simulated"
+        ],
+        "title": "PilotHealthRow",
+        "type": "object"
+      },
       "PilotIn": {
         "properties": {
           "capture_baseline": {
@@ -55005,6 +55264,206 @@
         "title": "RefreshOut",
         "type": "object"
       },
+      "RehearsalCheck": {
+        "properties": {
+          "detail": {
+            "maxLength": 500,
+            "title": "Detail",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "ok",
+          "detail"
+        ],
+        "title": "RehearsalCheck",
+        "type": "object"
+      },
+      "RehearsalOut": {
+        "properties": {
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RehearsalReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "report"
+        ],
+        "title": "RehearsalOut",
+        "type": "object"
+      },
+      "RehearsalReport": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/RehearsalCheck"
+            },
+            "maxItems": 200,
+            "title": "Checks",
+            "type": "array"
+          },
+          "generated_at": {
+            "maxLength": 40,
+            "title": "Generated At",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 300,
+            "title": "Label",
+            "type": "string"
+          },
+          "passed": {
+            "minimum": 0.0,
+            "title": "Passed",
+            "type": "integer"
+          },
+          "plant_id": {
+            "maxLength": 64,
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "shift": {
+            "$ref": "#/components/schemas/RehearsalShift"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/RehearsalStation"
+            },
+            "maxItems": 200,
+            "title": "Stations",
+            "type": "array"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "simulated",
+          "generated_at",
+          "plant_id",
+          "stations",
+          "checks",
+          "passed",
+          "total",
+          "shift"
+        ],
+        "title": "RehearsalReport",
+        "type": "object"
+      },
+      "RehearsalSetup": {
+        "properties": {
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/SetupStation"
+            },
+            "title": "Stations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "stations"
+        ],
+        "title": "RehearsalSetup",
+        "type": "object"
+      },
+      "RehearsalShift": {
+        "properties": {
+          "downtime_minutes": {
+            "minimum": 0.0,
+            "title": "Downtime Minutes",
+            "type": "integer"
+          },
+          "good_count": {
+            "minimum": 0.0,
+            "title": "Good Count",
+            "type": "integer"
+          },
+          "hours": {
+            "maximum": 48.0,
+            "minimum": 0.0,
+            "title": "Hours",
+            "type": "number"
+          },
+          "stops": {
+            "minimum": 0.0,
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hours",
+          "stops",
+          "downtime_minutes",
+          "good_count"
+        ],
+        "title": "RehearsalShift",
+        "type": "object"
+      },
+      "RehearsalStation": {
+        "properties": {
+          "detail": {
+            "maxLength": 500,
+            "title": "Detail",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "tags": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Tags",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "tags",
+          "ok",
+          "detail"
+        ],
+        "title": "RehearsalStation",
+        "type": "object"
+      },
       "RejectBody": {
         "properties": {
           "reason": {
@@ -61556,6 +62015,58 @@
           "ready"
         ],
         "title": "SetupOut",
+        "type": "object"
+      },
+      "SetupStation": {
+        "properties": {
+          "machines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/SetupTag"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "machines",
+          "tags"
+        ],
+        "title": "SetupStation",
+        "type": "object"
+      },
+      "SetupTag": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "role",
+          "machine"
+        ],
+        "title": "SetupTag",
         "type": "object"
       },
       "ShareIn": {
@@ -79408,6 +79919,27 @@
         ]
       }
     },
+    "/admin/pilot-health": {
+      "get": {
+        "operationId": "pilot_health_admin_pilot_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotHealth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pilot Health",
+        "tags": [
+          "go-live"
+        ]
+      }
+    },
     "/admin/pilots": {
       "get": {
         "operationId": "list_live_pilots_admin_pilots_get",
@@ -86610,6 +87142,186 @@
         "summary": "Focus Home",
         "tags": [
           "focus"
+        ]
+      }
+    },
+    "/go-live/plants/{plant_id}/facts": {
+      "get": {
+        "operationId": "get_facts_go_live_plants__plant_id__facts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoLiveFacts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Facts",
+        "tags": [
+          "go-live"
+        ]
+      }
+    },
+    "/go-live/plants/{plant_id}/rehearsal": {
+      "get": {
+        "operationId": "get_rehearsal_go_live_plants__plant_id__rehearsal_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Rehearsal",
+        "tags": [
+          "go-live"
+        ]
+      },
+      "post": {
+        "operationId": "post_rehearsal_go_live_plants__plant_id__rehearsal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RehearsalReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Rehearsal",
+        "tags": [
+          "go-live"
+        ]
+      }
+    },
+    "/go-live/plants/{plant_id}/rehearsal-setup": {
+      "get": {
+        "operationId": "get_setup_go_live_plants__plant_id__rehearsal_setup_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalSetup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Setup",
+        "tags": [
+          "go-live"
         ]
       }
     },

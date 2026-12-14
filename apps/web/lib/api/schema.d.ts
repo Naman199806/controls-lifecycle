@@ -248,6 +248,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/pilot-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pilot Health */
+        get: operations["pilot_health_admin_pilot_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/pilots": {
         parameters: {
             query?: never;
@@ -2392,6 +2409,58 @@ export interface paths {
         };
         /** Focus Home */
         get: operations["focus_home_focus_home_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/go-live/plants/{plant_id}/facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Facts */
+        get: operations["get_facts_go_live_plants__plant_id__facts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/go-live/plants/{plant_id}/rehearsal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rehearsal */
+        get: operations["get_rehearsal_go_live_plants__plant_id__rehearsal_get"];
+        put?: never;
+        /** Post Rehearsal */
+        post: operations["post_rehearsal_go_live_plants__plant_id__rehearsal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/go-live/plants/{plant_id}/rehearsal-setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Setup */
+        get: operations["get_setup_go_live_plants__plant_id__rehearsal_setup_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -19603,6 +19672,55 @@ export interface components {
             /** @description Value of a recovered minute; default: each machine's downtime cost per hour / 60 */
             value?: components["schemas"]["ValuePerMinute"] | null;
         };
+        /** GoLiveFacts */
+        GoLiveFacts: {
+            /** Book Bottleneck Set */
+            book_bottleneck_set: boolean;
+            /** Book Has Fault Codes Or Docs */
+            book_has_fault_codes_or_docs: boolean;
+            /** Book Owner Set */
+            book_owner_set: boolean;
+            /** Class A Ready */
+            class_a_ready: number;
+            /** Class A Total */
+            class_a_total: number;
+            /** Class A With Owner */
+            class_a_with_owner: number;
+            /** Connections Mapped */
+            connections_mapped: number;
+            /** Data Simulated */
+            data_simulated: boolean;
+            /** First Downtime Minutes */
+            first_downtime_minutes: number | null;
+            /** Line Id */
+            line_id: string | null;
+            /** Lines Set Up */
+            lines_set_up: number;
+            /** Lines Total */
+            lines_total: number;
+            /** People Invited */
+            people_invited: number;
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Roles In Use */
+            roles_in_use: number;
+            /** Shift Count */
+            shift_count: number;
+            /** Shifts With Data */
+            shifts_with_data: number;
+            /** Signals Live */
+            signals_live: number;
+            /** Signals Mapped */
+            signals_mapped: number;
+            /** Teams Total */
+            teams_total: number;
+            /** Tickets Accepted */
+            tickets_accepted: number;
+            /** Tickets Routed */
+            tickets_routed: number;
+        };
         /** GuestCommentIn */
         GuestCommentIn: {
             /** Text */
@@ -27963,6 +28081,42 @@ export interface components {
              */
             value: number | null;
         };
+        /** PilotHealth */
+        PilotHealth: {
+            /** Generated At */
+            generated_at: string;
+            /** Pilots */
+            pilots: components["schemas"]["PilotHealthRow"][];
+        };
+        /** PilotHealthRow */
+        PilotHealthRow: {
+            /** Days Since Data */
+            days_since_data: number | null;
+            /** Downtime Minutes Week */
+            downtime_minutes_week: number | null;
+            /** Line */
+            line: string;
+            /** Oee Pct */
+            oee_pct: number | null;
+            /** Open Tickets */
+            open_tickets: number;
+            /** People Active Week */
+            people_active_week: number;
+            /** Plan Id */
+            plan_id: string;
+            /** Plant */
+            plant: string;
+            /** Quiet */
+            quiet: boolean;
+            /** Quiet Reason */
+            quiet_reason: string | null;
+            /** Shifts With Data */
+            shifts_with_data: number;
+            /** Simulated */
+            simulated: boolean;
+            /** Tenant */
+            tenant: string;
+        };
         /** PilotIn */
         PilotIn: {
             /**
@@ -31583,6 +31737,70 @@ export interface components {
             /** Written */
             written: number;
         };
+        /** RehearsalCheck */
+        RehearsalCheck: {
+            /** Detail */
+            detail: string;
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
+        };
+        /** RehearsalOut */
+        RehearsalOut: {
+            report: components["schemas"]["RehearsalReport"] | null;
+        };
+        /** RehearsalReport */
+        RehearsalReport: {
+            /** Checks */
+            checks: components["schemas"]["RehearsalCheck"][];
+            /** Generated At */
+            generated_at: string;
+            /** Label */
+            label: string;
+            /** Passed */
+            passed: number;
+            /** Plant Id */
+            plant_id: string;
+            shift: components["schemas"]["RehearsalShift"];
+            /** Simulated */
+            simulated: boolean;
+            /** Stations */
+            stations: components["schemas"]["RehearsalStation"][];
+            /** Total */
+            total: number;
+        };
+        /** RehearsalSetup */
+        RehearsalSetup: {
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Stations */
+            stations: components["schemas"]["SetupStation"][];
+        };
+        /** RehearsalShift */
+        RehearsalShift: {
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Good Count */
+            good_count: number;
+            /** Hours */
+            hours: number;
+            /** Stops */
+            stops: number;
+        };
+        /** RehearsalStation */
+        RehearsalStation: {
+            /** Detail */
+            detail: string;
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
+            /** Tags */
+            tags: number;
+        };
         /** RejectBody */
         RejectBody: {
             /** Reason */
@@ -33925,6 +34143,24 @@ export interface components {
             step: number;
             /** Unassigned */
             unassigned: components["schemas"]["SetupMachineOut"][];
+        };
+        /** SetupStation */
+        SetupStation: {
+            /** Machines */
+            machines: string[];
+            /** Name */
+            name: string;
+            /** Tags */
+            tags: components["schemas"]["SetupTag"][];
+        };
+        /** SetupTag */
+        SetupTag: {
+            /** Address */
+            address: string;
+            /** Machine */
+            machine: string;
+            /** Role */
+            role: string;
         };
         /** ShareIn */
         ShareIn: {
@@ -40455,6 +40691,26 @@ export interface operations {
             };
         };
     };
+    pilot_health_admin_pilot_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotHealth"];
+                };
+            };
+        };
+    };
     list_live_pilots_admin_pilots_get: {
         parameters: {
             query?: {
@@ -44904,6 +45160,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FocusHomeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_facts_go_live_plants__plant_id__facts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoLiveFacts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rehearsal_go_live_plants__plant_id__rehearsal_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehearsalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_rehearsal_go_live_plants__plant_id__rehearsal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RehearsalReport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehearsalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_setup_go_live_plants__plant_id__rehearsal_setup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehearsalSetup"];
                 };
             };
             /** @description Validation Error */
