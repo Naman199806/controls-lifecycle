@@ -993,6 +993,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /notifications/channels/{channel}/test": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
  "POST /notifications/deliveries/{delivery_id}/retry": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1276,6 +1280,10 @@
  "POST /public/sandbox/ask": {
   "status": "scope_only",
   "why": "public by design: the token is the access"
+ },
+ "POST /public/unsubscribe": {
+  "status": "scope_only",
+  "why": "public: a signed one-time unsubscribe token decides"
  },
  "POST /quotes/{quote_id}/sign": {
   "status": "scope_only",
@@ -1659,6 +1667,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PUT /me/notification-modes": {
+  "status": "scope_only",
+  "why": "a person's own notification choices; signed-in user only"
+ },
  "PUT /me/notifications": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1686,6 +1698,14 @@
  "PUT /notifications/channels/{channel}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /notifications/channels/{channel}/enabled": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
+ "PUT /notifications/settings": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
  },
  "PUT /oem-sharing/{org_id}": {
   "status": "scope_only",
