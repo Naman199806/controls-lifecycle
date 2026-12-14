@@ -40750,6 +40750,55 @@
         "title": "OtherPlantOut",
         "type": "object"
       },
+      "OverrideIn": {
+        "properties": {
+          "action": {
+            "maxLength": 80,
+            "title": "Action",
+            "type": "string"
+          },
+          "role": {
+            "maxLength": 40,
+            "title": "Role",
+            "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          }
+        },
+        "required": [
+          "action",
+          "role"
+        ],
+        "title": "OverrideIn",
+        "type": "object"
+      },
+      "OverridesIn": {
+        "properties": {
+          "overrides": {
+            "items": {
+              "$ref": "#/components/schemas/OverrideIn"
+            },
+            "maxItems": 400,
+            "title": "Overrides",
+            "type": "array"
+          }
+        },
+        "required": [
+          "overrides"
+        ],
+        "title": "OverridesIn",
+        "type": "object"
+      },
       "OwnedList": {
         "properties": {
           "handover_required": {
@@ -60872,6 +60921,21 @@
         "title": "SectionOut",
         "type": "object"
       },
+      "SecurityIn": {
+        "properties": {
+          "session_timeout_minutes": {
+            "maximum": 1440.0,
+            "minimum": 15.0,
+            "title": "Session Timeout Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_timeout_minutes"
+        ],
+        "title": "SecurityIn",
+        "type": "object"
+      },
       "SelectionMatchIn": {
         "additionalProperties": false,
         "properties": {
@@ -76508,6 +76572,67 @@
           "machine_id"
         ],
         "title": "RecordOut",
+        "type": "object"
+      },
+      "api__routes__permissions__LinkIn": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "maximum": 365.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "kind": {
+            "enum": [
+              "board",
+              "guest"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Label",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_id",
+          "kind",
+          "your_name"
+        ],
+        "title": "LinkIn",
         "type": "object"
       },
       "api__routes__problem_reports__CheckIn": {
@@ -109417,6 +109542,104 @@
         ]
       }
     },
+    "/plants/{plant_id}/security": {
+      "get": {
+        "operationId": "get_security_plants__plant_id__security_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Security Plants  Plant Id  Security Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Security",
+        "tags": [
+          "permissions"
+        ]
+      },
+      "put": {
+        "operationId": "put_security_plants__plant_id__security_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Security Plants  Plant Id  Security Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Security",
+        "tags": [
+          "permissions"
+        ]
+      }
+    },
     "/plants/{plant_id}/sourcing": {
       "get": {
         "operationId": "plant_sourcing_plants__plant_id__sourcing_get",
@@ -115462,6 +115685,192 @@
         "summary": "Put Compliance Settings",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/settings/links": {
+      "get": {
+        "operationId": "list_links_settings_links_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Links Settings Links Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Links",
+        "tags": [
+          "permissions"
+        ]
+      },
+      "post": {
+        "operationId": "make_link_settings_links_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__permissions__LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Make Link Settings Links Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Make Link",
+        "tags": [
+          "permissions"
+        ]
+      }
+    },
+    "/settings/links/{link_id}": {
+      "delete": {
+        "operationId": "revoke_link_settings_links__link_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Link",
+        "tags": [
+          "permissions"
+        ]
+      }
+    },
+    "/settings/permissions": {
+      "get": {
+        "operationId": "get_permissions_settings_permissions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Permissions Settings Permissions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Permissions",
+        "tags": [
+          "permissions"
+        ]
+      },
+      "put": {
+        "operationId": "put_permissions_settings_permissions_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverridesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Permissions Settings Permissions Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Permissions",
+        "tags": [
+          "permissions"
         ]
       }
     },
