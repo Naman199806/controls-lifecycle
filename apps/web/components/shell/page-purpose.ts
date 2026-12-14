@@ -37,6 +37,7 @@ const PURPOSE: [prefix: string, line: string][] = [
   ["/migrate", "Move your history over from another system. For admins and engineers."],
   ["/workspace", "Handover and review items in one place. For line owners and shift leads."],
   ["/onboard", "Get your first line live. For owners setting up a pilot."],
+  ["/go-live", "From signed up to the first real downtime number in a day. For controls engineers and line owners."],
   ["/it-review", "What IT needs to check before a pilot. For IT reviewers."],
 ];
 
