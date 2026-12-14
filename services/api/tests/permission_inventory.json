@@ -169,6 +169,14 @@
   "needs": "tickets.comment",
   "status": "pending"
  },
+ "PATCH /book/changes/{change_id}": {
+  "needs": "line_book.propose_change",
+  "status": "pending"
+ },
+ "PATCH /book/pages/{page_id}": {
+  "needs": "line_book.edit_general",
+  "status": "pending"
+ },
  "PATCH /case-studies/{study_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -332,6 +340,42 @@
  "POST /assets/proposals/{extraction_id}/accept": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /book/acks/{ack_id}/ack": {
+  "status": "scope_only",
+  "why": "a person acknowledges their own read-and-understood; signed-in user only"
+ },
+ "POST /book/changes/{change_id}/comments": {
+  "needs": "line_book.propose_change",
+  "status": "pending"
+ },
+ "POST /book/changes/{change_id}/decisions": {
+  "status": "scope_only",
+  "why": "approval rights per section type are checked by the line book approval rules (line_book.approve.<section>) inside the route"
+ },
+ "POST /book/changes/{change_id}/submit": {
+  "needs": "line_book.propose_change",
+  "status": "pending"
+ },
+ "POST /book/changes/{change_id}/withdraw": {
+  "needs": "line_book.propose_change",
+  "status": "pending"
+ },
+ "POST /book/pages/{page_id}/archive": {
+  "needs": "line_book.edit_general",
+  "status": "pending"
+ },
+ "POST /book/pages/{page_id}/sections": {
+  "needs": "line_book.edit_general",
+  "status": "pending"
+ },
+ "POST /book/sections/{section_id}/changes": {
+  "needs": "line_book.propose_change",
+  "status": "pending"
+ },
+ "POST /book/sections/{section_id}/revert": {
+  "needs": "line_book.edit_general",
+  "status": "pending"
  },
  "POST /bulletin-alerts/{match_id}/decision": {
   "status": "scope_only",
@@ -1121,6 +1165,14 @@
   "needs": "routing.edit",
   "status": "pending"
  },
+ "POST /plants/{plant_id}/book/pages": {
+  "needs": "line_book.edit_general",
+  "status": "pending"
+ },
+ "POST /plants/{plant_id}/book/settings/{type_key}/make-general": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
  "POST /plants/{plant_id}/lines": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1575,6 +1627,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PUT /book/sections/{section_id}": {
+  "needs": "line_book.edit_general",
+  "status": "pending"
+ },
  "PUT /cad/parts/{part_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1722,6 +1778,10 @@
  "PUT /plans/{plan_id}/criteria": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /plants/{plant_id}/book/settings/{type_key}": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
  },
  "PUT /plants/{plant_id}/referral": {
   "status": "scope_only",

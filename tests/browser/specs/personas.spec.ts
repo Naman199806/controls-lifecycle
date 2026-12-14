@@ -73,7 +73,7 @@ test.describe("personas", () => {
     await page.getByRole("main").getByRole("link", { name: "Open the line" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
     await expect(page.getByRole("heading", { level: 1, name: LINE.name })).toBeVisible();
-    await expect(await openSections(page, ["My line", "Fix", "Improve"])).toHaveText(["Home", "Plants and lines", "Machines", "Floor view", "Walkdown",
+    await expect(await openSections(page, ["My line", "Fix", "Improve"])).toHaveText(["Home", "Plants and lines", "Machines", "Floor view", "Walkdown", "Line book",
       "Work orders", "Incidents",
       /^Review/, /^Alerts/, "Reports", ...DATA_ADMIN]);
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("engineer");

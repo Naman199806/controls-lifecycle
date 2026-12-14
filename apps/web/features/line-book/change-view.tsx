@@ -45,10 +45,10 @@ function Body({ c, reload }: { c: ChangeDetail; reload: () => void }) {
       {c.stale && <p role="alert" className="mb-4 rounded-md border border-accent/40 bg-accent-soft px-3 py-2 text-sm">Another change was published to this section after this one was started. Review it against version {c.current_version} before it goes on.</p>}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader title="What changes" subtitle={c.diff?.summary} />
-            <div className="p-4">
+            <div className="min-w-0 p-4">
               {c.kind === "make_general" ? <p className="text-sm text-ink">{c.reason}</p>
                 : c.diff ? (c.diff.kind === "rich_text" ? <TextDiff lines={c.diff.lines} /> : <DiffTable columns={c.diff.columns} rows={c.diff.rows} />) : null}
             </div>
