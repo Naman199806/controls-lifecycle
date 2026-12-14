@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Button, Card, CardHeader, Field, Input, Select } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, Field, Input, Select, cx } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import {
@@ -16,6 +16,9 @@ import {
   paybackLine, parseAmount, pct, targetLine,
 } from "./logic";
 import { Timeline } from "./timeline";
+import { ProjectBoard } from "./project-board";
+import { ProjectHome } from "./project-home";
+import type { Layout } from "./board-types";
 import { HowWeGotThis } from "@/features/impact/how-we-got-this";
 import { impactHeadline } from "@/features/impact/logic";
 import type { Impact, Milestone, ProjectDetail, Result, Status } from "./types";
@@ -188,6 +191,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<unknown>(null);
   const [doneOn, setDoneOn] = useState("");
+  const [tab, setTab] = useState<"home" | Layout>("home");
   if (load.error != null) return <ErrorNotice error={load.error} />;
   const p = local ?? load.data;
   if (!p) return <SkeletonRows rows={6} label="Loading project" />;
@@ -209,6 +213,15 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         {p.status === "done" && <Button disabled={busy} onClick={() => change(() => setStatus(p.id, "in_progress"))}>Reopen</Button>}
       </div>
       {err != null && <ErrorNotice error={err} />}
+      <div role="tablist" aria-label="Project sections" className="flex flex-wrap gap-2">
+        {([["home", "Home"], ["board", "Board"], ["table", "Table"], ["timeline", "Timeline"]] as const).map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            className={cx("h-10 rounded-md border px-4 text-sm", tab === k ? "border-accent bg-accent text-white" : "border-line bg-surface text-ink hover:bg-surface-sunken")}>{label}</button>
+        ))}
+      </div>
+      {tab !== "home" && <ProjectBoard key={tab} projectId={p.id} title={p.title} initial={tab} milestones={p.milestones.map((m) => ({ id: m.id, title: m.title, due_date: m.due_date, done_on: m.done_on }))} />}
+      {tab === "home" && <ProjectHome p={p} />}
+      {tab === "home" && <>
       {p.description && <p className="max-w-3xl text-sm text-ink-muted">{p.description}</p>}
       {p.result && <ResultCard r={p.result} busy={busy} onRecheck={() => change(() => recheckResult(p.id))} />}
       {!p.result && p.status === "done" && <p className="text-sm text-ink-muted">No result saved yet.</p>}
@@ -218,6 +231,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         <Timelines p={p} onSaved={setLocal} />
         <Updates p={p} onSaved={setLocal} />
       </div>
+      </>}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Button, Card, Field, Input, Select } from "@/components/ui/primitives";
+import { useTicketProjects } from "@/features/projects/board-store";
 import { Avatar } from "./bits";
 import { KIND_LABEL, LINK_LABEL, PRIORITY_LABEL, type Change } from "./logic";
 import { ME, usePeople, usePlaces } from "./store";
@@ -26,6 +27,7 @@ export function SidePanel({ t, all, apply, canEdit }: {
   const [linkTo, setLinkTo] = useState("");
   const [linkText, setLinkText] = useState("");
   const [error, setError] = useState("");
+  const projects = useTicketProjects(t.id);
   const run = (c: Change) => setError(apply(c) ?? "");
   const following = t.followers.some((f) => f.id === ME.id);
   const labelPool = [...new Set([...DEFAULT_LABELS, ...all.flatMap((x) => x.labels)])].sort();
@@ -152,7 +154,11 @@ export function SidePanel({ t, all, apply, canEdit }: {
           <p className="text-xs text-ink-faint">Spares for this line come with brief 198. Until then, a note.</p>
         </Row>
         <Row label="Project">
-          <p className="text-sm">{t.project ?? <span className="text-ink-muted">None. Projects fill this in (brief 201).</span>}</p>
+          {projects.length === 0
+            ? <p className="text-sm text-ink-muted">{t.project ?? "Not in a project (brief 201). Add it from a project's board with #."}</p>
+            : <ul aria-label="Projects" className="space-y-1">{projects.map((p) => (
+              <li key={p.project_id} className="text-sm"><Link className="text-accent-strong hover:underline" href={p.href}>{p.title}</Link>
+                <span className="block text-xs text-ink-muted">Status in the project: {p.status}</span></li>))}</ul>}
         </Row>
         <Row label="Visibility">
           <label className="flex min-h-9 items-start gap-2 text-sm">

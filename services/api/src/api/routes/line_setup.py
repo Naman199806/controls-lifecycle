@@ -128,7 +128,7 @@ class NewLineIn(BaseModel):
     copy_from_line_id: Optional[UUID] = Field(None, description="Copy stations and machines from this line as a template")
 
 
-class MachineOut(BaseModel):
+class SetupMachineOut(BaseModel):
     id: UUID
     name: str
     station_id: Optional[UUID]
@@ -148,7 +148,7 @@ class StationOut(BaseModel):
     position: int
     is_bottleneck: bool
     buffer_after: Optional[int]
-    machines: list[MachineOut]
+    machines: list[SetupMachineOut]
 
 
 class CheckOut(BaseModel):
@@ -170,7 +170,7 @@ class SetupOut(BaseModel):
     sample: bool
     finished_at: Optional[datetime]
     stations: list[StationOut]
-    unassigned: list[MachineOut]
+    unassigned: list[SetupMachineOut]
     checklist: list[CheckOut]
     ready: bool = Field(description="True when Finish is allowed (a station and a machine exist)")
 
@@ -186,8 +186,8 @@ class UnfinishedOut(BaseModel):
     step: int
 
 
-def _machine(m) -> MachineOut:
-    return MachineOut(id=m.id, name=m.name, station_id=m.station_id, position=m.position, vendor=m.vendor,
+def _machine(m) -> SetupMachineOut:
+    return SetupMachineOut(id=m.id, name=m.name, station_id=m.station_id, position=m.position, vendor=m.vendor,
                       model=m.model, category=m.category, catalog_number=m.catalog_number, serial=m.serial,
                       install_year=m.install_year, criticality_class=m.criticality_class)
 
@@ -243,8 +243,8 @@ def put_stations(line_id: UUID, body: StationsIn, principal=Depends(require("pla
         return setup_out(line_setup.save_stations(s, line_id, items, step=body.step))
 
 
-@router.post("/lines/{line_id}/setup/machines", status_code=201, response_model=MachineOut)
-def post_machine(line_id: UUID, body: MachineBody, principal=Depends(require("plant:write"))) -> MachineOut:
+@router.post("/lines/{line_id}/setup/machines", status_code=201, response_model=SetupMachineOut)
+def post_machine(line_id: UUID, body: MachineBody, principal=Depends(require("plant:write"))) -> SetupMachineOut:
     from store import line_setup
 
     m = line_setup.MachineIn(name=body.name, station_id=body.station_id, vendor=full_vendor(body.vendor),
@@ -254,8 +254,8 @@ def post_machine(line_id: UUID, body: MachineBody, principal=Depends(require("pl
         return _machine(line_setup.add_machine(s, line_id, m))
 
 
-@router.patch("/machines/{machine_id}/setup", response_model=MachineOut)
-def patch_machine(machine_id: UUID, body: MachinePatch, principal=Depends(require("plant:write"))) -> MachineOut:
+@router.patch("/machines/{machine_id}/setup", response_model=SetupMachineOut)
+def patch_machine(machine_id: UUID, body: MachinePatch, principal=Depends(require("plant:write"))) -> SetupMachineOut:
     from store import line_setup
 
     sent = body.model_dump(exclude_unset=True)
