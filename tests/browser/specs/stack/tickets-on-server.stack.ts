@@ -57,9 +57,9 @@ test("a comment and a file are saved on the server: they survive a reload", asyn
   await page.getByLabel("Attach files").setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from("oil on the housing, synthetic") });
   await page.getByRole("textbox", { name: "Comment" }).fill(`Photo of the leak ${RUN}`);
   await page.getByRole("button", { name: "Comment", exact: true }).click();
-  await expect(page.getByRole("button", { name })).toBeVisible();
+  await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
   await page.goto(url);
-  await expect(page.getByRole("button", { name })).toBeVisible();   // read back from the server's file store
+  await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();   // read back from the server's file store
 });
 
 test("nothing about tickets is kept in this browser", async () => {
