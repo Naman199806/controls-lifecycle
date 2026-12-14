@@ -10,6 +10,7 @@ const PURPOSE: [prefix: string, line: string][] = [
   ["/floor", "Machines laid out as the floor looks, with status on each. For line owners and the floor team."],
   ["/walkdown", "Record what you see on the floor, machine by machine. For maintenance walking the line."],
   ["/work-orders", "Planned and open maintenance work in one list. For maintenance planners and technicians."],
+  ["/book", "Contacts, settings, recipes and safety rules per line and machine; changes to how it runs are approved. For everyone in the plant."],
   ["/projects", "Plan work as boards, tables and timelines: a shutdown, a changeover, a CAPA, a line install. For engineers, line owners and plant managers."],
   ["/tickets", "Every problem as one ticket with owner, assignee, comments and files. For everyone in the plant."],
   ["/incidents", "Every stop and what was done about it. For maintenance and line owners."],

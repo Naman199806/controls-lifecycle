@@ -10,7 +10,7 @@ import type { ActiveSection, MoreGroup, Section } from "../lines/tabs";
 export type MachineSectionKey = "now" | "record" | "parts" | "history" | "more";
 export type MachineSubKey =
   | "spares" | "program" | "manuals"
-  | "ask" | "logic" | "notes"
+  | "ask" | "logic" | "notes" | "book"
   | "kpis" | "live" | "process" | "downtime"
   | "pm" | "workorders" | "incidents" | "loto" | "changes"
   | "retrofit" | "fixtures" | "quotes"
@@ -46,6 +46,7 @@ export function machineMore(machineId: string, lineId?: string | null): MoreGrou
       { key: "ask", label: "Ask / fault code", href: `${m}/troubleshoot` },
       { key: "logic", label: "PLC logic", href: `${m}/fault-trace` },
       { key: "notes", label: "Notes", href: `${m}/knowledge` },
+      { key: "book", label: "Line book", href: `${m}/book` },
     ] },
     { label: "Performance", items: [
       { key: "kpis", label: "OEE and downtime", href: `${m}/performance` },
@@ -77,7 +78,7 @@ export function machineMore(machineId: string, lineId?: string | null): MoreGrou
 const SEG_TO: Record<string, [MachineSectionKey, MachineSubKey | null]> = {
   record: ["record", null], parts: ["parts", "spares"], devices: ["parts", "program"], manuals: ["parts", "manuals"],
   history: ["history", null],
-  troubleshoot: ["more", "ask"], "fault-trace": ["more", "logic"], knowledge: ["more", "notes"],
+  troubleshoot: ["more", "ask"], "fault-trace": ["more", "logic"], knowledge: ["more", "notes"], book: ["more", "book"],
   performance: ["more", "kpis"], live: ["more", "live"], process: ["more", "process"], downtime: ["more", "downtime"],
   pm: ["more", "pm"], "work-orders": ["more", "workorders"], incidents: ["more", "incidents"], loto: ["more", "loto"],
   changes: ["more", "changes"], retrofit: ["more", "retrofit"],

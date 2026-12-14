@@ -15,7 +15,7 @@ export type NavIcon =
   | "home" | "lines" | "plants" | "devices" | "review" | "capture" | "upload" | "walkdown" | "workorders"
   | "alerts" | "spares" | "settings" | "incidents" | "search" | "sourcing" | "fixtures" | "more" | "work" | "reports"
   | "machines" | "floor" | "hmi" | "voice" | "usecases" | "roi" | "installed" | "migrate" | "admin" | "itreview"
-  | "maintenance" | "improve" | "data";
+  | "maintenance" | "improve" | "data" | "book";
 
 export interface NavItem {
   href: string;
@@ -41,6 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/incidents", label: "Incidents", icon: "incidents", also: ["/my-work"] },
     { href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
     { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
+    { href: "/book", label: "Line book", icon: "book", also: ["/lines/book"] },
   ] },
   { label: "Parts", items: [
     { href: "/spares", label: "Spares", icon: "spares" },
@@ -68,6 +69,7 @@ const MANAGER_GROUPS: NavGroup[] = [
     { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/hmi"] },
     { href: "/incidents", label: "Incidents", icon: "incidents" },
     { href: "/reports", label: "Reports", icon: "reports" },
+    { href: "/book", label: "Line book", icon: "book", also: ["/lines/book"] },
   ] },
 ];
 
@@ -76,6 +78,7 @@ const MAINTENANCE_GROUPS: NavGroup[] = [
   { label: "Work", items: [
     { href: "/my-work", label: "My work", icon: "work" },
     { href: "/incidents", label: "Incidents", icon: "incidents" },
+    { href: "/book", label: "Line book", icon: "book", also: ["/lines/book"] },
   ] },
   { label: "Parts", items: [
     { href: "/select", label: "Find a part", icon: "devices", also: ["/installed-base", "/devices"] },
@@ -157,6 +160,7 @@ export const NAV_SECTIONS: NavSection[] = [
     { href: "/machines", label: "Machines", icon: "machines" },
     { href: "/floor", label: "Floor view", icon: "floor" },
     { href: "/walkdown", label: "Walkdown", icon: "walkdown" },
+    { href: "/book", label: "Line book", icon: "book", also: ["/lines/book"] },
   ] },
   { key: "maintenance", label: "Fix", icon: "maintenance", items: [
     { href: "/work-orders", label: "Work orders", icon: "workorders", also: ["/tickets"] },
@@ -239,12 +243,12 @@ export function roleOrdered(sections: NavSection[], role: NavRole | null | undef
  * Maintenance also sees Plants and lines (a reason, see the PR): line pages hold the stops, work and handover it uses.
  */
 export const ROLE_NAV: Record<NavRole, Partial<Record<SectionKey, string[] | "all">>> = {
-  manager: { plant: ["/lines"], improve: "all" },
+  manager: { plant: ["/lines", "/book"], improve: "all" },
   maintenance: { plant: "all", maintenance: "all", parts: "all" },
   "line-owner": { plant: "all", maintenance: ["/work-orders", "/incidents"], improve: "all" },
   // Brief 200. Quality: the plant, quality holds and rework (tickets), incidents, improve. Controls: the plant, PLC changes and
   // what changed (review, alerts), and data and connections (Data & setup).
-  quality: { plant: ["/lines", "/machines"], maintenance: ["/work-orders", "/incidents"], improve: "all" },
+  quality: { plant: ["/lines", "/machines", "/book"], maintenance: ["/work-orders", "/incidents"], improve: "all" },
   controls: { plant: "all", maintenance: ["/work-orders", "/incidents"], improve: ["/review", "/alerts"], data: "all" },
 };
 

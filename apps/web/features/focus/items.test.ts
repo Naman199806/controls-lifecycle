@@ -47,7 +47,7 @@ test("More holds every other item of the usual sidebar, nothing removed, nothing
     }
   }
   const eng = focusNav("engineer", { admin: true, lineId: LINE }).more.map((m) => m.label);
-  assert.deepEqual(eng, ["Lines", "Alerts", "Spares", "Find a part", "Sourcing", "Fixtures and brackets", "Add data", "Settings"]);
+  assert.deepEqual(eng, ["Lines", "Alerts", "Line book", "Spares", "Find a part", "Sourcing", "Fixtures and brackets", "Add data", "Settings"]);
 });
 
 test("nothing hidden is broken by URL: every route the usual sidebar reaches lights up one of the five or More", () => {
@@ -96,7 +96,7 @@ test("persona: the tech keeps My work (under Stops), Find a part and Spares (und
   const nav = focusNav("maintenance", { admin: false, lineId: focusLine(null, "line-a2") });
   assert.equal(nav.items[2].href, "/lines/line-a2/hub");     // no pilot line known: the tech's home line
   assert.equal(focusActive(nav, "/my-work")?.item.label, "Stops");
-  assert.deepEqual(nav.more.map((m) => m.label), ["My work", "Find a part", "Spares"]);
+  assert.deepEqual(nav.more.map((m) => m.label), ["My work", "Line book", "Find a part", "Spares"]);
   assert.equal(nav.more.some((m) => m.label === "Settings"), false);
   assert.deepEqual(focusPhoneBar(LINE).map((p) => p.label), ["Home", "Stops", "Line main", "Search", "More"]);
   assert.equal(focusPhoneBar(LINE)[2].href, "/lines/line-a1/hub");

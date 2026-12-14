@@ -31,6 +31,7 @@ import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
 import type { LineCtx } from "./line-frame";
 import { FirstDayEmpty } from "@/features/onboarding/first-day-empty";
+import { KeyFactsOnHome } from "@/features/line-book/key-facts";
 import { LineTabs } from "./line-tabs";
 import { OpenStopsTable } from "./open-stops-table";
 
@@ -127,6 +128,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
 
       <FixesThisMonth lineId={line.id} />
 
+      <KeyFactsOnHome line={line.id} />
       <Details hint="OEE, today's list, lifecycle of the machines, problem solving">
         <div className="flex justify-end"><LifecycleSourceNote /></div>
         <LineCockpit lineId={line.id} />
