@@ -1,18 +1,14 @@
 "use client";
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
-import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { OrderDetail } from "@/features/work-orders/order-detail";
+import { RedirectToTickets } from "@/features/tickets/redirect";
 
-function Detail() {
+function Go() {
   const { id } = useParams<{ id: string }>();
-  return <OrderDetail id={decodeURIComponent(id)} />;
+  return <RedirectToTickets path={`/tickets/${encodeURIComponent(decodeURIComponent(id))}`} />;
 }
 
+/** Same id, so every old link keeps working. */
 export default function WorkOrderPage() {
-  return (
-    <ErrorBoundary>
-      <Suspense fallback={null}><Detail /></Suspense>
-    </ErrorBoundary>
-  );
+  return <Suspense fallback={null}><Go /></Suspense>;
 }

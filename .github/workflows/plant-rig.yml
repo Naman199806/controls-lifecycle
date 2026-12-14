@@ -1,0 +1,48 @@
+name: plant-rig
+
+# Plant in a box (brief 194): every bad-day scenario against a simulated packaging line, with ground truth.
+# SIMULATED. Time is compressed (an 8-hour shift plays in seconds), so the whole run stays well under 10 minutes.
+on:
+  push:
+    paths:
+      - "services/collector/**"
+      - "services/plantsim/**"
+      - "tests/e2e/test_plant_in_a_box.py"
+      - ".github/workflows/plant-rig.yml"
+  pull_request:
+    paths:
+      - "services/collector/**"
+      - "services/plantsim/**"
+      - "tests/e2e/test_plant_in_a_box.py"
+      - ".github/workflows/plant-rig.yml"
+  schedule:
+    - cron: "17 3 * * *"          # nightly
+  workflow_dispatch:
+
+jobs:
+  rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e packages/parser -e packages/rules -e packages/reports -e packages/ai -e packages/jobqueue -e packages/store -e packages/cad -e packages/integrations/copia -e packages/integrations/sparetech -e services/worker -e services/api -e "services/collector[dev]" -e services/plantsim pytest httpx amqtt asyncua pyyaml pglast
+      - name: plantsim and collector unit tests
+        run: |
+          pytest -q services/plantsim
+          pytest -q services/collector/tests/mapping
+      - name: every scenario as an e2e test, which also writes the readiness report
+        env:
+          PLANTSIM_REPORT_DIR: out
+        run: pytest -q tests/e2e/test_plant_in_a_box.py
+      - name: put the report on the run page
+        if: always()
+        run: |
+          [ -f out/plant-readiness-report.md ] && cat out/plant-readiness-report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plant-readiness-report
+          path: out/

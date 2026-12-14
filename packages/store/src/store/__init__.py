@@ -9,7 +9,7 @@ from . import (
     personas, library, migrations_plan,
     pilot, bulletins, notifications, machine_tags, tenant_admin,
     connections, partner_links, plans,
-    it_review, embed_tokens, failure_codes, references, answer_feedback, case_studies, loi, focus, pipeline, table_mappings, adoption, input_checks, suggestions, job_notes,
+    it_review, embed_tokens, failure_codes, references, answer_feedback, case_studies, loi, focus, pipeline, table_mappings, adoption, input_checks, suggestions, job_notes, tickets, line_setup, spares_book,
     line_hub, projects, readiness, ai_usage, moc, cockpit, line_members, sandbox,
 )
 from .errors import StoreError, StoreInvalidCursor, StoreInvalidTransition, StoreNotFound

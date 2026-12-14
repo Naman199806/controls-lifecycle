@@ -1,0 +1,12 @@
+name: collector_clock_off
+title: Collector host clock 3 minutes off
+description: >
+  The Windows host running the collector has drifted 3 minutes. Data stays exact (it carries the PLC's timestamps), and the
+  connection page must warn that the collector clock is off.
+seed: 21
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: clock_skew, skew_minutes: 3, who: collector}
+expect:
+  health: drift

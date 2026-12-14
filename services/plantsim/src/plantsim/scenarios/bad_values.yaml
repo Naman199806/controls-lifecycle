@@ -1,0 +1,12 @@
+name: bad_values
+title: NaN, negative and huge values
+description: >
+  The speed tag reads NaN, then -5, then 1e12, over and over for an hour. The collector must not crash on a value the JSON
+  upload cannot carry, must not store NaN, and stops and counts must stay exact.
+seed: 22
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: bad_values, at_min: 120, minutes: 60, tag: Speed}
+expect:
+  health: none

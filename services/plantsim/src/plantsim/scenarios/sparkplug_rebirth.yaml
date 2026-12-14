@@ -1,0 +1,12 @@
+name: sparkplug_rebirth
+title: Sparkplug rebirth with new aliases
+description: >
+  The edge node reconnects to its broker and births again with different metric aliases. Data messages carry only aliases,
+  so the collector must learn the new ones from the birth, not keep using the old ones.
+seed: 16
+hours: 8
+channels: [mqtt]
+faults:
+  - {type: rebirth, at_min: 200}
+expect:
+  health: none

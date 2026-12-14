@@ -1,11 +1,6 @@
 import { Suspense } from "react";
-import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { NewOrderView } from "@/features/work-orders/new-order-view";
+import { RedirectToTickets } from "@/features/tickets/redirect";
 
 export default function NewWorkOrderPage() {
-  return (
-    <ErrorBoundary>
-      <Suspense fallback={null}><NewOrderView /></Suspense>
-    </ErrorBoundary>
-  );
+  return <Suspense fallback={null}><RedirectToTickets path="/tickets/new" /></Suspense>;
 }

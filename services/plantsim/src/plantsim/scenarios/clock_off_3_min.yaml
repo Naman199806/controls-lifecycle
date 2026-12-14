@@ -1,0 +1,13 @@
+name: clock_off_3_min
+title: Clock 3 minutes off
+description: >
+  Two clocks, one scenario. The PLC's clock is 3 minutes ahead, so every stop is stored exactly 3 minutes later than it
+  really happened (Racklore stores the time the PLC stamped; fix the PLC clock). On a second run the collector host's own
+  clock is 3 minutes off, which the connection page must flag.
+seed: 20
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: clock_skew, skew_minutes: 3, who: plc}
+expect:
+  health: none

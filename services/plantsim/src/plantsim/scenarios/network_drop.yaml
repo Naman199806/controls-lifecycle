@@ -1,0 +1,13 @@
+name: network_drop
+title: Network drop for 5 minutes
+description: >
+  The cable between the line and the collector is pulled for 5 minutes at 03:00 into the shift, then plugged back in.
+  Anything the line did while nobody could hear it is marked missing, never filled in. Stops that started inside the drop
+  are stored starting when data returned. The connection page must warn, and the warning must clear.
+seed: 11
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: link_drop, at_min: 119.5, minutes: 5}
+expect:
+  health: gap

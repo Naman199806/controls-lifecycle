@@ -1,0 +1,13 @@
+name: alarm_flood
+title: Alarm flood (500 alarms in a minute)
+description: >
+  An upstream fault trips 500 alarms inside one minute. The collector must keep up, stops and counts must stay exact, and
+  the alarm count must end at the true value. MQTT delivers every change; OPC UA samples the tag, so a burst faster than
+  the sampling interval is coalesced and only the final value is guaranteed.
+seed: 17
+hours: 8
+channels: [opcua, mqtt]
+faults:
+  - {type: alarm_flood, at_min: 200, minutes: 1, count: 500}
+expect:
+  health: none

@@ -7,13 +7,15 @@ write any mapped node is refused (connect as a read-only user; see docs/connect/
 """
 from __future__ import annotations
 
+import asyncio
 from typing import Any, Optional, Sequence
 
 from collector.errors import CollectorConfigError
-from collector.opcua.readonly import ReadOnlySession, Reading
+from collector.opcua.readonly import OpcuaUnavailable, ReadOnlySession, Reading
 from collector.sources.base import MAX_BROWSE, Callback, Node, Source, Value
 
 OBJECTS = "i=85"
+SERVER_STATE_NODE = "i=2259"            # Server.ServerStatus.State
 
 
 def _name(browse_name: str) -> str:
@@ -43,6 +45,16 @@ class OpcuaSource(Source):
 
     async def connect(self) -> None:
         await self._session.connect()
+
+    async def check(self) -> None:
+        """A cheap liveness read of the server's own state node. A data-change subscription goes silent when the link
+        drops, so without this the connection would look healthy while receiving nothing."""
+        try:
+            got = (await asyncio.wait_for(self._session.read([SERVER_STATE_NODE]), 10))[0]
+        except asyncio.TimeoutError as e:
+            raise OpcuaUnavailable("OPC UA server stopped answering") from e
+        if not got.good:
+            raise OpcuaUnavailable("OPC UA server stopped answering")
 
     async def close(self) -> None:
         await self.unsubscribe()
