@@ -157,6 +157,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "DELETE /ticket-attachments/{attachment_id}": {
+  "needs": "tickets.comment",
+  "status": "pending"
+ },
  "DELETE /ticket-comments/{comment_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -492,6 +496,10 @@
  "POST /fmeas/{fmea_id}/suggestions/{pfmea_item_id}/accept": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /go-live/plants/{plant_id}/rehearsal": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
  },
  "POST /incident-actions/{action_id}/work-order": {
   "status": "scope_only",
@@ -1141,6 +1149,10 @@
   "needs": "tickets.create",
   "status": "pending"
  },
+ "POST /plants/{plant_id}/tickets/samples": {
+  "needs": "plant_settings.edit",
+  "status": "pending"
+ },
  "POST /plc-changes/{change_id}/attach": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1456,6 +1468,10 @@
   "status": "pending"
  },
  "POST /tickets/{ticket_id}/comments": {
+  "needs": "tickets.comment",
+  "status": "pending"
+ },
+ "POST /tickets/{ticket_id}/files": {
   "needs": "tickets.comment",
   "status": "pending"
  },
