@@ -54,7 +54,8 @@ export function stepsFor(prev: RoutingConfig, next: RoutingConfig): Step[] {
   }
   const keep = new Set(next.teams.map((t) => t.id));
   // Rules first would still point at a team about to go: save them before the delete.
-  if (!same(prev.rules.map(({ id: _id, ...r }) => r), next.rules.map(({ id: _id, ...r }) => r))) {
+  const ruleShape = (r: RoutingRule) => ({ label: r.label, kinds: r.kinds, fault_patterns: r.fault_patterns, team_id: r.team_id, source: r.source });
+  if (!same(prev.rules.map(ruleShape), next.rules.map(ruleShape))) {
     steps.push({ kind: "rules", rules: next.rules.map((r) => ({ label: r.label, kinds: r.kinds, fault_patterns: r.fault_patterns, team_id: r.team_id, source: r.source })) });
   }
   for (const t of prev.teams) if (!keep.has(t.id)) steps.push({ kind: "team-delete", id: t.id });

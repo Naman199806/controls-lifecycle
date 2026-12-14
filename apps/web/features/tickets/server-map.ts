@@ -58,17 +58,23 @@ const pairToPerson = (v: unknown): Person | null => (Array.isArray(v) && v[0] ? 
 /** What the server stored about routing (arrays for people) as the screens read it. */
 export function routingFromApi(r: Record<string, unknown> | null | undefined, signoffs: TicketRouting["signoffs"] = []): TicketRouting | null {
   if (!r || !r.team_id) return null;
-  const x = r as Record<string, any>;
+  const x = r as unknown as StoredRouting;
+  const str = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
   return {
-    team_id: String(x.team_id), team_name: String(x.team_name ?? ""), rule_id: x.rule_id ?? null, reason: String(x.reason ?? ""), routed_at: x.routed_at ?? "",
-    shift_id: x.shift_id ?? null, offered_at: x.offered_at ?? x.routed_at ?? "", origin: pairToPerson(x.origin), target: pairToPerson(x.target),
-    target_role: x.target_role ?? null, accepted_by: pairToPerson(x.accepted_by), accepted_at: x.accepted_at ?? null,
+    team_id: String(x.team_id), team_name: x.team_name ?? "", rule_id: str(x.rule_id), reason: x.reason ?? "", routed_at: x.routed_at ?? "",
+    shift_id: str(x.shift_id), offered_at: x.offered_at ?? x.routed_at ?? "", origin: pairToPerson(x.origin), target: pairToPerson(x.target),
+    target_role: x.target_role ?? null, accepted_by: pairToPerson(x.accepted_by), accepted_at: str(x.accepted_at),
     declined: Array.isArray(x.declined) ? x.declined.map(String) : [], escalation_level: Number(x.escalation_level ?? 0),
-    escalations: Array.isArray(x.escalations)
-      ? x.escalations.map((e: any) => ({ level: Number(e.level), at: String(e.at), to: pairToPerson(e.to), role: e.role }))
-      : [],
+    escalations: Array.isArray(x.escalations) ? x.escalations.map((e) => ({ level: Number(e.level), at: String(e.at), to: pairToPerson(e.to), role: e.role })) : [],
     signoffs, return_to: x.return_to ?? null,
   };
+}
+
+/** Routing as the server stores it (people are [id, name] pairs). */
+interface StoredRouting {
+  team_id: string; team_name?: string; rule_id?: string | null; reason?: string; routed_at?: string; shift_id?: string | null; offered_at?: string;
+  origin?: unknown; target?: unknown; target_role?: TicketRouting["target_role"]; accepted_by?: unknown; accepted_at?: string | null; declined?: unknown[];
+  escalation_level?: number; escalations?: { level: number; at: string; to: unknown; role: "backup" | "lead" | "line_owner" }[]; return_to?: TicketRouting["return_to"];
 }
 
 export interface Names { machine: (id: string) => string | null; line: (id: string) => string | null }

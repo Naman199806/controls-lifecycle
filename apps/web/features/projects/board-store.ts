@@ -12,6 +12,7 @@ import { defaultBoard, moveItem as moveItemIn, statusLabel } from "./board-logic
 import { DEFAULT_VIEW, type BoardConfig, type BoardData, type Health, type Item, type Layout, type StatusPost, type View, type ViewConfig } from "./board-types";
 import { seedBoards } from "./board-seed";
 import type { TemplateStarter } from "./templates";
+import { applyTemplateServer, SERVER_BOARDS, useServerBoard, useServerBoards, useServerTicketProjects } from "./board-server";
 
 const KEY = "racklore.projects.board.v1";
 const listeners = new Set<() => void>();
@@ -20,7 +21,7 @@ const memory = new Map<string, string>();
 export type StoredBoard = BoardData & { title: string };
 type All = Record<string, StoredBoard>;
 
-function read(): string { try { return window.localStorage.getItem(KEY) ?? ""; } catch { return ""; } }
+function read(): string { if (SERVER_BOARDS) return ""; try { return window.localStorage.getItem(KEY) ?? ""; } catch { return ""; } }
 function write(v: string) {
   try { window.localStorage.setItem(KEY, v); memory.delete(KEY); } catch { memory.set(KEY, v); }
   listeners.forEach((f) => f());
@@ -55,7 +56,8 @@ function mutate(projectId: string, f: (b: StoredBoard) => StoredBoard, title?: s
 }
 
 /** Make a project's board from a template (statuses, fields, windows, starter items). */
-export function applyTemplate(projectId: string, title: string, starter: TemplateStarter, lineIds: string[], goal = ""): StoredBoard {
+export function applyTemplate(projectId: string, title: string, starter: TemplateStarter, lineIds: string[], goal = ""): StoredBoard | Promise<StoredBoard> {
+  if (SERVER_BOARDS) return applyTemplateServer(projectId, title, starter, lineIds, goal, defaultBoard());
   const cfg: BoardConfig = { ...starter.config, line_ids: lineIds };
   const items: Item[] = starter.items.map((i, n) => ({
     id: uid(), project_id: projectId, ticket_id: null, title: i.title, status: i.status, owner_name: null, assignee_name: null, team: i.team,
@@ -86,7 +88,17 @@ export interface BoardApi {
   post: (health: Health, note: string, by: string) => void;
 }
 
-export function useBoard(projectId: string, title = ""): BoardApi {
+export function useBoard(projectId: string, title = ""): BoardApi & { error?: string } {
+  // SERVER_BOARDS is fixed for the page load, so the same hooks run every render.
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  if (SERVER_BOARDS) return useServerBoard(projectId, title, DEFAULT_BOARD);
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useLocalBoard(projectId, title);
+}
+
+const DEFAULT_BOARD = defaultBoard();
+
+function useLocalBoard(projectId: string, title = ""): BoardApi {
   const r = useSyncExternalStore(subscribe, raw, () => "{}");
   const data = useMemo<StoredBoard>(() => parse(r)[projectId] ?? emptyBoard(projectId, title), [r, projectId, title]);
   const m = useCallback((f: (b: StoredBoard) => StoredBoard) => mutate(projectId, f, title), [projectId, title]);
@@ -136,13 +148,27 @@ export function useBoard(projectId: string, title = ""): BoardApi {
 }
 
 /** Every board, for the projects list (progress, at-risk flag). */
-export function useAllBoards(): Record<string, StoredBoard> {
+export function useAllBoards(ids: string[] = []): Record<string, StoredBoard> {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  if (SERVER_BOARDS) return useServerBoards(ids);
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useLocalBoards();
+}
+
+function useLocalBoards(): Record<string, StoredBoard> {
   const r = useSyncExternalStore(subscribe, raw, () => "{}");
   return useMemo(() => parse(r), [r]);
 }
 
 /** The project(s) a ticket sits in, and its status inside each (the ticket side panel). */
 export function useTicketProjects(ticketId: string, lineHref = (b: StoredBoard) => `/projects/${encodeURIComponent(b.project_id)}`): { project_id: string; title: string; status: string; href: string }[] {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  if (SERVER_BOARDS) return useServerTicketProjects(ticketId);
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useLocalTicketProjects(ticketId, lineHref);
+}
+
+function useLocalTicketProjects(ticketId: string, lineHref: (b: StoredBoard) => string): { project_id: string; title: string; status: string; href: string }[] {
   const boards = useAllBoards();
   return useMemo(() => Object.values(boards).flatMap((b) => {
     const it = b.items.find((i) => i.ticket_id === ticketId);

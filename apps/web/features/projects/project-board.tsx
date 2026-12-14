@@ -44,6 +44,7 @@ export function ProjectBoard({ projectId, title, milestones, initial = "board" }
             className={cx("h-9 rounded-md border px-3 text-sm", activeId === v.id ? "border-accent bg-accent text-white" : "border-line bg-surface text-ink hover:bg-surface-sunken")}>{v.name}</button>
         ))}
       </div>
+      {api.error && <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">{api.error}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <FilterBar rows={rows} board={board} filters={cfg.filters} onChange={(filters) => setCfg({ ...cfg, filters })} />
       </div>

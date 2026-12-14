@@ -88,7 +88,11 @@ function useRemotePreview(a: Attachment): string | null {
 export function AttachmentView({ a, onRemove }: { a: Attachment; onRemove?: () => void }) {
   const [big, setBig] = useState(false);
   const remote = useRemotePreview(a);
-  if (remote && !a.preview) a = { ...a, preview: remote };
+  const shown: Attachment = remote && !a.preview ? { ...a, preview: remote } : a;
+  return <AttachmentCard a={shown} onRemove={onRemove} big={big} setBig={setBig} />;
+}
+
+function AttachmentCard({ a, onRemove, big, setBig }: { a: Attachment; onRemove?: () => void; big: boolean; setBig: (f: (b: boolean) => boolean) => void }) {
   const open = async () => { try { window.open(await fileUrl(a.id, false), "_blank", "noopener"); } catch { /* the page shows the server's error elsewhere */ } };
   const note = a.sample ? "Sample file" : null;
   if (isImage(a) && a.preview) {

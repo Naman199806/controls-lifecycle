@@ -157,12 +157,8 @@ function useServerTickets(): TicketApi {
   return { ready: s.ready, tickets, orders: tickets, act, create, editComment: editC, removeComment: removeC, error: s.error, loadSamples: () => loadSamples(me) };
 }
 
-export function useTickets(): TicketApi {
-  // SERVER_MODE is fixed for the whole page load, so the same hooks run every render.
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  if (SERVER_MODE) return useServerTickets();
-  return useLocalTickets();
-}
+/** SERVER_MODE is fixed for the whole page load, so one of the two is chosen once and the same hooks run every render. */
+export const useTickets: () => TicketApi = SERVER_MODE ? useServerTickets : useLocalTickets;
 
 function useLocalTickets(): TicketApi {
   const me = useMe();
@@ -210,9 +206,9 @@ function useLocalTickets(): TicketApi {
 
 /** In-app notices for me: a new comment or status change on a ticket I follow. Email and Teams are a preview only:
  *  nothing is sent from the demo. */
-export function useNotices(): { notices: Notice[]; unread: number; markRead: (ticketId?: string) => void } {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  if (SERVER_MODE) return useServerNotices();
+export const useNotices: () => { notices: Notice[]; unread: number; markRead: (ticketId?: string) => void } = SERVER_MODE ? useServerNotices : useLocalNotices;
+
+function useLocalNotices(): { notices: Notice[]; unread: number; markRead: (ticketId?: string) => void } {
   const raw = useSyncExternalStore(subscribe, noticesRaw, () => "");
   const notices = useMemo(() => parse<Notice>(raw).filter((n) => n.to === ME.id), [raw]);
   const markRead = useCallback((ticketId?: string) => {
