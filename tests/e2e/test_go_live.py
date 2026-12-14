@@ -19,6 +19,7 @@ from sqlalchemy import text
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "services" / "api" / "tests"))
+sys.path.insert(0, str(ROOT / "services" / "plantsim" / "src"))   # the pure simulator; the CI e2e job does not install plantsim
 READ_WRITE = frozenset({"plant:read", "plant:write"})
 ADMIN = frozenset({"admin"})
 
