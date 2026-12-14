@@ -83,7 +83,7 @@ export function MachineRecord({ machine, line }: { machine: Machine; line: Line 
             <ul className="grid gap-2 sm:grid-cols-2">
               {c.missing.map((m) => (
                 <li key={m.key}>
-                  <a href={`#record-${m.section}`} onClick={() => goToSection(m.section)} aria-label={`Fill in: ${m.label}`}
+                  <a href={`#record-${m.section}`} onClick={(e) => { e.preventDefault(); goToSection(m.section); }} aria-label={`Fill in: ${m.label}`}
                     className="flex min-h-11 w-full flex-col items-start rounded-md border border-line px-3 py-2 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-accent">
                     <span className="text-sm font-medium text-ink">{m.label}</span>
                     <span className="text-xs text-ink-muted">{m.hint}</span>
@@ -128,7 +128,8 @@ function NameplateSection({ rec, onSave }: { rec: MachineRecordData; onSave: (p:
   const [proposal, setProposal] = useState<Partial<Form> | null>(null);
   const [reading, setReading] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
-  const set = (k: keyof Form, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const [nothing, setNothing] = useState(false);
+  const set = (k: keyof Form, v: string) => { setNothing(false); setForm((f) => ({ ...f, [k]: v })); };
   const yearOk = form.year_built === "" || (/^\d{4}$/.test(form.year_built) && +form.year_built >= 1950 && +form.year_built <= 2100);
 
   async function onPhoto(file: File | undefined) {
@@ -149,7 +150,7 @@ function NameplateSection({ rec, onSave }: { rec: MachineRecordData; onSave: (p:
       if (v === before) continue;
       patch[k] = k === "year_built" ? (v ? Number(v) : null) : (v || null);
     }
-    if (Object.keys(patch).length) onSave(patch as Partial<MachineRecordData>);
+    if (Object.keys(patch).length) { setNothing(false); onSave(patch as Partial<MachineRecordData>); } else setNothing(true);
   }
 
   return (
@@ -181,6 +182,7 @@ function NameplateSection({ rec, onSave }: { rec: MachineRecordData; onSave: (p:
       </div>
       {!yearOk && <p role="alert" className="text-sm text-danger">Year built is a four-digit year, 1950 or later.</p>}
       <Button variant="primary" disabled={!yearOk} onClick={save}>Save nameplate</Button>
+      {nothing && <p role="status" className="text-sm text-ink-muted">Nothing to save: no field has changed.</p>}
       {rec.updated_at && <p className="text-xs text-ink-muted">Last changed {new Date(rec.updated_at).toLocaleDateString("en-US", { dateStyle: "medium" })}{rec.updated_by_name ? ` by ${rec.updated_by_name}` : ""}.</p>}
     </Section>
   );

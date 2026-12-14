@@ -20,7 +20,7 @@ test.describe("machine record @ 1440", () => {
     await expect(page).toHaveURL(/\/machines\/mach-press\/record$/);
     await expect(score(page)).toHaveText("Cap press: 0 of 9");
     const missing = page.getByRole("region", { name: "What's missing" });
-    await expect(missing.getByRole("button")).toHaveCount(9);
+    await expect(missing.getByRole("link")).toHaveCount(9);
   });
 
   test("edit the nameplate: score rises, the change is logged with who, and a missing item goes to its field", async ({ page }) => {
@@ -40,6 +40,13 @@ test.describe("machine record @ 1440", () => {
     await expect(score(page)).toHaveText("Cap press: 1 of 9");
     await expect(page.getByRole("list", { name: "Record changes" })).toContainText("Erin Walsh changed vendor");
     await expect(page.getByRole("link", { name: "Fill in: Vendor, model and catalog number" })).toHaveCount(0);
+  });
+
+  test("saving an unchanged nameplate says there is nothing to save", async ({ page }) => {
+    await page.goto(PRESS);
+    await page.getByRole("button", { name: "Save nameplate" }).click();
+    await expect(NP(page).getByRole("status")).toContainText("Nothing to save");
+    await expect(score(page)).toHaveText("Cap press: 0 of 9");
   });
 
   test("a nameplate photo only suggests: nothing is saved until Save, and typed values are not overwritten", async ({ page }) => {
