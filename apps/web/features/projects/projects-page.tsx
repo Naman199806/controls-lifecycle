@@ -112,7 +112,7 @@ function ProjectTable({ items, showLine, info }: { items: Project[]; showLine: b
             <p className={p.overdue ? "text-xs text-danger" : "text-xs text-ink-muted"}>Due: {dueLabel(p)}</p>
             <p className={p.over_budget ? "text-xs text-danger" : "text-xs text-ink-muted"}>{budgetLine(p)}</p>
             <p className="text-xs text-ink-muted">{info[p.id] ? progressText(info[p.id].progress) : ""}{info[p.id]?.next ? ` · next: ${info[p.id].next!.title}, ${info[p.id].next!.due_date}` : ""}</p>
-            {info[p.id]?.risks.length ? <Badge tone="danger">At risk: {info[p.id].risks.join("; ")}</Badge> : null}
+            {info[p.id]?.risks.length ? <p className="text-xs font-medium text-danger">At risk: {info[p.id].risks.join("; ")}</p> : null}
             <p className="text-xs text-ink-muted">{targetLine(p)}</p>
             {p.result_headline && <p className="text-xs font-medium text-ink">{p.result_headline}</p>}
           </Card></li>

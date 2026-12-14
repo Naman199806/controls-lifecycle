@@ -36,17 +36,16 @@ test.describe("team queue @ 1440", () => {
   test("take an item, then hand it back: a reason is required and it returns to the queue", async ({ page }) => {
     await seeded(page);
     await page.goto("/tickets/teams/t-maintenance");   // #1003 and #1005 wait for a taker; the demo user is on Maintenance
-    const take = page.getByRole("button", { name: "Take", exact: true }).first();
-    await expect(take).toBeVisible();
-    await take.click();
-    const back = page.getByRole("button", { name: "Hand back", exact: true }).first();
-    await expect(back).toBeVisible();
-    await back.click();
-    await page.getByRole("button", { name: "Hand back", exact: true }).last().click();
-    await expect(page.getByText(/say why|reason/i).first()).toBeVisible();
-    await page.getByLabel("Reason for handing back").fill("On the other line until noon");
-    await page.getByRole("button", { name: "Hand back", exact: true }).last().click();
-    await expect(page.getByLabel("Reason for handing back")).toHaveCount(0);
+    const item = page.getByTestId("queue-item").filter({ hasText: "#1003" });
+    await item.getByRole("button", { name: "Take", exact: true }).click();
+    // Mine now: hand it back needs a reason.
+    await item.getByRole("button", { name: "Hand back", exact: true }).click();
+    await item.getByRole("button", { name: "Hand back", exact: true }).last().click();
+    await expect(item.getByText("Say why you are handing it back.")).toBeVisible();
+    await item.getByLabel("Reason for handing back").fill("On the other line until noon");
+    await item.getByRole("button", { name: "Hand back", exact: true }).last().click();
+    await expect(item.getByLabel("Reason for handing back")).toHaveCount(0);
+    await expect(item.getByRole("button", { name: "Hand back", exact: true })).toHaveCount(0);   // no longer mine
   });
 });
 
