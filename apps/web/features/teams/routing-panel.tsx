@@ -96,7 +96,7 @@ export function RoutingPanel({ t }: { t: Ticket }) {
             <div className="flex flex-wrap items-end gap-2">
               <Field label="Who is it for"><Input aria-label="Guest name" value={who} onChange={(e) => setWho(e.target.value)} placeholder="OEM service tech" className="w-48" /></Field>
               <Field label="Expires after"><Select aria-label="Guest link expires after" value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-28">{GUEST_DAYS.map((d) => <option key={d} value={d}>{d} {d === 1 ? "day" : "days"}</option>)}</Select></Field>
-              <Button onClick={() => { const l = access.createGuest(t.id, who, days, ME.id); setFresh(`${origin}${guestPath(l.token)}`); }}>Create link</Button>
+              <Button onClick={async () => { const l = await access.createGuest(t.id, who, days, ME.id); setFresh(`${origin}${guestPath(l.token)}`); }}>Create link</Button>
             </div>
             {fresh && <p data-testid="guest-url" className="break-all rounded-md bg-surface-sunken px-3 py-2 font-mono text-xs">{fresh}</p>}
             {guests.length > 0 && <ul aria-label="Live guest links" className="space-y-1 text-sm">{guests.map((g) => <li key={g.token} className="flex items-center gap-2">{g.label} · expires {g.expires_at ? new Date(g.expires_at).toLocaleDateString() : ""}<Button size="sm" variant="ghost" onClick={() => access.revoke(g.token)}>Revoke</Button></li>)}</ul>}

@@ -35,7 +35,7 @@ const uid = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.ran
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const message = (e: unknown) => (e instanceof ApiError ? e.message : e instanceof Error ? e.message : "That did not work.");
 
-async function plant(): Promise<string | null> {
+export async function plant(): Promise<string | null> {
   if (state.plantId) return state.plantId;
   const first = (await listPlants())[0];
   if (first) set({ plantId: first.id });

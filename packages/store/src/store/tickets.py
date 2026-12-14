@@ -176,6 +176,10 @@ def get(s: TenantSession, ticket_id: UUID) -> dict[str, Any]:
         id=ticket_id)]
     out["links"] = [dict(x._mapping) for x in rows(
         s, "select id, kind, target, ref, label, href from ticket_link where ticket_id = :id order by created_at, id", id=ticket_id)]
+    out["signoffs"] = [dict(x._mapping) for x in rows(
+        s, "select so.id, so.team_id, tm.name as team_name, so.label, so.requested_at, so.requested_by as requested_by_id, so.requested_by_name, "
+           "so.done_at, so.done_by as done_by_id, so.done_by_name from ticket_signoff so join team tm on tm.id = so.team_id "
+           "where so.ticket_id = :id order by so.requested_at, so.id", id=ticket_id)]
     out["followers"] = [dict(x._mapping) for x in rows(
         s, "select user_id, user_name as name from ticket_follower where ticket_id = :id order by user_name", id=ticket_id)]
     return out

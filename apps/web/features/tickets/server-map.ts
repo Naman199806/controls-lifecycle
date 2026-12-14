@@ -28,6 +28,8 @@ export interface ApiTicket {
   fault_code: string | null; stop_minutes: number | null; cause: string | null; cause_source: string | null; parts_note: string;
   project_id: string | null; created_by_name: string; created_at: string; updated_at: string; comment_count: number; attachment_count: number;
   team_id?: string | null; routing?: Record<string, unknown> | null;
+  signoffs?: { id: string; team_id: string; team_name: string; label: string; requested_at: string; requested_by_id: string | null; requested_by_name: string;
+    done_at: string | null; done_by_id: string | null; done_by_name: string | null }[];
   events?: ApiEvent[]; attachments?: ApiAttachment[]; links?: ApiLink[]; followers?: ApiPerson[];
 }
 
@@ -87,7 +89,11 @@ export function ticketFromApi(a: ApiTicket, names: Names = NO_NAMES): Ticket {
     links: (a.links ?? []).map((l) => ({ id: l.id, kind: l.kind, target: l.target, ref: l.ref, label: l.label, href: l.href })),
     attachments: (a.attachments ?? []).map(attachmentFromApi), restricted: a.restricted, wait_reason: a.wait_reason, close_reason: a.close_reason,
     duplicate_of: a.duplicate_of, followers: (a.followers ?? []).map(person), project: a.project_id, parts_note: a.parts_note,
-    routing: routingFromApi(a.routing),
+    routing: routingFromApi(a.routing, (a.signoffs ?? []).map((s) => ({
+      id: s.id, team_id: s.team_id, team_name: s.team_name, label: s.label, requested_at: s.requested_at,
+      requested_by: { id: s.requested_by_id ?? "", name: s.requested_by_name }, done_at: s.done_at,
+      done_by: s.done_at ? { id: s.done_by_id ?? "", name: s.done_by_name ?? "" } : null,
+    }))),
   };
 }
 

@@ -146,7 +146,7 @@ export function channelState(ch: Channel, settings: Pick<RoutingSettings, "chann
 
 /* ---------- board and guest links ---------- */
 
-export interface AccessLink { token: string; kind: "board" | "guest"; ticket_id: string | null; label: string; created_at: string; created_by: string; expires_at: string | null; revoked_at: string | null }
+export interface AccessLink { token: string; /** Signed in: the server's id for the link, used to switch it off. */ id?: string; kind: "board" | "guest"; ticket_id: string | null; label: string; created_at: string; created_by: string; expires_at: string | null; revoked_at: string | null }
 export type LinkState = "ok" | "expired" | "revoked" | "unknown";
 
 export function linkState(l: AccessLink | null | undefined, now: Date): LinkState {

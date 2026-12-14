@@ -231,11 +231,25 @@ class LinkOut(BaseModel):
     href: Optional[str]
 
 
+class SignoffOut(BaseModel):
+    id: UUID
+    team_id: UUID
+    team_name: str
+    label: str
+    requested_at: datetime
+    requested_by_id: Optional[UUID]
+    requested_by_name: str
+    done_at: Optional[datetime]
+    done_by_id: Optional[UUID]
+    done_by_name: Optional[str]
+
+
 class TicketDetailOut(TicketOut):
     events: list[EventOut]
     attachments: list[AttachmentOut]
     links: list[LinkOut]
     followers: list[PersonOut]
+    signoffs: list[SignoffOut] = Field(default_factory=list, description="Teams that must release it before it can close (brief 200)")
 
 
 class TicketListOut(BaseModel):
@@ -290,7 +304,8 @@ def detail_out(t: dict[str, Any]) -> TicketDetailOut:
         events=[EventOut(**{k: e[k] for k in EventOut.model_fields if k != "by_id"}, by_id=e.get("by_user")) for e in t["events"]],
         attachments=[AttachmentOut(**{k: a[k] for k in AttachmentOut.model_fields}) for a in t["attachments"]],
         links=[LinkOut(**{k: x[k] for k in LinkOut.model_fields}) for x in t["links"]],
-        followers=[PersonOut(user_id=f["user_id"], name=f["name"]) for f in t["followers"]])
+        followers=[PersonOut(user_id=f["user_id"], name=f["name"]) for f in t["followers"]],
+        signoffs=[SignoffOut(**{k: x[k] for k in SignoffOut.model_fields}) for x in t.get("signoffs", [])])
 
 
 @contextmanager
