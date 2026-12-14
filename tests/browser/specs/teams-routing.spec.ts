@@ -35,7 +35,7 @@ test.describe("team queue @ 1440", () => {
 
   test("take an item, then hand it back: a reason is required and it returns to the queue", async ({ page }) => {
     await seeded(page);
-    await page.goto("/tickets/teams/t-controls");
+    await page.goto("/tickets/teams/t-maintenance");   // #1003 and #1005 wait for a taker; the demo user is on Maintenance
     const take = page.getByRole("button", { name: "Take", exact: true }).first();
     await expect(take).toBeVisible();
     await take.click();
@@ -119,13 +119,13 @@ test.describe("the two new roles", () => {
   const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
   const headers = async (page: Page) => (await primary(page).locator("button[aria-expanded]").allInnerTexts()).map((t) => t.split("\n")[0].trim().toLowerCase());
 
-  test("the Role control offers five roles and Quality sees plant, fix and improve, not parts", async ({ page }) => {
+  test("the Role control offers five roles and Quality sees plant, fix and improve, not parts (owners also get Data & setup)", async ({ page }) => {
     await seeded(page, {}, "quality");
     await page.goto("/");
     const role = page.getByRole("combobox", { name: "Role" });
     await expect(role).toHaveValue("quality");
     await expect(role.locator("option")).toHaveText(["Line owner", "Plant manager", "Maintenance", "Quality", "Controls"]);
-    expect(await headers(page)).toEqual(["my line", "fix", "improve"]);
+    expect(await headers(page)).toEqual(["my line", "fix", "improve", "data & setup"]);   // the demo user is an owner, so Data & setup shows too
   });
 
   test("Controls also sees Data & setup, and a page outside the role still opens with a banner", async ({ page }) => {
