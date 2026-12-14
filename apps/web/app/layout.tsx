@@ -17,6 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body className="min-h-screen bg-canvas text-sm text-ink antialiased">
+        <div className="root">
         <OfflineBar />
         <AuthProvider>
         <TenantProvider>
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </TourProvider>
         </TenantProvider>
         </AuthProvider>
+        </div>
       </body>
     </html>
   );

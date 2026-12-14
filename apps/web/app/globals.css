@@ -56,7 +56,11 @@
   --shadow-pop: 0 8px 24px rgb(16 24 32 / 0.14);
 }
 
+/* Base UI root setup (brief 208): popups portal outside .root; isolation keeps them above the app, relative fixes iOS Safari backdrops. */
+.root { isolation: isolate; }
+
 body {
+  position: relative;
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 1, "cv11" 1; /* tabular numbers: counts and dates line up */
 }
