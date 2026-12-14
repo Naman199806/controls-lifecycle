@@ -34308,42 +34308,7 @@ export interface components {
         /** SignoffList */
         SignoffList: {
             /** Items */
-            items: components["schemas"]["SignoffOut"][];
-        };
-        /** SignoffOut */
-        SignoffOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Note */
-            note: string | null;
-            /**
-             * Person Id
-             * Format: uuid
-             */
-            person_id: string;
-            /** Person Name */
-            person_name: string;
-            /**
-             * Signed At
-             * Format: date-time
-             */
-            signed_at: string;
-            /**
-             * Sop Id
-             * Format: uuid
-             */
-            sop_id: string;
-            /** Sop Title */
-            sop_title: string;
-            /** Sop Version */
-            sop_version: number;
-            /** Trainer Name */
-            trainer_name: string | null;
-            /** Trainer Person Id */
-            trainer_person_id: string | null;
+            items: components["schemas"]["api__routes__sops__SignoffOut"][];
         };
         /** SimBuildIn */
         SimBuildIn: {
@@ -37057,6 +37022,11 @@ export interface components {
             routing?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Signoffs
+             * @description Teams that must release it before it can close (brief 200)
+             */
+            signoffs?: components["schemas"]["api__routes__tickets__SignoffOut"][];
             /** Source */
             source: {
                 [key: string]: unknown;
@@ -39732,6 +39702,41 @@ export interface components {
              */
             shift: string;
         };
+        /** SignoffOut */
+        api__routes__sops__SignoffOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /** Person Name */
+            person_name: string;
+            /**
+             * Signed At
+             * Format: date-time
+             */
+            signed_at: string;
+            /**
+             * Sop Id
+             * Format: uuid
+             */
+            sop_id: string;
+            /** Sop Title */
+            sop_title: string;
+            /** Sop Version */
+            sop_version: number;
+            /** Trainer Name */
+            trainer_name: string | null;
+            /** Trainer Person Id */
+            trainer_person_id: string | null;
+        };
         /** GapOut */
         api__routes__spares_book__GapOut: {
             /** Available */
@@ -39908,6 +39913,38 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** SignoffOut */
+        api__routes__tickets__SignoffOut: {
+            /** Done At */
+            done_at: string | null;
+            /** Done By Id */
+            done_by_id: string | null;
+            /** Done By Name */
+            done_by_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Requested By Id */
+            requested_by_id: string | null;
+            /** Requested By Name */
+            requested_by_name: string;
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+            /** Team Name */
+            team_name: string;
         };
         /** StatusIn */
         api__routes__tickets__StatusIn: {
@@ -63489,7 +63526,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SignoffOut"];
+                    "application/json": components["schemas"]["api__routes__sops__SignoffOut"];
                 };
             };
             /** @description Validation Error */

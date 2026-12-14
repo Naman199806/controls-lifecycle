@@ -62398,7 +62398,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/SignoffOut"
+              "$ref": "#/components/schemas/api__routes__sops__SignoffOut"
             },
             "title": "Items",
             "type": "array"
@@ -62408,90 +62408,6 @@
           "items"
         ],
         "title": "SignoffList",
-        "type": "object"
-      },
-      "SignoffOut": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          },
-          "person_id": {
-            "format": "uuid",
-            "title": "Person Id",
-            "type": "string"
-          },
-          "person_name": {
-            "title": "Person Name",
-            "type": "string"
-          },
-          "signed_at": {
-            "format": "date-time",
-            "title": "Signed At",
-            "type": "string"
-          },
-          "sop_id": {
-            "format": "uuid",
-            "title": "Sop Id",
-            "type": "string"
-          },
-          "sop_title": {
-            "title": "Sop Title",
-            "type": "string"
-          },
-          "sop_version": {
-            "title": "Sop Version",
-            "type": "integer"
-          },
-          "trainer_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Trainer Name"
-          },
-          "trainer_person_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Trainer Person Id"
-          }
-        },
-        "required": [
-          "id",
-          "sop_id",
-          "sop_version",
-          "sop_title",
-          "person_id",
-          "person_name",
-          "trainer_person_id",
-          "trainer_name",
-          "note",
-          "signed_at"
-        ],
-        "title": "SignoffOut",
         "type": "object"
       },
       "SimBuildIn": {
@@ -70247,6 +70163,14 @@
             "description": "Why it landed on this team and person; computed on the server (brief 200, 203)",
             "title": "Routing"
           },
+          "signoffs": {
+            "description": "Teams that must release it before it can close (brief 200)",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__SignoffOut"
+            },
+            "title": "Signoffs",
+            "type": "array"
+          },
           "source": {
             "additionalProperties": true,
             "title": "Source",
@@ -77840,6 +77764,90 @@
         "title": "PersonIn",
         "type": "object"
       },
+      "api__routes__sops__SignoffOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "person_id": {
+            "format": "uuid",
+            "title": "Person Id",
+            "type": "string"
+          },
+          "person_name": {
+            "title": "Person Name",
+            "type": "string"
+          },
+          "signed_at": {
+            "format": "date-time",
+            "title": "Signed At",
+            "type": "string"
+          },
+          "sop_id": {
+            "format": "uuid",
+            "title": "Sop Id",
+            "type": "string"
+          },
+          "sop_title": {
+            "title": "Sop Title",
+            "type": "string"
+          },
+          "sop_version": {
+            "title": "Sop Version",
+            "type": "integer"
+          },
+          "trainer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trainer Name"
+          },
+          "trainer_person_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trainer Person Id"
+          }
+        },
+        "required": [
+          "id",
+          "sop_id",
+          "sop_version",
+          "sop_title",
+          "person_id",
+          "person_name",
+          "trainer_person_id",
+          "trainer_name",
+          "note",
+          "signed_at"
+        ],
+        "title": "SignoffOut",
+        "type": "object"
+      },
       "api__routes__spares_book__GapOut": {
         "properties": {
           "available": {
@@ -78313,6 +78321,98 @@
           "name"
         ],
         "title": "PersonOut",
+        "type": "object"
+      },
+      "api__routes__tickets__SignoffOut": {
+        "properties": {
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "done_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done By Id"
+          },
+          "done_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Id"
+          },
+          "requested_by_name": {
+            "title": "Requested By Name",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "team_id",
+          "team_name",
+          "label",
+          "requested_at",
+          "requested_by_id",
+          "requested_by_name",
+          "done_at",
+          "done_by_id",
+          "done_by_name"
+        ],
+        "title": "SignoffOut",
         "type": "object"
       },
       "api__routes__tickets__StatusIn": {
@@ -116378,7 +116478,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SignoffOut"
+                  "$ref": "#/components/schemas/api__routes__sops__SignoffOut"
                 }
               }
             },
