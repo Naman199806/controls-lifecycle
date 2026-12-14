@@ -95,3 +95,43 @@ test("delivery log helpers", () => {
   assert.equal(statusTone("sent"), "success");
   assert.ok(canRetry(row("failed")) && !canRetry(row("sent")) && !canRetry(row("pending")));
 });
+
+// ---- brief 204 -------------------------------------------------------------------------------------------------
+
+import { channelState, checkModes, DEFAULT_MODES, statusText, type ChannelSettings } from "./logic";
+
+const chan = (over: Partial<ChannelSettings>): ChannelSettings =>
+  ({ channel: "slack", enabled: false, configured: true, config: {}, updated_at: "2026-12-01T00:00:00Z", tested_at: null, last_test: null, live: false, ...over });
+
+test("a channel moves from saved to tested to on, and only the next step is offered", () => {
+  assert.equal(channelState(chan({ configured: false })), "not_set_up");
+  assert.equal(channelState(chan({})), "needs_test");
+  assert.equal(channelState(chan({ last_test: { ok: false, error: "slack: HTTP 404" } })), "test_failed");
+  assert.equal(channelState(chan({ tested_at: "2026-12-01T00:05:00Z", last_test: { ok: true } })), "ready");
+  assert.equal(channelState(chan({ enabled: true, tested_at: "2026-12-01T00:05:00Z", live: true })), "on");
+});
+
+test("sms settings are checked like the API: provider id, number, a token variable (never the token)", () => {
+  const ok = { account_sid: "AC12345678", from_number: "+15550001111", auth_token_env: "SMS_AUTH_TOKEN" };
+  assert.equal(checkChannel("sms", ok), null);
+  assert.match(checkChannel("sms", { ...ok, from_number: "5550001111" }) ?? "", /\+15551234567/);
+  assert.match(checkChannel("sms", { ...ok, auth_token_env: "my secret token" }) ?? "", /env var/);
+  assert.match(checkChannel("sms", { ...ok, account_sid: "" }) ?? "", /account/);
+});
+
+test("my modes: sensible defaults, the inbox cannot be turned off, text needs my own number", () => {
+  assert.deepEqual(DEFAULT_MODES, { in_app: "everything", email: "assigned", sms: "off", teams: "off", slack: "off" });
+  assert.equal(checkModes({ modes: { ...DEFAULT_MODES }, phone: null }), null);
+  assert.match(checkModes({ modes: { ...DEFAULT_MODES, in_app: "off" }, phone: null }) ?? "", /always on/);
+  assert.match(checkModes({ modes: { ...DEFAULT_MODES, sms: "assigned" }, phone: null }) ?? "", /mobile number/);
+  assert.match(checkModes({ modes: { ...DEFAULT_MODES }, phone: "555" }) ?? "", /\+1555/);
+  assert.equal(checkModes({ modes: { ...DEFAULT_MODES, sms: "assigned" }, phone: "+15551234567" }), null);
+});
+
+test("the delivery log says retried, not just sent", () => {
+  const d = (over: Partial<Delivery>) => ({ status: "sent", attempts: 1, ...over }) as Delivery;
+  assert.equal(statusText(d({})), "Sent");
+  assert.equal(statusText(d({ attempts: 3 })), "Sent after 3 tries");
+  assert.equal(statusText(d({ status: "pending", attempts: 2 })), "Retrying");
+  assert.equal(statusText(d({ status: "failed", attempts: 5 })), "Failed");
+});

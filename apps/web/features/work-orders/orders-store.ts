@@ -17,7 +17,7 @@ export interface NewOrder {
   note?: string;
 }
 
-export interface OrderApi extends Omit<TicketApi, "create"> { create: (o: NewOrder) => Ticket }
+export interface OrderApi extends Omit<TicketApi, "create"> { create: (o: NewOrder) => Ticket | Promise<Ticket> }
 
 export function useOrders(): OrderApi {
   const api = useTickets();

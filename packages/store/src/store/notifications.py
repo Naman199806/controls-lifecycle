@@ -34,9 +34,10 @@ from .walkdowns import uuid7
 UTC = timezone.utc
 
 KINDS = ("shift_end", "line_daily", "plant_weekly", "my_work", "alert")          # a member's preferences
-DELIVERY_KINDS = KINDS + ("alert_digest", "oem_monthly")
-CHANNELS = ("in_app", "email", "teams", "slack")
-SETTINGS_CHANNELS = ("email", "teams", "slack")
+DELIVERY_KINDS = KINDS + ("alert_digest", "oem_monthly", "event", "digest", "test")
+CHANNELS = ("in_app", "email", "teams", "slack")      # what a schedule preference may name
+DELIVERY_CHANNELS = CHANNELS + ("sms",)
+SETTINGS_CHANNELS = ("email", "teams", "slack", "sms")
 STATUSES = ("pending", "sent", "failed", "held", "bundled")
 ALERT_TYPES = ("critical_fault", "bulletin", "spare_below_min")
 PERSONAS = ("engineer", "manager", "maintenance", "quality", "controls")
@@ -49,6 +50,8 @@ WEBHOOK_HOSTS = {
     "teams": (".webhook.office.com", ".logic.azure.com", ".environment.api.powerplatform.com"),
     "slack": ("hooks.slack.com",),
 }
+SMS_PROVIDERS = ("twilio",)          # the provider adapters; each posts to its own fixed host
+MAX_TEAM_WEBHOOKS = 50
 MAX_LIST = 500
 MAX_TEXT = 20000
 MAX_SUBJECT = 300
@@ -306,6 +309,13 @@ class ChannelSettings:
     enabled: bool
     config: dict[str, Any]
     updated_at: Optional[datetime] = None
+    tested_at: Optional[datetime] = None          # a test message succeeded with these settings
+    last_test: dict[str, Any] = field(default_factory=dict)      # {"at", "ok", "error"} of the latest test
+
+    @property
+    def live(self) -> bool:
+        """Messages really leave Racklore only when an admin turned it on and a test succeeded."""
+        return self.enabled and self.tested_at is not None
 
 
 def mask_url(url: str) -> str:
@@ -320,9 +330,24 @@ def check_channel_config(channel: str, config: Mapping[str, Any]) -> dict[str, A
     """Validate and normalise one channel's settings."""
     if channel not in SETTINGS_CHANNELS:
         raise _bad("channel", f"channel must be one of {list(SETTINGS_CHANNELS)}", allowed=list(SETTINGS_CHANNELS))
-    if "password" in config:
-        raise _bad("config.password", "the SMTP password is never stored: set password_env to the name of the "
-                                      "environment variable the worker reads it from")
+    for secret in ("password", "api_key", "auth_token", "token", "secret"):
+        if secret in config:
+            raise _bad(f"config.{secret}", "secrets are never stored: set password_env (email) or auth_token_env (sms) "
+                                           "to the name of the environment variable the worker reads it from")
+    if channel == "sms":
+        provider = str(config.get("provider") or "twilio").strip().lower()
+        sid = str(config.get("account_sid") or "").strip()
+        sender = str(config.get("from_number") or "").strip()
+        env = str(config.get("auth_token_env") or "").strip()
+        if provider not in SMS_PROVIDERS:
+            raise _bad("config.provider", f"provider must be one of {list(SMS_PROVIDERS)}")
+        if not re.match(r"^[A-Za-z0-9]{8,64}$", sid):
+            raise _bad("config.account_sid", "account_sid is required")
+        if not re.match(r"^\+[0-9]{7,15}$", sender):
+            raise _bad("config.from_number", "from_number must look like +15551234567")
+        if not re.match(r"^[A-Z][A-Z0-9_]{1,63}$", env):
+            raise _bad("config.auth_token_env", "auth_token_env must be an environment variable name like SMS_AUTH_TOKEN")
+        return {"provider": provider, "account_sid": sid, "from_number": sender, "auth_token_env": env}
     if channel == "email":
         host = str(config.get("host") or "").strip()
         sender = str(config.get("sender") or "").strip()
@@ -342,47 +367,129 @@ def check_channel_config(channel: str, config: Mapping[str, Any]) -> dict[str, A
             raise _bad("config.password_env", "password_env must be an environment variable name like SMTP_PASSWORD")
         return {"host": host, "port": port, "sender": sender, "username": user, "password_env": penv,
                 "starttls": bool(config.get("starttls", True))}
-    url = str(config.get("webhook_url") or "").strip()
+    out = {"webhook_url": _check_webhook(channel, str(config.get("webhook_url") or ""), "config.webhook_url")}
+    teams = config.get("team_webhooks") or []
+    if not isinstance(teams, (list, tuple)) or len(teams) > MAX_TEAM_WEBHOOKS:
+        raise _bad("config.team_webhooks", f"team_webhooks is a list of at most {MAX_TEAM_WEBHOOKS} entries")
+    clean_teams, seen = [], set()
+    for i, t in enumerate(teams):
+        try:
+            tid = str(UUID(str((t or {}).get("team_id"))))
+        except (ValueError, AttributeError):
+            raise _bad(f"config.team_webhooks[{i}].team_id", "team_id must be a team id") from None
+        if tid in seen:
+            raise _bad(f"config.team_webhooks[{i}].team_id", "each team appears once")
+        seen.add(tid)
+        clean_teams.append({"team_id": tid, "webhook_url": _check_webhook(
+            channel, str(t.get("webhook_url") or ""), f"config.team_webhooks[{i}].webhook_url")})
+    if clean_teams:
+        out["team_webhooks"] = clean_teams
+    return out
+
+
+def _check_webhook(channel: str, url: str, field_name: str) -> str:
+    url = url.strip()
     parts = urlsplit(url)
     host = (parts.hostname or "").lower()
     if parts.scheme != "https" or not host or len(url) > 1000 or parts.username or parts.port not in (None, 443):
-        raise _bad("config.webhook_url", "webhook_url must be an https URL")
+        raise _bad(field_name, "webhook_url must be an https URL")
     if not any(host.endswith(h) if h.startswith(".") else host == h for h in WEBHOOK_HOSTS[channel]):
-        raise _bad("config.webhook_url", f"{channel} webhooks must point at {', '.join(h.lstrip('.') for h in WEBHOOK_HOSTS[channel])}",
+        raise _bad(field_name, f"{channel} webhooks must point at {', '.join(h.lstrip('.') for h in WEBHOOK_HOSTS[channel])}",
                    allowed=list(WEBHOOK_HOSTS[channel]))
-    return {"webhook_url": url}
+    return url
 
 
 def _masked(channel: str, config: Mapping[str, Any]) -> dict[str, Any]:
-    if channel == "email":
+    if channel in ("email", "sms"):
         return dict(config)
-    return {"webhook_url": mask_url(str(config.get("webhook_url") or ""))}
+    out: dict[str, Any] = {"webhook_url": mask_url(str(config.get("webhook_url") or ""))}
+    if config.get("team_webhooks"):
+        out["team_webhooks"] = [{"team_id": t["team_id"], "webhook_url": mask_url(str(t.get("webhook_url") or ""))}
+                                for t in config["team_webhooks"]]
+    return out
 
 
 def get_channels(s: TenantSession) -> list[ChannelSettings]:
     """Owner/admin: every channel, configured or not, with webhook URLs masked."""
     _require_admin(s, "read notification channels")
-    have = {r.channel: r for r in rows(s, "select channel, enabled, config, updated_at from notification_channel "
-                                          "where tenant_id = :t", t=s.tenant_id)}
+    have = {r.channel: r for r in rows(s, "select channel, enabled, config, updated_at, tested_at, last_test "
+                                          "from notification_channel where tenant_id = :t", t=s.tenant_id)}
     out = []
     for c in SETTINGS_CHANNELS:
         r = have.get(c)
         out.append(ChannelSettings(channel=c, enabled=bool(r.enabled) if r else False,
-                                   config=_masked(c, r.config) if r else {}, updated_at=r.updated_at if r else None))
+                                   config=_masked(c, r.config) if r else {}, updated_at=r.updated_at if r else None,
+                                   tested_at=r.tested_at if r else None, last_test=_json(r.last_test) if r else {}))
     return out
 
 
-def set_channel(s: TenantSession, channel: str, config: Mapping[str, Any], *, enabled: bool = True) -> ChannelSettings:
-    """Owner/admin: save one channel's settings."""
+def _json(v: Any) -> dict[str, Any]:
+    return v if isinstance(v, dict) else json.loads(v or "{}")
+
+
+def set_channel(s: TenantSession, channel: str, config: Mapping[str, Any], *, enabled: bool = False) -> ChannelSettings:
+    """Owner/admin: save one channel's settings. New or changed settings are saved OFF and untested: nothing leaves
+    Racklore until ``send_test`` succeeds and the admin turns the channel on (``set_channel_enabled``). Saving the
+    same settings again changes nothing about a tested channel (``enabled`` is then honoured)."""
     _require_admin(s, "change notification channels")
     clean = check_channel_config(channel, config)
-    r = one_or_none(s, "insert into notification_channel (tenant_id, channel, enabled, config, updated_by) "
-                       "values (:t, :c, :e, cast(:cfg as jsonb), :by) on conflict (tenant_id, channel) do update set "
-                       "enabled = excluded.enabled, config = excluded.config, updated_by = excluded.updated_by, "
-                       "updated_at = now() returning channel, enabled, config, updated_at",
-                    t=s.tenant_id, c=channel, e=bool(enabled), cfg=json.dumps(clean), by=s.user_id)
+    old = one_or_none(s, "select config, tested_at from notification_channel where tenant_id = :t and channel = :c",
+                      t=s.tenant_id, c=channel)
+    same = old is not None and _json(old.config) == clean and old.tested_at is not None
+    r = one_or_none(s, "insert into notification_channel (tenant_id, channel, enabled, config, updated_by, tested_at) "
+                       "values (:t, :c, :e, cast(:cfg as jsonb), :by, null) on conflict (tenant_id, channel) do update "
+                       "set enabled = excluded.enabled, config = excluded.config, updated_by = excluded.updated_by, "
+                       "updated_at = now(), tested_at = case when :same then notification_channel.tested_at end, "
+                       "last_test = case when :same then notification_channel.last_test else '{}'::jsonb end "
+                       "returning channel, enabled, config, updated_at, tested_at, last_test",
+                    t=s.tenant_id, c=channel, e=bool(enabled and same), cfg=json.dumps(clean), by=s.user_id,
+                    same=bool(same))
     return ChannelSettings(channel=r.channel, enabled=r.enabled, config=_masked(r.channel, r.config),
-                           updated_at=r.updated_at)
+                           updated_at=r.updated_at, tested_at=r.tested_at, last_test=_json(r.last_test))
+
+
+def set_channel_enabled(s: TenantSession, channel: str, enabled: bool) -> ChannelSettings:
+    """Owner/admin: turn a saved channel on (only after a successful test) or off."""
+    _require_admin(s, "change notification channels")
+    r = one_or_none(s, "select channel, enabled, config, updated_at, tested_at, last_test from notification_channel "
+                       "where tenant_id = :t and channel = :c", t=s.tenant_id, c=channel)
+    if r is None:
+        raise StoreNotFound(f"{channel} is not configured", details={"table": "notification_channel"})
+    if enabled and r.tested_at is None:
+        raise StoreInvalidTransition(f"send a test message to {channel} first: it can be turned on once the test works",
+                                     details={"channel": channel, "reason": "not_tested"})
+    got = one_or_none(s, "update notification_channel set enabled = :e, updated_by = :by, updated_at = now() "
+                         "where tenant_id = :t and channel = :c returning channel, enabled, config, updated_at, "
+                         "tested_at, last_test", e=bool(enabled), by=s.user_id, t=s.tenant_id, c=channel)
+    return ChannelSettings(channel=got.channel, enabled=got.enabled, config=_masked(got.channel, got.config),
+                           updated_at=got.updated_at, tested_at=got.tested_at, last_test=_json(got.last_test))
+
+
+def request_test(s: TenantSession, channel: str, *, to_user: Optional[UUID] = None) -> Delivery:
+    """Owner/admin: queue one test message on a saved channel (sent on the worker's next run, even while the channel
+    is still off). Its result decides whether the channel may be turned on."""
+    _require_admin(s, "send a test message")
+    r = one_or_none(s, "select channel from notification_channel where tenant_id = :t and channel = :c",
+                    t=s.tenant_id, c=channel)
+    if r is None:
+        raise StoreNotFound(f"save the {channel} settings first", details={"table": "notification_channel"})
+    uid = to_user or s.user_id
+    did = one_or_none(s, "insert into notification_delivery (id, tenant_id, user_id, kind, channel, dedupe_key, subject, "
+                         "body, data, status, next_attempt_at) values (:id, :t, :u, 'test', :c, :dk, :sub, :body, "
+                         "cast(:data as jsonb), 'pending', null) returning " + _D_COLS,
+                      id=uuid7(), t=s.tenant_id, u=uid, c=channel, dk=f"test:{channel}:{uuid7()}",
+                      sub="Racklore test message", body="This is a test message from Racklore. If you can read it, "
+                      "the channel works.", data=json.dumps({"test": True, "requested_by": str(s.user_id)}))
+    return _map_delivery(did)
+
+
+def record_test(s: ServiceSession, tenant_id: UUID | str, channel: str, ok: bool, error: Optional[str] = None) -> None:
+    """Worker: a test message was sent (or failed). Success marks the channel tested; failure clears it and turns the
+    channel off, so a broken webhook never keeps sending."""
+    info = json.dumps({"ok": bool(ok), "error": (error or "")[:300] or None, "at": datetime.now(UTC).isoformat()})
+    execute(s, "update notification_channel set last_test = cast(:i as jsonb), "
+               "tested_at = case when :ok then now() end, enabled = case when :ok then enabled else false end "
+               "where tenant_id = :t and channel = :c", i=info, ok=bool(ok), t=UUID(str(tenant_id)), c=channel)
 
 
 def delete_channel(s: TenantSession, channel: str) -> None:
@@ -395,8 +502,15 @@ def delete_channel(s: TenantSession, channel: str) -> None:
 def channel_configs(s: ServiceSession, tenant_id: UUID | str) -> dict[str, dict[str, Any]]:
     """Worker (service role): enabled channels with their real settings."""
     return {r.channel: dict(r.config) for r in rows(
-        s, "select channel, config from notification_channel where tenant_id = :t and enabled",
+        s, "select channel, config from notification_channel where tenant_id = :t and enabled and tested_at is not null",
         t=UUID(str(tenant_id)))}
+
+
+def saved_channel_config(s: ServiceSession, tenant_id: UUID | str, channel: str) -> Optional[dict[str, Any]]:
+    """Worker: a saved channel's real settings for a test message, on or off (None when not saved)."""
+    r = one_or_none(s, "select config from notification_channel where tenant_id = :t and channel = :c",
+                    t=UUID(str(tenant_id)), c=channel)
+    return dict(_json(r.config)) if r else None
 
 
 # ---- recipients (worker, service role) ----------------------------------------------------------------------
@@ -482,10 +596,11 @@ class Delivery:
     created_at: datetime
     sent_at: Optional[datetime]
     read_at: Optional[datetime]
+    next_attempt_at: Optional[datetime] = None
 
 
 _D_COLS = ("id, tenant_id, oem_org_id, user_id, kind, channel, dedupe_key, subject, body, data, status, attempts, "
-           "error, created_at, sent_at, read_at")
+           "error, created_at, sent_at, read_at, next_attempt_at")
 
 
 def _map_delivery(r: Any) -> Delivery:
@@ -493,14 +608,14 @@ def _map_delivery(r: Any) -> Delivery:
     return Delivery(id=r.id, tenant_id=r.tenant_id, oem_org_id=r.oem_org_id, user_id=r.user_id, kind=r.kind,
                     channel=r.channel, dedupe_key=r.dedupe_key, subject=r.subject, body=r.body, data=data,
                     status=r.status, attempts=r.attempts, error=r.error, created_at=r.created_at, sent_at=r.sent_at,
-                    read_at=r.read_at)
+                    read_at=r.read_at, next_attempt_at=r.next_attempt_at)
 
 
 def check_delivery(d: DeliveryIn) -> DeliveryIn:
     if d.kind not in DELIVERY_KINDS:
         raise _bad("kind", f"kind must be one of {list(DELIVERY_KINDS)}")
-    if d.channel not in CHANNELS:
-        raise _bad("channel", f"channel must be one of {list(CHANNELS)}")
+    if d.channel not in DELIVERY_CHANNELS:
+        raise _bad("channel", f"channel must be one of {list(DELIVERY_CHANNELS)}")
     if d.status not in ("pending", "held", "sent", "failed"):
         raise _bad("status", "a new delivery is pending, held, sent or failed")
     if (d.tenant_id is None) == (d.oem_org_id is None):
@@ -524,13 +639,33 @@ def claim(s: ServiceSession, d: DeliveryIn) -> Optional[UUID]:
     return r.id if r else None
 
 
-def finish(s: ServiceSession, delivery_id: UUID, status: str, *, attempts: int, error: Optional[str] = None) -> None:
-    """Record the outcome of sending (sent / failed / held / bundled)."""
+def finish(s: ServiceSession, delivery_id: UUID, status: str, *, attempts: int, error: Optional[str] = None,
+           next_attempt_at: Optional[datetime] = None) -> None:
+    """Record the outcome of sending (sent / failed / held / bundled). ``next_attempt_at`` is the retry time of a
+    pending delivery (backoff); it is cleared for every other outcome."""
     if status not in STATUSES:
         raise _bad("status", f"status must be one of {list(STATUSES)}")
     execute(s, "update notification_delivery set status = :st, attempts = :a, error = :e, "
+               "next_attempt_at = case when :st = 'pending' then cast(:nx as timestamptz) end, "
                "sent_at = case when :st = 'sent' then coalesce(sent_at, now()) else sent_at end where id = :id",
-            id=delivery_id, st=status, a=max(0, min(int(attempts), 100)), e=(error or None) and error[:500])
+            id=delivery_id, st=status, a=max(0, min(int(attempts), 100)), e=(error or None) and error[:500],
+            nx=next_attempt_at)
+
+
+def due_deliveries(s: ServiceSession, tenant_id: UUID | str, now: datetime, *, limit: int = MAX_LIST) -> list[Delivery]:
+    """Worker: pending event/digest/test deliveries whose retry time has come, oldest first."""
+    return [_map_delivery(r) for r in rows(
+        s, f"select {_D_COLS} from notification_delivery where tenant_id = :t and status = 'pending' "
+           "and kind in ('event', 'digest', 'test') and (next_attempt_at is null or next_attempt_at <= :now) "
+           "order by id limit :n", t=UUID(str(tenant_id)), now=now, n=max(1, min(int(limit), MAX_LIST)))]
+
+
+def sent_count_since(s: ServiceSession, tenant_id: UUID | str, channel: str, since: datetime) -> int:
+    """Worker: messages that went out (or were attempted) on a channel since ``since``: the rate limit counts them."""
+    r = one_or_none(s, "select count(*) as n from notification_delivery where tenant_id = :t and channel = :c "
+                       "and status in ('sent', 'failed') and kind in ('event', 'digest') and created_at >= :since",
+                    t=UUID(str(tenant_id)), c=channel, since=since)
+    return int(r.n or 0)
 
 
 def deliveries_with_status(s: ServiceSession, tenant_id: UUID | str, status: str, *, kind: Optional[str] = None,
@@ -613,8 +748,8 @@ def request_retry(s: TenantSession, delivery_id: UUID) -> Delivery:
     if r.status != "failed":
         raise StoreInvalidTransition(f"only a failed delivery can be retried (this one is {r.status})",
                                      details={"status": r.status})
-    got = one_or_none(s, f"update notification_delivery set status = 'pending' where id = :id returning {_D_COLS}",
-                      id=delivery_id)
+    got = one_or_none(s, "update notification_delivery set status = 'pending', attempts = 0, next_attempt_at = null "
+                         f"where id = :id returning {_D_COLS}", id=delivery_id)
     return _map_delivery(got)
 
 
@@ -806,7 +941,7 @@ def oem_stats(s: ServiceSession, oem_org_id: UUID) -> list[OemStat]:
 __all__ = ["ALERT_TYPES", "Bulletin", "CHANNELS", "ChannelSettings", "CriticalFault", "DEFAULTS", "DELIVERY_KINDS",
            "Delivery", "DeliveryIn", "IncidentCounts", "KINDS", "LineCalendar", "LineInfo", "OEM_MONTHLY_SCHEDULE",
            "OemRecipient", "OemStat", "PERSONAS", "Pref", "PrefIn", "Prefs", "Recipient", "SETTINGS_CHANNELS",
-           "STATUSES", "Schedule", "SpareLow", "WEBHOOK_HOSTS", "WorkToday", "alerts_since", "bulletins",
+           "STATUSES", "Schedule", "DELIVERY_CHANNELS", "SMS_PROVIDERS", "due_deliveries", "record_test", "request_test", "saved_channel_config", "sent_count_since", "set_channel_enabled", "SpareLow", "WEBHOOK_HOSTS", "WorkToday", "alerts_since", "bulletins",
            "calendars", "channel_configs", "check_channel_config", "check_channels", "check_delivery", "check_pref",
            "check_tz", "claim", "critical_faults", "default_prefs", "deliveries_with_status", "delete_channel",
            "effective_prefs", "finish", "get_channels", "get_prefs", "inbox", "incident_counts", "lines",

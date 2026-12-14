@@ -7,7 +7,7 @@ const PURPOSE: [prefix: string, line: string][] = [
   ["/lines", "Plants and lines: pick your line, then see its status, work and losses. For line owners and managers."],
   ["/plants", "One plant and its lines side by side. For plant managers."],
   ["/machines", "A machine's history, parts, faults and manuals. For maintenance and line owners."],
-  ["/floor", "Machines laid out as the floor looks, with status on each. For line owners and the floor team."],
+  ["/floor", "The phone app for the floor, with my work, machine scan and new tickets that still work offline. For maintenance, quality and controls."],
   ["/walkdown", "Record what you see on the floor, machine by machine. For maintenance walking the line."],
   ["/work-orders", "Planned and open maintenance work in one list. For maintenance planners and technicians."],
   ["/book", "Contacts, settings, recipes and safety rules per line and machine; changes to how it runs are approved. For everyone in the plant."],
@@ -38,6 +38,7 @@ const PURPOSE: [prefix: string, line: string][] = [
   ["/migrate", "Move your history over from another system. For admins and engineers."],
   ["/workspace", "Handover and review items in one place. For line owners and shift leads."],
   ["/onboard", "Get your first line live. For owners setting up a pilot."],
+  ["/go-live", "From signed up to the first real downtime number in a day. For controls engineers and line owners."],
   ["/it-review", "What IT needs to check before a pilot. For IT reviewers."],
 ];
 

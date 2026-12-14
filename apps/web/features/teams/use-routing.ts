@@ -11,6 +11,8 @@ import { ME, mutateTicket, pushNotices, readAllTickets } from "../tickets/store"
 import type { Person, Ticket } from "../tickets/types";
 import { useRoutingConfig } from "./config-store";
 import { useIsAdmin } from "./use-admin";
+import { SERVER_MODE } from "../tickets/server-store";
+import { useServerRoutingActions } from "./server-teams";
 
 const uid = () => crypto.randomUUID();
 
@@ -33,6 +35,14 @@ const leadOf = (cfg: { teams: { id: string; lead_id: string | null }[]; people: 
 };
 
 export function useRoutingActions(): RoutingActions {
+  // Signed in the server applies the rule and writes the history; the screen shows its answer.
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  if (SERVER_MODE) return useServerRoutingActions();
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useLocalRoutingActions();
+}
+
+function useLocalRoutingActions(): RoutingActions {
   const admin = useIsAdmin();
   const { cfg } = useRoutingConfig();
   const run = useCallback((t: Ticket, fn: (t: Ticket, c: Ctx) => Ticket, tell?: (after: Ticket, at: Date) => Notice[]): string | null => {
@@ -67,7 +77,7 @@ export function useRoutingActions(): RoutingActions {
 export function useEscalationTick(): void {
   const { cfg, ready } = useRoutingConfig();
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || SERVER_MODE) return; // signed in, the worker escalates every minute (services/worker jobs_escalation)
     const tick = () => {
       const at = new Date();
       const c: Ctx = { by: ME, at, cfg, newId: uid };

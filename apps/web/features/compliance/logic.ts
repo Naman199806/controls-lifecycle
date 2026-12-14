@@ -69,6 +69,7 @@ export function actionLabel(e: Pick<AuditEntry, "action" | "source" | "method" |
 }
 
 const TABLE_LABELS: Record<string, string> = {
+  permissions: "Permissions", link: "Link", plant_security: "Session timeout",
   extraction: "AI proposal", improvement_proposal_status: "Improvement status", incident: "Incident",
   incident_event: "Incident event", incident_action: "Incident action", problem_report: "Problem report",
   api_key: "API key", hmi_view_token: "HMI view token", hmi_setting: "HMI setting", alarm_map: "Alarm map row",

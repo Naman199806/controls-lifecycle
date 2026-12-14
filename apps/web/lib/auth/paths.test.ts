@@ -17,6 +17,7 @@ test("login, auth callback and assets are public", () => {
   assert.ok(isPublicPath("/auth/callback"));
   assert.ok(isPublicPath("/favicon.ico"));
   assert.ok(isPublicPath("/hmi/mach-filler"));
+  assert.ok(isPublicPath("/unsubscribe"));          // the link in an email works without signing in
   assert.ok(!isPublicPath("/hmi/setup/mach-filler"));
   assert.ok(!isPublicPath("/plants"));
   assert.ok(!isPublicPath("/"));

@@ -1,0 +1,1 @@
+Vendored from https://github.com/heydamir/unslop (skills/unslop), by Damir Sokolovsky (@heydamir), licensed CC BY 4.0 (see LICENSE). Copied without changes: SKILL.md and references/*.md. Not copied: scripts/, reference images and agents/ (the image references and story-video scripts are not needed here). Racklore-specific direction lives in tasks/209-unslop-the-ui.md.

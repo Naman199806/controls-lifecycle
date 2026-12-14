@@ -8,9 +8,9 @@
  * - API calls are never cached here: the app keeps the last 50 machine cards and the log queue in IndexedDB.
  * Read-only toward plant systems: this worker only serves files of this web app.
  */
-const VERSION = "floor-v1";
+const VERSION = "floor-v2";
 const SHELL = "/floor";
-const PRECACHE = [SHELL, "/manifest.webmanifest", "/floor/icon.svg"];
+const PRECACHE = [SHELL, "/manifest.webmanifest", "/floor/icon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -74,7 +74,32 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(req));
     return;
   }
-  if (url.pathname === "/manifest.webmanifest" || url.pathname === "/floor/icon.svg" || url.pathname.startsWith("/_next/image")) {
+  if (url.pathname === "/manifest.webmanifest" || url.pathname === "/floor/icon.svg" || url.pathname.startsWith("/icon-") || url.pathname.startsWith("/_next/image")) {
     event.respondWith(networkFirst(req));
   }
+});
+
+/* Web push (brief 205): assigned and escalated items, only after the person tapped "Notify me". Shows a notice and opens
+ * a same-app page; it never calls the API. */
+self.addEventListener("push", (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { d = { title: "Racklore", body: event.data ? event.data.text() : "" }; }
+  event.waitUntil(self.registration.showNotification(String(d.title || "Racklore").slice(0, 120), {
+    body: String(d.body || "").slice(0, 300),
+    tag: String(d.tag || d.ticket_id || "racklore"),
+    icon: "/icon-192.png",
+    data: { url: typeof d.url === "string" ? d.url : "/floor?v=work" },
+    requireInteraction: Boolean(d.escalated),
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const raw = (event.notification.data && event.notification.data.url) || "/floor?v=work";
+  const url = /^\/[A-Za-z0-9/_\-?=&.%]*$/.test(raw) && !raw.startsWith("//") ? raw : "/floor?v=work";
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of all) { if ("focus" in c) { await c.focus(); if ("navigate" in c) await c.navigate(url); return; } }
+    await self.clients.openWindow(url);
+  })());
 });

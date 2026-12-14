@@ -84,6 +84,7 @@ class TicketIn(BaseModel):
     stop_minutes: Optional[int] = Field(default=None, ge=0)
     cause: Optional[str] = Field(default=None, max_length=300, description="Only a cause cited on the source; never invented")
     cause_source: Optional[str] = Field(default=None, max_length=200)
+    auto_route: bool = Field(default=True, description="With no team and no assignee given, the server routes it (brief 200) and stores the reason")
 
 
 class TicketPatch(BaseModel):
@@ -192,6 +193,8 @@ class TicketOut(BaseModel):
     updated_at: datetime
     comment_count: int
     attachment_count: int
+    team_id: Optional[UUID] = Field(default=None, description="The routed team (brief 200)")
+    routing: Optional[dict[str, Any]] = Field(default=None, description="Why it landed on this team and person; computed on the server (brief 200, 203)")
 
 
 class EventOut(BaseModel):
@@ -200,6 +203,7 @@ class EventOut(BaseModel):
     text: str
     body: Optional[str]
     by_name: str
+    by_id: Optional[UUID] = Field(default=None, description="Who did it; null for the system (escalation) and guests")
     at: datetime
     edited_at: Optional[datetime]
     struck_at: Optional[datetime]
@@ -227,11 +231,25 @@ class LinkOut(BaseModel):
     href: Optional[str]
 
 
+class SignoffOut(BaseModel):
+    id: UUID
+    team_id: UUID
+    team_name: str
+    label: str
+    requested_at: datetime
+    requested_by_id: Optional[UUID]
+    requested_by_name: str
+    done_at: Optional[datetime]
+    done_by_id: Optional[UUID]
+    done_by_name: Optional[str]
+
+
 class TicketDetailOut(TicketOut):
     events: list[EventOut]
     attachments: list[AttachmentOut]
     links: list[LinkOut]
     followers: list[PersonOut]
+    signoffs: list[SignoffOut] = Field(default_factory=list, description="Teams that must release it before it can close (brief 200)")
 
 
 class TicketListOut(BaseModel):
@@ -275,6 +293,7 @@ def ticket_out(t: dict[str, Any]) -> TicketOut:
                               "machine_id", "due_on", "restricted", "wait_reason", "close_reason", "duplicate_of", "source", "fault_code",
                               "stop_minutes", "cause", "cause_source", "parts_note", "project_id", "created_by_name", "created_at",
                               "updated_at", "comment_count", "attachment_count")},
+        team_id=t.get("team_id"), routing=t.get("routing"),
         code=f"#{t['number']}", owner=PersonOut(user_id=t["owner_id"], name=t["owner_name"]),
         assignees=[PersonOut(user_id=a["user_id"], name=a["name"]) for a in t["assignees"]])
 
@@ -282,10 +301,11 @@ def ticket_out(t: dict[str, Any]) -> TicketOut:
 def detail_out(t: dict[str, Any]) -> TicketDetailOut:
     return TicketDetailOut(
         **ticket_out(t).model_dump(),
-        events=[EventOut(**{k: e[k] for k in EventOut.model_fields}) for e in t["events"]],
+        events=[EventOut(**{k: e[k] for k in EventOut.model_fields if k != "by_id"}, by_id=e.get("by_user")) for e in t["events"]],
         attachments=[AttachmentOut(**{k: a[k] for k in AttachmentOut.model_fields}) for a in t["attachments"]],
         links=[LinkOut(**{k: x[k] for k in LinkOut.model_fields}) for x in t["links"]],
-        followers=[PersonOut(user_id=f["user_id"], name=f["name"]) for f in t["followers"]])
+        followers=[PersonOut(user_id=f["user_id"], name=f["name"]) for f in t["followers"]],
+        signoffs=[SignoffOut(**{k: x[k] for k in SignoffOut.model_fields}) for x in t.get("signoffs", [])])
 
 
 @contextmanager
@@ -326,6 +346,11 @@ def create_ticket(plant_id: UUID, body: TicketIn, principal=Depends(require("pla
             line_id=body.line_id, machine_id=body.machine_id, due_on=body.due_on, restricted=body.restricted,
             source=src.model_dump(exclude_none=True), source_label=src.label if src.kind != "manual" else None,
             fault_code=body.fault_code, stop_minutes=body.stop_minutes, cause=body.cause, cause_source=body.cause_source if body.cause else None)
+        if body.auto_route and not body.team.strip() and not body.assignees:
+            # Brief 203: the routing reason is computed and stored here, when the ticket is made, never trusted from the browser.
+            from store import routing
+
+            t = routing.route_ticket(s, t["id"], _by(principal, body.your_name))
     log.info("ticket_created", extra={"event": "ticket_created", "kind": body.kind})
     return detail_out(t)
 

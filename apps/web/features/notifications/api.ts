@@ -6,14 +6,14 @@
  */
 import { api, API_CONFIGURED } from "@/lib/api";
 import type { Persona } from "@/features/personas/logic";
-import { defaultPrefs, type ChannelSettings, type Delivery, type DeliveryStatus, type Prefs, type SettingsChannel } from "./logic";
+import { DEFAULT_MODES, defaultPrefs, type ChannelSettings, type Delivery, type DeliveryStatus, type Mode, type Modes, type Prefs, type SettingsChannel } from "./logic";
 
 const enc = encodeURIComponent;
 type Body = ReturnType<typeof import("./logic").toBody>;
 
 // ---- offline mock -------------------------------------------------------------------------------------------
 
-interface MockDb { prefs: Prefs | null; channels: Record<SettingsChannel, ChannelSettings>; log: Delivery[] }
+interface MockDb { prefs: Prefs | null; channels: Record<SettingsChannel, ChannelSettings>; log: Delivery[]; modes: Modes; safetyIgnoresQuiet: boolean }
 let db: MockDb | null = null;
 
 const FIGS = [
@@ -23,6 +23,7 @@ const FIGS = [
   { id: "voice", label: "Voice entries", text: "Voice entries 3", value: 3, source: 'incident timeline entries made by the voice button (data.via = "voice")' },
 ];
 
+const row0 = (i: number): Delivery => row(i, {});
 function row(i: number, over: Partial<Delivery>): Delivery {
   const at = new Date(Date.UTC(2026, 11, 8, 14, 5 - i)).toISOString();
   return {
@@ -35,13 +36,17 @@ function row(i: number, over: Partial<Delivery>): Delivery {
 
 function seed(): MockDb {
   const ch = (channel: SettingsChannel, configured: boolean, config: Record<string, unknown>): ChannelSettings =>
-    ({ channel, enabled: configured, configured, config, updated_at: configured ? "2026-12-01T08:00:00Z" : null });
+    ({ channel, enabled: configured, configured, config, updated_at: configured ? "2026-12-01T08:00:00Z" : null,
+       tested_at: configured ? "2026-12-01T08:05:00Z" : null, last_test: configured ? { ok: true, at: "2026-12-01T08:05:00Z" } : null, live: configured });
   return {
     prefs: null,
+    modes: { modes: { ...DEFAULT_MODES }, phone: null },
+    safetyIgnoresQuiet: false,
     channels: {
       email: ch("email", true, { host: "smtp.plant.example", port: 587, sender: "reports@plant.example", username: "reports", password_env: "SMTP_PASSWORD", starttls: true }),
       teams: ch("teams", true, { webhook_url: "https://acme.webhook.office.com/…f3a9c1" }),
       slack: ch("slack", false, {}),
+      sms: ch("sms", false, {}),
     },
     log: [
       row(0, { channel: "in_app" }),
@@ -95,24 +100,78 @@ function maskUrl(url: string): string {
   try { const u = new URL(url); return `${u.protocol}//${u.hostname}/…${url.slice(-6)}`; } catch { return ""; }
 }
 
-export async function saveChannel(channel: SettingsChannel, config: Record<string, unknown>, enabled = true): Promise<ChannelSettings> {
+export async function saveChannel(channel: SettingsChannel, config: Record<string, unknown>, enabled = false): Promise<ChannelSettings> {
   if (!API_CONFIGURED) {
-    const shown = channel === "email" ? { port: 587, starttls: true, ...config } : { webhook_url: maskUrl(String(config.webhook_url ?? "")) };
-    const c: ChannelSettings = { channel, enabled, configured: true, config: shown, updated_at: new Date().toISOString() };
+    const shown = channel === "email" || channel === "sms" ? { ...(channel === "email" ? { port: 587, starttls: true } : {}), ...config } : { webhook_url: maskUrl(String(config.webhook_url ?? "")) };
+    // Like the server: new settings are saved off and untested.
+    const c: ChannelSettings = { channel, enabled: false, configured: true, config: shown, updated_at: new Date().toISOString(), tested_at: null, last_test: null, live: false };
     mock().channels[channel] = c;
     return c;
   }
   return api.put<ChannelSettings>(`/notifications/channels/${enc(channel)}`, { body: { enabled, config } });
 }
 
+/** Queue one test message; the worker sends it within a minute and the channel's ``last_test`` shows the result. */
+export async function testChannel(channel: SettingsChannel): Promise<Delivery> {
+  if (!API_CONFIGURED) {
+    const d = mock();
+    const c = d.channels[channel];
+    const at = new Date().toISOString();
+    d.channels[channel] = { ...c, tested_at: at, last_test: { ok: true, at } };
+    const row = { ...row0(d.log.length + 1), kind: "test" as const, channel, subject: "Racklore test message", body: "Test message from the demo. Nothing was sent.", figures: [], summary: [], user_id: null, ai_label: null, link: null };
+    d.log.unshift(row);
+    return row;
+  }
+  return api.post<Delivery>(`/notifications/channels/${enc(channel)}/test`);
+}
+
+export async function setChannelEnabled(channel: SettingsChannel, enabled: boolean): Promise<ChannelSettings> {
+  if (!API_CONFIGURED) {
+    const c = mock().channels[channel];
+    if (enabled && !c.tested_at) throw new Error("Send a test message first.");
+    mock().channels[channel] = { ...c, enabled, live: enabled && !!c.tested_at };
+    return mock().channels[channel];
+  }
+  return api.put<ChannelSettings>(`/notifications/channels/${enc(channel)}/enabled`, { body: { enabled } });
+}
+
+export async function getSafetySetting(): Promise<boolean> {
+  if (!API_CONFIGURED) return mock().safetyIgnoresQuiet;
+  return (await api.get<{ safety_ignores_quiet: boolean }>("/notifications/settings")).safety_ignores_quiet;
+}
+
+export async function setSafetySetting(v: boolean): Promise<boolean> {
+  if (!API_CONFIGURED) { mock().safetyIgnoresQuiet = v; return v; }
+  return (await api.put<{ safety_ignores_quiet: boolean }>("/notifications/settings", { body: { safety_ignores_quiet: v } })).safety_ignores_quiet;
+}
+
+export async function getMyModes(): Promise<Modes> {
+  if (!API_CONFIGURED) { await pause(); return mock().modes; }
+  return api.get<Modes>("/me/notification-modes");
+}
+
+export async function saveMyModes(modes: Record<string, Mode>, phone: string | null): Promise<Modes> {
+  if (!API_CONFIGURED) { mock().modes = { modes: { ...mock().modes.modes, ...modes }, phone: phone ?? mock().modes.phone }; return mock().modes; }
+  return api.put<Modes>("/me/notification-modes", { body: { modes, phone } });
+}
+
+/** The unsubscribe link in an email: no login. ``preview`` changes nothing; ``confirm`` turns the channel off. */
+export async function previewUnsubscribe(token: string): Promise<{ channel: string; done: boolean }> {
+  return api.get<{ channel: string; done: boolean }>(`/public/unsubscribe?token=${enc(token)}`);
+}
+
+export async function confirmUnsubscribe(token: string): Promise<{ channel: string; done: boolean }> {
+  return api.post<{ channel: string; done: boolean }>("/public/unsubscribe", { body: { token } });
+}
+
 export async function removeChannel(channel: SettingsChannel): Promise<void> {
-  if (!API_CONFIGURED) { mock().channels[channel] = { channel, enabled: false, configured: false, config: {}, updated_at: null }; return; }
+  if (!API_CONFIGURED) { mock().channels[channel] = { channel, enabled: false, configured: false, config: {}, updated_at: null, tested_at: null, last_test: null, live: false }; return; }
   await api.delete(`/notifications/channels/${enc(channel)}`);
 }
 
 export async function listDeliveries(status?: DeliveryStatus | null): Promise<{ items: Delivery[]; next_cursor: string | null }> {
   if (!API_CONFIGURED) { await pause(); return { items: mock().log.filter((d) => !status || d.status === status), next_cursor: null }; }
-  const q = status ? `?status=${enc(status)}` : "";
+  const q = `?limit=50${status ? `&status=${enc(status)}` : ""}`;          // the last 50
   return api.get<{ items: Delivery[]; next_cursor: string | null }>(`/notifications/deliveries${q}`);
 }
 

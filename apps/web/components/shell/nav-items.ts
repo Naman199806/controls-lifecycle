@@ -51,7 +51,7 @@ export const NAV_GROUPS: NavGroup[] = [
   ] },
   { label: "Data", items: [
     { href: "/add-data", label: "Add data", icon: "upload",
-      also: ["/upload", "/import", "/capture", "/walkdown", "/work-orders", "/tickets", "/migrate", "/onboard"] },
+      also: ["/upload", "/import", "/capture", "/walkdown", "/work-orders", "/tickets", "/migrate", "/onboard", "/go-live"] },
   ] },
   { label: "Admin", items: [
     { href: "/settings/team", label: "Settings", icon: "settings", also: ["/settings", "/admin"] },
@@ -180,7 +180,7 @@ export const NAV_SECTIONS: NavSection[] = [
     { href: "/sourcing", label: "Sourcing", icon: "sourcing" },
   ] },
   { key: "data", label: "Data & setup", icon: "data", items: [
-    { href: "/add-data", label: "Add data", icon: "upload", also: ["/upload", "/import", "/onboard"] },
+    { href: "/add-data", label: "Add data", icon: "upload", also: ["/upload", "/import", "/onboard", "/go-live"] },
     { href: "/settings/team", label: "Settings", icon: "settings", // The IT review runs from the pilot plan under Settings; its reviewer page (/it-review/<token>) lights this item.
     match: ["/settings", "/it-review"], admin: true },
     // No /admin index page: the link opens Pilots, and every /admin page lights the item up.
@@ -201,7 +201,7 @@ export const NAV_SECTIONS: NavSection[] = [
 export const SECTION_ITEMS: NavItem[] = [HOME_ITEM, ...NAV_SECTIONS.flatMap((s) => s.items)];
 
 /** Top-level app folders that are public, sign-in or chrome-free: not in the sidebar on purpose. */
-export const PUBLIC_FOLDERS = ["login", "auth", "invite", "try", "embed", "onboard", "onboarding", "oem", "design", "workspace", "me"];
+export const PUBLIC_FOLDERS = ["login", "auth", "invite", "try", "embed", "onboard", "onboarding", "oem", "design", "workspace", "me", "unsubscribe"];
 
 /** The module a path belongs to (Settings keeps /settings/plan: IT review only matches /it-review), or null. */
 export function sectionItem(pathname: string | null | undefined): NavItem | null {

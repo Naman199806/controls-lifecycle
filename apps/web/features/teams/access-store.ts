@@ -10,6 +10,8 @@ import { applyChange } from "../tickets/logic";
 import { mutateTicket } from "../tickets/store";
 import type { Person } from "../tickets/types";
 import { guestExpiry, linkState, newToken, type AccessLink } from "./logic";
+import { SERVER_MODE } from "../tickets/server-store";
+import { useServerAccessLinks } from "./server-teams";
 
 const KEY = "racklore.access.v1";
 const listeners = new Set<() => void>();
@@ -32,12 +34,21 @@ export interface AccessApi {
   links: AccessLink[];
   /** The plant's one live board link, if any. */
   board: AccessLink | null;
-  createBoard: (by: string) => AccessLink;
-  createGuest: (ticketId: string, label: string, days: number, by: string) => AccessLink;
-  revoke: (token: string) => void;
+  /** Signed in these answer later (the server makes the token); in the demo at once. */
+  createBoard: (by: string) => AccessLink | Promise<AccessLink>;
+  createGuest: (ticketId: string, label: string, days: number, by: string) => AccessLink | Promise<AccessLink>;
+  revoke: (token: string) => void | Promise<void>;
+  error?: string;
 }
 
 export function useAccessLinks(): AccessApi {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  if (SERVER_MODE) return useServerAccessLinks();
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useLocalAccessLinks();
+}
+
+function useLocalAccessLinks(): AccessApi {
   const text = useSyncExternalStore(subscribe, raw, () => "[]");
   const links = useMemo(() => parse(text), [text]);
   const board = useMemo(() => links.find((l) => l.kind === "board" && !l.revoked_at) ?? null, [links]);

@@ -60,6 +60,8 @@ export interface RequestOptions {
   body?: unknown;
   /** Pass FormData for uploads; Content-Type is then left to the browser. */
   form?: FormData;
+  /** One file as the whole request body (brief 203 ticket files); `type` becomes the Content-Type. */
+  raw?: { body: Blob; type: string };
   timeoutMs?: number;
   signal?: AbortSignal;
 }
@@ -95,7 +97,10 @@ export function createClient(opts: ClientOptions = {}) {
     if (tenantId) headers["X-Tenant-ID"] = tenantId;
     let body: BodyInit | undefined;
     if (o.form) body = o.form;
-    else if (o.body !== undefined) {
+    else if (o.raw) {
+      headers["Content-Type"] = o.raw.type || "application/octet-stream";
+      body = o.raw.body;
+    } else if (o.body !== undefined) {
       headers["Content-Type"] = "application/json";
       body = JSON.stringify(o.body);
     }

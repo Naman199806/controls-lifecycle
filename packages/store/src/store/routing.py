@@ -735,3 +735,27 @@ def require_admin(s: TenantSession, action: str = "change teams, routing and lin
     from .tenants import TenantForbidden
     if not is_admin(s):
         raise TenantForbidden(f"Only owners and admins can {action}", details={"action": action})
+
+
+# ---- the escalation job (brief 203) ---------------------------------------------------------------------------------
+
+def escalation_plants(s: "ServiceSession", limit: int = 5000) -> list[tuple[UUID, UUID, UUID]]:
+    """(tenant, plant, a tenant admin to act as) for every plant with an open, routed, high or urgent item nobody accepted.
+    The worker has no signed-in user: the admin is only the identity row-level security needs (restricted tickets stay
+    readable); every history line and notice it writes is by "Racklore"."""
+    return [(r.tenant_id, r.plant_id, r.admin_id) for r in rows(
+        s, "select x.tenant_id, x.plant_id, (select m.user_id from tenant_member m where m.tenant_id = x.tenant_id "
+           "and m.role in ('owner', 'admin') order by (m.role = 'owner') desc, m.user_id limit 1) as admin_id "
+           "from (select distinct t.tenant_id, t.plant_id from ticket t where t.routing is not null "
+           "and t.status not in ('done', 'verified') and t.priority in ('urgent', 'high') and t.routing->>'accepted_at' is null) x "
+           "where exists (select 1 from tenant_member m where m.tenant_id = x.tenant_id and m.role in ('owner', 'admin')) "
+           "order by x.tenant_id, x.plant_id limit :n", n=max(1, min(int(limit), 5000)))]
+
+
+def escalate_plant(s: TenantSession, plant_id: UUID, *, now: Optional[datetime] = None) -> Optional[list[dict[str, Any]]]:
+    """``escalate_due`` for one plant, one run at a time: None when another run holds the plant (it is skipped, not queued).
+    Running it again at the same moment changes nothing: each item moves up only when its next level is due."""
+    got = one_or_none(s, "select pg_try_advisory_xact_lock(hashtextextended(:p, 203)) as ok", p=str(plant_id))
+    if got is None or not got.ok:
+        return None
+    return escalate_due(s, plant_id, now=now)
