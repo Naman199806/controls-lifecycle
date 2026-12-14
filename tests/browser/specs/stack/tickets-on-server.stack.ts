@@ -32,8 +32,11 @@ test("sign in and open the tickets list", async () => {
 
 test("a new plant starts empty; load sample tickets (labelled sample)", async () => {
   const load = page.getByRole("button", { name: "Load sample tickets" });
-  if (await load.isVisible().catch(() => false)) await load.click();
-  await expect(page.getByTestId("ticket-row").first()).toBeVisible();
+  const rows = page.getByTestId("ticket-row");
+  await page.waitForLoadState("networkidle");
+  await expect(load.or(rows.first())).toBeVisible();   // wait for the list to answer: empty (the button) or with tickets
+  if (await load.isVisible()) await load.click();
+  await expect(rows.first()).toBeVisible();
   await expect(page.getByText("Sample:").first()).toBeVisible();
 });
 
