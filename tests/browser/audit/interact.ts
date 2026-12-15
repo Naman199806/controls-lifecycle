@@ -126,15 +126,12 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       // A menu item that is a real link to another page is not dead: the link crawl checks that page loads.
       // Judging it by how fast a slow runner navigates made this check flaky.
       const href = await item.getAttribute("href").catch(() => null);
-      if (href && new URL(href, page.url()).pathname !== new URL(page.url()).pathname) continue;
-      // Base UI ignores a click that lands in the same instant the menu opens (it guards against the
-      // opening press selecting an item); a person never clicks that fast, so wait as long as one would.
-      await page.waitForTimeout(250);
+      if (href && new URL(href, page.url()).pathname !== new URL(page.url()).pathname) { await closeOverlays(page); continue; }
       const at = page.url();
       await arm(page);
       await item.click({ timeout: 2_000 }).catch(() => {});
       // A menu link navigates client-side; a slow CI runner can take longer than a fixed pause, so wait for the URL.
-      await page.waitForURL((u) => u.toString() !== at, { timeout: 2_500 }).catch(() => {});
+      await page.waitForURL((u) => u.toString() !== at, { timeout: 1_500 }).catch(() => {});
       if (page.url() === at && (await mutations(page)) === 0 && !QUIET.test(name)) {
         findings.push({ url, kind: "dead-button", detail: `menu item "${c.name} › ${name}" did nothing` });
       }
