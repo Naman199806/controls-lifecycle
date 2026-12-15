@@ -190,9 +190,21 @@ def test_retry_by_admin_resets_attempts_and_makes_it_due(a, svc, tenants):
         assert d.id in [x.id for x in n.due_deliveries(s, t, datetime.now(timezone.utc))]
 
 
-def test_digest_facts_read_open_tickets_teams_and_signoffs(a, svc, tenants, engine):
-    t = tenants[0].tenant_id
-    owner = tenants[0].user_id
+@pytest.fixture
+def own_tenant(engine):
+    """A tenant and owner made for one test. The session-wide tenants are shared with every other DB test, which add teams,
+    members and tickets to them (and the CI run order differs from a local one), so a digest read of "everything in the tenant"
+    cannot be asserted there."""
+    uid = uuid.uuid4()
+    with engine.begin() as conn:
+        conn.execute(text("insert into auth.users (id) values (:u)"), {"u": uid})
+        tid = conn.execute(text("insert into tenant (name) values (:n) returning id"), {"n": f"Digest {uid.hex[:8]}"}).scalar_one()
+        conn.execute(text("insert into tenant_member (tenant_id, user_id, role) values (:t, :u, 'owner')"), {"t": tid, "u": uid})
+    return tid, uid
+
+
+def test_digest_facts_read_open_tickets_teams_and_signoffs(svc, own_tenant, engine):
+    t, owner = own_tenant
     with engine.begin() as c:
         plant = uuid.uuid4()
         c.execute(text("insert into plant (id, tenant_id, name) values (:p, :t, 'P')"), {"p": plant, "t": t})

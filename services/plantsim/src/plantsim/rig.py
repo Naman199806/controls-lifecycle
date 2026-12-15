@@ -24,7 +24,7 @@ from plantsim.compare import Check
 from plantsim.harness import ApiHarness
 from plantsim.line import Alarm, GroundTruth, SimEvent, simulate
 from plantsim.files import FileChannels
-from plantsim.live import LiveChannel, make_env
+from plantsim.live import BACKOFF_CAP_S, LiveChannel, make_env
 from plantsim.scenario import LIVE, Fault, Scenario
 
 PACE_S = 0.005                    # least real pause between simulated moments; the lock-step wait does the rest
@@ -100,6 +100,17 @@ class Rig:
         self.notes: list[str] = []
         self.rss: list[float] = []
         self.files: Optional[FileChannels] = None
+        self.stored: dict = {}                      # what the API stored, per channel, exactly as stored (see fingerprint)
+
+    def sim_seconds(self) -> float:
+        """The one clock of a rig run, as the collector sees it: simulated seconds since the start of the shift. Same on a slow
+        runner and a fast laptop; it moves only when the rig moves it."""
+        return (self.now - self.truth.start).total_seconds()
+
+    def _backoff_elapsed(self) -> None:
+        """A simulated outage is hours long, so the collector's upload back-off (at most BACKOFF_CAP_S) has run out by its end."""
+        for ch in self.live.values():
+            ch.bump += BACKOFF_CAP_S
 
     # ---- the plan: events and fault markers in time order ------------------------------------------
 
@@ -148,6 +159,7 @@ class Rig:
             await self._setup()
             await self._play()
             await self._drain()
+            self.stored = self.fingerprint()
             checks = evaluate(self.sc, self.truth, self._evidence())
         except BaseException as e:                       # a crash of the rig or the collector is a failed scenario
             err = "".join(traceback.format_exception_only(type(e), e)).strip()
@@ -172,7 +184,8 @@ class Rig:
             self.files = FileChannels(sc, self.truth, self.workdir)
         for kind in LIVE:
             if kind in sc.channels:
-                ch = LiveChannel(kind, api, self.workdir, machine_name=f"Filler 3 ({kind})", buffer_max_rows=buf)
+                ch = LiveChannel(kind, api, self.workdir, machine_name=f"Filler 3 ({kind})", buffer_max_rows=buf,
+                               clock=self.sim_seconds)
                 ch.map_alarms = sc.has("alarm_flood", "stuck_alarm")
                 self.live[kind] = ch
                 await ch.start_server(self.truth.start)
@@ -184,7 +197,7 @@ class Rig:
                         break
                     await asyncio.sleep(0.05)
                 await asyncio.sleep(0.4)
-                ch.edge.birth(self.truth.start)
+                ch.birth(self.truth.start)
             for _ in range(200):                          # the collector's connection test reaches the API
                 if api.engineer.get(f"/connections/{ch.cid}").json()["status"] == "tested":
                     break
@@ -258,7 +271,7 @@ class Rig:
         elif s.kind == "rebirth":
             for ch in self.live.values():
                 if ch.edge and ch.edge.connected:
-                    ch.edge.birth(s.ts)
+                    ch.birth(s.ts)
         elif s.kind == "probe":
             ch = self.live[s.probe.channel]
             await ch.settle(flush=True)                  # what the collector holds has reached the API before we look
@@ -288,6 +301,8 @@ class Rig:
             self.files.lock_table() if begin else self.files.unlock_table()
         elif t == "api_down":
             self.api.http.down = begin
+            if not begin:
+                self._backoff_elapsed()
         elif t == "buffer_full":
             pass                                         # the small buffer is set up front; the outage is the api_down fault
         elif t == "collector_restart":
@@ -303,7 +318,7 @@ class Rig:
         elif t == "rebirth" and begin:
             for ch in live:
                 if ch.edge:
-                    ch.edge.birth(ts, new_aliases=True)
+                    ch.birth(ts, new_aliases=True)
         elif t == "out_of_order":
             for ch in live:
                 if ch.edge:
@@ -328,6 +343,7 @@ class Rig:
     async def _drain(self) -> None:
         """Let everything the collector received reach the API: wait for its count of uploaded values to catch up with its count of
         received values (not for a fixed time). A scenario that drops values on purpose (a full disk) is done once uploads stop."""
+        self._backoff_elapsed()
         end = time.monotonic() + 120
         last, still = -1, 0
         while time.monotonic() < end:
@@ -341,6 +357,17 @@ class Rig:
             last = sent
             await asyncio.sleep(0.2)
         await asyncio.sleep(0.3)
+
+    def fingerprint(self) -> dict:
+        """Everything the API stored for each live channel, exactly (no tolerance): the same seed must give the same bytes."""
+        out: dict = {}
+        for kind, ch in self.live.items():
+            stops = [(e.started_at.isoformat(), e.ended_at.isoformat() if e.ended_at else None, e.reason_code)
+                     for e in self.api.stops(ch.cid, ch.machine_id)]
+            runs = sorted((r.started_at.isoformat() if getattr(r, "started_at", None) else None, r.good, r.scrap)
+                          for r in self.api.runs(ch.cid, ch.machine_id))
+            out[kind] = {"stops": stops, "runs": runs}
+        return out
 
     def _evidence(self) -> Evidence:
         final = {k: self.api.health(ch.cid) for k, ch in self.live.items()}
