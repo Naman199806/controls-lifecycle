@@ -123,6 +123,10 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       const item = page.locator('[role="menu"]:visible:not([data-closed]):not([data-ending-style])').getByRole("menuitem", { name, exact: true }).first();
       // Base UI menus open and close with a short transition: wait for the item to be there before judging it.
       if (!(await item.waitFor({ state: "visible", timeout: 1_500 }).then(() => true).catch(() => false))) continue;
+      // A menu item that is a real link to another page is not dead: the link crawl checks that page loads.
+      // Judging it by how fast a slow runner navigates made this check flaky.
+      const href = await item.getAttribute("href").catch(() => null);
+      if (href && new URL(href, page.url()).pathname !== new URL(page.url()).pathname) continue;
       // Base UI ignores a click that lands in the same instant the menu opens (it guards against the
       // opening press selecting an item); a person never clicks that fast, so wait as long as one would.
       await page.waitForTimeout(250);
