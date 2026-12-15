@@ -4008,6 +4008,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/data-quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Line Data Quality
+         * @description Trust label per KPI, the signals with problems (since when, minutes affected), and where to fix each.
+         */
+        get: operations["line_data_quality_lines__line_id__data_quality_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/day-one": {
         parameters: {
             query?: never;
@@ -17496,6 +17516,56 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** DataQualityOut */
+        DataQualityOut: {
+            /** Hours */
+            hours: number;
+            /**
+             * Kpis
+             * @description availability, performance, quality, oee for the whole line
+             */
+            kpis: {
+                [key: string]: components["schemas"]["TrustOut"];
+            };
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Machines */
+            machines: components["schemas"]["MachineTrustOut"][];
+            /**
+             * Monitored
+             * @description false when the line has no live connection turned on
+             */
+            monitored: boolean;
+            /**
+             * Problems
+             * @description Every finding, problems first, newest first
+             */
+            problems: components["schemas"]["FindingOut"][];
+            /** Signals */
+            signals: components["schemas"]["SignalOut"][];
+            /** Summary */
+            summary: string;
+            /**
+             * Truncated
+             * @description true when the window held more values than are read at once
+             */
+            truncated: boolean;
+            /**
+             * Window End
+             * Format: date-time
+             */
+            window_end: string;
+            /**
+             * Window Start
+             * Format: date-time
+             */
+            window_start: string;
+        };
         /** DayOneConfirmIn */
         DayOneConfirmIn: {
             /** Code */
@@ -19895,6 +19965,53 @@ export interface components {
             kind: "step" | "stl" | "glb" | "pdf";
             /** Media Type */
             media_type: string;
+        };
+        /** FindingOut */
+        FindingOut: {
+            /** Address */
+            address: string;
+            /** Code */
+            code: string;
+            /** Detail */
+            detail: string;
+            /** During Production */
+            during_production: boolean;
+            /**
+             * End
+             * @description null while it is still going on
+             */
+            end: string | null;
+            /**
+             * Fix
+             * @description Where to fix it
+             */
+            fix: ("connection" | "mapping") | null;
+            /** Fix Link */
+            fix_link: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Ongoing */
+            ongoing: boolean;
+            /** Role */
+            role: string;
+            /** Role Label */
+            role_label: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "problem" | "note";
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /** Title */
+            title: string;
         };
         /** Fishbone */
         Fishbone: {
@@ -25476,6 +25593,17 @@ export interface components {
             storeroom_ids?: string[];
             /** Weights Version */
             weights_version?: string | null;
+        };
+        /** MachineTrustOut */
+        MachineTrustOut: {
+            /** Kpis */
+            kpis: {
+                [key: string]: components["schemas"]["TrustOut"];
+            };
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string | null;
         };
         /**
          * MachineUpdate
@@ -35821,6 +35949,32 @@ export interface components {
             /** Value */
             value?: boolean | number | string | null;
         };
+        /** SignalOut */
+        SignalOut: {
+            /** Address */
+            address: string;
+            /** Findings */
+            findings: components["schemas"]["FindingOut"][];
+            /** Last Seen */
+            last_seen: string | null;
+            /** Last Value */
+            last_value: string | null;
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Role */
+            role: string;
+            /** Role Label */
+            role_label: string;
+            /** Samples */
+            samples: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "note" | "problem";
+        };
         /** SignalsIn */
         SignalsIn: {
             /** Items */
@@ -39137,6 +39291,31 @@ export interface components {
             /** Safety */
             safety: components["schemas"]["SafetyLineOut"][];
         };
+        /** TrustOut */
+        TrustOut: {
+            /**
+             * Gaps
+             * @description Gaps the KPI was computed across. They are shown, never filled in
+             */
+            gaps: components["schemas"]["api__routes__data_quality__GapOut"][];
+            /** Label */
+            label: string;
+            /**
+             * Minutes Affected
+             * @description Minutes of the window the problems cover, overlaps counted once
+             */
+            minutes_affected: number;
+            /**
+             * Reasons
+             * @description Why it says check this or not enough data, in plain words
+             */
+            reasons: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "trusted" | "check" | "not_enough_data";
+        };
         /** TypeOut */
         TypeOut: {
             /** Ack */
@@ -40515,6 +40694,21 @@ export interface components {
              * @enum {string}
              */
             source: "opcua" | "mqtt";
+        };
+        /** GapOut */
+        api__routes__data_quality__GapOut: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Minutes */
+            minutes: number;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
         };
         /** ExplainOut */
         api__routes__fault_trace__ExplainOut: {
@@ -50433,6 +50627,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CockpitDigestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_data_quality_lines__line_id__data_quality_get: {
+        parameters: {
+            query?: {
+                hours?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataQualityOut"];
                 };
             };
             /** @description Validation Error */

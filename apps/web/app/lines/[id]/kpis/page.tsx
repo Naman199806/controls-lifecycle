@@ -13,6 +13,8 @@ import { useMachineRedirect } from "@/features/lines/machine-redirect";
 import { getLineKpis } from "@/features/kpis/api";
 import { MesImportCard } from "@/features/kpis/import-card";
 import { LineKpiView } from "@/features/kpis/kpi-view";
+import { getDataQuality } from "@/features/data-quality/api";
+import { windowHours } from "@/features/data-quality/logic";
 import { API_CONFIGURED } from "@/lib/api";
 
 function LineKpisInner() {
@@ -24,6 +26,8 @@ function LineKpisInner() {
   }, [id]);
   const lineName = ctx.data?.line.name ?? "";
   const kpis = useLoad(() => (lineName ? getLineKpis(id, lineName, days) : Promise.resolve(null)), [id, lineName, days]);
+  // Brief 214: a trust label per KPI. A failed check never blocks the KPIs: the badge is simply absent.
+  const trust = useLoad(() => (lineName ? getDataQuality(id, lineName, windowHours(days)).catch(() => null) : Promise.resolve(null)), [id, lineName, days]);
   // One machine's KPIs moved to Machine › Performance (brief 104).
   if (useMachineRedirect("performance")) return <SkeletonRows rows={6} label="Opening the machine's performance" />;
 
@@ -55,7 +59,7 @@ function LineKpisInner() {
       <div className="space-y-6">
         {kpis.error != null ? <ErrorNotice error={kpis.error} />
           : !kpis.data ? <SkeletonRows rows={6} label="Loading KPIs" />
-          : <LineKpiView data={kpis.data} />}
+          : <LineKpiView data={kpis.data} trust={trust.data} lineId={line.id} />}
         <MesImportCard onImported={kpis.reload} />
       </div>
     </div>

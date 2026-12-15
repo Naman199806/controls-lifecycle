@@ -4,6 +4,8 @@ import { Answer, Details } from "@/components/ui/page-parts";
 import { Explain } from "@/components/ui/explain";
 import { whatToDo } from "@/lib/glossary";
 import { Badge, Card, CardHeader, EmptyState, Stat, Table, Td, Th } from "@/components/ui/primitives";
+import { TrustBadge, TrustNote } from "@/features/data-quality/trust-badge";
+import type { DataQuality } from "@/features/data-quality/types";
 import { OeeTrendChart, ParetoChart } from "./charts";
 import { changeText, formatCount, formatMinutes, formatPct, windowText } from "./logic";
 import type { KpiLoss, KpiOee, LineKpis } from "./types";
@@ -12,7 +14,7 @@ import type { KpiLoss, KpiOee, LineKpis } from "./types";
  *  performance), the main list (top losses and downtime by reason), then under "Show details" OEE per day, downtime
  *  by machine, per shift and per machine tables, reliability and the formulas with this period's inputs (quality is
  *  there too). Every number is a rule-based calculation. */
-export function LineKpiView({ data }: { data: LineKpis }) {
+export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: DataQuality | null; lineId?: string }) {
   const c = data.current;
   const empty = data.data.runs === 0 && data.data.events === 0;
   if (empty) {
@@ -31,13 +33,19 @@ export function LineKpiView({ data }: { data: LineKpis }) {
           : "No unplanned stops in this period."}
       </Answer>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label={<><Explain term="oee" /> · {windowText(data.window)}</>} value={formatPct(c.oee)} tone={data.change.direction === "down" ? "danger" : undefined}
+        <Stat label={<><Explain term="oee" /> · {windowText(data.window)} <TrustBadge trust={trust?.kpis.oee} kpi="OEE" /></>} value={formatPct(c.oee)} tone={data.change.direction === "down" ? "danger" : undefined}
           hint={<>{changeText(data.change)}{oeeAction && <span data-what-to-do className="mt-1 block text-ink">What to do: {oeeAction}</span>}</>} />
-        <Stat label={<><Explain term="availability" /> · {windowText(data.window)}</>} value={formatPct(c.availability)}
+        <Stat label={<><Explain term="availability" /> · {windowText(data.window)} <TrustBadge trust={trust?.kpis.availability} kpi="Availability" /></>} value={formatPct(c.availability)}
           hint={`${formatMinutes(i.unplanned_downtime_minutes)} unplanned down of ${formatMinutes(i.planned_production_minutes)}`} />
-        <Stat label={<><Explain term="performance" /> · {windowText(data.window)}</>} value={formatPct(c.performance)}
+        <Stat label={<><Explain term="performance" /> · {windowText(data.window)} <TrustBadge trust={trust?.kpis.performance} kpi="Performance" /></>} value={formatPct(c.performance)}
           hint={`${formatMinutes(i.ideal_output_minutes)} ideal output in ${formatMinutes(i.run_minutes)} run`} />
       </div>
+      {lineId && trust && (["oee", "availability", "performance", "quality"] as const).some((k) => trust.kpis[k].status === "check") && (
+        <div className="rounded-lg border border-line bg-surface px-4 py-3 shadow-card" data-trust-warning>
+          <p className="mb-1 text-sm font-medium text-ink">Check the data behind these numbers</p>
+          <TrustNote trust={trust.kpis.oee.status === "check" ? trust.kpis.oee : (["availability", "performance", "quality"] as const).map((k) => trust.kpis[k]).find((x) => x.status === "check")} lineId={lineId} kpi="OEE" />
+        </div>
+      )}
       {c.warnings.length > 0 && (
         <ul className="rounded-lg border border-line bg-accent-soft px-4 py-2 text-sm text-ink">
           {c.warnings.map((w, n) => <li key={w}>{n === 0 && <><Explain term="coverage_warning" />: </>}{w}</li>)}
