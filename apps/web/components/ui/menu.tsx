@@ -52,12 +52,12 @@ export function Menu({ label, buttonLabel, items, align = "start", className, bu
                 }
                 if ("href" in it) {
                   return (
-                    <BaseMenu.Item key={i} render={<Link href={it.href} />} closeOnClick label={it.label}
+                    <BaseMenu.LinkItem key={i} render={<Link href={it.href} />} closeOnClick label={it.label}
                       aria-current={it.current ? "page" : undefined} className={cx(ITEM, it.current && "font-medium")}>
                       <span className="min-w-0 flex-1 truncate">{it.label}</span>
                       {it.current && <span aria-hidden className="text-accent-strong">✓</span>}
                       {it.hint && <span className="shrink-0 text-xs text-ink-muted">{it.hint}</span>}
-                    </BaseMenu.Item>
+                    </BaseMenu.LinkItem>
                   );
                 }
                 return (
