@@ -118,7 +118,7 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
     const names = (await items.allInnerTexts()).map((t) => t.trim().replace(/\s+/g, " ")).filter((t) => t && !DESTRUCTIVE.test(t)).slice(0, 8);
     await closeOverlays(page);
     for (const name of names) {
-      if (!(await locate(page, c).isVisible().catch(() => false))) await page.goto(url, { waitUntil: "networkidle" });
+      if (!(await locate(page, c).isVisible().catch(() => false))) await page.goto(url, { waitUntil: "load" });
       await locate(page, c).click({ timeout: 2_000 }).catch(() => {});
       const item = page.locator('[role="menu"]:visible:not([data-closed]):not([data-ending-style])').getByRole("menuitem", { name, exact: true }).first();
       // Base UI menus open and close with a short transition: wait for the item to be there before judging it.
@@ -126,7 +126,7 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       // A menu item that is a real link is not dead: the link crawl checks that its page loads, and a link to the page
       // already open rightly does nothing (like an item marked current). Judging links by how fast a slow runner
       // navigates made this check flaky and slow.
-      const href = await item.getAttribute("href").catch(() => null);
+      const href = await item.getAttribute("href", { timeout: 1_000 }).catch(() => null);
       if (href) { await closeOverlays(page); continue; }
       const at = page.url();
       await arm(page);
@@ -138,7 +138,7 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
         findings.push({ url, kind: "dead-button", detail: `menu item "${c.name} › ${name}" did nothing` });
       }
       await closeOverlays(page);
-      if (page.url() !== at) await page.goto(url, { waitUntil: "networkidle" });
+      if (page.url() !== at) await page.goto(url, { waitUntil: "load" });
     }
     return;
   }
