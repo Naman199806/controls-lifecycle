@@ -9,7 +9,7 @@ test("line: six tabs (Overview, Equipment, Work, Improve, Handover, Line main), 
   const s = lineSections("line-a1");
   assert.deepEqual(s.map((x) => x.label), ["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"]);
   assert.deepEqual(s.map((x) => x.subs.map((p) => p.label)), [
-    [], [], ["All work", "PM plan"], ["KPIs and losses", "KPI check", "Projects", "Changes", "Ideas to improve", "Line story", "Adoption"], [], [],
+    [], [], ["All work", "PM plan"], ["KPIs and losses", "Weekly review", "KPI check", "Projects", "Changes", "Ideas to improve", "Line story", "Adoption"], [], [],
   ]);
   assert.deepEqual(s.map((x) => x.href), ["/lines/line-a1", "/lines/line-a1/equipment", "/lines/line-a1/work", "/lines/line-a1/kpis", "/lines/line-a1/shift", "/lines/line-a1/hub"]);
   assert.equal(lineSections("l 1")[3].subs[0].href, "/lines/l%201/kpis");
@@ -38,6 +38,7 @@ test("line: active tab, pill or More item from the URL", () => {
   assert.deepEqual(a("/lines/line-a1/work"), { section: "work", sub: "work" });
   assert.deepEqual(a("/lines/line-a1/pm"), { section: "work", sub: "pm" });
   assert.deepEqual(a("/lines/line-a1/kpis"), { section: "improve", sub: "kpis" });
+  assert.deepEqual(a("/lines/line-a1/review?week=2026-12-07"), { section: "improve", sub: "review" });
   assert.deepEqual(a("/lines/line-a1/projects/p1"), { section: "improve", sub: "projects" });
   assert.deepEqual(a("/lines/line-a1/changes/new"), { section: "improve", sub: "changes" });
   assert.deepEqual(a("/lines/line-a1/proposals?id=3"), { section: "improve", sub: "improvements" });

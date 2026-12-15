@@ -9800,6 +9800,43 @@
         "title": "ChangeSummary",
         "type": "object"
       },
+      "ChangedFigure": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now"
+          },
+          "was": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Was"
+          }
+        },
+        "required": [
+          "key",
+          "was",
+          "now"
+        ],
+        "title": "ChangedFigure",
+        "type": "object"
+      },
       "ChannelIn": {
         "properties": {
           "config": {
@@ -78336,6 +78373,116 @@
         "title": "WeekOut",
         "type": "object"
       },
+      "WeekRef": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "monday": {
+            "title": "Monday",
+            "type": "string"
+          },
+          "snapshot": {
+            "title": "Snapshot",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "monday",
+          "label",
+          "snapshot"
+        ],
+        "title": "WeekRef",
+        "type": "object"
+      },
+      "WeeklyReviewOut": {
+        "properties": {
+          "changed": {
+            "items": {
+              "$ref": "#/components/schemas/ChangedFigure"
+            },
+            "title": "Changed",
+            "type": "array"
+          },
+          "frozen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen At"
+          },
+          "in_progress": {
+            "title": "In Progress",
+            "type": "boolean"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "next_snapshot_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Snapshot At"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "report": {
+            "additionalProperties": true,
+            "title": "Report",
+            "type": "object"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "week": {
+            "additionalProperties": true,
+            "title": "Week",
+            "type": "object"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekRef"
+            },
+            "title": "Weeks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "plant_id",
+          "line_name",
+          "week",
+          "source",
+          "in_progress",
+          "report",
+          "frozen_at",
+          "changed",
+          "weeks",
+          "next_snapshot_at"
+        ],
+        "title": "WeeklyReviewOut",
+        "type": "object"
+      },
       "WeibullFit": {
         "additionalProperties": false,
         "properties": {
@@ -105265,6 +105412,68 @@
         "summary": "Voice",
         "tags": [
           "voice"
+        ]
+      }
+    },
+    "/lines/{line_id}/weekly-review": {
+      "get": {
+        "operationId": "weekly_review_lines__line_id__weekly_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Any day of the week; default the last finished week",
+            "in": "query",
+            "name": "week",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any day of the week; default the last finished week",
+              "title": "Week"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Weekly Review",
+        "tags": [
+          "weekly-review"
         ]
       }
     },
