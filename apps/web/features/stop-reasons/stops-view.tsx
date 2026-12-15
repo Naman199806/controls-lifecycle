@@ -163,8 +163,8 @@ function StopCard({ stop, data, stops, open, onOpen, onGive, onChanged, onNotice
         </div>
       </div>
       {open === "reason" && <ReasonPicker data={data} onPick={(r, x) => onGive(stop, r, x)} />}
-      {open === "merge" && <MergePanel stop={stop} others={near} data={data} onDone={(n) => { onNotice(n); onOpen(null); onChanged(); }} />}
-      {open === "split" && <SplitPanel stop={stop} onDone={() => { onNotice("Split in two. Give each part its reason."); onOpen(null); onChanged(); }} />}
+      {open === "merge" && <MergePanel stop={stop} others={near} data={data} onDone={(n) => { onOpen(null); onNotice(n); onChanged(); }} />}
+      {open === "split" && <SplitPanel stop={stop} onDone={() => { onOpen(null); onNotice("Split in two. Give each part its reason."); onChanged(); }} />}
     </li>
   );
 }

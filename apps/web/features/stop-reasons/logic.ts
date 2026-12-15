@@ -110,8 +110,11 @@ export function timeOfDay(iso: string): string {
 export function atTimeOnDayOf(iso: string, hhmm: string): string | null {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
   if (!m) return null;
+  const start = new Date(iso);
   const d = new Date(iso);
   d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  // A stop that runs past midnight: a time earlier than the start means the next day.
+  if (d.getTime() <= start.getTime() - 60_000) d.setDate(d.getDate() + 1);
   return d.toISOString();
 }
 

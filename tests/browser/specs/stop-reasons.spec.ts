@@ -76,7 +76,7 @@ test.describe("stop reasons at the machine", () => {
 
   test("two short stops with one cause are merged under one reason", async ({ page }) => {
     await page.goto(PAGE);
-    const card = cards(page).filter({ hasText: "4 min" }).first();
+    const card = cards(page).filter({ hasText: /\b4 min/ }).filter({ hasNotText: /\b14 min/ }).first();
     await card.getByRole("button", { name: /Same cause as 1 nearby/ }).click();
     await page.getByTestId("merge-panel").getByRole("button", { name: "Waiting for product" }).click();
     await expect(page.getByTestId("reason-saved")).toContainText("saved for 2 stops");

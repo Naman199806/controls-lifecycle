@@ -112,3 +112,9 @@ test("same cause never offers more than five stops at once", () => {
   const many = Array.from({ length: 8 }, (_, i) => stop(`s${i}`, i * 6, 3));
   assert.equal(mergeChoices(many, many[0], 10).length, 4);
 });
+
+test("atTimeOnDayOf: a split time after midnight belongs to the next day", () => {
+  const start = new Date(2026, 11, 14, 23, 50).toISOString();
+  const at = atTimeOnDayOf(start, "00:05");
+  assert.equal(at, new Date(2026, 11, 15, 0, 5).toISOString());
+});
