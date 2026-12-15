@@ -30,8 +30,8 @@ OUTSIDE = ("email", "sms", "teams", "slack")             # leaves Racklore
 DEFAULT_MODES = {"in_app": "everything", "email": "assigned", "sms": "off", "teams": "off", "slack": "off"}
 
 EVENT_TYPES = ("ticket_assigned", "ticket_escalated", "ticket_comment", "ticket_status", "signoff_requested",
-               "line_book_changed", "safety_alert")
-TEAM_EVENTS = ("ticket_assigned", "ticket_escalated", "safety_alert")
+               "line_book_changed", "safety_alert", "data_quality")
+TEAM_EVENTS = ("ticket_assigned", "ticket_escalated", "safety_alert", "data_quality")
 
 RESTRICTED_TEXT = "You have a restricted ticket"
 SMS_MAX = 160
@@ -96,7 +96,7 @@ def _reason(event: Event, user_id: Optional[UUID]) -> str:
         return "Assigned to you" if user_id in event.assigned_to else "Assigned"
     return {"ticket_comment": "New comment", "ticket_status": "Status changed", "signoff_requested": "Sign-off needed",
             "line_book_changed": "Line book changed: please read and acknowledge",
-            "safety_alert": "Safety"}.get(event.event_type, "Update")
+            "safety_alert": "Safety", "data_quality": "Data quality"}.get(event.event_type, "Update")
 
 
 def _url(app_url: str, link: str) -> str:

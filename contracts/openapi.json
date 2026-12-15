@@ -12818,6 +12818,93 @@
         "title": "CriterionInfoOut",
         "type": "object"
       },
+      "DataQualityOut": {
+        "properties": {
+          "hours": {
+            "title": "Hours",
+            "type": "integer"
+          },
+          "kpis": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TrustOut"
+            },
+            "description": "availability, performance, quality, oee for the whole line",
+            "title": "Kpis",
+            "type": "object"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/MachineTrustOut"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "monitored": {
+            "description": "false when the line has no live connection turned on",
+            "title": "Monitored",
+            "type": "boolean"
+          },
+          "problems": {
+            "description": "Every finding, problems first, newest first",
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/SignalOut"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "truncated": {
+            "description": "true when the window held more values than are read at once",
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "window_end": {
+            "format": "date-time",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "window_start",
+          "window_end",
+          "hours",
+          "monitored",
+          "truncated",
+          "kpis",
+          "machines",
+          "signals",
+          "problems",
+          "summary"
+        ],
+        "title": "DataQualityOut",
+        "type": "object"
+      },
       "DayOneConfirmIn": {
         "properties": {
           "code": {
@@ -19481,6 +19568,141 @@
           "href"
         ],
         "title": "FileOut",
+        "type": "object"
+      },
+      "FindingOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "during_production": {
+            "title": "During Production",
+            "type": "boolean"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null while it is still going on",
+            "title": "End"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "enum": [
+                  "connection",
+                  "mapping"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where to fix it",
+            "title": "Fix"
+          },
+          "fix_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix Link"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "ongoing": {
+            "title": "Ongoing",
+            "type": "boolean"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "role_label": {
+            "title": "Role Label",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "problem",
+              "note"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "severity",
+          "address",
+          "machine_id",
+          "machine_name",
+          "role",
+          "role_label",
+          "since",
+          "end",
+          "ongoing",
+          "minutes",
+          "detail",
+          "during_production",
+          "fix",
+          "fix_link"
+        ],
+        "title": "FindingOut",
         "type": "object"
       },
       "Fishbone": {
@@ -34921,6 +35143,39 @@
           "computed_at"
         ],
         "title": "MachineRiskOut",
+        "type": "object"
+      },
+      "MachineTrustOut": {
+        "properties": {
+          "kpis": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TrustOut"
+            },
+            "title": "Kpis",
+            "type": "object"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          }
+        },
+        "required": [
+          "machine_id",
+          "machine_name",
+          "kpis"
+        ],
+        "title": "MachineTrustOut",
         "type": "object"
       },
       "MachineUpdate": {
@@ -64757,6 +65012,94 @@
         "title": "SignalItem",
         "type": "object"
       },
+      "SignalOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          },
+          "last_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Value"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "role_label": {
+            "title": "Role Label",
+            "type": "string"
+          },
+          "samples": {
+            "title": "Samples",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "note",
+              "problem"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "machine_id",
+          "machine_name",
+          "role",
+          "role_label",
+          "samples",
+          "last_seen",
+          "last_value",
+          "status",
+          "findings"
+        ],
+        "title": "SignalOut",
+        "type": "object"
+      },
       "SignalsIn": {
         "additionalProperties": false,
         "properties": {
@@ -74304,6 +74647,53 @@
         "title": "TroubleshootOut",
         "type": "object"
       },
+      "TrustOut": {
+        "properties": {
+          "gaps": {
+            "description": "Gaps the KPI was computed across. They are shown, never filled in",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__data_quality__GapOut"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "minutes_affected": {
+            "description": "Minutes of the window the problems cover, overlaps counted once",
+            "title": "Minutes Affected",
+            "type": "number"
+          },
+          "reasons": {
+            "description": "Why it says check this or not enough data, in plain words",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "trusted",
+              "check",
+              "not_enough_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "label",
+          "reasons",
+          "gaps",
+          "minutes_affected"
+        ],
+        "title": "TrustOut",
+        "type": "object"
+      },
       "TypeOut": {
         "properties": {
           "ack": {
@@ -78034,6 +78424,31 @@
           "samples"
         ],
         "title": "SamplesIn",
+        "type": "object"
+      },
+      "api__routes__data_quality__GapOut": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "minutes"
+        ],
+        "title": "GapOut",
         "type": "object"
       },
       "api__routes__fault_trace__ExplainOut": {
@@ -95743,6 +96158,62 @@
         "summary": "Line Cockpit Digest",
         "tags": [
           "cockpit"
+        ]
+      }
+    },
+    "/lines/{line_id}/data-quality": {
+      "get": {
+        "description": "Trust label per KPI, the signals with problems (since when, minutes affected), and where to fix each.",
+        "operationId": "line_data_quality_lines__line_id__data_quality_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hours",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 168,
+              "minimum": 1,
+              "title": "Hours",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataQualityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Data Quality",
+        "tags": [
+          "data-quality"
         ]
       }
     },
