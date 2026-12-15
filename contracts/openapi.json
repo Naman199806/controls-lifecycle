@@ -33794,6 +33794,1101 @@
         "title": "LoiSummaryOut",
         "type": "object"
       },
+      "LossBigLossOut": {
+        "properties": {
+          "factor": {
+            "enum": [
+              "availability",
+              "performance",
+              "quality",
+              "excluded"
+            ],
+            "title": "Factor",
+            "type": "string"
+          },
+          "hint": {
+            "title": "Hint",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "breakdowns",
+              "setup_changeover",
+              "minor_stops",
+              "speed_loss",
+              "startup_rejects",
+              "production_rejects",
+              "planned_stop"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "hint",
+          "factor"
+        ],
+        "title": "LossBigLossOut",
+        "type": "object"
+      },
+      "LossCandidateOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "code_key": {
+            "title": "Code Key",
+            "type": "string"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "usual_fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Fix"
+          }
+        },
+        "required": [
+          "code",
+          "code_key",
+          "meaning",
+          "usual_fix",
+          "machine_id",
+          "machine_name",
+          "model"
+        ],
+        "title": "LossCandidateOut",
+        "type": "object"
+      },
+      "LossChangeOut": {
+        "properties": {
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
+          },
+          "closed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Reason"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "effective_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LossPreviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposed": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "requested_by_name": {
+            "title": "Requested By Name",
+            "type": "string"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "in_review",
+              "changes_requested",
+              "approved",
+              "published",
+              "rejected",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "target": {
+            "enum": [
+              "tree",
+              "fault_map"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/LossTeamStateOut"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "waiting_for": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Waiting For",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "ref",
+          "target",
+          "title",
+          "reason",
+          "status",
+          "round",
+          "effective_on",
+          "requested_by",
+          "requested_by_name",
+          "submitted_at",
+          "decided_at",
+          "published_at",
+          "closed_reason",
+          "created_at",
+          "base_version",
+          "teams",
+          "waiting_for",
+          "preview"
+        ],
+        "title": "LossChangeOut",
+        "type": "object"
+      },
+      "LossCsvError": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "code",
+          "message"
+        ],
+        "title": "LossCsvError",
+        "type": "object"
+      },
+      "LossCsvIn": {
+        "properties": {
+          "apply": {
+            "default": false,
+            "description": "Fault map import only: True saves the lines that can be saved",
+            "title": "Apply",
+            "type": "boolean"
+          },
+          "csv_text": {
+            "maxLength": 1000000,
+            "minLength": 1,
+            "title": "Csv Text",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csv_text",
+          "your_name"
+        ],
+        "title": "LossCsvIn",
+        "type": "object"
+      },
+      "LossDecisionIn": {
+        "properties": {
+          "comment": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject",
+              "changes"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "decision",
+          "your_name"
+        ],
+        "title": "LossDecisionIn",
+        "type": "object"
+      },
+      "LossDiffRow": {
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "number"
+          },
+          "before": {
+            "title": "Before",
+            "type": "number"
+          },
+          "change": {
+            "title": "Change",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "loss": {
+            "title": "Loss",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loss",
+          "label",
+          "before",
+          "after",
+          "change"
+        ],
+        "title": "LossDiffRow",
+        "type": "object"
+      },
+      "LossMapCsvOut": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/LossCsvError"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LossResolvedLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "saved": {
+            "default": 0,
+            "title": "Saved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "errors"
+        ],
+        "title": "LossMapCsvOut",
+        "type": "object"
+      },
+      "LossMapIn": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LossMapOpIn"
+            },
+            "maxItems": 2000,
+            "title": "Lines",
+            "type": "array"
+          },
+          "source": {
+            "default": "manual",
+            "enum": [
+              "manual",
+              "csv",
+              "record"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "your_name"
+        ],
+        "title": "LossMapIn",
+        "type": "object"
+      },
+      "LossMapLineOut": {
+        "properties": {
+          "big_loss": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakdowns",
+                  "setup_changeover",
+                  "minor_stops",
+                  "speed_loss",
+                  "startup_rejects",
+                  "production_rejects",
+                  "planned_stop"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Big Loss"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "code_key": {
+            "title": "Code Key",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "model_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Label"
+          },
+          "reason_id": {
+            "title": "Reason Id",
+            "type": "string"
+          },
+          "reason_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Label"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "code",
+          "code_key",
+          "reason_id",
+          "reason_label",
+          "big_loss",
+          "machine_id",
+          "machine_name",
+          "model",
+          "model_label",
+          "source"
+        ],
+        "title": "LossMapLineOut",
+        "type": "object"
+      },
+      "LossMapOpIn": {
+        "properties": {
+          "code": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "reason_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty removes the line",
+            "title": "Reason Id"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "LossMapOpIn",
+        "type": "object"
+      },
+      "LossMapSavedOut": {
+        "properties": {
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "map": {
+            "items": {
+              "$ref": "#/components/schemas/LossMapLineOut"
+            },
+            "title": "Map",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lines",
+          "map"
+        ],
+        "title": "LossMapSavedOut",
+        "type": "object"
+      },
+      "LossNameIn": {
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "LossNameIn",
+        "type": "object"
+      },
+      "LossNodeIn": {
+        "properties": {
+          "big_loss": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakdowns",
+                  "setup_changeover",
+                  "minor_stops",
+                  "speed_loss",
+                  "startup_rejects",
+                  "production_rejects",
+                  "planned_stop"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Big Loss"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "retired_into": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retired Into"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "LossNodeIn",
+        "type": "object"
+      },
+      "LossNodeOut": {
+        "properties": {
+          "big_loss": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakdowns",
+                  "setup_changeover",
+                  "minor_stops",
+                  "speed_loss",
+                  "startup_rejects",
+                  "production_rejects",
+                  "planned_stop"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Big Loss"
+          },
+          "depth": {
+            "title": "Depth",
+            "type": "integer"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "leaf": {
+            "title": "Leaf",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "retired_into": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retired Into"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "path",
+          "depth",
+          "leaf"
+        ],
+        "title": "LossNodeOut",
+        "type": "object"
+      },
+      "LossOverviewOut": {
+        "properties": {
+          "is_admin": {
+            "title": "Is Admin",
+            "type": "boolean"
+          },
+          "map_lines": {
+            "title": "Map Lines",
+            "type": "integer"
+          },
+          "my_team_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "My Team Ids",
+            "type": "array"
+          },
+          "open_changes": {
+            "title": "Open Changes",
+            "type": "integer"
+          },
+          "tree": {
+            "$ref": "#/components/schemas/LossTreeOut"
+          }
+        },
+        "required": [
+          "tree",
+          "map_lines",
+          "my_team_ids",
+          "is_admin",
+          "open_changes"
+        ],
+        "title": "LossOverviewOut",
+        "type": "object"
+      },
+      "LossPreviewIn": {
+        "properties": {
+          "proposed": {
+            "additionalProperties": true,
+            "title": "Proposed",
+            "type": "object"
+          },
+          "target": {
+            "enum": [
+              "tree",
+              "fault_map"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "proposed"
+        ],
+        "title": "LossPreviewIn",
+        "type": "object"
+      },
+      "LossPreviewOut": {
+        "properties": {
+          "availability_loss_after": {
+            "title": "Availability Loss After",
+            "type": "number"
+          },
+          "availability_loss_before": {
+            "title": "Availability Loss Before",
+            "type": "number"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "excluded_after": {
+            "title": "Excluded After",
+            "type": "number"
+          },
+          "excluded_before": {
+            "title": "Excluded Before",
+            "type": "number"
+          },
+          "minutes_moved": {
+            "title": "Minutes Moved",
+            "type": "number"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LossDiffRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          },
+          "stops_moved": {
+            "title": "Stops Moved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "stops",
+          "stops_moved",
+          "minutes_moved",
+          "availability_loss_before",
+          "availability_loss_after",
+          "excluded_before",
+          "excluded_after",
+          "days",
+          "source"
+        ],
+        "title": "LossPreviewOut",
+        "type": "object"
+      },
+      "LossProposeIn": {
+        "properties": {
+          "effective_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective On"
+          },
+          "proposed": {
+            "additionalProperties": true,
+            "description": "tree: {\"nodes\": [...]}, fault_map: {\"ops\": [{code, reason_id|null, machine_id|model}]}",
+            "title": "Proposed",
+            "type": "object"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Reason",
+            "type": "string"
+          },
+          "submit": {
+            "default": false,
+            "title": "Submit",
+            "type": "boolean"
+          },
+          "target": {
+            "enum": [
+              "tree",
+              "fault_map"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "proposed",
+          "title",
+          "your_name"
+        ],
+        "title": "LossProposeIn",
+        "type": "object"
+      },
+      "LossReasonOut": {
+        "properties": {
+          "big_loss": {
+            "enum": [
+              "breakdowns",
+              "setup_changeover",
+              "minor_stops",
+              "speed_loss",
+              "startup_rejects",
+              "production_rejects",
+              "planned_stop"
+            ],
+            "title": "Big Loss",
+            "type": "string"
+          },
+          "big_loss_label": {
+            "title": "Big Loss Label",
+            "type": "string"
+          },
+          "excluded_from_availability": {
+            "title": "Excluded From Availability",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Path",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "label",
+          "big_loss",
+          "big_loss_label",
+          "excluded_from_availability"
+        ],
+        "title": "LossReasonOut",
+        "type": "object"
+      },
       "LossRef": {
         "properties": {
           "events": {
@@ -33870,6 +34965,58 @@
         "title": "LossRef",
         "type": "object"
       },
+      "LossResolvedLine": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "reason_id": {
+            "title": "Reason Id",
+            "type": "string"
+          },
+          "reason_label": {
+            "title": "Reason Label",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "reason_id",
+          "reason_label",
+          "machine_id",
+          "model",
+          "row"
+        ],
+        "title": "LossResolvedLine",
+        "type": "object"
+      },
       "LossResult": {
         "properties": {
           "ai_status": {
@@ -33916,6 +35063,395 @@
           "dropped"
         ],
         "title": "LossResult",
+        "type": "object"
+      },
+      "LossStartIn": {
+        "properties": {
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "LossStartIn",
+        "type": "object"
+      },
+      "LossSuggestOut": {
+        "properties": {
+          "big_loss": {
+            "enum": [
+              "breakdowns",
+              "setup_changeover",
+              "minor_stops",
+              "speed_loss",
+              "startup_rejects",
+              "production_rejects",
+              "planned_stop"
+            ],
+            "title": "Big Loss",
+            "type": "string"
+          },
+          "fault_code": {
+            "title": "Fault Code",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason_id": {
+            "title": "Reason Id",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "machine",
+              "model"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "source": {
+            "const": "fault_map",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason_id",
+          "label",
+          "name",
+          "big_loss",
+          "fault_code",
+          "scope",
+          "source"
+        ],
+        "title": "LossSuggestOut",
+        "type": "object"
+      },
+      "LossTeamStateOut": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "changes"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "name",
+          "state",
+          "by_name",
+          "comment",
+          "at"
+        ],
+        "title": "LossTeamStateOut",
+        "type": "object"
+      },
+      "LossTreeIn": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/LossNodeIn"
+            },
+            "maxItems": 300,
+            "title": "Nodes",
+            "type": "array"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Summary",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nodes",
+          "your_name"
+        ],
+        "title": "LossTreeIn",
+        "type": "object"
+      },
+      "LossTreeOut": {
+        "properties": {
+          "big_losses": {
+            "items": {
+              "$ref": "#/components/schemas/LossBigLossOut"
+            },
+            "title": "Big Losses",
+            "type": "array"
+          },
+          "exists": {
+            "title": "Exists",
+            "type": "boolean"
+          },
+          "live": {
+            "description": "True after go-live: changes need a request that Production and Quality approve",
+            "title": "Live",
+            "type": "boolean"
+          },
+          "live_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live At"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/LossNodeOut"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/LossReasonOut"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "rules_source": {
+            "title": "Rules Source",
+            "type": "string"
+          },
+          "sample": {
+            "description": "True while the tree is still the labelled sample",
+            "title": "Sample",
+            "type": "boolean"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sample",
+                  "csv",
+                  "editor"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plant_id",
+          "exists",
+          "version",
+          "source",
+          "sample",
+          "live",
+          "live_at",
+          "nodes",
+          "reasons",
+          "big_losses",
+          "rules_source",
+          "updated_at"
+        ],
+        "title": "LossTreeOut",
+        "type": "object"
+      },
+      "LossUnmappedItem": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "code_key": {
+            "title": "Code Key",
+            "type": "string"
+          },
+          "cumulative_share": {
+            "title": "Cumulative Share",
+            "type": "number"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "stops": {
+            "title": "Stops",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "code_key",
+          "machine_id",
+          "machine_name",
+          "model",
+          "meaning",
+          "minutes",
+          "stops",
+          "cumulative_share"
+        ],
+        "title": "LossUnmappedItem",
+        "type": "object"
+      },
+      "LossUnmappedOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LossUnmappedItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_id",
+          "days",
+          "items",
+          "minutes"
+        ],
+        "title": "LossUnmappedOut",
         "type": "object"
       },
       "LotoEnergySource": {
@@ -103032,6 +104568,209 @@
         ]
       }
     },
+    "/loss-tree/changes/{change_id}": {
+      "get": {
+        "operationId": "change_loss_tree_changes__change_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/loss-tree/changes/{change_id}/decisions": {
+      "post": {
+        "description": "Production and Quality each answer; both must approve. Rejecting or asking for changes needs a reason.",
+        "operationId": "decide_loss_tree_changes__change_id__decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/loss-tree/changes/{change_id}/submit": {
+      "post": {
+        "operationId": "submit_loss_tree_changes__change_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/loss-tree/changes/{change_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_loss_tree_changes__change_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
     "/loto/{record_id}": {
       "get": {
         "operationId": "get_record_loto__record_id__get",
@@ -115121,6 +116860,817 @@
         "summary": "Post New Line",
         "tags": [
           "line-setup"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree": {
+      "get": {
+        "operationId": "overview_plants__plant_id__loss_tree_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "loss-tree"
+        ]
+      },
+      "put": {
+        "operationId": "save_tree_plants__plant_id__loss_tree_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossTreeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossTreeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Tree",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/changes": {
+      "get": {
+        "operationId": "changes_plants__plant_id__loss_tree_changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "in_review",
+                    "changes_requested",
+                    "approved",
+                    "published",
+                    "rejected",
+                    "withdrawn"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LossChangeOut"
+                  },
+                  "title": "Response Changes Plants  Plant Id  Loss Tree Changes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Changes",
+        "tags": [
+          "loss-tree"
+        ]
+      },
+      "post": {
+        "operationId": "propose_plants__plant_id__loss_tree_changes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossProposeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/changes/preview": {
+      "post": {
+        "description": "What re-rolling the last 90 days through this proposal would do. Nothing is stored.",
+        "operationId": "preview_plants__plant_id__loss_tree_changes_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossPreviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/fault-map": {
+      "get": {
+        "operationId": "fault_map_plants__plant_id__loss_tree_fault_map_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LossMapLineOut"
+                  },
+                  "title": "Response Fault Map Plants  Plant Id  Loss Tree Fault Map Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fault Map",
+        "tags": [
+          "loss-tree"
+        ]
+      },
+      "put": {
+        "operationId": "save_map_plants__plant_id__loss_tree_fault_map_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossMapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossMapSavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Map",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/fault-map/candidates": {
+      "get": {
+        "operationId": "candidates_plants__plant_id__loss_tree_fault_map_candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LossCandidateOut"
+                  },
+                  "title": "Response Candidates Plants  Plant Id  Loss Tree Fault Map Candidates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Candidates",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/fault-map/import": {
+      "post": {
+        "description": "Read the CSV against the tree and machines. With apply=true the lines that can be saved are saved (before go-live).",
+        "operationId": "import_map_plants__plant_id__loss_tree_fault_map_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossCsvIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossMapCsvOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Map",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/fault-map/suggest": {
+      "get": {
+        "operationId": "suggest_plants__plant_id__loss_tree_fault_map_suggest_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fault_code",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "title": "Fault Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LossSuggestOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Suggest Plants  Plant Id  Loss Tree Fault Map Suggest Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suggest",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/fault-map/unmapped": {
+      "get": {
+        "operationId": "unmapped_plants__plant_id__loss_tree_fault_map_unmapped_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossUnmappedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unmapped",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/go-live": {
+      "post": {
+        "operationId": "go_live_plants__plant_id__loss_tree_go_live_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossTreeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Go Live",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/import": {
+      "post": {
+        "operationId": "import_tree_plants__plant_id__loss_tree_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossCsvIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossTreeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Tree",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/reasons": {
+      "get": {
+        "description": "The picker list for stop reasons: active leaves in tree order. Empty when the plant has no tree yet.",
+        "operationId": "reasons_plants__plant_id__loss_tree_reasons_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LossReasonOut"
+                  },
+                  "title": "Response Reasons Plants  Plant Id  Loss Tree Reasons Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reasons",
+        "tags": [
+          "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/loss-tree/start": {
+      "post": {
+        "operationId": "start_plants__plant_id__loss_tree_start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LossTreeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "loss-tree"
         ]
       }
     },

@@ -5688,6 +5688,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/loss-tree/changes/{change_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Change */
+        get: operations["change_loss_tree_changes__change_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loss-tree/changes/{change_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide
+         * @description Production and Quality each answer; both must approve. Rejecting or asking for changes needs a reason.
+         */
+        post: operations["decide_loss_tree_changes__change_id__decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loss-tree/changes/{change_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit */
+        post: operations["submit_loss_tree_changes__change_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/loss-tree/changes/{change_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw */
+        post: operations["withdraw_loss_tree_changes__change_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/loto/{record_id}": {
         parameters: {
             query?: never;
@@ -9165,6 +9236,222 @@ export interface paths {
          * @description Start a line for the wizard: empty, or copied from another line (a template; the template is not changed).
          */
         post: operations["post_new_line_plants__plant_id__lines_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_plants__plant_id__loss_tree_get"];
+        /** Save Tree */
+        put: operations["save_tree_plants__plant_id__loss_tree_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Changes */
+        get: operations["changes_plants__plant_id__loss_tree_changes_get"];
+        put?: never;
+        /** Propose */
+        post: operations["propose_plants__plant_id__loss_tree_changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/changes/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview
+         * @description What re-rolling the last 90 days through this proposal would do. Nothing is stored.
+         */
+        post: operations["preview_plants__plant_id__loss_tree_changes_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/fault-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fault Map */
+        get: operations["fault_map_plants__plant_id__loss_tree_fault_map_get"];
+        /** Save Map */
+        put: operations["save_map_plants__plant_id__loss_tree_fault_map_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/fault-map/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Candidates */
+        get: operations["candidates_plants__plant_id__loss_tree_fault_map_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/fault-map/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Map
+         * @description Read the CSV against the tree and machines. With apply=true the lines that can be saved are saved (before go-live).
+         */
+        post: operations["import_map_plants__plant_id__loss_tree_fault_map_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/fault-map/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggest */
+        get: operations["suggest_plants__plant_id__loss_tree_fault_map_suggest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/fault-map/unmapped": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unmapped */
+        get: operations["unmapped_plants__plant_id__loss_tree_fault_map_unmapped_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/go-live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Go Live */
+        post: operations["go_live_plants__plant_id__loss_tree_go_live_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Tree */
+        post: operations["import_tree_plants__plant_id__loss_tree_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reasons
+         * @description The picker list for stop reasons: active leaves in tree order. Empty when the plant has no tree yet.
+         */
+        get: operations["reasons_plants__plant_id__loss_tree_reasons_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/loss-tree/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_plants__plant_id__loss_tree_start_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25156,6 +25443,365 @@ export interface components {
             /** Signed */
             signed: number;
         };
+        /** LossBigLossOut */
+        LossBigLossOut: {
+            /**
+             * Factor
+             * @enum {string}
+             */
+            factor: "availability" | "performance" | "quality" | "excluded";
+            /** Hint */
+            hint: string;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "breakdowns" | "setup_changeover" | "minor_stops" | "speed_loss" | "startup_rejects" | "production_rejects" | "planned_stop";
+            /** Label */
+            label: string;
+        };
+        /** LossCandidateOut */
+        LossCandidateOut: {
+            /** Code */
+            code: string;
+            /** Code Key */
+            code_key: string;
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /** Meaning */
+            meaning: string | null;
+            /** Model */
+            model: string | null;
+            /** Usual Fix */
+            usual_fix: string | null;
+        };
+        /** LossChangeOut */
+        LossChangeOut: {
+            /** Base Version */
+            base_version: number | null;
+            /** Closed Reason */
+            closed_reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Effective On */
+            effective_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+            preview: components["schemas"]["LossPreviewOut"] | null;
+            /** Proposed */
+            proposed?: {
+                [key: string]: unknown;
+            } | null;
+            /** Published At */
+            published_at: string | null;
+            /** Reason */
+            reason: string;
+            /** Ref */
+            ref: string;
+            /** Requested By */
+            requested_by: string | null;
+            /** Requested By Name */
+            requested_by_name: string;
+            /** Round */
+            round: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "in_review" | "changes_requested" | "approved" | "published" | "rejected" | "withdrawn";
+            /** Submitted At */
+            submitted_at: string | null;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "tree" | "fault_map";
+            /** Teams */
+            teams: components["schemas"]["LossTeamStateOut"][];
+            /** Title */
+            title: string;
+            /** Waiting For */
+            waiting_for: string[];
+        };
+        /** LossCsvError */
+        LossCsvError: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Row */
+            row: number;
+        };
+        /** LossCsvIn */
+        LossCsvIn: {
+            /**
+             * Apply
+             * @description Fault map import only: True saves the lines that can be saved
+             * @default false
+             */
+            apply: boolean;
+            /** Csv Text */
+            csv_text: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** LossDecisionIn */
+        LossDecisionIn: {
+            /**
+             * Comment
+             * @default
+             */
+            comment: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject" | "changes";
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** LossDiffRow */
+        LossDiffRow: {
+            /** After */
+            after: number;
+            /** Before */
+            before: number;
+            /** Change */
+            change: number;
+            /** Label */
+            label: string;
+            /** Loss */
+            loss: string;
+        };
+        /** LossMapCsvOut */
+        LossMapCsvOut: {
+            /** Errors */
+            errors: components["schemas"]["LossCsvError"][];
+            /** Lines */
+            lines: components["schemas"]["LossResolvedLine"][];
+            /**
+             * Saved
+             * @default 0
+             */
+            saved: number;
+        };
+        /** LossMapIn */
+        LossMapIn: {
+            /** Lines */
+            lines: components["schemas"]["LossMapOpIn"][];
+            /**
+             * Source
+             * @default manual
+             * @enum {string}
+             */
+            source: "manual" | "csv" | "record";
+            /** Your Name */
+            your_name: string;
+        };
+        /** LossMapLineOut */
+        LossMapLineOut: {
+            /** Big Loss */
+            big_loss: ("breakdowns" | "setup_changeover" | "minor_stops" | "speed_loss" | "startup_rejects" | "production_rejects" | "planned_stop") | null;
+            /** Code */
+            code: string;
+            /** Code Key */
+            code_key: string;
+            /** Id */
+            id?: string | null;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Model */
+            model: string | null;
+            /** Model Label */
+            model_label: string | null;
+            /** Reason Id */
+            reason_id: string;
+            /** Reason Label */
+            reason_label: string | null;
+            /** Source */
+            source: string | null;
+        };
+        /** LossMapOpIn */
+        LossMapOpIn: {
+            /** Code */
+            code: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Model */
+            model?: string | null;
+            /**
+             * Reason Id
+             * @description Empty removes the line
+             */
+            reason_id?: string | null;
+        };
+        /** LossMapSavedOut */
+        LossMapSavedOut: {
+            /** Lines */
+            lines: number;
+            /** Map */
+            map: components["schemas"]["LossMapLineOut"][];
+        };
+        /** LossNameIn */
+        LossNameIn: {
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** LossNodeIn */
+        LossNodeIn: {
+            /** Big Loss */
+            big_loss?: ("breakdowns" | "setup_changeover" | "minor_stops" | "speed_loss" | "startup_rejects" | "production_rejects" | "planned_stop") | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Retired Into */
+            retired_into?: string | null;
+        };
+        /** LossNodeOut */
+        LossNodeOut: {
+            /** Big Loss */
+            big_loss?: ("breakdowns" | "setup_changeover" | "minor_stops" | "speed_loss" | "startup_rejects" | "production_rejects" | "planned_stop") | null;
+            /** Depth */
+            depth: number;
+            /** Id */
+            id: string;
+            /** Leaf */
+            leaf: boolean;
+            /** Name */
+            name: string;
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Path */
+            path: string[];
+            /** Retired Into */
+            retired_into?: string | null;
+        };
+        /** LossOverviewOut */
+        LossOverviewOut: {
+            /** Is Admin */
+            is_admin: boolean;
+            /** Map Lines */
+            map_lines: number;
+            /** My Team Ids */
+            my_team_ids: string[];
+            /** Open Changes */
+            open_changes: number;
+            tree: components["schemas"]["LossTreeOut"];
+        };
+        /** LossPreviewIn */
+        LossPreviewIn: {
+            /** Proposed */
+            proposed: {
+                [key: string]: unknown;
+            };
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "tree" | "fault_map";
+        };
+        /** LossPreviewOut */
+        LossPreviewOut: {
+            /** Availability Loss After */
+            availability_loss_after: number;
+            /** Availability Loss Before */
+            availability_loss_before: number;
+            /** Days */
+            days: number;
+            /** Excluded After */
+            excluded_after: number;
+            /** Excluded Before */
+            excluded_before: number;
+            /** Minutes Moved */
+            minutes_moved: number;
+            /** Rows */
+            rows: components["schemas"]["LossDiffRow"][];
+            /** Source */
+            source: string;
+            /** Stops */
+            stops: number;
+            /** Stops Moved */
+            stops_moved: number;
+        };
+        /** LossProposeIn */
+        LossProposeIn: {
+            /** Effective On */
+            effective_on?: string | null;
+            /**
+             * Proposed
+             * @description tree: {"nodes": [...]}, fault_map: {"ops": [{code, reason_id|null, machine_id|model}]}
+             */
+            proposed: {
+                [key: string]: unknown;
+            };
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /**
+             * Submit
+             * @default false
+             */
+            submit: boolean;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "tree" | "fault_map";
+            /** Title */
+            title: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** LossReasonOut */
+        LossReasonOut: {
+            /**
+             * Big Loss
+             * @enum {string}
+             */
+            big_loss: "breakdowns" | "setup_changeover" | "minor_stops" | "speed_loss" | "startup_rejects" | "production_rejects" | "planned_stop";
+            /** Big Loss Label */
+            big_loss_label: string;
+            /** Excluded From Availability */
+            excluded_from_availability: boolean;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Path */
+            path: string[];
+        };
         /** LossRef */
         LossRef: {
             /** Events */
@@ -25180,6 +25826,21 @@ export interface components {
             /** Window Days */
             window_days: number;
         };
+        /** LossResolvedLine */
+        LossResolvedLine: {
+            /** Code */
+            code: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Model */
+            model: string | null;
+            /** Reason Id */
+            reason_id: string;
+            /** Reason Label */
+            reason_label: string;
+            /** Row */
+            row: number;
+        };
         /** LossResult */
         LossResult: {
             /**
@@ -25197,6 +25858,138 @@ export interface components {
             message: string | null;
             /** Proposals */
             proposals: number;
+        };
+        /** LossStartIn */
+        LossStartIn: {
+            /** Your Name */
+            your_name: string;
+        };
+        /** LossSuggestOut */
+        LossSuggestOut: {
+            /**
+             * Big Loss
+             * @enum {string}
+             */
+            big_loss: "breakdowns" | "setup_changeover" | "minor_stops" | "speed_loss" | "startup_rejects" | "production_rejects" | "planned_stop";
+            /** Fault Code */
+            fault_code: string;
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+            /** Reason Id */
+            reason_id: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "machine" | "model";
+            /**
+             * Source
+             * @constant
+             */
+            source: "fault_map";
+        };
+        /** LossTeamStateOut */
+        LossTeamStateOut: {
+            /** At */
+            at: string | null;
+            /** By Name */
+            by_name: string | null;
+            /** Comment */
+            comment: string | null;
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending" | "approved" | "rejected" | "changes";
+            /** Team Id */
+            team_id: string;
+        };
+        /** LossTreeIn */
+        LossTreeIn: {
+            /** Nodes */
+            nodes: components["schemas"]["LossNodeIn"][];
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** LossTreeOut */
+        LossTreeOut: {
+            /** Big Losses */
+            big_losses: components["schemas"]["LossBigLossOut"][];
+            /** Exists */
+            exists: boolean;
+            /**
+             * Live
+             * @description True after go-live: changes need a request that Production and Quality approve
+             */
+            live: boolean;
+            /** Live At */
+            live_at: string | null;
+            /** Nodes */
+            nodes: components["schemas"]["LossNodeOut"][];
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+            /** Reasons */
+            reasons: components["schemas"]["LossReasonOut"][];
+            /** Rules Source */
+            rules_source: string;
+            /**
+             * Sample
+             * @description True while the tree is still the labelled sample
+             */
+            sample: boolean;
+            /** Source */
+            source: ("sample" | "csv" | "editor") | null;
+            /** Updated At */
+            updated_at: string | null;
+            /** Version */
+            version: number;
+        };
+        /** LossUnmappedItem */
+        LossUnmappedItem: {
+            /** Code */
+            code: string;
+            /** Code Key */
+            code_key: string;
+            /** Cumulative Share */
+            cumulative_share: number;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Meaning */
+            meaning: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Model */
+            model: string | null;
+            /** Stops */
+            stops: number;
+        };
+        /** LossUnmappedOut */
+        LossUnmappedOut: {
+            /** Days */
+            days: number;
+            /** Items */
+            items: components["schemas"]["LossUnmappedItem"][];
+            /** Minutes */
+            minutes: number;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
         };
         /** LotoEnergySource */
         LotoEnergySource: {
@@ -54516,6 +55309,142 @@ export interface operations {
             };
         };
     };
+    change_loss_tree_changes__change_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_loss_tree_changes__change_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_loss_tree_changes__change_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_loss_tree_changes__change_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossNameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_record_loto__record_id__get: {
         parameters: {
             query?: never;
@@ -62026,6 +62955,510 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_plants__plant_id__loss_tree_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossOverviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_tree_plants__plant_id__loss_tree_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossTreeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossTreeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    changes_plants__plant_id__loss_tree_changes_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "in_review" | "changes_requested" | "approved" | "published" | "rejected" | "withdrawn") | null;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossChangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_plants__plant_id__loss_tree_changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossProposeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_plants__plant_id__loss_tree_changes_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossPreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fault_map_plants__plant_id__loss_tree_fault_map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossMapLineOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_map_plants__plant_id__loss_tree_fault_map_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossMapIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossMapSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    candidates_plants__plant_id__loss_tree_fault_map_candidates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossCandidateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_map_plants__plant_id__loss_tree_fault_map_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossCsvIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossMapCsvOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_plants__plant_id__loss_tree_fault_map_suggest_get: {
+        parameters: {
+            query: {
+                fault_code: string;
+                machine_id?: string | null;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossSuggestOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmapped_plants__plant_id__loss_tree_fault_map_unmapped_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossUnmappedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    go_live_plants__plant_id__loss_tree_go_live_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossTreeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_tree_plants__plant_id__loss_tree_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossCsvIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossTreeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reasons_plants__plant_id__loss_tree_reasons_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossReasonOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_plants__plant_id__loss_tree_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossTreeOut"];
                 };
             };
             /** @description Validation Error */
