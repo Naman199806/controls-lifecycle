@@ -68986,6 +68986,269 @@
         "title": "StockPage",
         "type": "object"
       },
+      "StopCoverageOut": {
+        "properties": {
+          "by_shift": {
+            "description": "False: the line has no shift calendar, so whole days are shown",
+            "title": "By Shift",
+            "type": "boolean"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pct"
+          },
+          "rule": {
+            "default": "Unplanned downtime minutes of finished stops that have a reason, divided by all unplanned downtime minutes.",
+            "title": "Rule",
+            "type": "string"
+          },
+          "shifts": {
+            "items": {
+              "$ref": "#/components/schemas/StopCoverageShift"
+            },
+            "title": "Shifts",
+            "type": "array"
+          },
+          "with_reason_minutes": {
+            "title": "With Reason Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "line_id",
+          "days",
+          "by_shift",
+          "pct",
+          "downtime_minutes",
+          "with_reason_minutes",
+          "shifts"
+        ],
+        "title": "StopCoverageOut",
+        "type": "object"
+      },
+      "StopCoverageShift": {
+        "properties": {
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when the shift had no downtime: nothing to cover",
+            "title": "Pct"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "with_reason_minutes": {
+            "title": "With Reason Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "start",
+          "end",
+          "downtime_minutes",
+          "with_reason_minutes",
+          "pct"
+        ],
+        "title": "StopCoverageShift",
+        "type": "object"
+      },
+      "StopHistory": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "original_note": {
+            "default": "The stop as it arrived is never changed: reasons and splits are added beside it.",
+            "title": "Original Note",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/StopReasonRow"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "split_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Split At"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "stop_id": {
+            "title": "Stop Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stop_id",
+          "machine_id",
+          "machine_name",
+          "started_at",
+          "ended_at",
+          "fault_code",
+          "split_at",
+          "reasons"
+        ],
+        "title": "StopHistory",
+        "type": "object"
+      },
+      "StopMergeIn": {
+        "properties": {
+          "client_id": {
+            "maxLength": 70,
+            "minLength": 8,
+            "title": "Client Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Reason Id",
+            "type": "string"
+          },
+          "stop_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Stop Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "client_id",
+          "stop_ids",
+          "reason_id"
+        ],
+        "title": "StopMergeIn",
+        "type": "object"
+      },
+      "StopMergeOut": {
+        "properties": {
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "merge_group": {
+            "title": "Merge Group",
+            "type": "string"
+          },
+          "stop_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stop Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "merge_group",
+          "stop_ids",
+          "duplicate"
+        ],
+        "title": "StopMergeOut",
+        "type": "object"
+      },
       "StopMode": {
         "additionalProperties": false,
         "description": "One way a station (or the whole line) stops.",
@@ -69041,6 +69304,527 @@
           "mean_minutes"
         ],
         "title": "StopMode",
+        "type": "object"
+      },
+      "StopQueueItem": {
+        "properties": {
+          "ask_now": {
+            "description": "A stop longer than the plant threshold that has ended: ask for the reason now",
+            "title": "Ask Now",
+            "type": "boolean"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None while the stop is still running",
+            "title": "Minutes"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "segment": {
+            "description": "0 = the whole stop (or the part before a split), 1 = the part after a split",
+            "title": "Segment",
+            "type": "integer"
+          },
+          "split": {
+            "title": "Split",
+            "type": "boolean"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "stop_id": {
+            "title": "Stop Id",
+            "type": "string"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StopSuggestionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "stop_id",
+          "segment",
+          "machine_id",
+          "machine_name",
+          "started_at",
+          "ended_at",
+          "minutes",
+          "running",
+          "fault_code",
+          "ask_now",
+          "split",
+          "suggestion"
+        ],
+        "title": "StopQueueItem",
+        "type": "object"
+      },
+      "StopQueueOut": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "reasons": {
+            "description": "Every reason, for search",
+            "items": {
+              "$ref": "#/components/schemas/StopReasonChoice"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "sample_tree": {
+            "description": "True until the plant has its own loss tree (brief 213)",
+            "title": "Sample Tree",
+            "type": "boolean"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/StopQueueItem"
+            },
+            "title": "Stops",
+            "type": "array"
+          },
+          "threshold_minutes": {
+            "title": "Threshold Minutes",
+            "type": "number"
+          },
+          "tiles": {
+            "description": "The six most used reasons, most used first",
+            "items": {
+              "$ref": "#/components/schemas/StopReasonChoice"
+            },
+            "title": "Tiles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "machine_id",
+          "line_id",
+          "threshold_minutes",
+          "sample_tree",
+          "tiles",
+          "reasons",
+          "stops"
+        ],
+        "title": "StopQueueOut",
+        "type": "object"
+      },
+      "StopReasonChoice": {
+        "properties": {
+          "big_loss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Big Loss"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "path"
+        ],
+        "title": "StopReasonChoice",
+        "type": "object"
+      },
+      "StopReasonIn": {
+        "properties": {
+          "client_id": {
+            "description": "Made on the phone: a retry stores once",
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Client Id",
+            "type": "string"
+          },
+          "confirmed_suggestion": {
+            "default": false,
+            "title": "Confirmed Suggestion",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "photo_ref": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Ref"
+          },
+          "reason_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Reason Id",
+            "type": "string"
+          },
+          "segment": {
+            "default": 0,
+            "enum": [
+              0,
+              1
+            ],
+            "title": "Segment",
+            "type": "integer"
+          },
+          "stop_id": {
+            "format": "uuid",
+            "title": "Stop Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "stop_id",
+          "reason_id"
+        ],
+        "title": "StopReasonIn",
+        "type": "object"
+      },
+      "StopReasonItemResult": {
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "status": {
+            "enum": [
+              "saved",
+              "duplicate",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "status"
+        ],
+        "title": "StopReasonItemResult",
+        "type": "object"
+      },
+      "StopReasonRow": {
+        "properties": {
+          "assigned_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned By"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "in_force": {
+            "title": "In Force",
+            "type": "boolean"
+          },
+          "merge_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merge Group"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "photo_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Ref"
+          },
+          "reason_id": {
+            "title": "Reason Id",
+            "type": "string"
+          },
+          "reason_label": {
+            "title": "Reason Label",
+            "type": "string"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "segment",
+          "reason_id",
+          "reason_label",
+          "source",
+          "fault_code",
+          "note",
+          "photo_ref",
+          "merge_group",
+          "assigned_by",
+          "created_at",
+          "in_force"
+        ],
+        "title": "StopReasonRow",
+        "type": "object"
+      },
+      "StopReasonSyncIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StopReasonIn"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StopReasonSyncIn",
+        "type": "object"
+      },
+      "StopReasonSyncOut": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/StopReasonItemResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "StopReasonSyncOut",
+        "type": "object"
+      },
+      "StopSplitIn": {
+        "properties": {
+          "split_at": {
+            "format": "date-time",
+            "title": "Split At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "split_at"
+        ],
+        "title": "StopSplitIn",
+        "type": "object"
+      },
+      "StopSplitOut": {
+        "properties": {
+          "parts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "split_at": {
+            "format": "date-time",
+            "title": "Split At",
+            "type": "string"
+          },
+          "stop_id": {
+            "title": "Stop Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stop_id",
+          "split_at",
+          "parts"
+        ],
+        "title": "StopSplitOut",
+        "type": "object"
+      },
+      "StopSuggestionOut": {
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "reason_id": {
+            "title": "Reason Id",
+            "type": "string"
+          },
+          "rule": {
+            "enum": [
+              "fault_map",
+              "same_as_last_stop"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "text": {
+            "description": "\"Suggested: Jam at infeed (fault F21)\"",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason_id",
+          "text",
+          "rule",
+          "basis"
+        ],
+        "title": "StopSuggestionOut",
         "type": "object"
       },
       "StoredDeviceOut": {
@@ -102107,6 +102891,104 @@
         ]
       }
     },
+    "/lines/{line_id}/stop-reasons/coverage": {
+      "get": {
+        "operationId": "coverage_lines__line_id__stop_reasons_coverage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 31,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopCoverageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Coverage",
+        "tags": [
+          "stop-reasons"
+        ]
+      }
+    },
+    "/lines/{line_id}/stop-reasons/queue": {
+      "get": {
+        "operationId": "line_queue_lines__line_id__stop_reasons_queue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopQueueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Queue",
+        "tags": [
+          "stop-reasons"
+        ]
+      }
+    },
     "/lines/{line_id}/suggestions/run": {
       "post": {
         "description": "Queue the producers for one line, run as the person who asked (RLS). Same line within the hour: same job.",
@@ -108052,6 +108934,49 @@
         "summary": "Machine Sops",
         "tags": [
           "sops"
+        ]
+      }
+    },
+    "/machines/{machine_id}/stop-reasons/queue": {
+      "get": {
+        "operationId": "machine_queue_machines__machine_id__stop_reasons_queue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopQueueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Queue",
+        "tags": [
+          "stop-reasons"
         ]
       }
     },
@@ -123569,6 +124494,184 @@
         "summary": "Reserve Part",
         "tags": [
           "spares"
+        ]
+      }
+    },
+    "/stop-reasons/merge": {
+      "post": {
+        "operationId": "merge_stop_reasons_merge_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopMergeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopMergeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Merge",
+        "tags": [
+          "stop-reasons"
+        ]
+      }
+    },
+    "/stop-reasons/sync": {
+      "post": {
+        "operationId": "sync_stop_reasons_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopReasonSyncIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopReasonSyncOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync",
+        "tags": [
+          "stop-reasons"
+        ]
+      }
+    },
+    "/stops/{stop_id}/reasons": {
+      "get": {
+        "operationId": "stop_history_stops__stop_id__reasons_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stop_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop History",
+        "tags": [
+          "stop-reasons"
+        ]
+      }
+    },
+    "/stops/{stop_id}/split": {
+      "post": {
+        "operationId": "split_stops__stop_id__split_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stop_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopSplitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopSplitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Split",
+        "tags": [
+          "stop-reasons"
         ]
       }
     },

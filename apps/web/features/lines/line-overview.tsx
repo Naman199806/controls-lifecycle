@@ -26,6 +26,7 @@ import { loadLineMachines } from "@/features/plants/rollup-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { LineMapCard } from "@/features/line-setup/line-map-card";
+import { StopReasonCoverageCard } from "@/features/stop-reasons/coverage-card";
 import { LineProblemSolvingCard } from "@/features/problem-reports/line-problem-solving-card";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
@@ -93,6 +94,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       )}
 
       <LineMapCard lineId={line.id} />
+      <StopReasonCoverageCard lineId={line.id} />
 
       <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="open-stops-h" className="min-w-0 rounded-lg border border-line bg-surface shadow-card">
