@@ -121,6 +121,9 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       await locate(page, c).click({ timeout: 2_000 }).catch(() => {});
       const item = page.locator('[role="menu"]:visible').getByRole("menuitem", { name, exact: true }).first();
       if (!(await item.isVisible().catch(() => false))) continue;
+      // Base UI ignores a click that lands in the same instant the menu opens (it guards against the
+      // opening press selecting an item); a person never clicks that fast, so wait as long as one would.
+      await page.waitForTimeout(250);
       const at = page.url();
       await arm(page);
       await item.click({ timeout: 2_000 }).catch(() => {});
