@@ -129,7 +129,8 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       const at = page.url();
       await arm(page);
       await item.click({ timeout: 2_000 }).catch(() => {});
-      await page.waitForTimeout(350);
+      // A menu link navigates client-side; a slow CI runner can take longer than a fixed pause, so wait for the URL.
+      await page.waitForURL((u) => u.toString() !== at, { timeout: 2_500 }).catch(() => {});
       if (page.url() === at && (await mutations(page)) === 0 && !QUIET.test(name)) {
         findings.push({ url, kind: "dead-button", detail: `menu item "${c.name} › ${name}" did nothing` });
       }
