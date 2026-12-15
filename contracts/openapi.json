@@ -211,6 +211,105 @@
         "title": "AccuracyOut",
         "type": "object"
       },
+      "AckOut": {
+        "properties": {
+          "acked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acked At"
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "page_id": {
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "section_id": {
+            "format": "uuid",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen At"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "page_id",
+          "section_id",
+          "line_id",
+          "version",
+          "change_id",
+          "headline",
+          "required",
+          "created_at",
+          "seen_at",
+          "acked_at"
+        ],
+        "title": "AckOut",
+        "type": "object"
+      },
       "ActionIn": {
         "properties": {
           "due_on": {
@@ -2596,6 +2695,54 @@
         "title": "Analysis",
         "type": "object"
       },
+      "AnnouncementOut": {
+        "properties": {
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "page_id": {
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "section_id": {
+            "format": "uuid",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "section_id",
+          "page_id",
+          "page_title",
+          "text",
+          "updated_at",
+          "by_name"
+        ],
+        "title": "AnnouncementOut",
+        "type": "object"
+      },
       "AnswerCheckIn": {
         "properties": {
           "answer_text": {
@@ -3412,6 +3559,17 @@
           "confirm"
         ],
         "title": "ApproveIn",
+        "type": "object"
+      },
+      "ArchiveIn": {
+        "properties": {
+          "archived": {
+            "default": true,
+            "title": "Archived",
+            "type": "boolean"
+          }
+        },
+        "title": "ArchiveIn",
         "type": "object"
       },
       "AskDroppedOut": {
@@ -8304,6 +8462,421 @@
         "title": "Change",
         "type": "object"
       },
+      "ChangeDetail": {
+        "properties": {
+          "approval": {
+            "title": "Approval",
+            "type": "string"
+          },
+          "approved_content": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Content"
+          },
+          "attachments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Attachments",
+            "type": "array"
+          },
+          "base_version": {
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "closed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Reason"
+          },
+          "content_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Kind"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Version"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "diff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/api__routes__line_book__DiffOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effective_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective On"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__line_book__EventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact": {
+            "additionalProperties": true,
+            "title": "Impact",
+            "type": "object"
+          },
+          "kind": {
+            "enum": [
+              "edit",
+              "make_general"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "moc_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moc Id"
+          },
+          "moc_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moc Ref"
+          },
+          "moc_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moc Status"
+          },
+          "page_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Id"
+          },
+          "page_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Title"
+          },
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pending",
+            "type": "array"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "proposed_content": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Content"
+          },
+          "proposed_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Title"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Version"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "requested_by_name": {
+            "title": "Requested By Name",
+            "type": "string"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
+          },
+          "section_label": {
+            "title": "Section Label",
+            "type": "string"
+          },
+          "section_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Title"
+          },
+          "section_type": {
+            "title": "Section Type",
+            "type": "string"
+          },
+          "stale": {
+            "default": false,
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamStateOut"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "waiting_for_me": {
+            "title": "Waiting For Me",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "ref",
+          "kind",
+          "section_id",
+          "page_id",
+          "page_title",
+          "section_title",
+          "section_type",
+          "section_label",
+          "status",
+          "title",
+          "reason",
+          "base_version",
+          "current_version",
+          "effective_on",
+          "impact",
+          "ticket_id",
+          "project_id",
+          "moc_id",
+          "moc_ref",
+          "moc_status",
+          "attachments",
+          "round",
+          "requested_by",
+          "requested_by_name",
+          "created_at",
+          "submitted_at",
+          "decided_at",
+          "published_at",
+          "published_version",
+          "closed_reason",
+          "updated_at",
+          "teams",
+          "approval",
+          "pending",
+          "waiting_for_me",
+          "mine",
+          "events"
+        ],
+        "title": "ChangeDetail",
+        "type": "object"
+      },
       "ChangeHead": {
         "properties": {
           "counts": {
@@ -8324,6 +8897,130 @@
           "counts"
         ],
         "title": "ChangeHead",
+        "type": "object"
+      },
+      "ChangeIn": {
+        "properties": {
+          "attachments": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachments"
+          },
+          "content": {
+            "additionalProperties": true,
+            "title": "Content",
+            "type": "object"
+          },
+          "effective_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective On"
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Reason",
+            "type": "string"
+          },
+          "submit": {
+            "default": false,
+            "title": "Submit",
+            "type": "boolean"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "your_name"
+        ],
+        "title": "ChangeIn",
+        "type": "object"
+      },
+      "ChangeList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ChangeList",
         "type": "object"
       },
       "ChangeOut": {
@@ -8386,6 +9083,126 @@
           "changed_at"
         ],
         "title": "ChangeOut",
+        "type": "object"
+      },
+      "ChangePatch": {
+        "properties": {
+          "attachments": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attachments"
+          },
+          "clear_effective": {
+            "default": false,
+            "title": "Clear Effective",
+            "type": "boolean"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "effective_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective On"
+          },
+          "impact": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "ChangePatch",
         "type": "object"
       },
       "ChangeRequestIn": {
@@ -8635,6 +9452,352 @@
           "items"
         ],
         "title": "ChangeRequestPage",
+        "type": "object"
+      },
+      "ChangeSummary": {
+        "properties": {
+          "approval": {
+            "title": "Approval",
+            "type": "string"
+          },
+          "attachments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Attachments",
+            "type": "array"
+          },
+          "base_version": {
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "closed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Reason"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Version"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "effective_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact": {
+            "additionalProperties": true,
+            "title": "Impact",
+            "type": "object"
+          },
+          "kind": {
+            "enum": [
+              "edit",
+              "make_general"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "moc_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moc Id"
+          },
+          "moc_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moc Ref"
+          },
+          "moc_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moc Status"
+          },
+          "page_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Id"
+          },
+          "page_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Title"
+          },
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pending",
+            "type": "array"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Version"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "requested_by_name": {
+            "title": "Requested By Name",
+            "type": "string"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
+          },
+          "section_label": {
+            "title": "Section Label",
+            "type": "string"
+          },
+          "section_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Title"
+          },
+          "section_type": {
+            "title": "Section Type",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamStateOut"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "waiting_for_me": {
+            "title": "Waiting For Me",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "ref",
+          "kind",
+          "section_id",
+          "page_id",
+          "page_title",
+          "section_title",
+          "section_type",
+          "section_label",
+          "status",
+          "title",
+          "reason",
+          "base_version",
+          "current_version",
+          "effective_on",
+          "impact",
+          "ticket_id",
+          "project_id",
+          "moc_id",
+          "moc_ref",
+          "moc_status",
+          "attachments",
+          "round",
+          "requested_by",
+          "requested_by_name",
+          "created_at",
+          "submitted_at",
+          "decided_at",
+          "published_at",
+          "published_version",
+          "closed_reason",
+          "updated_at",
+          "teams",
+          "approval",
+          "pending",
+          "waiting_for_me",
+          "mine"
+        ],
+        "title": "ChangeSummary",
         "type": "object"
       },
       "ChannelIn": {
@@ -10365,45 +11528,6 @@
           "text"
         ],
         "title": "CommentEditIn",
-        "type": "object"
-      },
-      "CommentIn": {
-        "properties": {
-          "attachment_ids": {
-            "items": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "maxItems": 10,
-            "title": "Attachment Ids",
-            "type": "array"
-          },
-          "people": {
-            "description": "People an @Name in the text may mean",
-            "items": {
-              "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
-            },
-            "maxItems": 50,
-            "title": "People",
-            "type": "array"
-          },
-          "text": {
-            "default": "",
-            "maxLength": 4000,
-            "title": "Text",
-            "type": "string"
-          },
-          "your_name": {
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Your Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "your_name"
-        ],
-        "title": "CommentIn",
         "type": "object"
       },
       "CompareOut": {
@@ -12278,37 +13402,6 @@
         "title": "DayOneSuggestionOut",
         "type": "object"
       },
-      "DecisionIn": {
-        "properties": {
-          "decision": {
-            "enum": [
-              "accept",
-              "reject"
-            ],
-            "title": "Decision",
-            "type": "string"
-          },
-          "text": {
-            "anyOf": [
-              {
-                "maxLength": 2000,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Edited text to accept",
-            "title": "Text"
-          }
-        },
-        "required": [
-          "decision"
-        ],
-        "title": "DecisionIn",
-        "type": "object"
-      },
       "DecisionOut": {
         "properties": {
           "decided_at": {
@@ -13814,117 +14907,37 @@
         "title": "DiffLine",
         "type": "object"
       },
-      "DiffOut": {
+      "DiffRow": {
         "properties": {
-          "alarms": {
-            "items": {
-              "$ref": "#/components/schemas/AlarmChangeOut"
-            },
-            "title": "Alarms",
-            "type": "array"
-          },
-          "change_id": {
-            "format": "uuid",
-            "title": "Change Id",
-            "type": "string"
-          },
-          "counts": {
+          "cells": {
             "additionalProperties": {
-              "type": "integer"
+              "additionalProperties": true,
+              "type": "object"
             },
-            "title": "Counts",
+            "title": "Cells",
             "type": "object"
           },
-          "from_version": {
-            "$ref": "#/components/schemas/PlcVersionOut"
-          },
-          "include_noise": {
-            "default": false,
-            "title": "Include Noise",
-            "type": "boolean"
-          },
-          "links": {
-            "items": {
-              "$ref": "#/components/schemas/PlcLinkOut"
-            },
-            "title": "Links",
-            "type": "array"
-          },
-          "machine_id": {
-            "format": "uuid",
-            "title": "Machine Id",
+          "id": {
+            "title": "Id",
             "type": "string"
           },
-          "modules": {
-            "items": {
-              "$ref": "#/components/schemas/ModuleChangeOut"
-            },
-            "title": "Modules",
-            "type": "array"
-          },
-          "noise": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "title": "Noise",
-            "type": "object"
-          },
-          "read_only_note": {
-            "default": "Read-only: versions are exported program files. Nothing here connects to or changes the PLC; changes go through your site's change process.",
-            "title": "Read Only Note",
+          "status": {
+            "enum": [
+              "same",
+              "changed",
+              "added",
+              "removed"
+            ],
+            "title": "Status",
             "type": "string"
-          },
-          "rungs": {
-            "items": {
-              "$ref": "#/components/schemas/RungChangeOut"
-            },
-            "title": "Rungs",
-            "type": "array"
-          },
-          "structure": {
-            "items": {
-              "$ref": "#/components/schemas/StructureChangeOut"
-            },
-            "title": "Structure",
-            "type": "array"
-          },
-          "tags": {
-            "items": {
-              "$ref": "#/components/schemas/TagChangeOut"
-            },
-            "title": "Tags",
-            "type": "array"
-          },
-          "to_version": {
-            "$ref": "#/components/schemas/PlcVersionOut"
-          },
-          "truncated": {
-            "default": false,
-            "title": "Truncated",
-            "type": "boolean"
-          },
-          "warnings": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Warnings",
-            "type": "array"
           }
         },
         "required": [
-          "change_id",
-          "machine_id",
-          "from_version",
-          "to_version",
-          "counts",
-          "noise",
-          "rungs",
-          "tags",
-          "modules",
-          "alarms",
-          "structure"
+          "id",
+          "status",
+          "cells"
         ],
-        "title": "DiffOut",
+        "title": "DiffRow",
         "type": "object"
       },
       "DimensionOut": {
@@ -17129,7 +18142,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/FactOut"
+              "$ref": "#/components/schemas/api__routes__partners__FactOut"
             },
             "title": "Items",
             "type": "array"
@@ -17139,133 +18152,6 @@
           "items"
         ],
         "title": "FactList",
-        "type": "object"
-      },
-      "FactOut": {
-        "properties": {
-          "catalog_number": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Catalog Number"
-          },
-          "citation": {
-            "title": "Citation",
-            "type": "string"
-          },
-          "classification": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Classification"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "lifecycle": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "SPARETECH's words, shown as a cited source. Our lifecycle rules still decide the verdict.",
-            "title": "Lifecycle"
-          },
-          "link_id": {
-            "format": "uuid",
-            "title": "Link Id",
-            "type": "string"
-          },
-          "manufacturer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Manufacturer"
-          },
-          "material_number": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Material Number"
-          },
-          "note": {
-            "default": "Source: SPARETECH. Shown for reference; our own rules decide lifecycle and compatibility.",
-            "title": "Note",
-            "type": "string"
-          },
-          "part_number": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Part Number"
-          },
-          "source": {
-            "default": "SPARETECH",
-            "title": "Source",
-            "type": "string"
-          },
-          "source_url": {
-            "title": "Source Url",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "linked",
-              "confirmed"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "storeroom_item_id": {
-            "format": "uuid",
-            "title": "Storeroom Item Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "link_id",
-          "storeroom_item_id",
-          "status",
-          "citation",
-          "source_url"
-        ],
-        "title": "FactOut",
         "type": "object"
       },
       "Factor": {
@@ -20650,6 +21536,50 @@
           "allowed_origins"
         ],
         "title": "FramePolicyOut",
+        "type": "object"
+      },
+      "FreePageIn": {
+        "properties": {
+          "restricted": {
+            "default": false,
+            "title": "Restricted",
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Sections",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "viewers": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Viewers",
+            "type": "array"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "your_name"
+        ],
+        "title": "FreePageIn",
         "type": "object"
       },
       "FromSourceIn": {
@@ -26686,6 +27616,49 @@
           "summary"
         ],
         "title": "JobSummaryView",
+        "type": "object"
+      },
+      "KeyFacts": {
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__line_book__FactOut"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "open_changes": {
+            "title": "Open Changes",
+            "type": "integer"
+          },
+          "page_id": {
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unacknowledged": {
+            "title": "Unacknowledged",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_id",
+          "title",
+          "facts",
+          "updated_at",
+          "unacknowledged",
+          "open_changes"
+        ],
+        "title": "KeyFacts",
         "type": "object"
       },
       "KeyPartOut": {
@@ -34281,6 +35254,28 @@
         "title": "MainRevisionOut",
         "type": "object"
       },
+      "MakeGeneralIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "your_name"
+        ],
+        "title": "MakeGeneralIn",
+        "type": "object"
+      },
       "ManualListOut": {
         "properties": {
           "items": {
@@ -38824,6 +39819,27 @@
         "title": "MyLinesIn",
         "type": "object"
       },
+      "NameIn": {
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Reason",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "NameIn",
+        "type": "object"
+      },
       "NameMatchOut": {
         "properties": {
           "candidates": {
@@ -41080,6 +42096,68 @@
         "title": "OverridesIn",
         "type": "object"
       },
+      "Overview": {
+        "properties": {
+          "announcements": {
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementOut"
+            },
+            "title": "Announcements",
+            "type": "array"
+          },
+          "my_acks": {
+            "items": {
+              "$ref": "#/components/schemas/AckOut"
+            },
+            "title": "My Acks",
+            "type": "array"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/PageSummary"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/RecentOut"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "reminders": {
+            "items": {
+              "$ref": "#/components/schemas/ReminderOut"
+            },
+            "title": "Reminders",
+            "type": "array"
+          },
+          "waiting_for_you": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeSummary"
+            },
+            "title": "Waiting For You",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "pages",
+          "recent",
+          "announcements",
+          "waiting_for_you",
+          "my_acks",
+          "reminders"
+        ],
+        "title": "Overview",
+        "type": "object"
+      },
       "OwnedList": {
         "properties": {
           "handover_required": {
@@ -41582,6 +42660,383 @@
           "assumptions"
         ],
         "title": "Packages",
+        "type": "object"
+      },
+      "PageOut": {
+        "properties": {
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "plant",
+              "line",
+              "machine",
+              "free"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Name"
+          },
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/PathItem"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "restricted": {
+            "title": "Restricted",
+            "type": "boolean"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Count"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__line_book__SectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unacknowledged": {
+            "title": "Unacknowledged",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "viewers": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Viewers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "line_id",
+          "machine_id",
+          "kind",
+          "title",
+          "owner_id",
+          "owner_name",
+          "restricted",
+          "archived",
+          "path",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "unacknowledged",
+          "viewers",
+          "sections"
+        ],
+        "title": "PageOut",
+        "type": "object"
+      },
+      "PagePatch": {
+        "properties": {
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Name"
+          },
+          "restricted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restricted"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "viewers": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Viewers"
+          }
+        },
+        "title": "PagePatch",
+        "type": "object"
+      },
+      "PageSummary": {
+        "properties": {
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "plant",
+              "line",
+              "machine",
+              "free"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Name"
+          },
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/PathItem"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "restricted": {
+            "title": "Restricted",
+            "type": "boolean"
+          },
+          "section_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Count"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unacknowledged": {
+            "title": "Unacknowledged",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plant_id",
+          "line_id",
+          "machine_id",
+          "kind",
+          "title",
+          "owner_id",
+          "owner_name",
+          "restricted",
+          "archived",
+          "path",
+          "created_by_name",
+          "created_at",
+          "updated_at",
+          "unacknowledged"
+        ],
+        "title": "PageSummary",
         "type": "object"
       },
       "ParamOut": {
@@ -43718,6 +45173,35 @@
           "rejected"
         ],
         "title": "PartsImported",
+        "type": "object"
+      },
+      "PathItem": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "plant",
+              "line",
+              "machine"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ],
+        "title": "PathItem",
         "type": "object"
       },
       "PaybackInputs": {
@@ -54496,6 +55980,57 @@
         "title": "Rebuilt",
         "type": "object"
       },
+      "RecentOut": {
+        "properties": {
+          "by_name": {
+            "title": "By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "page_id": {
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "section_id": {
+            "format": "uuid",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "section_title": {
+            "title": "Section Title",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "section_id",
+          "page_id",
+          "page_title",
+          "section_title",
+          "version",
+          "summary",
+          "by_name",
+          "created_at"
+        ],
+        "title": "RecentOut",
+        "type": "object"
+      },
       "RecipientIn": {
         "properties": {
           "supplier_id": {
@@ -55898,6 +57433,76 @@
           "message"
         ],
         "title": "ReliabilityStats",
+        "type": "object"
+      },
+      "ReminderOut": {
+        "properties": {
+          "change_id": {
+            "format": "uuid",
+            "title": "Change Id",
+            "type": "string"
+          },
+          "escalate_to": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Escalate To",
+            "type": "array"
+          },
+          "level": {
+            "enum": [
+              "remind",
+              "escalate"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "remind": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Remind",
+            "type": "array"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "waiting_teams": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Waiting Teams",
+            "type": "array"
+          }
+        },
+        "required": [
+          "change_id",
+          "ref",
+          "title",
+          "level",
+          "waiting_teams",
+          "remind",
+          "escalate_to",
+          "submitted_at"
+        ],
+        "title": "ReminderOut",
         "type": "object"
       },
       "RepeatFaultOut": {
@@ -57467,6 +59072,27 @@
           "reason"
         ],
         "title": "RetireIn",
+        "type": "object"
+      },
+      "RevertIn": {
+        "properties": {
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "your_name"
+        ],
+        "title": "RevertIn",
         "type": "object"
       },
       "ReviewCounts": {
@@ -61404,6 +63030,64 @@
         "title": "Scheduled",
         "type": "object"
       },
+      "SearchHit": {
+        "properties": {
+          "page_id": {
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
+          "section_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Id"
+          },
+          "section_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Title"
+          },
+          "snippet": {
+            "title": "Snippet",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "page",
+              "section"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "page_id",
+          "section_id",
+          "page_title",
+          "section_title",
+          "snippet"
+        ],
+        "title": "SearchHit",
+        "type": "object"
+      },
       "SearchOut": {
         "properties": {
           "main": {
@@ -61431,6 +63115,40 @@
           "workspace"
         ],
         "title": "SearchOut",
+        "type": "object"
+      },
+      "SectionAddIn": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "type": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Type",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "your_name"
+        ],
+        "title": "SectionAddIn",
         "type": "object"
       },
       "SectionIn": {
@@ -61466,30 +63184,55 @@
         "title": "SectionIn",
         "type": "object"
       },
-      "SectionOut": {
+      "SectionSaveIn": {
         "properties": {
-          "facts": {
-            "items": {
-              "$ref": "#/components/schemas/ShiftFactOut"
-            },
-            "title": "Facts",
-            "type": "array"
+          "base_version": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
           },
-          "key": {
-            "title": "Key",
+          "content": {
+            "additionalProperties": true,
+            "title": "Content",
+            "type": "object"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Summary",
             "type": "string"
           },
           "title": {
-            "title": "Title",
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
             "type": "string"
           }
         },
         "required": [
-          "key",
-          "title",
-          "facts"
+          "content",
+          "your_name"
         ],
-        "title": "SectionOut",
+        "title": "SectionSaveIn",
         "type": "object"
       },
       "SecurityIn": {
@@ -61989,7 +63732,7 @@
         "title": "SettingsIn",
         "type": "object"
       },
-      "SettingsOut": {
+      "SettingsOut-Input": {
         "properties": {
           "safety_ignores_quiet": {
             "description": "Urgent safety items reach people during quiet hours (default off)",
@@ -62776,7 +64519,7 @@
           },
           "sections": {
             "items": {
-              "$ref": "#/components/schemas/SectionOut"
+              "$ref": "#/components/schemas/api__routes__shifts__SectionOut"
             },
             "title": "Sections",
             "type": "array"
@@ -70435,6 +72178,97 @@
         "title": "TeamMember",
         "type": "object"
       },
+      "TeamRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TeamRef",
+        "type": "object"
+      },
+      "TeamStateOut": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "changes"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "name",
+          "state",
+          "by_name",
+          "comment",
+          "at",
+          "mine"
+        ],
+        "title": "TeamStateOut",
+        "type": "object"
+      },
       "TemplateList": {
         "properties": {
           "checks_version": {
@@ -72470,6 +74304,164 @@
         "title": "TroubleshootOut",
         "type": "object"
       },
+      "TypeOut": {
+        "properties": {
+          "ack": {
+            "title": "Ack",
+            "type": "boolean"
+          },
+          "content_kind": {
+            "title": "Content Kind",
+            "type": "string"
+          },
+          "controlled": {
+            "title": "Controlled",
+            "type": "boolean"
+          },
+          "hint": {
+            "title": "Hint",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "team_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Team Ids",
+            "type": "array"
+          },
+          "team_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Team Names",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "content_kind",
+          "controlled",
+          "team_ids",
+          "team_names",
+          "ack",
+          "hint"
+        ],
+        "title": "TypeOut",
+        "type": "object"
+      },
+      "TypePatch": {
+        "properties": {
+          "ack": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ack"
+          },
+          "controlled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controlled"
+          },
+          "team_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Ids"
+          }
+        },
+        "title": "TypePatch",
+        "type": "object"
+      },
+      "UnackItem": {
+        "properties": {
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "user_name": {
+            "title": "User Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "user_name",
+          "headline",
+          "since"
+        ],
+        "title": "UnackItem",
+        "type": "object"
+      },
+      "Unacknowledged": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UnackItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "type": "string"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "people",
+          "items"
+        ],
+        "title": "Unacknowledged",
+        "type": "object"
+      },
       "UnfinishedOut": {
         "properties": {
           "line_id": {
@@ -72896,6 +74888,65 @@
           "body"
         ],
         "title": "VersionIn",
+        "type": "object"
+      },
+      "VersionOut": {
+        "properties": {
+          "by_name": {
+            "title": "By Name",
+            "type": "string"
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "reverted_to": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reverted To"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "title",
+          "summary",
+          "by_name",
+          "created_at",
+          "change_id",
+          "reverted_to"
+        ],
+        "title": "VersionOut",
         "type": "object"
       },
       "VersionPage": {
@@ -76592,6 +78643,37 @@
         "title": "StatusIn",
         "type": "object"
       },
+      "api__routes__library__DecisionIn": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Edited text to accept",
+            "title": "Text"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
       "api__routes__library__ItemOut": {
         "properties": {
           "cad_part_id": {
@@ -76979,6 +79061,355 @@
         "title": "SuggestionOut",
         "type": "object"
       },
+      "api__routes__line_book__CommentIn": {
+        "properties": {
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "your_name"
+        ],
+        "title": "CommentIn",
+        "type": "object"
+      },
+      "api__routes__line_book__DecisionIn": {
+        "properties": {
+          "comment": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject",
+              "changes"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "decision",
+          "your_name"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "api__routes__line_book__DiffOut": {
+        "properties": {
+          "changed": {
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "columns": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "from_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Version"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DiffRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "to_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Version"
+          }
+        },
+        "required": [
+          "kind",
+          "changed",
+          "summary",
+          "lines",
+          "columns",
+          "rows"
+        ],
+        "title": "DiffOut",
+        "type": "object"
+      },
+      "api__routes__line_book__EventOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Id"
+          },
+          "by_name": {
+            "title": "By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "comment",
+              "state"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "body",
+          "by_id",
+          "by_name",
+          "created_at"
+        ],
+        "title": "EventOut",
+        "type": "object"
+      },
+      "api__routes__line_book__FactOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value"
+        ],
+        "title": "FactOut",
+        "type": "object"
+      },
+      "api__routes__line_book__SectionOut": {
+        "properties": {
+          "ack": {
+            "title": "Ack",
+            "type": "boolean"
+          },
+          "content": {
+            "additionalProperties": true,
+            "title": "Content",
+            "type": "object"
+          },
+          "content_kind": {
+            "enum": [
+              "rich_text",
+              "table",
+              "checklist",
+              "gallery",
+              "contacts",
+              "links"
+            ],
+            "title": "Content Kind",
+            "type": "string"
+          },
+          "controlled": {
+            "title": "Controlled",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "open_changes": {
+            "title": "Open Changes",
+            "type": "integer"
+          },
+          "page_id": {
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "team_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Team Names",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "page_id",
+          "position",
+          "type",
+          "title",
+          "content_kind",
+          "content",
+          "version",
+          "controlled",
+          "ack",
+          "team_names",
+          "updated_by_name",
+          "updated_at",
+          "open_changes"
+        ],
+        "title": "SectionOut",
+        "type": "object"
+      },
+      "api__routes__line_book__SettingsOut": {
+        "properties": {
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamRef"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/TypeOut"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "source",
+          "teams",
+          "types"
+        ],
+        "title": "SettingsOut",
+        "type": "object"
+      },
       "api__routes__line_setup__CheckOut": {
         "properties": {
           "detail": {
@@ -77264,6 +79695,147 @@
         "title": "RecordOut",
         "type": "object"
       },
+      "api__routes__notifications__SettingsOut": {
+        "properties": {
+          "safety_ignores_quiet": {
+            "description": "Urgent safety items reach people during quiet hours (default off)",
+            "title": "Safety Ignores Quiet",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "safety_ignores_quiet"
+        ],
+        "title": "SettingsOut",
+        "type": "object"
+      },
+      "api__routes__partners__FactOut": {
+        "properties": {
+          "catalog_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Number"
+          },
+          "citation": {
+            "title": "Citation",
+            "type": "string"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "lifecycle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SPARETECH's words, shown as a cited source. Our lifecycle rules still decide the verdict.",
+            "title": "Lifecycle"
+          },
+          "link_id": {
+            "format": "uuid",
+            "title": "Link Id",
+            "type": "string"
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer"
+          },
+          "material_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Number"
+          },
+          "note": {
+            "default": "Source: SPARETECH. Shown for reference; our own rules decide lifecycle and compatibility.",
+            "title": "Note",
+            "type": "string"
+          },
+          "part_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Number"
+          },
+          "source": {
+            "default": "SPARETECH",
+            "title": "Source",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "linked",
+              "confirmed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "storeroom_item_id": {
+            "format": "uuid",
+            "title": "Storeroom Item Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "link_id",
+          "storeroom_item_id",
+          "status",
+          "citation",
+          "source_url"
+        ],
+        "title": "FactOut",
+        "type": "object"
+      },
       "api__routes__permissions__LinkIn": {
         "properties": {
           "days": {
@@ -77323,6 +79895,119 @@
           "your_name"
         ],
         "title": "LinkIn",
+        "type": "object"
+      },
+      "api__routes__plc_versions__DiffOut": {
+        "properties": {
+          "alarms": {
+            "items": {
+              "$ref": "#/components/schemas/AlarmChangeOut"
+            },
+            "title": "Alarms",
+            "type": "array"
+          },
+          "change_id": {
+            "format": "uuid",
+            "title": "Change Id",
+            "type": "string"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "from_version": {
+            "$ref": "#/components/schemas/PlcVersionOut"
+          },
+          "include_noise": {
+            "default": false,
+            "title": "Include Noise",
+            "type": "boolean"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/PlcLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleChangeOut"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "noise": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Noise",
+            "type": "object"
+          },
+          "read_only_note": {
+            "default": "Read-only: versions are exported program files. Nothing here connects to or changes the PLC; changes go through your site's change process.",
+            "title": "Read Only Note",
+            "type": "string"
+          },
+          "rungs": {
+            "items": {
+              "$ref": "#/components/schemas/RungChangeOut"
+            },
+            "title": "Rungs",
+            "type": "array"
+          },
+          "structure": {
+            "items": {
+              "$ref": "#/components/schemas/StructureChangeOut"
+            },
+            "title": "Structure",
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/TagChangeOut"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "to_version": {
+            "$ref": "#/components/schemas/PlcVersionOut"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "change_id",
+          "machine_id",
+          "from_version",
+          "to_version",
+          "counts",
+          "noise",
+          "rungs",
+          "tags",
+          "modules",
+          "alarms",
+          "structure"
+        ],
+        "title": "DiffOut",
         "type": "object"
       },
       "api__routes__problem_reports__CheckIn": {
@@ -78489,6 +81174,32 @@
         "title": "PersonIn",
         "type": "object"
       },
+      "api__routes__shifts__SectionOut": {
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/ShiftFactOut"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "facts"
+        ],
+        "title": "SectionOut",
+        "type": "object"
+      },
       "api__routes__sops__GapOut": {
         "properties": {
           "best_level": {
@@ -78876,6 +81587,45 @@
           "your_name"
         ],
         "title": "SamplesIn",
+        "type": "object"
+      },
+      "api__routes__tickets__CommentIn": {
+        "properties": {
+          "attachment_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Attachment Ids",
+            "type": "array"
+          },
+          "people": {
+            "description": "People an @Name in the text may mean",
+            "items": {
+              "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
+            },
+            "maxItems": 50,
+            "title": "People",
+            "type": "array"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Text",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "CommentIn",
         "type": "object"
       },
       "api__routes__tickets__EventOut": {
@@ -83102,6 +85852,976 @@
         "summary": "Back Up Time For Incident",
         "tags": [
           "back-up-time"
+        ]
+      }
+    },
+    "/book/acks/mine": {
+      "get": {
+        "operationId": "my_acks_book_acks_mine_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "all",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "All",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AckOut"
+                  },
+                  "title": "Response My Acks Book Acks Mine Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Acks",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/acks/{ack_id}/ack": {
+      "post": {
+        "description": "\"Read and understood\" for a change to a setting, safety rule or SOP, recorded with who and when.",
+        "operationId": "acknowledge_book_acks__ack_id__ack_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ack_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acknowledge",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/changes/{change_id}": {
+      "get": {
+        "operationId": "get_change_book_changes__change_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Change",
+        "tags": [
+          "line-book"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_change_book_changes__change_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Change",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/changes/{change_id}/comments": {
+      "post": {
+        "operationId": "comment_change_book_changes__change_id__comments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__line_book__CommentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Comment Change",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/changes/{change_id}/decisions": {
+      "post": {
+        "description": "A required team answers. Every required team must approve; any can reject (with a reason) or ask for changes.",
+        "operationId": "decide_change_book_changes__change_id__decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api__routes__line_book__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Change",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/changes/{change_id}/submit": {
+      "post": {
+        "operationId": "submit_change_book_changes__change_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Change",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/changes/{change_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_change_book_changes__change_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Change",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/pages/{page_id}": {
+      "get": {
+        "operationId": "get_page_book_pages__page_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Page Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Page",
+        "tags": [
+          "line-book"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_page_book_pages__page_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Page Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Page",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/pages/{page_id}/archive": {
+      "post": {
+        "operationId": "archive_page_book_pages__page_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Page Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Page",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/pages/{page_id}/key-facts": {
+      "get": {
+        "operationId": "key_facts_book_pages__page_id__key_facts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Page Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyFacts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Key Facts",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/pages/{page_id}/sections": {
+      "post": {
+        "operationId": "add_section_book_pages__page_id__sections_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "page_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Page Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionAddIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_book__SectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Section",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/sections/{section_id}": {
+      "put": {
+        "description": "A General section: saved and published at once. A Controlled one is a 409 (``BOOK_SECTION_CONTROLLED``): propose a change.",
+        "operationId": "save_section_book_sections__section_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Section Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectionSaveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_book__SectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Section",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/sections/{section_id}/changes": {
+      "post": {
+        "operationId": "propose_change_book_sections__section_id__changes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Section Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose Change",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/sections/{section_id}/revert": {
+      "post": {
+        "operationId": "revert_section_book_sections__section_id__revert_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Section Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevertIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_book__SectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revert Section",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/sections/{section_id}/versions": {
+      "get": {
+        "operationId": "section_versions_book_sections__section_id__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Section Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VersionOut"
+                  },
+                  "title": "Response Section Versions Book Sections  Section Id  Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Section Versions",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/sections/{section_id}/versions/{version}": {
+      "get": {
+        "description": "An old version, shaped like the section so the page can show it read-only.",
+        "operationId": "section_version_book_sections__section_id__versions__version__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Section Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_book__SectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Section Version",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/book/sections/{section_id}/versions/{version}/diff": {
+      "get": {
+        "operationId": "section_diff_book_sections__section_id__versions__version__diff_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Section Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "against",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Against"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_book__DiffOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Section Diff",
+        "tags": [
+          "line-book"
         ]
       }
     },
@@ -89890,7 +93610,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DecisionIn"
+                "$ref": "#/components/schemas/api__routes__library__DecisionIn"
               }
             }
           },
@@ -91680,6 +95400,103 @@
         "summary": "Line Audit",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/lines/{line_id}/book": {
+      "get": {
+        "operationId": "line_page_lines__line_id__book_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": false,
+            "schema": {
+              "default": "Racklore",
+              "maxLength": 120,
+              "title": "Your Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Page",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/lines/{line_id}/book/unacknowledged": {
+      "get": {
+        "operationId": "line_unacknowledged_lines__line_id__book_unacknowledged_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unacknowledged"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Line Unacknowledged",
+        "tags": [
+          "line-book"
         ]
       }
     },
@@ -99217,6 +103034,60 @@
         ]
       }
     },
+    "/machines/{machine_id}/book": {
+      "get": {
+        "operationId": "machine_page_machines__machine_id__book_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": false,
+            "schema": {
+              "default": "Racklore",
+              "maxLength": 120,
+              "title": "Your Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Page",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
     "/machines/{machine_id}/bulletins": {
       "get": {
         "operationId": "machine_bulletins_machines__machine_id__bulletins_get",
@@ -102587,7 +106458,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DiffOut"
+                  "$ref": "#/components/schemas/api__routes__plc_versions__DiffOut"
                 }
               }
             },
@@ -106732,7 +110603,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SettingsOut"
+                  "$ref": "#/components/schemas/api__routes__notifications__SettingsOut"
                 }
               }
             },
@@ -106750,7 +110621,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SettingsOut"
+                "$ref": "#/components/schemas/SettingsOut-Input"
               }
             }
           },
@@ -106761,7 +110632,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SettingsOut"
+                  "$ref": "#/components/schemas/api__routes__notifications__SettingsOut"
                 }
               }
             },
@@ -110016,6 +113887,596 @@
         ]
       }
     },
+    "/plants/{plant_id}/book": {
+      "get": {
+        "operationId": "overview_plants__plant_id__book_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/plants/{plant_id}/book/audit": {
+      "get": {
+        "description": "Full history: who changed what, who approved it, when it was published. Oldest first.",
+        "operationId": "audit_plants__plant_id__book_audit_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "pdf",
+                "json"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Page Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Audit",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/plants/{plant_id}/book/changes": {
+      "get": {
+        "operationId": "list_changes_plants__plant_id__book_changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "in_review",
+                    "approved",
+                    "published",
+                    "rejected",
+                    "changes_requested",
+                    "withdrawn",
+                    "open"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "section_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Section Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Page Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "waiting_for_me",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Waiting For Me",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mine",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Mine",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Changes",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/plants/{plant_id}/book/page": {
+      "get": {
+        "operationId": "plant_page_plants__plant_id__book_page_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "your_name",
+            "required": false,
+            "schema": {
+              "default": "Racklore",
+              "maxLength": 120,
+              "title": "Your Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Page",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/plants/{plant_id}/book/pages": {
+      "post": {
+        "operationId": "create_page_plants__plant_id__book_pages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FreePageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Page",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/plants/{plant_id}/book/search": {
+      "get": {
+        "operationId": "search_plants__plant_id__book_search_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SearchHit"
+                  },
+                  "title": "Response Search Plants  Plant Id  Book Search Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/plants/{plant_id}/book/settings": {
+      "get": {
+        "operationId": "get_settings_plants__plant_id__book_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_book__SettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Settings",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/plants/{plant_id}/book/settings/{type_key}": {
+      "put": {
+        "description": "Admins: make a type Controlled, pick its approving teams, say whether people must acknowledge a change.\nMaking a Controlled type General is a 409 (``BOOK_NEEDS_APPROVAL``): use make-general.",
+        "operationId": "put_type_plants__plant_id__book_settings__type_key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "type_key",
+            "required": true,
+            "schema": {
+              "title": "Type Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api__routes__line_book__SettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Type",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
+    "/plants/{plant_id}/book/settings/{type_key}/make-general": {
+      "post": {
+        "operationId": "make_general_plants__plant_id__book_settings__type_key__make_general_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "type_key",
+            "required": true,
+            "schema": {
+              "title": "Type Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakeGeneralIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Make General",
+        "tags": [
+          "line-book"
+        ]
+      }
+    },
     "/plants/{plant_id}/lines": {
       "get": {
         "operationId": "list_lines_plants__plant_id__lines_get",
@@ -112224,7 +116685,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DiffOut"
+                  "$ref": "#/components/schemas/api__routes__plc_versions__DiffOut"
                 }
               }
             },
@@ -120710,7 +125171,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CommentIn"
+                "$ref": "#/components/schemas/api__routes__tickets__CommentIn"
               }
             }
           },
