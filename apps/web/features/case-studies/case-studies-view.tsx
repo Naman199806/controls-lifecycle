@@ -2,6 +2,7 @@
 /** Settings > Case studies (brief 136): an ended pilot's measured results become a one-page case study. Only measured
  *  results with their data window and source are shown (rules.case_study); anonymized by default; the plant approves on
  *  a signed link, optionally with a quote in its own words; then it can be published, and withdrawn at any time. */
+import Link from "next/link";
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, Select } from "@/components/ui/primitives";
@@ -207,6 +208,7 @@ export function CaseStudiesView() {
         <h2 className="text-base font-semibold text-ink">Case studies</h2>
         <p className="mt-0.5 text-sm text-ink-muted">A one-page study from a pilot&apos;s measured results. Nothing is published until the plant approves it; withdraw it at any time.</p>
       </div>
+      <p className="text-sm"><Link className="underline" href="/settings/case-studies/evidence">Build a case study from a verified fix or a project</Link></p>
       {!CASE_STUDIES_USE_API && <Notice tone="info">Sample data: one ended sample pilot. Studies built from demo data cannot be published.</Notice>}
       {page.error != null ? <ErrorNotice error={page.error} />
         : !page.data ? <ListSkeleton rows={4} label="Loading case studies" />
