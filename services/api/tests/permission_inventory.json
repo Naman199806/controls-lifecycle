@@ -437,6 +437,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /changeovers/sync": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
  "POST /chat/installs": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -662,6 +666,10 @@
   "why": "outside the matrix: an API scope decides"
  },
  "POST /lines/{line_id}/change-requests": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /lines/{line_id}/changeovers/projects": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
@@ -1712,6 +1720,14 @@
   "why": "outside the matrix: an API scope decides"
  },
  "PUT /lines/{line_id}/alert-rules": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/changeovers/settings": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /lines/{line_id}/changeovers/templates": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },

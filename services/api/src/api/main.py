@@ -101,6 +101,7 @@ from .routes.weekly_review import router as weekly_review_router
 from .routes.pilot_week import router as pilot_week_router
 from .routes.adoption import router as adoption_router
 from .routes.derived_stops import router as derived_stops_router
+from .routes.changeovers import router as changeovers_router
 from .routes.back_up_time import router as back_up_time_router
 from .routes.input_checks import router as input_checks_router
 from .routes.what_changed import router as what_changed_router
@@ -150,7 +151,7 @@ def create_app() -> FastAPI:
         back_up_time_router, input_checks_router, what_changed_router,
         suggestions_router, job_notes_router, sop_from_fix_router, kpi_check_router,
         tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router, ticket_files_router, ticket_files_public_router, go_live_router, line_book_router,
-        data_quality_router, loss_tree_router, stop_reasons_router, permissions_router, weekly_review_router,
+        data_quality_router, loss_tree_router, stop_reasons_router, permissions_router, weekly_review_router, changeovers_router,
     ):
         app.include_router(r)
     register_readiness(app)
