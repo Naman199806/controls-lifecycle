@@ -215,7 +215,10 @@ class LiveChannel:
         else:
             if self.edge.connected and watched:                  # the edge node publishes every value it is given
                 self._expect[addr] = ts
+            held_before = self.edge._held
             self.edge.put(MQTT_NAMES[tag], value, ts, good=good, send=self.edge.connected)
+            if held_before is None and self.edge._held is not None:
+                self._expect.pop(addr, None)             # delivered late on purpose (out of order): it arrives with the next message
 
     def _delivered(self) -> bool:
         return all(self._arrived(a, t) for a, t in self._expect.items()
