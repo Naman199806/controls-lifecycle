@@ -45,7 +45,7 @@ export async function closeOverlays(page: Page): Promise<boolean> {
   if ((await openDialogs(page).count()) === 0 && (await openMenus(page).count()) === 0) return true;
   await page.keyboard.press("Escape");
   await page.waitForTimeout(150);
-  await page.locator('[role="menu"]').first().waitFor({ state: "detached", timeout: 1_500 }).catch(() => {});
+  await page.locator('[role="menu"]:visible').first().waitFor({ state: "hidden", timeout: 1_000 }).catch(() => {});
   if ((await openDialogs(page).count()) === 0) return true;
   const dlg = openDialogs(page).last();
   const close = dlg.getByRole("button", { name: /^(close|cancel|done|back|×|✕)/i }).first();
@@ -123,15 +123,17 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       const item = page.locator('[role="menu"]:visible:not([data-closed]):not([data-ending-style])').getByRole("menuitem", { name, exact: true }).first();
       // Base UI menus open and close with a short transition: wait for the item to be there before judging it.
       if (!(await item.waitFor({ state: "visible", timeout: 1_500 }).then(() => true).catch(() => false))) continue;
-      // A menu item that is a real link to another page is not dead: the link crawl checks that page loads.
-      // Judging it by how fast a slow runner navigates made this check flaky.
+      // A menu item that is a real link is not dead: the link crawl checks that its page loads, and a link to the page
+      // already open rightly does nothing (like an item marked current). Judging links by how fast a slow runner
+      // navigates made this check flaky and slow.
       const href = await item.getAttribute("href").catch(() => null);
-      if (href && new URL(href, page.url()).pathname !== new URL(page.url()).pathname) { await closeOverlays(page); continue; }
+      if (href) { await closeOverlays(page); continue; }
       const at = page.url();
       await arm(page);
       await item.click({ timeout: 2_000 }).catch(() => {});
       // A menu link navigates client-side; a slow CI runner can take longer than a fixed pause, so wait for the URL.
-      await page.waitForURL((u) => u.toString() !== at, { timeout: 1_500 }).catch(() => {});
+      // Done as soon as the page moved or changed; a slow runner gets up to 1.5 s.
+      for (let t = 0; t < 1_500 && page.url() === at && (await mutations(page)) === 0; t += 100) await page.waitForTimeout(100);
       if (page.url() === at && (await mutations(page)) === 0 && !QUIET.test(name)) {
         findings.push({ url, kind: "dead-button", detail: `menu item "${c.name} › ${name}" did nothing` });
       }
