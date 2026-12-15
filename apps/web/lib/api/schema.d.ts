@@ -5549,6 +5549,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/stop-reasons/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Coverage */
+        get: operations["coverage_lines__line_id__stop_reasons_coverage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/stop-reasons/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Line Queue */
+        get: operations["line_queue_lines__line_id__stop_reasons_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/suggestions/run": {
         parameters: {
             query?: never;
@@ -7212,6 +7246,23 @@ export interface paths {
         };
         /** Machine Sops */
         get: operations["machine_sops_machines__machine_id__sops_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/stop-reasons/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Queue */
+        get: operations["machine_queue_machines__machine_id__stop_reasons_queue_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12243,6 +12294,74 @@ export interface paths {
         put?: never;
         /** Reserve Part */
         post: operations["reserve_part_spares_stock__stock_id__reserve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stop-reasons/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge */
+        post: operations["merge_stop_reasons_merge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stop-reasons/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync */
+        post: operations["sync_stop_reasons_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stops/{stop_id}/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stop History */
+        get: operations["stop_history_stops__stop_id__reasons_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stops/{stop_id}/split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Split */
+        post: operations["split_stops__stop_id__split_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -38256,6 +38375,104 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** StopCoverageOut */
+        StopCoverageOut: {
+            /**
+             * By Shift
+             * @description False: the line has no shift calendar, so whole days are shown
+             */
+            by_shift: boolean;
+            /** Days */
+            days: number;
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Line Id */
+            line_id: string;
+            /** Pct */
+            pct: number | null;
+            /**
+             * Rule
+             * @default Unplanned downtime minutes of finished stops that have a reason, divided by all unplanned downtime minutes.
+             */
+            rule: string;
+            /** Shifts */
+            shifts: components["schemas"]["StopCoverageShift"][];
+            /** With Reason Minutes */
+            with_reason_minutes: number;
+        };
+        /** StopCoverageShift */
+        StopCoverageShift: {
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Pct
+             * @description None when the shift had no downtime: nothing to cover
+             */
+            pct: number | null;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** With Reason Minutes */
+            with_reason_minutes: number;
+        };
+        /** StopHistory */
+        StopHistory: {
+            /** Ended At */
+            ended_at: string | null;
+            /** Fault Code */
+            fault_code: string | null;
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /**
+             * Original Note
+             * @default The stop as it arrived is never changed: reasons and splits are added beside it.
+             */
+            original_note: string;
+            /** Reasons */
+            reasons: components["schemas"]["StopReasonRow"][];
+            /** Split At */
+            split_at: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Stop Id */
+            stop_id: string;
+        };
+        /** StopMergeIn */
+        StopMergeIn: {
+            /** Client Id */
+            client_id: string;
+            /** Note */
+            note?: string | null;
+            /** Reason Id */
+            reason_id: string;
+            /** Stop Ids */
+            stop_ids: string[];
+        };
+        /** StopMergeOut */
+        StopMergeOut: {
+            /** Duplicate */
+            duplicate: boolean;
+            /** Merge Group */
+            merge_group: string;
+            /** Stop Ids */
+            stop_ids: string[];
+        };
         /**
          * StopMode
          * @description One way a station (or the whole line) stops.
@@ -38288,6 +38505,204 @@ export interface components {
             observed_minutes: number;
             /** Reason Code */
             reason_code?: string | null;
+        };
+        /** StopQueueItem */
+        StopQueueItem: {
+            /**
+             * Ask Now
+             * @description A stop longer than the plant threshold that has ended: ask for the reason now
+             */
+            ask_now: boolean;
+            /** Ended At */
+            ended_at: string | null;
+            /** Fault Code */
+            fault_code: string | null;
+            /** Machine Id */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /**
+             * Minutes
+             * @description None while the stop is still running
+             */
+            minutes: number | null;
+            /** Running */
+            running: boolean;
+            /**
+             * Segment
+             * @description 0 = the whole stop (or the part before a split), 1 = the part after a split
+             */
+            segment: number;
+            /** Split */
+            split: boolean;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Stop Id */
+            stop_id: string;
+            suggestion: components["schemas"]["StopSuggestionOut"] | null;
+        };
+        /** StopQueueOut */
+        StopQueueOut: {
+            /** Line Id */
+            line_id: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /**
+             * Reasons
+             * @description Every reason, for search
+             */
+            reasons: components["schemas"]["StopReasonChoice"][];
+            /**
+             * Sample Tree
+             * @description True until the plant has its own loss tree (brief 213)
+             */
+            sample_tree: boolean;
+            /** Stops */
+            stops: components["schemas"]["StopQueueItem"][];
+            /** Threshold Minutes */
+            threshold_minutes: number;
+            /**
+             * Tiles
+             * @description The six most used reasons, most used first
+             */
+            tiles: components["schemas"]["StopReasonChoice"][];
+        };
+        /** StopReasonChoice */
+        StopReasonChoice: {
+            /** Big Loss */
+            big_loss?: string | null;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Path */
+            path: string;
+        };
+        /** StopReasonIn */
+        StopReasonIn: {
+            /**
+             * Client Id
+             * @description Made on the phone: a retry stores once
+             */
+            client_id: string;
+            /**
+             * Confirmed Suggestion
+             * @default false
+             */
+            confirmed_suggestion: boolean;
+            /** Note */
+            note?: string | null;
+            /** Photo Ref */
+            photo_ref?: string | null;
+            /** Reason Id */
+            reason_id: string;
+            /**
+             * Segment
+             * @default 0
+             * @enum {integer}
+             */
+            segment: 0 | 1;
+            /**
+             * Stop Id
+             * Format: uuid
+             */
+            stop_id: string;
+        };
+        /** StopReasonItemResult */
+        StopReasonItemResult: {
+            /** Client Id */
+            client_id: string;
+            /** Code */
+            code?: string | null;
+            /** Message */
+            message?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "duplicate" | "rejected";
+        };
+        /** StopReasonRow */
+        StopReasonRow: {
+            /** Assigned By */
+            assigned_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Fault Code */
+            fault_code: string | null;
+            /** Id */
+            id: string;
+            /** In Force */
+            in_force: boolean;
+            /** Merge Group */
+            merge_group: string | null;
+            /** Note */
+            note: string | null;
+            /** Photo Ref */
+            photo_ref: string | null;
+            /** Reason Id */
+            reason_id: string;
+            /** Reason Label */
+            reason_label: string;
+            /** Segment */
+            segment: number;
+            /** Source */
+            source: string;
+        };
+        /** StopReasonSyncIn */
+        StopReasonSyncIn: {
+            /** Items */
+            items: components["schemas"]["StopReasonIn"][];
+        };
+        /** StopReasonSyncOut */
+        StopReasonSyncOut: {
+            /** Results */
+            results: components["schemas"]["StopReasonItemResult"][];
+        };
+        /** StopSplitIn */
+        StopSplitIn: {
+            /**
+             * Split At
+             * Format: date-time
+             */
+            split_at: string;
+        };
+        /** StopSplitOut */
+        StopSplitOut: {
+            /** Parts */
+            parts: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Split At
+             * Format: date-time
+             */
+            split_at: string;
+            /** Stop Id */
+            stop_id: string;
+        };
+        /** StopSuggestionOut */
+        StopSuggestionOut: {
+            /** Basis */
+            basis: string;
+            /** Reason Id */
+            reason_id: string;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "fault_map" | "same_as_last_stop";
+            /**
+             * Text
+             * @description "Suggested: Jam at infeed (fault F21)"
+             */
+            text: string;
         };
         /** StoredDeviceOut */
         StoredDeviceOut: {
@@ -55039,6 +55454,70 @@ export interface operations {
             };
         };
     };
+    coverage_lines__line_id__stop_reasons_coverage_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopCoverageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    line_queue_lines__line_id__stop_reasons_queue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopQueueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     run_line_suggestions_lines__line_id__suggestions_run_post: {
         parameters: {
             query?: never;
@@ -58640,6 +59119,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SopMatchList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_queue_machines__machine_id__stop_reasons_queue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopQueueOut"];
                 };
             };
             /** @description Validation Error */
@@ -69507,6 +70017,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReservationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merge_stop_reasons_merge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopMergeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopMergeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_stop_reasons_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopReasonSyncIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopReasonSyncOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_history_stops__stop_id__reasons_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopHistory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    split_stops__stop_id__split_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopSplitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopSplitOut"];
                 };
             };
             /** @description Validation Error */

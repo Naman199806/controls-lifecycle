@@ -13,6 +13,7 @@ import { getFacts, getRehearsal, getSampleStep, listChoices, resetSample, runSam
 import { SAMPLE_STEPS } from "./checklist-mock";
 import { buildChecklist } from "./checklist";
 import type { ChecklistItem, ItemStatus, RehearsalReport } from "./checklist-types";
+import { StopReasonCoverageCard } from "@/features/stop-reasons/coverage-card";
 
 const TONE: Record<ItemStatus, "success" | "accent" | "neutral"> = { done: "success", partial: "accent", todo: "neutral" };
 const LABEL: Record<ItemStatus, string> = { done: "Done", partial: "Partly done", todo: "To do" };
@@ -132,6 +133,7 @@ export function GoLivePage() {
                 All ten items are green, but the readings are simulated. This is a rehearsal. Connect real equipment (read-only) to go live.
               </p>
             )}
+            {f.line_id && <StopReasonCoverageCard lineId={f.line_id} />}
             <Card aria-label="Checklist">
               <CardHeader title="Checklist" subtitle="Each item is done, partly done or to do, from real records. One button takes you where to fix it."
                 actions={sample ? <div className="flex items-center gap-2 print:hidden">

@@ -1515,6 +1515,18 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /stop-reasons/merge": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /stop-reasons/sync": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /stops/{stop_id}/split": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
  "POST /storeroom/import": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
