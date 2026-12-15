@@ -5617,6 +5617,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{line_id}/weekly-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly Review */
+        get: operations["weekly_review_lines__line_id__weekly_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/{line_id}/what-changed": {
         parameters: {
             query?: never;
@@ -16443,6 +16460,15 @@ export interface components {
             updated_at: string;
             /** Waiting For Me */
             waiting_for_me: boolean;
+        };
+        /** ChangedFigure */
+        ChangedFigure: {
+            /** Key */
+            key: string;
+            /** Now */
+            now: number | null;
+            /** Was */
+            was: number | null;
         };
         /** ChannelIn */
         ChannelIn: {
@@ -39645,6 +39671,44 @@ export interface components {
             /** Share Verified */
             share_verified: number | null;
         };
+        /** WeekRef */
+        WeekRef: {
+            /** Label */
+            label: string;
+            /** Monday */
+            monday: string;
+            /** Snapshot */
+            snapshot: boolean;
+        };
+        /** WeeklyReviewOut */
+        WeeklyReviewOut: {
+            /** Changed */
+            changed: components["schemas"]["ChangedFigure"][];
+            /** Frozen At */
+            frozen_at: string | null;
+            /** In Progress */
+            in_progress: boolean;
+            /** Line Id */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Next Snapshot At */
+            next_snapshot_at: string | null;
+            /** Plant Id */
+            plant_id: string;
+            /** Report */
+            report: {
+                [key: string]: unknown;
+            };
+            /** Source */
+            source: string;
+            /** Week */
+            week: {
+                [key: string]: unknown;
+            };
+            /** Weeks */
+            weeks: components["schemas"]["WeekRef"][];
+        };
         /** WeibullFit */
         WeibullFit: {
             /** Beta */
@@ -54176,6 +54240,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    weekly_review_lines__line_id__weekly_review_get: {
+        parameters: {
+            query?: {
+                /** @description Any day of the week; default the last finished week */
+                week?: string | null;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyReviewOut"];
                 };
             };
             /** @description Validation Error */
