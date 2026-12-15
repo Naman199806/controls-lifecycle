@@ -15,6 +15,15 @@ from store.errors import StoreNotFound
 T0 = datetime(2026, 12, 1, 6, 0, tzinfo=timezone.utc)
 
 
+@pytest.fixture(autouse=True)
+def _forget_notifications(engine):
+    """The session database is shared: leave no events or teams behind for the notification tests."""
+    yield
+    with engine.begin() as conn:
+        conn.execute(text("delete from notification_event where dedupe_key like 'dq:%'"))
+        conn.execute(text("delete from team where name = 'Controls'"))      # members go with it
+
+
 def at(minutes):
     return T0 + timedelta(minutes=minutes)
 

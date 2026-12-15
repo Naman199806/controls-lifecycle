@@ -6,11 +6,15 @@ monitor, and asserts it flags that fault and nothing else. No network, no databa
 """
 from __future__ import annotations
 
+import sys
 from datetime import timedelta
+from pathlib import Path
 from typing import Callable, Optional
 
 import pytest
-from plantsim import LineSpec, simulate
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services" / "plantsim" / "src"))   # the pure simulator; the CI e2e job does not install plantsim
+from plantsim import LineSpec, simulate  # noqa: E402
 
 from rules import data_quality as dq
 
