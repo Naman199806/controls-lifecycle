@@ -7,6 +7,7 @@ its real code. It needs the repository checkout. A Postgres-backed variant is an
 from __future__ import annotations
 
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Optional
@@ -43,8 +44,12 @@ class Patches:
 class GatedHttp:
     """The collector's HTTP client, with a switch: while `down`, every call fails like an unreachable API."""
 
-    def __init__(self, inner: Any) -> None:
+    def __init__(self, inner: Any, lock: Optional[Any] = None) -> None:
         self.inner = inner
+        # The API's stand-in store is a plain in-memory object, not safe for two requests at once: two collectors (OPC UA and
+        # MQTT) rebuilding their stops at the same moment overwrote each other's rows and a stop went missing, about one run
+        # in twenty. A real database serialises these writes, so the harness does too: one API request at a time.
+        self.lock = lock or threading.RLock()
         self.down = False
         self.calls = 0
         self.refused = 0
@@ -57,7 +62,8 @@ class GatedHttp:
             raise httpx.ConnectError("API unreachable (simulated outage)")
         if self.latency_s and method == "post":
             time.sleep(self.latency_s)
-        return getattr(self.inner, method)(*a, **kw)
+        with self.lock:
+            return getattr(self.inner, method)(*a, **kw)
 
     def get(self, *a, **kw):
         return self._go("get", *a, **kw)
@@ -107,6 +113,7 @@ class ApiHarness:
         app.include_router(connections.router)
         app.dependency_overrides[get_authenticator] = lambda: Authenticator(AuthConfig(app_env="prod"), keys)
         self.http = GatedHttp(TestClient(app, base_url=BASE, headers={"X-API-Key": KEY}, raise_server_exceptions=False))
+        self.lock = self.http.lock                      # the engineer's calls share it with the collectors' uploads
 
     def set_clock(self, fn: Callable[[], datetime]) -> None:
         self.sim_now = fn
@@ -122,15 +129,18 @@ class ApiHarness:
         return r.json()["id"]
 
     def confirm_map(self, cid: str, items: list[dict]) -> None:
-        r = self.engineer.put(f"/connections/{cid}/map", json={"items": items})
+        with self.lock:
+            r = self.engineer.put(f"/connections/{cid}/map", json={"items": items})
         assert r.status_code == 200, r.text
 
     def turn_on(self, cid: str) -> None:
-        r = self.engineer.post(f"/connections/{cid}/status", json={"on": True})
+        with self.lock:
+            r = self.engineer.post(f"/connections/{cid}/status", json={"on": True})
         assert r.status_code == 200 and r.json()["status"] == "on", r.text
 
     def health(self, cid: str) -> dict:
-        return self.engineer.get(f"/connections/{cid}/health").json()
+        with self.lock:
+            return self.engineer.get(f"/connections/{cid}/health").json()
 
     def stops(self, cid: str, machine_id: str) -> list:
         tag = f"conn:{cid}"
