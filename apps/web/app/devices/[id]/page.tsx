@@ -65,7 +65,7 @@ function Row({ k, children, mono }: { k: string; children: ReactNode; mono?: boo
   return (
     <div className="grid grid-cols-[8.5rem_1fr] gap-2 border-b border-line px-4 py-2 last:border-b-0 sm:grid-cols-[10rem_1fr]">
       <dt className="text-xs font-medium text-ink-muted">{k}</dt>
-      <dd className={mono ? "font-mono text-[13px] text-ink" : "text-ink"}>{children}</dd>
+      <dd className={mono ? "font-mono text-sm text-ink" : "text-ink"}>{children}</dd>
     </div>
   );
 }

@@ -190,7 +190,7 @@ export function MachineCard({ machineId, onLog, onFault, onBack }: { machineId: 
             <div className="grid gap-2">
               {card.sops.map((x) => (
                 <BigLink key={x.id} href={`/lines/${enc(m.line_id)}/sops/${enc(x.id)}`} className="justify-start text-left">
-                  <span className="rounded bg-surface-sunken px-1.5 text-xs uppercase">{x.kind}</span>{x.title}
+                  <span className="rounded bg-surface-sunken px-1.5 text-xs">{x.kind}</span>{x.title}
                 </BigLink>
               ))}
             </div>

@@ -32,14 +32,14 @@ export function PersonaMenu({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="space-y-2 px-3" data-persona={persona}>
       <label className="block">
-        <span className="mb-1 block px-1 text-[11px] font-medium uppercase tracking-wide text-sidebar-ink/70">Role</span>
+        <span className="mb-1 block px-1 text-xs font-medium text-sidebar-ink/70">Role</span>
         <select id={ROLE_CONTROL_ID} data-role-control aria-label="Role" value={persona} onChange={(e) => void go(e.target.value as Persona)} className={SELECT}>
           {PERSONAS.map((p) => <option key={p} value={p}>{PERSONA_LABEL[p]}{profile?.persona_source === "default" && p === persona ? " (default)" : ""}</option>)}
         </select>
       </label>
       {persona === "engineer" && lines && lines.length > 0 && (
         <label className="block">
-          <span className="mb-1 block px-1 text-[11px] font-medium uppercase tracking-wide text-sidebar-ink/70">Opens on</span>
+          <span className="mb-1 block px-1 text-xs font-medium text-sidebar-ink/70">Opens on</span>
           <select aria-label="Opens on" value={homeLineId ?? ""} className={SELECT}
             onChange={async (e) => {
               const id = e.target.value || null;

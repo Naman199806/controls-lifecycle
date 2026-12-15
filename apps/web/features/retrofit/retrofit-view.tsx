@@ -54,7 +54,7 @@ function ChannelMap({ card, selected, onPick }: { card: IoCard; selected: number
                 STATUS_CLASS[ch.status], pickable ? "hover:border-accent" : "cursor-not-allowed",
                 selected === ch.channel && "ring-2 ring-accent ring-offset-1")}>
               <span className="font-mono font-semibold">{ch.channel}</span>
-              <span className="text-[10px] leading-none">{ch.status === "verify" ? "verify" : ch.status === "used" ? "in use" : "free"}</span>
+              <span className="text-xs leading-none">{ch.status === "verify" ? "verify" : ch.status === "used" ? "in use" : "free"}</span>
             </button>
           </li>
         );
@@ -72,32 +72,32 @@ function Sketch({ pack }: { pack: RetrofitPack }) {
   return (
     <div className="overflow-x-auto">
       <svg viewBox={`0 0 860 ${h}`} className="min-w-[640px] w-full" role="img" aria-label={`Wiring sketch: ${pack.sketch.sensor_label} to ${pack.sketch.address}`}>
-        <text x="20" y="20" className="fill-ink-muted text-[12px] font-semibold">Sensor</text>
-        <text x="330" y="20" className="fill-ink-muted text-[12px] font-semibold">New terminals</text>
-        <text x="500" y="20" className="fill-ink-muted text-[12px] font-semibold">Goes to</text>
+        <text x="20" y="20" className="fill-ink-muted text-xs font-semibold">Sensor</text>
+        <text x="330" y="20" className="fill-ink-muted text-xs font-semibold">New terminals</text>
+        <text x="500" y="20" className="fill-ink-muted text-xs font-semibold">Goes to</text>
         <rect x="20" y={top - 8} width="230" height={rows.length * pitch} rx="6" className="fill-surface-sunken stroke-line" />
-        <text x="32" y={top + 12} className="fill-ink font-mono text-[12px] font-semibold">{pack.sensor.catalog_number}</text>
-        <text x="32" y={top + 28} className="fill-ink-muted text-[11px]">{outputLabel(pack.sensor.output)} · {connectorLabel(pack.sensor.connector)}</text>
+        <text x="32" y={top + 12} className="fill-ink font-mono text-xs font-semibold">{pack.sensor.catalog_number}</text>
+        <text x="32" y={top + 28} className="fill-ink-muted text-xs">{outputLabel(pack.sensor.output)} · {connectorLabel(pack.sensor.connector)}</text>
         {rows.map((w: Wire, i) => {
           const y = top + 38 + i * pitch;
           const col = wireHex(w.colour_code);
           return (
             <g key={`${w.colour_code}-${i}`}>
               <circle cx="250" cy={y} r="6" fill={col} className="stroke-ink" strokeWidth="1" />
-              <text x="236" y={y + 4} textAnchor="end" className="fill-ink font-mono text-[11px]">{w.pin != null ? `pin ${w.pin}` : "core"} {w.colour_code}</text>
+              <text x="236" y={y + 4} textAnchor="end" className="fill-ink font-mono text-xs">{w.pin != null ? `pin ${w.pin}` : "core"} {w.colour_code}</text>
               {w.terminal ? (
                 <>
                   <line x1="256" y1={y} x2="330" y2={y} stroke={col} strokeWidth="4" />
                   <rect x="330" y={y - 13} width="110" height="26" rx="4" className="fill-surface stroke-ink" />
-                  <text x="385" y={y + 4} textAnchor="middle" className="fill-ink font-mono text-[12px] font-semibold">{w.terminal}</text>
+                  <text x="385" y={y + 4} textAnchor="middle" className="fill-ink font-mono text-xs font-semibold">{w.terminal}</text>
                   <line x1="440" y1={y} x2="500" y2={y} stroke={col} strokeWidth="4" />
-                  <text x="508" y={y - 2} className={cx("fill-ink text-[12px]", w.purpose === "Signal" && "font-mono font-semibold")}>{w.destination}</text>
-                  <text x="508" y={y + 13} className="fill-ink-muted text-[10px]">{w.purpose} · {w.colour}{w.note ? ` · ${w.note}` : ""}</text>
+                  <text x="508" y={y - 2} className={cx("fill-ink text-xs", w.purpose === "Signal" && "font-mono font-semibold")}>{w.destination}</text>
+                  <text x="508" y={y + 13} className="fill-ink-muted text-xs">{w.purpose} · {w.colour}{w.note ? ` · ${w.note}` : ""}</text>
                 </>
               ) : (
                 <>
                   <line x1="256" y1={y} x2="300" y2={y} stroke={col} strokeWidth="4" strokeDasharray="6 4" />
-                  <text x="308" y={y + 4} className="fill-ink-muted text-[11px]">{w.purpose}: {w.note}</text>
+                  <text x="308" y={y + 4} className="fill-ink-muted text-xs">{w.purpose}: {w.note}</text>
                 </>
               )}
             </g>

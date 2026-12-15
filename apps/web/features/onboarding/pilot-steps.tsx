@@ -212,7 +212,7 @@ export function ReportStep({ h, o }: { h: LineHealth; o: Onboarding }) {
               {f.rows.map((r) => (
                 <tr key={`${r.machine}-${r.fault}`}>
                   <Td>{r.machine}<span className="block text-xs text-ink-muted md:hidden">{r.occurrences} times · {hours(r.hours_lost)} h</span></Td>
-                  <Td><span className="font-mono text-[13px]">{r.fault}</span></Td>
+                  <Td><span className="font-mono text-sm">{r.fault}</span></Td>
                   <Td className="hidden tabular-nums md:table-cell">{r.occurrences}</Td>
                   <Td className="hidden tabular-nums md:table-cell">{hours(r.hours_lost)}</Td>
                   <Td className="tabular-nums">{money(r.cost)}</Td>

@@ -104,7 +104,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
 
 /* ---------- Catalog number (always mono) ---------- */
 export function CatalogNo({ children }: { children: ReactNode }) {
-  return <span className="font-mono text-[13px] tracking-tight text-ink">{children}</span>;
+  return <span className="font-mono text-sm tracking-tight text-ink">{children}</span>;
 }
 
 /* ---------- Stat tile ---------- */
@@ -128,7 +128,7 @@ export function Table({ className, ...rest }: ComponentProps<"table">) {
   );
 }
 export function Th({ className, ...rest }: ComponentProps<"th">) {
-  return <th className={cx("border-b border-line bg-surface-sunken px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted", className)} {...rest} />;
+  return <th className={cx("border-b border-line bg-surface-sunken px-3 py-2 text-left text-xs font-semibold text-ink-muted", className)} {...rest} />;
 }
 export function Td({ className, ...rest }: ComponentProps<"td">) {
   return <td className={cx("border-b border-line px-3 py-2 align-middle text-ink", className)} {...rest} />;
@@ -165,5 +165,5 @@ export function EmptyState({ title, body, action }: { title: ReactNode; body?: R
 
 /* ---------- Skeleton ---------- */
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cx("animate-pulse rounded bg-surface-sunken", className)} />;
+  return <div aria-hidden className={cx("rounded bg-surface-sunken", className)} />;
 }

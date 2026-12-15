@@ -66,7 +66,7 @@ function CandidateCard({ device, candidate, controllerFirmware, devices, items }
               <ul className="ml-4 list-disc text-sm text-ink">{state.verdict.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
             )}
             <div>
-              <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Cited rule and source</h4>
+              <h4 className="mb-1 text-xs font-semibold text-ink-muted">Cited rule and source</h4>
               <CitationList citations={state.verdict.citations} />
             </div>
           </>

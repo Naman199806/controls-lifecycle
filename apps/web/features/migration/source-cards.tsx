@@ -10,7 +10,7 @@ export function SourceCards({ sources, selected, onSelect }:
     <div className="space-y-5">
       {groupSources(sources).map((g) => (
         <section key={g.group} aria-labelledby={`grp-${g.group}`}>
-          <h3 id={`grp-${g.group}`} className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{g.label}</h3>
+          <h3 id={`grp-${g.group}`} className="mb-2 text-xs font-semibold text-ink-muted">{g.label}</h3>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {g.cards.map((c) => {
               const on = selected === c.key;

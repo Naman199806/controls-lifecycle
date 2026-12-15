@@ -146,7 +146,7 @@ function Fishbone({ report, rca, editable, onChange }: { report: ProblemReport; 
         {SIX_M.map((m) => (
           <div key={m} className="rounded-lg border border-line bg-surface-sunken/60 p-2.5">
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{SIX_M_LABEL[m]}</span>
+              <span className="text-xs font-semibold text-ink-muted">{SIX_M_LABEL[m]}</span>
               <span className="text-xs tabular-nums text-ink-faint">{grouped[m].length}</span>
             </div>
             <ul className="space-y-1.5">
@@ -175,7 +175,7 @@ function Fishbone({ report, rca, editable, onChange }: { report: ProblemReport; 
         <div className="space-y-3 rounded-lg border border-line p-3">
           {got.confirmed.length > 0 && (
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Confirmed before on this machine</h4>
+              <h4 className="text-xs font-semibold text-ink-muted">Confirmed before on this machine</h4>
               <ul className="mt-1.5 space-y-1.5">
                 {got.confirmed.map((k) => (
                   <li key={k.report_id} className="text-sm">
@@ -189,7 +189,7 @@ function Fishbone({ report, rca, editable, onChange }: { report: ProblemReport; 
             </div>
           )}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{got.label}</h4>
+            <h4 className="text-xs font-semibold text-ink-muted">{got.label}</h4>
             {got.message && <p className="text-sm text-ink-muted">{got.message}</p>}
             <ul className="mt-1.5 space-y-1.5">
               {got.suggestions.map((s) => {
@@ -224,7 +224,7 @@ function IsIsNotTable({ rca, editable, onChange }: { rca: Rca; editable: boolean
   };
   return (
     <div className="space-y-2">
-      <div className="hidden grid-cols-[7rem_1fr_1fr] gap-2 text-xs font-semibold uppercase tracking-wide text-ink-muted md:grid">
+      <div className="hidden grid-cols-[7rem_1fr_1fr] gap-2 text-xs font-semibold text-ink-muted md:grid">
         <span /><span>Is</span><span>Is not</span>
       </div>
       {rows.map((r) => (

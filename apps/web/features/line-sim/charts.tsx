@@ -28,7 +28,7 @@ export function RangeBar({ label, stat, axis, tone }: { label: string; stat: Sta
 
 export function AxisTicks({ axis }: { axis: [number, number] }) {
   return (
-    <div className="grid grid-cols-[72px_1fr_auto] gap-3 text-[11px] tabular-nums text-ink-faint">
+    <div className="grid grid-cols-[72px_1fr_auto] gap-3 text-xs tabular-nums text-ink-faint">
       <span />
       <div className="flex justify-between"><span>{pct(axis[0], 0)}</span><span>{pct(axis[1], 0)}</span></div>
       <span className="w-40" />
@@ -85,13 +85,13 @@ function Bar({ row, label }: { row: StationBar; label: string }) {
   const text = SEGMENTS.map((s) => `${s.label.toLowerCase()} ${pct(row[s.key], 0)}`).join(", ");
   return (
     <div className="mb-1 grid grid-cols-[44px_1fr_44px] items-center gap-2">
-      <span className="text-[11px] text-ink-faint">{label}</span>
+      <span className="text-xs text-ink-faint">{label}</span>
       <div className="flex h-3 overflow-hidden rounded-sm bg-surface-sunken" role="img" aria-label={`${row.name} ${label}: ${text}`}>
         {SEGMENTS.map((s) => (
           <div key={s.key} className={s.cls} style={{ width: `${row[s.key] * 100}%` }} title={`${s.label} ${pct(row[s.key])}`} />
         ))}
       </div>
-      <span className="text-right text-[11px] tabular-nums text-ink-muted">{pct(row.working, 0)}</span>
+      <span className="text-right text-xs tabular-nums text-ink-muted">{pct(row.working, 0)}</span>
     </div>
   );
 }

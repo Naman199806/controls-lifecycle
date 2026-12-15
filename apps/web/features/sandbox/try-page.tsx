@@ -45,7 +45,7 @@ function StepView({ step }: { step: Step }) {
         <ul aria-label="Sources" className="divide-y divide-line border-t border-line">
           {step.citations.map((c) => (
             <li key={c.label + c.locator} className="px-4 py-2.5">
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{c.label} · <span className="font-mono normal-case">{citationLabel(c)}</span></p>
+              <p className="text-xs font-medium text-ink-muted">{c.label} · <span className="font-mono ">{citationLabel(c)}</span></p>
               {c.quote && <p className="mt-0.5 text-sm text-ink">“{c.quote}”</p>}
             </li>
           ))}
@@ -159,7 +159,7 @@ export default function TryPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wide text-accent-strong">Racklore AI · try it</p>
+        <p className="text-xs font-semibold text-accent-strong">Racklore AI · try it</p>
         <h1 className="mt-1 text-xl font-semibold">Try it in five minutes</h1>
         <p className="mt-1 text-ink-muted">
           A made-up plant with the kind of files you really have: odd PLC tags, a spares sheet full of typos, free-text

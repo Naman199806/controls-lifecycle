@@ -143,7 +143,7 @@ export function DayOneReport({ d, machines, onAlias, onCode }: { d: DayOne; mach
                 <tr key={`${r.machine}-${r.fault}`}>
                   <Td>{r.machine}{!r.machine_id && <span className="block text-xs text-ink-muted">Not matched to a machine yet</span>}
                     <span className="block text-xs text-ink-muted md:hidden">{r.occurrences} times · {hours(r.hours_lost)} h</span></Td>
-                  <Td><span className="font-mono text-[13px]">{r.label}</span>{r.without_downtime > 0 && <span className="block text-xs text-ink-muted">{r.without_downtime} with no downtime recorded</span>}</Td>
+                  <Td><span className="font-mono text-sm">{r.label}</span>{r.without_downtime > 0 && <span className="block text-xs text-ink-muted">{r.without_downtime} with no downtime recorded</span>}</Td>
                   <Td className="hidden text-xs md:table-cell">{BASIS_LABEL[r.basis]}</Td>
                   <Td className="hidden tabular-nums md:table-cell">{r.occurrences}</Td>
                   <Td className="hidden tabular-nums md:table-cell">{hours(r.hours_lost)}</Td>

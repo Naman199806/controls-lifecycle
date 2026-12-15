@@ -86,7 +86,7 @@ function Preview({ lineId }: { lineId: string | null }) {
           const nav = focusNav(p.persona, { admin: p.admin, lineId });
           return (
             <div key={p.persona} className="rounded-lg bg-sidebar p-3" aria-label={`${p.title} sidebar preview`}>
-              <p className="mb-2 px-2 text-[11px] font-medium uppercase tracking-wider text-sidebar-ink/60">{p.title}</p>
+              <p className="mb-2 px-2 text-xs font-medium text-sidebar-ink/60">{p.title}</p>
               <ul className="space-y-0.5">
                 {nav.items.map((i) => (
                   <li key={i.key} className="flex h-9 items-center gap-3 rounded-md px-2 text-sm text-sidebar-ink">

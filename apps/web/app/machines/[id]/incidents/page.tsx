@@ -25,7 +25,7 @@ function IncidentRows({ machineId }: { machineId: string }) {
         <li key={i.id}>
           <Link href={`/incidents/${encodeURIComponent(i.id)}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
             <span className="min-w-0 flex-1 text-sm font-medium text-ink">{i.title}</span>
-            {i.fault_code && <span className="font-mono text-[13px] text-ink-muted">{i.fault_code}</span>}
+            {i.fault_code && <span className="font-mono text-sm text-ink-muted">{i.fault_code}</span>}
             <Badge tone={i.status === "open" ? "danger" : i.status === "monitoring" ? "info" : "neutral"}>{i.status}</Badge>
             <span className="text-xs text-ink-muted tabular-nums">{new Date(i.started_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span>
           </Link>

@@ -47,7 +47,7 @@ function Group({ title, items, now, onDone }: { title: string; items: InboxItem[
   if (items.length === 0) return null;
   return (
     <section aria-label={title}>
-      <h3 className="border-b border-line bg-surface-sunken px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">{title}</h3>
+      <h3 className="border-b border-line bg-surface-sunken px-4 py-1.5 text-xs font-semibold text-ink-muted">{title}</h3>
       <ul>{items.map((i) => <Row key={i.id} item={i} now={now} onDone={() => onDone(i)} />)}</ul>
     </section>
   );

@@ -156,8 +156,8 @@ function StopsChart({ s }: { s: StopSeries }) {
             </rect>
           );
         })}
-        <text x={0} y={H + 12} className="fill-ink-muted text-[9px]">{s.since}</text>
-        <text x={W} y={H + 12} textAnchor="end" className="fill-ink-muted text-[9px]">today</text>
+        <text x={0} y={H + 12} className="fill-ink-muted text-xs">{s.since}</text>
+        <text x={W} y={H + 12} textAnchor="end" className="fill-ink-muted text-xs">today</text>
       </svg>
       <figcaption className="text-xs text-ink-muted">Last 30 days, one bar a day. Hover a bar for the minutes down.</figcaption>
     </figure>

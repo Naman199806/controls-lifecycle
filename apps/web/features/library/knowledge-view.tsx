@@ -104,7 +104,7 @@ function SectionCard({ machineId, note, onSaved }: { machineId: string; note: Se
         {edit !== null ? (
           <div className="grid gap-2">
             <textarea aria-label={`${sectionTitle(note.section)} (markdown)`} value={edit} onChange={(e) => setEdit(e.target.value)} rows={Math.max(5, edit.split("\n").length + 1)}
-              className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 font-mono text-[13px] focus:border-accent focus:outline-none" />
+              className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 font-mono text-sm focus:border-accent focus:outline-none" />
             <input aria-label="What changed" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="What changed (optional)" maxLength={500}
               className="h-10 rounded-md border border-line-strong bg-surface px-3 text-sm focus:border-accent focus:outline-none md:h-9" />
             <div className="flex gap-2">

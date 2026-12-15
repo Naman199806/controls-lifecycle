@@ -30,7 +30,7 @@ export function QrCode({ rows, label, className }: { rows: string[]; label: stri
 function Panel({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={cx("min-w-0 rounded-lg bg-sidebar-active px-4 py-3 [@media(max-height:560px)]:px-3 [@media(max-height:560px)]:py-2", className)} aria-label={title}>
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-sidebar-ink [@media(max-height:560px)]:text-xs">{title}</h2>
+      <h2 className="text-sm font-semibold text-sidebar-ink [@media(max-height:560px)]:text-xs">{title}</h2>
       <div className="mt-1.5">{children}</div>
     </section>
   );
@@ -91,7 +91,7 @@ export function HmiScreen({ view, updatedAt, error }: { view: HmiView | null; up
                   <p className="text-xl font-semibold leading-snug lg:text-2xl">{fault.meaning ?? view.alarm_text}</p>
                   {fault.first_checks.length > 0 && (
                     <>
-                      <h3 className="mt-3 text-sm font-semibold uppercase tracking-wide text-sidebar-ink">First checks</h3>
+                      <h3 className="mt-3 text-sm font-semibold text-sidebar-ink">First checks</h3>
                       <ol className="mt-1 list-decimal space-y-1 pl-6 text-lg leading-snug lg:text-xl">
                         {fault.first_checks.slice(0, 3).map((c) => <li key={c}>{c}</li>)}
                       </ol>

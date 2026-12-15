@@ -118,7 +118,7 @@ export function InstalledBaseView() {
           <span className="flex flex-wrap gap-x-4 gap-y-1">
             <span>Processor <span className="font-mono text-ink">{c.processor_type ?? "—"}</span></span>
             <span>Firmware <span className="font-mono text-ink">{c.firmware ?? "—"}</span></span>
-            <span>Source <span className="uppercase text-ink">{result.source_type}</span>{isMock && " (mock)"}</span>
+            <span>Source <span className="text-ink">{result.source_type}</span>{isMock && " (mock)"}</span>
             <span className="tabular-nums">Devices <span className="text-ink">{result.devices.length}</span></span>
           </span>
         }
@@ -177,7 +177,7 @@ export function InstalledBaseView() {
                   <tr>
                     {HEADERS.map(([k, label]) => (
                       <Th key={k} scope="col" aria-sort={sort.k === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
-                        <button onClick={() => setSort((s) => ({ k, dir: s.k === k && s.dir === 1 ? -1 : 1 }))} className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-ink">
+                        <button onClick={() => setSort((s) => ({ k, dir: s.k === k && s.dir === 1 ? -1 : 1 }))} className="inline-flex items-center gap-1 hover:text-ink">
                           {label}{sort.k === k ? <span aria-hidden>{sort.dir === 1 ? "▲" : "▼"}</span> : ""}
                         </button>
                       </Th>

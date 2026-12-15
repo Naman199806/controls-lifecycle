@@ -154,13 +154,13 @@ function TimelineCard({ t, numbers, selected, onSelect, scope, onScope, days, on
                   style={{ height: `${Math.max(8, (n / peak) * 100)}%` }} />
               ))}
             </div>
-            <div className="mt-1 flex justify-between text-[11px] text-ink-faint"><span>{day(t.start)}</span><span>Stops per day</span><span>{day(t.end)}</span></div>
+            <div className="mt-1 flex justify-between text-xs text-ink-faint"><span>{day(t.start)}</span><span>Stops per day</span><span>{day(t.end)}</span></div>
           </div>
         </div>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
           <span><span className="mr-1 inline-block h-3 w-1 rounded-sm bg-danger/80 align-middle" />Unplanned stop ({t.events.length})</span>
           <span><span className="mr-1 inline-block size-2.5 rotate-45 border-2 border-info align-middle" />Incident ({t.incidents.length})</span>
-          <span><span className="mr-1 inline-block rounded bg-danger px-1 text-[10px] font-semibold text-white">v</span>Fault rate rose after it</span>
+          <span><span className="mr-1 inline-block rounded bg-danger px-1 text-xs font-semibold text-white">v</span>Fault rate rose after it</span>
         </p>
         <details className="text-xs text-ink-muted">
           <summary className="cursor-pointer select-none">Rule {t.rule.key} · counts, not AI</summary>
@@ -216,7 +216,7 @@ function VersionsCard({ versions, timeline, numbers, selected, onCompare, onSave
                 <div className="min-w-0">
                   <p className="text-sm font-semibold">
                     <span className="tabular-nums">v{numbers.get(v.id)}</span>
-                    <span className="ml-2 break-all font-mono text-[13px] font-normal">{v.filename ?? "Program export"}</span>
+                    <span className="ml-2 break-all font-mono text-sm font-normal">{v.filename ?? "Program export"}</span>
                   </p>
                   <p className="text-xs text-ink-muted">
                     {when(v.imported_at)} · {SOURCE_LABEL[v.source]} · {v.controller_name ?? "controller"} ·{" "}
@@ -266,8 +266,8 @@ function RungRow({ r }: { r: RungChange }) {
       )}
       {r.change !== "comment" && r.change !== "moved" && (
         <div className="grid gap-2 md:grid-cols-2">
-          <div><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Before</p><Code text={r.before_text} tone="before" /></div>
-          <div><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">After</p><Code text={r.after_text} tone="after" /></div>
+          <div><p className="mb-1 text-xs font-semibold text-ink-muted">Before</p><Code text={r.before_text} tone="before" /></div>
+          <div><p className="mb-1 text-xs font-semibold text-ink-muted">After</p><Code text={r.after_text} tone="after" /></div>
         </div>
       )}
     </li>
@@ -319,7 +319,7 @@ function DiffCard({ d, numbers, includeNoise, onNoise }: {
           <h3 className="text-sm font-semibold">Rungs and lines</h3>
           {d.rungs.length === 0 ? <p className="mt-1 text-sm text-ink-muted">No rung or structured-text changes.</p> : groupRungs(d.rungs).map((g) => (
             <div key={g.key}>
-              <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{g.key}</p>
+              <p className="mt-2 text-xs font-semibold text-ink-muted">{g.key}</p>
               <ul className="divide-y divide-line">{g.rungs.map((r) => <RungRow key={`${r.change}:${r.citation}`} r={r} />)}</ul>
             </div>
           ))}

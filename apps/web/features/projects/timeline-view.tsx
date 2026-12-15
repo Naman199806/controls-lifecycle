@@ -36,7 +36,7 @@ export function TimelineView({ rows, api, milestones, scale, onScale, today }: {
         <div className="grid grid-cols-[14rem_1fr] gap-x-3">
           <div />
           <div ref={trackRef} className="relative h-9 border-b border-line">
-            {t.ticks.map((k) => <span key={k.label} style={{ left: `${k.at}%` }} className="absolute top-0 border-l border-line pl-1 text-[11px] text-ink-muted">{k.label}</span>)}
+            {t.ticks.map((k) => <span key={k.label} style={{ left: `${k.at}%` }} className="absolute top-0 border-l border-line pl-1 text-xs text-ink-muted">{k.label}</span>)}
             {t.markers.map((m) => (
               <span key={m.id} data-testid="milestone-marker" title={`${m.title}${m.done ? " (done)" : m.overdue ? " (overdue)" : ""}`} style={{ left: `${m.at}%` }}
                 className={cx("absolute bottom-0 h-3 w-3 -translate-x-1/2 rotate-45", m.done ? "bg-success" : m.overdue ? "bg-danger" : "bg-accent")}><span className="sr-only">Milestone {m.title}</span></span>
@@ -53,7 +53,7 @@ export function TimelineView({ rows, api, milestones, scale, onScale, today }: {
                   {t.today !== null && <span aria-hidden style={{ left: `${t.today}%` }} className="absolute inset-y-0 w-px bg-danger/60" />}
                   <button type="button" data-testid="timeline-bar" aria-label={`${r.title}: ${r.start_on ?? "no start"} to ${r.due_on ?? "no due date"}. Arrow keys move it a day.`}
                     style={{ left: `calc(${b.left}% + ${dx}px)`, width: `${b.width}%`, touchAction: "none" }}
-                    className={cx("absolute top-1.5 h-6 min-w-2 cursor-grab rounded text-left text-[11px] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                    className={cx("absolute top-1.5 h-6 min-w-2 cursor-grab rounded text-left text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                       b.done ? "bg-success" : b.overdue ? "bg-danger" : "bg-accent")}
                     onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setDrag({ id: r.id, x0: e.clientX, dx: 0 }); }}
                     onPointerMove={(e) => { if (drag?.id === r.id) setDrag({ ...drag, dx: e.clientX - drag.x0 }); }}

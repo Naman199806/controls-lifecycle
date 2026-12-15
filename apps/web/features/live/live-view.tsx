@@ -24,7 +24,7 @@ export function StatePill({ state, label }: { state: LiveState; label?: string }
   const s = STATE_STYLE[state];
   return (
     <span className={cx("inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-semibold", s.pill)}>
-      <span aria-hidden className="text-[10px] leading-none">{s.glyph}</span>
+      <span aria-hidden className="text-xs leading-none">{s.glyph}</span>
       {label ?? s.label}
     </span>
   );

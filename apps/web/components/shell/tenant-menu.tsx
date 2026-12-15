@@ -8,7 +8,7 @@ export function TenantMenu() {
   const many = !!tenants && tenants.length > 1;
   return (
     <div className="px-3">
-      <div className="mb-1 px-1 text-[11px] font-medium uppercase tracking-wide text-sidebar-ink/70">Company</div>
+      <div className="mb-1 px-1 text-xs font-medium text-sidebar-ink/70">Company</div>
       {many ? (
         <label className="block">
           <span className="sr-only">Switch company</span>

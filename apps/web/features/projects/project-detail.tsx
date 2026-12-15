@@ -111,7 +111,7 @@ function Links({ p, onSaved }: { p: ProjectDetail; onSaved: (d: ProjectDetail) =
         {p.links.length === 0 && <p className="text-sm text-ink-muted">Nothing linked. Link the improvement proposal, roadmap scenario or workspace draft this project came from.</p>}
         {(Object.keys(groups) as (keyof typeof groups)[]).filter((k) => groups[k].length > 0).map((k) => (
           <div key={k}>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{LINK_LABEL[k]}</h3>
+            <h3 className="text-xs font-semibold text-ink-muted">{LINK_LABEL[k]}</h3>
             <ul className="mt-1 space-y-1">
               {groups[k].map((l) => (
                 <li key={l.id} className="flex items-center justify-between gap-2 text-sm">

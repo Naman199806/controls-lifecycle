@@ -238,7 +238,7 @@ function ResultCard({ outcome, onAgain, doneAction }: {
                       <Td><PartChip catalog={d.catalog_number} /></Td>
                       <Td>{d.name}</Td>
                       <Td className="text-ink-muted">{d.vendor}</Td>
-                      <Td className="font-mono text-[13px] tabular-nums text-ink-muted">{d.firmware ?? "—"}</Td>
+                      <Td className="font-mono text-sm tabular-nums text-ink-muted">{d.firmware ?? "—"}</Td>
                     </tr>
                   ))}
                 </tbody>

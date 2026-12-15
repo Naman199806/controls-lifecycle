@@ -326,10 +326,10 @@ function BestCard({ p, rank, plantId }: { p: PartResult; rank: number; plantId: 
       <div className="flex flex-col gap-3 px-4 py-3">
         <PartAvailability catalogNumber={p.catalog_number} plantId={plantId} from="selection" hideLifecycle hideLeadTime />
         <div className="text-sm">
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Why</h3>
+          <h3 className="mb-1 text-xs font-semibold text-ink-muted">Why</h3>
           <ul className="list-disc space-y-1 pl-5 text-ink">{p.why.map((w) => <li key={w}>{w}</li>)}</ul>
           {p.flags.length > 0 && (
-            <ul className="mt-2 space-y-1 text-xs text-ink-muted">{p.flags.map((f) => <li key={f}>⚠ {f}</li>)}</ul>
+            <ul className="mt-2 space-y-1 text-xs text-ink-muted">{p.flags.map((f) => <li key={f}>{f}</li>)}</ul>
           )}
           <p className="mt-2 text-xs text-ink-faint">
             {lifecycle.confirmed ? "Lifecycle from a confirmed record" : "Lifecycle not confirmed yet (datasheet only)"} · <SourceLink href={p.source} label="Datasheet" />
@@ -350,14 +350,14 @@ function BestCard({ p, rank, plantId }: { p: PartResult; rank: number; plantId: 
 function SpecTable({ checks, id }: { checks: SpecCheck[]; id: string }) {
   return (
     <div>
-      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted" id={`fit-${id}`}>Spec fit</h3>
+      <h3 className="mb-1 text-xs font-semibold text-ink-muted" id={`fit-${id}`}>Spec fit</h3>
       <div className="hidden md:block">
         <Table aria-labelledby={`fit-${id}`}>
           <thead><tr><Th>Line</Th><Th>Needed</Th><Th>Part</Th><Th className="text-right">Result</Th><Th><span className="sr-only">Source</span></Th></tr></thead>
           <tbody>
             {checks.map((c, i) => (
               <tr key={`${c.field}-${i}`}>
-                <Td className="whitespace-nowrap">{c.label}{c.kind === "hard" && <span className="ml-1 text-[11px] uppercase text-ink-faint">must</span>}</Td>
+                <Td className="whitespace-nowrap">{c.label}{c.kind === "hard" && <span className="ml-1 text-xs text-ink-faint">must</span>}</Td>
                 <Td className="text-ink-muted">{c.required}</Td>
                 <Td>{c.actual}</Td>
                 <Td className="whitespace-nowrap text-right"><CheckResult c={c} /></Td>

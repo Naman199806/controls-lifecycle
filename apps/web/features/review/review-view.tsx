@@ -51,7 +51,7 @@ function Quote({ text, terms, mono = false, empty }: { text: string | null; term
 }
 
 function Kbd({ children }: { children: string }) {
-  return <kbd className="rounded border border-line-strong bg-surface px-1.5 font-mono text-[11px] text-ink">{children}</kbd>;
+  return <kbd className="rounded border border-line-strong bg-surface px-1.5 font-mono text-xs text-ink">{children}</kbd>;
 }
 
 function KindChips({ kind, counts, onChange }: { kind: KindFilter; counts: Counts; onChange: (k: KindFilter) => void }) {
@@ -98,7 +98,7 @@ function itemCell(item: ReviewItem, onSelect: () => void, selected: boolean) {
     <button type="button" onClick={onSelect} aria-current={selected ? "true" : undefined}
       className="block w-full min-w-[14rem] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
       <span className="flex min-w-0 items-center gap-2">
-        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{KIND_LABEL[kind]}</span>
+        <span className="shrink-0 text-xs font-semibold text-ink-muted">{KIND_LABEL[kind]}</span>
         <span className="truncate"><CatalogNo>{itemTitle(item)}</CatalogNo></span>
       </span>
       <span className="mt-1 flex flex-wrap items-center gap-2">
@@ -127,7 +127,7 @@ function reviewColumns(now: number, activeId: string | null, select: (item: Revi
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-1.5">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{title}</h3>
+      <h3 className="text-xs font-semibold text-ink-muted">{title}</h3>
       {children}
     </section>
   );
@@ -468,7 +468,7 @@ export function ReviewView() {
           <div className="min-w-0 space-y-2">
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-line px-4 py-2">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Proposals</h2>
+                <h2 className="text-xs font-semibold text-ink-muted">Proposals</h2>
                 <span className="text-xs tabular-nums text-ink-faint">{items.length}</span>
               </div>
               <div className="p-3">

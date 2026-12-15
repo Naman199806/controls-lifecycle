@@ -36,7 +36,7 @@ function Sentences({ s }: { s: JobSummary }) {
           {x.text}
           {x.cites.map((c) => (
             <a key={c} href={`#event-${c}`} title="Jump to the cited entry"
-              className="ml-1 rounded bg-surface-sunken px-1 align-middle font-mono text-[11px] text-ink-muted hover:text-ink">log</a>
+              className="ml-1 rounded bg-surface-sunken px-1 align-middle font-mono text-xs text-ink-muted hover:text-ink">log</a>
           ))}
         </li>
       ))}

@@ -96,8 +96,8 @@ export default function DesignGallery() {
           <p className="text-sm font-semibold">Section title, text-sm semibold</p>
           <p className="text-sm">Body text. Controls engineers scan dense lists of parts and need to see risk fast.</p>
           <p className="text-sm text-ink-muted">Muted text for secondary details.</p>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Table header</p>
-          <p className="font-mono text-[13px]">1756-L61 · 192.168.1.11 · fw 20.011</p>
+          <p className="text-xs font-semibold text-ink-muted">Table header</p>
+          <p className="font-mono text-sm">1756-L61 · 192.168.1.11 · fw 20.011</p>
         </div>
       </Section>
 

@@ -33,7 +33,7 @@ export function SeenComparison({ plc, diff }: { plc: Pick<Device, "raw_catalog_n
         {diff.ai && (
           <p className="mt-1 flex flex-wrap items-center gap-1.5"><AiLabel />{diff.confidence != null && <span className="text-xs text-ink-muted">{pct(diff.confidence)}</span>}</p>
         )}
-        <p className="mt-1 text-[11px] text-ink-muted">{diff.observed_by ? `${diff.observed_by} · ` : ""}{when(diff.observed_at)}</p>
+        <p className="mt-1 text-xs text-ink-muted">{diff.observed_by ? `${diff.observed_by} · ` : ""}{when(diff.observed_at)}</p>
       </div>
     </div>
   );

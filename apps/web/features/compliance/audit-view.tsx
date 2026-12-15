@@ -161,7 +161,7 @@ export function AuditTrail({ lineId, title = "Audit trail" }: { lineId?: string;
                   <p className="mt-1 text-xs text-ink-muted">{personLabel(e.user_id, people)} · {fmtTime(e.at)}</p>
                   {e.line_id && !lineId && <p className="text-xs text-ink-muted">{lineNames[e.line_id] ?? "Line"}</p>}
                   <div className="mt-1"><Detail e={e} /></div>
-                  {e.request_id && <p className="mt-1 truncate font-mono text-[11px] text-ink-faint">req {e.request_id} <StatusCode code={e.status_code} /></p>}
+                  {e.request_id && <p className="mt-1 truncate font-mono text-xs text-ink-faint">req {e.request_id} <StatusCode code={e.status_code} /></p>}
                 </li>
               ))}
             </ul>
@@ -176,12 +176,12 @@ export function AuditTrail({ lineId, title = "Audit trail" }: { lineId?: string;
                       <Td>
                         <div className="flex flex-wrap items-center gap-2"><span className="font-medium">{actionLabel(e)}</span><SourceBadge e={e} /></div>
                         <Detail e={e} />
-                        {e.target_id && <p className="max-w-[28rem] truncate font-mono text-[11px] text-ink-faint" title={e.target_id}>
+                        {e.target_id && <p className="max-w-[28rem] truncate font-mono text-xs text-ink-faint" title={e.target_id}>
                           {e.target_table ? `${e.target_table.replace(/_/g, " ")} ` : ""}{e.target_id}</p>}
                       </Td>
                       {!lineId && <Td className="whitespace-nowrap text-ink-muted">{e.line_id ? lineNames[e.line_id] ?? "Line" : "–"}</Td>}
                       <Td className="whitespace-nowrap">
-                        {e.request_id ? <span className="font-mono text-[11px] text-ink-faint" title={e.request_id}>{e.request_id.slice(0, 13)}…</span> : "–"}
+                        {e.request_id ? <span className="font-mono text-xs text-ink-faint" title={e.request_id}>{e.request_id.slice(0, 13)}…</span> : "–"}
                         {" "}<StatusCode code={e.status_code} />
                       </Td>
                     </tr>

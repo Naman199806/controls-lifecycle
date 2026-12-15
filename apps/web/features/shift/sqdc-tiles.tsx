@@ -28,7 +28,7 @@ export function SqdcTiles({ tiles, big = false }: { tiles: Tile[]; big?: boolean
                 {t.reasons.map((r) => <li key={r}>{r}</li>)}
               </ul>
             )}
-            {!big && <p className="mt-2 text-[11px] leading-snug text-ink-faint" title={t.source}>Rule: {t.rule}</p>}
+            {!big && <p className="mt-2 text-xs leading-snug text-ink-faint" title={t.source}>Rule: {t.rule}</p>}
           </Card>
         );
       })}
@@ -50,7 +50,7 @@ export function TrendGrid({ days, big = false }: { days: TrendDay[]; big?: boole
         <thead>
           <tr>
             <th scope="col" className="w-20 text-left font-medium text-ink-muted">Day</th>
-            {KEYS.map((k) => <th key={k} scope="col" className="font-medium uppercase text-ink-muted">{k[0]}</th>)}
+            {KEYS.map((k) => <th key={k} scope="col" className="font-medium text-ink-muted">{k[0]}</th>)}
           </tr>
         </thead>
         <tbody>

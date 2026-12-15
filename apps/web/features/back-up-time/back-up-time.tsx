@@ -185,7 +185,7 @@ function RangeBar({ e }: { e: BackUpTimeEstimate }) {
         <div className="absolute inset-y-0 rounded-full bg-accent-soft" style={{ left: `${lo}%`, width: `${Math.max(hi - lo, 1)}%` }} />
         <div className="absolute -top-1 h-4 w-0.5 rounded bg-accent" style={{ left: `${mid}%` }} />
       </div>
-      <div className="mt-1 flex justify-between text-[11px] tabular-nums text-ink-faint">
+      <div className="mt-1 flex justify-between text-xs tabular-nums text-ink-faint">
         <span>0</span><span>Longest: {formatMinutes(longest)}</span>
       </div>
     </div>
@@ -195,7 +195,7 @@ function RangeBar({ e }: { e: BackUpTimeEstimate }) {
 function PastStops({ e }: { e: BackUpTimeEstimate }) {
   return (
     <div>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Past stops used, newest first</h3>
+      <h3 className="text-xs font-semibold text-ink-muted">Past stops used, newest first</h3>
       <ul className="mt-2 divide-y divide-line">
         {e.stops.map((s) => <PastStopRow key={s.ref} s={s} all={e.stops} />)}
       </ul>

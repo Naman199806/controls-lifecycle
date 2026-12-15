@@ -109,7 +109,7 @@ export function TableImportView({ lineId, lineName }: { lineId: string; lineName
             ) : (
               <Field label="Rows copied from SQL Server Management Studio, a dashboard or a sheet" hint="Copy with headers. Grid copies are tab separated; results to text work too.">
                 <textarea value={text} onChange={(e) => { setText(e.target.value); setPreview(null); setEdits({}); }} rows={6}
-                  className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 font-mono text-[13px] text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+                  className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 font-mono text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
                   placeholder={"EquipmentName\tStartTime\tEndTime\tStopReason\nFILLER_01\t2026-11-02 06:10\t2026-11-02 06:40\tBowl low level"} />
               </Field>
             )}
@@ -217,7 +217,7 @@ function PreviewPanel({ p, columns, lineName, busy, ideal, setIdeal, checked, se
                 return (
                   <tr key={c.index}>
                     <Td className="font-medium">{c.header}</Td>
-                    <Td className="max-w-[18rem] truncate font-mono text-[13px] text-ink-muted" title={c.samples.join(" · ")}>{c.samples.slice(0, 3).join(" · ") || "-"}</Td>
+                    <Td className="max-w-[18rem] truncate font-mono text-sm text-ink-muted" title={c.samples.join(" · ")}>{c.samples.slice(0, 3).join(" · ") || "-"}</Td>
                     <Td>
                       <Select aria-label={`Field for ${c.header}`} value={c.field ?? "notes"} onChange={(e) => onChoose(c.header, e.target.value)}>
                         {options.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
@@ -320,7 +320,7 @@ function ColumnCard({ c, options, onChoose }: { c: TableImportColumn; options: {
         <span className="text-sm font-medium text-ink">{c.header}</span>
         <Badge tone={o.tone}>{o.text}</Badge>
       </div>
-      <p className="mt-0.5 truncate font-mono text-[13px] text-ink-muted">{c.samples.slice(0, 3).join(" · ") || "-"}</p>
+      <p className="mt-0.5 truncate font-mono text-sm text-ink-muted">{c.samples.slice(0, 3).join(" · ") || "-"}</p>
       <div className="mt-2">
         <Select aria-label={`Field for ${c.header}`} value={c.field ?? "notes"} onChange={(e) => onChoose(c.header, e.target.value)}>
           {options.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
@@ -342,7 +342,7 @@ function PreviewRows({ p }: { p: TableImportPreview }) {
             {cols.map((c) => (
               <div key={c.key} className="flex justify-between gap-3 py-0.5">
                 <span className="text-xs text-ink-muted">{c.label}</span>
-                <span className={cx("text-right text-ink", c.mono && "font-mono text-[13px]")}>{cell(r, c.key)}</span>
+                <span className={cx("text-right text-ink", c.mono && "font-mono text-sm")}>{cell(r, c.key)}</span>
               </div>
             ))}
           </li>
@@ -355,7 +355,7 @@ function PreviewRows({ p }: { p: TableImportPreview }) {
             {p.preview_rows.map((r) => (
               <tr key={String(r.source_row)}>
                 {cols.map((c) => (
-                  <Td key={c.key} className={cx("tabular-nums", c.mono && "font-mono text-[13px]", c.key === "reason_text" || c.key === "description" ? "max-w-[22rem] text-xs text-ink-muted" : "whitespace-nowrap")}>
+                  <Td key={c.key} className={cx("tabular-nums", c.mono && "font-mono text-sm", c.key === "reason_text" || c.key === "description" ? "max-w-[22rem] text-xs text-ink-muted" : "whitespace-nowrap")}>
                     {cell(r, c.key)}
                   </Td>
                 ))}

@@ -106,7 +106,7 @@ export function MeetingMode({ review, onExit }: { review: Review; onExit: () => 
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-8">
         <div className="mx-auto max-w-5xl space-y-4">
-          <p data-testid="meeting-step" className="text-xs font-medium uppercase tracking-wide text-ink-muted">Screen {i + 1} of {n}</p>
+          <p data-testid="meeting-step" className="text-xs font-medium text-ink-muted">Screen {i + 1} of {n}</p>
           <h1 className="text-2xl font-semibold text-ink sm:text-4xl">{SECTION_TITLE[key]}</h1>
           {key !== "actions" && key !== "tickets" && key !== "projects" && key !== "book" && <TrustNotice r={review} />}
           {key === "summary" && <ChangedCard r={review} />}

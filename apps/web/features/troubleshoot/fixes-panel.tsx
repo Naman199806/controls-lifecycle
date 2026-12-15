@@ -91,7 +91,7 @@ export function FixesPanel({ machineId, code }: { machineId: string; code: strin
             <div>
               {groupByTier(got.data.items).map((g) => (
                 <section key={g.tier} aria-label={TIER_LABEL[g.tier]} className="border-t border-line first:border-t-0">
-                  <h3 className="flex items-center gap-2 bg-surface-sunken px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                  <h3 className="flex items-center gap-2 bg-surface-sunken px-4 py-1.5 text-xs font-semibold text-ink-muted">
                     <Badge tone={TIER_TONE[g.tier]}>{TIER_LABEL[g.tier]}</Badge>
                   </h3>
                   <ol className="divide-y divide-line">{g.items.map((f) => <FixRow key={`${f.tier}:${f.ref}:${f.position}`} f={f} machineId={machineId} />)}</ol>

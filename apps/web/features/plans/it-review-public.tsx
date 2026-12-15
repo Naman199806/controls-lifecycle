@@ -49,11 +49,11 @@ function Permissions({ v }: { v: ItReviewPublic }) {
           <li key={p.source} className="grid gap-2 px-4 py-3 md:grid-cols-[12rem_1fr_1fr]">
             <p className="text-sm font-semibold text-ink">{p.source}</p>
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">We ask for</p>
+              <p className="text-xs font-medium text-ink-muted">We ask for</p>
               <p className="text-sm text-ink">{p.we_ask_for}</p>
             </div>
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">What we never do</p>
+              <p className="text-xs font-medium text-ink-muted">What we never do</p>
               <ul className="list-disc pl-5 text-sm text-ink">{p.we_never.map((n) => <li key={n}>{n}</li>)}</ul>
               <p className="mt-1 break-all font-mono text-xs text-ink-faint">{p.proof}</p>
             </div>
@@ -188,7 +188,7 @@ export function ItReviewPage({ token }: { token: string }) {
           <div className="mt-3"><ErrorNotice error={load.error} /></div>
         </Card>
       ) : !v ? (
-        <div role="status" aria-label="Loading the review" className="h-40 animate-pulse rounded-lg bg-surface-sunken" />
+        <div role="status" aria-label="Loading the review" className="h-40 rounded-lg bg-surface-sunken" />
       ) : (
         <>
           <header className="space-y-1">

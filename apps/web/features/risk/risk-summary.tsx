@@ -48,7 +48,7 @@ export function RiskSummary({ machine, scores }: { machine: MachineRisk; scores:
       <p className="text-xs text-ink-muted">{RISK_EXPLAINER}</p>
       {machine.top_drivers.length > 0 && (
         <div>
-          <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">Top drivers</h3>
+          <h3 className="mb-1.5 text-xs font-semibold text-ink-muted">Top drivers</h3>
           <ol className="divide-y divide-line overflow-hidden rounded-md border border-line">
             {machine.top_drivers.slice(0, 5).map((d, i) => {
               const dev = byName.get(d.device_name);

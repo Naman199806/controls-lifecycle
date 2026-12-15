@@ -53,7 +53,7 @@ function EndedPilots({ pilots, onDrafted }: { pilots: EndedPilot[]; onDrafted: (
 function Facts({ story }: { story: Story }) {
   return (
     <div className="rounded-md border border-line bg-surface-sunken px-3 py-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Confirmed facts the story may use</p>
+      <p className="text-xs font-semibold text-ink-muted">Confirmed facts the story may use</p>
       <ul className="mt-1.5 space-y-1 text-sm">
         {story.metrics.map((m) => (
           <li key={m.key} className="flex flex-wrap items-baseline gap-x-2">

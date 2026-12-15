@@ -57,7 +57,7 @@ export function TicketPage({ id }: { id: string }) {
       {error && <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">{error}</p>}
       <Breadcrumbs items={[{ label: "Tickets", href: "/tickets" }, ...(t.line_id ? [{ label: t.line_name ?? "Line", href: `/lines/${encodeURIComponent(t.line_id)}` }] : []),
         ...(t.machine_id ? [{ label: t.machine_name ?? "Machine", href: `/machines/${encodeURIComponent(t.machine_id)}` }] : []), { label: t.number }]} />
-      <header className="space-y-2">
+      <header className={`andon ${isOverdue(t, today) ? "andon-stop" : t.status === "waiting" ? "andon-warn" : t.status === "done" || t.status === "verified" ? "andon-run" : ""} space-y-2 rounded-md border border-line bg-surface py-3 pl-5 pr-4`}>
         <h1 className="text-xl font-semibold leading-snug text-ink [overflow-wrap:anywhere] sm:text-2xl">
           <span className="text-ink-muted">{t.number}</span>
           {t.machine_name ? <span className="text-ink-muted"> · {t.machine_name}</span> : null} · {t.title}

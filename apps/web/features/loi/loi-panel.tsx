@@ -241,7 +241,7 @@ export function LoiPanel() {
       {!API_CONFIGURED && <p className="text-xs text-ink-faint">Sample data: fictional plants. Connect the app to the API to work with real letters.</p>}
       {error != null && <ErrorNotice error={error} />}
 
-      {sum.data ? <Summary s={sum.data} /> : !sum.error && <div className="h-20 animate-pulse rounded-lg bg-surface-sunken" aria-hidden />}
+      {sum.data ? <Summary s={sum.data} /> : !sum.error && <div className="h-20 rounded-lg bg-surface-sunken" aria-hidden />}
       {sum.data && <Reminders s={sum.data} selected={selected} onOpen={open} />}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">

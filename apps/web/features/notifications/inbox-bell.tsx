@@ -14,7 +14,7 @@ export function InboxBell({ className }: { className?: string }) {
       className={cx("relative flex h-10 min-w-10 items-center justify-center gap-1 rounded-md px-2 text-sidebar-ink hover:bg-sidebar-active hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", className)}>
       <Icon name="alerts" className="size-5" />
       {n > 0 && (
-        <span data-testid="inbox-count" className={cx("min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-5 tabular-nums",
+        <span data-testid="inbox-count" className={cx("min-w-5 rounded-full px-1.5 text-center text-xs font-semibold leading-5 tabular-nums",
           quiet ? "bg-white/20 text-sidebar-ink" : "bg-accent text-accent-ink")}>{badgeCount(n)}</span>
       )}
     </Link>

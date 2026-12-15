@@ -15,7 +15,7 @@ function NumberCell({ label, value, step, onChange }: { label: string; value: nu
   onChange: (v: number) => void }) {
   return (
     <label className="block">
-      <span className="mb-0.5 block text-[11px] font-medium text-ink-muted">{label}</span>
+      <span className="mb-0.5 block text-xs font-medium text-ink-muted">{label}</span>
       <div className="w-full md:w-28">
         <Input type="number" inputMode="decimal" step={step} value={Number.isFinite(value) ? value : ""}
           onChange={(e) => onChange(e.target.value === "" ? NaN : Number(e.target.value))} />

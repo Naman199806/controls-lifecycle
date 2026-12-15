@@ -63,17 +63,17 @@ export function Timeline({ incidentId, events, labels, readOnly, onCorrect, onMa
             const struck = Boolean(e.superseded_by);
             return (
               <li key={e.id} id={`event-${e.id}`} className={cx("px-4 py-3", e.kind === "status_change" && "bg-surface-sunken")}>
-                {newDay && <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-faint">{d}</p>}
+                {newDay && <p className="mb-1 text-xs font-semibold text-ink-faint">{d}</p>}
                 <div className="flex gap-3">
                   <div className="w-[4.75rem] shrink-0 text-right">
                     <p className="whitespace-nowrap text-sm font-semibold tabular-nums text-ink">{time(e.ts)}</p>
                     {filter === "all" && e.gap_seconds != null && e.gap_seconds >= 60 && (
-                      <p className="text-[11px] tabular-nums text-ink-faint" title="Time since the previous event">+{formatDuration(e.gap_seconds)}</p>
+                      <p className="text-xs tabular-nums text-ink-faint" title="Time since the previous event">+{formatDuration(e.gap_seconds)}</p>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-[11px] text-ink-faint">{labels.get(e.id)}</span>
+                      <span className="font-mono text-xs text-ink-faint">{labels.get(e.id)}</span>
                       <Badge tone={e.kind === "handover" ? "accent" : e.kind === "ai_suggestion" ? "info" : "neutral"}>{e.kind_label}</Badge>
                       {res && <Badge tone={res.tone}><span aria-hidden className="mr-1">{res.glyph}</span>{res.label}</Badge>}
                       {e.backdated && <Badge tone="info">Backdated</Badge>}

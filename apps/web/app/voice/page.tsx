@@ -22,7 +22,7 @@ function VoiceLinesInner() {
   return (
     <div className="mx-auto max-w-xl">
       <header className="mb-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{t("title", lang)}</p>
+        <p className="text-xs font-medium text-ink-muted">{t("title", lang)}</p>
         <h1 className="text-xl font-semibold text-ink">{t("pickLine", lang)}</h1>
         <p className="mt-1 text-sm text-ink-muted">{t("pickLineBody", lang)}</p>
         {!API_CONFIGURED && <div className="mt-2"><Badge tone="info">Sample data</Badge></div>}

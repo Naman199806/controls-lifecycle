@@ -41,7 +41,7 @@ function CellPanel({ m, person, skill, onDone, onClose }: { m: Matrix; person: P
         actions={<Button size="sm" variant="ghost" onClick={onClose}>Close</Button>} />
       <div className="space-y-3 px-4 py-3 text-sm">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Evidence</p>
+          <p className="text-xs font-medium text-ink-muted">Evidence</p>
           {cell?.evidence.length ? (
             <ul className="mt-1 space-y-1">{cell.evidence.map((e, i) => (
               <li key={i}><Badge>{EVIDENCE_LABEL[e.kind]}</Badge> {e.label}{e.at && <span className="text-xs text-ink-faint"> · {formatUtc(e.at)}</span>}</li>
@@ -112,7 +112,7 @@ export function SkillsMatrix({ m, onChange }: { m: Matrix; onChange: () => void 
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line">
-                  <th className="sticky left-0 bg-surface px-3 py-2 text-left text-xs uppercase tracking-wide text-ink-muted" rowSpan={2}>Person</th>
+                  <th className="sticky left-0 bg-surface px-3 py-2 text-left text-xs text-ink-muted" rowSpan={2}>Person</th>
                   {groups.map((g) => <th key={g.title} colSpan={g.skills.length} className="border-l border-line px-2 py-1.5 text-left text-xs font-semibold text-ink">{g.title}</th>)}
                 </tr>
                 <tr className="border-b border-line">
@@ -126,7 +126,7 @@ export function SkillsMatrix({ m, onChange }: { m: Matrix; onChange: () => void 
               <tbody>
                 {shifts.map(({ shift: sh, people }) => (
                   <Fragment key={sh || "none"}>
-                    <tr className="bg-surface-sunken"><td colSpan={1 + m.skills.length} className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">{shiftLabel(sh)}</td></tr>
+                    <tr className="bg-surface-sunken"><td colSpan={1 + m.skills.length} className="px-3 py-1 text-xs font-semibold text-ink-muted">{shiftLabel(sh)}</td></tr>
                     {people.map((p) => (
                       <tr key={p.id} className="border-b border-line">
                         <td className="sticky left-0 bg-surface px-3 py-2"><span className="font-medium">{p.name}</span>{p.role && <span className="block text-xs text-ink-muted">{p.role}</span>}</td>

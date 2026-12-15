@@ -17,8 +17,8 @@ function Line({ brief, line, locale }: { brief: JobBrief; line: JobBriefLine; lo
   return (
     <li className={cx("px-4 py-3", safety && "border-l-4 border-danger bg-danger-soft")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{line.slot_label}</h3>
-        <span className={cx("text-[11px]", line.origin === "ai" ? "text-info" : "text-ink-faint")}>
+        <h3 className="text-xs font-semibold text-ink-muted">{line.slot_label}</h3>
+        <span className={cx("text-xs", line.origin === "ai" ? "text-info" : "text-ink-faint")}>
           {jt(locale, line.origin === "ai" ? "brief.ai" : "brief.rules")}
         </span>
       </div>
@@ -73,7 +73,7 @@ export function JobBriefCard({ incidentId, workOrderId }: { incidentId?: string;
           <ol className="divide-y divide-line">
             {brief.lines.map((l) => <Line key={l.slot} brief={brief} line={l} locale={locale} />)}
           </ol>
-          <p className="border-t border-line px-4 py-2 text-[11px] text-ink-faint">
+          <p className="border-t border-line px-4 py-2 text-xs text-ink-faint">
             <Badge tone="neutral">{brief.rule}</Badge> <span className="ml-1">{brief.label}</span>
             {brief.message && <span className="block pt-1">{brief.message}</span>}
           </p>

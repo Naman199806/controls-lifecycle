@@ -26,14 +26,14 @@ export function OeeTrendChart({ days }: { days: KpiOee[] }) {
         return (
           <g key={g}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y} y2={y} className="stroke-line" strokeWidth={1} />
-            <text x={PAD.l - 6} y={y + 4} textAnchor="end" className="fill-ink-faint text-[11px] tabular-nums">{g * 100}%</text>
+            <text x={PAD.l - 6} y={y + 4} textAnchor="end" className="fill-ink-faint text-xs tabular-nums">{g * 100}%</text>
           </g>
         );
       })}
       <path d={path} fill="none" className="stroke-info" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       {pts.map((p) => (
         <g key={p.day.key}>
-          <text x={PAD.l + p.x} y={H - 6} textAnchor="middle" className="fill-ink-muted text-[11px]">{dayLabel(p.day.key)}</text>
+          <text x={PAD.l + p.x} y={H - 6} textAnchor="middle" className="fill-ink-muted text-xs">{dayLabel(p.day.key)}</text>
           {p.y !== null && (
             <g>
               <circle cx={PAD.l + p.x} cy={PAD.t + p.y} r={12} fill="transparent">

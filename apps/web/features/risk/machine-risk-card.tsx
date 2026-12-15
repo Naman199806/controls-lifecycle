@@ -101,7 +101,7 @@ function MachineRiskBody({ eq, sample, computedAt }: { eq: EquipmentRisk; sample
       )}
       {parts.length > 0 && (
         <div>
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Key spare parts</h3>
+          <h3 className="mb-1 text-xs font-semibold text-ink-muted">Key spare parts</h3>
           <ul className="divide-y divide-line rounded-md border border-line">
             {parts.map((p) => (
               <li key={p.catalog_part_id} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2">

@@ -18,7 +18,7 @@ function Grid({ max, iw, ih, money }: { max: number; iw: number; ih: number; mon
         return (
           <g key={t}>
             <line x1={PAD.l} x2={PAD.l + iw} y1={y} y2={y} className="stroke-line" strokeWidth={1} />
-            <text x={PAD.l - 6} y={y + 4} textAnchor="end" className="fill-ink-faint text-[11px] tabular-nums">
+            <text x={PAD.l - 6} y={y + 4} textAnchor="end" className="fill-ink-faint text-xs tabular-nums">
               {money ? formatMoney(t) : t}
             </text>
           </g>
@@ -45,13 +45,13 @@ export function RiskChart({ points, title = "Risk points over the plan" }: {
       <path d={path} fill="none" className="stroke-accent" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
       {pts.map((p) => (
         <g key={p.label}>
-          <text x={PAD.l + 12 + p.x} y={H - 6} textAnchor="middle" className="fill-ink-muted text-[11px]">{p.label}</text>
+          <text x={PAD.l + 12 + p.x} y={H - 6} textAnchor="middle" className="fill-ink-muted text-xs">{p.label}</text>
           <circle cx={PAD.l + 12 + p.x} cy={PAD.t + p.y} r={12} fill="transparent">
             <title>{`${p.label}: ${p.value} risk points`}</title>
           </circle>
           <circle cx={PAD.l + 12 + p.x} cy={PAD.t + p.y} r={4} className="fill-accent stroke-surface" strokeWidth={2}
             pointerEvents="none" />
-          <text x={PAD.l + 12 + p.x} y={PAD.t + p.y - 8} textAnchor="middle" className="fill-ink text-[11px] font-medium tabular-nums">
+          <text x={PAD.l + 12 + p.x} y={PAD.t + p.y - 8} textAnchor="middle" className="fill-ink text-xs font-medium tabular-nums">
             {p.value}
           </text>
         </g>
@@ -88,7 +88,7 @@ export function SpendChart({ years, title = "Spend per year (high end) and budge
               <line x1={PAD.l + b.x - 6} x2={PAD.l + b.x + b.width + 6} y1={capY} y2={capY} className="stroke-accent-strong"
                 strokeWidth={2} strokeDasharray="4 3" pointerEvents="none" />
             )}
-            <text x={PAD.l + b.x + b.width / 2} y={H - 6} textAnchor="middle" className="fill-ink-muted text-[11px]">{b.label}</text>
+            <text x={PAD.l + b.x + b.width / 2} y={H - 6} textAnchor="middle" className="fill-ink-muted text-xs">{b.label}</text>
           </g>
         );
       })}

@@ -167,7 +167,7 @@ function ShiftDetail({ shift }: { shift: KpiCheckShift }) {
   return (
     <section aria-label={`Shift ${shift.label}: inputs and formulas`} className="grid gap-4 md:grid-cols-[minmax(0,320px)_1fr]">
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Inputs</h3>
+        <h3 className="text-xs font-semibold text-ink-muted">Inputs</h3>
         <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
           {inputs.map(([k, val]) => (
             <Fragment key={k}><dt className="text-ink-muted">{k}</dt><dd className="text-right tabular-nums text-ink">{val}</dd></Fragment>
@@ -176,7 +176,7 @@ function ShiftDetail({ shift }: { shift: KpiCheckShift }) {
         <p className="mt-2 text-xs text-ink-faint">From {shift.ref}{shift.ideal_cycle_basis ? ` · ideal cycle ${shift.ideal_cycle_basis}` : ""}</p>
       </div>
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Plant and Racklore</h3>
+        <h3 className="text-xs font-semibold text-ink-muted">Plant and Racklore</h3>
         <ul className="mt-2 space-y-2 text-sm">
           {KPI_ORDER.map((k) => {
             const v = value(shift, k);

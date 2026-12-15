@@ -34,13 +34,13 @@ function OperandLines({ op, now, compact }: { op: Operand; now: number; compact?
       <span className="truncate font-mono text-xs font-semibold text-ink" title={op.alias_chain.length > 1 ? `Alias chain: ${op.alias_chain.join(" → ")}` : undefined}>
         {operandLabel(op)}
       </span>
-      {op.description && !compact && <span className="line-clamp-2 text-[11px] leading-tight text-ink-muted">{op.description}</span>}
-      {op.member_note && <span className="text-[11px] leading-tight text-ink-muted">{op.member_note}</span>}
-      {io && <span className="truncate font-mono text-[11px] leading-tight text-ink-faint" title={op.module_description ?? undefined}>{io}</span>}
-      {preset && <span className="text-[11px] leading-tight text-ink-muted">{preset}</span>}
-      {op.system && <span className="text-[11px] leading-tight text-ink-muted">Controller status</span>}
+      {op.description && !compact && <span className="line-clamp-2 text-xs leading-tight text-ink-muted">{op.description}</span>}
+      {op.member_note && <span className="text-xs leading-tight text-ink-muted">{op.member_note}</span>}
+      {io && <span className="truncate font-mono text-xs leading-tight text-ink-faint" title={op.module_description ?? undefined}>{io}</span>}
+      {preset && <span className="text-xs leading-tight text-ink-muted">{preset}</span>}
+      {op.system && <span className="text-xs leading-tight text-ink-muted">Controller status</span>}
       {value && (
-        <span className={cx("font-mono text-[11px] leading-tight tabular-nums", op.freshness === "stale" ? "text-ink-faint italic" : "text-ink")}>
+        <span className={cx("font-mono text-xs leading-tight tabular-nums", op.freshness === "stale" ? "text-ink-faint italic" : "text-ink")}>
           {value}
         </span>
       )}
@@ -63,11 +63,11 @@ function Element({ node, byId, now, targetLabel }: { node: RungNode; byId: Map<n
           <span className={cx("font-mono text-sm font-semibold", sym ? "tracking-widest" : "")}>
             {sym ?? <span className="rounded border border-line-strong px-1 text-xs">{node.mnemonic}</span>}
           </span>
-          {sym && <span className="font-mono text-[10px] text-ink-faint">{node.mnemonic}</span>}
-          {target && <span className="text-[10px] font-semibold uppercase tracking-wide text-accent-strong">{targetLabel}</span>}
+          {sym && <span className="font-mono text-xs text-ink-faint">{node.mnemonic}</span>}
+          {target && <span className="text-xs font-semibold text-accent-strong">{targetLabel}</span>}
         </span>
         {ops.map((o, i) => <OperandLines key={i} op={o} now={now} compact={!sym && ops.length > 2} />)}
-        {eff && <span className="text-[11px] font-medium">{EFFECT_LABEL[eff]}</span>}
+        {eff && <span className="text-xs font-medium">{EFFECT_LABEL[eff]}</span>}
       </div>
     </div>
   );
@@ -128,7 +128,7 @@ export function RungView({ rung, now }: { rung: RungTrace; now: number }) {
               {rung.conditions.map((c, i) => (
                 <li key={i} className={cx("rounded-md border px-2 py-1", EFFECT_FRAME[c.effect])}>
                   <OperandLines op={c.operands[0]} now={now} compact />
-                  <span className="text-[11px] font-medium">{c.text}: {EFFECT_LABEL[c.effect]}</span>
+                  <span className="text-xs font-medium">{c.text}: {EFFECT_LABEL[c.effect]}</span>
                 </li>
               ))}
             </ul>
@@ -150,11 +150,11 @@ export function ConditionList({ rows, now }: {
         <li key={i} className="flex flex-col gap-1 py-2 md:flex-row md:items-center md:gap-4">
           <span className="w-full md:w-56">
             <span className="block font-mono text-xs font-semibold">{r.condition.text}</span>
-            <span className="block text-[11px] text-ink-faint">{r.citation}</span>
+            <span className="block text-xs text-ink-faint">{r.citation}</span>
           </span>
           <span className="min-w-0 flex-1 text-xs text-ink-muted">
             {r.operand?.description ?? ""}
-            {r.operand && ioLine(r.operand) && <span className="block font-mono text-[11px] text-ink-faint">{ioLine(r.operand)}</span>}
+            {r.operand && ioLine(r.operand) && <span className="block font-mono text-xs text-ink-faint">{ioLine(r.operand)}</span>}
             {r.operand?.catalog_number && <span className="sr-only">Catalog number <CatalogNo>{r.operand.catalog_number}</CatalogNo></span>}
           </span>
           <span className="font-mono text-xs tabular-nums md:w-40">{(r.operand && valueText(r.operand, now)) ?? "—"}</span>

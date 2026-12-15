@@ -6,7 +6,7 @@ import { PROGRAM } from "./logic";
 function List({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{title}</h3>
+      <h3 className="text-xs font-semibold text-ink-muted">{title}</h3>
       <ul className="mt-2 space-y-1.5 text-sm text-ink">
         {items.map((t) => (
           <li key={t} className="flex gap-2"><span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{t}</li>

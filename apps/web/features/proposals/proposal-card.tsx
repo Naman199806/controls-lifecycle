@@ -108,7 +108,7 @@ export function ProposalCard({ proposal, onChange, plantId }: { proposal: Propos
             <div className="text-xs font-medium text-ink-muted">Parts</div>
             {partCatalogs(p).map((c) => (
               <div key={c}>
-                <div className="mb-1"><span className="font-mono text-[13px] text-ink">{c}</span></div>
+                <div className="mb-1"><span className="font-mono text-sm text-ink">{c}</span></div>
                 <PartAvailability catalogNumber={c} plantId={plantId} from="proposal" />
               </div>
             ))}
@@ -125,7 +125,7 @@ export function ProposalCard({ proposal, onChange, plantId }: { proposal: Propos
         {history && <History items={history} />}
 
         {p.work_order_external_id && (
-          <p className="text-sm text-ink">Work order <span className="font-mono text-[13px]">{p.work_order_external_id}</span> opened in this app (nothing is sent to your CMMS).</p>
+          <p className="text-sm text-ink">Work order <span className="font-mono text-sm">{p.work_order_external_id}</span> opened in this app (nothing is sent to your CMMS).</p>
         )}
         {error && <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
 

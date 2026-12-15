@@ -196,7 +196,7 @@ export function ReconciliationView({ label, rec }: { label: string; rec: Reconci
   return (
     <div className="rounded-md bg-surface px-3 py-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{label}</span>
+        <span className="text-xs font-semibold text-ink-muted">{label}</span>
         <Badge tone={rec.in_sync ? "success" : "accent"}>{rec.in_sync ? "In sync" : "Differences"}</Badge>
       </div>
       <p className="mt-1 text-sm text-ink">{reconciliationText(rec)}</p>

@@ -43,7 +43,7 @@ export function MachinePanelView({ data, origin }: { data: EmbedMachine; origin?
                     <div className="mt-1.5 rounded-md bg-surface-sunken px-2 py-1.5">
                       <p className="text-xs font-medium text-ink">PLC: {f.rung.citation}</p>
                       {f.rung.comment && <p className="text-xs text-ink-muted">{f.rung.comment}</p>}
-                      <p className="mt-0.5 break-all font-mono text-[11px] text-ink">{f.rung.text}</p>
+                      <p className="mt-0.5 break-all font-mono text-xs text-ink">{f.rung.text}</p>
                     </div>
                   )}
                   <CopyRackloreLink compact className="mt-2" machineId={m.id} faultCode={f.fault_code} origin={origin} />

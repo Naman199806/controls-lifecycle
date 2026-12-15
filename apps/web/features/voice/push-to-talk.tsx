@@ -59,7 +59,7 @@ export function PushToTalk({ listening, busy, disabled, label, listeningLabel, o
     >
       <MicIcon />
       <span className="max-w-[7rem] text-center leading-tight">{listening ? listeningLabel : label}</span>
-      {listening && <span aria-hidden className="absolute inset-0 animate-ping rounded-full border-4 border-danger/40" />}
+      {listening && <span aria-hidden className="absolute inset-0 rounded-full border-4 border-danger/40" />}
     </button>
   );
 }

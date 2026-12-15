@@ -134,7 +134,7 @@ export function AlertsView({ mock }: { mock?: string | null }) {
               <div className="space-y-4">
                 {groupByDay(shown).map((g) => (
                   <section key={g.day} aria-label={g.day}>
-                    <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-muted">{g.day}</h3>
+                    <h3 className="mb-2 text-xs font-medium text-ink-muted">{g.day}</h3>
                     <ul className="space-y-2">
                       {g.items.map((a) => <AlertRow key={a.id} a={a} busy={busy} onRead={() => read([a.id])} />)}
                     </ul>

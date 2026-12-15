@@ -13,7 +13,7 @@ function Inner() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<main data-bare-page className="mx-auto w-full max-w-5xl px-4 py-6"><div role="status" aria-label="Loading the review" className="h-40 animate-pulse rounded-lg bg-surface-sunken" /></main>}>
+    <Suspense fallback={<main data-bare-page className="mx-auto w-full max-w-5xl px-4 py-6"><div role="status" aria-label="Loading the review" className="h-40 rounded-lg bg-surface-sunken" /></main>}>
       <Inner />
     </Suspense>
   );

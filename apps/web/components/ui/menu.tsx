@@ -44,11 +44,11 @@ export function Menu({ label, buttonLabel, items, align = "start", className, bu
           <BaseMenu.Positioner side="bottom" align={align} sideOffset={4} collisionPadding={8} className="z-50 outline-none">
             <BaseMenu.Popup aria-label={label}
               className="max-h-[min(60vh,var(--available-height))] min-w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-pop outline-none">
-              {heading && <p className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">{heading}</p>}
+              {heading && <p className="px-3 pb-1 pt-1.5 text-xs font-semibold text-ink-faint">{heading}</p>}
               {items.map((it, i) => {
                 if ("separator" in it) return <BaseMenu.Separator key={i} className="my-1 border-t border-line" />;
                 if ("group" in it) {
-                  return <p key={i} role="presentation" className={cx("px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint", i > 0 ? "mt-1 border-t border-line pt-2" : "pt-1.5")}>{it.group}</p>;
+                  return <p key={i} role="presentation" className={cx("px-3 pb-1 text-xs font-semibold text-ink-faint", i > 0 ? "mt-1 border-t border-line pt-2" : "pt-1.5")}>{it.group}</p>;
                 }
                 if ("href" in it) {
                   return (

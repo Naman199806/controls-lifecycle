@@ -55,11 +55,11 @@ export function SummarySection({ r }: { r: Review }) {
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="KPIs">
         {rep.kpis.map((k) => (
           <li key={k.key} data-kpi={k.key} className="rounded-lg border border-line bg-surface p-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{k.label} <span className="font-normal normal-case">({k.unit})</span></p>
+            <p className="text-xs font-medium text-ink-muted">{k.label} <span className="font-normal ">({k.unit})</span></p>
             <p className="mt-1 text-3xl font-semibold tabular-nums text-ink">{pct(k.value)}</p>
             <p className={`mt-1 text-xs tabular-nums ${TONE_CLASS[tone(k.vs_last_points)]}`}>{k.vs_last_points == null ? "no last week" : `${points(k.vs_last_points)} vs last week`}</p>
             <p className="text-xs tabular-nums text-ink-muted">{compareText(k)}</p>
-            <p className="mt-1 text-[11px] text-ink-faint">{k.reference}</p>
+            <p className="mt-1 text-xs text-ink-faint">{k.reference}</p>
             <Source s={k.source} />
           </li>
         ))}
@@ -98,8 +98,8 @@ export function FixesSection({ r }: { r: Review }) {
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <p className="rounded-lg border border-line bg-surface p-3"><span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">Minutes recovered this week</span><span data-testid="recovered-week" className="text-3xl font-semibold tabular-nums text-ink">{signedMinutes(f.week_minutes)}</span></p>
-        <p className="rounded-lg border border-line bg-surface p-3"><span className="block text-xs font-medium uppercase tracking-wide text-ink-muted">Month to date</span><span data-testid="recovered-month" className="text-3xl font-semibold tabular-nums text-ink">{signedMinutes(f.month_minutes)}</span></p>
+        <p className="rounded-lg border border-line bg-surface p-3"><span className="block text-xs font-medium text-ink-muted">Minutes recovered this week</span><span data-testid="recovered-week" className="text-3xl font-semibold tabular-nums text-ink">{signedMinutes(f.week_minutes)}</span></p>
+        <p className="rounded-lg border border-line bg-surface p-3"><span className="block text-xs font-medium text-ink-muted">Month to date</span><span data-testid="recovered-month" className="text-3xl font-semibold tabular-nums text-ink">{signedMinutes(f.month_minutes)}</span></p>
       </div>
       {f.items.length === 0 ? <p className="text-sm text-ink-muted">No verified fixes counted this week.</p> : (
         <ul className="divide-y divide-line rounded-md border border-line" aria-label="Verified fixes">
@@ -122,7 +122,7 @@ export function TicketsSection({ r }: { r: Review }) {
   return (
     <div className="space-y-2">
       <table className="w-full text-sm" aria-label="Tickets by team">
-        <thead><tr className="text-left text-xs uppercase tracking-wide text-ink-muted"><th className="py-1 pr-3 font-medium">Team</th><th className="px-3 text-right font-medium">Opened</th><th className="px-3 text-right font-medium">Closed</th><th className="pl-3 text-right font-medium">Overdue</th></tr></thead>
+        <thead><tr className="text-left text-xs text-ink-muted"><th className="py-1 pr-3 font-medium">Team</th><th className="px-3 text-right font-medium">Opened</th><th className="px-3 text-right font-medium">Closed</th><th className="pl-3 text-right font-medium">Overdue</th></tr></thead>
         <tbody>
           {t.teams.map((x) => (
             <tr key={x.team} data-team={x.team} className="border-t border-line tabular-nums"><td className="py-1.5 pr-3 text-ink">{x.team}</td><td className="px-3 text-right">{x.opened}</td><td className="px-3 text-right">{x.closed}</td><td className={`pl-3 text-right ${x.overdue > 0 ? "font-semibold text-danger" : ""}`}>{x.overdue}</td></tr>

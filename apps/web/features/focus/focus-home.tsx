@@ -37,7 +37,7 @@ function OneNumber({ home }: { home: Home }) {
     <Card aria-labelledby="focus-number">
       <div className="grid gap-0 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div className="border-b border-line px-4 py-4 lg:border-b-0 lg:border-r">
-          <p id="focus-number" className="text-xs font-medium uppercase tracking-wide text-ink-muted">{downtime.label}</p>
+          <p id="focus-number" className="text-xs font-medium text-ink-muted">{downtime.label}</p>
           <p className="mt-1 text-4xl font-semibold tabular-nums text-ink">{formatValue(downtime.this_week, downtime.unit)}</p>
           <p className="mt-1 text-sm text-ink-muted">
             {weekly ? "Baseline week" : "Baseline"} <span className="tabular-nums text-ink">{formatValue(downtime.baseline_week, downtime.unit)}</span>
@@ -46,7 +46,7 @@ function OneNumber({ home }: { home: Home }) {
         </div>
         {rest.map((n, i) => (
           <div key={n.key} className={i === 0 ? "border-b border-line px-4 py-4 lg:border-b-0 lg:border-r" : "px-4 py-4"}>
-            <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{n.label}</p>
+            <p className="text-xs font-medium text-ink-muted">{n.label}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{formatValue(n.this_week, n.unit)}</p>
             <p className="mt-1 text-sm text-ink-muted">{weekly ? "Baseline week" : "Baseline"} <span className="tabular-nums text-ink">{formatValue(n.baseline_week, n.unit)}</span></p>
             <div className="mt-2"><Change n={n} base={baseWord} /></div>

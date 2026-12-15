@@ -89,7 +89,7 @@ export function ContextBar() {
       <div className="mx-auto flex h-12 w-full max-w-[1400px] items-center gap-3 px-4 md:px-8">
         <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden">
           {ref ? (
-            loading ? <span className="inline-block h-4 w-64 animate-pulse rounded bg-surface-sunken" aria-label="Loading location" />
+            loading ? <span className="inline-block h-4 w-64 rounded bg-surface-sunken" aria-label="Loading location" />
               : trail ? <SwitcherTrail trail={trail} pathname={pathname} kind={ref.kind} /> : <PlainTrail pathname={pathname} lastLine={lastLine} />
           ) : <PlainTrail pathname={pathname} lastLine={lastLine} />}
         </div>
@@ -97,7 +97,7 @@ export function ContextBar() {
           className="hidden h-9 shrink-0 items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm text-ink-muted shadow-card hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:inline-flex">
           <svg viewBox="0 0 16 16" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round"><path d="M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM14 14l-3.5-3.5" /></svg>
           <span>Search</span>
-          <kbd className="rounded border border-line bg-surface-sunken px-1.5 font-sans text-[11px] text-ink-muted" aria-label="Control K">Ctrl K</kbd>
+          <kbd className="rounded border border-line bg-surface-sunken px-1.5 font-sans text-xs text-ink-muted" aria-label="Control K">Ctrl K</kbd>
         </button>
       </div>
     </div>

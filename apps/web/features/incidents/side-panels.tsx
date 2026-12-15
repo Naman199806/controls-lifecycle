@@ -11,7 +11,7 @@ export function HandoverCard({ e }: { e: IncidentEvent }) {
   const d = e.data as { from?: string; to?: string };
   return (
     <Card className="border-l-4 border-l-accent px-4 py-3" aria-label="Latest handover">
-      <p className="text-xs font-semibold uppercase tracking-wide text-accent-strong">Handover · {d.from} → {d.to}</p>
+      <p className="text-xs font-semibold text-accent-strong">Handover · {d.from} → {d.to}</p>
       <p className="mt-1 whitespace-pre-line text-sm text-ink">{e.text}</p>
       <p className="mt-1 text-xs text-ink-faint">
         {new Date(e.ts).toLocaleString([], { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}

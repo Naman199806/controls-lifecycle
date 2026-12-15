@@ -80,7 +80,7 @@ export function ReplyCard({ reply, lang, cardState, onConfirm, onCancel, onPick 
 
       {reply.safety.length > 0 && (
         <div className="mt-3 rounded-md border border-line bg-surface-sunken px-3 py-2" role="note">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{t("lotoTitle", lang)}</p>
+          <p className="text-xs font-semibold text-ink-muted">{t("lotoTitle", lang)}</p>
           {reply.safety.map((s) => (
             <p key={s.key} className="mt-1 text-sm text-ink">{s.text} <span className="text-xs text-ink-muted">({s.source})</span></p>
           ))}

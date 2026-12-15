@@ -33,16 +33,16 @@ export function KpiScatter({ shifts, kpi, tolerance, onPick }: {
           <g key={v}>
             <line x1={PAD.l} x2={S - PAD.r} y1={sy(v)} y2={sy(v)} className="stroke-line" strokeWidth={1} />
             <line y1={PAD.t} y2={S - PAD.b} x1={sx(v)} x2={sx(v)} className="stroke-line" strokeWidth={1} />
-            <text x={PAD.l - 6} y={sy(v) + 4} textAnchor="end" className="fill-ink-faint text-[11px] tabular-nums">{pct(v, 0)}</text>
-            <text x={sx(v)} y={S - PAD.b + 16} textAnchor="middle" className="fill-ink-faint text-[11px] tabular-nums">{pct(v, 0)}</text>
+            <text x={PAD.l - 6} y={sy(v) + 4} textAnchor="end" className="fill-ink-faint text-xs tabular-nums">{pct(v, 0)}</text>
+            <text x={sx(v)} y={S - PAD.b + 16} textAnchor="middle" className="fill-ink-faint text-xs tabular-nums">{pct(v, 0)}</text>
           </g>
         ))}
         <g clipPath="url(#kpi-plot)">
           <polygon points={band} className="fill-success-soft" />
           <line x1={sx(g.lo)} y1={sy(g.lo)} x2={sx(g.hi)} y2={sy(g.hi)} className="stroke-success" strokeWidth={1.5} strokeDasharray="4 3" />
         </g>
-        <text x={PAD.l + iw / 2} y={S - 6} textAnchor="middle" className="fill-ink-muted text-[12px]">Plant&apos;s own {KPI_LABEL[kpi]}</text>
-        <text x={14} y={PAD.t + ih / 2} textAnchor="middle" transform={`rotate(-90 14 ${PAD.t + ih / 2})`} className="fill-ink-muted text-[12px]">Racklore&apos;s {KPI_LABEL[kpi]}</text>
+        <text x={PAD.l + iw / 2} y={S - 6} textAnchor="middle" className="fill-ink-muted text-xs">Plant&apos;s own {KPI_LABEL[kpi]}</text>
+        <text x={14} y={PAD.t + ih / 2} textAnchor="middle" transform={`rotate(-90 14 ${PAD.t + ih / 2})`} className="fill-ink-muted text-xs">Racklore&apos;s {KPI_LABEL[kpi]}</text>
         {g.points.map((p) => {
           const cx = sx(p.x);
           const cy = sy(p.y);

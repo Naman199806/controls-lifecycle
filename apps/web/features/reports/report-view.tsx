@@ -169,7 +169,7 @@ export function ReportView({ report }: { report: RiskReport }) {
               <li key={`${src.kind}:${src.reference}:${src.url ?? ""}`} className="px-4 py-2 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge>{src.kind === "lifecycle" ? "Lifecycle" : src.kind === "rule" ? "Rule" : "Weights"}</Badge>
-                  <span className="font-mono text-[13px] text-ink">{src.reference}</span>
+                  <span className="font-mono text-sm text-ink">{src.reference}</span>
                   {src.checked_on && <span className="text-xs tabular-nums text-ink-muted">checked {src.checked_on}</span>}
                 </div>
                 <div className="mt-0.5 text-xs text-ink-muted">{src.note}</div>

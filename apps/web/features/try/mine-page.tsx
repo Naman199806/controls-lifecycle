@@ -106,7 +106,7 @@ export default function MinePage() {
   return (
     <main className="mx-auto max-w-3xl space-y-4 px-4 py-8">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wide text-accent-strong">Racklore AI · try it</p>
+        <p className="text-xs font-semibold text-accent-strong">Racklore AI · try it</p>
         <h1 className="mt-1 text-xl font-semibold">Try it on your stop log</h1>
         <p className="mt-1 text-ink-muted">
           <span className="mr-2"><SourceLabel kind={rows ? "yours" : "choose"} /></span>

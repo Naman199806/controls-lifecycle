@@ -20,8 +20,8 @@ export function PanelHeader({ title, sub, updated }: { title: string; sub: strin
         <h1 className="truncate text-lg font-semibold leading-tight text-ink">{title}</h1>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
-        <span className="rounded border border-line-strong px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">View only</span>
-        {updated && <span className="text-[11px] text-ink-faint">Updated {updated}</span>}
+        <span className="rounded border border-line-strong px-1.5 py-0.5 text-xs font-medium text-ink-muted">View only</span>
+        {updated && <span className="text-xs text-ink-faint">Updated {updated}</span>}
       </div>
     </header>
   );
@@ -46,7 +46,7 @@ export function Cite({ children }: { children: ReactNode }) {
 
 export function Footnote() {
   return (
-    <p className="pt-1 text-[11px] leading-snug text-ink-faint">
+    <p className="pt-1 text-xs leading-snug text-ink-faint">
       From your plant&apos;s records in Racklore, with sources. Read only: this panel changes nothing in the CMMS, PLC or MES.
     </p>
   );

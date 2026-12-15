@@ -253,8 +253,8 @@ function SavedList({ saved }: { saved: SavedCapture[] | null }) {
                 {saved.map((s) => (
                   <tr key={s.id}>
                     <Td><CatalogNo>{displayCatalog(s.fields) || "—"}</CatalogNo></Td>
-                    <Td className="font-mono text-[13px]">{s.fields.series || "—"}</Td>
-                    <Td className="font-mono text-[13px]">{s.fields.serial_number || "—"}</Td>
+                    <Td className="font-mono text-sm">{s.fields.series || "—"}</Td>
+                    <Td className="font-mono text-sm">{s.fields.serial_number || "—"}</Td>
                     <Td>{s.fields.manufacturer || "—"}</Td>
                     <Td className="text-ink-muted">{s.machineName}</Td>
                   </tr>

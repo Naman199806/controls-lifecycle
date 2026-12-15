@@ -168,7 +168,7 @@ export function DerivedStopsView() {
                           <Td className="whitespace-nowrap tabular-nums">{formatStart(s.start)}</Td>
                           <Td className="text-right tabular-nums">{formatMinutes(s.minutes)}</Td>
                           <Td><MethodBadge stop={s} /></Td>
-                          <Td className="font-mono text-[13px]">{s.work_orders.join(", ")}{s.fault_code && <span className="ml-1 text-ink-faint">· {s.fault_code}</span>}</Td>
+                          <Td className="font-mono text-sm">{s.work_orders.join(", ")}{s.fault_code && <span className="ml-1 text-ink-faint">· {s.fault_code}</span>}</Td>
                           <Td><Reasons stop={s} /></Td>
                         </tr>
                       ))}
@@ -261,7 +261,7 @@ function LeftOut({ found }: { found: DerivedStopsFound }) {
         <ul className="divide-y divide-line border-t border-line">
           {out.map((c) => (
             <li key={c.work_order_id} className="px-4 py-2 text-sm">
-              <span className="font-mono text-[13px] text-ink">{c.work_order_id}</span>
+              <span className="font-mono text-sm text-ink">{c.work_order_id}</span>
               {c.asset && <span className="ml-2 text-ink-muted">{c.asset}</span>}
               <span className="ml-2 text-ink-muted">: {c.reasons.filter((r) => !r.for_breakdown).map((r) => r.text).join("; ")}</span>
             </li>

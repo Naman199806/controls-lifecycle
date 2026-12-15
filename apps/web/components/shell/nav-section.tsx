@@ -90,8 +90,8 @@ export function NavLink({ item, pathname, badges, lineId, onNavigate, collapsed 
         <Icon name={item.icon} className={cx("size-4 shrink-0", active ? "text-accent" : "text-sidebar-ink/80")} />
         <span className={collapsed ? "sr-only" : "flex-1 truncate"}>{item.label}</span>
         {badge && (
-          <span className={cx("rounded-full bg-accent text-[11px] font-semibold leading-5 text-accent-ink tabular-nums",
-            collapsed ? "absolute right-0.5 top-0.5 min-w-4 px-1 text-center text-[10px] leading-4" : "px-1.5")}>
+          <span className={cx("rounded-full bg-accent text-xs font-semibold leading-5 text-accent-ink tabular-nums",
+            collapsed ? "absolute right-0.5 top-0.5 min-w-4 px-1 text-center text-xs leading-4" : "px-1.5")}>
             {badge}<span className="sr-only">{item.badge === "review" ? " pending" : " unread"}</span>
           </span>
         )}
@@ -110,12 +110,12 @@ export function NavSectionBlock({ section, open, onToggle, current, ...link }: O
     <div role="group" aria-labelledby={`${id}-h`} data-nav-section={section.key} data-open={open ? "true" : "false"}>
       <button id={`${id}-h`} type="button" onClick={onToggle} aria-expanded={open} aria-controls={`${id}-list`}
         className={cx(
-          "flex h-9 w-full items-center gap-2 rounded-md px-3 text-[11px] font-semibold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+          "flex h-9 w-full items-center gap-2 rounded-md px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
           current && !open ? "text-white" : "text-sidebar-ink/70 hover:text-white",
         )}>
         <span className="flex-1 text-left">{section.label}</span>
         {rolled && (
-          <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold normal-case leading-5 tracking-normal text-accent-ink tabular-nums">
+          <span className="rounded-full bg-accent px-1.5 text-xs font-semibold leading-5 tracking-normal text-accent-ink tabular-nums">
             {rolled}<span className="sr-only"> waiting</span>
           </span>
         )}
@@ -167,7 +167,7 @@ export function RailSection({ section, current, open, onOpen, onClose, ...link }
         <Icon name={section.icon} className={cx("size-4 shrink-0", current ? "text-accent" : "text-sidebar-ink/80")} />
         <span className="sr-only">{section.label}</span>
         {rolled && (
-          <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-4 text-accent-ink tabular-nums">
+          <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-accent px-1 text-center text-xs font-semibold leading-4 text-accent-ink tabular-nums">
             {rolled}<span className="sr-only"> waiting</span>
           </span>
         )}
@@ -175,7 +175,7 @@ export function RailSection({ section, current, open, onOpen, onClose, ...link }
       {open && (
         <div ref={panel} id={`${id}-fly`} role="group" aria-label={`${section.label} modules`} style={{ top }}
           className="fixed left-[4.5rem] z-50 w-60 rounded-lg border border-white/10 bg-sidebar p-2 shadow-pop">
-          <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-ink/70">{section.label}</p>
+          <p className="px-3 pb-1 pt-1 text-xs font-semibold text-sidebar-ink/70">{section.label}</p>
           <ul className="space-y-0.5">
             {section.items.map((item) => (
               <NavLink key={item.label} item={item} {...link} collapsed={false} onNavigate={() => { onClose(); link.onNavigate?.(); }} />

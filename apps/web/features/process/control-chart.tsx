@@ -63,18 +63,18 @@ export function ControlChart({ chart }: { chart: ProcessChart }) {
           {scale.ticks.map((v) => (
             <g key={v}>
               <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} className="stroke-line" strokeWidth={1} />
-              <text x={PAD.l - 8} y={y(v)} dy="0.32em" textAnchor="end" className="fill-ink-muted text-[11px] tabular-nums">{fmtNum(v)}</text>
+              <text x={PAD.l - 8} y={y(v)} dy="0.32em" textAnchor="end" className="fill-ink-muted text-xs tabular-nums">{fmtNum(v)}</text>
             </g>
           ))}
           {timeTicks(t0, t1).map((t) => (
-            <text key={t} x={x(t)} y={H - 8} textAnchor="middle" className="fill-ink-muted text-[11px] tabular-nums">{fmtTick(t, span)}</text>
+            <text key={t} x={x(t)} y={H - 8} textAnchor="middle" className="fill-ink-muted text-xs tabular-nums">{fmtTick(t, span)}</text>
           ))}
           {lines.map((l) => (
             <g key={l.label}>
               <line x1={PAD.l} x2={W - PAD.r} y1={y(l.v)} y2={y(l.v)} strokeWidth={l.kind === "spec" ? 1.5 : 1}
                 strokeDasharray={l.kind === "control" ? "5 4" : l.kind === "center" ? "2 3" : undefined}
                 className={l.kind === "spec" ? "stroke-danger" : "stroke-ink-faint"} />
-              <text x={W - PAD.r + 6} y={y(l.v)} dy="0.32em" className={l.kind === "spec" ? "fill-danger text-[11px] font-medium" : "fill-ink-muted text-[11px]"}>
+              <text x={W - PAD.r + 6} y={y(l.v)} dy="0.32em" className={l.kind === "spec" ? "fill-danger text-xs font-medium" : "fill-ink-muted text-xs"}>
                 {l.label} {fmtNum(l.v)}
               </text>
             </g>

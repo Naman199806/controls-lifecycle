@@ -26,7 +26,7 @@ function CheckRow({ c }: { c: DoctorCheck }) {
       <Mark ok={c.ok} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <span className="font-mono text-[13px] text-ink">{c.name}</span>
+          <span className="font-mono text-sm text-ink">{c.name}</span>
           <span className={c.ok ? "text-sm text-ink-muted" : "text-sm font-medium text-danger"}>
             <span className="sr-only">{c.ok ? "Pass: " : "Fail: "}</span>{c.detail}
           </span>

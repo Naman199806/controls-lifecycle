@@ -357,7 +357,7 @@ function TourOverlay({ steps, index, device, dispatch, onFinish }: {
         style={place?.mode === "popover" ? { top: place.top, left: place.left } : undefined}>
         {sheet && <div aria-hidden className="mx-auto mb-2 h-1 w-10 rounded-full bg-line-strong" />}
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-accent-strong tabular-nums">{progress}</p>
+          <p className="text-xs font-medium text-accent-strong tabular-nums">{progress}</p>
           <div className="-mr-2 flex items-center gap-1">
             {!API_CONFIGURED && (
               <Button variant="ghost" size="sm" onClick={resetDemo} className="h-10 md:h-8"

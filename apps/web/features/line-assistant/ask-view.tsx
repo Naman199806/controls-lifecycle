@@ -21,7 +21,7 @@ function NumberChip({ text, n, label }: { text: string; n: number | undefined; l
   return (
     <a href={`#ask-src-${n}`} title={label ? `From: ${label}` : undefined} aria-label={`${text}, from source ${n}`}
       className="inline-flex items-baseline gap-0.5 rounded bg-accent-soft px-1 font-semibold tabular-nums text-ink underline decoration-accent decoration-1 underline-offset-2 hover:bg-surface-sunken">
-      {text}<sup className="font-mono text-[10px] font-normal text-accent-strong">{n}</sup>
+      {text}<sup className="font-mono text-xs font-normal text-accent-strong">{n}</sup>
     </a>
   );
 }
@@ -81,7 +81,7 @@ export function AnswerView({ a, role = null, lineId }: { a: LineAnswer; role?: R
         {state === "cited" && <SourceChips a={a} />}
         {a.evidence.length > 0 && (
           <>
-            <h2 className="mt-3 text-xs font-medium uppercase tracking-wide text-ink-muted">Evidence</h2>
+            <h2 className="mt-3 text-xs font-medium text-ink-muted">Evidence</h2>
             <ul className="divide-y divide-line">
               {a.evidence.map((e, i) => <EvidenceLine key={i} e={e} nums={nums} labels={labels} />)}
             </ul>
@@ -192,7 +192,7 @@ export function AskView({ lineId, lineName }: { lineId: string; lineName: string
             </div>
           </form>
           <div className="mt-3 border-t border-line pt-3">
-            <h2 className="text-xs font-medium uppercase tracking-wide text-ink-muted">Suggested questions</h2>
+            <h2 className="text-xs font-medium text-ink-muted">Suggested questions</h2>
             {sugg.error != null ? <ErrorNotice error={sugg.error} /> : !sugg.data ? <Skeleton className="mt-2 h-10 w-full" /> : (
               <div className="mt-2 flex flex-wrap gap-2">
                 {suggestions.map((s) => (

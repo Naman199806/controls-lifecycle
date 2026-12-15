@@ -28,15 +28,15 @@ function renderInline(x: Inline, citations: Map<string, Citation>) {
   switch (x.type) {
     case "text": return x.text;
     case "bold": return <strong className="font-semibold">{x.text}</strong>;
-    case "code": return <code className="rounded bg-surface-sunken px-1 font-mono text-[13px]">{x.text}</code>;
+    case "code": return <code className="rounded bg-surface-sunken px-1 font-mono text-sm">{x.text}</code>;
     case "link": return <a href={x.href} target="_blank" rel="noopener noreferrer" className="text-info underline underline-offset-2">{x.text}</a>;
     case "rule": {
       const c = citations.get(x.id);
       const href = c ? safeHref(c.source_url) : null;
       const title = c ? `${c.source_note}${c.synthetic ? " (synthetic rule)" : ""}` : undefined;
       return href
-        ? <a href={href} target="_blank" rel="noopener noreferrer" title={title} className="font-mono text-[13px] text-info underline underline-offset-2">{x.id}</a>
-        : <span title={title} className="font-mono text-[13px]">{x.id}</span>;
+        ? <a href={href} target="_blank" rel="noopener noreferrer" title={title} className="font-mono text-sm text-info underline underline-offset-2">{x.id}</a>
+        : <span title={title} className="font-mono text-sm">{x.id}</span>;
     }
   }
 }

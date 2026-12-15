@@ -90,12 +90,12 @@ function HelpPanel({ path, onClose }: { path: string; onClose: () => void }) {
             className="h-9 rounded-md border border-line px-3 text-sm text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">Close</button>
         </div>
         <section className="mt-4" aria-labelledby="help-purpose">
-          <h3 id="help-purpose" className="text-xs font-semibold uppercase tracking-wide text-ink-muted">What this page is for</h3>
+          <h3 id="help-purpose" className="text-xs font-semibold text-ink-muted">What this page is for</h3>
           <p data-testid="help-purpose" className="mt-1 text-sm text-ink">{help.purpose}</p>
         </section>
         {help.steps && (
           <section className="mt-4" aria-labelledby="help-steps">
-            <h3 id="help-steps" className="text-xs font-semibold uppercase tracking-wide text-ink-muted">How to do the main thing</h3>
+            <h3 id="help-steps" className="text-xs font-semibold text-ink-muted">How to do the main thing</h3>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-ink">
               {help.steps.map((s) => <li key={s} data-testid="help-step">{s}</li>)}
             </ol>
@@ -103,7 +103,7 @@ function HelpPanel({ path, onClose }: { path: string; onClose: () => void }) {
         )}
         {!!help.terms?.length && (
           <section className="mt-4" aria-labelledby="help-terms">
-            <h3 id="help-terms" className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Words used here</h3>
+            <h3 id="help-terms" className="text-xs font-semibold text-ink-muted">Words used here</h3>
             <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink">
               {help.terms.map((t) => <li key={t}><Explain term={t} /></li>)}
             </ul>

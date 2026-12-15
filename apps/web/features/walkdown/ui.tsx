@@ -87,7 +87,7 @@ export function BigButton({ tone = "secondary", className, ...rest }:
 /** Small "From PLC file" / "Seen in walkdown" provenance tag. */
 export function SourceTag({ kind }: { kind: "plc" | "walkdown" }) {
   return (
-    <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+    <span className="text-xs font-semibold text-ink-muted">
       {kind === "plc" ? "From PLC file" : "Seen in walkdown"}
     </span>
   );

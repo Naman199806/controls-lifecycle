@@ -137,7 +137,7 @@ function Projects({ c }: { c: Cockpit }) {
 function ChangeList({ title, rows, empty }: { title: string; rows: CockpitChange[]; empty: string | null }) {
   return (
     <div>
-      <h3 className="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">{title}</h3>
+      <h3 className="px-4 pt-3 text-xs font-semibold text-ink-muted">{title}</h3>
       {rows.length === 0 ? <p className="px-4 py-2 text-sm text-ink-muted">{empty}</p> : (
         <ul className="divide-y divide-line">
           {rows.map((r) => (

@@ -60,7 +60,7 @@ export function WorkPage({ line, plant, machines }: LineCtx) {
         action={<ButtonLink href={newIncidentHref({})} variant="primary">Log a stop</ButtonLink>} />
       <LineTabs lineId={line.id} />
       {work.data ? <Answer tone={all.some((i) => i.open && i.kind === "stop") ? "bad" : "neutral"}>{workAnswer(all)}</Answer>
-        : <div className="mb-4 h-16 animate-pulse rounded-lg bg-surface-sunken" />}
+        : <div className="mb-4 h-16 rounded-lg bg-surface-sunken" />}
 
       <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filter the work">
         <Chip on={filter.open} onClick={() => toggle("open")} count={work.data ? counts.open : null}>Open</Chip>

@@ -59,7 +59,7 @@ export function MatrixView() {
         {saveError != null && <ErrorNotice error={saveError} />}
         {groups.map((g) => (
           <section key={g.id} aria-labelledby={`perm-${g.id}`}>
-            <h3 id={`perm-${g.id}`} className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">{g.label}</h3>
+            <h3 id={`perm-${g.id}`} className="mb-1 text-xs font-semibold text-ink-muted">{g.label}</h3>
             <div className="overflow-x-auto rounded-lg border border-line">
               <table className="w-full min-w-[40rem] border-collapse text-sm">
                 <thead><tr><Th>What</Th>{data.roles.map((r) => <Th key={r.id} className="text-center">{r.label}</Th>)}</tr></thead>

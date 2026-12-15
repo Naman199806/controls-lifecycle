@@ -61,7 +61,7 @@ export function EquipmentPage({ line, plant, machines, machinesError, reloadMach
         action={<ButtonLink href={newIncidentHref(selected ? { machineId: selected.id, source: "machine" } : {})} variant="primary">Log a stop</ButtonLink>} />
       <LineTabs lineId={line.id} />
       {summary ? <Answer tone={summary.state === "stopped" ? "bad" : summary.state === "running" ? "good" : "neutral"}>{summary.text}.</Answer>
-        : <div className="mb-4 h-16 animate-pulse rounded-lg bg-surface-sunken" />}
+        : <div className="mb-4 h-16 rounded-lg bg-surface-sunken" />}
 
       {machinesError != null ? <ErrorNotice error={machinesError} /> : !tree ? <SkeletonRows rows={4} label="Loading machines" /> : tree.length === 0 ? (
         <EmptyState title="No machines on this line yet" body="Add the first machine below, then upload its PLC project to list its components."
@@ -122,7 +122,7 @@ function MachinePanel({ machine, row }: { machine: Machine; row: TreeMachine }) 
         <Link className="text-accent-strong hover:underline" href={`${m}/history`}>History</Link>
       </nav>
       <div className="border-t border-line px-4 py-3">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">Components</h3>
+        <h3 className="mb-2 text-xs font-semibold text-ink-muted">Components</h3>
         <ComponentList machineId={machine.id} />
       </div>
     </section>

@@ -134,7 +134,7 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
         <ul ref={list} id={listId} role="listbox" aria-label="Search results" className="min-h-0 flex-1 overflow-y-auto py-1">
           {grouped.map((g) => (
             <li key={g.key} role="presentation">
-              <p aria-hidden className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">
+              <p aria-hidden className="px-3 pb-1 pt-2 text-xs font-semibold text-ink-faint">
                 {g.label}
               </p>
               <ul role="group" aria-label={g.label}>
@@ -143,7 +143,7 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
                     onMouseEnter={() => setActive(n)} onMouseDown={(e) => e.preventDefault()} onClick={() => go(item)}
                     className={cx("mx-1 flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5",
                       n === current ? "bg-accent-soft text-ink" : "text-ink")}>
-                    <span className={cx("min-w-0 flex-1 truncate", (item.kind === "catalog" || item.kind === "fault") && !item.label.includes(" ") ? "font-mono text-[13px]" : "text-sm")}>
+                    <span className={cx("min-w-0 flex-1 truncate", (item.kind === "catalog" || item.kind === "fault") && !item.label.includes(" ") ? "font-mono text-sm" : "text-sm")}>
                       {item.label}
                     </span>
                     {item.sublabel && <span className="max-w-[50%] shrink-0 truncate text-xs text-ink-muted">{item.sublabel}</span>}

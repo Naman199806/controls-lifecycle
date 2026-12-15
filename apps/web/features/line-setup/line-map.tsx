@@ -27,15 +27,15 @@ export function LineMap({ stations, label = "Line map" }: { stations: SetupStati
             <g key={n.id} data-station={n.name} data-bottleneck={n.bottleneck ? "true" : "false"}>
               <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8}
                 className={n.bottleneck ? "fill-accent-soft stroke-accent-strong" : "fill-surface-sunken stroke-line-strong"} strokeWidth={n.bottleneck ? 2.5 : 1} />
-              <text x={n.x + 10} y={n.y + 21} className="fill-ink text-[13px] font-semibold">{clip(n.name, 17)}</text>
-              {n.bottleneck && <text x={n.x + n.w - 8} y={n.y + 21} textAnchor="end" className="fill-accent-strong text-[10px] font-semibold uppercase">Bottleneck</text>}
+              <text x={n.x + 10} y={n.y + 21} className="fill-ink text-sm font-semibold">{clip(n.name, 17)}</text>
+              {n.bottleneck && <text x={n.x + n.w - 8} y={n.y + 21} textAnchor="end" className="fill-accent-strong text-xs font-semibold">Bottleneck</text>}
               {n.machines.map((m) => (
                 <g key={m.id}>
                   <rect x={m.x} y={m.y} width={m.w} height={m.h} rx={5} className="fill-surface stroke-line" />
-                  <text x={m.x + 8} y={m.y + 17} className="fill-ink text-[12px]">{clip(m.name, 19)}</text>
+                  <text x={m.x + 8} y={m.y + 17} className="fill-ink text-xs">{clip(m.name, 19)}</text>
                 </g>
               ))}
-              {n.buffer != null && n.buffer > 0 && <text x={n.x + n.w + 22} y={n.y + 52} textAnchor="middle" className="fill-ink-muted text-[10px]">buffer {n.buffer}</text>}
+              {n.buffer != null && n.buffer > 0 && <text x={n.x + n.w + 22} y={n.y + 52} textAnchor="middle" className="fill-ink-muted text-xs">buffer {n.buffer}</text>}
             </g>
           ))}
         </svg>

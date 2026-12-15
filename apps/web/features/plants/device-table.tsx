@@ -36,7 +36,7 @@ export function DeviceTable({ rows, total, selected, onSelect, scoreSort, onScor
               <Th>On shelf</Th>
               <Th>Firmware</Th>
               <Th aria-sort={scoreSort === "asc" ? "ascending" : scoreSort === "desc" ? "descending" : "none"}>
-                <button type="button" onClick={onScoreSort} className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-ink">
+                <button type="button" onClick={onScoreSort} className="inline-flex items-center gap-1 hover:text-ink">
                   Risk<span aria-hidden>{scoreSort === "desc" ? "▼" : scoreSort === "asc" ? "▲" : "↕"}</span>
                 </button>
               </Th>

@@ -106,7 +106,7 @@ function PagesTab({ plantId, o, reload }: { plantId: string; o: Overview; reload
         <Card><CardHeader title="Pages" subtitle="Every page is readable by everyone in the plant." />
           <div className="space-y-3 p-4">
             {(["plant", "line", "machine", "free"] as const).map((k) => byKind(k).length > 0 && (
-              <div key={k}><h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-ink-muted">{k === "free" ? "Other pages" : `${KIND_LABEL[k]} pages`}</h3>
+              <div key={k}><h3 className="mb-1 text-xs font-medium text-ink-muted">{k === "free" ? "Other pages" : `${KIND_LABEL[k]} pages`}</h3>
                 <ul className="space-y-1">{byKind(k).map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-2 text-sm" data-testid="page-row">
                     <Link href={`/book/${enc(p.id)}`} className="font-medium text-accent-strong hover:underline">{p.title}</Link>

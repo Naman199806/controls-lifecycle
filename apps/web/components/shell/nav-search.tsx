@@ -61,7 +61,7 @@ export function NavSearch({ query, onQuery, items, lineId, onNavigate, shortcut 
         }}
         className="h-8 w-full rounded-md border border-white/10 bg-sidebar-active/40 pl-7 pr-7 text-sm text-white placeholder:text-sidebar-ink/60 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent [&::-webkit-search-cancel-button]:hidden" />
       {shortcut && !query && (
-        <kbd aria-hidden className="pointer-events-none absolute right-5 top-1.5 rounded border border-white/15 px-1 font-mono text-[10px] leading-4 text-sidebar-ink/60">/</kbd>
+        <kbd aria-hidden className="pointer-events-none absolute right-5 top-1.5 rounded border border-white/15 px-1 font-mono text-xs leading-4 text-sidebar-ink/60">/</kbd>
       )}
       <span id={`${listId}-hint`} className="sr-only">Type a module name; Enter opens the first match.</span>
       <span aria-live="polite" className="sr-only">{query ? `${hits.length} ${hits.length === 1 ? "module" : "modules"} match` : ""}</span>

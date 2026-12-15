@@ -62,14 +62,14 @@ export function ReplacementCheck({ device, controllerFirmware }: { device: Devic
           <div><RuleVerdictBadge verdict={verdict} /></div>
           {verdict.reasons && verdict.reasons.length > 0 && (
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Reasons</h3>
+              <h3 className="text-xs font-semibold text-ink-muted">Reasons</h3>
               <ul className="mt-1 ml-5 list-disc text-sm">
                 {verdict.reasons.map((r, i) => <li key={i}>{r}</li>)}
               </ul>
             </div>
           )}
           <div>
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Cited rules</h3>
+            <h3 className="mb-1 text-xs font-semibold text-ink-muted">Cited rules</h3>
             <CitationList citations={verdict.citations} />
           </div>
         </div>

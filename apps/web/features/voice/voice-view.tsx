@@ -112,7 +112,7 @@ export function VoiceView({ lineId, lineName, plantName, machines }: {
     <div className="flex min-h-[calc(100dvh-8rem)] flex-col">
       <header className="mb-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium uppercase tracking-wide text-ink-muted">{t("title", lang)} · {plantName}</p>
+          <p className="truncate text-xs font-medium text-ink-muted">{t("title", lang)} · {plantName}</p>
           <h1 className="truncate text-xl font-semibold text-ink">{lineName}</h1>
         </div>
         <Link href="/voice" className="inline-flex min-h-10 shrink-0 items-center rounded-md border border-line-strong bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-sunken">

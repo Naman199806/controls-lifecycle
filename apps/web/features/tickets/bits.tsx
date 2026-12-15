@@ -24,7 +24,7 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 export function Avatar({ person, role }: { person: Person; role?: string }) {
   return (
     <span title={role ? `${role}: ${person.name}` : person.name} aria-label={role ? `${role}: ${person.name}` : person.name}
-      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-semibold text-accent-strong ring-1 ring-surface">
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent-strong ring-1 ring-surface">
       {initials(person.name)}
     </span>
   );

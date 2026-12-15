@@ -91,7 +91,7 @@ export function MeetingBoardView({ board, big = false, onReload }: { board: Meet
         )}
         {!big && board.incident_actions.length > 0 && (
           <div className="border-t border-line px-4 py-3">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-muted">Open incident items on this line</p>
+            <p className="mb-2 text-xs font-medium text-ink-muted">Open incident items on this line</p>
             <ul className="space-y-1.5">
               {board.incident_actions.map((x) => (
                 <li key={x.id} className="flex flex-wrap items-center gap-2 text-sm">

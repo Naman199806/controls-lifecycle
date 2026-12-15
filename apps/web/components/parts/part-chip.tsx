@@ -36,7 +36,7 @@ export function PartChip({ catalog, plantId, alternate, noReserve, label, href, 
   return (
     <span data-part-chip={catalog} className={cx("inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 align-baseline", className)}>
       {href ? <Link href={href} className="hover:underline"><CatalogNo>{text}</CatalogNo></Link> : <CatalogNo>{text}</CatalogNo>}
-      {s.state === "loading" && <span role="status" aria-label={`Loading stock of ${catalog}`} className="inline-block h-4 w-24 animate-pulse rounded bg-surface-sunken align-middle" />}
+      {s.state === "loading" && <span role="status" aria-label={`Loading stock of ${catalog}`} className="inline-block h-4 w-24 rounded bg-surface-sunken align-middle" />}
       {s.state === "error" && <Badge tone="neutral">stock not available</Badge>}
       {s.state === "done" && (() => {
         const c = chipState(s.item, alternate && alt.state === "done" ? alt.item : null);

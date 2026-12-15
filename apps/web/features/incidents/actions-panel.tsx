@@ -54,7 +54,7 @@ export function ActionsPanel({ incidentId, actions, labels, readOnly, draft, onC
                     {a.status === "open" && a.deferred_reason ? "Deferred" : a.status === "done" ? "Done" : a.status === "cancelled" ? "Cancelled" : "Open"}
                   </Badge>
                   {a.source_event_id && labels.get(a.source_event_id) && (
-                    <a href={`#event-${a.source_event_id}`} className="font-mono text-[11px] text-ink-faint hover:text-ink">from {labels.get(a.source_event_id)}</a>
+                    <a href={`#event-${a.source_event_id}`} className="font-mono text-xs text-ink-faint hover:text-ink">from {labels.get(a.source_event_id)}</a>
                   )}
                 </div>
                 <p className={cx("mt-1 text-sm text-ink", a.status !== "open" && "text-ink-muted")}>{a.title}</p>

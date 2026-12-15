@@ -83,7 +83,7 @@ function ListField({ label, hint, values, editable, onChange, empty }: {
   if (!editable) {
     return (
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{label}</p>
+        <p className="text-xs font-medium text-ink-muted">{label}</p>
         {values.length ? <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">{values.map((v, i) => <li key={i}>{v}</li>)}</ul>
           : <p className="mt-1 text-sm text-ink-faint">{empty}</p>}
       </div>
@@ -104,7 +104,7 @@ function HazardsCard({ sop, doc, base, editable, onChange }: { sop: Sop; doc: So
       <CardHeader title="Before you start" subtitle="Hazards and PPE come first. No approval without them." />
       <div className="grid gap-4 px-4 py-3 md:grid-cols-2">
         <div className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Hazards</p>
+          <p className="text-xs font-medium text-ink-muted">Hazards</p>
           {doc.hazards.length === 0 && <p className="text-sm text-danger">No hazards listed.</p>}
           <ul className="space-y-2">
             {doc.hazards.map((h, i) => (
@@ -246,7 +246,7 @@ export function SopView({ sop, onChange, plantId }: { sop: Sop; onChange: (s: So
               <div className="grid gap-4 px-4 py-3 md:grid-cols-2">
                 <ListField label="Tools" values={doc.tools} editable={editable} empty="No tools listed." onChange={(tools) => change({ ...doc, tools })} />
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Parts</p>
+                  <p className="text-xs font-medium text-ink-muted">Parts</p>
                   {doc.parts.length === 0 ? <p className="mt-1 text-sm text-ink-faint">No parts.</p> : (
                     <ul className="mt-1 space-y-3">
                       {doc.parts.map((p, i) => (

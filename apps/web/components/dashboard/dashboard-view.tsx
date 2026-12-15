@@ -192,7 +192,7 @@ export function FirstRunCard({ pendingReview = null }: { pendingReview?: number 
   return (
     <div className="space-y-4">
       <Card className="px-5 py-6 md:px-8 md:py-8">
-        <p className="text-xs font-medium uppercase tracking-wide text-accent-strong">Get started</p>
+        <p className="text-xs font-medium text-accent-strong">Get started</p>
         <h2 className="mt-1 text-lg font-semibold text-ink">Add your first devices</h2>
         <p className="mt-1 max-w-xl text-sm text-ink-muted">
           Racklore reads controller project exports and nameplate photos to build your installed base, then shows

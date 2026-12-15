@@ -323,7 +323,7 @@ export function PipelineView() {
       {error != null && <ErrorNotice error={error} />}
       {exportError != null && <ErrorNotice error={exportError} />}
 
-      {sum.data ? <Deck s={sum.data} /> : !sum.error && <div className="h-40 animate-pulse rounded-lg bg-surface-sunken" aria-hidden />}
+      {sum.data ? <Deck s={sum.data} /> : !sum.error && <div className="h-40 rounded-lg bg-surface-sunken" aria-hidden />}
       {sum.data && <Due s={sum.data} selected={selected} onOpen={open} />}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">

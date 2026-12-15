@@ -110,7 +110,7 @@ function PartsPanel({ trace, machineId, avail }: { trace: FaultTrace; machineId:
                 </div>
                 <Badge tone={EFFECT_TONE[p.effect]}>{EFFECT_LABEL[p.effect]}</Badge>
               </div>
-              <p className="font-mono text-[11px] text-ink-faint">{p.addresses.join(", ")} · {p.tags.join(", ")}</p>
+              <p className="font-mono text-xs text-ink-faint">{p.addresses.join(", ")} · {p.tags.join(", ")}</p>
               {a ? (
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <StatusPill status={a.lifecycle.status} label={a.lifecycle.label} />
@@ -156,7 +156,7 @@ function ExplainCard({ phase, onExplain, canExplain }: { phase: Phase<Explanatio
               {e.right_now && <p className="text-sm text-ink"><span className="font-semibold">Right now: </span>{e.right_now.replace(/^Right now:?\s*/i, "")}</p>}
               {e.checks.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">What to look at</p>
+                  <p className="text-xs font-semibold text-ink-muted">What to look at</p>
                   <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">{e.checks.map((c, i) => <li key={i}>{c}</li>)}</ol>
                 </div>
               )}

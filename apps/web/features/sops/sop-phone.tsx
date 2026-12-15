@@ -18,7 +18,7 @@ export function SopPhone({ sop, fullHref }: { sop: Sop; fullHref: string }) {
         <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm font-medium text-danger">Not approved: do not use as a work instruction.</p>
       )}
       <div>
-        <p className="text-xs uppercase tracking-wide text-ink-muted">{KIND_LABEL[sop.kind]} · v{sop.version}{sop.fault_code ? ` · ${sop.fault_code}` : ""}</p>
+        <p className="text-xs text-ink-muted">{KIND_LABEL[sop.kind]} · v{sop.version}{sop.fault_code ? ` · ${sop.fault_code}` : ""}</p>
         <h1 className="text-xl font-semibold text-ink">{sop.title}</h1>
         {sop.machine_name && <p className="text-sm text-ink-muted">{sop.machine_name}</p>}
       </div>
@@ -27,15 +27,15 @@ export function SopPhone({ sop, fullHref }: { sop: Sop; fullHref: string }) {
         <Card className="space-y-3 px-4 py-4">
           <h2 className="text-base font-semibold">Before you start</h2>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Hazards</p>
+            <p className="text-xs font-medium text-ink-muted">Hazards</p>
             <ul className="mt-1 space-y-1.5">{sop.doc.hazards.map((h, i) => <li key={i} className="text-base"><Badge tone="danger">{h.kind.replace("_", " ")}</Badge> {h.text}</li>)}</ul>
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Wear</p>
+            <p className="text-xs font-medium text-ink-muted">Wear</p>
             <p className="text-base">{sop.doc.ppe.join(", ") || "—"}</p>
           </div>
-          {sop.doc.tools.length > 0 && <div><p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Bring</p><p className="text-base">{sop.doc.tools.join(", ")}</p></div>}
-          {sop.doc.parts.length > 0 && <div><p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Parts</p>
+          {sop.doc.tools.length > 0 && <div><p className="text-xs font-medium text-ink-muted">Bring</p><p className="text-base">{sop.doc.tools.join(", ")}</p></div>}
+          {sop.doc.parts.length > 0 && <div><p className="text-xs font-medium text-ink-muted">Parts</p>
             <ul>{sop.doc.parts.map((p, i) => <li key={i}><PartChip catalog={p.catalog} /> × {p.qty}</li>)}</ul></div>}
           {sop.doc.photo && <Link className="block text-sm text-accent-strong underline" href={photoHref(sop.doc.photo.incident_id, sop.doc.photo.event_id)}>Picture: {sop.doc.photo.caption || "open"}</Link>}
         </Card>

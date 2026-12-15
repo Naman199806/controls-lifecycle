@@ -204,9 +204,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   const dir = prefs.sort?.id === c.id ? prefs.sort.dir : null;
                   return (
                     <th key={c.id} scope="col" aria-sort={dir ? (dir === "asc" ? "ascending" : "descending") : c.sortable === false ? undefined : "none"}
-                      className={cx("sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface-sunken px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted", c.numeric ? "text-right" : "text-left")}>
+                      className={cx("sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface-sunken px-3 py-2 text-xs font-semibold text-ink-muted", c.numeric ? "text-right" : "text-left")}>
                       {c.sortable === false ? headerLabel(c) : (
-                        <button type="button" onClick={() => sortBy(c)} className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-ink">
+                        <button type="button" onClick={() => sortBy(c)} className="inline-flex items-center gap-1 hover:text-ink">
                           {headerLabel(c)}<span aria-hidden className="w-3 text-accent-strong">{dir === "asc" ? "↑" : dir === "desc" ? "↓" : ""}</span>
                         </button>
                       )}

@@ -41,7 +41,7 @@ function Steps({ people }: { people: Person[] }) {
                 <div className="divide-y divide-line">
                   {groupOwned(owned.data.items).map((g) => (
                     <section key={g.kind} aria-label={g.label} className="px-4 py-2.5">
-                      <h3 className="text-xs uppercase tracking-wide text-ink-muted">{g.label} ({g.items.length})</h3>
+                      <h3 className="text-xs text-ink-muted">{g.label} ({g.items.length})</h3>
                       <ul className="mt-1 space-y-0.5 text-sm text-ink">{g.items.map((o) => <li key={o.id}>{o.kind === "stewardship" ? `${o.title} of a line` : o.title}</li>)}</ul>
                     </section>
                   ))}

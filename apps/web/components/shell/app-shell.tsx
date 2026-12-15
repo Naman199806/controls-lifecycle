@@ -223,7 +223,7 @@ function TopBarReview() {
   return (
     <Link href="/review" className="ml-auto flex h-10 items-center gap-1.5 rounded-md px-2 text-sm text-sidebar-ink hover:bg-sidebar-active hover:text-white">
       <Icon name="review" />
-      <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-5 text-accent-ink tabular-nums">{label}</span>
+      <span className="rounded-full bg-accent px-1.5 text-xs font-semibold leading-5 text-accent-ink tabular-nums">{label}</span>
       <span className="sr-only">pending reviews</span>
     </Link>
   );
@@ -232,7 +232,7 @@ function TopBarReview() {
 function PhoneBar({ items, pathname, onSearch, onMore, moreOpen }: {
   items: ReturnType<typeof phoneBar>; pathname: string; onSearch: () => void; onMore: () => void; moreOpen: boolean;
 }) {
-  const BTN = "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
+  const BTN = "flex h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
   return (
     <nav data-shell-chrome aria-label="Phone" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-white/5 bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
       {items.map((p) => {

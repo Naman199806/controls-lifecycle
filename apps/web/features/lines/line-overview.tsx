@@ -77,10 +77,10 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
           {answer.text}
         </Answer>
       )}
-      <p className="-mt-2 mb-4 flex flex-wrap items-center gap-2 text-sm text-ink-muted" aria-label="Status now">
+      <p className={`andon ${now?.state === "running" ? "andon-run" : now?.state === "stopped" ? "andon-stop" : now?.state === "idle" ? "andon-warn" : ""} mb-4 flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface py-2 pl-5 pr-3 text-sm text-ink-muted`} aria-label="Status now">
         <span className="font-medium text-ink">Now:</span>
         {now ? <Link href={`/lines/${enc(line.id)}/equipment`} className="hover:underline"><StatusDot state={now.state} label={now.text} /></Link>
-          : live.error != null ? "No live signal" : <span className="inline-block h-4 w-48 animate-pulse rounded bg-surface-sunken" />}
+          : live.error != null ? "No live signal" : <span className="inline-block h-4 w-48 rounded bg-surface-sunken" />}
       </p>
 
       {home.data && (

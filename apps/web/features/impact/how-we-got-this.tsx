@@ -44,7 +44,7 @@ export function ImpactMethod({ impact: r }: { impact: ImpactResult }) {
         <dl className="grid gap-3 sm:grid-cols-2">
           {[r.baseline, r.pilot].map((s) => (
             <div key={s.label} className="rounded-md bg-surface-sunken px-3 py-2">
-              <dt className="text-xs uppercase tracking-wide text-ink-muted">{s.label.toLowerCase().startsWith("base") ? <Explain term="baseline" /> : <Explain term="pilot_window" />} window</dt>
+              <dt className="text-xs text-ink-muted">{s.label.toLowerCase().startsWith("base") ? <Explain term="baseline" /> : <Explain term="pilot_window" />} window</dt>
               <dd className="mt-1 tabular-nums text-ink">
                 {s.start} to {s.end} <span className="text-ink-muted">({s.days} days)</span>
               </dd>
@@ -57,7 +57,7 @@ export function ImpactMethod({ impact: r }: { impact: ImpactResult }) {
         <p className="text-xs text-ink-muted">Records used: {SOURCE_LABEL[r.source]}.</p>
 
         <section aria-label="Figures">
-          <h3 className="text-xs uppercase tracking-wide text-ink-muted">Each number and its arithmetic</h3>
+          <h3 className="text-xs text-ink-muted">Each number and its arithmetic</h3>
           <ul className="mt-2 divide-y divide-line">
             {r.figures.map((f) => (
               <li key={f.key} className="py-2">
@@ -68,14 +68,14 @@ export function ImpactMethod({ impact: r }: { impact: ImpactResult }) {
                       : `${minutesText(f.value)} ${f.unit === "minutes" ? "min" : "min a month"}`}
                   </span>
                 </div>
-                <p className="mt-0.5 break-words font-mono text-[12px] text-ink-muted">{f.formula}</p>
+                <p className="mt-0.5 break-words font-mono text-xs text-ink-muted">{f.formula}</p>
               </li>
             ))}
           </ul>
         </section>
 
         <section aria-label="Checks">
-          <h3 className="text-xs uppercase tracking-wide text-ink-muted">Checks, shown whether they pass or not</h3>
+          <h3 className="text-xs text-ink-muted">Checks, shown whether they pass or not</h3>
           <ul className="mt-2 space-y-2">
             {r.checks.map((c) => (
               <li key={c.key} className="flex items-start gap-2">

@@ -76,7 +76,7 @@ function KeyStatus({ k }: { k: ApiKey }) {
 }
 
 function Scopes({ scopes }: { scopes: string[] }) {
-  return <span className="flex flex-wrap gap-1">{scopes.map((s) => <span key={s} className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-[11px] text-ink-muted">{s}</span>)}</span>;
+  return <span className="flex flex-wrap gap-1">{scopes.map((s) => <span key={s} className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-xs text-ink-muted">{s}</span>)}</span>;
 }
 
 export function ApiKeysView() {

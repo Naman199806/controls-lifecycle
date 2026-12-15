@@ -10,12 +10,12 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* Surfaces and text */
-  --color-canvas: #f5f6f8;        /* page background */
+  --color-canvas: #f4f5f6;        /* page background */
   --color-surface: #ffffff;       /* cards, tables, panels */
   --color-surface-sunken: #eef0f3;/* table header, inset areas */
-  --color-sidebar: #0f1720;       /* app shell */
+  --color-sidebar: #12161a;       /* app shell */
   --color-sidebar-ink: #c9d1db;
-  --color-sidebar-active: #1d2733;
+  --color-sidebar-active: #1f262d;
   --color-line: #dde1e7;          /* default border */
   --color-line-strong: #c3c9d2;
   --color-ink: #121820;           /* primary text */
@@ -50,8 +50,8 @@
 
   /* Shape and depth */
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --shadow-card: 0 1px 2px rgb(16 24 32 / 0.06), 0 1px 1px rgb(16 24 32 / 0.04);
   --shadow-pop: 0 8px 24px rgb(16 24 32 / 0.14);
 }
@@ -92,3 +92,28 @@ body:has([data-bare-page]):not(:has([data-bare-page][hidden], [data-bare-page][s
     left: 0;
   }
 }
+
+/* Brief 209: one easing curve; color, background, border, opacity and transform only. */
+@theme {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+button, a, [role="button"], [role="tab"], [role="menuitem"] {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out-soft);
+}
+button:active:not(:disabled) { transform: scale(0.98); }
+
+/* Andon status stripe (brief 209): a thin left edge meaning running / degraded / stopped.
+   The only coloured edge in the app. Real status only: line cards, machine cards, ticket header. */
+.andon { position: relative; }
+.andon::before {
+  content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px;
+  border-start-start-radius: inherit; border-end-start-radius: inherit; background: var(--andon, transparent);
+}
+.andon-run { --andon: var(--color-status-active); }
+.andon-warn { --andon: var(--color-status-eol); }
+.andon-stop { --andon: var(--color-status-discontinued); }
+
+/* Measurements read in mono, tabular. */
+.measure { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

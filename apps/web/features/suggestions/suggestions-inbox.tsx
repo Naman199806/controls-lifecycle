@@ -57,7 +57,7 @@ function Records({ item }: { item: Suggestion }) {
             <li key={c.ref} className="flex flex-wrap items-baseline gap-x-2">
               <span className="text-xs text-ink-muted">{refKind(c.ref)}</span>
               <span className="text-ink">{c.label}</span>
-              <span className="break-all font-mono text-[11px] text-ink-faint">{c.ref}</span>
+              <span className="break-all font-mono text-xs text-ink-faint">{c.ref}</span>
             </li>
           ))}
         </ul>

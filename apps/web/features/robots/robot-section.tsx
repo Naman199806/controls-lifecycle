@@ -93,7 +93,7 @@ function RobotBody({ section, sample }: { section: Section; sample: boolean }) {
 
       {programs.length > 0 && (
         <section aria-labelledby="robot-programs-h" className="space-y-1.5">
-          <h3 id="robot-programs-h" className="text-xs font-medium uppercase tracking-wide text-ink-muted">Programs</h3>
+          <h3 id="robot-programs-h" className="text-xs font-medium text-ink-muted">Programs</h3>
           <ul className="divide-y divide-line rounded-md border border-line">
             {shown.map((p) => <ProgramRow key={`${p.vendor}-${p.module ?? ""}-${p.name}`} p={p} />)}
           </ul>
@@ -111,8 +111,8 @@ function RobotBody({ section, sample }: { section: Section; sample: boolean }) {
       )}
 
       <section aria-labelledby="robot-alarms-h" className="space-y-1.5">
-        <h3 id="robot-alarms-h" className="text-xs font-medium uppercase tracking-wide text-ink-muted">
-          Last alarms <span className="normal-case tracking-normal text-ink-faint">· {alarmSummary(section)}</span>
+        <h3 id="robot-alarms-h" className="text-xs font-medium text-ink-muted">
+          Last alarms <span className="tracking-normal text-ink-faint">· {alarmSummary(section)}</span>
         </h3>
         {section.last_alarms.length === 0 ? (
           <p className="text-xs text-ink-muted">No alarm log uploaded. Export the robot&apos;s alarm history as CSV and upload it here.</p>
@@ -147,7 +147,7 @@ function Figure({ label, value, hint, danger }: { label: string; value: number; 
     <div className="rounded-md bg-surface-sunken px-2 py-2">
       <dt className="text-xs text-ink-muted">{label}</dt>
       <dd className={`text-lg font-semibold tabular-nums ${danger ? "text-danger" : "text-ink"}`}>{value}</dd>
-      {hint && <dd className="text-[11px] text-ink-faint tabular-nums">{hint}</dd>}
+      {hint && <dd className="text-xs text-ink-faint tabular-nums">{hint}</dd>}
     </div>
   );
 }
@@ -163,7 +163,7 @@ function ProgramRow({ p }: { p: RobotProgram }) {
   return (
     <li className="space-y-0.5 px-3 py-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[13px] text-ink">{p.name}</span>
+        <span className="font-mono text-sm text-ink">{p.name}</span>
         <Badge>{kindLabel(p.kind)}</Badge>
       </div>
       {p.comment && <p className="text-xs text-ink-muted">{p.comment}</p>}
@@ -177,7 +177,7 @@ function AlarmRow({ a }: { a: RobotAlarm }) {
     <li className="space-y-0.5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={severityTone(a.severity)}>{severityLabel(a.severity)}</Badge>
-        <span className="font-mono text-[13px] text-ink">{a.code}</span>
+        <span className="font-mono text-sm text-ink">{a.code}</span>
         <span className="text-xs text-ink-faint tabular-nums">{fmtAlarmTime(a.occurred_at)}</span>
       </div>
       {a.text && <p className="text-xs text-ink-muted">{a.text}</p>}

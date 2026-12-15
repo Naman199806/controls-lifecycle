@@ -52,7 +52,7 @@ function NudgeItem({ n, lineId }: { n: AdoptionNudge; lineId: string }) {
       </div>
       <p className="text-sm text-ink-muted">{n.detail}</p>
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">What to try</p>
+        <p className="text-xs font-medium text-ink-muted">What to try</p>
         <ul className="mt-1 space-y-1">
           {n.try_this.map((t) => {
             const href = tryHref(t.key, lineId);

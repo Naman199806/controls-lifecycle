@@ -19,7 +19,7 @@ const DETECTION_KINDS: { key: ControlKind; label: string }[] = [
 function Rating({ label, value }: { label: string; value: number | null }) {
   return (
     <div className="text-center">
-      <div className="text-[11px] font-medium uppercase tracking-wide text-ink-muted">{label}</div>
+      <div className="text-xs font-medium text-ink-muted">{label}</div>
       <div className="text-base font-semibold tabular-nums text-ink">{value ?? "—"}</div>
     </div>
   );

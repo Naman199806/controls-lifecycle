@@ -12,7 +12,7 @@ export function PaybackTable({ payback }: { payback: PaybackResult }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Payback</span>
+        <span className="text-xs font-semibold text-ink-muted">Payback</span>
         <Badge tone={payback.is_estimate ? "accent" : "neutral"}>{payback.is_estimate ? "Estimated range" : "Estimated"}</Badge>
         <span className="text-xs text-ink-faint">Calculator {payback.calculator_version} · no guarantees</span>
         <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setShowFormulas((v) => !v)} aria-expanded={showFormulas}>
@@ -26,7 +26,7 @@ export function PaybackTable({ payback }: { payback: PaybackResult }) {
               <dt className="text-sm text-ink-muted">{r.label}</dt>
               <dd className="text-right text-sm font-medium tabular-nums text-ink">{r.value}</dd>
             </div>
-            {showFormulas && r.formula && <p className="mt-1 font-mono text-[12px] leading-snug text-ink-faint">{r.formula}</p>}
+            {showFormulas && r.formula && <p className="mt-1 font-mono text-xs leading-snug text-ink-faint">{r.formula}</p>}
           </div>
         ))}
       </dl>

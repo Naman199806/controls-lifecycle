@@ -6,7 +6,7 @@ export default function ChoosePage() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wide text-accent-strong">Racklore AI · try it</p>
+        <p className="text-xs font-semibold text-accent-strong">Racklore AI · try it</p>
         <h1 className="mt-1 text-xl font-semibold">See your own minutes lost</h1>
         <p className="mt-1 text-ink-muted">No account, nothing to install, nothing connected to your plant. Pick how to start.</p>
         <p className="mt-2"><SourceLabel kind="choose" /></p>

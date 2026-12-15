@@ -142,7 +142,7 @@ export function MigrationPlanner({ device }: { device: Device }) {
           </div>
           <div className="mx-auto grid max-w-[72ch] gap-6 px-4 py-6 sm:px-6">
             <header>
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">Migration plan</p>
+              <p className="text-xs font-medium text-ink-muted">Migration plan</p>
               <h3 className="mt-1 text-xl font-semibold text-ink">Replace <span className="font-mono">{device.catalog_number}</span></h3>
               <p className="mt-1 text-sm text-ink-muted">{device.name} · {device.vendor}</p>
             </header>

@@ -11,7 +11,7 @@ function Cites({ ids, labels }: { ids: string[]; labels: Map<string, string> }) 
   return (
     <span className="ml-1 inline-flex flex-wrap gap-1 align-middle">
       {ids.map((id) => (
-        <a key={id} href={`#event-${id}`} className="rounded bg-surface-sunken px-1 font-mono text-[11px] text-ink-muted hover:text-ink"
+        <a key={id} href={`#event-${id}`} className="rounded bg-surface-sunken px-1 font-mono text-xs text-ink-muted hover:text-ink"
           title="Jump to the cited event">{labels.get(id) ?? "event"}</a>
       ))}
     </span>
@@ -90,7 +90,7 @@ export function SummaryPanel({ incidentId, summary, labels, readOnly, onChanged 
         ) : sections.length ? (
           sections.map((s) => (
             <section key={s.key}>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{s.title}</h3>
+              <h3 className="text-xs font-semibold text-ink-muted">{s.title}</h3>
               {s.lines.length ? (
                 <ul className="mt-1 space-y-1 text-sm text-ink">
                   {s.lines.map((l, i) => <li key={i}>{l.text}<Cites ids={l.cites} labels={labels} /></li>)}
