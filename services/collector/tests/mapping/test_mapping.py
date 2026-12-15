@@ -304,3 +304,43 @@ def test_not_finite_readings_are_not_sent_and_do_not_stop_the_collector(tmp_path
     api2 = FakeApi()
     res = Uplink(client(api2), CID).flush(buf)
     assert res.sent == 1 and res.dropped == 1 and buf.count() == 0
+
+
+def test_runner_follows_the_injected_clock_and_counts_this_runs_subscription(tmp_path, monkeypatch):
+    """Brief 210: the map refresh follows the clock the caller hands in (the plant rig passes simulated time), and a restarted
+    run does not report the previous run's subscription count as its own."""
+    api = FakeApi(map_items=[{"address": "ns=2;s=Filler3.State", "machine_id": "m1", "role": "run_state", "params": {}}])
+    cfg = ConnectionConfig(api_url="https://api.example.test", api_key_env="K", connection_id=CID, kind="opcua",
+                           source={}, state_dir=tmp_path, flush_interval_s=0.02, health_interval_s=0.05,
+                           map_refresh_s=100.0, reconnect_max_s=0.05)
+    import collector.mapping.runner as runner
+    monkeypatch.setattr(runner, "CHECK_EVERY_S", 0.05)
+    now = [0.0]
+
+    def map_calls():
+        return len([1 for m, p, _ in api.calls if m == "GET" and p.endswith("/collector/map")])
+    stats: dict = {"subscribed": 7}                         # left over from an earlier run
+    src = FakeSource()
+
+    async def scenario():
+        stop = asyncio.Event()
+        task = asyncio.create_task(run_connection(cfg, source=src, http=client(api), stop=stop, stats_out=stats,
+                                                  clock=lambda: now[0]))
+        for _ in range(100):
+            if stats.get("subscribed") == 1:
+                break
+            await asyncio.sleep(0.02)
+        assert stats["subscribed"] == 1                     # this run's own count, not the stale 7
+        n = map_calls()
+        await asyncio.sleep(0.5)                            # real time passes, the injected clock does not: no map refresh
+        assert map_calls() == n
+        now[0] += 101.0                                     # simulated time passes: the map is asked for again
+        for _ in range(100):
+            if map_calls() > n:
+                break
+            await asyncio.sleep(0.02)
+        assert map_calls() > n
+        stop.set()
+        await task
+
+    asyncio.run(asyncio.wait_for(scenario(), 15))

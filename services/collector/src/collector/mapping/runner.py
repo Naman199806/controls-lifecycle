@@ -16,6 +16,7 @@ import asyncio
 import logging
 import math
 import time
+from typing import Callable
 from typing import Any, Optional
 
 import httpx
@@ -39,11 +40,15 @@ async def _sleep(stop: asyncio.Event, seconds: float) -> None:
 
 
 async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.Client, stop: asyncio.Event,
-                         stats_out: Optional[dict[str, Any]] = None) -> None:
+                         stats_out: Optional[dict[str, Any]] = None,
+                         clock: Callable[[], float] = time.monotonic) -> None:
+    """`clock` is the one source of time for the map refresh and the upload back-off. Production uses the monotonic clock; the
+    plant rig passes a simulated clock so a slow machine and a fast one take the same decisions."""
     stats: dict[str, Any] = stats_out if stats_out is not None else {}
-    stats.update(connected=False, values=0, sent=0, dropped=0, buffered=0, last_error=None)
+    stats.update(connected=False, values=0, sent=0, dropped=0, buffered=0, last_error=None, subscribed=0, evicted=0)
     buffer = SignalBuffer(cfg.state_dir / f"connection-{cfg.connection_id}.sqlite", max_rows=cfg.buffer_max_rows)
-    uplink = Uplink(http, cfg.connection_id, backoff_base=min(5.0, cfg.flush_interval_s))
+    evicted_before = buffer.dropped                      # the disk file keeps its count across restarts; stats count this run
+    uplink = Uplink(http, cfg.connection_id, backoff_base=min(5.0, cfg.flush_interval_s), clock=clock)
     fatal: list[BaseException] = []
 
     def on_value(v: Value) -> None:
@@ -79,8 +84,8 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
                 next_map = 0.0
                 while not stop.is_set():
                     await source.check()                         # a dead link raises here, and we reconnect below
-                    if time.monotonic() >= next_map:
-                        next_map = time.monotonic() + cfg.map_refresh_s
+                    if clock() >= next_map:
+                        next_map = clock() + cfg.map_refresh_s
                         m = await asyncio.to_thread(_map_or_none, uplink)
                         if m is not None and m.addresses != current:
                             await source.unsubscribe()
@@ -110,6 +115,7 @@ async def run_connection(cfg: ConnectionConfig, *, source: Source, http: httpx.C
             stats["sent"] += r.sent
             stats["dropped"] += r.dropped
             stats["buffered"] = buffer.count()
+            stats["evicted"] = buffer.dropped - evicted_before                 # oldest values pushed out by a full disk buffer
             if stop.is_set():
                 return
             await _sleep(stop, cfg.flush_interval_s)

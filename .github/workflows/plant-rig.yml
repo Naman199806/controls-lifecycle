@@ -7,13 +7,13 @@ on:
     paths:
       - "services/collector/**"
       - "services/plantsim/**"
-      - "tests/e2e/test_plant_in_a_box.py"
+      - "tests/e2e/test_plant_in_a_box*.py"
       - ".github/workflows/plant-rig.yml"
   pull_request:
     paths:
       - "services/collector/**"
       - "services/plantsim/**"
-      - "tests/e2e/test_plant_in_a_box.py"
+      - "tests/e2e/test_plant_in_a_box*.py"
       - ".github/workflows/plant-rig.yml"
   schedule:
     - cron: "17 3 * * *"          # nightly
@@ -22,7 +22,7 @@ on:
 jobs:
   rig:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,6 +37,8 @@ jobs:
         env:
           PLANTSIM_REPORT_DIR: out
         run: pytest -q tests/e2e/test_plant_in_a_box.py
+      - name: the same seed stores the same stops, twice
+        run: pytest -q tests/e2e/test_plant_in_a_box_deterministic.py
       - name: put the report on the run page
         if: always()
         run: |
