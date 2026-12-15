@@ -4,7 +4,7 @@
  *  (print stylesheet) or run the meeting full screen. Fixed rules decide every number; sample data is labelled sample. */
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type ReactNode } from "react";
+import { Suspense, useRef, useState, type ReactNode } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { PageQuestion } from "@/components/ui/page-parts";
@@ -50,6 +50,7 @@ function Inner() {
   const week = q.get("week");
   const meeting = q.get("meeting") === "1";
   const [meetingOn, setMeetingOn] = useState(meeting);
+  const meetingButton = useRef<HTMLButtonElement>(null);
   const ctx = useLoad(async () => { const line = await getLine(id); return { line, plant: await getPlant(line.plant_id) }; }, [id]);
   const review = useLoad(() => getReview(id, week), [id, week]);
   if (ctx.error != null) return <ErrorNotice error={ctx.error} />;
@@ -70,7 +71,7 @@ function Inner() {
           action={r && (
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" onClick={() => window.print()} className="min-h-11 md:min-h-0">Save as PDF</Button>
-              <Button size="sm" variant="primary" onClick={() => setMeetingOn(true)} className="min-h-11 md:min-h-0">Start meeting mode</Button>
+              <Button ref={meetingButton} size="sm" variant="primary" onClick={() => setMeetingOn(true)} className="min-h-11 md:min-h-0">Start meeting mode</Button>
             </div>)} />
         <LineTabs lineId={line.id} />
       </div>
@@ -93,7 +94,7 @@ function Inner() {
               </nav>
             </div>
             <ReviewBody r={r} />
-            {meetingOn && <MeetingMode review={r} onExit={() => setMeetingOn(false)} />}
+            {meetingOn && <MeetingMode review={r} onExit={() => { setMeetingOn(false); requestAnimationFrame(() => meetingButton.current?.focus()); }} />}
           </div>
         )}
       <p className="mt-6 text-xs text-ink-faint" data-print-hide><Link href={`/lines/${encodeURIComponent(line.id)}/kpis`} className="underline-offset-2 hover:underline">Open the full KPI page</Link></p>
