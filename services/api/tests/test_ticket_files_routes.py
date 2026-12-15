@@ -48,7 +48,9 @@ def test_links_are_signed_expire_and_cannot_be_tampered_with():
     assert files.read_link(token, now=1100)["k"] == key
     assert files.read_link(token, now=1300) is None                      # expired
     body, sig = token.split(".")
-    assert files.read_link(body + "." + sig[:-2] + "AA", now=1100) is None  # wrong signature
+    flipped = ("B" if sig[0] == "A" else "A") + sig[1:]                   # always a different signature (the old "...AA" tail
+    assert flipped != sig                                                # was the signature itself 1 time in 4096: tenant and
+    assert files.read_link(body + "." + flipped, now=1100) is None       # key are random uuids)  # wrong signature
     assert files.read_link("junk", now=1100) is None and files.read_link("a.b", now=1100) is None
     other = files.sign_link(tenant_id=str(uuid.uuid4()), key=key, name="b.png", mime="image/png", now=1000)[0]
     assert files.read_link(other, now=1100) is None                      # key not under the claimed tenant
