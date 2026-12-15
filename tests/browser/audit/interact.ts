@@ -45,6 +45,7 @@ export async function closeOverlays(page: Page): Promise<boolean> {
   if ((await openDialogs(page).count()) === 0 && (await openMenus(page).count()) === 0) return true;
   await page.keyboard.press("Escape");
   await page.waitForTimeout(150);
+  await page.locator('[role="menu"]').first().waitFor({ state: "detached", timeout: 1_500 }).catch(() => {});
   if ((await openDialogs(page).count()) === 0) return true;
   const dlg = openDialogs(page).last();
   const close = dlg.getByRole("button", { name: /^(close|cancel|done|back|×|✕)/i }).first();
@@ -112,19 +113,28 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
     findings.push({ url, kind: "dead-button", detail: `${c.role} "${c.name}" did nothing` });
   }
   // A menu opened: click each of its items (re-opening the menu each time).
-  const items = page.locator('[role="menu"]:visible [role="menuitem"], [role="menu"]:visible [role="menuitemradio"]');
+  const items = page.locator('[role="menu"]:visible:not([data-closed]):not([data-ending-style]) [role="menuitem"], [role="menu"]:visible:not([data-closed]):not([data-ending-style]) [role="menuitemradio"]');
   if ((await items.count()) > 0) {
     const names = (await items.allInnerTexts()).map((t) => t.trim().replace(/\s+/g, " ")).filter((t) => t && !DESTRUCTIVE.test(t)).slice(0, 8);
     await closeOverlays(page);
     for (const name of names) {
       if (!(await locate(page, c).isVisible().catch(() => false))) await page.goto(url, { waitUntil: "networkidle" });
       await locate(page, c).click({ timeout: 2_000 }).catch(() => {});
-      const item = page.locator('[role="menu"]:visible').getByRole("menuitem", { name, exact: true }).first();
-      if (!(await item.isVisible().catch(() => false))) continue;
+      const item = page.locator('[role="menu"]:visible:not([data-closed]):not([data-ending-style])').getByRole("menuitem", { name, exact: true }).first();
+      // Base UI menus open and close with a short transition: wait for the item to be there before judging it.
+      if (!(await item.waitFor({ state: "visible", timeout: 1_500 }).then(() => true).catch(() => false))) continue;
+      // A menu item that is a real link to another page is not dead: the link crawl checks that page loads.
+      // Judging it by how fast a slow runner navigates made this check flaky.
+      const href = await item.getAttribute("href").catch(() => null);
+      if (href && new URL(href, page.url()).pathname !== new URL(page.url()).pathname) continue;
+      // Base UI ignores a click that lands in the same instant the menu opens (it guards against the
+      // opening press selecting an item); a person never clicks that fast, so wait as long as one would.
+      await page.waitForTimeout(250);
       const at = page.url();
       await arm(page);
       await item.click({ timeout: 2_000 }).catch(() => {});
-      await page.waitForTimeout(350);
+      // A menu link navigates client-side; a slow CI runner can take longer than a fixed pause, so wait for the URL.
+      await page.waitForURL((u) => u.toString() !== at, { timeout: 2_500 }).catch(() => {});
       if (page.url() === at && (await mutations(page)) === 0 && !QUIET.test(name)) {
         findings.push({ url, kind: "dead-button", detail: `menu item "${c.name} › ${name}" did nothing` });
       }
