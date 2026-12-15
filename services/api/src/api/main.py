@@ -114,6 +114,7 @@ from .routes.spares_book import router as spares_book_router
 from .routes.machine_record import router as machine_record_router
 from .routes.project_board import router as project_board_router
 from .routes.line_book import router as line_book_router
+from .routes.loss_tree import router as loss_tree_router
 from .routes.permissions import router as permissions_router
 
 
@@ -145,7 +146,7 @@ def create_app() -> FastAPI:
         table_import_router, pilot_week_router, adoption_router, derived_stops_router,
         back_up_time_router, input_checks_router, what_changed_router,
         suggestions_router, job_notes_router, sop_from_fix_router, kpi_check_router,
-        tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router, ticket_files_router, ticket_files_public_router, go_live_router, line_book_router,
+        tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router, ticket_files_router, ticket_files_public_router, go_live_router, line_book_router, loss_tree_router,
         permissions_router,
     ):
         app.include_router(r)
