@@ -19,7 +19,7 @@ test("five roles, each its own persona (1:1)", () => {
 test("Quality sees the plant, tickets (holds and rework), incidents and Improve; not Parts", () => {
   const got = labels("quality", false);
   assert.deepEqual(got.map(([l]) => l), ["My line", "Fix", "Improve"]);
-  assert.deepEqual(got[0][1], ["Plants and lines", "Machines"]);
+  assert.deepEqual(got[0][1], ["Plants and lines", "Machines", "Line book"]);
   assert.deepEqual(got[1][1], ["Work orders", "Incidents"]);
 });
 

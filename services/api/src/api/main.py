@@ -67,7 +67,7 @@ from .routes.personas import router as personas_router
 from .routes.library import router as library_router
 from .routes.pilot import router as pilot_router
 from .routes.bulletins import router as bulletins_router
-from .routes.notifications import router as notifications_router
+from .routes.notifications import public_router as notifications_public_router, router as notifications_router
 from .routes.floor import router as floor_router
 from .routes.tenant_admin import router as tenant_admin_router
 from .routes.connections import router as connections_router
@@ -113,6 +113,7 @@ from .routes.line_setup import router as line_setup_router
 from .routes.spares_book import router as spares_book_router
 from .routes.machine_record import router as machine_record_router
 from .routes.project_board import router as project_board_router
+from .routes.line_book import router as line_book_router
 from .routes.permissions import router as permissions_router
 
 
@@ -135,7 +136,7 @@ def create_app() -> FastAPI:
         incidents_router, problem_reports_router, availability_router, fault_trace_router, hmi_router,
         shifts_router, pm_router, sops_router, voice_router, plc_versions_router, sourcing_router,
         roadmaps_router, oem_router, audit_router, loto_router, line_sim_router,
-        personas_router, library_router, pilot_router, bulletins_router, notifications_router, floor_router,
+        personas_router, library_router, pilot_router, bulletins_router, notifications_router, notifications_public_router, floor_router,
         tenant_admin_router, connections_router, partners_router, plans_router,
         it_review_router, embed_router, chat_router, day_one_router, references_router, answer_feedback_router,
         line_hub_router, sandbox_router, cockpit_router, ai_usage_router, moc_router, projects_router,
@@ -144,7 +145,7 @@ def create_app() -> FastAPI:
         table_import_router, pilot_week_router, adoption_router, derived_stops_router,
         back_up_time_router, input_checks_router, what_changed_router,
         suggestions_router, job_notes_router, sop_from_fix_router, kpi_check_router,
-        tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router, ticket_files_router, ticket_files_public_router, go_live_router,
+        tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router, ticket_files_router, ticket_files_public_router, go_live_router, line_book_router,
         permissions_router,
     ):
         app.include_router(r)

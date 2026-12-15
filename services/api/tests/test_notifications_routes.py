@@ -94,7 +94,7 @@ def test_admin_configures_channels_urls_are_masked(env):
                       json={"config": {"webhook_url": "https://intranet.example/hook"}}).status_code == 422
     assert client.put("/notifications/channels/sms", json={"config": {}}).status_code == 422
     got = {c["channel"]: c for c in client.get("/notifications/channels").json()["items"]}
-    assert got["slack"]["configured"] and got["email"]["enabled"] and not got["teams"]["configured"]
+    assert got["slack"]["configured"] and not got["email"]["enabled"] and not got["teams"]["configured"]   # saved off until tested
     assert "verysecret" not in client.get("/notifications/channels").text
     assert client.delete("/notifications/channels/slack").status_code == 204
     assert client.delete("/notifications/channels/slack").status_code == 404
@@ -172,6 +172,8 @@ def _scope(route):
 def test_scopes():
     got = {(sorted(r.methods)[0], r.path): _scope(r) for r in routes.router.routes}
     mine = {k: v for k, v in got.items() if k[1].startswith("/me/")}
-    admin = {k: v for k, v in got.items() if k[1].startswith("/notifications/")}
-    assert set(mine.values()) == {"plant:read"} and len(mine) == 6        # own settings and inbox: a preference
-    assert set(admin.values()) == {"plant:write"} and len(admin) == 5     # channels and the log: admins
+    shared = {("GET", "/notifications/settings")}                         # every member may read the plant setting
+    admin = {k: v for k, v in got.items() if k[1].startswith("/notifications/") and k not in shared}
+    assert set(mine.values()) == {"plant:read"} and len(mine) == 8        # own settings, modes and inbox: a preference
+    assert set(admin.values()) == {"plant:write"} and len(admin) == 8     # channels, tests, plant setting, the log
+    assert got[("GET", "/notifications/settings")] == "plant:read"

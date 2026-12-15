@@ -49,7 +49,7 @@ test("sections: Home alone on top, then six sections in the brief's order and na
   assert.equal(SECTION_ITEMS[0].label, "Home");
   assert.deepEqual(NAV_SECTIONS.map((s) => s.label), ["My line", "Fix", "Improve", "Parts", "Data & setup", "More tools"]);
   assert.deepEqual(NAV_SECTIONS.map((s) => s.items.map((i) => i.label)), [
-    ["Plants and lines", "Machines", "Floor view", "Walkdown"],
+    ["Plants and lines", "Machines", "Floor view", "Walkdown", "Line book"],
     ["Work orders", "Incidents", "My work", "Capture a fix"],
     ["Review", "Alerts", "Reports"],
     ["Find a part", "Spares", "Installed base", "Sourcing"],
@@ -136,7 +136,7 @@ test("pilot focus trims modules, not sections: the five are not repeated, a sect
   const more = navGroups("maintenance", { admin: false }).flatMap((g) => g.items).filter((i) => !five.some((f) => f.href === i.href));
   const s = sidebarSections({ admin: false, keep: focusKeep(five, more) });
   // My work is under Stops (one of the five); Find a part keeps Installed base, as it did under More
-  assert.deepEqual(s.map((x) => [x.label, x.items.map((i) => i.label)]), [["Parts", ["Find a part", "Spares", "Installed base"]]]);
+  assert.deepEqual(s.map((x) => [x.label, x.items.map((i) => i.label)]), [["My line", ["Line book"]], ["Parts", ["Find a part", "Spares", "Installed base"]]]);
   // engineer: Incidents and Review are among the five, so they leave their sections; Admin stays for admins
   const engMore = navGroups("engineer", { admin: true }).flatMap((g) => g.items).filter((i) => !five.some((f) => f.href === i.href));
   const eng = sidebarSections({ admin: true, keep: focusKeep(five, engMore) });
@@ -152,7 +152,7 @@ const item = (label: string) => NAV_ITEMS.find((i) => i.label === label)!;
 
 test("legacy groups are unchanged (pilot focus, search and breadcrumbs read them)", () => {
   assert.deepEqual(NAV_GROUPS.map((g) => g.items.map((i) => i.label)), [
-    ["Home", "Lines", "Incidents", "Review", "Alerts"],
+    ["Home", "Lines", "Incidents", "Review", "Alerts", "Line book"],
     ["Spares", "Find a part", "Sourcing", "Fixtures and brackets"],
     ["Add data"],
     ["Settings"],
@@ -178,7 +178,7 @@ test("pending badge label", () => {
 
 test("legacy sidebar per persona (focus More is built from it)", () => {
   const labels = (g: ReturnType<typeof navGroups>) => g.map((x) => x.items.map((i) => i.label));
-  assert.deepEqual(labels(navGroups("manager", { admin: false })), [["Home", "Lines", "Incidents", "Reports"]]);
-  assert.deepEqual(labels(navGroups("maintenance", { admin: false })), [["My work", "Incidents"], ["Find a part", "Spares"]]);
+  assert.deepEqual(labels(navGroups("manager", { admin: false })), [["Home", "Lines", "Incidents", "Reports", "Line book"]]);
+  assert.deepEqual(labels(navGroups("maintenance", { admin: false })), [["My work", "Incidents", "Line book"], ["Find a part", "Spares"]]);
   assert.deepEqual(navGroups(null), NAV_GROUPS);
 });

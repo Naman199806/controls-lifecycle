@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Floor · Racklore",
   description: "Scan a machine, see its faults, spares and SOPs, and log your work, even without signal.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Floor", statusBarStyle: "black" },
+  appleWebApp: { capable: true, title: "Racklore", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {

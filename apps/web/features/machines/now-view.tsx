@@ -34,6 +34,7 @@ import { getOwnRisk, refreshOwnRisk, type OwnRisk } from "@/features/risk/machin
 import { listMachineWorkOrders } from "@/features/work-orders/api";
 import type { Line, Machine } from "@/lib/types";
 import { machineHubLinks } from "./hub-links";
+import { KeyFactsOnHome } from "@/features/line-book/key-facts";
 import { MachineTabs } from "./machine-tabs";
 import { stopsPerDay, type StopSeries } from "./stops";
 
@@ -127,6 +128,7 @@ export function MachineNowPage({ machine, line }: { machine: Machine; line: Line
         <AskMachine machine={machine} line={line} />
       </div>
 
+      <KeyFactsOnHome machine={machine.id} />
       <Details hint="the machine's own risk, line main for this machine, the floor link">
         <MachineFacts machine={machine} />
         <MachineLineMain machineId={machine.id} lineId={line.id} />

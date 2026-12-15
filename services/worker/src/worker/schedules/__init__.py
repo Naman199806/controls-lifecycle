@@ -10,9 +10,10 @@ word them, citing figure ids. Read-only toward the plant.
 """
 from worker.schedules import content, timing
 from worker.schedules.channels import MemorySink, MemorySinks, OutMessage, SendError, real_sink
-from worker.schedules.jobs import StoreFacts, StoreOemRepo, StoreRepo, notifications_tick, set_clock, tick_all
+from worker.schedules.jobs import (StoreEventRepo, StoreFacts, StoreOemRepo, StoreRepo, notifications_tick, queue_tick_all,
+                                  set_clock, tick_all)
 from worker.schedules.run import FLOOD_LIMIT, Tick, run_oem_tick, run_tick
 
-__all__ = ["FLOOD_LIMIT", "MemorySink", "MemorySinks", "OutMessage", "SendError", "StoreFacts", "StoreOemRepo",
+__all__ = ["StoreEventRepo", "queue_tick_all", "FLOOD_LIMIT", "MemorySink", "MemorySinks", "OutMessage", "SendError", "StoreFacts", "StoreOemRepo",
            "StoreRepo", "Tick", "content", "notifications_tick", "real_sink", "run_oem_tick", "run_tick", "set_clock",
            "tick_all", "timing"]

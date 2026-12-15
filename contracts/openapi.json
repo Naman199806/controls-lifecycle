@@ -8646,7 +8646,8 @@
             "type": "object"
           },
           "enabled": {
-            "default": true,
+            "default": false,
+            "description": "Honoured only when these exact settings already passed a test; otherwise saved off (turn on with /enabled after a test)",
             "title": "Enabled",
             "type": "boolean"
           }
@@ -12631,7 +12632,8 @@
               "in_app",
               "email",
               "teams",
-              "slack"
+              "slack",
+              "sms"
             ],
             "title": "Channel",
             "type": "string"
@@ -12672,7 +12674,10 @@
               "my_work",
               "alert",
               "alert_digest",
-              "oem_monthly"
+              "oem_monthly",
+              "event",
+              "digest",
+              "test"
             ],
             "title": "Kind",
             "type": "string"
@@ -12688,6 +12693,18 @@
             ],
             "title": "Link"
           },
+          "next_attempt_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Attempt At"
+          },
           "read_at": {
             "anyOf": [
               {
@@ -12699,6 +12716,12 @@
               }
             ],
             "title": "Read At"
+          },
+          "retried": {
+            "default": false,
+            "description": "Needed more than one try, or is waiting for its next try",
+            "title": "Retried",
+            "type": "boolean"
           },
           "sent_at": {
             "anyOf": [
@@ -15707,6 +15730,19 @@
           "embed_path"
         ],
         "title": "EmbedTokenOut",
+        "type": "object"
+      },
+      "EnabledIn": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "EnabledIn",
         "type": "object"
       },
       "EndedPilotOut": {
@@ -38511,6 +38547,81 @@
         "title": "ModelWindow",
         "type": "object"
       },
+      "ModesIn": {
+        "properties": {
+          "modes": {
+            "additionalProperties": {
+              "enum": [
+                "everything",
+                "assigned",
+                "digest",
+                "off"
+              ],
+              "type": "string"
+            },
+            "title": "Modes",
+            "type": "object"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "title": "ModesIn",
+        "type": "object"
+      },
+      "ModesOut": {
+        "properties": {
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "object"
+          },
+          "modes": {
+            "additionalProperties": {
+              "enum": [
+                "everything",
+                "assigned",
+                "digest",
+                "off"
+              ],
+              "type": "string"
+            },
+            "description": "Per channel: in_app, email, sms, teams, slack",
+            "title": "Modes",
+            "type": "object"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "My mobile number for text messages (E.164, mine alone)",
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "modes",
+          "phone",
+          "labels"
+        ],
+        "title": "ModesOut",
+        "type": "object"
+      },
       "ModuleChangeOut": {
         "properties": {
           "after": {
@@ -39281,14 +39392,15 @@
             "enum": [
               "email",
               "teams",
-              "slack"
+              "slack",
+              "sms"
             ],
             "title": "Channel",
             "type": "string"
           },
           "config": {
             "additionalProperties": true,
-            "description": "email: host, port, sender, username, password_env, starttls; teams/slack: webhook_url (masked)",
+            "description": "email: host, port, sender, username, password_env, starttls; teams/slack: webhook_url (masked) and team_webhooks; sms: provider, account_sid, from_number, auth_token_env",
             "title": "Config",
             "type": "object"
           },
@@ -39299,6 +39411,38 @@
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
+          },
+          "last_test": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "{ok, error, at} of the latest test",
+            "title": "Last Test"
+          },
+          "live": {
+            "default": false,
+            "description": "On and tested: messages really leave Racklore",
+            "title": "Live",
+            "type": "boolean"
+          },
+          "tested_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A test message worked with these settings",
+            "title": "Tested At"
           },
           "updated_at": {
             "anyOf": [
@@ -61845,6 +61989,20 @@
         "title": "SettingsIn",
         "type": "object"
       },
+      "SettingsOut": {
+        "properties": {
+          "safety_ignores_quiet": {
+            "description": "Urgent safety items reach people during quiet hours (default off)",
+            "title": "Safety Ignores Quiet",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "safety_ignores_quiet"
+        ],
+        "title": "SettingsOut",
+        "type": "object"
+      },
       "SetupMachineOut": {
         "properties": {
           "catalog_number": {
@@ -72394,6 +72552,45 @@
           "reason"
         ],
         "title": "Unscheduled",
+        "type": "object"
+      },
+      "UnsubscribeIn": {
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 10,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "UnsubscribeIn",
+        "type": "object"
+      },
+      "UnsubscribeOut": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "email",
+              "sms",
+              "teams",
+              "slack"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel",
+          "done"
+        ],
+        "title": "UnsubscribeOut",
         "type": "object"
       },
       "UpdateIn": {
@@ -104573,6 +104770,66 @@
         ]
       }
     },
+    "/me/notification-modes": {
+      "get": {
+        "operationId": "my_modes_me_notification_modes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Modes",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "operationId": "set_my_modes_me_notification_modes_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set My Modes",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/me/notifications": {
       "delete": {
         "operationId": "reset_my_notifications_me_notifications_delete",
@@ -106098,7 +106355,8 @@
               "enum": [
                 "email",
                 "teams",
-                "slack"
+                "slack",
+                "sms"
               ],
               "title": "Channel",
               "type": "string"
@@ -106136,7 +106394,8 @@
               "enum": [
                 "email",
                 "teams",
-                "slack"
+                "slack",
+                "sms"
               ],
               "title": "Channel",
               "type": "string"
@@ -106176,6 +106435,113 @@
           }
         },
         "summary": "Set Channel",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/channels/{channel}/enabled": {
+      "put": {
+        "operationId": "enable_channel_notifications_channels__channel__enabled_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "channel",
+            "required": true,
+            "schema": {
+              "enum": [
+                "email",
+                "teams",
+                "slack",
+                "sms"
+              ],
+              "title": "Channel",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnabledIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotifyChannelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enable Channel",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/channels/{channel}/test": {
+      "post": {
+        "description": "Queue one test message on the saved settings. Poll GET /notifications/channels for ``last_test``.",
+        "operationId": "test_channel_notifications_channels__channel__test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "channel",
+            "required": true,
+            "schema": {
+              "enum": [
+                "email",
+                "teams",
+                "slack",
+                "sms"
+              ],
+              "title": "Channel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Test Channel",
         "tags": [
           "notifications"
         ]
@@ -106250,7 +106616,10 @@
                     "my_work",
                     "alert",
                     "alert_digest",
-                    "oem_monthly"
+                    "oem_monthly",
+                    "event",
+                    "digest",
+                    "test"
                   ],
                   "type": "string"
                 },
@@ -106350,6 +106719,66 @@
           }
         },
         "summary": "Retry Delivery",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/notifications/settings": {
+      "get": {
+        "operationId": "get_notification_settings_notifications_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Notification Settings",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "operationId": "set_notification_settings_notifications_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsOut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Notification Settings",
         "tags": [
           "notifications"
         ]
@@ -115321,6 +115750,88 @@
         "summary": "Download",
         "tags": [
           "tickets"
+        ]
+      }
+    },
+    "/public/unsubscribe": {
+      "get": {
+        "description": "What the link would turn off. Changes nothing (mail scanners open links).",
+        "operationId": "unsubscribe_preview_public_unsubscribe_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unsubscribe Preview",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "post": {
+        "operationId": "unsubscribe_public_unsubscribe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unsubscribe",
+        "tags": [
+          "notifications"
         ]
       }
     },

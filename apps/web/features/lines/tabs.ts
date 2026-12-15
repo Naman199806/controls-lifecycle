@@ -19,7 +19,7 @@ export type LineSubKey =
   | "hub" | "ask" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills"
   | "safety" | "members"
   | "roadmap" | "sourcing" | "oem"
-  | "setup" | "data" | "simulate" | "readiness" | "accuracy" | "adoption";
+  | "book" | "setup" | "data" | "simulate" | "readiness" | "accuracy" | "adoption";
 
 export interface SubPage<K extends string = string> { key: K; label: string; href: string }
 export interface Section<S extends string = string, K extends string = string> {
@@ -53,7 +53,7 @@ const MORE_MAP: { label: string; items: Row[] }[] = [
     ["ask", "Ask the line", "ask"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"],
     ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"], ["designs", "Designs and fixtures", "engineering/designs"],
   ] },
-  { label: "Safety and people", items: [["safety", "Safety and quality", "loto"], ["members", "Members", "members"]] },
+  { label: "Safety and people", items: [["book", "Line book", "book"], ["safety", "Safety and quality", "loto"], ["members", "Members", "members"]] },
   { label: "Plan and buy", items: [["roadmap", "Roadmap", "roadmap"], ["sourcing", "Sourcing", "sourcing"], ["oem", "From the OEM", "oem"]] },
   { label: "Check the setup", items: [["setup", "Line setup", "setup"], ["data", "Connect data", "data"], ["simulate", "Simulate", "simulate"], ["readiness", "Readiness", "readiness"], ["accuracy", "Answer accuracy", "accuracy"]] },
 ];

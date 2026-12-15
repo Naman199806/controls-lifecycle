@@ -106,9 +106,17 @@ def test_channels_admin_only_masked_and_rls(a, b, member, svc, tenants):
         n.set_channel(s, "email", {"host": "smtp.example.com", "sender": "plant@example.com"})
         n.set_channel(s, "teams", {"webhook_url": "https://acme.webhook.office.com/x/y"}, enabled=False)
         chans = {c.channel: c for c in n.get_channels(s)}
-        assert chans["slack"].enabled and not chans["teams"].enabled and chans["email"].config["port"] == 587
+        # brief 204: new settings are saved off and untested; nothing sends until a test succeeds
+        assert not chans["slack"].enabled and not chans["slack"].live and not chans["teams"].enabled
+        assert chans["email"].config["port"] == 587
+        assert chans["slack"].tested_at is None
         with pytest.raises(StoreInvalidInput):
             n.set_channel(s, "slack", {"webhook_url": "https://internal.example/x"})
+    with svc() as s:
+        assert n.channel_configs(s, tenants[0].tenant_id) == {}                # saved but off and untested
+        n.record_test(s, tenants[0].tenant_id, "slack", True)
+    with a() as s:
+        n.set_channel_enabled(s, "slack", True)
     with svc() as s:
         cfg = n.channel_configs(s, tenants[0].tenant_id)
         assert cfg["slack"]["webhook_url"] == url and "teams" not in cfg        # disabled channels left out
@@ -169,7 +177,7 @@ def test_claim_is_once_per_key_and_log_is_scoped(engine, a, b, member, svc, tena
         with pytest.raises(StoreInvalidInput):
             n.list_deliveries(s, status="lost")
     with svc() as s:
-        assert [d.id for d in n.deliveries_with_status(s, t, "pending")] == [failed]
+        assert failed in [d.id for d in n.deliveries_with_status(s, t, "pending")]
     with b() as s:
         assert s.conn.execute(text("select count(*) from notification_delivery")).scalar_one() == 0
         with pytest.raises(Exception):

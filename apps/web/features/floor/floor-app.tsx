@@ -15,7 +15,13 @@ import { resolveToken } from "./api";
 import { cachedCard, recentCards } from "./idb";
 import { cacheAgeLabel } from "./logic";
 import { normCode, rankCauses } from "./fault-logic";
+import { DisplayProvider } from "./display-provider";
 import { FaultView } from "./fault-view";
+import { FloorHome } from "./floor-home";
+import { LineBookList, MachineTickets, ShiftBoard } from "./floor-lists";
+import { FloorOutboxProvider } from "./floor-outbox";
+import { FloorNewTicket } from "./floor-ticket";
+import { MyPhone } from "../teams/my-phone";
 import { LogWork } from "./log-work";
 import { MachineCard } from "./machine-card";
 import { Scanner } from "./scan";
@@ -50,7 +56,7 @@ function Resolving({ token }: { token: string }) {
   );
 }
 
-function Home() {
+function ScanHome() {
   const { t } = useT();
   const sync = useFloorSync();
   const recent = useLoad(() => recentCards(), [sync.lastSent]);
@@ -130,6 +136,7 @@ function FloorInner() {
   const machine = q.get("m");
   const tag = q.get("tag");
   const log = q.get("log") === "1";
+  const view = q.get("v");
   const fault = q.get("fault");
   const cause = Number(q.get("cause") ?? "-1");
   const back = useCallback(() => go({}), []);
@@ -138,7 +145,7 @@ function FloorInner() {
     <main data-bare-page className="min-h-screen bg-canvas text-ink">
       <div className="mx-auto max-w-5xl space-y-4 px-4 py-3">
         <nav className="flex items-center justify-between gap-3">
-          {machine || token ? (
+          {machine || token || view ? (
             <BigButton onClick={() => (log && fault ? go({ m: machine, tag, fault }) : log || fault ? go({ m: machine, tag }) : back())} aria-label={log || fault ? t("floor.back_machine_aria") : t("floor.back_scan_aria")}>
               ← {log || fault ? t("floor.nav_machine") : t("floor.nav_scan")}
             </BigButton>
@@ -154,8 +161,18 @@ function FloorInner() {
           : machine && log ? <LogView key={`log-${machine}-${fault}`} machineId={machine} tagId={tag} fault={fault} cause={cause} />
           : machine && fault ? <FaultView key={`fault-${machine}-${fault}`} machineId={machine} code={fault}
               onLog={(i) => go({ m: machine, tag, log: "1", fault, cause: String(i) })} onBack={() => go({ m: machine, tag })} />
-          : machine ? <MachineCard key={machine} machineId={machine} onLog={() => go({ m: machine, tag, log: "1" })} onFault={(code) => go({ m: machine, tag, fault: code })} onBack={back} />
-          : <Home />}
+          : view === "ticket" ? <FloorNewTicket machineId={machine} onDone={() => (machine ? go({ m: machine, tag }) : go({}))} />
+          : machine ? (
+            <div className="space-y-4">
+              <MachineCard key={machine} machineId={machine} onLog={() => go({ m: machine, tag, log: "1" })} onFault={(code) => go({ m: machine, tag, fault: code })} onBack={back} />
+              <MachineTickets machineId={machine} onNew={() => go({ m: machine, tag, v: "ticket" })} />
+            </div>
+          )
+          : view === "work" ? <MyPhone />
+          : view === "board" ? <ShiftBoard />
+          : view === "book" ? <LineBookList open={(m) => go({ m })} />
+          : view === "scan" ? <ScanHome />
+          : <FloorHome go={(v) => go({ v })} />}
       </div>
     </main>
   );
@@ -163,8 +180,12 @@ function FloorInner() {
 
 export function FloorApp() {
   return (
-    <FloorSyncProvider>
-      <FloorInner />
-    </FloorSyncProvider>
+    <DisplayProvider>
+      <FloorOutboxProvider>
+        <FloorSyncProvider>
+          <FloorInner />
+        </FloorSyncProvider>
+      </FloorOutboxProvider>
+    </DisplayProvider>
   );
 }

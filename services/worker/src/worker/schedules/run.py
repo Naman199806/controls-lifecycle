@@ -75,6 +75,8 @@ class Tick:
     sink_factory: Callable[[str, Mapping[str, Any]], Sink] = real_sink
     llm: Optional[Any] = None
     app_url: str = "http://localhost:3000"
+    events: Optional[Any] = None             # brief 204: the event/digest repo (None: only the scheduled reports run)
+    signing_key: str = ""                    # signs unsubscribe links (NOTIFY_SIGNING_KEY); no key, no link
     stats: Counter = field(default_factory=Counter)
     _configs: Optional[dict] = None
     _worded: dict = field(default_factory=dict)
@@ -355,6 +357,8 @@ def flush_held(t: Tick, recipients: Sequence[Any]) -> None:
         quiet = in_quiet(t.now, r.prefs.quiet_start, r.prefs.quiet_end, r.prefs.tz)
         by_channel: dict[str, list[Any]] = {}
         for d in held:
+            if d.kind in ("event", "digest"):
+                continue                                # released by events.flush_held_events
             if d.channel == "email" and quiet:
                 continue
             if d.kind == "alert":
@@ -381,6 +385,8 @@ def flush_held(t: Tick, recipients: Sequence[Any]) -> None:
 def retry_pending(t: Tick, recipients: Sequence[Any]) -> None:
     emails = {r.user_id: r.email for r in recipients}
     for d in t.repo.with_status("pending"):
+        if d.kind in ("event", "digest", "test"):
+            continue                                    # brief 204's queue retries these with backoff (events.py)
         final, attempts, error = _send(t, d.channel, d.subject, d.body, emails.get(d.user_id))
         t.repo.finish(d.id, final, attempts=(d.attempts or 0) + attempts, error=error)
         t.stats["retried"] += 1
@@ -391,7 +397,13 @@ def run_tick(t: Tick) -> dict[str, int]:
     """Everything due for one tenant at ``t.now``. Each step is isolated: one failing step is logged and the
     others still run."""
     recipients = t.repo.recipients()
-    for step in (retry_pending, shift_end, line_daily, plant_weekly, my_work, alerts, flush_held):
+    steps: tuple = (retry_pending, shift_end, line_daily, plant_weekly, my_work, alerts, flush_held)
+    if t.events is not None:
+        from . import digests, events
+
+        steps += (events.process_events, events.flush_held_events, digests.person_digests, digests.team_digests,
+                  events.send_due)
+    for step in steps:
         try:
             step(t, recipients)
         except Exception as e:  # noqa: BLE001
