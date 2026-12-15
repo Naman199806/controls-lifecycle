@@ -84,8 +84,12 @@ test.describe("line book", () => {
     await page.getByTestId("waiting-for-you").getByRole("link", { name: /^LB-/ }).click();
     await expect(page.getByTestId("diff-table")).toContainText("505");
     await actAs(page, "Tom Hughes");
-    await page.getByRole("button", { name: "Reject", exact: true }).click();
+    // Wait for the switch to Production's lead to show, then reject from Production's own row.
+    await expect(page.getByRole("button", { name: "Approve for Production" })).toBeVisible();
+    await page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Approve for Production" }) })
+      .getByRole("button", { name: "Reject", exact: true }).click();
     const reject = page.getByRole("form", { name: "Reject with a reason" });
+    await expect(reject).toContainText("Why does Production reject it?");
     await expect(reject.getByRole("button", { name: "Reject", exact: true })).toBeDisabled();
     await reject.getByLabel("Reason").fill("Fill volume change needs a trial run first");
     await reject.getByRole("button", { name: "Reject", exact: true }).click();
