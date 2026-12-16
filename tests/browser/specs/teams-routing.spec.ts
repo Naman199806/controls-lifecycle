@@ -116,22 +116,22 @@ test.describe("My work on a phone @ 390", () => {
 
 test.describe("the two new roles", () => {
   const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
-  const headers = async (page: Page) => (await primary(page).locator("button[aria-expanded]").allInnerTexts()).map((t) => t.split("\n")[0].trim().toLowerCase());
+  const pins = (page: Page) => primary(page).locator("[data-nav-pins] a");
 
-  test("the Role control offers five roles and Quality sees plant, fix and improve, not parts (owners also get Data & setup)", async ({ page }) => {
+  test("the Role control offers five roles and Quality starts with tickets, rounds, the line book and reports (owners also get Settings)", async ({ page }) => {
     await seeded(page, {}, "quality");
     await page.goto("/");
     const role = page.getByRole("combobox", { name: "Role" });
     await expect(role).toHaveValue("quality");
     await expect(role.locator("option")).toHaveText(["Line owner", "Plant manager", "Maintenance", "Quality", "Controls"]);
-    expect(await headers(page)).toEqual(["my line", "fix", "improve", "data & setup"]);   // the demo user is an owner, so Data & setup shows too
+    await expect(pins(page)).toHaveText(["Home", "Tickets", "Operator rounds", "Line book", "Reports", "Settings"]);
   });
 
-  test("Controls also sees Data & setup, and a page outside the role still opens with a banner", async ({ page }) => {
+  test("Controls starts with the data pages, and a page outside the role still opens with a banner", async ({ page }) => {
     await seeded(page, {}, "controls");
     await page.goto("/");
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("controls");
-    expect(await headers(page)).toEqual(["my line", "data & setup", "fix", "improve"]);
+    await expect(pins(page)).toHaveText(["Home", "Tickets", "Connect data", "Data health", "What changed", "Settings"]);
     await page.goto("/spares");
     await expect(page.locator("[data-role-banner]")).toBeVisible();
     await expect(page.getByRole("main")).toBeVisible();

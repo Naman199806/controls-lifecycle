@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pageHiddenForRole, rolesForPath, sidebarSections } from "../../components/shell/nav-items";
+import { pageHiddenForRole, rolesForPath } from "../../components/shell/nav-items";
+import { defaultKeys } from "../sidebar-prefs/logic";
+import { pageByKey } from "../sidebar-prefs/pages";
 import { APP_ROLES, appRoleForPersona, isAppRole, personaForAppRole, roleForPersona } from "./logic";
 
-const labels = (role: Parameters<typeof sidebarSections>[0] extends infer O ? (O extends { role?: infer R } ? NonNullable<R> : never) : never, admin: boolean) =>
-  sidebarSections({ role, admin }).map((s) => [s.label, s.items.map((i) => i.label)] as const);
+const pins = (role: "quality" | "controls") => defaultKeys(role, false).map((k) => pageByKey(k)!.item.label);
 
 test("five roles, each its own persona (1:1)", () => {
   assert.deepEqual(APP_ROLES, ["manager", "maintenance", "line-owner", "quality", "controls"]);
@@ -16,18 +17,12 @@ test("five roles, each its own persona (1:1)", () => {
   assert.equal(roleForPersona("engineer"), "line-owner", "the original mapping is unchanged");
 });
 
-test("Quality sees the plant, tickets (holds and rework), incidents and Improve; not Parts", () => {
-  const got = labels("quality", false);
-  assert.deepEqual(got.map(([l]) => l), ["My line", "Fix", "Improve"]);
-  assert.deepEqual(got[0][1], ["Plants and lines", "Machines", "Line book"]);
-  assert.deepEqual(got[1][1], ["Work orders", "Incidents"]);
+test("Quality starts with tickets, rounds, the line book and reports", () => {
+  assert.deepEqual(pins("quality"), ["Home", "Tickets", "Operator rounds", "Line book", "Reports"]);
 });
 
-test("Controls sees the plant, work orders, Review and Alerts (what changed), and Data & setup", () => {
-  const got = labels("controls", false);
-  assert.deepEqual(got.map(([l]) => l), ["My line", "Data & setup", "Fix", "Improve"]);
-  assert.deepEqual(got[3][1], ["Review", "Alerts"]);
-  assert.ok(got[1][1].includes("Add data"));
+test("Controls starts with tickets and the data: connect, health, what changed", () => {
+  assert.deepEqual(pins("controls"), ["Home", "Tickets", "Connect data", "Data health", "What changed"]);
 });
 
 test("hidden is not blocked: a page outside the role is flagged, still opens", () => {

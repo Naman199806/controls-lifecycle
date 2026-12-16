@@ -41,13 +41,21 @@ async function visitSections(page: Page, nav: string, labels: string[]) {
   }
 }
 
+/** Plants and lines sits under More tools since brief 221. */
+async function plantsAndLines(page: import("@playwright/test").Page) {
+  const primary = page.getByRole("navigation", { name: "Primary" });
+  const link = primary.getByRole("link", { name: "Plants and lines", exact: true });
+  if (!(await link.isVisible())) await primary.getByRole("button", { name: /^More tools/ }).click();
+  await link.click();
+}
+
 test.describe("navigation", () => {
-  test("sidebar (brief 162): Home, then six sections that fold open; focus order skip link, Go to…, Home, My line", async ({ page }) => {
+  test("sidebar (brief 221): pins, then More tools; focus order skip link, Go to…, Home, My line", async ({ page }) => {
     await page.goto("/");
     const primary = page.getByRole("navigation", { name: "Primary" });
-    const headers = primary.locator("button[aria-expanded]");
-    for (const name of ["My line", "Fix", "Improve", "Parts", "Data & setup", "More tools"]) await expect(primary.getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();
-    expect(await headers.count()).toBe(6);
+    await expect(primary.locator("[data-nav-ready]")).toHaveAttribute("data-nav-ready", "true");
+    await expect(primary.locator("button[aria-expanded]")).toHaveCount(1);
+    await expect(primary.getByRole("button", { name: /^More tools/ })).toBeVisible();
     await expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
     await page.keyboard.press("Tab");
@@ -58,12 +66,12 @@ test.describe("navigation", () => {
     await page.keyboard.press("Tab");
     await expect(primary.getByRole("link", { name: "Home" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(primary.getByRole("button", { name: /^My line/ })).toBeFocused();
+    await expect(primary.getByRole("link", { name: "My line" })).toBeFocused();
   });
 
   test("home → line → switch line → every line section → machine → every machine section → search → back", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Plants and lines", exact: true }).click();
+    await plantsAndLines(page);
     await expect(page.getByRole("heading", { level: 1, name: "Choose a line" })).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: new RegExp(`^${LINE.name}`) }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
@@ -84,7 +92,7 @@ test.describe("navigation", () => {
     await crumbs.getByRole("button", { name: "Switch line" }).click();
     await page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: LINE.name }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/kpis$`));
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Plants and lines", exact: true }).click();
+    await plantsAndLines(page);
     await expect(page).toHaveURL(/\/lines$/);
     await page.getByRole("main").locator(`[data-line-choice="${LINE.id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
@@ -176,9 +184,9 @@ test.describe("navigation", () => {
     await bar.getByRole("button", { name: "More" }).click();
     const drawer = page.getByRole("dialog", { name: "Navigation" });
     // the same sections, folded: the one holding this page (My line) open, Data & setup shut until tapped
-    await expect(drawer.getByRole("button", { name: /^My line/ })).toHaveAttribute("aria-expanded", "true");
+    await expect(drawer.getByRole("link", { name: "Tickets" })).toBeVisible();
     await expect(drawer.getByRole("link", { name: "Add data" })).toBeHidden();
-    await drawer.getByRole("button", { name: /^Data & setup/ }).click();
+    await drawer.getByRole("button", { name: /^More tools/ }).click();
     await expect(drawer.getByRole("link", { name: "Add data" })).toBeVisible();
     await page.keyboard.press("Escape");
     await bar.getByRole("button", { name: "Search" }).click();

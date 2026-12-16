@@ -1,7 +1,8 @@
 import type { NavIcon } from "./nav-items";
 
 /* 16px stroke icons, drawn for this app (no icon font, no external set). */
-const PATHS: Record<NavIcon | "menu" | "close" | "chevron" | "collapse" | "expand", string> = {
+const PATHS: Record<NavIcon | "menu" | "close" | "chevron" | "collapse" | "expand" | "lock", string> = {
+  lock: "M4 7h8v6.5H4zM5.5 7V5a2.5 2.5 0 0 1 5 0v2",
   lines: "M2 5h12M2 11h12M4.5 3.5v3M8 3.5v3M11.5 3.5v3M4.5 9.5v3M8 9.5v3M11.5 9.5v3",
   incidents: "M8 2.5 14 13H2zM8 6.5v3M8 11.25v.25",
   search: "M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM14 14l-3.5-3.5",
