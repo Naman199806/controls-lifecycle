@@ -14,6 +14,7 @@ import { getHealth, getOrg } from "@/features/org/api";
 import { OrgTree } from "@/features/org/tree";
 import type { PositionView } from "@/features/org/types";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { NextStep } from "@/features/empty-states";
 import { useLoad } from "@/features/plants/use-load";
 import { getPlantOverview } from "@/features/rollup/api";
@@ -72,8 +73,11 @@ function AtRisk({ plantId }: { plantId: string }) {
 export function PlantOverviewTab({ hub, plantId }: { hub: Hub; plantId: string }) {
   const { data, error } = useLoad(() => getPlantOverview(plantId), [plantId]);
   return (
-    <div className="space-y-4">
-      {error != null ? <ErrorNotice error={error} /> : !data ? loading("Loading lines") : (
+    <>
+    {/* Brief 239: goals and departments load behind the placeholder, so the totals above do not push them down. */}
+    {!data && error == null && <PageSkeleton shape="detail" label="Loading lines" />}
+    <div className={data || error != null ? "space-y-4" : "hidden"}>
+      {error != null ? <ErrorNotice error={error} /> : data && (
         <>
           <TotalTiles totals={data.totals} counted={`${data.totals.lines_counted} trusted line(s)`} />
           <CostOfDowntime hub={hub} />
@@ -96,6 +100,7 @@ export function PlantOverviewTab({ hub, plantId }: { hub: Hub; plantId: string }
         </>
       )}
     </div>
+    </>
   );
 }
 
