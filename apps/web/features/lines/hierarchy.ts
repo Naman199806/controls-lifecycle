@@ -38,6 +38,8 @@ export function placeOf(url: string): Place | null {
   const q = new URLSearchParams(query).get("machine");
   if (q && (path === "/cad" || path === "/sourcing/new")) return machine(q);
   if (path === "/me") return { level: "app", area: "Me" };
+  if (a === "my-lines") return { level: "app", area: "My lines" };   // brief 233
+  if (a === "plant") return { level: "app", area: "Plant" };         // brief 234: the plant hub
   const item = activeItem(path);
   return item ? { level: "app", area: item.label } : null;
 }

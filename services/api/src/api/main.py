@@ -130,10 +130,12 @@ from .routes.kpi_library import router as kpi_library_router
 from .routes.department_work import router as department_work_router
 from .routes.goals import router as goals_router
 from .routes.my_team import router as my_team_router
-from .routes.my_lines import router as my_lines_router, from .routes.plant_hub import router as plant_hub_router,
+from .routes.my_lines import router as my_lines_router
+from .routes.plant_hub import router as plant_hub_router
 from .routes.contribution import router as contribution_router
 from .routes.person_onboarding import router as person_onboarding_router
-from .routes.access import enforce_access, router as access_router, from .routes.me import router as me_router,
+from .routes.access import enforce_access, router as access_router
+from .routes.me import router as me_router
 
 
 def create_app() -> FastAPI:

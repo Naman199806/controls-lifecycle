@@ -1,13 +1,16 @@
 "use client";
 /**
- * The one place the shell asks "may this person open this page?" (brief 231). Until brief 230's `canOpen` is merged it
- * only hides admin pages from people known not to be admins. To integrate: return 230's `canOpen` from here.
+ * The one place the shell asks "may this person open this page?" (brief 231). It combines brief 230's access matrix
+ * (`useCanOpen` from features/access, true until the viewer's access is known) with the admin-only check.
  */
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { usePersona } from "@/features/personas/persona-provider";
+import { useCanOpen as useAccessCanOpen } from "@/features/access/store";
 import { defaultCanOpen, type CanOpen } from "./logic";
 
 export function useCanOpen(): CanOpen {
   const { admin } = usePersona();
-  return useMemo(() => defaultCanOpen(admin), [admin]);
+  const adminCheck = useMemo(() => defaultCanOpen(admin), [admin]);
+  const matrix = useAccessCanOpen();
+  return useCallback((key: string) => adminCheck(key) && matrix(key), [adminCheck, matrix]);
 }
