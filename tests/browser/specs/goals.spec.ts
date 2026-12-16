@@ -34,7 +34,7 @@ test("my scorecard on a phone, with a check-in prefilled with the movement", asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
   await page.getByRole("region", { name: "My goals" }).getByRole("button", { name: "Check in" }).click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: "Recover downtime minutes" });   // the closed nav drawer is a dialog too
   await expect(dialog).toContainText("Went from 570 to 515 min");
   await dialog.getByRole("textbox", { name: "Why" }).fill("New filler guide fitted on Tuesday.");
   await dialog.getByRole("button", { name: "Save check-in" }).click();
