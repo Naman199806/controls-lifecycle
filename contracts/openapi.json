@@ -60,6 +60,179 @@
         "title": "AcceptOut",
         "type": "object"
       },
+      "AccessGrant": {
+        "properties": {
+          "access": {
+            "enum": [
+              "read-only",
+              "open"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
+          "department": {
+            "maxLength": 40,
+            "title": "Department",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "page_key": {
+            "maxLength": 40,
+            "title": "Page Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_key",
+          "department",
+          "access"
+        ],
+        "title": "AccessGrant",
+        "type": "object"
+      },
+      "AccessGrantKey": {
+        "properties": {
+          "department": {
+            "maxLength": 40,
+            "title": "Department",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "page_key": {
+            "maxLength": 40,
+            "title": "Page Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_key",
+          "department"
+        ],
+        "title": "AccessGrantKey",
+        "type": "object"
+      },
+      "AccessMatrix": {
+        "properties": {
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/AccessGrant"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "may_edit": {
+            "title": "May Edit",
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AccessRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "grants",
+          "may_edit"
+        ],
+        "title": "AccessMatrix",
+        "type": "object"
+      },
+      "AccessMe": {
+        "properties": {
+          "admin_name": {
+            "title": "Admin Name",
+            "type": "string"
+          },
+          "department_ids": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Department Ids",
+            "type": "object"
+          },
+          "departments": {
+            "additionalProperties": {
+              "enum": [
+                "open",
+                "read-only",
+                "none"
+              ],
+              "type": "string"
+            },
+            "title": "Departments",
+            "type": "object"
+          },
+          "pages": {
+            "additionalProperties": {
+              "enum": [
+                "open",
+                "read-only",
+                "none"
+              ],
+              "type": "string"
+            },
+            "title": "Pages",
+            "type": "object"
+          },
+          "role": {
+            "$ref": "#/components/schemas/AccessRole"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "visible_people": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visible People"
+          }
+        },
+        "required": [
+          "user_id",
+          "role",
+          "pages",
+          "departments",
+          "department_ids",
+          "visible_people",
+          "admin_name"
+        ],
+        "title": "AccessMe",
+        "type": "object"
+      },
       "AccessRef": {
         "properties": {
           "citation": {
@@ -103,6 +276,148 @@
           "operand"
         ],
         "title": "AccessRef",
+        "type": "object"
+      },
+      "AccessRequestIn": {
+        "properties": {
+          "page_key": {
+            "maxLength": 40,
+            "title": "Page Key",
+            "type": "string"
+          },
+          "your_name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_key"
+        ],
+        "title": "AccessRequestIn",
+        "type": "object"
+      },
+      "AccessRequestOut": {
+        "properties": {
+          "admin_name": {
+            "title": "Admin Name",
+            "type": "string"
+          },
+          "already": {
+            "title": "Already",
+            "type": "boolean"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "ticket_id": {
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "number",
+          "admin_name",
+          "already"
+        ],
+        "title": "AccessRequestOut",
+        "type": "object"
+      },
+      "AccessRole": {
+        "properties": {
+          "admin": {
+            "title": "Admin",
+            "type": "boolean"
+          },
+          "contribution_off": {
+            "title": "Contribution Off",
+            "type": "boolean"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "has_reports": {
+            "title": "Has Reports",
+            "type": "boolean"
+          },
+          "legacy_role": {
+            "title": "Legacy Role",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "org_configured": {
+            "title": "Org Configured",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "department",
+          "level",
+          "admin",
+          "legacy_role",
+          "org_configured",
+          "has_reports",
+          "contribution_off"
+        ],
+        "title": "AccessRole",
+        "type": "object"
+      },
+      "AccessRow": {
+        "properties": {
+          "cells": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "enum": [
+                  "open",
+                  "read-only",
+                  "none"
+                ],
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Cells",
+            "type": "object"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          },
+          "widen": {
+            "title": "Widen",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "why",
+          "widen",
+          "cells"
+        ],
+        "title": "AccessRow",
         "type": "object"
       },
       "AccuracyOut": {
@@ -94116,6 +94431,169 @@
         "summary": "Revoke Link",
         "tags": [
           "routing"
+        ]
+      }
+    },
+    "/access/grants": {
+      "delete": {
+        "operationId": "delete_grant_access_grants_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessGrantKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Grant",
+        "tags": [
+          "access"
+        ]
+      },
+      "put": {
+        "operationId": "put_grant_access_grants_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessGrant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Grant",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/access/matrix": {
+      "get": {
+        "operationId": "matrix_access_matrix_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Matrix",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/access/me": {
+      "get": {
+        "operationId": "me_access_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessMe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Me",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/access/requests": {
+      "post": {
+        "operationId": "request_access_access_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Access",
+        "tags": [
+          "access"
         ]
       }
     },
