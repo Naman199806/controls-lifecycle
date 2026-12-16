@@ -52,7 +52,7 @@ test.describe("find anything", () => {
     await expect(results(page).getByText("Alarm texts")).toBeVisible();
     await expect(results(page).getByRole("option").filter({ hasText: "Guard door open" }).first()).toBeVisible();
     await box(page).fill("hmi screen");
-    await expect(results(page).getByText("HMI screens")).toBeVisible();
+    await expect(results(page).getByText("HMI screens").first()).toBeVisible();
     await box(page).fill("link drops");
     await expect(results(page).getByRole("option").filter({ hasText: "Intermittent link drops" }).first()).toBeVisible();
   });

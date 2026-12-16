@@ -112,8 +112,8 @@ test.describe("one role, and role navigation @ 1440", () => {
     await ready(page);
     await expect(tabs(page).getByRole("link", { name: "Improve" })).toBeVisible();
     await expect(tabs(page).getByRole("link", { name: "Work" })).toHaveCount(0);
-    await page.goto("/lines/line-a1/work");            // hidden is not blocked
-    await expect(page.locator("[data-role-banner]")).toBeVisible();
+    await page.goto("/lines/line-a1/work");            // brief 230: the tab is hidden, the page still opens for a manager (its matrix says open)
+    await expect(page.getByRole("main")).toBeVisible();
     await roleControl(page).selectOption("maintenance");
     await expect(tabs(page).getByRole("link", { name: "Work" })).toBeVisible();
     await expect(tabs(page).getByRole("link", { name: "Improve" })).toHaveCount(0);

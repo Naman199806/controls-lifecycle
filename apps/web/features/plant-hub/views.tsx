@@ -84,7 +84,7 @@ export function PlantOverviewTab({ hub, plantId }: { hub: Hub; plantId: string }
       )}
       <Card data-testid="plant-goals">
         <CardHeader title="Plant goals" subtitle="KPIs against their targets." />
-        <GoalRows ownerIds={[plantId]} cascade={false} empty="No plant goals yet." />
+        <GoalRows ownerIds={hub.goal_owner_ids.length ? hub.goal_owner_ids.slice(0, 1) : [plantId]} cascade={false} empty="No plant goals yet." />
       </Card>
       <AtRisk plantId={plantId} />
       {data && (

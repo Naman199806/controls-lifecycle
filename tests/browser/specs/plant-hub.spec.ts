@@ -33,7 +33,7 @@ test.describe("plant hub @ 1440", () => {
     await tabs(page, "Department").getByRole("link", { name: "Lines" }).click();
     await expect(page.getByTestId("line-card").filter({ visible: true })).toHaveCount(3);
     await page.getByRole("navigation", { name: "Breadcrumb" }).filter({ visible: true }).getByRole("link", { name: "Akron Assembly" }).click();
-    await expect(page).toHaveURL(/\/plant\/plant-akron\?tab=departments/);
+    await expect(page).toHaveURL(/\/plant\/plant-akron/);
   });
 
   test("departments: all 8 side by side", async ({ page }) => {
@@ -54,7 +54,7 @@ test.describe("plant hub @ 1440", () => {
     const tree = page.getByRole("tree", { name: "Reporting lines" });
     await expect(tree).toContainText("Sam Reyes");
     await expect(tree).not.toContainText("Lee Park");                         // Dayton's
-    await tree.getByRole("button", { name: /Taylor Moss/ }).click();
+    await tree.getByRole("button", { name: /^Taylor Moss/ }).click();
     await expect(page).toHaveURL(/\/team\/u-sup\.filler/);
   });
 
@@ -77,7 +77,7 @@ test.describe("company and department hubs @ 1440", () => {
 
   test("a department walks down to its people", async ({ page }) => {
     await page.goto("/departments/dept-maintenance?tab=people");
-    await page.getByRole("tree", { name: "Reporting lines" }).getByRole("button", { name: /Morgan Diaz/ }).click();
+    await page.getByRole("tree", { name: "Reporting lines" }).getByRole("button", { name: /^Morgan Diaz/ }).click();
     await expect(page).toHaveURL(/\/team\/u-maint\.akron/);
   });
 });

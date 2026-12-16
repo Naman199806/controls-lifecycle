@@ -16,7 +16,7 @@ export const CRUMB_KEY: Record<Exclude<CrumbLevel, "tab">, string> = {
   company: "company", plant: "plant", department: "department", line: "my-lines", machine: "machines",
 };
 
-const ROOT: Record<Exclude<CrumbLevel, "tab" | "company">, string> = { plant: "/plants", department: "/departments", line: "/lines", machine: "/machines" };
+const ROOT: Record<Exclude<CrumbLevel, "tab" | "company">, string> = { plant: "/plant", department: "/departments", line: "/lines", machine: "/machines" };
 
 export function buildCrumbs(input: CrumbInput, can: CanOpen): Crumb[] {
   const out: Crumb[] = [{ level: "company", label: input.company, href: can(CRUMB_KEY.company) ? "/company" : null, current: false }];

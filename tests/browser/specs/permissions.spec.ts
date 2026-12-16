@@ -64,8 +64,8 @@ test.describe("audit trail @ 1440", () => {
   test("filter by area shows permission and link changes with device, IP and before/after; export explains itself offline", async ({ page }) => {
     await seeded(page);
     await page.goto("/settings/audit", { waitUntil: "networkidle" }); // pick the filter after hydration, or React resets it
-    await page.getByLabel("Area").selectOption({ label: "Permissions" });
-    await expect(page.getByLabel("Area")).toHaveValue(/perm/i);
+    await page.getByRole("combobox", { name: /^Area/ }).selectOption({ label: "Permissions" });
+    await expect(page.getByRole("combobox", { name: /^Area/ })).toHaveValue(/perm/i);
     await page.getByRole("button", { name: "Search", exact: true }).click();
     const row = page.getByRole("row").filter({ hasText: "Permissions changed" });
     await expect(row).toBeVisible();
@@ -73,7 +73,7 @@ test.describe("audit trail @ 1440", () => {
     await expect(row).toContainText("before: denied 0");
     await expect(row).toContainText("after: denied 1");
     await expect(page.getByRole("row").filter({ hasText: "loto record" })).toHaveCount(0);        // the filter excluded other areas
-    await page.getByLabel("Area").selectOption({ label: "Board and guest links" });
+    await page.getByRole("combobox", { name: /^Area/ }).selectOption({ label: "Board and guest links" });
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await expect(page.getByRole("row").filter({ hasText: "Link revoked" })).toContainText("Phone · 198.51.100.4");
     await page.getByRole("button", { name: "Export CSV" }).click();

@@ -13,7 +13,7 @@ const trail = (i: Omit<CrumbInput, "company">, can: (k: string) => boolean = () 
 
 test("each depth ends on the deepest level", () => {
   assert.deepEqual(trail({}), [["company", "Acme", "/company", true]]);
-  assert.deepEqual(trail({ plant }), [["company", "Acme", "/company", false], ["plant", "Akron", "/plants/p1", true]]);
+  assert.deepEqual(trail({ plant }), [["company", "Acme", "/company", false], ["plant", "Akron", "/plant/p1", true]]);
   assert.deepEqual(trail({ plant, department }).at(-1), ["department", "Production", "/departments/d1", true]);
   assert.deepEqual(trail({ plant, department, line }).map((c) => c[0]), ["company", "plant", "department", "line"]);
   assert.deepEqual(trail({ plant, department, line, machine }).at(-1), ["machine", "Capper", "/machines/m1", true]);
