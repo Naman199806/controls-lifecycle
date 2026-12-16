@@ -14,7 +14,8 @@ export function MyLinesView() {
   const [failed, setFailed] = useState<unknown>(null);
 
   async function toggle(on: boolean) {
-    try { setWeekly(await setWeeklySummary(on)); setFailed(null); } catch (e) { setFailed(e); }
+    setWeekly(on);
+    try { setWeekly(await setWeeklySummary(on)); setFailed(null); } catch (e) { setWeekly(!on); setFailed(e); }
   }
 
   return (
