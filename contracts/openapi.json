@@ -35981,6 +35981,27 @@
         "title": "LotoTemplateOut",
         "type": "object"
       },
+      "MachineAlarms": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AlarmRowOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "items"
+        ],
+        "title": "MachineAlarms",
+        "type": "object"
+      },
       "MachineBody": {
         "properties": {
           "catalog_number": {
@@ -36168,6 +36189,27 @@
           "name"
         ],
         "title": "MachineCreate",
+        "type": "object"
+      },
+      "MachineFaults": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__troubleshoot__FaultCodeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "items"
+        ],
+        "title": "MachineFaults",
         "type": "object"
       },
       "MachineOption": {
@@ -64914,6 +64956,70 @@
           "snippet"
         ],
         "title": "SearchHit",
+        "type": "object"
+      },
+      "SearchIndexOut": {
+        "properties": {
+          "alarms": {
+            "items": {
+              "$ref": "#/components/schemas/MachineAlarms"
+            },
+            "title": "Alarms",
+            "type": "array"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/StoredDeviceOut"
+            },
+            "title": "Devices",
+            "type": "array"
+          },
+          "faults": {
+            "items": {
+              "$ref": "#/components/schemas/MachineFaults"
+            },
+            "title": "Faults",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/MachineOut"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/PlantOut"
+            },
+            "title": "Plants",
+            "type": "array"
+          },
+          "work_orders": {
+            "items": {
+              "$ref": "#/components/schemas/WorkOrderOut"
+            },
+            "title": "Work Orders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plants",
+          "lines",
+          "machines",
+          "devices",
+          "faults",
+          "alarms",
+          "work_orders"
+        ],
+        "title": "SearchIndexOut",
         "type": "object"
       },
       "SearchOut": {
@@ -117821,6 +117927,77 @@
         ]
       }
     },
+    "/plants/{plant_id}/devices": {
+      "get": {
+        "operationId": "list_plant_devices_plants__plant_id__devices_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Plant Devices",
+        "tags": [
+          "search"
+        ]
+      }
+    },
     "/plants/{plant_id}/lines": {
       "get": {
         "operationId": "list_lines_plants__plant_id__lines_get",
@@ -125674,6 +125851,27 @@
         "summary": "Summarize Scenario",
         "tags": [
           "roadmaps"
+        ]
+      }
+    },
+    "/search/index": {
+      "get": {
+        "operationId": "search_index_search_index_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchIndexOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Search Index",
+        "tags": [
+          "search"
         ]
       }
     },

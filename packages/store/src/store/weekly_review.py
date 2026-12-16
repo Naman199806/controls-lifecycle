@@ -121,16 +121,27 @@ def _book(s: TenantSession, line_id: UUID, start: datetime, end: datetime) -> li
                              "order by c.published_at, c.id limit :n", l=line_id, a=start, b=end, n=MAX_BOOK)]
 
 
+def _stops_that_count(events: Sequence[Any], fixes: Sequence[dict[str, Any]], history: datetime) -> list[Any]:
+    """Stops older than the four weeks before the review week are only ever used to credit a fix: keep the ones of a
+    fix's own machine and fault. Every other figure looks no further back than ``history``, so the report is the same."""
+    wanted = {(f["machine_id"], f["fault"].strip().lower()) for f in fixes}
+    return [e for e in events
+            if e.ended_at > history
+            or any((str(e.machine_id), (text or "").strip().lower()) in wanted for text in (e.reason_code, e.reason_text))]
+
+
 def read_inputs(s: TenantSession, line: LineRef, *, start: datetime, end: datetime, due_before: date,
                 quality: QualitySources = NOT_YET) -> dict[str, Any]:
     """Everything one line's review of the week [start, end) needs, as plain rows (see rules.weekly_review.from_store)."""
     fixes = _fixes(s, line.id, start, end)
-    first = start - timedelta(days=HISTORY_DAYS)
+    # production rows count only for the week and the four before it; stops also go back before each fix
+    history = start - timedelta(days=HISTORY_DAYS)
+    first = history
     if fixes:
         first = min(first, min(f["done_at"] for f in fixes) - timedelta(days=16))
     return {
         "line_id": str(line.id), "line_name": line.name, "tz": line.tz, "sample": line.sample,
-        "runs": kpis.runs_for_line(s, line.id, first, end), "events": kpis.events_for_line(s, line.id, first, end),
+        "runs": kpis.runs_for_line(s, line.id, history, end), "events": _stops_that_count(kpis.events_for_line(s, line.id, first, end), fixes, history),
         "fixes": fixes, "teams": _teams(s, line.id, start, end, due_before), "projects": _projects(s, line.id),
         "book": _book(s, line.id, start, end),
         "coverage": quality.reason_coverage(s, line.id, start, end), "badges": quality.trust_badges(s, line.id, start, end),

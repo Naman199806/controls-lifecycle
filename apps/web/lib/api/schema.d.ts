@@ -9272,6 +9272,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plant Devices */
+        get: operations["list_plant_devices_plants__plant_id__devices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/lines": {
         parameters: {
             query?: never;
@@ -11632,6 +11649,23 @@ export interface paths {
         put?: never;
         /** Summarize Scenario */
         post: operations["summarize_scenario_roadmap_scenarios__scenario_id__summary_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Index */
+        get: operations["search_index_search_index_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -26301,6 +26335,13 @@ export interface components {
             /** Updated By */
             updated_by?: string | null;
         };
+        /** MachineAlarms */
+        MachineAlarms: {
+            /** Items */
+            items: components["schemas"]["AlarmRowOut"][];
+            /** Machine Id */
+            machine_id: string;
+        };
         /** MachineBody */
         MachineBody: {
             /** Catalog Number */
@@ -26348,6 +26389,13 @@ export interface components {
              * @description Who built the machine, full name ("Atlas Copco"). With model it finds the machine's own lifecycle.
              */
             oem?: string | null;
+        };
+        /** MachineFaults */
+        MachineFaults: {
+            /** Items */
+            items: components["schemas"]["api__routes__troubleshoot__FaultCodeOut"][];
+            /** Machine Id */
+            machine_id: string;
         };
         /** MachineOption */
         MachineOption: {
@@ -36281,6 +36329,23 @@ export interface components {
              * @enum {string}
              */
             type: "page" | "section";
+        };
+        /** SearchIndexOut */
+        SearchIndexOut: {
+            /** Alarms */
+            alarms: components["schemas"]["MachineAlarms"][];
+            /** Devices */
+            devices: components["schemas"]["StoredDeviceOut"][];
+            /** Faults */
+            faults: components["schemas"]["MachineFaults"][];
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
+            /** Machines */
+            machines: components["schemas"]["MachineOut"][];
+            /** Plants */
+            plants: components["schemas"]["PlantOut"][];
+            /** Work Orders */
+            work_orders: components["schemas"]["WorkOrderOut"][];
         };
         /** SearchOut */
         SearchOut: {
@@ -63472,6 +63537,40 @@ export interface operations {
             };
         };
     };
+    list_plant_devices_plants__plant_id__devices_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_lines_plants__plant_id__lines_get: {
         parameters: {
             query?: {
@@ -68624,6 +68723,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_index_search_index_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchIndexOut"];
                 };
             };
         };
