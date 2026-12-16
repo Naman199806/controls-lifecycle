@@ -28,6 +28,7 @@ import { categoryOf } from "@/features/plants/equipment";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { listTasks } from "@/features/pm/api";
+import { UsageDue } from "@/features/usage-meters/usage-due";
 import { reportPagePath } from "@/features/reports/report-url";
 import { MachineRiskCard } from "@/features/risk/machine-risk-card";
 import { getOwnRisk, refreshOwnRisk, type OwnRisk } from "@/features/risk/machine-risk-api";
@@ -128,6 +129,7 @@ export function MachineNowPage({ machine, line }: { machine: Machine; line: Line
         <AskMachine machine={machine} line={line} />
       </div>
 
+      <UsageDue machineId={machine.id} />
       <KeyFactsOnHome machine={machine.id} />
       <Details hint="the machine's own risk, line main for this machine, the floor link">
         <MachineFacts machine={machine} />

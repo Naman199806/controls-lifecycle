@@ -7476,6 +7476,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/usage-meters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Usage Meters */
+        get: operations["machine_usage_meters_machines__machine_id__usage_meters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/usage-meters/{kind}/readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Usage Reading */
+        post: operations["add_usage_reading_machines__machine_id__usage_meters__kind__readings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/machines/{machine_id}/usage-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Usage Plan */
+        post: operations["create_usage_plan_machines__machine_id__usage_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/walkdowns": {
         parameters: {
             query?: never;
@@ -10238,6 +10289,24 @@ export interface paths {
         put?: never;
         /** Load Samples */
         post: operations["load_samples_plants__plant_id__tickets_samples_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/usage-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Usage Settings */
+        get: operations["get_usage_settings_plants__plant_id__usage_settings_get"];
+        /** Put Usage Settings */
+        put: operations["put_usage_settings_plants__plant_id__usage_settings_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13469,6 +13538,74 @@ export interface paths {
          * @description Mark the caller's workspace as a files-only trial (idempotent). Upload with the normal import.
          */
         post: operations["start_files_only_trial_trial_files_only_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usage-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Usage Plans */
+        get: operations["list_usage_plans_usage_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usage-plans/{plan_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usage Plan History */
+        get: operations["usage_plan_history_usage_plans__plan_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usage-plans/{plan_id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retire Usage Plan */
+        post: operations["retire_usage_plan_usage_plans__plan_id__retire_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/usage-plans/{plan_id}/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Usage Ticket */
+        post: operations["create_usage_ticket_usage_plans__plan_id__ticket_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -18640,6 +18777,29 @@ export interface components {
             max_target: number;
             /** Unit */
             unit: string;
+        };
+        /** CriterionOut */
+        CriterionOut: {
+            /** Days Left */
+            days_left: number | null;
+            /** Every */
+            every: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "run_hours" | "cycles" | "parts" | "days";
+            /** Pct */
+            pct: number;
+            /** Remaining */
+            remaining: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "warning" | "due";
+            /** Used */
+            used: number;
         };
         /** DataQualityOut */
         DataQualityOut: {
@@ -27056,6 +27216,16 @@ export interface components {
             /** Machine Id */
             machine_id: string;
         };
+        /** MachineMetersOut */
+        MachineMetersOut: {
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Meters */
+            meters: components["schemas"]["MeterOut"][];
+        };
         /** MachineOption */
         MachineOption: {
             /**
@@ -27893,6 +28063,34 @@ export interface components {
              * @default Send these from your own mail. Racklore does not send e-mail, place orders or take payments.
              */
             notice: string;
+        };
+        /** MeterOut */
+        MeterOut: {
+            /** Check Reason */
+            check_reason: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "run_hours" | "cycles" | "parts";
+            /** Last 14 Days */
+            last_14_days: number;
+            /** Per Day */
+            per_day: number | null;
+            /** Readings */
+            readings: components["schemas"]["ReadingOut"][];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "signal" | "manual";
+            /** Today */
+            today: number;
+            /**
+             * Total
+             * @description Everything counted since the meter started
+             */
+            total: number;
         };
         /** MigrationCutoverIn */
         MigrationCutoverIn: {
@@ -34461,6 +34659,41 @@ export interface components {
              */
             weight: number;
         };
+        /** ReadingIn */
+        ReadingIn: {
+            /** Day */
+            day?: string | null;
+            /**
+             * Reading
+             * @description The number on the meter
+             */
+            reading: number;
+            /**
+             * Reset
+             * @description The meter was zeroed or replaced
+             * @default false
+             */
+            reset: boolean;
+            /** Your Name */
+            your_name: string;
+        };
+        /** ReadingOut */
+        ReadingOut: {
+            /** By Name */
+            by_name: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Reading */
+            reading: number;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
         /** ReasonIn */
         ReasonIn: {
             /** Reason */
@@ -37825,6 +38058,36 @@ export interface components {
              * Format: uuid
              */
             supplier_id: string;
+        };
+        /** ServiceOut */
+        ServiceOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By Name */
+            by_name: string;
+            /**
+             * Done On
+             * Format: date
+             */
+            done_on: string;
+            /** Meters */
+            meters: {
+                [key: string]: number;
+            };
+            /** Outcome */
+            outcome: string;
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
+            /** Used */
+            used: {
+                [key: string]: number;
+            };
         };
         /** SettingsIn */
         SettingsIn: {
@@ -42007,6 +42270,103 @@ export interface components {
             };
             /** Title */
             title?: string | null;
+        };
+        /** UsageNameIn */
+        UsageNameIn: {
+            /** Your Name */
+            your_name: string;
+        };
+        /** UsagePlanIn */
+        UsagePlanIn: {
+            /** Every Cycles */
+            every_cycles?: number | null;
+            /** Every Days */
+            every_days?: number | null;
+            /** Every Parts */
+            every_parts?: number | null;
+            /** Every Run Hours */
+            every_run_hours?: number | null;
+            /**
+             * Last Done
+             * @description Count from this day (default today)
+             */
+            last_done?: string | null;
+            /**
+             * Parts Per Cycle
+             * @description For the cycles meter
+             */
+            parts_per_cycle?: number | null;
+            /** Title */
+            title: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** UsagePlanList */
+        UsagePlanList: {
+            /** Items */
+            items: components["schemas"]["UsagePlanOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** UsagePlanOut */
+        UsagePlanOut: {
+            /**
+             * Check This
+             * @description Why a meter this plan uses should be checked (brief 214)
+             */
+            check_this: string[];
+            /** Criteria */
+            criteria: components["schemas"]["CriterionOut"][];
+            /**
+             * Days Left
+             * @description Days until due at the last 14 days' rate; null when not forecast
+             */
+            days_left: number | null;
+            /** Forecast */
+            forecast: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last Done
+             * Format: date
+             */
+            last_done: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Machine Name */
+            machine_name: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "warning" | "due";
+            /**
+             * Suggest Ticket
+             * @description Due only on a flagged meter: not created by itself, a person decides
+             */
+            suggest_ticket: boolean;
+            /** Ticket Id */
+            ticket_id: string | null;
+            /** Ticket Number */
+            ticket_number: number | null;
+            /** Title */
+            title: string;
+        };
+        /** UsageSettings */
+        UsageSettings: {
+            /** Warn Pct */
+            warn_pct: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -60971,6 +61331,108 @@ export interface operations {
             };
         };
     };
+    machine_usage_meters_machines__machine_id__usage_meters_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineMetersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_usage_reading_machines__machine_id__usage_meters__kind__readings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+                kind: "run_hours" | "cycles" | "parts";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineMetersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_usage_plan_machines__machine_id__usage_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsagePlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsagePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_walkdown_machines__machine_id__walkdowns_post: {
         parameters: {
             query?: never;
@@ -66973,6 +67435,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketDetailOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_usage_settings_plants__plant_id__usage_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_usage_settings_plants__plant_id__usage_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsageSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageSettings"];
                 };
             };
             /** @description Validation Error */
@@ -73778,6 +74306,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SandboxFilesOnlyOut"];
+                };
+            };
+        };
+    };
+    list_usage_plans_usage_plans_get: {
+        parameters: {
+            query?: {
+                plant_id?: string | null;
+                machine_id?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsagePlanList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    usage_plan_history_usage_plans__plan_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retire_usage_plan_usage_plans__plan_id__retire_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsagePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_usage_ticket_usage_plans__plan_id__ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsageNameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsagePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

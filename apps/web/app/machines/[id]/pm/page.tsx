@@ -7,6 +7,7 @@ import { MachinePage } from "@/features/machines/machine-page";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { pmView } from "@/features/pm/logic";
 import { PmLineView } from "@/features/pm/pm-view";
+import { UsagePanel } from "@/features/usage-meters/usage-panel";
 import { API_CONFIGURED } from "@/lib/api";
 
 function Inner() {
@@ -15,7 +16,12 @@ function Inner() {
     <MachinePage title="PM plan"
       description="Preventive maintenance for this machine: intervals tuned from real failures, tasks and PFMEA rows. Fixed rules recommend with the evidence; a person accepts. Read-only toward the CMMS."
       action={() => (!API_CONFIGURED ? <Badge tone="info">Sample data</Badge> : null)}>
-      {({ machine, line }) => <PmLineView lineId={line.id} machineId={machine.id} view={view} />}
+      {({ machine, line }) => (
+        <div className="space-y-5">
+          <UsagePanel machine={machine} plantId={line.plant_id} />
+          <PmLineView lineId={line.id} machineId={machine.id} view={view} />
+        </div>
+      )}
     </MachinePage>
   );
 }
