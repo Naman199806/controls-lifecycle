@@ -33,7 +33,7 @@ test.describe("projects that report themselves", () => {
     await expect(page.getByRole("list", { name: "Owner posts" })).toContainText("Tooling order placed.");
 
     await page.getByRole("tab", { name: "Table" }).click();
-    await expect(page.getByText("PPAP 18: Part submission warrant").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByLabel("Title of PPAP 18: Part submission warrant").filter({ visible: true }).first()).toHaveValue("PPAP 18: Part submission warrant");
     await page.getByRole("tab", { name: "Home" }).click();
 
     await page.getByRole("button", { name: "Mark done and check the result" }).click();

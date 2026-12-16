@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from rules import project_health as H
 from rules.kpi_library import get_def
 
+from ..core.permissions import require_permission
 from ..deps import require
 from .projects import _db, get_projects_now
 
@@ -125,14 +126,14 @@ def weekly_update(project_id: UUID, principal=Depends(require("plant:read")),
 
 @router.put("/projects/{project_id}/weekly-update", response_model=WeeklyUpdateOut)
 def edit_weekly_update(project_id: UUID, body: WeeklyUpdateIn,
-                       principal=Depends(require("plant:write"))) -> WeeklyUpdateOut:
+                       principal=Depends(require_permission("projects.edit"))) -> WeeklyUpdateOut:
     with _db(principal, "plant:write") as s:
         return _update_out(_repo().edit_draft(s, project_id, body.week_start, body=body.body, health=body.health))
 
 
 @router.post("/projects/{project_id}/weekly-update/post", response_model=WeeklyUpdateOut)
 def post_weekly_update(project_id: UUID, body: WeeklyUpdatePostIn,
-                       principal=Depends(require("plant:write"))) -> WeeklyUpdateOut:
+                       principal=Depends(require_permission("projects.edit"))) -> WeeklyUpdateOut:
     if principal.kind == "service":
         raise HTTPException(403, "A person posts the update: sign in to post it.")
     with _db(principal, "plant:write") as s:
