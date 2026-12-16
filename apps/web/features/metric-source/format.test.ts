@@ -18,6 +18,7 @@ test("minutes and counts are whole; money is dollars", () => {
   assert.equal(minutesText(1234.6), "1,235 min");
   assert.equal(minutesText(144), "144 min");
   assert.equal(formatMetric(1, "stops"), "1 stop");
+  assert.equal(formatMetric(3.5, "stops"), "3.5 stops");
   assert.equal(formatMetric(3, "minutes"), "3 min");
   assert.equal(formatMetric(7400.4, "cost"), "$7,400");
   assert.equal(formatMetric(4.5, "$/min"), "$4.50/min");

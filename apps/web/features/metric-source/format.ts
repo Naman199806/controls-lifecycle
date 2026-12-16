@@ -1,7 +1,7 @@
 /** The one way a KPI number is written, by the unit of its 224 definition. No imports, so any logic file can use it.
  *  Formatting only: nothing here computes a KPI.
  *  - %, h, weeks and per-hour rates: one decimal below 10, whole above;
- *  - minutes and counts: whole;
+ *  - minutes and counts: whole (stops keep one decimal when the number is a weekly average);
  *  - cost: whole dollars; $/min: cents below 10, whole above;
  *  - no unit (Cpk, Ppk): two decimals. */
 export const NO_DATA = "No data yet";
@@ -27,7 +27,10 @@ export function formatMetric(value: number | null | undefined, unit: string): st
   if (unit === "cost") return `${value < 0 ? "-" : ""}$${fixed(Math.abs(value), 0)}`;
   if (unit === "$/min") return `$${Math.abs(value) < 10 ? fixed(value, 2) : fixed(value, 0)}/min`;
   if (unit === "%") return `${smallDecimal(value)}%`;
-  if (unit === "stops") return `${fixed(value, 0)} ${Math.round(value) === 1 ? "stop" : "stops"}`;
+  if (unit === "stops") {
+    const tenths = Math.round(value * 10) / 10;
+    return `${fixed(value, Number.isInteger(tenths) ? 0 : 1)} ${tenths === 1 ? "stop" : "stops"}`;
+  }
   if (COUNT_UNITS.has(unit)) return `${fixed(value, 0)} ${unit}`;
   if (SMALL_DECIMAL_UNITS.has(unit)) return `${smallDecimal(value)} ${unit}`;
   const n = value.toLocaleString("en-US", { maximumFractionDigits: 2 });

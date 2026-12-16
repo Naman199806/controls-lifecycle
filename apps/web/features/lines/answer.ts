@@ -3,9 +3,9 @@
  * comes from the server's fixed rule (brief 141 `/focus/home`, the plant's own CMMS history). Pure: unit-tested.
  */
 import type { FocusNumber } from "../focus/types";
+import { formatMetric } from "../metric-source/format";
 
 const whole = (v: number) => Math.round(v).toLocaleString("en-US");
-const short = (v: number) => (Math.round(v * 10) / 10).toLocaleString("en-US");
 
 export type AnswerTone = "good" | "bad" | "neutral";
 
@@ -32,8 +32,7 @@ export function lineAnswer(numbers: FocusNumber[], stopsThisWeek: number, window
 export function numberChange(n: FocusNumber): string {
   if (n.baseline_week == null || n.change == null) return "no baseline yet";
   if (n.change === 0) return "same as baseline";
-  const unit = n.unit === "minutes" ? "min" : n.unit;
-  return `${n.change < 0 ? "down" : "up"} from ${short(n.baseline_week)} ${unit}`;
+  return `${n.change < 0 ? "down" : "up"} from ${formatMetric(n.baseline_week, n.unit)}`;
 }
 
 type Live = "running" | "stopped" | "faulted" | "idle" | "unknown";
