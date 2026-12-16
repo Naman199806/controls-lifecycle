@@ -3465,6 +3465,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/kpi-library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kpi Library */
+        get: operations["kpi_library_kpi_library_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/custom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Custom Kpi */
+        post: operations["create_custom_kpi_kpi_library_custom_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/custom/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Custom Kpi */
+        post: operations["preview_custom_kpi_kpi_library_custom_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/custom/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Custom Kpi */
+        delete: operations["delete_custom_kpi_kpi_library_custom__key__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh Kpis */
+        post: operations["refresh_kpis_kpi_library_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kpi Detail */
+        get: operations["kpi_detail_kpi_library__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/kpis/import": {
         parameters: {
             query?: never;
@@ -7691,6 +7793,23 @@ export interface paths {
         put?: never;
         /** Mark Read */
         post: operations["mark_read_me_inbox__delivery_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Kpis */
+        get: operations["my_kpis_me_kpis_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -24574,12 +24693,131 @@ export interface components {
             /** Now */
             now: number | null;
         };
+        /** KpiCustomIn */
+        KpiCustomIn: {
+            /**
+             * Definition
+             * @description What it means, in words. Required.
+             */
+            definition: string;
+            /** Department Key */
+            department_key: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /** Measures */
+            measures: string[];
+            /** Name */
+            name: string;
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: "sum" | "ratio" | "average" | "per_unit";
+            /**
+             * Owner Kind
+             * @default line
+             * @enum {string}
+             */
+            owner_kind: "line" | "machine" | "department";
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+        };
+        /** KpiCustomPreviewOut */
+        KpiCustomPreviewOut: {
+            /** Formula Text */
+            formula_text: string;
+            /**
+             * Month End
+             * Format: date
+             */
+            month_end: string;
+            /**
+             * Month Start
+             * Format: date
+             */
+            month_start: string;
+            /** Owners */
+            owners: components["schemas"]["KpiPreviewOwnerOut"][];
+        };
         /** KpiDataCounts */
         KpiDataCounts: {
             /** Events */
             events: number;
             /** Runs */
             runs: number;
+        };
+        /** KpiDefOut */
+        KpiDefOut: {
+            counts?: components["schemas"]["KpiStatusCounts"];
+            /**
+             * Custom
+             * @default false
+             */
+            custom: boolean;
+            /** Data Needed */
+            data_needed: string;
+            /** Definition */
+            definition?: string | null;
+            /** Department Key */
+            department_key: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /** Feed Hint */
+            feed_hint: string;
+            /** Formula Text */
+            formula_text: string;
+            /**
+             * Grain
+             * @enum {string}
+             */
+            grain: "day" | "week";
+            /** Key */
+            key: string;
+            /** Module */
+            module: string;
+            /** Module Href */
+            module_href: string;
+            /** Module Name */
+            module_name: string;
+            /** Name */
+            name: string;
+            /** Owner Kind */
+            owner_kind: string;
+            /** Owner Kinds */
+            owner_kinds: string[];
+            /** Source */
+            source: string;
+            /** Unit */
+            unit: string;
+        };
+        /** KpiDepartmentOut */
+        KpiDepartmentOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** KpiDetailOut */
+        KpiDetailOut: {
+            kpi: components["schemas"]["KpiDefOut"];
+            /** Owners */
+            owners: components["schemas"]["KpiValueOut"][];
+            /** Selected Owner Id */
+            selected_owner_id: string | null;
+            /**
+             * Trend
+             * @description Weekly values of the selected owner, oldest first
+             */
+            trend: components["schemas"]["KpiValueOut"][];
         };
         /** KpiImportOut */
         KpiImportOut: {
@@ -24646,6 +24884,21 @@ export interface components {
             total_count: number;
             /** Unplanned Downtime Minutes */
             unplanned_downtime_minutes: number;
+        };
+        /** KpiLibraryOut */
+        KpiLibraryOut: {
+            /** Can Admin */
+            can_admin: boolean;
+            /** Computed At */
+            computed_at: string | null;
+            /** Departments */
+            departments: components["schemas"]["KpiDepartmentOut"][];
+            /** Kpis */
+            kpis: components["schemas"]["KpiDefOut"][];
+            /** Measures */
+            measures: {
+                [key: string]: string;
+            };
         };
         /** KpiLineSummary */
         KpiLineSummary: {
@@ -24805,6 +25058,19 @@ export interface components {
             /** Valid Rows */
             valid_rows: number;
         };
+        /** KpiPreviewOwnerOut */
+        KpiPreviewOwnerOut: {
+            /** Days With Data */
+            days_with_data: number;
+            /** Formula */
+            formula: string;
+            /** Name */
+            name: string;
+            /** Owner Id */
+            owner_id: string;
+            /** Value */
+            value: number | null;
+        };
         /** KpiRef */
         KpiRef: {
             /**
@@ -24814,6 +25080,11 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** KpiRefreshOut */
+        KpiRefreshOut: {
+            /** Values */
+            values: number;
         };
         /** KpiRejectedRow */
         KpiRejectedRow: {
@@ -24844,6 +25115,24 @@ export interface components {
             mttr_minutes: number | null;
             /** Planned Minutes */
             planned_minutes: number;
+        };
+        /** KpiStatusCounts */
+        KpiStatusCounts: {
+            /**
+             * Live
+             * @default 0
+             */
+            live: number;
+            /**
+             * No Data
+             * @default 0
+             */
+            no_data: number;
+            /**
+             * Partial
+             * @default 0
+             */
+            partial: number;
         };
         /** KpiSummaryOut */
         KpiSummaryOut: {
@@ -24906,6 +25195,40 @@ export interface components {
             reason: string;
             /** Row */
             row: number;
+        };
+        /** KpiValueOut */
+        KpiValueOut: {
+            /** Coverage Pct */
+            coverage_pct: number;
+            /** Feed Hint */
+            feed_hint: string;
+            /**
+             * Inputs
+             * @default
+             */
+            inputs: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Owner Id */
+            owner_id: string;
+            /** Owner Kind */
+            owner_kind: string;
+            /** Owner Name */
+            owner_name: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Plant Id */
+            plant_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "partial" | "no_data";
+            /** Value */
+            value: number | null;
         };
         /** KpiWindow */
         KpiWindow: {
@@ -52476,6 +52799,174 @@ export interface operations {
             };
         };
     };
+    kpi_library_kpi_library_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiLibraryOut"];
+                };
+            };
+        };
+    };
+    create_custom_kpi_kpi_library_custom_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiCustomIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiDefOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_custom_kpi_kpi_library_custom_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiCustomIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiCustomPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_kpi_kpi_library_custom__key__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_kpis_kpi_library_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiRefreshOut"];
+                };
+            };
+        };
+    };
+    kpi_detail_kpi_library__key__get: {
+        parameters: {
+            query?: {
+                owner_id?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     import_mes_export_kpis_import_post: {
         parameters: {
             query?: never;
@@ -61739,6 +62230,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_kpis_me_kpis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiValueOut"][];
                 };
             };
         };

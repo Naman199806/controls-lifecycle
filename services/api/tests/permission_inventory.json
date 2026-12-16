@@ -45,6 +45,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "DELETE /kpi-library/custom/{key}": {
+  "status": "scope_only",
+  "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+ },
  "DELETE /line-members/{member_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -634,6 +638,18 @@
  "POST /knowledge/suggestions/{suggestion_id}/decision": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /kpi-library/custom": {
+  "status": "scope_only",
+  "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+ },
+ "POST /kpi-library/custom/preview": {
+  "status": "scope_only",
+  "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+ },
+ "POST /kpi-library/refresh": {
+  "status": "scope_only",
+  "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
  },
  "POST /kpis/import": {
   "status": "scope_only",
