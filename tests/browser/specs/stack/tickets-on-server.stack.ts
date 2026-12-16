@@ -40,7 +40,8 @@ test("a new plant starts empty; load sample tickets (labelled sample)", async ()
   await expect(page.getByText("Sample:").first()).toBeVisible();
 });
 
-const saved = (page: Page) => page.waitForResponse((r) => r.request().method() !== "GET" && /\/tickets/.test(r.url()) && r.ok());
+// The write that carries this run's words; marking the ticket read is a write to /tickets too and must not count.
+const saved = (page: Page) => page.waitForResponse((r) => r.request().method() !== "GET" && /\/tickets/.test(r.url()) && (r.request().postData() ?? "").includes(RUN) && r.ok());
 
 test("a comment and a file are saved on the server: they survive a reload", async () => {
   await page.getByTestId("ticket-row").first().getByRole("link").first().click();
