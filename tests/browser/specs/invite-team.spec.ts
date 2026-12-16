@@ -45,6 +45,11 @@ test.describe("invite your team", () => {
     await expect(page).toHaveURL(/\/my-work/);
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("maintenance");
 
+    // Brief 230: Settings is not open to maintenance. The demo's plant manager (its admin) sees the new member.
+    await page.goto("/settings/team");
+    await expect(page.getByRole("heading", { name: "You don’t have access to Settings" })).toBeVisible();
+    await page.getByRole("combobox", { name: "Role" }).selectOption("manager");
+    await expect(page).toHaveURL(/\/$/);
     await page.goto("/settings/team");
     await expect(page.getByRole("table").first().locator('[data-team-row="tom.fix@example.com"]')).toHaveCount(1);
   });
