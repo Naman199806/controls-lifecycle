@@ -70,7 +70,9 @@ test("page entries: every sidebar item and every line and machine section, scope
   const withLine = pageEntries({ lineId: "line-a1", machineId: "mach-press" });
   const find = (label: string) => withLine.find((p) => p.label === label);
   assert.equal(find("Shift report")!.href, "/lines/line-a1/shift");
-  assert.equal(find("Add data")!.href, "/add-data");
+  assert.equal(find("Connect data")!.href, "/add-data");
+  assert.equal(find("Tickets")!.href, "/tickets");
+  assert.equal(find("Changeovers")!.href, "/lines/line-a1/changeovers");
   assert.equal(find("PLC logic")!.href, "/machines/mach-press/fault-trace");
   assert.ok(find("Upload files"), "Add data cards are searchable");
   const noLine = pageEntries({});
@@ -86,4 +88,10 @@ test("brief 183: pages outside the role are not listed; no role lists them all",
   assert.equal(labels({ role: "manager", admin: false }).includes("Reports"), true);
   assert.equal(labels({ role: "manager", admin: false }).includes("Simulate"), false);
   assert.equal(labels({ role: "manager", admin: true }).includes("Settings"), true);
+});
+
+test("brief 231: search finds every page the person can open, and no other", () => {
+  const labels = (can: (k: string) => boolean) => pageEntries({}, { role: "manager", admin: false }, can).map((p) => p.label);
+  assert.equal(labels(() => true).includes("Parts"), true, "a page outside the role is still found");
+  assert.equal(labels((k) => k !== "tickets").includes("Tickets"), false);
 });

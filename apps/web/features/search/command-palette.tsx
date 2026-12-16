@@ -9,6 +9,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cx } from "@/components/ui/primitives";
 import { usePersona } from "@/features/personas/persona-provider";
 import { useRole } from "@/features/roles";
+import { useCanOpen } from "@/features/sidebar-prefs/access";
 import { helpSearchItems } from "../help/pages";
 import { loadSearchIndex } from "./load";
 import { KIND_LABEL, pageEntries, rankSearch, type SearchItem } from "./rank";
@@ -54,7 +55,8 @@ function PaletteDialog({ onClose, context, seed }: { onClose: () => void; contex
 
   const { role } = useRole();
   const { admin } = usePersona();
-  const pages = useMemo(() => pageEntries(context, { role, admin }), [context, role, admin]);
+  const can = useCanOpen();
+  const pages = useMemo(() => pageEntries(context, { role, admin }, can), [context, role, admin, can]);
   const results = useMemo(() => {
     const query = q.trim();
     if (!query) return [];

@@ -41,21 +41,19 @@ async function visitSections(page: Page, nav: string, labels: string[]) {
   }
 }
 
-/** Plants and lines sits under More tools since brief 221. */
-async function plantsAndLines(page: import("@playwright/test").Page) {
-  const primary = page.getByRole("navigation", { name: "Primary" });
-  const link = primary.getByRole("link", { name: "Plants and lines", exact: true });
-  if (!(await link.isVisible())) await primary.getByRole("button", { name: /^More tools/ }).click();
-  await link.click();
+/** The line picker: "All lines" in the context bar's line switcher. */
+async function allLines(page: import("@playwright/test").Page) {
+  const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+  await crumbs.getByRole("button", { name: "Switch line" }).click();
+  await page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: "All lines" }).click();
 }
 
 test.describe("navigation", () => {
-  test("sidebar (brief 221): pins, then More tools; focus order skip link, Go to…, Home, My line", async ({ page }) => {
+  test("sidebar (brief 231): pins, then five sections; focus order skip link, Go to…, Home, Weekly review", async ({ page }) => {
     await page.goto("/");
     const primary = page.getByRole("navigation", { name: "Primary" });
     await expect(primary.locator("[data-nav-ready]")).toHaveAttribute("data-nav-ready", "true");
-    await expect(primary.locator("button[aria-expanded]")).toHaveCount(1);
-    await expect(primary.getByRole("button", { name: /^More tools/ })).toBeVisible();
+    await expect(primary.locator("[data-nav-section]")).toHaveCount(5);
     await expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
 
     await page.keyboard.press("Tab");
@@ -66,12 +64,12 @@ test.describe("navigation", () => {
     await page.keyboard.press("Tab");
     await expect(primary.getByRole("link", { name: "Home" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(primary.getByRole("link", { name: "My line" })).toBeFocused();
+    await expect(primary.getByRole("link", { name: /^Weekly review/ })).toBeFocused();
   });
 
   test("home → line → switch line → every line section → machine → every machine section → search → back", async ({ page }) => {
     await page.goto("/");
-    await plantsAndLines(page);
+    await page.goto("/lines");
     await expect(page.getByRole("heading", { level: 1, name: "Choose a line" })).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: new RegExp(`^${LINE.name}`) }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
@@ -88,11 +86,11 @@ test.describe("navigation", () => {
     await expect(page).toHaveURL(new RegExp(`/lines/${OTHER_LINE.id}/kpis$`));
     await expect(crumbs.getByRole("link", { name: OTHER_LINE.name })).toBeVisible();
 
-    // Line first (brief 104 addendum): the Lines item always opens the line picker.
+    // Line first (brief 104 addendum): "All lines" always opens the line picker.
     await crumbs.getByRole("button", { name: "Switch line" }).click();
     await page.getByRole("menu", { name: "Switch line" }).getByRole("menuitem", { name: LINE.name }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}/kpis$`));
-    await plantsAndLines(page);
+    await allLines(page);
     await expect(page).toHaveURL(/\/lines$/);
     await page.getByRole("main").locator(`[data-line-choice="${LINE.id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
@@ -162,16 +160,19 @@ test.describe("navigation", () => {
     await expect(page.getByRole("button", { name: /^Search/ })).toBeVisible();
   });
 
-  test("Add data hub links to every way data gets in", async ({ page }) => {
+  test("Connect data links to every way data gets in, with Uploads as its tab", async ({ page }) => {
     await page.goto("/add-data");
-    await expect(page.getByRole("heading", { level: 1, name: "Add data" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Connect data" })).toBeVisible();
     for (const title of ["Upload files", "Import assets", "Import work orders", "MES and downtime", "Process data", "HMI alarms", "Capture nameplate", "Walkdown", "Integrations"]) {
       await expect(page.getByRole("main").getByRole("link", { name: new RegExp(`^${title}`) })).toBeVisible();
     }
     await page.goto("/import/assets");
-    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Add data" })).toHaveAttribute("aria-current", "page");
-    await page.goto("/capture");
-    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Capture a fix" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Connect data" })).toHaveAttribute("aria-current", "page");
+    await page.goto("/upload");
+    const tabs = page.getByRole("navigation", { name: "Connect data tabs" });
+    await expect(tabs.getByRole("link", { name: "Uploads" })).toHaveAttribute("aria-current", "page");
+    await tabs.getByRole("link", { name: "Connect data" }).click();
+    await expect(page).toHaveURL(/\/add-data$/);
   });
 
   test("phone: bottom bar, More opens the menu, voice button on line pages", async ({ page }) => {
@@ -183,11 +184,12 @@ test.describe("navigation", () => {
     await expect(page.getByRole("link", { name: "Voice mode for this line" })).toHaveAttribute("href", `/voice/${LINE.id}`);
     await bar.getByRole("button", { name: "More" }).click();
     const drawer = page.getByRole("dialog", { name: "Navigation" });
-    // the same sections, folded: the one holding this page (My line) open, Data & setup shut until tapped
+    // the same sections; one shuts and opens again on a tap
     await expect(drawer.getByRole("link", { name: "Tickets" })).toBeVisible();
-    await expect(drawer.getByRole("link", { name: "Add data" })).toBeHidden();
-    await drawer.getByRole("button", { name: /^More tools/ }).click();
-    await expect(drawer.getByRole("link", { name: "Add data" })).toBeVisible();
+    await drawer.getByRole("button", { name: "Setup" }).click();
+    await expect(drawer.getByRole("link", { name: "Connect data" })).toBeHidden();
+    await drawer.getByRole("button", { name: "Setup" }).click();
+    await expect(drawer.getByRole("link", { name: "Connect data" })).toBeVisible();
     await page.keyboard.press("Escape");
     await bar.getByRole("button", { name: "Search" }).click();
     await expect(page.getByRole("combobox", { name: /Search machines/ })).toBeFocused();

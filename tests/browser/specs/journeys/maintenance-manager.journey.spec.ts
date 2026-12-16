@@ -55,7 +55,7 @@ for (const size of WIDTHS) {
 
       await j.step("Parts at risk: spares to buy", async () => {
         await j.switchRole("maintenance");
-        await j.go(await nav("Spares"), /\/spares/, async () => {
+        await j.go(await nav("Parts"), /\/spares/, async () => {
           await expect(page.getByRole("heading", { level: 1, name: "Spares to buy" })).toBeVisible();
         });
         const critical = main.getByText("Critical", { exact: true }).filter({ visible: true }).first().locator("..");
@@ -65,9 +65,11 @@ for (const size of WIDTHS) {
       let waiting = 0;
       await j.step("Open the review queue", async () => {
         await j.switchRole("engineer");
-        const link = await nav(/^Review/);
+        // Brief 231: Review is a tab of Weekly review; the sidebar badge sits on Weekly review.
+        const link = await nav(/^Weekly review/);
         const badge = (await link.innerText()).match(/\d+/)?.[0] ?? "";
-        await j.go(link, /\/review$/, async () => {
+        await j.go(link, /\/lines\/line-a1\/review$/);
+        await j.go(page.getByRole("navigation", { name: "Weekly review tabs" }).getByRole("link", { name: /^Review/ }), /localhost:\d+\/review$/, async () => {
           await expect(page.getByRole("heading", { level: 1, name: "Review queue" })).toBeVisible();
         });
         const header = await queueCount();
@@ -93,7 +95,7 @@ for (const size of WIDTHS) {
         j.remember("Review items waiting after approving one", String(waiting - 1), "the review queue");
         // The badge refetches when the page changes (shell: usePendingCount); open Home and read it there.
         await j.go(await nav("Home"), /\/$/);
-        const link = await nav(/^Review/);
+        const link = await nav(/^Weekly review/);
         await expect(link, "the sidebar badge shows one fewer").toContainText(String(waiting - 1));
         j.remember("Review items waiting after approving one", (await link.innerText()).match(/\d+/)?.[0] ?? "", "the sidebar badge");
         if (j.phone) await page.keyboard.press("Escape");

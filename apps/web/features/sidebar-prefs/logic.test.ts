@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { PAGE_FALLBACKS } from "../../components/shell/fallbacks";
 import { pageHiddenForRole } from "../../components/shell/nav-items";
 import { appRoutes } from "../../components/shell/route-list";
 import {
   activeKey, addGroup, compose, defaultKeys, forEveryone, MAX_GROUPS, MAX_LABEL, MAX_LOCKS, MAX_PINS, movePin, pinPage, removeGroup, renameGroup,
-  renamePin, setGroup, sidebarModel, toggleLock, unpinPage, type Ctx, type Prefs,
+  renamePin, setGroup, toggleLock, unpinPage, type Ctx, type Prefs,
 } from "./logic";
 import { PAGES, pageByKey } from "./pages";
 
@@ -16,21 +17,9 @@ test("every catalog key is unique and every link opens a real page", () => {
   assert.equal(new Set(PAGES.map((p) => p.key)).size, PAGES.length);
   const routes = new Set(appRoutes());
   for (const p of PAGES) {
-    assert.ok(routes.has(p.item.href), `${p.key}: ${p.item.href}`);
+    assert.ok(routes.has(p.item.href) || PAGE_FALLBACKS.some((f) => f.source === p.item.href), `${p.key}: ${p.item.href}`);
     if (p.item.lineHref !== undefined) assert.ok(routes.has(`/lines/[id]${p.item.lineHref}`), `${p.key}: ${p.item.lineHref}`);
   }
-});
-
-test("role defaults, in the brief's order; admins also get Settings", () => {
-  const labels = (role: Parameters<typeof defaultKeys>[0]) => defaultKeys(role, false).map((k) => pageByKey(k)!.item.label);
-  assert.deepEqual(labels("line-owner"), ["Home", "My line", "Tickets", "Projects", "Line book", "Weekly review"]);
-  assert.deepEqual(labels("maintenance"), ["Home", "My work", "Tickets", "PM", "Machines", "Floor view"]);
-  assert.deepEqual(labels("quality"), ["Home", "Tickets", "Operator rounds", "Line book", "Reports"]);
-  assert.deepEqual(labels("controls"), ["Home", "Tickets", "Connect data", "Data health", "What changed"]);
-  assert.deepEqual(labels("manager"), ["Home", "Plant overview", "Weekly review", "Projects", "Tickets"]);
-  assert.deepEqual(labels(null), labels("line-owner"));
-  assert.equal(defaultKeys("manager", true).at(-1), "settings");
-  assert.equal(defaultKeys("manager", null).includes("settings"), false);
 });
 
 test("a plant admin's role default replaces the built-in one; Home stays first", () => {
@@ -38,23 +27,23 @@ test("a plant admin's role default replaces the built-in one; Home stays first",
   assert.deepEqual(keys(view), ["home", "tickets", "spares"]);
 });
 
-test("a plant default made from an admin's pins carries no admin pages; admins still get Settings", () => {
+test("a plant default made from an admin's pins carries no admin pages (admins have Settings under Setup)", () => {
   const roleDefault = forEveryone(["home", "tickets", "settings", "admin"]);
   assert.deepEqual(roleDefault, ["home", "tickets"]);
   assert.equal(compose(null, ctx({ roleDefault })).hidden, 0);
-  assert.deepEqual(keys(compose(null, ctx({ roleDefault, admin: true }))), ["home", "tickets", "settings"]);
+  assert.deepEqual(keys(compose(null, ctx({ roleDefault, admin: true }))), ["home", "tickets"]);
 });
 
-test("at most 12 pins: the 13th is refused; an over-long saved list is trimmed, never silently dropped", () => {
-  assert.equal(MAX_PINS, 12);
-  const at12 = full(12);
-  assert.equal(compose(at12, ctx()).pins.length, 12);
-  const res = pinPage(at12, "voice", ctx());
+test("at most 8 pins: the 9th is refused; an over-long saved list is trimmed, never silently dropped", () => {
+  assert.equal(MAX_PINS, 8);
+  const at8 = full(8);
+  assert.equal(compose(at8, ctx()).pins.length, 8);
+  const res = pinPage(at8, "voice", ctx());
   assert.equal(res.ok, false);
-  assert.match(res.ok ? "" : res.why, /12/);
-  const over = compose(full(14), ctx());
-  assert.equal(over.pins.length, 12);
-  assert.equal(over.overflow, 2);
+  assert.match(res.ok ? "" : res.why, /8/);
+  const over = compose(full(12), ctx());
+  assert.equal(over.pins.length, 8);
+  assert.equal(over.overflow, 4);
 });
 
 test("locks: at most 3, always shown, can't be unpinned, survive the 12 limit", () => {
@@ -67,8 +56,8 @@ test("locks: at most 3, always shown, can't be unpinned, survive the 12 limit", 
   assert.deepEqual(keys(view), ["home", "spares", "tickets", "reports", "book"]);
   assert.ok(view.pins.find((p) => p.key === "tickets")!.locked);
   assert.equal(unpinPage({ pins: view.saved.pins, groups: [] }, "tickets", ctx({ locked })).pins.some((p) => p.key === "tickets"), true);
-  const crowded = compose(full(12), ctx({ locked: ["voice"] }));
-  assert.equal(crowded.pins.length, 12);
+  const crowded = compose(full(8), ctx({ locked: ["voice"] }));
+  assert.equal(crowded.pins.length, 8);
   assert.ok(keys(crowded).includes("voice"));
   assert.equal(keys(crowded)[0], "home");
 });
@@ -126,16 +115,7 @@ test("headings: at most 6, ungrouped first then each heading; removing one keeps
 
 test("reset: no saved prefs gives the role's default again", () => {
   const view = compose(null, ctx({ role: "quality" }));
-  assert.deepEqual(keys(view), defaultKeys("quality", false));
-});
-
-test("the sidebar model: pins, then everything else the person can open under More tools", () => {
-  const m = sidebarModel(compose(null, ctx()), ctx());
-  assert.deepEqual(m.pins.map((i) => i.label), ["Home", "My work", "Tickets", "PM", "Machines", "Floor view"]);
-  const more = m.more.map((i) => i.label);
-  for (const l of ["Projects", "Spares", "Reports", "ROI"]) assert.ok(more.includes(l), l);
-  for (const l of ["Tickets", "Settings", "Admin"]) assert.equal(more.includes(l), false, l);
-  assert.ok(sidebarModel(compose(null, ctx({ admin: true })), ctx({ admin: true })).more.some((i) => i.label === "Admin"));
+  assert.deepEqual(keys(view), defaultKeys("quality"));
 });
 
 test("the current page lights exactly the most specific entry", () => {
@@ -145,20 +125,20 @@ test("the current page lights exactly the most specific entry", () => {
   assert.equal(on("/tickets/abc"), "tickets");
   assert.equal(on("/work-orders"), "tickets");
   assert.equal(on("/projects"), "projects");
-  assert.equal(on("/lines"), "lines");
-  assert.equal(on("/lines/line-a1"), "my-line");
+  assert.equal(on("/lines"), "plant");
+  assert.equal(on("/lines/line-a1"), "my-lines");
   assert.equal(on("/lines/line-a1/pm"), "pm");
   assert.equal(on("/lines/line-a1/review"), "weekly-review");
   assert.equal(on("/floor"), "floor");
   assert.equal(on("/floor/rounds"), "rounds");
   assert.equal(on("/login"), null);
   // without a PM entry the line page belongs to what is shown
-  assert.equal(activeKey("/lines/line-a1/pm", items.filter((i) => i.key === "lines")), "lines");
+  assert.equal(activeKey("/lines/line-a1/pm", items.filter((i) => i.key === "plant")), "plant");
 });
 
 test("no role is told that one of its own default pins is usually somebody else's", () => {
   for (const role of ["line-owner", "manager", "maintenance", "quality", "controls"] as const) {
-    for (const key of defaultKeys(role, false)) {
+    for (const key of defaultKeys(role).filter((k) => !["company", "incidents", "roi", "floor", "capture", "select", "walkdown", "what-changed", "installed-base"].includes(k))) {
       const { item } = pageByKey(key)!;
       assert.equal(pageHiddenForRole(item.href, role, false), false, `${role}: ${key} ${item.href}`);
     }

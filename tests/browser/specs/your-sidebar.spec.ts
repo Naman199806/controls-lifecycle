@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Brief 221: your sidebar. Mock project (offline web build: preferences live in this browser, labelled sample).
- * Role defaults, pin / unpin, reorder by drag and by buttons, rename, headings, reset, a plant admin's lock, a role
+ * Briefs 221 and 231: your sidebar. Mock project (offline web build: preferences live in this browser, labelled sample).
+ * Department defaults, pin / unpin (8 at most), reorder by drag and by buttons, rename, headings, reset, a plant admin's lock, a role
  * change hiding a pin, the phone, the keyboard, and New ticket.
  * The demo user is an owner of Acme Plastics and a plain member of Lakeside Bottling (no admin pages there).
  */
@@ -29,7 +29,7 @@ async function as(page: Page, { persona = "maintenance", tenant = ACME, pins }: 
 const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 const pinned = (page: Page) => primary(page).locator("[data-nav-pins] a, [data-nav-group] a");
 const panel = (page: Page) => page.getByRole("dialog", { name: "Customize sidebar" });
-const more = (page: Page) => primary(page).getByRole("button", { name: /^More tools/ });
+const header = (page: Page, name: string) => primary(page).getByRole("button", { name: new RegExp(`^${name}(\\s*\\d+.*)?$`) });
 
 async function ready(page: Page) {
   await expect(primary(page).locator("[data-nav-ready]")).toHaveAttribute("data-nav-ready", "true");
@@ -41,23 +41,25 @@ async function open(page: Page) {
 }
 
 const done = (page: Page) => panel(page).getByRole("button", { name: "Done" }).click();
-const MAINTENANCE = ["Home", "My work", "Tickets", "PM", "Machines", "Floor view", "Settings"];
+const MAINTENANCE = ["Home", "Incidents", "Floor view", "Capture a fix", "Find a part"];
 
 test.describe("your sidebar @ 1440", () => {
-  const DEFAULTS: [string, string[]][] = [
-    ["engineer", ["Home", "My line", "Tickets", "Projects", "Line book", "Weekly review"]],
-    ["maintenance", ["Home", "My work", "Tickets", "PM", "Machines", "Floor view"]],
-    ["quality", ["Home", "Tickets", "Operator rounds", "Line book", "Reports"]],
-    ["controls", ["Home", "Tickets", "Connect data", "Data health", "What changed"]],
-    ["manager", ["Home", "Plant overview", "Weekly review", "Projects", "Tickets"]],
+  // Weekly review carries the pending badge, so its pin is matched by the start of its name.
+  const WEEKLY = /^Weekly review/;
+  const DEFAULTS: [string, (string | RegExp)[]][] = [
+    ["engineer", ["Home", WEEKLY, "Incidents", "Floor view"]],
+    ["maintenance", MAINTENANCE],
+    ["quality", ["Home", "Incidents", "Capture a fix", "Walkdown"]],
+    ["controls", ["Home", "What changed", "Installed base", "Incidents"]],
+    ["manager", ["Home", WEEKLY, "Incidents", "Company", "ROI"]],
   ];
   for (const [persona, labels] of DEFAULTS) {
-    test(`${persona}: starts with its role's pins (admins also Settings), the rest under More tools`, async ({ page }) => {
+    test(`${persona}: starts with its department's pins over the five sections`, async ({ page }) => {
       await as(page, { persona });
       await page.goto("/reports");
       await ready(page);
-      await expect(pinned(page)).toHaveText([...labels, "Settings"]);
-      await expect(more(page)).toBeVisible();
+      await expect(pinned(page)).toHaveText(labels);
+      for (const name of ["Me", "My area", "Work", "Know", "Setup"]) await expect(header(page, name)).toBeVisible();
     });
   }
 
@@ -65,7 +67,7 @@ test.describe("your sidebar @ 1440", () => {
     await as(page, { persona: "engineer" });
     await page.goto("/");
     await ready(page);
-    await expect(more(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(header(page, "Work")).toHaveAttribute("aria-expanded", "true");
     await primary(page).getByRole("link", { name: "Tickets" }).click();
     await expect(page).toHaveURL(/\/tickets$/);
     await primary(page).getByRole("link", { name: "Projects" }).click();
@@ -83,25 +85,25 @@ test.describe("your sidebar @ 1440", () => {
     await open(page);
     await expect(panel(page)).toContainText("Sample: saved in this browser only.");
     await panel(page).getByRole("searchbox", { name: "Find a page" }).fill("spar");
-    await panel(page).getByRole("button", { name: "Pin Spares" }).click();
+    await panel(page).getByRole("button", { name: "Pin Parts" }).click();
     await panel(page).getByRole("button", { name: "Unpin Floor view" }).click();
     await done(page);
-    const want = ["Home", "My work", "Tickets", "PM", "Machines", "Settings", "Spares"];
+    const want = ["Home", "Incidents", "Capture a fix", "Find a part", "Parts"];
     await expect(pinned(page)).toHaveText(want);
     await page.reload();
     await ready(page);
     await expect(pinned(page)).toHaveText(want);
-    await more(page).click();
+    await primary(page).getByRole("searchbox", { name: "Go to…" }).fill("floor view");   // unpinned, still findable
     await expect(primary(page).getByRole("link", { name: "Floor view" })).toBeVisible();
   });
 
-  test("twelve pins at most", async ({ page }) => {
-    const keys = ["home", "tickets", "my-work", "pm", "machines", "floor", "book", "reports", "spares", "alerts", "incidents", "voice"];
+  test("eight pins at most", async ({ page }) => {
+    const keys = ["home", "tickets", "my-work", "pm", "machines", "floor", "book", "reports"];
     await as(page, { pins: keys.map((key) => ({ key })) });
     await page.goto("/");
     await ready(page);
     await open(page);
-    await expect(panel(page)).toContainText("Pinned (12 of 12)");
+    await expect(panel(page)).toContainText("Pinned (8 of 8)");
     await expect(panel(page).getByRole("button", { name: "Pin ROI" })).toBeDisabled();
   });
 
@@ -110,13 +112,13 @@ test.describe("your sidebar @ 1440", () => {
     await page.goto("/");
     await ready(page);
     await open(page);
-    await panel(page).getByRole("button", { name: "Move Tickets up" }).click();
-    await expect(pinned(page)).toHaveText(["Home", "Tickets", "My work", "PM", "Machines", "Floor view", "Settings"]);
-    await expect(panel(page).getByRole("button", { name: "Move Tickets up" })).toBeDisabled();
-    await panel(page).getByRole("button", { name: "Move Tickets down" }).click();
+    await panel(page).getByRole("button", { name: "Move Floor view up" }).click();
+    await expect(pinned(page)).toHaveText(["Home", "Floor view", "Incidents", "Capture a fix", "Find a part"]);
+    await expect(panel(page).getByRole("button", { name: "Move Floor view up" })).toBeDisabled();
+    await panel(page).getByRole("button", { name: "Move Floor view down" }).click();
     await expect(pinned(page)).toHaveText(MAINTENANCE);
-    await panel(page).locator('[data-pin="floor"] [data-drag-handle]').dragTo(panel(page).locator('[data-pin="my-work"]'));
-    await expect(pinned(page)).toHaveText(["Home", "Floor view", "My work", "Tickets", "PM", "Machines", "Settings"]);
+    await panel(page).locator('[data-pin="select"] [data-drag-handle]').dragTo(panel(page).locator('[data-pin="incidents"]'));
+    await expect(pinned(page)).toHaveText(["Home", "Find a part", "Incidents", "Floor view", "Capture a fix"]);
   });
 
   test("rename for yourself with the original as a hint, headings, and reset to the role's default", async ({ page }) => {
@@ -124,17 +126,17 @@ test.describe("your sidebar @ 1440", () => {
     await page.goto("/");
     await ready(page);
     await open(page);
-    const name = panel(page).getByRole("textbox", { name: "Name for Tickets" });
+    const name = panel(page).getByRole("textbox", { name: "Name for Incidents" });
     await expect(name).toHaveAttribute("maxlength", "24");
     await name.fill("My queue");
     await name.press("Enter");
-    await expect(panel(page)).toContainText("Originally Tickets");
+    await expect(panel(page)).toContainText("Originally Incidents");
     await panel(page).getByRole("textbox", { name: "New heading" }).fill("Daily");
     await panel(page).getByRole("button", { name: "Add heading" }).click();
     await panel(page).getByRole("combobox", { name: "Heading for My queue" }).selectOption("Daily");
     await done(page);
     await expect(primary(page).getByRole("group", { name: "Daily" }).getByRole("link")).toHaveText(["My queue"]);
-    await primary(page).getByRole("searchbox", { name: "Go to…" }).fill("tickets");   // still found by its real name
+    await primary(page).getByRole("searchbox", { name: "Go to…" }).fill("incidents");   // still found by its real name
     await expect(primary(page).getByRole("list", { name: "Matching modules" }).getByRole("link")).toHaveText(["My queue"]);
     await primary(page).getByRole("searchbox", { name: "Go to…" }).fill("");
     await open(page);
@@ -154,7 +156,7 @@ test.describe("your sidebar @ 1440", () => {
       await panel(page).getByRole("checkbox", { name: label }).click();   // saved first, then ticked
       await expect(panel(page)).toContainText(`Locked for everyone (${i + 1} of 3)`);
     }
-    await expect(panel(page).getByRole("checkbox", { name: "Spares" })).toBeDisabled();
+    await expect(panel(page).getByRole("checkbox", { name: "Parts" })).toBeDisabled();
     await expect(panel(page).getByRole("button", { name: "Unpin Reports" })).toHaveCount(0);
     await expect(panel(page).getByRole("button", { name: "Unpin Tickets" })).toHaveCount(0);
     await done(page);
@@ -174,7 +176,7 @@ test.describe("your sidebar @ 1440", () => {
     await open(page);
     await expect(panel(page).getByRole("button", { name: "Pin Settings" })).toHaveCount(0);
     await panel(page).getByRole("searchbox", { name: "Find a page" }).fill("spares");
-    await panel(page).getByRole("button", { name: "Pin Spares" }).click();
+    await panel(page).getByRole("button", { name: "Pin Parts" }).click();
     const stored = await page.evaluate((k) => window.localStorage.getItem(k) ?? "", `rl.sidebar.v1:${LAKESIDE}:${ME}`);
     expect(stored).toContain('"settings"');
   });
@@ -185,13 +187,13 @@ test.describe("your sidebar @ 1440", () => {
     await ready(page);
     await page.getByRole("button", { name: "Customize sidebar" }).focus();
     await page.keyboard.press("Enter");
-    await panel(page).getByRole("button", { name: "Move PM up" }).focus();
+    await panel(page).getByRole("button", { name: "Move Capture a fix up" }).focus();
     await page.keyboard.press("Enter");
-    await panel(page).getByRole("button", { name: "Unpin Machines" }).focus();
+    await panel(page).getByRole("button", { name: "Unpin Find a part" }).focus();
     await page.keyboard.press("Space");
     await page.keyboard.press("Escape");
     await expect(panel(page)).toBeHidden();
-    await expect(pinned(page)).toHaveText(["Home", "My work", "PM", "Tickets", "Floor view", "Settings"]);
+    await expect(pinned(page)).toHaveText(["Home", "Incidents", "Capture a fix", "Floor view"]);
   });
 
   test("New ticket in the header and on C, not while typing", async ({ page }) => {
@@ -207,14 +209,14 @@ test.describe("your sidebar @ 1440", () => {
     await expect(page).toHaveURL(/\/tickets\/new$/);
   });
 
-  test("the collapsed rail shows the pins and one More tools flyout", async ({ page }) => {
+  test("the collapsed rail shows the pins and one flyout per section", async ({ page }) => {
     await as(page);
     await page.goto("/");
     await ready(page);
     await page.getByRole("button", { name: "Collapse menu" }).click();
-    await expect(primary(page).getByRole("link", { name: "Tickets" })).toBeVisible();
-    await primary(page).getByRole("list", { name: "Sections" }).getByRole("button", { name: /^More tools/ }).click();
-    await expect(primary(page).getByRole("group", { name: "More tools modules" }).getByRole("link", { name: "Spares" })).toBeVisible();
+    await expect(primary(page).getByRole("link", { name: "Incidents" })).toBeVisible();
+    await primary(page).getByRole("list", { name: "Sections" }).getByRole("button", { name: /^Work/ }).click();
+    await expect(primary(page).getByRole("group", { name: "Work modules" }).getByRole("link", { name: "Tickets" })).toBeVisible();
   });
 });
 

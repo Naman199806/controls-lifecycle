@@ -11,10 +11,10 @@ import { listPlants } from "@/features/plants/api";
 import { ROLE_LABEL, ROLES, type Role } from "@/features/roles";
 import { getPlantSidebar, savePlantSidebar, type PlantSidebar } from "@/features/sidebar-prefs/api";
 import {
-  addGroup, canOpen, forEveryone, MAX_GROUPS, MAX_LABEL, MAX_LOCKS, MAX_PINS, movePin, pinPage, removeGroup, renameGroup, renamePin,
+  addGroup, allowed, forEveryone, MAX_GROUPS, MAX_LABEL, MAX_LOCKS, MAX_PINS, movePin, pinPage, removeGroup, renameGroup, renamePin,
   setGroup, toggleLock, unpinPage, type ResolvedPin,
 } from "@/features/sidebar-prefs/logic";
-import { PAGES, pageByKey } from "@/features/sidebar-prefs/pages";
+import { canonicalKey, PAGES, pageByKey } from "@/features/sidebar-prefs/pages";
 import { useSidebar } from "@/features/sidebar-prefs/provider";
 import type { Plant } from "@/lib/types";
 import { Icon } from "./icons";
@@ -30,7 +30,7 @@ export function CustomizePanel() {
   const { panelOpen, setPanelOpen, view, sample, error, save, ready } = useSidebar();
   return (
     <Dialog open={panelOpen} onOpenChange={setPanelOpen} title="Customize sidebar"
-      description={`Pin up to ${MAX_PINS} pages. Everything else stays under More tools.`}
+      description={`Pin up to ${MAX_PINS} pages to the top. The sections below stay as they are.`}
       className="max-md:!inset-0 max-md:!max-h-none max-md:!w-full max-md:!max-w-none max-md:!translate-x-0 max-md:!translate-y-0 max-md:!rounded-none">
       {panelOpen && (
         <div className="space-y-5" data-customize>
@@ -133,7 +133,7 @@ function AddPages() {
   const pinned = new Set(view.pins.map((p) => p.key));
   const q = query.trim().toLowerCase();
   const full = view.pins.length >= MAX_PINS;
-  const found = PAGES.filter((p) => !pinned.has(p.key) && canOpen(p.key, ctx.admin)
+  const found = PAGES.filter((p) => !pinned.has(p.key) && allowed(p.key, ctx)
     && (!q || [p.item.label, ...(p.item.aliases ?? [])].some((l) => l.toLowerCase().includes(q))));
   return (
     <section aria-label="Add a page" className="space-y-2">
@@ -205,7 +205,7 @@ function PlantDefaults({ pins }: { pins: ResolvedPin[] }) {
   }, [open, id]);
 
   if (ctx.admin === false) return null;
-  const current = plant && plant.plant_id === id ? plant : null;
+  const current = plant && plant.plant_id === id ? { ...plant, locked: [...new Set(plant.locked.map(canonicalKey))] } : null;
 
   const put = async (defaults: Record<string, string[]>, locked: string[], done: string) => {
     if (!id) return;

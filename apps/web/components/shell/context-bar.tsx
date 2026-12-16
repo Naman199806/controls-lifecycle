@@ -1,8 +1,8 @@
 "use client";
 /**
  * Context bar (brief 103): where am I. On plant, line and machine pages it is a switcher trail
- * Plant ▾ › Line ▾ › Machine ▾ (each segment links to its hub; the chevron jumps to a sibling, keeping the
- * section you are in). Elsewhere it names the menu group and page. It replaces the ad hoc page breadcrumbs
+ * Company › Plant ▾ › Department ▾ › Line ▾ › Machine ▾ (each level links to its hub, or is plain text when you
+ * can't open it; the chevron jumps to a sibling, keeping the section you are in). Elsewhere it is Company › page. It replaces the ad hoc page breadcrumbs
  * on those pages (the shell hides them), and remembers the last line for the Lines menu item.
  */
 import Link from "next/link";
@@ -10,16 +10,22 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, type MenuItem } from "@/components/ui/menu";
 import { cx } from "@/components/ui/primitives";
+import { buildCrumbs, CRUMB_KEY, departmentsOf, lineDepartment, type Crumb } from "@/features/breadcrumbs/logic";
+import { getOrg } from "@/features/org/api";
+import type { Department } from "@/features/org/types";
 import { getLine, getMachine, getPlant, listLines, listMachines, listPlants } from "@/features/plants/api";
+import { useCanOpen } from "@/features/sidebar-prefs/access";
+import { useTenant } from "@/features/tenants/tenant-provider";
 import type { Line, Machine, Plant } from "@/lib/types";
 import { tabCrumb } from "./breadcrumbs";
 import { routeContext, siblingHref, type ContextRef } from "./context";
-import { activeItem, NAV_GROUPS } from "./nav-items";
+import { sectionItem } from "./nav-items";
 import { NewTicketButton } from "./new-ticket-button";
 import { useShell } from "./shell-state";
 
 export interface Trail {
   plant: Plant; plants: Plant[];
+  department: Department | null; departments: Department[];
   line: Line | null; lines: Line[];
   machine: Machine | null; machines: Machine[];
 }
@@ -27,16 +33,23 @@ export interface Trail {
 const enc = encodeURIComponent;
 const cache = new Map<string, { at: number; p: Promise<Trail> }>();
 
+/** No org (not set up, or not readable): the trail simply has no department level. */
+const loadDepartments = (): Promise<Department[]> => getOrg().then((o) => o.departments, () => []);
+
 async function loadTrail(ref: NonNullable<ContextRef>): Promise<Trail> {
+  const all = await loadDepartments();
+  const own = ref.kind === "department" ? all.find((d) => d.id === ref.id || d.key === ref.id) ?? null : null;
+  if (ref.kind === "department" && !own) throw new Error("unknown department");
   const machine = ref.kind === "machine" ? await getMachine(ref.id) : null;
   const line = ref.kind === "line" ? await getLine(ref.id) : machine ? await getLine(machine.line_id) : null;
-  const plant = await getPlant(ref.kind === "plant" ? ref.id : line!.plant_id);
+  const plantId = ref.kind === "plant" ? ref.id : line?.plant_id ?? own?.plant_id ?? (await listPlants())[0]?.id;
+  const plant = await getPlant(plantId!);
   const [plants, lines, machines] = await Promise.all([
     listPlants().catch(() => [plant]),
     listLines(plant.id).catch(() => (line ? [line] : [])),
     line ? listMachines(line.id).catch(() => (machine ? [machine] : [])) : Promise.resolve([] as Machine[]),
   ]);
-  return { plant, plants, line, lines, machine, machines };
+  return { plant, plants, department: own ?? (line ? lineDepartment(all, plant.id) : null), departments: departmentsOf(all, plant.id), line, lines, machine, machines };
 }
 
 function trailFor(ref: NonNullable<ContextRef>): Promise<Trail> {
@@ -110,11 +123,17 @@ function Sep() {
   return <span aria-hidden className="px-0.5 text-ink-faint">›</span>;
 }
 
-function SwitcherTrail({ trail, pathname, kind }: { trail: Trail; pathname: string; kind: "plant" | "line" | "machine" }) {
-  const { plant, plants, line, lines, machine, machines } = trail;
+function SwitcherTrail({ trail, pathname, kind }: { trail: Trail; pathname: string; kind: NonNullable<ContextRef>["kind"] }) {
+  const { plant, plants, department, departments, line, lines, machine, machines } = trail;
+  const company = useCompanyName();
+  const can = useCanOpen();
   const plantItems: MenuItem[] = [
-    ...plants.map((p) => ({ label: p.name, href: kind === "plant" ? siblingHref(pathname, "plant", plant.id, p.id) : `/plants/${enc(p.id)}`, current: p.id === plant.id })),
+    ...plants.map((p) => ({ label: p.name, href: kind === "plant" && pathname.startsWith("/plants/") ? siblingHref(pathname, "plant", plant.id, p.id) : `/plants/${enc(p.id)}`, current: p.id === plant.id })),
     { separator: true }, { label: "All plants", href: "/plants" },
+  ];
+  const departmentItems: MenuItem[] = [
+    ...departments.map((d) => ({ label: d.name, href: `/departments/${enc(d.id)}`, current: d.id === department?.id })),
+    { separator: true }, { label: "All departments", href: "/departments" },
   ];
   const lineItems: MenuItem[] = [
     ...lines.map((l) => ({ label: l.name, href: kind === "line" && line ? siblingHref(pathname, "line", line.id, l.id) : `/lines/${enc(l.id)}`, current: l.id === line?.id })),
@@ -124,33 +143,35 @@ function SwitcherTrail({ trail, pathname, kind }: { trail: Trail; pathname: stri
     label: m.name, href: kind === "machine" && machine ? siblingHref(pathname, "machine", machine.id, m.id) : `/machines/${enc(m.id)}`, current: m.id === machine?.id,
   }));
   const tab = machine ? tabCrumb("machine", machine.id, pathname, line?.id) : line ? tabCrumb("line", line.id, pathname) : null;
-  const deepest = tab ? "tab" : machine ? "machine" : line ? "line" : "plant";
+  const crumbs = buildCrumbs({ company, plant, department, line, machine, tab }, can);
+  // The switcher of a level: none where the person can't open the level (its siblings are the same kind of page).
+  const switcher = (c: Crumb) => {
+    if (!c.href) return null;
+    if (c.level === "plant") return <Menu label="Switch plant" heading="Plants" items={plantItems} buttonClassName={CHEV} />;
+    if (c.level === "department") return <Menu label="Switch department" heading="Departments" items={departmentItems} buttonClassName={CHEV} />;
+    if (c.level === "line") return <Menu label="Switch line" heading="Lines" items={lineItems} buttonClassName={CHEV} />;
+    if (c.level === "machine") return <Menu label="Switch machine" heading="Machines" items={machineItems} buttonClassName={CHEV} />;
+    return null;
+  };
+  const chooser = "h-8 px-1.5 text-ink-muted hover:bg-surface-sunken hover:text-ink";
   return (
     <nav aria-label="Breadcrumb">
       <ol className="flex items-center whitespace-nowrap text-ink-muted">
-        <li className="flex items-center">
-          <Link href={`/plants/${enc(plant.id)}`} className={cx(SEG, deepest === "plant" && "font-medium text-ink")} aria-current={deepest === "plant" ? "location" : undefined}>{plant.name}</Link>
-          <Menu label="Switch plant" heading="Plants" items={plantItems} buttonClassName={CHEV} />
-        </li>
-        <li className="flex items-center"><Sep />
-          {line
-            ? <Link href={`/lines/${enc(line.id)}`} className={cx(SEG, deepest === "line" && "font-medium text-ink")} aria-current={deepest === "line" ? "location" : undefined}>{line.name}</Link>
-            : null}
-          <Menu label={line ? "Switch line" : "Choose a line"} heading="Lines" items={lineItems}
-            buttonLabel={line ? undefined : <span className="text-sm">Choose a line</span>} buttonClassName={line ? CHEV : "h-8 px-1.5 text-ink-muted hover:bg-surface-sunken hover:text-ink"} />
-        </li>
-        {line && machines.length > 0 && (
+        {crumbs.map((c, i) => (
+          <li key={c.level} className="flex items-center" data-crumb={c.level}>
+            {i > 0 && <Sep />}
+            <Level crumb={c} />
+            {switcher(c)}
+          </li>
+        ))}
+        {!line && can(CRUMB_KEY.line) && (
           <li className="flex items-center"><Sep />
-            {machine
-              ? <Link href={`/machines/${enc(machine.id)}`} className={cx(SEG, deepest === "machine" ? "font-medium text-ink" : "")} aria-current={deepest === "machine" ? "location" : undefined}>{machine.name}</Link>
-              : null}
-            <Menu label={machine ? "Switch machine" : "Choose a machine"} heading="Machines" items={machineItems}
-              buttonLabel={machine ? undefined : <span className="text-sm">Machines</span>} buttonClassName={machine ? CHEV : "h-8 px-1.5 text-ink-muted hover:bg-surface-sunken hover:text-ink"} />
+            <Menu label="Choose a line" heading="Lines" items={lineItems} buttonLabel={<span className="text-sm">Choose a line</span>} buttonClassName={chooser} />
           </li>
         )}
-        {tab && (
+        {line && !machine && machines.length > 0 && can(CRUMB_KEY.machine) && (
           <li className="flex items-center"><Sep />
-            <span className="px-1.5 py-1 text-sm font-medium text-ink" aria-current="location">{tab}</span>
+            <Menu label="Choose a machine" heading="Machines" items={machineItems} buttonLabel={<span className="text-sm">Machines</span>} buttonClassName={chooser} />
           </li>
         )}
         {line && kind === "machine" && (
@@ -163,16 +184,29 @@ function SwitcherTrail({ trail, pathname, kind }: { trail: Trail; pathname: stri
   );
 }
 
-/** Off the plant hierarchy: "Group › Page" (and a shortcut back to the last line). */
+/** A level: a link, or plain text when the person can't open it. */
+function Level({ crumb }: { crumb: Crumb }) {
+  const current = crumb.current ? "location" as const : undefined;
+  if (!crumb.href) return <span className={cx("max-w-[14rem] truncate px-1.5 py-1 text-sm", crumb.current && "font-medium text-ink")} aria-current={current}>{crumb.label}</span>;
+  return <Link href={crumb.href} className={cx(SEG, crumb.current && "font-medium text-ink")} aria-current={current}>{crumb.label}</Link>;
+}
+
+const useCompanyName = () => useTenant().active?.name ?? "Company";
+
+/** Off the plant hierarchy: "Company › Page" (and a shortcut back to the last line). */
 function PlainTrail({ pathname, lastLine }: { pathname: string; lastLine: string | null }) {
-  const item = activeItem(pathname);
+  const company = useCompanyName();
+  const can = useCanOpen();
+  const item = sectionItem(pathname);
   if (!item) return null;
-  const group = NAV_GROUPS.find((g) => g.items.includes(item))!;
-  const onLines = item.href === "/lines";
+  const onLines = pathname.startsWith("/lines");
+  const [top] = buildCrumbs({ company }, can);
   return (
     <div className="flex items-center gap-1 whitespace-nowrap text-sm text-ink-muted" aria-label="Location">
-      <span>{group.label}</span><Sep />
-      <Link href={item.href === "/lines" ? "/lines" : item.href} className={cx(SEG, "font-medium text-ink")}>{onLines && pathname.startsWith("/lines") ? "All lines" : item.label}</Link>
+      {item.key !== "company" && <><Level crumb={{ ...top, current: false }} /><Sep /></>}
+      {item.key === "home"
+        ? <span className="px-1.5 py-1 font-medium text-ink" aria-current="location">Home</span>
+        : <Link href={onLines ? "/lines" : item.href} className={cx(SEG, "font-medium text-ink")}>{onLines ? "All lines" : item.label}</Link>}
       {lastLine && !onLines && (
         <Link href={`/lines/${enc(lastLine)}`} className="ml-3 hidden rounded-md px-1.5 py-1 text-xs text-ink-muted hover:bg-surface-sunken hover:text-ink sm:inline">
           Back to my line
