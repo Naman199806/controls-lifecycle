@@ -8188,6 +8188,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/my-team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Team */
+        get: operations["my_team_my_team_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Departments */
+        get: operations["plant_departments_my_team_departments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/departments/{department_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Department Page */
+        get: operations["department_page_my_team_departments__department_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/one-on-one/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One On One */
+        get: operations["one_on_one_my_team_one_on_one__person_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/one-on-one/{person_id}/met": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Met */
+        post: operations["met_my_team_one_on_one__person_id__met_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/one-on-one/{person_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Notes */
+        put: operations["save_notes_my_team_one_on_one__person_id__notes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team Projects */
+        get: operations["team_projects_my_team_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/rollup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team Rollup */
+        get: operations["team_rollup_my_team_rollup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/shared-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shared Notes */
+        get: operations["shared_notes_my_team_shared_notes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/shared-notes/{leader_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Shared Notes */
+        put: operations["save_shared_notes_my_team_shared_notes__leader_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/weekly-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Weekly Note */
+        put: operations["weekly_note_my_team_weekly_note_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nameplate": {
         parameters: {
             query?: never;
@@ -41341,6 +41528,119 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** TeamChange */
+        TeamChange: {
+            /** Href */
+            href: string;
+            /** On */
+            on: string | null;
+            /** Text */
+            text: string;
+        };
+        /** TeamCheckin */
+        TeamCheckin: {
+            /** Note */
+            note: string;
+            /** On */
+            on: string | null;
+            /** Status */
+            status: string;
+        };
+        /** TeamDepartmentGoal */
+        TeamDepartmentGoal: {
+            /** Due */
+            due: string | null;
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** TeamDepartmentOut */
+        TeamDepartmentOut: {
+            /** Department Goals */
+            department_goals: components["schemas"]["TeamDepartmentGoal"][];
+            goals: components["schemas"]["TeamGoalCounts"];
+            /** Id */
+            id: string;
+            /** Kpis */
+            kpis: components["schemas"]["TeamKpiCount"][];
+            /** Name */
+            name: string;
+            open_work: components["schemas"]["TeamOpenWork"];
+            /** People */
+            people: components["schemas"]["TeamPersonRow"][];
+            /** People Count */
+            people_count: number;
+            /** Plant Id */
+            plant_id: string | null;
+            /** Projects */
+            projects: components["schemas"]["TeamProject"][];
+            /** Whole */
+            whole: boolean;
+        };
+        /** TeamDepartmentRollup */
+        TeamDepartmentRollup: {
+            goals: components["schemas"]["TeamGoalCounts"];
+            /** Id */
+            id: string;
+            /** Kpis */
+            kpis: components["schemas"]["TeamKpiCount"][];
+            /** Name */
+            name: string;
+            /** People */
+            people: number;
+            /** Slips */
+            slips: number;
+        };
+        /**
+         * TeamDottedRow
+         * @description Someone outside my chain working on my line or project: that work only.
+         */
+        TeamDottedRow: {
+            /** Name */
+            name: string;
+            /** Overdue Tickets */
+            overdue_tickets: number;
+            /** Projects */
+            projects: components["schemas"]["TeamProjectRef"][];
+            /** Target Id */
+            target_id: string;
+            /** Target Kind */
+            target_kind: string;
+            /** User Id */
+            user_id: string;
+        };
+        /** TeamGoal */
+        TeamGoal: {
+            /** Checkins */
+            checkins: components["schemas"]["TeamCheckin"][];
+            /** Due */
+            due: string | null;
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** TeamGoalCounts */
+        TeamGoalCounts: {
+            /** At Risk */
+            at_risk: number;
+            /** Off Track */
+            off_track: number;
+            /** On Track */
+            on_track: number;
+        };
+        /** TeamGoalRef */
+        TeamGoalRef: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
         /** TeamIn */
         TeamIn: {
             lead?: components["schemas"]["api__routes__routing__PersonIn"] | null;
@@ -41348,6 +41648,36 @@ export interface components {
             members?: components["schemas"]["api__routes__routing__PersonIn"][];
             /** Name */
             name: string;
+        };
+        /** TeamKpi */
+        TeamKpi: {
+            /** Feed Hint */
+            feed_hint: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** TeamKpiCount */
+        TeamKpiCount: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** No Data */
+            no_data: number;
+            /** Owners */
+            owners: number;
+            /** Unit */
+            unit: string;
+            /** Worsening */
+            worsening: number;
         };
         /** TeamMember */
         TeamMember: {
@@ -41361,6 +41691,170 @@ export interface components {
             /** User Id */
             user_id?: string | null;
         };
+        /** TeamNamed */
+        TeamNamed: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** TeamNotes */
+        TeamNotes: {
+            /** Last Met At */
+            last_met_at: string | null;
+            /** Notes */
+            notes: string;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** TeamNotesIn */
+        TeamNotesIn: {
+            /** Notes */
+            notes: string;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** TeamOpenWork */
+        TeamOpenWork: {
+            /** Open */
+            open: number;
+            /** Overdue */
+            overdue: number;
+            /** Waiting */
+            waiting: number;
+        };
+        /** TeamOut */
+        TeamOut: {
+            /** Departments */
+            departments: components["schemas"]["TeamNamed"][];
+            /** Dotted */
+            dotted: components["schemas"]["TeamDottedRow"][];
+            /** Levels */
+            levels: string[];
+            /** Manager Id */
+            manager_id: string;
+            /** Manager Name */
+            manager_name: string;
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Plants */
+            plants: components["schemas"]["TeamNamed"][];
+            /** Rows */
+            rows: components["schemas"]["TeamPersonRow"][];
+            /** Scope */
+            scope: string;
+            /** Total */
+            total: number;
+            /** Weekly Note */
+            weekly_note: boolean;
+        };
+        /** TeamPersonRow */
+        TeamPersonRow: {
+            /** Department */
+            department: string | null;
+            /** Department Id */
+            department_id: string | null;
+            goals: components["schemas"]["TeamGoalCounts"];
+            /** Kpis */
+            kpis: components["schemas"]["TeamKpi"][];
+            /** Last Checkin */
+            last_checkin: string | null;
+            /** Level */
+            level: string | null;
+            /** Name */
+            name: string;
+            /** Overdue Tickets */
+            overdue_tickets: number;
+            /** Plant Id */
+            plant_id: string | null;
+            /** Projects At Risk */
+            projects_at_risk: number;
+            /** Reports */
+            reports: number;
+            /** Title */
+            title: string;
+            /** User Id */
+            user_id: string;
+        };
+        /** TeamPlantView */
+        TeamPlantView: {
+            /** Departments */
+            departments: components["schemas"]["TeamDepartmentRollup"][];
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Plants */
+            plants: components["schemas"]["TeamNamed"][];
+        };
+        /** TeamPrepOut */
+        TeamPrepOut: {
+            /** Changes */
+            changes: components["schemas"]["TeamChange"][];
+            /** Department */
+            department: string | null;
+            /** Goals */
+            goals: components["schemas"]["TeamGoal"][];
+            /** Level */
+            level: string | null;
+            /** Name */
+            name: string;
+            shared: components["schemas"]["TeamNotes"];
+            /** Since */
+            since: string;
+            /** Stuck */
+            stuck: components["schemas"]["TeamStuck"][];
+            /** Title */
+            title: string;
+            /** User Id */
+            user_id: string;
+            wins: components["schemas"]["TeamWins"];
+        };
+        /** TeamProject */
+        TeamProject: {
+            /** Department */
+            department: string | null;
+            /** Due Date */
+            due_date: string | null;
+            /** Goals */
+            goals: components["schemas"]["TeamGoalRef"][];
+            /** Health */
+            health: string | null;
+            /** Id */
+            id: string;
+            /** Line Id */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Overdue */
+            overdue: boolean;
+            /** Owner Id */
+            owner_id: string;
+            /** Owner Name */
+            owner_name: string;
+            /** Risk Reason */
+            risk_reason: string | null;
+            /** Start Date */
+            start_date: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Via */
+            via: string;
+        };
+        /** TeamProjectRef */
+        TeamProjectRef: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** TeamProjectsOut */
+        TeamProjectsOut: {
+            /** Projects */
+            projects: components["schemas"]["TeamProject"][];
+        };
         /** TeamRef */
         TeamRef: {
             /**
@@ -41370,6 +41864,46 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** TeamRollupOut */
+        TeamRollupOut: {
+            /** Departments */
+            departments: components["schemas"]["TeamDepartmentRollup"][];
+            /** Slips */
+            slips: components["schemas"]["TeamSlip"][];
+        };
+        /** TeamSharedNote */
+        TeamSharedNote: {
+            /** Last Met At */
+            last_met_at: string | null;
+            /** Leader Id */
+            leader_id: string;
+            /** Leader Name */
+            leader_name: string;
+            /** Notes */
+            notes: string;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** TeamSharedNotesOut */
+        TeamSharedNotesOut: {
+            /** Items */
+            items: components["schemas"]["TeamSharedNote"][];
+        };
+        /** TeamSlip */
+        TeamSlip: {
+            /** Department */
+            department: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /** Ref */
+            ref: string;
+            /** User Id */
+            user_id: string;
         };
         /** TeamStateOut */
         TeamStateOut: {
@@ -41393,6 +41927,31 @@ export interface components {
              * Format: uuid
              */
             team_id: string;
+        };
+        /** TeamStuck */
+        TeamStuck: {
+            /** Href */
+            href: string;
+            /** Kind */
+            kind: string;
+            /** Reason */
+            reason: string;
+        };
+        /** TeamWeeklyNote */
+        TeamWeeklyNote: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** TeamWins */
+        TeamWins: {
+            /** Minutes Per Day */
+            minutes_per_day: number;
+            /** Projects */
+            projects: components["schemas"]["TeamProjectRef"][];
+            /** Value Per Year */
+            value_per_year: number;
+            /** Verified Tickets */
+            verified_tickets: components["schemas"]["TeamProjectRef"][];
         };
         /** TemplateList */
         TemplateList: {
@@ -62868,6 +63427,332 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MocOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_team_my_team_get: {
+        parameters: {
+            query?: {
+                scope?: "direct" | "all";
+                manager_id?: string | null;
+                department?: string | null;
+                plant?: string | null;
+                level?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_departments_my_team_departments_get: {
+        parameters: {
+            query?: {
+                plant_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamPlantView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    department_page_my_team_departments__department_id__get: {
+        parameters: {
+            query?: {
+                plant_id?: string | null;
+            };
+            header?: never;
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamDepartmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    one_on_one_my_team_one_on_one__person_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamPrepOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    met_my_team_one_on_one__person_id__met_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamNotes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_notes_my_team_one_on_one__person_id__notes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamNotesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamNotes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    team_projects_my_team_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamProjectsOut"];
+                };
+            };
+        };
+    };
+    team_rollup_my_team_rollup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamRollupOut"];
+                };
+            };
+        };
+    };
+    shared_notes_my_team_shared_notes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamSharedNotesOut"];
+                };
+            };
+        };
+    };
+    save_shared_notes_my_team_shared_notes__leader_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                leader_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamNotesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamNotes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    weekly_note_my_team_weekly_note_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamWeeklyNote"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamWeeklyNote"];
                 };
             };
             /** @description Validation Error */

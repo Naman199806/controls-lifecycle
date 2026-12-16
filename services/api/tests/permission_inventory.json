@@ -1067,6 +1067,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /my-team/one-on-one/{person_id}/met": {
+  "status": "scope_only",
+  "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+ },
  "POST /nameplate": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1850,6 +1854,18 @@
  "PUT /moc/controls-engineers": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /my-team/one-on-one/{person_id}/notes": {
+  "status": "scope_only",
+  "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+ },
+ "PUT /my-team/shared-notes/{leader_id}": {
+  "status": "scope_only",
+  "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+ },
+ "PUT /my-team/weekly-note": {
+  "status": "scope_only",
+  "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
  },
  "PUT /notifications/channels/{channel}": {
   "status": "scope_only",

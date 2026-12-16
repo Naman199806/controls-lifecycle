@@ -77937,6 +77937,347 @@
         "title": "TaskPatch",
         "type": "object"
       },
+      "TeamChange": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "text",
+          "href"
+        ],
+        "title": "TeamChange",
+        "type": "object"
+      },
+      "TeamCheckin": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "status",
+          "note"
+        ],
+        "title": "TeamCheckin",
+        "type": "object"
+      },
+      "TeamDepartmentGoal": {
+        "properties": {
+          "due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "due"
+        ],
+        "title": "TeamDepartmentGoal",
+        "type": "object"
+      },
+      "TeamDepartmentOut": {
+        "properties": {
+          "department_goals": {
+            "items": {
+              "$ref": "#/components/schemas/TeamDepartmentGoal"
+            },
+            "title": "Department Goals",
+            "type": "array"
+          },
+          "goals": {
+            "$ref": "#/components/schemas/TeamGoalCounts"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/TeamKpiCount"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_work": {
+            "$ref": "#/components/schemas/TeamOpenWork"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/TeamPersonRow"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "people_count": {
+            "title": "People Count",
+            "type": "integer"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProject"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "whole": {
+            "title": "Whole",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "plant_id",
+          "whole",
+          "goals",
+          "kpis",
+          "department_goals",
+          "people_count",
+          "people",
+          "projects",
+          "open_work"
+        ],
+        "title": "TeamDepartmentOut",
+        "type": "object"
+      },
+      "TeamDepartmentRollup": {
+        "properties": {
+          "goals": {
+            "$ref": "#/components/schemas/TeamGoalCounts"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/TeamKpiCount"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "slips": {
+            "title": "Slips",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "people",
+          "goals",
+          "kpis",
+          "slips"
+        ],
+        "title": "TeamDepartmentRollup",
+        "type": "object"
+      },
+      "TeamDottedRow": {
+        "description": "Someone outside my chain working on my line or project: that work only.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProjectRef"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "target_id": {
+            "title": "Target Id",
+            "type": "string"
+          },
+          "target_kind": {
+            "title": "Target Kind",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "target_kind",
+          "target_id",
+          "projects",
+          "overdue_tickets"
+        ],
+        "title": "TeamDottedRow",
+        "type": "object"
+      },
+      "TeamGoal": {
+        "properties": {
+          "checkins": {
+            "items": {
+              "$ref": "#/components/schemas/TeamCheckin"
+            },
+            "title": "Checkins",
+            "type": "array"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "due",
+          "checkins"
+        ],
+        "title": "TeamGoal",
+        "type": "object"
+      },
+      "TeamGoalCounts": {
+        "properties": {
+          "at_risk": {
+            "title": "At Risk",
+            "type": "integer"
+          },
+          "off_track": {
+            "title": "Off Track",
+            "type": "integer"
+          },
+          "on_track": {
+            "title": "On Track",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on_track",
+          "at_risk",
+          "off_track"
+        ],
+        "title": "TeamGoalCounts",
+        "type": "object"
+      },
+      "TeamGoalRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "TeamGoalRef",
+        "type": "object"
+      },
       "TeamIn": {
         "properties": {
           "lead": {
@@ -77968,6 +78309,89 @@
           "name"
         ],
         "title": "TeamIn",
+        "type": "object"
+      },
+      "TeamKpi": {
+        "properties": {
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "unit",
+          "value",
+          "status",
+          "feed_hint"
+        ],
+        "title": "TeamKpi",
+        "type": "object"
+      },
+      "TeamKpiCount": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "no_data": {
+            "title": "No Data",
+            "type": "integer"
+          },
+          "owners": {
+            "title": "Owners",
+            "type": "integer"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "worsening": {
+            "title": "Worsening",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "unit",
+          "owners",
+          "worsening",
+          "no_data"
+        ],
+        "title": "TeamKpiCount",
         "type": "object"
       },
       "TeamMember": {
@@ -78004,6 +78428,580 @@
         "title": "TeamMember",
         "type": "object"
       },
+      "TeamNamed": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TeamNamed",
+        "type": "object"
+      },
+      "TeamNotes": {
+        "properties": {
+          "last_met_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Met At"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "notes",
+          "updated_at",
+          "last_met_at"
+        ],
+        "title": "TeamNotes",
+        "type": "object"
+      },
+      "TeamNotesIn": {
+        "properties": {
+          "notes": {
+            "maxLength": 8000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "notes"
+        ],
+        "title": "TeamNotesIn",
+        "type": "object"
+      },
+      "TeamOpenWork": {
+        "properties": {
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "overdue",
+          "waiting"
+        ],
+        "title": "TeamOpenWork",
+        "type": "object"
+      },
+      "TeamOut": {
+        "properties": {
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/TeamNamed"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "dotted": {
+            "items": {
+              "$ref": "#/components/schemas/TeamDottedRow"
+            },
+            "title": "Dotted",
+            "type": "array"
+          },
+          "levels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "manager_id": {
+            "title": "Manager Id",
+            "type": "string"
+          },
+          "manager_name": {
+            "title": "Manager Name",
+            "type": "string"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/TeamNamed"
+            },
+            "title": "Plants",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TeamPersonRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "weekly_note": {
+            "title": "Weekly Note",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "manager_id",
+          "manager_name",
+          "scope",
+          "total",
+          "rows",
+          "next_cursor",
+          "dotted",
+          "departments",
+          "plants",
+          "levels",
+          "weekly_note"
+        ],
+        "title": "TeamOut",
+        "type": "object"
+      },
+      "TeamPersonRow": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "goals": {
+            "$ref": "#/components/schemas/TeamGoalCounts"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/TeamKpi"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "last_checkin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Checkin"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "reports": {
+            "title": "Reports",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "title",
+          "level",
+          "plant_id",
+          "department",
+          "department_id",
+          "reports",
+          "goals",
+          "kpis",
+          "projects_at_risk",
+          "overdue_tickets",
+          "last_checkin"
+        ],
+        "title": "TeamPersonRow",
+        "type": "object"
+      },
+      "TeamPlantView": {
+        "properties": {
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/TeamDepartmentRollup"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/TeamNamed"
+            },
+            "title": "Plants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "plants",
+          "departments"
+        ],
+        "title": "TeamPlantView",
+        "type": "object"
+      },
+      "TeamPrepOut": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/TeamChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/TeamGoal"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "shared": {
+            "$ref": "#/components/schemas/TeamNotes"
+          },
+          "since": {
+            "title": "Since",
+            "type": "string"
+          },
+          "stuck": {
+            "items": {
+              "$ref": "#/components/schemas/TeamStuck"
+            },
+            "title": "Stuck",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "wins": {
+            "$ref": "#/components/schemas/TeamWins"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "title",
+          "level",
+          "department",
+          "since",
+          "goals",
+          "wins",
+          "stuck",
+          "changes",
+          "shared"
+        ],
+        "title": "TeamPrepOut",
+        "type": "object"
+      },
+      "TeamProject": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/TeamGoalRef"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "health": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "owner_name": {
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "risk_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Reason"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "via": {
+            "title": "Via",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "line_id",
+          "line_name",
+          "owner_id",
+          "owner_name",
+          "department",
+          "status",
+          "start_date",
+          "due_date",
+          "overdue",
+          "health",
+          "risk_reason",
+          "goals",
+          "via"
+        ],
+        "title": "TeamProject",
+        "type": "object"
+      },
+      "TeamProjectRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "TeamProjectRef",
+        "type": "object"
+      },
+      "TeamProjectsOut": {
+        "properties": {
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProject"
+            },
+            "title": "Projects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "projects"
+        ],
+        "title": "TeamProjectsOut",
+        "type": "object"
+      },
       "TeamRef": {
         "properties": {
           "id": {
@@ -78021,6 +79019,133 @@
           "name"
         ],
         "title": "TeamRef",
+        "type": "object"
+      },
+      "TeamRollupOut": {
+        "properties": {
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/TeamDepartmentRollup"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "slips": {
+            "items": {
+              "$ref": "#/components/schemas/TeamSlip"
+            },
+            "title": "Slips",
+            "type": "array"
+          }
+        },
+        "required": [
+          "departments",
+          "slips"
+        ],
+        "title": "TeamRollupOut",
+        "type": "object"
+      },
+      "TeamSharedNote": {
+        "properties": {
+          "last_met_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Met At"
+          },
+          "leader_id": {
+            "title": "Leader Id",
+            "type": "string"
+          },
+          "leader_name": {
+            "title": "Leader Name",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "notes",
+          "updated_at",
+          "last_met_at",
+          "leader_id",
+          "leader_name"
+        ],
+        "title": "TeamSharedNote",
+        "type": "object"
+      },
+      "TeamSharedNotesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TeamSharedNote"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "TeamSharedNotesOut",
+        "type": "object"
+      },
+      "TeamSlip": {
+        "properties": {
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "kind",
+          "reason",
+          "ref",
+          "department"
+        ],
+        "title": "TeamSlip",
         "type": "object"
       },
       "TeamStateOut": {
@@ -78093,6 +79218,76 @@
           "mine"
         ],
         "title": "TeamStateOut",
+        "type": "object"
+      },
+      "TeamStuck": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "reason",
+          "href"
+        ],
+        "title": "TeamStuck",
+        "type": "object"
+      },
+      "TeamWeeklyNote": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "TeamWeeklyNote",
+        "type": "object"
+      },
+      "TeamWins": {
+        "properties": {
+          "minutes_per_day": {
+            "title": "Minutes Per Day",
+            "type": "number"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProjectRef"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "value_per_year": {
+            "title": "Value Per Year",
+            "type": "number"
+          },
+          "verified_tickets": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProjectRef"
+            },
+            "title": "Verified Tickets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "minutes_per_day",
+          "value_per_year",
+          "projects",
+          "verified_tickets"
+        ],
+        "title": "TeamWins",
         "type": "object"
       },
       "TemplateList": {
@@ -117621,6 +118816,551 @@
         "summary": "Verify",
         "tags": [
           "moc"
+        ]
+      }
+    },
+    "/my-team": {
+      "get": {
+        "operationId": "my_team_my_team_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "direct",
+              "enum": [
+                "direct",
+                "all"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "manager_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Manager Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Team",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/departments": {
+      "get": {
+        "operationId": "plant_departments_my_team_departments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamPlantView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Departments",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/departments/{department_id}": {
+      "get": {
+        "operationId": "department_page_my_team_departments__department_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "department_id",
+            "required": true,
+            "schema": {
+              "title": "Department Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDepartmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Department Page",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/one-on-one/{person_id}": {
+      "get": {
+        "operationId": "one_on_one_my_team_one_on_one__person_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamPrepOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One On One",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/one-on-one/{person_id}/met": {
+      "post": {
+        "operationId": "met_my_team_one_on_one__person_id__met_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamNotes"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Met",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/one-on-one/{person_id}/notes": {
+      "put": {
+        "operationId": "save_notes_my_team_one_on_one__person_id__notes_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamNotesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamNotes"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Notes",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/projects": {
+      "get": {
+        "operationId": "team_projects_my_team_projects_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamProjectsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Team Projects",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/rollup": {
+      "get": {
+        "operationId": "team_rollup_my_team_rollup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRollupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Team Rollup",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/shared-notes": {
+      "get": {
+        "operationId": "shared_notes_my_team_shared_notes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamSharedNotesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Shared Notes",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/shared-notes/{leader_id}": {
+      "put": {
+        "operationId": "save_shared_notes_my_team_shared_notes__leader_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "leader_id",
+            "required": true,
+            "schema": {
+              "title": "Leader Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamNotesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamNotes"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Shared Notes",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/weekly-note": {
+      "put": {
+        "operationId": "weekly_note_my_team_weekly_note_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamWeeklyNote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamWeeklyNote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Weekly Note",
+        "tags": [
+          "my-team"
         ]
       }
     },
