@@ -1,0 +1,53 @@
+name: Perf (big plant)
+
+# Brief 220: page and endpoint budgets with a year of data (tests/perf/test_big_plant.py, plantsim.bigplant).
+# Nightly, and on PRs that touch the store, the API or what this measures. Fails when a budget is exceeded by over 20%.
+# The smaller line-scale budgets of brief 111 stay in ci.yml (job `perf`).
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "packages/store/**"
+      - "services/api/**"
+      - "db/migrations/**"
+      - "services/plantsim/src/plantsim/bigplant.py"
+      - "tests/perf/**"
+      - ".github/workflows/perf.yml"
+
+concurrency:
+  group: perf-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  big-plant:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --shm-size=1g --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e packages/parser -e packages/rules -e packages/ai -e packages/jobqueue -e packages/store -e packages/cad -e packages/reports -e packages/integrations/copia -e packages/integrations/sparetech -e "services/api[dev]" -e services/worker
+      - name: Seed one year (full size) and measure
+        run: python -m pytest tests/perf/test_big_plant.py -q
+        env:
+          BIG_PERF_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          BIG_PERF_SCALE: "1.0"
+      - name: Table
+        if: always()
+        run: cat tests/perf/out/bigplant.md >> "$GITHUB_STEP_SUMMARY" || true; cat tests/perf/out/bigplant.md || true

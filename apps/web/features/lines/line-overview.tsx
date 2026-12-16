@@ -133,9 +133,14 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
       <KeyFactsOnHome line={line.id} />
       <Details hint="OEE, today's list, lifecycle of the machines, problem solving">
         <div className="flex justify-end"><LifecycleSourceNote /></div>
-        <LineCockpit lineId={line.id} />
-        <LineMachinesRollup lineId={line.id} />
-        <LineProblemSolvingCard lineId={line.id} />
+        {/* brief 220: these are closed by default and slow to build, so they load after the answer, not with it */}
+        {home.data || home.error != null ? (
+          <>
+            <LineCockpit lineId={line.id} />
+            <LineMachinesRollup lineId={line.id} />
+            <LineProblemSolvingCard lineId={line.id} />
+          </>
+        ) : <SkeletonRows rows={2} label="Loading details" />}
         {home.data && <p className="text-xs text-ink-muted">How the numbers are counted: {home.data.method}</p>}
       </Details>
     </>
