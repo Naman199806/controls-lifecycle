@@ -420,6 +420,9 @@ def set_status(s: TenantSession, ticket_id: UUID, by: Person, to: str, *, wait_r
     note = f"Waiting for {wr}" if to == "waiting" else (f"Closed: {cr.replace('_', ' ')}" if to == "done" and cr else None)
     text = f"Status: {STATUS_LABEL[cur['status']]} → {STATUS_LABEL[to]}"
     _event(s, ticket_id, "status", text, by, body=note)
+    if to in CLOSED and cur["status"] not in CLOSED:   # brief 217: closing a PM ticket restarts its usage plan
+        from . import usage_meters
+        usage_meters.ticket_closed(s, ticket_id, by, outcome=cr or "fixed", duplicate_of=dup)
     _follow(s, ticket_id, [by])
     _notify(s, ticket_id, text, by)
     return get(s, ticket_id)

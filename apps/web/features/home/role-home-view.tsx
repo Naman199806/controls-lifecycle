@@ -11,6 +11,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { focusRoleControl, ROLE_HINT, ROLE_LABEL, type Role } from "@/features/roles";
 import { useShell } from "@/components/shell/shell-state";
+import { UsageDue } from "@/features/usage-meters/usage-due";
 import { API_CONFIGURED } from "@/lib/api";
 import { loadRoleCards } from "./role-load";
 import type { RoleCard } from "./role-home";
@@ -42,6 +43,7 @@ export function RoleHome({ role }: { role: Role }) {
       {data.error != null ? <ErrorNotice error={data.error} />
         : !data.data ? <SkeletonRows rows={3} label="Loading what needs you today" />
         : <div className="grid gap-4 md:grid-cols-3">{data.data.map((c) => <Card key={c.key} c={c} />)}</div>}
+      {role === "maintenance" && <UsageDue />}
     </div>
   );
 }
