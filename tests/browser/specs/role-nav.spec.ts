@@ -21,7 +21,7 @@ async function as(page: Page, role: keyof typeof PERSONA_OF, tenant = ACME) {
 }
 
 const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
-const headers = async (page: Page) => (await primary(page).locator("button[aria-expanded]").allInnerTexts()).map((t) => t.split("\n")[0].trim().toLowerCase());
+const pins = (page: Page) => primary(page).locator("[data-nav-pins] a");
 const roleControl = (page: Page) => page.getByRole("combobox", { name: "Role" });
 
 async function ready(page: Page) {
@@ -47,36 +47,37 @@ test.describe("one role, and role navigation @ 1440", () => {
     await page.goto("/");
     await ready(page);
     await page.evaluate(() => { (window as unknown as { __same?: boolean }).__same = true; });
-    expect((await headers(page))[0]).toMatch(/^improve/i);
+    await expect(pins(page).nth(1)).toHaveText("Plant overview");
     await roleControl(page).selectOption("maintenance");
     await expect(page.getByRole("heading", { level: 1, name: "Home · Maintenance" })).toBeVisible();
-    await expect.poll(async () => (await headers(page))[0]).toMatch(/^fix/i);
+    await expect(pins(page).nth(1)).toHaveText("My work");
     expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
   });
 
-  test("a plant manager without admin scope sees no Fix, Parts or Data & setup", async ({ page }) => {
+  test("a plant manager without admin scope has no Settings or Admin, pinned or under More tools", async ({ page }) => {
     await as(page, "manager", LAKESIDE);
     await page.goto("/");
     await ready(page);
-    const names = await headers(page);
-    expect(names.map((n) => n.replace(/\d+$/, "").trim())).toEqual(["improve", "my line"]);
+    await expect(pins(page)).toHaveText(["Home", "Plant overview", "Weekly review", "Projects", "Tickets"]);
+    await primary(page).getByRole("button", { name: /^More tools/ }).click();
     await expect(primary(page).getByRole("link", { name: "Reports" })).toBeVisible();
+    for (const name of ["Settings", "Admin"]) await expect(primary(page).getByRole("link", { name, exact: true })).toHaveCount(0);
   });
 
-  test("an admin sees Data & setup whatever the role", async ({ page }) => {
+  test("an admin has Settings pinned whatever the role", async ({ page }) => {
     for (const role of ["manager", "maintenance", "line-owner"] as const) {
       await page.context().clearCookies();
       await as(page, role);
       await page.goto("/");
       await ready(page);
-      expect(await headers(page), role).toContain("data & setup");
+      await expect(pins(page).last(), role).toHaveText("Settings");
       await page.evaluate(() => window.sessionStorage.clear());
     }
   });
 
   test("a page outside the role still opens by its address, with a thin banner and no 404", async ({ page }) => {
     await as(page, "manager", LAKESIDE);
-    await page.goto("/work-orders");
+    await page.goto("/spares");
     await ready(page);
     const banner = page.locator("[data-role-banner]");
     await expect(banner).toContainText("This page is usually used by");

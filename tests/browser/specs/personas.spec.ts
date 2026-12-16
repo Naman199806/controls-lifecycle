@@ -35,18 +35,13 @@ async function sidebar(page: Page) {
   return primary.getByRole("link");
 }
 
-/**
- * Brief 162: every persona sees every section; the persona picks which ones start open. The demo user is a tenant
- * admin, so Data & setup opens as well. Returns the visible sidebar links.
- */
-async function openSections(page: Page, persona: string[]) {
+/** Brief 221: the persona's pins (the demo user is a tenant admin, so Settings is one). Returns the pinned links. */
+async function pins(page: Page) {
   await sidebar(page);
   const primary = page.getByRole("navigation", { name: "Primary" });
-  await expect(primary.locator('[data-nav-section] > button[aria-expanded="true"]')).toHaveText([...persona, "Data & setup"].map((n) => new RegExp(`^${n}`)));
-  return primary.getByRole("link");
+  await expect(primary.locator("[data-nav-ready]")).toHaveAttribute("data-nav-ready", "true");
+  return primary.locator("[data-nav-pins] a");
 }
-
-const DATA_ADMIN = ["Add data", "Settings", "Admin"];
 
 async function noDeviceDetail(page: Page) {
   const text = await page.getByRole("main").innerText();
@@ -73,9 +68,7 @@ test.describe("personas", () => {
     await page.getByRole("main").getByRole("link", { name: "Open the line" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
     await expect(page.getByRole("heading", { level: 1, name: LINE.name })).toBeVisible();
-    await expect(await openSections(page, ["My line", "Fix", "Improve"])).toHaveText(["Home", "Plants and lines", "Machines", "Floor view", "Walkdown", "Line book",
-      "Work orders", "Incidents",
-      /^Review/, /^Alerts/, "Reports", ...DATA_ADMIN]);
+    await expect(await pins(page)).toHaveText(["Home", "My line", "Tickets", "Projects", "Line book", "Weekly review", "Settings"]);
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("engineer");
     await expect(page.getByRole("navigation", { name: "Line sections" }).getByRole("link"))
       .toHaveText(["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"]);   // briefs 143, 178
@@ -87,7 +80,7 @@ test.describe("personas", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
-    await expect(await openSections(page, ["Improve"])).toHaveText(["Home", /^Review/, /^Alerts/, "Reports", ...DATA_ADMIN]);   // brief 183: no Fix for a manager
+    await expect(await pins(page)).toHaveText(["Home", "Plant overview", "Weekly review", "Projects", "Tickets", "Settings"]);
     const banner = page.getByRole("alert").filter({ hasText: "Abnormal downtime today" });
     await expect(banner).toContainText("Packaging line 2");
     await expect(banner).toContainText("more than 2× the line's median daily downtime");
@@ -118,7 +111,7 @@ test.describe("personas", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/my-work$/);
     await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
-    await expect(await openSections(page, ["Fix"])).toHaveText(["Home", "Work orders", "Incidents", "My work", "Capture a fix", ...DATA_ADMIN]);
+    await expect(await pins(page)).toHaveText(["Home", "My work", "Tickets", "PM", "Machines", "Floor view", "Settings"]);
     const main = page.getByRole("main");
     for (const tool of ["Fault code", "Scan or type a machine", "Find a part in stock"]) await expect(main.getByText(tool, { exact: true })).toBeVisible();
     await expect(main.getByRole("link", { name: "Voice mode" })).toBeVisible();

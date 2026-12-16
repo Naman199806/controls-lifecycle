@@ -4,6 +4,7 @@ export const SHORTCUTS: { keys: string; does: string }[] = [
   { keys: "g then h", does: "Go home" },
   { keys: "g then l", does: "Go to my line" },
   { keys: "g then w", does: "Go to my work" },
+  { keys: "c", does: "New ticket" },
   { keys: "/", does: "Search in the list on this page" },
   { keys: "?", does: "Show this sheet" },
   { keys: "Esc", does: "Close a window or search" },
