@@ -65,6 +65,11 @@ function seed(): State {
       mkPart("p5", "m-labeler", "SEN-42", "Pepperl+Fuchs", 3, true, "Inductive sensor"),
       mkPart("p6", "m-labeler", "BRG-6204", "SKF", 2, false),
       mkPart("p7", "m-filler", "SEN-42", "Pepperl+Fuchs", 6, true),
+      // Brief 222: the same sample storeroom for the machines the demo tickets are on.
+      mkPart("p8", "mach-press", "BRG-6204", "SKF", 4, true, "Deep groove bearing"),
+      mkPart("p9", "mach-press", "1756-IB16/A", "Rockwell Automation", 1, false, "16-point input card"),
+      mkPart("p10", "mach-filler", "1756-L61/B", "Rockwell Automation", 1, true, "ControlLogix controller"),
+      mkPart("p11", "mach-robot", "SEN-42", "Pepperl+Fuchs", 2, false, "Inductive sensor"),
     ],
     stock: rows.map((r, i) => stockRow(`s${i + 1}`, "plant-akron", r)),
     reservations: [], moves: {}, n: 100,

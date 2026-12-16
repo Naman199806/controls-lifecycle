@@ -156,12 +156,13 @@ test.describe("ticket page @ 1440", () => {
     // side panel
     const side = page.getByRole("complementary", { name: "Ticket details" });
     await expect(side.getByLabel("Owner", { exact: true })).toHaveValue("u-dev");
-    await expect(side.getByRole("checkbox", { name: "Assignee Dev Patel" })).toBeChecked();
-    await expect(side.getByRole("checkbox", { name: "Assignee You" })).toBeChecked();
+    await expect(side.getByRole("list", { name: "Assignees" })).toContainText("Dev Patel");
+    await expect(side.getByRole("list", { name: "Assignees" })).toContainText("You");
     await expect(side.getByRole("list", { name: "Labels" })).toContainText("safety");
     await expect(side.getByRole("list", { name: "Linked" })).toContainText("Caused by");
     await expect(side.getByLabel("Parts note")).toBeVisible();
-    await expect(side.getByText("Brief 201", { exact: false })).toBeVisible();
+    await expect(side.getByRole("combobox", { name: "Add to project" })).toBeVisible();
+    await expect(side.getByText(/brief \d/i)).toHaveCount(0);
   });
 
   test("comments: formatting, @mention, #ticket link, edit shows edited, delete inside 15 minutes", async ({ page }) => {
@@ -284,21 +285,22 @@ test.describe("ticket page @ 1440", () => {
     const side = page.getByRole("complementary", { name: "Ticket details" });
     await expect(side.getByLabel("Owner", { exact: true }).locator("option[value='']")).toHaveCount(0);
     await side.getByLabel("Owner", { exact: true }).selectOption({ label: "Maria Gomez" });
-    await side.getByLabel("Team").fill("Utilities");
-    await side.getByLabel("Team").blur();
-    await side.getByLabel("Add a label").fill("PM");
-    await side.getByRole("button", { name: "Add", exact: true }).click();
-    await side.getByLabel("Ticket number").fill("#1002");
+    const pick = async (box: string, text: string, option: RegExp) => {
+      await side.getByRole("combobox", { name: box, exact: true }).fill(text);
+      await page.getByRole("listbox").getByRole("option", { name: option }).click();
+    };
+    await pick("Team", "Engin", /^Engineering/);
+    await pick("Add a label", "PM", /^pm /);
     await side.getByLabel("How it is linked").selectOption({ label: "Caused by" });
-    await side.getByRole("button", { name: "Add link" }).click();
-    await side.getByLabel("Ticket number").fill("#9999");
-    await side.getByRole("button", { name: "Add link" }).click();
-    await expect(side.getByRole("alert")).toContainText("There is no ticket #9999");
+    await pick("Link a ticket", "#1002", /^#1002 /);
+    await side.getByRole("combobox", { name: "Link a ticket" }).fill("#9999");
+    await expect(page.getByText("No ticket matches.")).toBeVisible();
+    await page.keyboard.press("Escape");
     await side.getByRole("checkbox", { name: "Restricted" }).check();
     const events = page.getByTestId("event");
     await expect(events.filter({ hasText: "Owner is now Maria Gomez" })).toContainText("You");
-    await expect(events.filter({ hasText: "Team set to Utilities" })).toBeVisible();
-    await expect(events.filter({ hasText: "Labels: PM" })).toBeVisible();
+    await expect(events.filter({ hasText: "Sent to Engineering" })).toBeVisible();
+    await expect(events.filter({ hasText: "Labels: pm" })).toBeVisible();
     await expect(events.filter({ hasText: "Caused by #1002" })).toBeVisible();
     await expect(events.filter({ hasText: "Marked Restricted" })).toBeVisible();
     await expect(side.getByRole("list", { name: "Linked" }).getByRole("link", { name: /#1002/ })).toHaveAttribute("href", "/tickets/seed-2");
@@ -340,7 +342,7 @@ test.describe("new ticket and the whole flow", () => {
     await expect(page.getByTestId("routing-reason")).toContainText("Maintenance");
     await expect(page.getByTestId("routing-reason")).toContainText("Maria");
     await expect(page.getByTestId("event").filter({ hasText: "Routed to Maintenance" })).toBeVisible();
-    await expect(page.getByRole("complementary", { name: "Ticket details" }).getByRole("checkbox", { name: "Assignee Maria Gomez" })).toBeChecked();
+    await expect(page.getByRole("complementary", { name: "Ticket details" }).getByRole("list", { name: "Assignees" })).toContainText("Maria Gomez");
 
     const composer = page.getByRole("form", { name: "Add a comment" });
     await composer.getByLabel("Attach files").setInputFiles({ name: "encoder.png", mimeType: "image/png", buffer: PNG });
@@ -349,7 +351,8 @@ test.describe("new ticket and the whole flow", () => {
     await expect(page.getByTestId("comment").filter({ hasText: "frayed" }).getByRole("img", { name: /encoder\.png/ })).toBeVisible();
 
     const side = page.getByRole("complementary", { name: "Ticket details" });
-    await side.getByRole("checkbox", { name: "Assignee Dev Patel" }).check();
+    await side.getByRole("combobox", { name: "Add assignee" }).fill("Dev");
+    await page.getByRole("listbox").getByRole("option", { name: /^Dev Patel/ }).click();
     await expect(page.getByTestId("event").filter({ hasText: /Assigned to .*Dev Patel/ }).first()).toBeVisible();
     const status = vis(page.getByRole("combobox", { name: "Status", exact: true }));
     await status.selectOption({ label: "In progress" });

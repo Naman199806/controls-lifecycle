@@ -15,6 +15,7 @@ const ALL = ["manager", "maintenance", "line_owner", "quality", "controls"];
 const SPEC: [string, string, string[], string[]][] = [
   ["tickets.create", "Create a ticket", ALL, []],
   ["tickets.comment", "Comment on a ticket", ALL, []],
+  ["tickets.create_label", "Create a new ticket label", ["manager", "maintenance", "line_owner", "controls"], []],
   ["tickets.assign", "Assign or reassign a ticket", ["manager", "maintenance", "line_owner", "controls"], []],
   ["tickets.close", "Close a ticket", ["manager", "maintenance", "line_owner", "controls"], []],
   ["tickets.see_restricted", "See restricted tickets", ["manager", "quality"], []],

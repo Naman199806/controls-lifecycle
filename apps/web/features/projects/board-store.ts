@@ -12,7 +12,7 @@ import { defaultBoard, moveItem as moveItemIn, statusLabel } from "./board-logic
 import { DEFAULT_VIEW, type BoardConfig, type BoardData, type Health, type Item, type Layout, type StatusPost, type View, type ViewConfig } from "./board-types";
 import { seedBoards } from "./board-seed";
 import type { TemplateStarter } from "./templates";
-import { applyTemplateServer, SERVER_BOARDS, useServerBoard, useServerBoards, useServerTicketProjects } from "./board-server";
+import { addTicketServer, applyTemplateServer, SERVER_BOARDS, useServerBoard, useServerBoards, useServerTicketProjects } from "./board-server";
 
 const KEY = "racklore.projects.board.v1";
 const listeners = new Set<() => void>();
@@ -86,6 +86,20 @@ export interface BoardApi {
   updateView: (id: string, patch: { name?: string; config?: ViewConfig }) => void;
   removeView: (id: string) => void;
   post: (health: Health, note: string, by: string) => void;
+}
+
+/** Add one ticket to a project from outside its board (the ticket side panel, brief 222). Already there: nothing happens. */
+export async function addTicketToProject(projectId: string, title: string, t: { id: string; title: string; owner: string | null; team: string; kind: string; priority: Item["priority"]; line_id: string | null; machine_id: string | null; due_on: string | null }): Promise<void> {
+  if (SERVER_BOARDS) return addTicketServer(projectId, t.id);
+  mutate(projectId, (b) => {
+    if (b.items.some((i) => i.ticket_id === t.id)) return b;
+    const status = b.board.statuses[0].key;
+    const position = Math.max(0, ...b.items.filter((i) => i.status === status).map((i) => i.position)) + 1;
+    return { ...b, items: [...b.items, {
+      id: uid(), project_id: projectId, ticket_id: t.id, title: t.title, status, owner_name: t.owner, assignee_name: null, team: t.team, kind: t.kind,
+      priority: t.priority, line_id: t.line_id, machine_id: t.machine_id, start_on: null, due_on: t.due_on, milestone_id: null, estimate_h: null, cost: null, custom: {}, position,
+    }] };
+  }, title);
 }
 
 export function useBoard(projectId: string, title = ""): BoardApi & { error?: string } {

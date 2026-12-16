@@ -164,16 +164,20 @@ export function useServerBoards(ids: string[]): Record<string, StoredBoard> {
   return s.boards;
 }
 
+async function loadTicketProjects(ticketId: string): Promise<void> {
+  const r = await api.get<{ project_id: string; title: string; status_label: string }[]>(`/tickets/${enc(ticketId)}/projects`);
+  set({ ticketProjects: { ...state.ticketProjects, [ticketId]: r.map((p) => ({ project_id: p.project_id, title: p.title, status: p.status_label, href: `/projects/${enc(p.project_id)}` })) } });
+}
+
+export async function addTicketServer(projectId: string, ticketId: string): Promise<void> {
+  await api.post(`/projects/${enc(projectId)}/items/tickets`, { body: { ticket_ids: [ticketId] } });
+  await Promise.all([loadBoard(projectId), loadTicketProjects(ticketId)]);
+}
+
 /** The project(s) a ticket is in and its status in each. */
 export function useServerTicketProjects(ticketId: string): { project_id: string; title: string; status: string; href: string }[] {
   const s = useSyncExternalStore(subscribe, snap, snap);
-  useEffect(() => {
-    let live = true;
-    api.get<{ project_id: string; title: string; status_label: string }[]>(`/tickets/${enc(ticketId)}/projects`).then((r) => {
-      if (live) set({ ticketProjects: { ...state.ticketProjects, [ticketId]: r.map((p) => ({ project_id: p.project_id, title: p.title, status: p.status_label, href: `/projects/${enc(p.project_id)}` })) } });
-    }, () => {});
-    return () => { live = false; };
-  }, [ticketId]);
+  useEffect(() => { loadTicketProjects(ticketId).catch(() => {}); }, [ticketId]);
   return s.ticketProjects[ticketId] ?? [];
 }
 

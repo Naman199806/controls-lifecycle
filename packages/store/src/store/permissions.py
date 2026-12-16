@@ -76,6 +76,7 @@ _APPROVERS = {
 ACTIONS: dict[str, Action] = dict([
     _a("tickets.create", "Create a ticket", _ALL),
     _a("tickets.comment", "Comment on a ticket", _ALL),
+    _a("tickets.create_label", "Create a new ticket label", (_M, _MA, _L, _C)),
     _a("tickets.assign", "Assign or reassign a ticket", (_M, _MA, _L, _C)),
     _a("tickets.close", "Close a ticket", (_M, _MA, _L, _C)),
     _a("tickets.see_restricted", "See restricted tickets", (_M, _Q)),

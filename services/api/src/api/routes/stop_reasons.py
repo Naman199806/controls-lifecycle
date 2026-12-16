@@ -1,6 +1,7 @@
 """Stop reasons entered at the machine (brief 211): the open stops queue, a reason in two taps, split and merge,
 and the share of downtime minutes that have a reason.
 
+GET  /machines/{id}/stops                   recent stops with their reason, for linking one to a ticket (brief 222)
 GET  /machines/{id}/stop-reasons/queue      this machine's stops with no reason, newest first, with a suggestion each
 GET  /lines/{id}/stop-reasons/queue         the same for a whole line
 POST /stop-reasons/sync                     reasons from the phone's outbox (retry-safe by client_id; per-item result)
@@ -215,6 +216,16 @@ class StopCoverageOut(BaseModel):
     with_reason_minutes: float
     shifts: list[StopCoverageShift]
     rule: str = "Unplanned downtime minutes of finished stops that have a reason, divided by all unplanned downtime minutes."
+
+
+class RecentStop(BaseModel):
+    stop_id: str
+    started_at: datetime
+    ended_at: Optional[datetime]
+    minutes: Optional[float] = Field(description="None while the stop is still running")
+    fault_code: Optional[str]
+    reason: Optional[str] = Field(description="The reason a person gave, if any; never guessed")
+    planned: bool
 
 
 # ---- rows from the database -----------------------------------------------------------------------------------------
@@ -524,6 +535,24 @@ def merge(body: StopMergeIn, principal=WRITE) -> StopMergeOut:
             source="operator", fault_code=rules.norm_fault(r.stop.fault_code), note=(body.note or "").strip() or None, photo_ref=None,
             merge_group=group) for n, r in enumerate(ordered)])
     return StopMergeOut(merge_group=str(group), stop_ids=[r.stop.id for r in ordered], duplicate=False)
+
+
+@router.get("/machines/{machine_id}/stops", response_model=list[RecentStop])
+def recent_stops(machine_id: UUID = Path(...), days: int = Query(QUEUE_DAYS, ge=1, le=31), principal=READ) -> list[RecentStop]:
+    tenant_id, _ = _ids(principal)
+    src, now = _source(), get_now()
+    with tenant_db(principal) as s:
+        if src.machine(s, tenant_id, machine_id) is None:
+            raise HTTPException(404, "No such machine")
+        found = src.stops(s, tenant_id, machine_id=machine_id, line_id=None, start=now - timedelta(days=days), end=now)
+    out = []
+    for row in sorted(found, key=lambda r: r.stop.started_at, reverse=True)[:100]:
+        st = row.stop
+        out.append(RecentStop(stop_id=st.id, started_at=st.started_at, ended_at=st.ended_at,
+                              minutes=None if st.ended_at is None else round((st.ended_at - st.started_at).total_seconds() / 60, 1),
+                              fault_code=st.fault_code, planned=st.planned,
+                              reason=", ".join(g.reason_label for g in sorted(row.reasons, key=lambda g: g.segment)) or None))
+    return out
 
 
 @router.post("/stops/{stop_id}/split", response_model=StopSplitOut, status_code=201)

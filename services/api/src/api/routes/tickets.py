@@ -30,6 +30,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from ..core.permissions import PermissionResolver, forbidden, get_permission_resolver
 from ..db import tenant_db
 from ..deps import require
 
@@ -316,6 +317,15 @@ def _db(principal: Any, scope: str) -> Iterator[Any]:
         yield s
 
 
+def _check_labels(s: Any, principal: Any, resolver: PermissionResolver, labels: list[str], *,
+                  plant_id: Optional[UUID] = None, ticket_id: Optional[UUID] = None) -> None:
+    """Brief 222: anyone may use the plant's labels; a name the plant does not have yet needs tickets.create_label (206)."""
+    if not labels or not _repo().unknown_labels(s, labels, plant_id=plant_id, ticket_id=ticket_id):
+        return
+    if not resolver.allowed(principal, "tickets.create_label"):
+        raise forbidden("tickets.create_label")
+
+
 # ---- routes -----------------------------------------------------------------------------------------
 
 @router.get("/plants/{plant_id}/tickets", response_model=TicketListOut)
@@ -337,9 +347,11 @@ def list_tickets(plant_id: UUID, tab: Optional[Literal["open", "closed"]] = None
 
 
 @router.post("/plants/{plant_id}/tickets", response_model=TicketDetailOut, status_code=201)
-def create_ticket(plant_id: UUID, body: TicketIn, principal=Depends(require("plant:write"))) -> TicketDetailOut:
+def create_ticket(plant_id: UUID, body: TicketIn, principal=Depends(require("plant:write")),
+                  resolver: PermissionResolver = Depends(get_permission_resolver)) -> TicketDetailOut:
     src = body.source
     with _db(principal, "plant:write") as s:
+        _check_labels(s, principal, resolver, body.labels, plant_id=plant_id)
         t = _repo().create(
             s, plant_id, title=body.title, by=_by(principal, body.your_name), owner=_person(body.owner), description=body.description,
             kind=body.kind, priority=body.priority, assignees=[_person(a) for a in body.assignees], team=body.team, labels=body.labels,
@@ -362,11 +374,13 @@ def get_ticket(ticket_id: UUID, principal=Depends(require("plant:read"))) -> Tic
 
 
 @router.patch("/tickets/{ticket_id}", response_model=TicketDetailOut)
-def patch_ticket(ticket_id: UUID, body: TicketPatch, principal=Depends(require("plant:write"))) -> TicketDetailOut:
+def patch_ticket(ticket_id: UUID, body: TicketPatch, principal=Depends(require("plant:write")),
+                 resolver: PermissionResolver = Depends(get_permission_resolver)) -> TicketDetailOut:
     changes = body.model_dump(exclude_unset=True, exclude={"your_name", "clear_due"})
     if body.clear_due:
         changes["due_on"] = None
     with _db(principal, "plant:write") as s:
+        _check_labels(s, principal, resolver, body.labels or [], ticket_id=ticket_id)
         return detail_out(_repo().update_fields(s, ticket_id, _by(principal, body.your_name), **changes))
 
 

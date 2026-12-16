@@ -120,6 +120,24 @@ def clean_labels(labels: Sequence[str]) -> list[str]:
     return out[:MAX_LABELS]
 
 
+#: The starter labels every plant has (brief 222); the web suggests the same ones.
+DEFAULT_LABELS = ("safety", "pm", "changeover", "recurring")
+
+
+def new_labels(labels: Sequence[str], existing: Sequence[str]) -> list[str]:
+    """The cleaned names in ``labels`` that are neither a starter label nor already in ``existing``."""
+    have = {*DEFAULT_LABELS, *existing}
+    return [x for x in clean_labels(labels) if x not in have]
+
+
+def unknown_labels(s: TenantSession, labels: Sequence[str], *, plant_id: Optional[UUID] = None,
+                   ticket_id: Optional[UUID] = None) -> list[str]:
+    """Which of ``labels`` no ticket of the plant (given, or the ticket's) carries yet. Needs a plant or a ticket."""
+    where = "t.plant_id = :id" if plant_id else "t.plant_id = (select plant_id from ticket where id = :id)"
+    found = rows(s, f"select distinct unnest(t.labels) as label from ticket t where {where}", id=plant_id or ticket_id)
+    return new_labels(labels, [r.label for r in found])
+
+
 def mention_names(text: str, names: Sequence[str]) -> list[str]:
     """Names from ``names`` that appear as @Name in ``text``, in order. Longest first, and a matched span is used up,
     so "@Ann Lee" is Ann Lee and not also Ann."""
