@@ -57925,6 +57925,279 @@
         "title": "PlantCreate",
         "type": "object"
       },
+      "PlantHubDepartment": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "line_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Line Ids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "line_ids"
+        ],
+        "title": "PlantHubDepartment",
+        "type": "object"
+      },
+      "PlantHubKpi": {
+        "properties": {
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "plant_id",
+          "kpi_key",
+          "name",
+          "unit",
+          "period_start",
+          "value",
+          "status",
+          "feed_hint"
+        ],
+        "title": "PlantHubKpi",
+        "type": "object"
+      },
+      "PlantHubLine": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubRef"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubOwner"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "name",
+          "plant_id",
+          "plant_name",
+          "machines",
+          "owners"
+        ],
+        "title": "PlantHubLine",
+        "type": "object"
+      },
+      "PlantHubOut": {
+        "properties": {
+          "current_plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Plant Id"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubDepartment"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "goal_owner_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Goal Owner Ids",
+            "type": "array"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubKpi"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "me": {
+            "title": "Me",
+            "type": "string"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubRef"
+            },
+            "title": "Plants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "me",
+          "plants",
+          "current_plant_id",
+          "lines",
+          "departments",
+          "kpis",
+          "goal_owner_ids"
+        ],
+        "title": "PlantHubOut",
+        "type": "object"
+      },
+      "PlantHubOwner": {
+        "properties": {
+          "can_open": {
+            "title": "Can Open",
+            "type": "boolean"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "department_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "department_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "department_id",
+          "department_key",
+          "department_name",
+          "can_open"
+        ],
+        "title": "PlantHubOwner",
+        "type": "object"
+      },
+      "PlantHubRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "PlantHubRef",
+        "type": "object"
+      },
       "PlantLineOut": {
         "properties": {
           "href": {
@@ -131341,6 +131614,56 @@
         "summary": "Set Plan Status",
         "tags": [
           "plans"
+        ]
+      }
+    },
+    "/plant-hub": {
+      "get": {
+        "operationId": "plant_hub_plant_hub_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Hub",
+        "tags": [
+          "plant-hub"
         ]
       }
     },

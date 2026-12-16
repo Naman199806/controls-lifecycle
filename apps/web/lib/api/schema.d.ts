@@ -10604,6 +10604,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plant-hub": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Hub */
+        get: operations["plant_hub_plant_hub_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants": {
         parameters: {
             query?: never;
@@ -35649,6 +35666,93 @@ export interface components {
             name: string;
             /** Site Code */
             site_code?: string | null;
+        };
+        /** PlantHubDepartment */
+        PlantHubDepartment: {
+            /** Id */
+            id: string;
+            /** Key */
+            key: string;
+            /** Line Ids */
+            line_ids: string[];
+            /** Name */
+            name: string;
+        };
+        /** PlantHubKpi */
+        PlantHubKpi: {
+            /** Feed Hint */
+            feed_hint: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Name */
+            name: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Plant Id */
+            plant_id: string;
+            /** Status */
+            status: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** PlantHubLine */
+        PlantHubLine: {
+            /** Line Id */
+            line_id: string;
+            /** Machines */
+            machines: components["schemas"]["PlantHubRef"][];
+            /** Name */
+            name: string;
+            /** Owners */
+            owners: components["schemas"]["PlantHubOwner"][];
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+        };
+        /** PlantHubOut */
+        PlantHubOut: {
+            /** Current Plant Id */
+            current_plant_id: string | null;
+            /** Departments */
+            departments: components["schemas"]["PlantHubDepartment"][];
+            /** Goal Owner Ids */
+            goal_owner_ids: string[];
+            /** Kpis */
+            kpis: components["schemas"]["PlantHubKpi"][];
+            /** Lines */
+            lines: components["schemas"]["PlantHubLine"][];
+            /** Me */
+            me: string;
+            /** Plants */
+            plants: components["schemas"]["PlantHubRef"][];
+        };
+        /** PlantHubOwner */
+        PlantHubOwner: {
+            /** Can Open */
+            can_open: boolean;
+            /** Department Id */
+            department_id: string | null;
+            /** Department Key */
+            department_key: string | null;
+            /** Department Name */
+            department_name: string | null;
+            /** Name */
+            name: string;
+            /** User Id */
+            user_id: string;
+        };
+        /** PlantHubRef */
+        PlantHubRef: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** PlantLineOut */
         PlantLineOut: {
@@ -71317,6 +71421,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_hub_plant_hub_get: {
+        parameters: {
+            query?: {
+                plant_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantHubOut"];
                 };
             };
             /** @description Validation Error */
