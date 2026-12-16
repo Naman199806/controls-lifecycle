@@ -12,13 +12,15 @@ import { MODE_LABEL, periodOptions } from "./logic";
 import type { Mode, Scope, Sort, Team } from "./types";
 
 export function OnePagersView() {
-  const [period, setPeriod] = useState(() => periodOptions(new Date())[0].key);
+  const [picked, setPeriod] = useState<string | null>(null);
   const [scope, setScope] = useState<Scope>("direct");
   const [sort, setSort] = useState<Sort>("name");
   const [failed, setFailed] = useState<unknown>(null);
   const [more, setMore] = useState<{ key: string; people: Team["people"]; next: string | null } | null>(null);
   const settings = useLoad(getSettings, []);
   const mode = settings.data?.mode;
+  // Today is read only once the settings have arrived: never while Next prerenders the page.
+  const period = picked ?? (settings.data ? periodOptions(new Date())[0].key : "");
   const key = `${period}|${scope}|${sort}|${mode}`;
   const team = useLoad(() => (mode && mode !== "off" ? getTeam(period, scope, sort) : Promise.resolve(null)), [key]);
   if (settings.error != null) return <ErrorNotice error={settings.error} />;
