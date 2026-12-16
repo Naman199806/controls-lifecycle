@@ -51,6 +51,8 @@ def engine():
             for f in files:
                 raw.execute(f.read_text(encoding="utf-8"))
             raw.execute((ROOT / "infra" / "migrate" / "grants.sql").read_text(encoding="utf-8"))
+    with eng.begin() as conn:                    # Supabase's auth.users has it; the local shim does not
+        conn.execute(text("alter table auth.users add column if not exists email text"))
     yield eng
     eng.dispose()
 
