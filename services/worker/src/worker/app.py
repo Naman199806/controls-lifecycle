@@ -22,7 +22,7 @@ def make_app() -> Celery:
                  include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cockpit_digest", "worker.jobs_chat", "worker.jobs_suggestions", "worker.jobs_escalation", "worker.jobs_data_quality", "worker.jobs_usage_meters", "worker.jobs_kpi_library",
                           "worker.tasks.bulletins", "worker.schedules.jobs",
                           "worker.tasks.partner_sync",
-                          "worker.jobs_weekly_review", "worker.jobs_my_team_note", "worker.jobs_my_lines", "worker.jobs_onboarding"])
+                          "worker.jobs_weekly_review", "worker.jobs_my_team_note", "worker.jobs_project_health", "worker.jobs_my_lines", "worker.jobs_onboarding"])
     app.conf.update(
         task_serializer="json", result_serializer="json", accept_content=["json"],
         task_acks_late=True, worker_prefetch_multiplier=1,
@@ -61,6 +61,8 @@ def make_app() -> Celery:
                        "my-lines-weekly-summary": {"task": "worker.my_lines_weekly_summary",
                                                    "schedule": crontab(minute=40, hour="6-23", day_of_week=1)},
                        "onboarding-people": {"task": "worker.onboarding_people", "schedule": crontab(minute="*/10")},
+                       "project-weekly-drafts": {"task": "worker.project_weekly_drafts",
+                                                 "schedule": crontab(minute=0, hour=5, day_of_week=1)},
                        "my-team-weekly-note": {"task": "worker.my_team_weekly_note",
                                                "schedule": crontab(minute=20, hour="6-23", day_of_week=1)}},
     )

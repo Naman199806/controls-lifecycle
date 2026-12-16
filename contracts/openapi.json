@@ -25619,6 +25619,53 @@
         "title": "HealthIn",
         "type": "object"
       },
+      "HealthKpiOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "latest": {
+            "title": "Latest",
+            "type": "number"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "unit",
+          "previous",
+          "latest"
+        ],
+        "title": "HealthKpiOut",
+        "type": "object"
+      },
+      "HealthMilestoneOut": {
+        "properties": {
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "due_date"
+        ],
+        "title": "HealthMilestoneOut",
+        "type": "object"
+      },
       "HealthOut": {
         "properties": {
           "alert": {
@@ -25728,6 +25775,29 @@
           "signals"
         ],
         "title": "HealthOut",
+        "type": "object"
+      },
+      "HealthReasonOut": {
+        "properties": {
+          "level": {
+            "enum": [
+              "on_track",
+              "at_risk",
+              "off_track"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "text"
+        ],
+        "title": "HealthReasonOut",
         "type": "object"
       },
       "HistoryOut": {
@@ -61472,6 +61542,89 @@
         "title": "ProjectDetailOut",
         "type": "object"
       },
+      "ProjectHealthListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectHealthOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ProjectHealthListOut",
+        "type": "object"
+      },
+      "ProjectHealthOut": {
+        "properties": {
+          "health": {
+            "anyOf": [
+              {
+                "enum": [
+                  "on_track",
+                  "at_risk",
+                  "off_track"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health"
+          },
+          "kpi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HealthKpiOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when there is no data yet"
+          },
+          "next_milestone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HealthMilestoneOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/HealthReasonOut"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_id",
+          "health",
+          "reason",
+          "reasons",
+          "next_milestone",
+          "kpi"
+        ],
+        "title": "ProjectHealthOut",
+        "type": "object"
+      },
       "ProjectImpactOut": {
         "properties": {
           "after": {
@@ -62367,6 +62520,19 @@
             ],
             "description": "Day it was finished (done only); default today",
             "title": "Completed On"
+          },
+          "no_result_reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Done without a measured result: why there is none",
+            "title": "No Result Reason"
           },
           "status": {
             "enum": [
@@ -88813,6 +88979,125 @@
           "next_snapshot_at"
         ],
         "title": "WeeklyReviewOut",
+        "type": "object"
+      },
+      "WeeklyUpdateEnvelope": {
+        "properties": {
+          "update": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeeklyUpdateOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the project is not planned or running"
+          }
+        },
+        "required": [
+          "update"
+        ],
+        "title": "WeeklyUpdateEnvelope",
+        "type": "object"
+      },
+      "WeeklyUpdateIn": {
+        "properties": {
+          "body": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "health": {
+            "enum": [
+              "on_track",
+              "at_risk",
+              "off_track"
+            ],
+            "title": "Health",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "body",
+          "health"
+        ],
+        "title": "WeeklyUpdateIn",
+        "type": "object"
+      },
+      "WeeklyUpdateOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "edited": {
+            "title": "Edited",
+            "type": "boolean"
+          },
+          "health": {
+            "enum": [
+              "on_track",
+              "at_risk",
+              "off_track"
+            ],
+            "title": "Health",
+            "type": "string"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "health",
+          "body",
+          "edited",
+          "posted_at"
+        ],
+        "title": "WeeklyUpdateOut",
+        "type": "object"
+      },
+      "WeeklyUpdatePostIn": {
+        "properties": {
+          "author_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Author Name",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "author_name"
+        ],
+        "title": "WeeklyUpdatePostIn",
         "type": "object"
       },
       "WeibullFit": {
@@ -137354,6 +137639,54 @@
         ]
       }
     },
+    "/project-health": {
+      "get": {
+        "operationId": "health_project_health_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 200,
+              "title": "Ids",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectHealthListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "project-health"
+        ]
+      }
+    },
     "/project-items/{item_id}": {
       "delete": {
         "operationId": "delete_item_project_items__item_id__delete",
@@ -138420,6 +138753,153 @@
         "summary": "Create View",
         "tags": [
           "project-board"
+        ]
+      }
+    },
+    "/projects/{project_id}/weekly-update": {
+      "get": {
+        "operationId": "weekly_update_projects__project_id__weekly_update_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyUpdateEnvelope"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Weekly Update",
+        "tags": [
+          "project-health"
+        ]
+      },
+      "put": {
+        "operationId": "edit_weekly_update_projects__project_id__weekly_update_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeeklyUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Weekly Update",
+        "tags": [
+          "project-health"
+        ]
+      }
+    },
+    "/projects/{project_id}/weekly-update/post": {
+      "post": {
+        "operationId": "post_weekly_update_projects__project_id__weekly_update_post_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeeklyUpdatePostIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyUpdateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Weekly Update",
+        "tags": [
+          "project-health"
         ]
       }
     },

@@ -29,9 +29,9 @@ export async function updateProject(id: string, body: Partial<ProjectIn>): Promi
   if (!API_CONFIGURED) { await pause(); return M.mockUpdate(id, body); }
   return api.put<ProjectDetail>(`/projects/${enc(id)}`, { body });
 }
-export async function setStatus(id: string, status: Status, completedOn?: string): Promise<ProjectDetail> {
-  if (!API_CONFIGURED) { await pause(250); return M.mockStatus(id, status, completedOn); }
-  return api.post<ProjectDetail>(`/projects/${enc(id)}/status`, { body: { status, completed_on: completedOn ?? null } });
+export async function setStatus(id: string, status: Status, completedOn?: string, noResultReason?: string): Promise<ProjectDetail> {
+  if (!API_CONFIGURED) { await pause(250); return M.mockStatus(id, status, completedOn, noResultReason); }
+  return api.post<ProjectDetail>(`/projects/${enc(id)}/status`, { body: { status, completed_on: completedOn ?? null, no_result_reason: noResultReason ?? null } });
 }
 export async function recheckResult(id: string): Promise<ProjectDetail> {
   if (!API_CONFIGURED) { await pause(250); return M.mockRecheck(id); }

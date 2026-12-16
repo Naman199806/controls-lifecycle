@@ -80,7 +80,7 @@ def engine():
                 raw.execute((REPO / "infra" / "migrate" / "supabase_shim.sql").read_text(encoding="utf-8"))
                 files = sorted((REPO / "db" / "migrations").glob("0*_*.sql"))
             else:
-                files = [REPO / "db" / "migrations" / "0054_projects.sql"]
+                files = [REPO / "db" / "migrations" / n for n in ("0054_projects.sql", "0238_project_health.sql")]
             for f in files:
                 raw.execute(f.read_text(encoding="utf-8"))
             raw.execute((REPO / "infra" / "migrate" / "grants.sql").read_text(encoding="utf-8"))

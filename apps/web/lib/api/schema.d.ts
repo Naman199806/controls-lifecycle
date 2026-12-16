@@ -12134,6 +12134,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/project-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health */
+        get: operations["health_project_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/project-items/{item_id}": {
         parameters: {
             query?: never;
@@ -12412,6 +12429,41 @@ export interface paths {
         put?: never;
         /** Create View */
         post: operations["create_view_projects__project_id__views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/weekly-update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly Update */
+        get: operations["weekly_update_projects__project_id__weekly_update_get"];
+        /** Edit Weekly Update */
+        put: operations["edit_weekly_update_projects__project_id__weekly_update_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/weekly-update/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Weekly Update */
+        post: operations["post_weekly_update_projects__project_id__weekly_update_post_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -24476,6 +24528,27 @@ export interface components {
              */
             status: "up" | "down";
         };
+        /** HealthKpiOut */
+        HealthKpiOut: {
+            /** Label */
+            label: string;
+            /** Latest */
+            latest: number;
+            /** Previous */
+            previous: number;
+            /** Unit */
+            unit: string;
+        };
+        /** HealthMilestoneOut */
+        HealthMilestoneOut: {
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Title */
+            title: string;
+        };
         /** HealthOut */
         HealthOut: {
             /** Alert */
@@ -24501,6 +24574,16 @@ export interface components {
             status: "ok" | "degraded" | "down";
             /** Warnings */
             warnings: string[];
+        };
+        /** HealthReasonOut */
+        HealthReasonOut: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "on_track" | "at_risk" | "off_track";
+            /** Text */
+            text: string;
         };
         /** HistoryOut */
         HistoryOut: {
@@ -36928,6 +37011,28 @@ export interface components {
             /** Updates */
             updates: components["schemas"]["ProjectUpdateOut"][];
         };
+        /** ProjectHealthListOut */
+        ProjectHealthListOut: {
+            /** Items */
+            items: components["schemas"]["ProjectHealthOut"][];
+        };
+        /** ProjectHealthOut */
+        ProjectHealthOut: {
+            /** Health */
+            health: ("on_track" | "at_risk" | "off_track") | null;
+            /** @description Null when there is no data yet */
+            kpi: components["schemas"]["HealthKpiOut"] | null;
+            next_milestone: components["schemas"]["HealthMilestoneOut"] | null;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Reason */
+            reason: string;
+            /** Reasons */
+            reasons: components["schemas"]["HealthReasonOut"][];
+        };
         /** ProjectImpactOut */
         ProjectImpactOut: {
             after: components["schemas"]["ProjectSideOut"];
@@ -37222,6 +37327,11 @@ export interface components {
              * @description Day it was finished (done only); default today
              */
             completed_on?: string | null;
+            /**
+             * No Result Reason
+             * @description Done without a measured result: why there is none
+             */
+            no_result_reason?: string | null;
             /**
              * Status
              * @enum {string}
@@ -46539,6 +46649,55 @@ export interface components {
             };
             /** Weeks */
             weeks: components["schemas"]["WeekRef"][];
+        };
+        /** WeeklyUpdateEnvelope */
+        WeeklyUpdateEnvelope: {
+            /** @description Null when the project is not planned or running */
+            update: components["schemas"]["WeeklyUpdateOut"] | null;
+        };
+        /** WeeklyUpdateIn */
+        WeeklyUpdateIn: {
+            /** Body */
+            body: string;
+            /**
+             * Health
+             * @enum {string}
+             */
+            health: "on_track" | "at_risk" | "off_track";
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+        };
+        /** WeeklyUpdateOut */
+        WeeklyUpdateOut: {
+            /** Body */
+            body: string;
+            /** Edited */
+            edited: boolean;
+            /**
+             * Health
+             * @enum {string}
+             */
+            health: "on_track" | "at_risk" | "off_track";
+            /** Posted At */
+            posted_at: string | null;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+        };
+        /** WeeklyUpdatePostIn */
+        WeeklyUpdatePostIn: {
+            /** Author Name */
+            author_name: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /** WeibullFit */
         WeibullFit: {
@@ -74844,6 +75003,37 @@ export interface operations {
             };
         };
     };
+    health_project_health_get: {
+        parameters: {
+            query?: {
+                ids?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectHealthListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_item_project_items__item_id__put: {
         parameters: {
             query?: never;
@@ -75564,6 +75754,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    weekly_update_projects__project_id__weekly_update_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyUpdateEnvelope"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_weekly_update_projects__project_id__weekly_update_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeeklyUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyUpdateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_weekly_update_projects__project_id__weekly_update_post_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeeklyUpdatePostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyUpdateOut"];
                 };
             };
             /** @description Validation Error */

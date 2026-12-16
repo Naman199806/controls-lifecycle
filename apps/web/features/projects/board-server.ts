@@ -51,11 +51,12 @@ function change(projectId: string, f: (b: StoredBoard) => StoredBoard, blank: Bo
 }
 
 /** Make a project's board from a template: the config, then the starter items. */
-export async function applyTemplateServer(projectId: string, title: string, starter: TemplateStarter, lineIds: string[], goal: string, blank: BoardConfig): Promise<StoredBoard> {
+export async function applyTemplateServer(projectId: string, title: string, starter: TemplateStarter, lineIds: string[], goal: string, blank: BoardConfig,
+  milestoneIds: Record<string, string> = {}): Promise<StoredBoard> {
   const cfg: BoardConfig = { ...starter.config, line_ids: lineIds };
   await api.put(`/projects/${enc(projectId)}/board`, { body: { board: cfg, goal } });
   for (const i of starter.items) {
-    await api.post(`/projects/${enc(projectId)}/items`, { body: { title: i.title, status: i.status, team: i.team, kind: i.kind, priority: i.priority, start_on: i.start_on, due_on: i.due_on } });
+    await api.post(`/projects/${enc(projectId)}/items`, { body: { title: i.title, status: i.status, team: i.team, kind: i.kind, priority: i.priority, start_on: i.start_on, due_on: i.due_on, milestone_id: milestoneIds[i.phase ?? ""] ?? null } });
   }
   set({ titles: { ...state.titles, [projectId]: title } });
   await loadBoard(projectId, title);

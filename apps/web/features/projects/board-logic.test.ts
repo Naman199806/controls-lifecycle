@@ -215,7 +215,7 @@ test("every template builds a valid board; dates follow the project's dates", ()
     assert.ok(s.items.every((i) => !i.start_on || !i.due_on || i.start_on <= i.due_on), `${k}: no item ends before it starts`);
     assert.ok(TEMPLATES[k].name.length > 0);
   }
-  assert.equal(TEMPLATE_KEYS.length, 6);
+  assert.equal(TEMPLATE_KEYS.length, 13);
 });
 
 test("planned shutdown: plant-wide, shaded window, prep before the stop, restart on the due date", () => {
@@ -247,4 +247,18 @@ test("without dates a template still creates items, just undated", () => {
 test("items never run past the due date unless their offset starts after it", () => {
   const s = buildFromTemplate("changeover", "2027-01-04", "2027-01-20");
   assert.ok(s.items.filter((i) => i.start_on && i.start_on <= "2027-01-20").every((i) => i.due_on! <= "2027-01-20"));
+});
+
+test("department templates: every phase is a milestone holding its checklist, stretched to the project's dates", () => {
+  for (const k of ["a3", "kaizen_event", "apqp", "eng_change", "reliability", "capa", "plc_change", "changeover_reduction"] as const) {
+    const s = buildFromTemplate(k, "2027-01-04", "2027-06-30");
+    const phases = new Set(s.milestones.map((m) => m.title));
+    assert.ok(TEMPLATES[k].department && TEMPLATES[k].default_kpi, k);
+    assert.ok(s.items.length > 0 && s.items.every((i) => i.phase && phases.has(i.phase)), k);
+  }
+  const apqp = buildFromTemplate("apqp", "2027-01-04", "2027-06-30");
+  assert.equal(apqp.milestones.length, 5);
+  assert.equal(apqp.items.filter((i) => i.title.startsWith("PPAP ")).length, 18);
+  assert.equal(apqp.milestones.at(-1)!.due_date, "2027-06-30");
+  assert.equal(apqp.project_kind, "npi");
 });

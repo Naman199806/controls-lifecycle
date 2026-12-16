@@ -8,6 +8,7 @@ import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, EmptyState, PageHeader, Select, Table, Td, Th, cx } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { useHealth } from "@/features/project-health/api";
 import { timelineLayout } from "@/features/projects/board-logic";
 import type { Row } from "@/features/projects/board-types";
 import { STATUS_LABEL } from "@/features/projects/logic";
@@ -118,7 +119,13 @@ export function TeamProjectsView() {
   const [layout, setLayout] = useState<Layout>("table");
   const [by, setBy] = useState<GroupBy>("person");
   const { data, error } = useLoad(getTeamProjects, []);
-  const groups = data ? groupProjects(data, by) : [];
+  // Brief 238: health comes from the facts; the owner's last post stays only where no facts are known.
+  const facts = useHealth((data ?? []).map((p) => p.id));
+  const projects = (data ?? []).map((p) => {
+    const f = facts[p.id];
+    return f ? { ...p, health: f.health, risk_reason: f.health && f.health !== "on_track" ? f.reason : null } : p;
+  });
+  const groups = groupProjects(projects, by);
   return (
     <div className="mx-auto max-w-[1400px] space-y-4">
       <Breadcrumbs items={[{ label: "My team", href: "/team" }, { label: "Projects" }]} />
@@ -137,7 +144,7 @@ export function TeamProjectsView() {
       {error != null ? <ErrorNotice error={error} /> : !data ? <SkeletonRows rows={5} label="Loading projects" />
         : data.length === 0 ? <EmptyState title="No projects yet" body="Projects owned by people under you show here." />
           : layout === "table" ? <ProjectTable groups={groups} /> : layout === "board" ? <ProjectBoard groups={groups} />
-            : <ProjectTimeline groups={groups} items={data} />}
+            : <ProjectTimeline groups={groups} items={projects} />}
     </div>
   );
 }

@@ -144,7 +144,8 @@ def test_plan_a_plant_wide_shutdown_as_a_board(plant):
     assert c.get(f"/tickets/{plant['t1']}/projects").json() == [{"project_id": pid, "title": "Annual shutdown 2027", "status": "in_progress", "status_label": "In progress"}]
 
     # done: brief 124's result check runs; with no MES data it says so instead of inventing a number
-    done = c.post(f"/projects/{pid}/status", json={"status": "done", "completed_on": "2027-01-12"})
+    done = c.post(f"/projects/{pid}/status", json={"status": "done", "completed_on": "2027-01-12",
+                                                 "no_result_reason": "No MES data on these lines yet"})
     assert done.status_code == 200, done.text
     assert done.json()["status"] == "done" and done.json()["result"]["impact"]["label"] == "not_enough_data"
     assert c.get(f"/projects/{pid}/board").json()["posts"][0]["health"] == "at_risk"
