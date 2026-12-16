@@ -94,6 +94,8 @@ SECTION_TYPES: tuple[SectionType, ...] = (
     SectionType("substitution", "Spare part substitutions", "table", True, ("Maintenance", "Engineering"), False,
                 "part_substitution"),
     SectionType("bom", "Bill of materials", "table", True, ("Maintenance", "Engineering"), False, "part_substitution"),
+    SectionType("rounds", "Operator round", "table", True, ("Production", "Maintenance"), False, "procedure",
+                "Checkpoints in order: clean, inspect, lubricate, tighten."),
 )
 TYPES: dict[str, SectionType] = {t.key: t for t in SECTION_TYPES}
 

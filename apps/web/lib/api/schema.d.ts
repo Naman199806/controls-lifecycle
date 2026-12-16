@@ -1678,23 +1678,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/changeovers/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Sync */
-        post: operations["sync_changeovers_sync_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/chat/installs": {
         parameters: {
             query?: never;
@@ -1876,58 +1859,6 @@ export interface paths {
         };
         /** Collector Watchlist */
         get: operations["collector_watchlist_collector_watchlist_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/company/operations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Operations */
-        get: operations["operations_company_operations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/company/operations/{user_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Give Operations */
-        put: operations["give_operations_company_operations__user_id__put"];
-        post?: never;
-        /** Take Operations */
-        delete: operations["take_operations_company_operations__user_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/company/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Company Overview */
-        get: operations["company_overview_company_overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4034,91 +3965,6 @@ export interface paths {
          * @description Publish drafts to line main: a change request with a readable diff and a reason, routed for review.
          */
         post: operations["open_cr_lines__line_id__change_requests_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/lines/{line_id}/changeovers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Overview */
-        get: operations["overview_lines__line_id__changeovers_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/lines/{line_id}/changeovers/floor": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Floor */
-        get: operations["floor_lines__line_id__changeovers_floor_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/lines/{line_id}/changeovers/projects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Link Project */
-        post: operations["link_project_lines__line_id__changeovers_projects_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/lines/{line_id}/changeovers/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Save Settings */
-        put: operations["save_settings_lines__line_id__changeovers_settings_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/lines/{line_id}/changeovers/templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Save Template */
-        put: operations["save_template_lines__line_id__changeovers_templates_put"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9426,23 +9272,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/plants/{plant_id}/devices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Plant Devices */
-        get: operations["list_plant_devices_plants__plant_id__devices_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/plants/{plant_id}/lines": {
         parameters: {
             query?: never;
@@ -9697,23 +9526,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/plants/{plant_id}/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Plant Overview */
-        get: operations["plant_overview_plants__plant_id__overview_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/plants/{plant_id}/pilot": {
         parameters: {
             query?: never;
@@ -9826,6 +9638,40 @@ export interface paths {
         };
         /** Export Plant Roadmap */
         get: operations["export_plant_roadmap_plants__plant_id__roadmap_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rounds */
+        get: operations["list_rounds_plants__plant_id__rounds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/rounds/compliance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compliance */
+        get: operations["compliance_plants__plant_id__rounds_compliance_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -11826,16 +11672,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/search/index": {
+    "/rounds/photos/{ref}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Search Index */
-        get: operations["search_index_search_index_get"];
+        /**
+         * Photo
+         * @description A small preview as a data URL: the phone keeps it, so what good looks like shows with no signal.
+         */
+        get: operations["photo_rounds_photos__ref__get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rounds/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Rounds
+         * @description Finished rounds from the phone's queue. Each item stands alone: one bad item never loses the others.
+         */
+        post: operations["sync_rounds_rounds_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rounds/trends/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link Trend */
+        post: operations["link_trend_rounds_trends_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rounds/{section_id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Schedule */
+        put: operations["set_schedule_rounds__section_id__schedule_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -14756,6 +14659,22 @@ export interface components {
             verify_before_acting: string | null;
             wrong_before?: components["schemas"]["WrongBeforeOut"] | null;
         };
+        /** AnswerIn */
+        AnswerIn: {
+            /** Choice */
+            choice?: string | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * Photo Ref
+             * @description From POST /floor/photos
+             */
+            photo_ref?: string | null;
+            /** Result */
+            result?: ("ok" | "not_ok") | null;
+            /** Value */
+            value?: number | null;
+        };
         /** AnswerItem */
         AnswerItem: {
             /** Likelihood */
@@ -17101,340 +17020,6 @@ export interface components {
             /** Was */
             was: number | null;
         };
-        /** ChangeoverConnection */
-        ChangeoverConnection: {
-            /** Addresses */
-            addresses: string[];
-            /** Id */
-            id: string;
-            /** Label */
-            label: string;
-        };
-        /** ChangeoverEntry */
-        ChangeoverEntry: {
-            /** Crew */
-            crew: string;
-            /** End */
-            end: string | null;
-            /** From Product */
-            from_product: string;
-            /** Key */
-            key: string;
-            /** Minutes */
-            minutes: number | null;
-            /** Notes */
-            notes: string;
-            /** Planned Minutes */
-            planned_minutes: number | null;
-            /** Run Id */
-            run_id: string | null;
-            /** Shift */
-            shift: string;
-            /**
-             * Source
-             * @description data: detected from signals and stops; floor: only what was tapped
-             */
-            source: string;
-            /**
-             * Start
-             * Format: date-time
-             */
-            start: string;
-            /**
-             * Status
-             * @description done | in_progress | never_reached_rate | no_count_data
-             */
-            status: string;
-            /** Steps */
-            steps: components["schemas"]["ChangeoverStepTime"][];
-            /** To Product */
-            to_product: string;
-        };
-        /** ChangeoverFloor */
-        ChangeoverFloor: {
-            /** Line Id */
-            line_id: string;
-            /** Line Name */
-            line_name: string;
-            /** Open Runs */
-            open_runs: components["schemas"]["ChangeoverRun"][];
-            /** Products */
-            products: string[];
-            /** Templates */
-            templates: components["schemas"]["ChangeoverTemplate"][];
-        };
-        /** ChangeoverOp */
-        ChangeoverOp: {
-            /**
-             * At
-             * Format: date-time
-             */
-            at: string;
-            /**
-             * Client Id
-             * @description Made on the phone: a retry stores once
-             */
-            client_id: string;
-            /** Crew */
-            crew?: string | null;
-            /**
-             * From Product
-             * @default
-             */
-            from_product: string;
-            /**
-             * Line Id
-             * Format: uuid
-             */
-            line_id: string;
-            /** Notes */
-            notes?: string | null;
-            /**
-             * Op
-             * @enum {string}
-             */
-            op: "start" | "step" | "undo" | "finish" | "details";
-            /** Planned Minutes */
-            planned_minutes?: number | null;
-            /**
-             * Run Id
-             * Format: uuid
-             */
-            run_id: string;
-            /** Step Id */
-            step_id?: string | null;
-            /**
-             * To Product
-             * @default
-             */
-            to_product: string;
-        };
-        /** ChangeoverOpResult */
-        ChangeoverOpResult: {
-            /** Client Id */
-            client_id: string;
-            /** Message */
-            message?: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "saved" | "duplicate" | "rejected";
-        };
-        /** ChangeoverOverview */
-        ChangeoverOverview: {
-            /** Connections */
-            connections: components["schemas"]["ChangeoverConnection"][];
-            /** Days */
-            days: number;
-            /** End Rule */
-            end_rule: string;
-            /** Line Id */
-            line_id: string;
-            /** Line Name */
-            line_name: string;
-            /**
-             * Log
-             * @description Newest first
-             */
-            log: components["schemas"]["ChangeoverEntry"][];
-            /** Pairs */
-            pairs: components["schemas"]["ChangeoverPair"][];
-            /** Projects */
-            projects: components["schemas"]["ChangeoverProject"][];
-            setting: components["schemas"]["ChangeoverSetting"] | null;
-            /** Templates */
-            templates: components["schemas"]["ChangeoverTemplate"][];
-            /** Weekly */
-            weekly: {
-                [key: string]: unknown;
-            }[];
-        };
-        /** ChangeoverPair */
-        ChangeoverPair: {
-            /** Best Minutes */
-            best_minutes: number | null;
-            /** Count */
-            count: number;
-            /** From Product */
-            from_product: string;
-            /** Last Minutes */
-            last_minutes: number | null;
-            /** Median Minutes */
-            median_minutes: number | null;
-            /**
-             * Most Variable
-             * @description Ids of the 3 steps whose time varies most
-             */
-            most_variable: string[];
-            /** Planned Minutes */
-            planned_minutes: number | null;
-            /**
-             * Steps
-             * @description Per step: samples, median, best, target, spread
-             */
-            steps: {
-                [key: string]: unknown;
-            }[];
-            /** Timed */
-            timed: number;
-            /** To Product */
-            to_product: string;
-        };
-        /** ChangeoverProject */
-        ChangeoverProject: {
-            /**
-             * Check
-             * @description Before/after fix check, once the project is done
-             */
-            check: {
-                [key: string]: unknown;
-            } | null;
-            /** Completed On */
-            completed_on: string | null;
-            /** From Product */
-            from_product: string;
-            /** Id */
-            id: string;
-            /** Status */
-            status: string;
-            /** Title */
-            title: string;
-            /** To Product */
-            to_product: string;
-        };
-        /** ChangeoverProjectLink */
-        ChangeoverProjectLink: {
-            /**
-             * From Product
-             * @default
-             */
-            from_product: string;
-            /**
-             * Project Id
-             * Format: uuid
-             */
-            project_id: string;
-            /**
-             * To Product
-             * @default
-             */
-            to_product: string;
-        };
-        /** ChangeoverRun */
-        ChangeoverRun: {
-            /**
-             * Done
-             * @description Step id -> when it was ticked
-             */
-            done: {
-                [key: string]: string;
-            };
-            /** From Product */
-            from_product: string;
-            /** Planned Minutes */
-            planned_minutes: number | null;
-            /** Run Id */
-            run_id: string;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            /** Steps */
-            steps: components["schemas"]["ChangeoverStepIn"][];
-            /** To Product */
-            to_product: string;
-        };
-        /** ChangeoverSaved */
-        ChangeoverSaved: {
-            /**
-             * Saved
-             * @default true
-             */
-            saved: boolean;
-        };
-        /** ChangeoverSetting */
-        ChangeoverSetting: {
-            /** Connection Id */
-            connection_id?: string | null;
-            /** Count Address */
-            count_address?: string | null;
-            /** Ideal By Product */
-            ideal_by_product?: {
-                [key: string]: number;
-            };
-            /** Ideal Rate Per Min */
-            ideal_rate_per_min: number;
-            /** Product Address */
-            product_address?: string | null;
-            /**
-             * Sustain Minutes
-             * @default 5
-             */
-            sustain_minutes: number;
-            /**
-             * Target Pct
-             * @default 90
-             */
-            target_pct: number;
-        };
-        /** ChangeoverStepIn */
-        ChangeoverStepIn: {
-            /** Id */
-            id: string;
-            /**
-             * Kind
-             * @description SMED: internal needs the machine stopped, external does not
-             * @enum {string}
-             */
-            kind: "internal" | "external";
-            /** Name */
-            name: string;
-            /** Target Minutes */
-            target_minutes?: number | null;
-        };
-        /** ChangeoverStepTime */
-        ChangeoverStepTime: {
-            /** Id */
-            id: string;
-            /** Kind */
-            kind: string;
-            /** Minutes */
-            minutes: number | null;
-            /** Name */
-            name: string;
-            /** Target */
-            target: number | null;
-        };
-        /** ChangeoverSyncIn */
-        ChangeoverSyncIn: {
-            /** Items */
-            items: components["schemas"]["ChangeoverOp"][];
-        };
-        /** ChangeoverSyncOut */
-        ChangeoverSyncOut: {
-            /** Results */
-            results: components["schemas"]["ChangeoverOpResult"][];
-        };
-        /** ChangeoverTemplate */
-        ChangeoverTemplate: {
-            /**
-             * From Product
-             * @description Empty with an empty to_product: the line's default
-             * @default
-             */
-            from_product: string;
-            /** Planned Minutes */
-            planned_minutes?: number | null;
-            /** Steps */
-            steps: components["schemas"]["ChangeoverStepIn"][];
-            /**
-             * To Product
-             * @default
-             */
-            to_product: string;
-        };
         /** ChannelIn */
         ChannelIn: {
             /**
@@ -18013,19 +17598,6 @@ export interface components {
         CommentEditIn: {
             /** Text */
             text: string;
-        };
-        /** CompanyOverviewOut */
-        CompanyOverviewOut: {
-            /** Excluded Plants */
-            excluded_plants: components["schemas"]["RollupExcludedPlant"][];
-            /** Help */
-            help: components["schemas"]["RollupHelpRow"][];
-            losses: components["schemas"]["RollupLosses"];
-            /** Plants */
-            plants: components["schemas"]["RollupPlantRow"][];
-            totals: components["schemas"]["RollupTotalsWithExclusions"];
-            /** Truncated */
-            truncated: boolean;
         };
         /** CompareOut */
         CompareOut: {
@@ -26853,13 +26425,6 @@ export interface components {
             /** Updated By */
             updated_by?: string | null;
         };
-        /** MachineAlarms */
-        MachineAlarms: {
-            /** Items */
-            items: components["schemas"]["AlarmRowOut"][];
-            /** Machine Id */
-            machine_id: string;
-        };
         /** MachineBody */
         MachineBody: {
             /** Catalog Number */
@@ -26907,13 +26472,6 @@ export interface components {
              * @description Who built the machine, full name ("Atlas Copco"). With model it finds the machine's own lifecycle.
              */
             oem?: string | null;
-        };
-        /** MachineFaults */
-        MachineFaults: {
-            /** Items */
-            items: components["schemas"]["api__routes__troubleshoot__FaultCodeOut"][];
-            /** Machine Id */
-            machine_id: string;
         };
         /** MachineOption */
         MachineOption: {
@@ -29439,22 +28997,6 @@ export interface components {
             value_ts?: string | null;
             /** Vendor */
             vendor?: string | null;
-        };
-        /** OperationsOut */
-        OperationsOut: {
-            /** People */
-            people: components["schemas"]["OperationsPerson"][];
-        };
-        /** OperationsPerson */
-        OperationsPerson: {
-            /** Name */
-            name: string | null;
-            /** Operations */
-            operations: boolean;
-            /** Tenant Role */
-            tenant_role: string;
-            /** User Id */
-            user_id: string;
         };
         /** Option */
         Option: {
@@ -32151,21 +31693,6 @@ export interface components {
             name: string;
             /** Site Code */
             site_code?: string | null;
-        };
-        /** PlantOverviewOut */
-        PlantOverviewOut: {
-            /** Help */
-            help: components["schemas"]["RollupHelpRow"][];
-            /** Lines */
-            lines: components["schemas"]["RollupLineRow"][];
-            losses: components["schemas"]["RollupLosses"];
-            /** Plant Id */
-            plant_id: string;
-            /** Plant Name */
-            plant_name: string;
-            totals: components["schemas"]["RollupTotalsWithExclusions"];
-            /** Truncated */
-            truncated: boolean;
         };
         /** PlantPage */
         PlantPage: {
@@ -36307,59 +35834,6 @@ export interface components {
             /** Years */
             years: components["schemas"]["RollupYear"][];
         };
-        /** RollupBigLoss */
-        RollupBigLoss: {
-            /** Key */
-            key: string;
-            /** Label */
-            label: string;
-            /** Lines */
-            lines: components["schemas"]["RollupLossLine"][];
-            /** Minutes */
-            minutes: number;
-        };
-        /** RollupExcludedLine */
-        RollupExcludedLine: {
-            /** Line Id */
-            line_id: string;
-            /** Name */
-            name: string;
-            /** Plant Name */
-            plant_name: string;
-            /** Reasons */
-            reasons: string[];
-        };
-        /** RollupExcludedPlant */
-        RollupExcludedPlant: {
-            /** Plant Id */
-            plant_id: string;
-            /** Plant Name */
-            plant_name: string;
-            /** Reasons */
-            reasons: string[];
-        };
-        /** RollupFlag */
-        RollupFlag: {
-            /** Kind */
-            kind: string;
-            /** Reason */
-            reason: string;
-        };
-        /** RollupHelpRow */
-        RollupHelpRow: {
-            /** Flags */
-            flags: components["schemas"]["RollupFlag"][];
-            /** Line Id */
-            line_id: string;
-            /** Line Name */
-            line_name: string;
-            /** Plant Id */
-            plant_id: string;
-            /** Plant Name */
-            plant_name: string;
-            /** Trusted */
-            trusted: boolean;
-        };
         /** RollupLine */
         RollupLine: {
             /** Line Id */
@@ -36373,65 +35847,6 @@ export interface components {
             /** Scenario */
             scenario: string;
             total_spend: components["schemas"]["Range"];
-        };
-        /** RollupLineRow */
-        RollupLineRow: {
-            /** Availability */
-            availability: number | null;
-            /** Coverage Pct */
-            coverage_pct: number | null;
-            /** Downtime Minutes */
-            downtime_minutes: number;
-            /** Line Id */
-            line_id: string;
-            /** Line Name */
-            line_name: string;
-            /** Oee */
-            oee: number | null;
-            /** Open Tickets */
-            open_tickets: number;
-            /** Overdue Tickets */
-            overdue_tickets: number;
-            /** Performance */
-            performance: number | null;
-            /** Planned Minutes */
-            planned_minutes: number;
-            /** Projects At Risk */
-            projects_at_risk: number;
-            /** Quality */
-            quality: number | null;
-            /** Recovered Minutes */
-            recovered_minutes: number;
-            /** Sample */
-            sample: boolean;
-            /** Status */
-            status: string;
-            /** Trend */
-            trend: (number | null)[];
-            /** Trust Reasons */
-            trust_reasons: string[];
-            /** Week */
-            week: string;
-        };
-        /** RollupLossLine */
-        RollupLossLine: {
-            /** Line Id */
-            line_id: string;
-            /** Line Name */
-            line_name: string;
-            /** Minutes */
-            minutes: number;
-            /** Plant Name */
-            plant_name: string;
-        };
-        /** RollupLosses */
-        RollupLosses: {
-            /** Big Losses */
-            big_losses: components["schemas"]["RollupBigLoss"][];
-            /** Reasons */
-            reasons: components["schemas"]["RollupReasonLoss"][];
-            /** Total Minutes */
-            total_minutes: number;
         };
         /** RollupPackage */
         RollupPackage: {
@@ -36448,91 +35863,6 @@ export interface components {
             risk_reduction: number;
             /** Year */
             year: number;
-        };
-        /** RollupPlantRow */
-        RollupPlantRow: {
-            /** Lines */
-            lines: number;
-            /** Plant Id */
-            plant_id: string;
-            /** Plant Name */
-            plant_name: string;
-            totals: components["schemas"]["RollupTotals"];
-            /** Trust Reasons */
-            trust_reasons: string[];
-            /** Trusted */
-            trusted: boolean;
-        };
-        /** RollupReasonLoss */
-        RollupReasonLoss: {
-            /** Label */
-            label: string;
-            /** Lines */
-            lines: components["schemas"]["RollupLossLine"][];
-            /** Minutes */
-            minutes: number;
-        };
-        /** RollupTotals */
-        RollupTotals: {
-            /** Availability */
-            availability: number | null;
-            /** Coverage Pct */
-            coverage_pct: number | null;
-            /** Downtime Minutes */
-            downtime_minutes: number;
-            /** Lines Counted */
-            lines_counted: number;
-            /** Oee */
-            oee: number | null;
-            /** Open Tickets */
-            open_tickets: number;
-            /** Overdue Tickets */
-            overdue_tickets: number;
-            /** Performance */
-            performance: number | null;
-            /** Planned Minutes */
-            planned_minutes: number;
-            /** Projects At Risk */
-            projects_at_risk: number;
-            /** Quality */
-            quality: number | null;
-            /** Recovered Minutes */
-            recovered_minutes: number;
-            /** Trend */
-            trend: (number | null)[];
-        };
-        /** RollupTotalsWithExclusions */
-        RollupTotalsWithExclusions: {
-            /** Availability */
-            availability: number | null;
-            /** Coverage Pct */
-            coverage_pct: number | null;
-            /** Downtime Minutes */
-            downtime_minutes: number;
-            /** Excluded */
-            excluded: components["schemas"]["RollupExcludedLine"][];
-            /** Lines Counted */
-            lines_counted: number;
-            /** No Data */
-            no_data: string[];
-            /** Oee */
-            oee: number | null;
-            /** Open Tickets */
-            open_tickets: number;
-            /** Overdue Tickets */
-            overdue_tickets: number;
-            /** Performance */
-            performance: number | null;
-            /** Planned Minutes */
-            planned_minutes: number;
-            /** Projects At Risk */
-            projects_at_risk: number;
-            /** Quality */
-            quality: number | null;
-            /** Recovered Minutes */
-            recovered_minutes: number;
-            /** Trend */
-            trend: (number | null)[];
         };
         /** RollupYear */
         RollupYear: {
@@ -36559,6 +35889,335 @@ export interface components {
             kind: "occurrence" | "escape";
             /** Statement */
             statement: string;
+        };
+        /** RoundCheckpoint */
+        RoundCheckpoint: {
+            /**
+             * Area
+             * @default
+             */
+            area: string;
+            /**
+             * Choices
+             * @default []
+             */
+            choices: string[];
+            /** Good Photo */
+            good_photo?: string | null;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /**
+             * Machine Name
+             * @default
+             */
+            machine_name: string;
+            /** Max */
+            max?: number | null;
+            /** Min */
+            min?: number | null;
+            /**
+             * Normal
+             * @default []
+             */
+            normal: string[];
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "ok" | "reading" | "photo" | "choice";
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+        };
+        /** RoundCompliance */
+        RoundCompliance: {
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "shift" | "daily" | "weekly";
+            /** History */
+            history: components["schemas"]["RoundHistory"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /** Team Name */
+            team_name: string;
+            /** Title */
+            title: string;
+            totals: components["schemas"]["RoundTotals"];
+        };
+        /** RoundComplianceOut */
+        RoundComplianceOut: {
+            /** Days */
+            days: number;
+            /** Rounds */
+            rounds: components["schemas"]["RoundCompliance"][];
+            /** Teams */
+            teams: components["schemas"]["RoundTeamTotals"][];
+            /** Trends */
+            trends: components["schemas"]["RoundTrend"][];
+        };
+        /** RoundHistory */
+        RoundHistory: {
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "due" | "overdue" | "done" | "late" | "skipped";
+        };
+        /** RoundOut */
+        RoundOut: {
+            /** Checkpoints */
+            checkpoints: components["schemas"]["RoundCheckpoint"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Machine Ids */
+            machine_ids: string[];
+            /**
+             * Page Kind
+             * @enum {string}
+             */
+            page_kind: "line" | "machine";
+            /** Periods */
+            periods: components["schemas"]["RoundPeriod"][];
+            schedule?: components["schemas"]["RoundSchedule"] | null;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+        };
+        /** RoundPeriod */
+        RoundPeriod: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Late Until
+             * Format: date-time
+             */
+            late_until: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** RoundPhoto */
+        RoundPhoto: {
+            /** Data Url */
+            data_url: string;
+        };
+        /** RoundRunIn */
+        RoundRunIn: {
+            /** Answers */
+            answers: {
+                [key: string]: components["schemas"]["AnswerIn"];
+            };
+            /** Client Id */
+            client_id: string;
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Period Start */
+            period_start?: string | null;
+            /**
+             * Scanned
+             * @default false
+             */
+            scanned: boolean;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Version */
+            version: number;
+            /** Your Name */
+            your_name: string;
+        };
+        /** RoundRunResult */
+        RoundRunResult: {
+            /** Client Id */
+            client_id: string;
+            /** Error */
+            error?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "duplicate" | "rejected";
+            /**
+             * Tickets
+             * @default []
+             */
+            tickets: components["schemas"]["RoundTicket"][];
+        };
+        /** RoundSchedule */
+        RoundSchedule: {
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "shift" | "daily" | "weekly";
+            /** Team Id */
+            team_id?: string | null;
+            /**
+             * Tz
+             * @default UTC
+             */
+            tz: string;
+        };
+        /** RoundSyncIn */
+        RoundSyncIn: {
+            /** Items */
+            items: components["schemas"]["RoundRunIn"][];
+        };
+        /** RoundSyncOut */
+        RoundSyncOut: {
+            /** Results */
+            results: components["schemas"]["RoundRunResult"][];
+        };
+        /** RoundTeam */
+        RoundTeam: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** RoundTeamTotals */
+        RoundTeamTotals: {
+            /** Team Name */
+            team_name: string;
+            totals: components["schemas"]["RoundTotals"];
+        };
+        /** RoundTicket */
+        RoundTicket: {
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** Created */
+            created: boolean;
+            /** Label */
+            label: string;
+            /** Number */
+            number: number;
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
+        };
+        /** RoundTotals */
+        RoundTotals: {
+            /** Done */
+            done: number;
+            /** Late */
+            late: number;
+            /** On Time Pct */
+            on_time_pct?: number | null;
+            /** Open */
+            open: number;
+            /** Skipped */
+            skipped: number;
+        };
+        /** RoundTrend */
+        RoundTrend: {
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** Count */
+            count: number;
+            /** Label */
+            label: string;
+            /** Last Answer */
+            last_answer: string;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Links */
+            links: components["schemas"]["RoundTrendLink"][];
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name: string;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /** Ticket Id */
+            ticket_id?: string | null;
+            /** Ticket Number */
+            ticket_number?: number | null;
+            /** Ticket Status */
+            ticket_status?: string | null;
+            /** Weeks */
+            weeks: number[];
+        };
+        /** RoundTrendLink */
+        RoundTrendLink: {
+            /** Project Id */
+            project_id?: string | null;
+            /** Project Title */
+            project_title?: string | null;
+            /** Ticket Id */
+            ticket_id?: string | null;
+            /** Ticket Number */
+            ticket_number?: number | null;
+        };
+        /** RoundsOut */
+        RoundsOut: {
+            /** Rounds */
+            rounds: components["schemas"]["RoundOut"][];
+            /** Teams */
+            teams: components["schemas"]["RoundTeam"][];
         };
         /** RoutingOut */
         RoutingOut: {
@@ -37041,6 +36700,21 @@ export interface components {
             /** Warnings */
             warnings?: string[];
         };
+        /** ScheduleIn */
+        ScheduleIn: {
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "shift" | "daily" | "weekly";
+            /** Team Id */
+            team_id?: string | null;
+            /**
+             * Tz
+             * @default UTC
+             */
+            tz: string;
+        };
         /** Scheduled */
         Scheduled: {
             cost: components["schemas"]["Range"];
@@ -37075,23 +36749,6 @@ export interface components {
              * @enum {string}
              */
             type: "page" | "section";
-        };
-        /** SearchIndexOut */
-        SearchIndexOut: {
-            /** Alarms */
-            alarms: components["schemas"]["MachineAlarms"][];
-            /** Devices */
-            devices: components["schemas"]["StoredDeviceOut"][];
-            /** Faults */
-            faults: components["schemas"]["MachineFaults"][];
-            /** Lines */
-            lines: components["schemas"]["LineOut"][];
-            /** Machines */
-            machines: components["schemas"]["MachineOut"][];
-            /** Plants */
-            plants: components["schemas"]["PlantOut"][];
-            /** Work Orders */
-            work_orders: components["schemas"]["WorkOrderOut"][];
         };
         /** SearchOut */
         SearchOut: {
@@ -38415,7 +38072,7 @@ export interface components {
              * @default manual
              * @enum {string}
              */
-            kind: "stop" | "fault" | "machine" | "manual" | "alarm" | "fix_check" | "ask_the_line";
+            kind: "stop" | "fault" | "machine" | "manual" | "alarm" | "fix_check" | "ask_the_line" | "round";
             /** Label */
             label?: string | null;
         };
@@ -41240,6 +40897,22 @@ export interface components {
             statuses: {
                 [key: string]: "green" | "red" | "no_data";
             };
+        };
+        /** TrendLinkIn */
+        TrendLinkIn: {
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /** Ticket Id */
+            ticket_id?: string | null;
         };
         /** TroubleshootIn */
         TroubleshootIn: {
@@ -47895,39 +47568,6 @@ export interface operations {
             };
         };
     };
-    sync_changeovers_sync_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangeoverSyncIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChangeoverSyncOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_installs_chat_installs_get: {
         parameters: {
             query?: never;
@@ -48341,108 +47981,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    operations_company_operations_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OperationsOut"];
-                };
-            };
-        };
-    };
-    give_operations_company_operations__user_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OperationsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    take_operations_company_operations__user_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OperationsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    company_overview_company_overview_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CompanyOverviewOut"];
                 };
             };
         };
@@ -52780,175 +52318,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeRequestOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    overview_lines__line_id__changeovers_get: {
-        parameters: {
-            query?: {
-                days?: number;
-            };
-            header?: never;
-            path: {
-                line_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChangeoverOverview"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    floor_lines__line_id__changeovers_floor_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                line_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChangeoverFloor"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    link_project_lines__line_id__changeovers_projects_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                line_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangeoverProjectLink"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChangeoverSaved"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    save_settings_lines__line_id__changeovers_settings_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                line_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangeoverSetting"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChangeoverSaved"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    save_template_lines__line_id__changeovers_templates_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                line_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangeoverTemplate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChangeoverSaved"];
                 };
             };
             /** @description Validation Error */
@@ -64587,40 +63956,6 @@ export interface operations {
             };
         };
     };
-    list_plant_devices_plants__plant_id__devices_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                plant_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DevicePage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_lines_plants__plant_id__lines_get: {
         parameters: {
             query?: {
@@ -65229,37 +64564,6 @@ export interface operations {
             };
         };
     };
-    plant_overview_plants__plant_id__overview_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                plant_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlantOverviewOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     start_pilot_plants__plant_id__pilot_post: {
         parameters: {
             query?: never;
@@ -65514,6 +64818,73 @@ export interface operations {
                 content: {
                     "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_rounds_plants__plant_id__rounds_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compliance_plants__plant_id__rounds_compliance_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                days?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundComplianceOut"];
                 };
             };
             /** @description Validation Error */
@@ -69808,11 +69179,13 @@ export interface operations {
             };
         };
     };
-    search_index_search_index_get: {
+    photo_rounds_photos__ref__get: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                ref: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -69823,7 +69196,115 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SearchIndexOut"];
+                    "application/json": components["schemas"]["RoundPhoto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_rounds_rounds_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoundSyncIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundSyncOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_trend_rounds_trends_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrendLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_schedule_rounds__section_id__schedule_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundSchedule"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
