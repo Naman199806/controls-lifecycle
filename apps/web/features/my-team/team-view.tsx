@@ -53,6 +53,7 @@ export function TeamView() {
           {!TEAM_USES_API && <Badge tone="info">Sample data</Badge>}
           <ButtonLink href="/team/projects">Projects under me</ButtonLink>
           <ButtonLink href="/departments">Departments</ButtonLink>
+          <ButtonLink href="/team/one-pagers">One-pagers</ButtonLink>
         </>} />
       <div className="flex flex-wrap items-center gap-3">
         <div role="group" aria-label="Who to show" className="flex gap-1">

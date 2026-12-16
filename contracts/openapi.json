@@ -13471,6 +13471,863 @@
         "title": "ContactIn",
         "type": "object"
       },
+      "ContributionAccess": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "who",
+          "action",
+          "at",
+          "period"
+        ],
+        "title": "ContributionAccess",
+        "type": "object"
+      },
+      "ContributionAccessLog": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionAccess"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ContributionAccessLog",
+        "type": "object"
+      },
+      "ContributionBar": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "ContributionBar",
+        "type": "object"
+      },
+      "ContributionCharts": {
+        "properties": {
+          "goals_status": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionBar"
+            },
+            "title": "Goals Status",
+            "type": "array"
+          },
+          "line_trend": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionTrendPoint"
+            },
+            "title": "Line Trend",
+            "type": "array"
+          },
+          "wins_over_time": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionBar"
+            },
+            "title": "Wins Over Time",
+            "type": "array"
+          },
+          "work_by_kind": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionBar"
+            },
+            "title": "Work By Kind",
+            "type": "array"
+          }
+        },
+        "required": [
+          "wins_over_time",
+          "goals_status",
+          "work_by_kind",
+          "line_trend"
+        ],
+        "title": "ContributionCharts",
+        "type": "object"
+      },
+      "ContributionContext": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "workload": {
+            "$ref": "#/components/schemas/ContributionWorkload"
+          }
+        },
+        "required": [
+          "workload",
+          "lines"
+        ],
+        "title": "ContributionContext",
+        "type": "object"
+      },
+      "ContributionGoal": {
+        "properties": {
+          "checkins_due": {
+            "title": "Checkins Due",
+            "type": "integer"
+          },
+          "checkins_kept": {
+            "title": "Checkins Kept",
+            "type": "integer"
+          },
+          "due": {
+            "format": "date",
+            "title": "Due",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "state",
+          "due",
+          "href",
+          "checkins_kept",
+          "checkins_due"
+        ],
+        "title": "ContributionGoal",
+        "type": "object"
+      },
+      "ContributionLine": {
+        "properties": {
+          "baseline_oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Oee"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plant_oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Oee"
+          },
+          "plant_stop_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Stop Rate"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "stop_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Rate"
+          },
+          "trust": {
+            "title": "Trust",
+            "type": "string"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "href",
+          "trust",
+          "baseline_oee",
+          "plant_oee",
+          "stop_rate",
+          "plant_stop_rate",
+          "window",
+          "sentence"
+        ],
+        "title": "ContributionLine",
+        "type": "object"
+      },
+      "ContributionMay": {
+        "description": "About the viewer, not the person: the only part that differs between viewers.",
+        "properties": {
+          "write_manager_note": {
+            "title": "Write Manager Note",
+            "type": "boolean"
+          },
+          "write_person_note": {
+            "title": "Write Person Note",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "write_person_note",
+          "write_manager_note"
+        ],
+        "title": "ContributionMay",
+        "type": "object"
+      },
+      "ContributionMetric": {
+        "properties": {
+          "context": {
+            "title": "Context",
+            "type": "string"
+          },
+          "display": {
+            "title": "Display",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "group",
+          "label",
+          "value",
+          "display",
+          "sentence",
+          "context",
+          "sources"
+        ],
+        "title": "ContributionMetric",
+        "type": "object"
+      },
+      "ContributionNote": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "text",
+          "author",
+          "updated_at"
+        ],
+        "title": "ContributionNote",
+        "type": "object"
+      },
+      "ContributionNoteIn": {
+        "properties": {
+          "period": {
+            "maxLength": 7,
+            "title": "Period",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period",
+          "text"
+        ],
+        "title": "ContributionNoteIn",
+        "type": "object"
+      },
+      "ContributionNotes": {
+        "properties": {
+          "manager": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContributionNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "person": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContributionNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ContributionNotes",
+        "type": "object"
+      },
+      "ContributionPeriod": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "start",
+          "end"
+        ],
+        "title": "ContributionPeriod",
+        "type": "object"
+      },
+      "ContributionPerson": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "department_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "manager": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "title",
+          "department",
+          "department_key",
+          "manager"
+        ],
+        "title": "ContributionPerson",
+        "type": "object"
+      },
+      "ContributionRecord": {
+        "properties": {
+          "charts": {
+            "$ref": "#/components/schemas/ContributionCharts"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ContributionContext"
+          },
+          "footer": {
+            "title": "Footer",
+            "type": "string"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionGoal"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "may": {
+            "$ref": "#/components/schemas/ContributionMay"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionMetric"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "notes": {
+            "$ref": "#/components/schemas/ContributionNotes"
+          },
+          "open_goals": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionGoal"
+            },
+            "title": "Open Goals",
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/ContributionPeriod"
+          },
+          "person": {
+            "$ref": "#/components/schemas/ContributionPerson"
+          },
+          "top_wins": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionWin"
+            },
+            "title": "Top Wins",
+            "type": "array"
+          }
+        },
+        "required": [
+          "person",
+          "period",
+          "metrics",
+          "top_wins",
+          "goals",
+          "open_goals",
+          "context",
+          "charts",
+          "notes",
+          "footer",
+          "may"
+        ],
+        "title": "ContributionRecord",
+        "type": "object"
+      },
+      "ContributionSettings": {
+        "properties": {
+          "is_admin": {
+            "title": "Is Admin",
+            "type": "boolean"
+          },
+          "me": {
+            "title": "Me",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "off",
+              "direct_reports",
+              "chain"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "is_admin",
+          "me"
+        ],
+        "title": "ContributionSettings",
+        "type": "object"
+      },
+      "ContributionSettingsIn": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "off",
+              "direct_reports",
+              "chain"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "ContributionSettingsIn",
+        "type": "object"
+      },
+      "ContributionSource": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          }
+        },
+        "required": [
+          "label",
+          "href",
+          "detail",
+          "on"
+        ],
+        "title": "ContributionSource",
+        "type": "object"
+      },
+      "ContributionTeam": {
+        "properties": {
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionTeamMember"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/ContributionPeriod"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "sort": {
+            "title": "Sort",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "scope",
+          "sort",
+          "total",
+          "people",
+          "next_cursor"
+        ],
+        "title": "ContributionTeam",
+        "type": "object"
+      },
+      "ContributionTeamMember": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "title",
+          "department"
+        ],
+        "title": "ContributionTeamMember",
+        "type": "object"
+      },
+      "ContributionTrendPoint": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lines": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lines"
+          },
+          "plant": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant"
+          }
+        },
+        "required": [
+          "label",
+          "lines",
+          "plant"
+        ],
+        "title": "ContributionTrendPoint",
+        "type": "object"
+      },
+      "ContributionWin": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "minutes_per_month": {
+            "title": "Minutes Per Month",
+            "type": "number"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "savings_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Savings Per Month"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "href",
+          "role",
+          "on",
+          "minutes_per_month",
+          "savings_per_month"
+        ],
+        "title": "ContributionWin",
+        "type": "object"
+      },
+      "ContributionWorkload": {
+        "properties": {
+          "lines_owned": {
+            "title": "Lines Owned",
+            "type": "integer"
+          },
+          "open_goals": {
+            "title": "Open Goals",
+            "type": "integer"
+          },
+          "open_items": {
+            "title": "Open Items",
+            "type": "integer"
+          },
+          "open_projects": {
+            "title": "Open Projects",
+            "type": "integer"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "open_items",
+          "open_tickets",
+          "open_projects",
+          "open_goals",
+          "lines_owned",
+          "sentence"
+        ],
+        "title": "ContributionWorkload",
+        "type": "object"
+      },
       "Control": {
         "additionalProperties": false,
         "properties": {
@@ -100494,6 +101351,471 @@
         "summary": "Set Status",
         "tags": [
           "connections"
+        ]
+      }
+    },
+    "/contribution/people/{person_id}": {
+      "get": {
+        "operationId": "person_record_contribution_people__person_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 7,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          },
+          {
+            "in": "query",
+            "name": "view",
+            "required": false,
+            "schema": {
+              "default": "record",
+              "enum": [
+                "record",
+                "one_pager"
+              ],
+              "title": "View",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContributionRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Person Record",
+        "tags": [
+          "contribution"
+        ]
+      }
+    },
+    "/contribution/people/{person_id}/access": {
+      "get": {
+        "operationId": "access_log_contribution_people__person_id__access_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContributionAccessLog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Access Log",
+        "tags": [
+          "contribution"
+        ]
+      }
+    },
+    "/contribution/people/{person_id}/note": {
+      "put": {
+        "operationId": "save_note_contribution_people__person_id__note_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContributionNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Note",
+        "tags": [
+          "contribution"
+        ]
+      }
+    },
+    "/contribution/people/{person_id}/one-pager.pdf": {
+      "get": {
+        "operationId": "person_pdf_contribution_people__person_id__one_pager_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 7,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Person Pdf",
+        "tags": [
+          "contribution"
+        ]
+      }
+    },
+    "/contribution/settings": {
+      "get": {
+        "operationId": "settings_contribution_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContributionSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Settings",
+        "tags": [
+          "contribution"
+        ]
+      },
+      "put": {
+        "operationId": "save_settings_contribution_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContributionSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContributionSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Settings",
+        "tags": [
+          "contribution"
+        ]
+      }
+    },
+    "/contribution/team": {
+      "get": {
+        "operationId": "team_contribution_team_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 7,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "direct",
+              "enum": [
+                "direct",
+                "all"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "name",
+              "maxLength": 40,
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContributionTeam"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Team",
+        "tags": [
+          "contribution"
+        ]
+      }
+    },
+    "/contribution/team/one-pagers": {
+      "get": {
+        "operationId": "team_one_pagers_contribution_team_one_pagers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 7,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "direct",
+              "enum": [
+                "direct",
+                "all"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "name",
+              "maxLength": 40,
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "pdf",
+              "enum": [
+                "pdf",
+                "zip"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {},
+              "application/zip": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Team One Pagers",
+        "tags": [
+          "contribution"
         ]
       }
     },
