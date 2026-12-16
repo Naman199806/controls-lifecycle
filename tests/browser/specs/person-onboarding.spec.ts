@@ -91,7 +91,7 @@ test("the admin invites a department at once with a reason and a text link", asy
   await page.getByRole("button", { name: "Make text links" }).click();
   await expect(page.getByText("Maria added you as Quality engineer in Quality")).toBeVisible();
   await expect(page.getByRole("link", { name: "Text" })).toHaveAttribute("href", /^sms:/);
-  await expect(page.getByLabel("Department", { exact: true })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: /^Department/ })).toBeVisible();
 });
 
 test("my team shows setup status and the funnel shows step 3 within 24 hours", async ({ page }) => {
