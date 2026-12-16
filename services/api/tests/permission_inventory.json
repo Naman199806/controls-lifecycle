@@ -1853,6 +1853,14 @@
   "needs": "connections.edit",
   "status": "pending"
  },
+ "PUT /contribution/people/{person_id}/note": {
+  "status": "scope_only",
+  "why": "who may write which note is decided by the org chart (brief 229): the person's own, or someone they report to; checked inside the route"
+ },
+ "PUT /contribution/settings": {
+  "status": "scope_only",
+  "why": "owners and admins only, checked in the route and by the table RLS (brief 229)"
+ },
  "PUT /does/{study_id}/results": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"

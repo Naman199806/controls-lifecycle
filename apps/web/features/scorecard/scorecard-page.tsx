@@ -34,6 +34,7 @@ const label = (key: string) => key.replace(/_/g, " ").replace(/^./, (c) => c.toU
 export function ScorecardPage() {
   const card = useLoad(getScorecard, []);
   const meta = useLoad(getMeta, []);
+  const meId = meta.data?.me;
   const [checking, setChecking] = useState<Goal | null>(null);
   const [open, setOpen] = useState<Goal | null>(null);
   const [saved, setSaved] = useState("");
@@ -41,7 +42,8 @@ export function ScorecardPage() {
   return (
     <>
       <PageHeader title="My scorecard" description="Your goals and work, and what changed since last week."
-        actions={<Link href="/goals" className="text-sm underline">All goals</Link>} />
+        actions={<><Link href="/goals" className="text-sm underline">All goals</Link>
+          {meId && <Link href={`/people/${encodeURIComponent(meId)}`} className="text-sm underline">My contribution record</Link>}</>} />
       {card.error != null && <ErrorNotice error={card.error} />}
       {!d && !card.error && <Loading />}
       {saved && <p role="status" className="mb-3 rounded-md bg-success-soft px-3 py-2 text-sm text-success">{saved}</p>}

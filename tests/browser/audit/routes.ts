@@ -11,6 +11,7 @@ const APP_DIR = join(__dirname, "..", "..", "..", "apps", "web", "app");
 /** Mock ids by the folder that holds the dynamic segment. */
 const MOCK_IDS: Record<string, string> = {
   "lines/[id]": "line-a1",
+  "people/[id]": "u-maria",
   "machines/[id]": "mach-press",
   "plants/[id]": "plant-akron",
   "incidents/[id]": "inc-capjam",

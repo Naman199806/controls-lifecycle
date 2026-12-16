@@ -2184,6 +2184,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/contribution/people/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Person Record */
+        get: operations["person_record_contribution_people__person_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribution/people/{person_id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Access Log */
+        get: operations["access_log_contribution_people__person_id__access_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribution/people/{person_id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Note */
+        put: operations["save_note_contribution_people__person_id__note_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribution/people/{person_id}/one-pager.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Person Pdf */
+        get: operations["person_pdf_contribution_people__person_id__one_pager_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribution/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Settings */
+        get: operations["settings_contribution_settings_get"];
+        /** Save Settings */
+        put: operations["save_settings_contribution_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribution/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team */
+        get: operations["team_contribution_team_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribution/team/one-pagers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team One Pagers */
+        get: operations["team_one_pagers_contribution_team_one_pagers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/copilot/ask": {
         parameters: {
             query?: never;
@@ -19566,6 +19686,291 @@ export interface components {
              * @default other
              */
             role: string;
+        };
+        /** ContributionAccess */
+        ContributionAccess: {
+            /** Action */
+            action: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Period */
+            period: string | null;
+            /** Who */
+            who: string;
+        };
+        /** ContributionAccessLog */
+        ContributionAccessLog: {
+            /** Items */
+            items: components["schemas"]["ContributionAccess"][];
+        };
+        /** ContributionBar */
+        ContributionBar: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+        };
+        /** ContributionCharts */
+        ContributionCharts: {
+            /** Goals Status */
+            goals_status: components["schemas"]["ContributionBar"][];
+            /** Line Trend */
+            line_trend: components["schemas"]["ContributionTrendPoint"][];
+            /** Wins Over Time */
+            wins_over_time: components["schemas"]["ContributionBar"][];
+            /** Work By Kind */
+            work_by_kind: components["schemas"]["ContributionBar"][];
+        };
+        /** ContributionContext */
+        ContributionContext: {
+            /** Lines */
+            lines: components["schemas"]["ContributionLine"][];
+            workload: components["schemas"]["ContributionWorkload"];
+        };
+        /** ContributionGoal */
+        ContributionGoal: {
+            /** Checkins Due */
+            checkins_due: number;
+            /** Checkins Kept */
+            checkins_kept: number;
+            /**
+             * Due
+             * Format: date
+             */
+            due: string;
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** State */
+            state: string;
+            /** Title */
+            title: string;
+        };
+        /** ContributionLine */
+        ContributionLine: {
+            /** Baseline Oee */
+            baseline_oee: number | null;
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Plant Oee */
+            plant_oee: number | null;
+            /** Plant Stop Rate */
+            plant_stop_rate: number | null;
+            /** Sentence */
+            sentence: string;
+            /** Stop Rate */
+            stop_rate: number | null;
+            /** Trust */
+            trust: string;
+            /** Window */
+            window: string;
+        };
+        /**
+         * ContributionMay
+         * @description About the viewer, not the person: the only part that differs between viewers.
+         */
+        ContributionMay: {
+            /** Write Manager Note */
+            write_manager_note: boolean;
+            /** Write Person Note */
+            write_person_note: boolean;
+        };
+        /** ContributionMetric */
+        ContributionMetric: {
+            /** Context */
+            context: string;
+            /** Display */
+            display: string;
+            /** Group */
+            group: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Sentence */
+            sentence: string;
+            /** Sources */
+            sources: components["schemas"]["ContributionSource"][];
+            /** Value */
+            value: number | null;
+        };
+        /** ContributionNote */
+        ContributionNote: {
+            /** Author */
+            author: string;
+            /** Text */
+            text: string;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** ContributionNoteIn */
+        ContributionNoteIn: {
+            /** Period */
+            period: string;
+            /** Text */
+            text: string;
+        };
+        /** ContributionNotes */
+        ContributionNotes: {
+            manager?: components["schemas"]["ContributionNote"] | null;
+            person?: components["schemas"]["ContributionNote"] | null;
+        };
+        /** ContributionPeriod */
+        ContributionPeriod: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+        };
+        /** ContributionPerson */
+        ContributionPerson: {
+            /** Department */
+            department: string | null;
+            /** Department Key */
+            department_key: string | null;
+            /** Id */
+            id: string;
+            /** Manager */
+            manager: string | null;
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+        };
+        /** ContributionRecord */
+        ContributionRecord: {
+            charts: components["schemas"]["ContributionCharts"];
+            context: components["schemas"]["ContributionContext"];
+            /** Footer */
+            footer: string;
+            /** Goals */
+            goals: components["schemas"]["ContributionGoal"][];
+            may: components["schemas"]["ContributionMay"];
+            /** Metrics */
+            metrics: components["schemas"]["ContributionMetric"][];
+            notes: components["schemas"]["ContributionNotes"];
+            /** Open Goals */
+            open_goals: components["schemas"]["ContributionGoal"][];
+            period: components["schemas"]["ContributionPeriod"];
+            person: components["schemas"]["ContributionPerson"];
+            /** Top Wins */
+            top_wins: components["schemas"]["ContributionWin"][];
+        };
+        /** ContributionSettings */
+        ContributionSettings: {
+            /** Is Admin */
+            is_admin: boolean;
+            /** Me */
+            me: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "off" | "direct_reports" | "chain";
+        };
+        /** ContributionSettingsIn */
+        ContributionSettingsIn: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "off" | "direct_reports" | "chain";
+        };
+        /** ContributionSource */
+        ContributionSource: {
+            /** Detail */
+            detail: string;
+            /** Href */
+            href: string;
+            /** Label */
+            label: string;
+            /** On */
+            on: string | null;
+        };
+        /** ContributionTeam */
+        ContributionTeam: {
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** People */
+            people: components["schemas"]["ContributionTeamMember"][];
+            period: components["schemas"]["ContributionPeriod"];
+            /** Scope */
+            scope: string;
+            /** Sort */
+            sort: string;
+            /** Total */
+            total: number;
+        };
+        /** ContributionTeamMember */
+        ContributionTeamMember: {
+            /** Department */
+            department: string | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Title */
+            title: string;
+        };
+        /** ContributionTrendPoint */
+        ContributionTrendPoint: {
+            /** Label */
+            label: string;
+            /** Lines */
+            lines: number | null;
+            /** Plant */
+            plant: number | null;
+        };
+        /** ContributionWin */
+        ContributionWin: {
+            /** Href */
+            href: string;
+            /** Minutes Per Month */
+            minutes_per_month: number;
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            /** Role */
+            role: string;
+            /** Savings Per Month */
+            savings_per_month: number | null;
+            /** Title */
+            title: string;
+        };
+        /** ContributionWorkload */
+        ContributionWorkload: {
+            /** Lines Owned */
+            lines_owned: number;
+            /** Open Goals */
+            open_goals: number;
+            /** Open Items */
+            open_items: number;
+            /** Open Projects */
+            open_projects: number;
+            /** Open Tickets */
+            open_tickets: number;
+            /** Sentence */
+            sentence: string;
         };
         /** Control */
         Control: {
@@ -51907,6 +52312,260 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LiveConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    person_record_contribution_people__person_id__get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+                view?: "record" | "one_pager";
+            };
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContributionRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    access_log_contribution_people__person_id__access_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContributionAccessLog"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_note_contribution_people__person_id__note_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContributionNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    person_pdf_contribution_people__person_id__one_pager_pdf_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    settings_contribution_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContributionSettings"];
+                };
+            };
+        };
+    };
+    save_settings_contribution_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContributionSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContributionSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    team_contribution_team_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+                scope?: "direct" | "all";
+                sort?: string;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContributionTeam"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    team_one_pagers_contribution_team_one_pagers_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+                scope?: "direct" | "all";
+                sort?: string;
+                format?: "pdf" | "zip";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                    "application/zip": unknown;
                 };
             };
             /** @description Validation Error */

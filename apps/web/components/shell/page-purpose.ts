@@ -8,6 +8,8 @@ const PURPOSE: [prefix: string, line: string][] = [
   ["/company", "All plants side by side, with totals and where to help. For operations."],
   ["/team", "Your people's goals, KPIs, projects and 1:1 prep. For managers at every level."],
   ["/departments", "Each department's goals, KPIs and work. For department managers and plant leadership."],
+  ["/people", "What one person contributed, from facts with sources. For that person, their managers and admins."],
+  ["/team/one-pagers", "One page per person for a quarter or a year, listed by name or department. For managers."],
   ["/plants", "One plant and its lines side by side. For plant managers."],
   ["/machines", "A machine's history, parts, faults and manuals. For maintenance and line owners."],
   ["/floor", "The phone app for the floor, with my work, machine scan and new tickets that still work offline. For maintenance, quality and controls."],
