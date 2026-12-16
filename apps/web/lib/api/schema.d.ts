@@ -7907,6 +7907,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/sidebar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Sidebar */
+        get: operations["my_sidebar_me_sidebar_get"];
+        /** Save My Sidebar */
+        put: operations["save_my_sidebar_me_sidebar_put"];
+        post?: never;
+        /** Reset My Sidebar */
+        delete: operations["reset_my_sidebar_me_sidebar_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meeting-actions/{action_id}": {
         parameters: {
             query?: never;
@@ -10151,6 +10170,24 @@ export interface paths {
         get: operations["get_security_plants__plant_id__security_get"];
         /** Put Security */
         put: operations["put_security_plants__plant_id__security_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/sidebar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Sidebar */
+        get: operations["plant_sidebar_plants__plant_id__sidebar_get"];
+        /** Set Plant Sidebar */
+        put: operations["set_plant_sidebar_plants__plant_id__sidebar_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -29443,6 +29480,19 @@ export interface components {
              */
             role: "owner" | "member";
         };
+        /** MySidebarOut */
+        MySidebarOut: {
+            /** Defaults */
+            defaults: {
+                [key: string]: string[];
+            };
+            /** Locked */
+            locked: string[];
+            /** Plant Id */
+            plant_id: string | null;
+            /** @description null: nothing saved, show the role default */
+            prefs: components["schemas"]["SidebarPrefs"] | null;
+        };
         /** NameIn */
         NameIn: {
             /**
@@ -32092,6 +32142,15 @@ export interface components {
             /** Week */
             week: number;
         };
+        /** PinModel */
+        PinModel: {
+            /** Group */
+            group?: string | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label?: string | null;
+        };
         /** PipelineCountsOut */
         PipelineCountsOut: {
             /** By Stage */
@@ -32902,6 +32961,29 @@ export interface components {
              * @default Risk points from rules.risk (data/risk_weights.yml); successor verdicts from rules.evaluate_replacement with cited rules; costs from catalog/storeroom prices or entered estimates; ordering by risk reduction per unit of cost under yearly budget caps (greedy benefit/cost ranking, as in standard capital rationing). Planning estimates, not guarantees.
              */
             source: string;
+        };
+        /** PlantSidebarIn */
+        PlantSidebarIn: {
+            /**
+             * Defaults
+             * @description role (line_owner, manager, maintenance, quality, controls) -> page keys
+             */
+            defaults?: {
+                [key: string]: string[];
+            };
+            /** Locked */
+            locked?: string[];
+        };
+        /** PlantSidebarOut */
+        PlantSidebarOut: {
+            /** Defaults */
+            defaults: {
+                [key: string]: string[];
+            };
+            /** Locked */
+            locked: string[];
+            /** Plant Id */
+            plant_id: string | null;
         };
         /** PlantSourcingOut */
         PlantSourcingOut: {
@@ -38762,6 +38844,13 @@ export interface components {
             events?: number | null;
             /** Notes */
             notes?: string | null;
+        };
+        /** SidebarPrefs */
+        SidebarPrefs: {
+            /** Groups */
+            groups?: string[];
+            /** Pins */
+            pins: components["schemas"]["PinModel"][];
         };
         /** SignIn */
         SignIn: {
@@ -62552,6 +62641,77 @@ export interface operations {
             };
         };
     };
+    my_sidebar_me_sidebar_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MySidebarOut"];
+                };
+            };
+        };
+    };
+    save_my_sidebar_me_sidebar_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SidebarPrefs"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SidebarPrefs"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_my_sidebar_me_sidebar_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     update_meeting_action_meeting_actions__action_id__patch: {
         parameters: {
             query?: never;
@@ -67357,6 +67517,72 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_sidebar_plants__plant_id__sidebar_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantSidebarOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_plant_sidebar_plants__plant_id__sidebar_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlantSidebarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantSidebarOut"];
                 };
             };
             /** @description Validation Error */

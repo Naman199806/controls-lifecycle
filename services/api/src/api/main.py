@@ -123,6 +123,7 @@ from .routes.line_book import router as line_book_router
 from .routes.data_quality import router as data_quality_router
 from .routes.loss_tree import router as loss_tree_router
 from .routes.permissions import router as permissions_router
+from .routes.sidebar import router as sidebar_router
 from .routes.usage_meters import router as usage_meters_router
 from .routes.kpi_library import router as kpi_library_router
 
@@ -156,8 +157,7 @@ def create_app() -> FastAPI:
         back_up_time_router, input_checks_router, what_changed_router,
         suggestions_router, job_notes_router, sop_from_fix_router, kpi_check_router,
         tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router, ticket_files_router, ticket_files_public_router, go_live_router, line_book_router,
-        data_quality_router, loss_tree_router, stop_reasons_router, permissions_router, weekly_review_router, changeovers_router, search_index_router, rollup_router, rounds_router,
-        usage_meters_router, kpi_library_router,
+        data_quality_router, loss_tree_router, stop_reasons_router, permissions_router, weekly_review_router, changeovers_router, search_index_router, rollup_router, rounds_router, sidebar_router, usage_meters_router, kpi_library_router,
     ):
         app.include_router(r)
     register_readiness(app)

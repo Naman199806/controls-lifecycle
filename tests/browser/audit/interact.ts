@@ -126,7 +126,12 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       // A menu item that is a real link is not dead: the link crawl checks that its page loads, and a link to the page
       // already open rightly does nothing (like an item marked current). Judging links by how fast a slow runner
       // navigates made this check flaky and slow.
-      const href = await item.getAttribute("href", { timeout: 1_000 }).catch(() => null);
+      // A live page re-renders its tab bar every few seconds, which can swap the menu item under us: look a few times.
+      let href: string | null = null;
+      for (let i = 0; i < 4 && !href; i++) {
+        href = await page.locator('[role="menu"]:visible:not([data-closed]):not([data-ending-style])').getByRole("menuitem", { name, exact: true }).first()
+          .getAttribute("href", { timeout: 500 }).catch(() => null);
+      }
       if (href) { await closeOverlays(page); continue; }
       const at = page.url();
       await arm(page);

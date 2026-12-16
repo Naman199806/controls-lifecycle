@@ -7,7 +7,6 @@ import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
 import { useUnreadAlerts } from "@/features/alerts/unread-badge";
 import { focusPhoneBar, useFocus } from "@/features/focus";
-import { useRole } from "@/features/roles";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
 import { CommandPalette, ShortcutsHost } from "@/features/search";
 import { InboxBell } from "@/features/notifications/inbox-bell";
@@ -15,9 +14,14 @@ import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
 import { Icon } from "./icons";
-import { focusKeep, HOME_ITEM, isActive, phoneBar, pendingLabel, sidebarSections, type BadgeCounts, type SectionKey } from "./nav-items";
+import { activeKey, canOpen, navKey, sidebarModel } from "@/features/sidebar-prefs/logic";
+import { PAGES } from "@/features/sidebar-prefs/pages";
+import { SidebarPrefsProvider, useSidebar } from "@/features/sidebar-prefs/provider";
+import { CustomizePanel, hiddenNote, overflowNote } from "./customize-panel";
+import { focusKeep, isActive, NAV_SECTIONS, phoneBar, pendingLabel, type BadgeCounts } from "./nav-items";
+import { NewTicketButton, NewTicketShortcut } from "./new-ticket-button";
 import { NavSearch, NavSearchResults } from "./nav-search";
-import { NavLink, NavSectionBlock, RailSection, useSectionState } from "./nav-section";
+import { NavLink, NavSectionBlock, RailSection, useSectionState, type MoreSection } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
 import { RoleBanner } from "./role-banner";
 import { ShellStateProvider, useShell } from "./shell-state";
@@ -38,7 +42,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ShellStateProvider>
       <PersonaProvider>
-        <ShellFrame>{children}</ShellFrame>
+        <SidebarPrefsProvider>
+          <ShellFrame>{children}</ShellFrame>
+        </SidebarPrefsProvider>
       </PersonaProvider>
     </ShellStateProvider>
   );
@@ -63,7 +69,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
       <header data-shell-chrome className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-white/5 bg-sidebar px-3 md:hidden">
         <Link href="/" className="rounded-md px-1 py-2 text-sidebar-ink"><Wordmark tone="light" /></Link>
-        <div className="ml-auto flex items-center"><InboxBell /><Suspense fallback={null}><TopBarReview /></Suspense></div>
+        <div className="ml-auto flex items-center gap-1"><NewTicketButton className="h-10" /><InboxBell /><Suspense fallback={null}><TopBarReview /></Suspense></div>
       </header>
 
       <Drawer open={drawerOpen} onClose={closeDrawer} />
@@ -80,6 +86,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       </div>
 
       <Suspense fallback={null}><ShellExtras /></Suspense>
+      <CustomizePanel />
     </div>
   );
 }
@@ -100,6 +107,7 @@ function ShellExtras() {
       <PhoneBar items={focus.enabled ? focusPhoneBar(focus.lineId) : phoneBar(persona)} pathname={pathname} onSearch={() => setSearchOpen(true)} onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
       <VoiceFab lineId={lineId} onHub={onHub} pathname={pathname} />
       <ShortcutsHost lineId={lineId} />
+      <NewTicketShortcut />
       <CommandPalette open={searchOpen} onClose={closeSearch} seed={searchSeed}
         context={{ lineId, machineId: ref?.kind === "machine" ? ref.id : null, machineLineId: trail?.line?.id ?? null }} />
     </>
@@ -123,6 +131,7 @@ function SidebarBody({ onNavigate, collapsed = false }: { onNavigate?: () => voi
       {/* After the nav in tab order (brief 162 focus order); drawn top right, or above the collapse button on the rail. */}
       {!onNavigate && !collapsed && <InboxBell className="absolute right-3 top-2" />}
       <div className="shrink-0 space-y-3 border-t border-white/5 py-3">
+        <CustomizeButton collapsed={collapsed} onNavigate={onNavigate} />
         {!onNavigate && collapsed && <div className="flex justify-center"><InboxBell /></div>}
         {!collapsed && <SidebarTourButton onClick={onNavigate} />}
         {!collapsed && <TenantMenu />}
@@ -155,61 +164,87 @@ const lineInPath = (pathname: string | null) => {
 };
 
 /**
- * Brief 162: Home on top, then the sections (fold open with a chevron; the collapsed rail shows one icon per
- * section with a flyout). Pilot focus (brief 141): the five on top instead of Home, and the sections keep only the
- * modules focus leaves under More; a section left empty is hidden. In the phone drawer (`onNavigate`) the sections
- * start folded, the current one open.
+ * Brief 221: the person's pins on top (Home first, then their own headings), every other page they can open under one
+ * "More tools" fold. Pilot focus (brief 141): the five instead of the pins, and More tools keeps only what focus keeps.
  */
 function NavList({ pathname, review, onNavigate, collapsed }: {
   pathname: string | null; review: BadgeCounts["review"]; onNavigate?: () => void; collapsed?: boolean;
 }) {
-  const { persona, admin, homeLineId } = usePersona();
-  const { lastLine } = useShell();
+  const { persona, homeLineId } = usePersona();
+  const { lastLine, openSearch } = useShell();
   const { sidebar } = useFocus();
-  const { role } = useRole();
-  const { openSearch } = useShell();
+  const { view, ctx, ready } = useSidebar();
   const alerts = useUnreadAlerts();
   const badges: BadgeCounts = { review, alerts };
   const lineId = lineInPath(pathname) ?? lastLine ?? homeLineId;
   const focusOn = sidebar.mode === "focus";
-  const top = focusOn ? sidebar.items : [HOME_ITEM];
-  const sections = sidebarSections({ admin, role, keep: focusOn ? focusKeep(sidebar.items, sidebar.more) : undefined });
-  const current = sections.find((s) => s.items.some((i) => isActive(i, pathname)))?.key ?? null;
+  const model = sidebarModel(view, ctx);
+  const top = focusOn ? sidebar.items : model.pins;
+  const keep = focusOn ? focusKeep(sidebar.items, sidebar.more) : null;
+  const rest = keep ? PAGES.filter((p) => p.key !== "home" && canOpen(p.key, ctx.admin) && keep(p.item)).map((p) => p.item) : model.more;
+  const groups = NAV_SECTIONS.map((s) => ({ label: s.label, items: s.items.filter((i) => rest.some((r) => r.key === i.key)) })).filter((g) => g.items.length > 0);
+  const more: MoreSection = { key: "more", label: "More tools", icon: "more", items: groups.flatMap((g) => g.items), groups };
+  const all = [...top, ...more.items];
+  const on = activeKey(pathname, all);
+  const current = more.items.some((i) => navKey(i) === on) ? "more" : null;
   const { isOpen, toggle } = useSectionState(current, pathname, !!onNavigate);
   const [query, setQuery] = useState("");
-  const [fly, setFly] = useState<{ key: SectionKey; path: string | null } | null>(null);
-  const flyKey = fly && fly.path === pathname ? fly.key : null;     // a flyout closes when the page changes
+  const [fly, setFly] = useState<{ path: string | null } | null>(null);
+  const flyOpen = !!fly && fly.path === pathname;     // a flyout closes when the page changes
   const closeFly = useCallback(() => setFly(null), []);
   const listId = useId();
-  const link = { pathname, badges, lineId, onNavigate, collapsed };
-  const all = [...top, ...sections.flatMap((s) => s.items)];
+  const link = { activeKey: on, badges, lineId, onNavigate, collapsed };
+  const headed = focusOn ? [] : view.groups.filter((g) => model.pins.some((p) => p.group === g));
+  const plain = focusOn ? sidebar.items : model.pins.filter((p) => !p.group);
 
   return (
-    <div data-nav-persona={persona ?? "loading"} data-nav-focus={focusOn ? "on" : "off"}>
+    <div data-nav-persona={persona ?? "loading"} data-nav-focus={focusOn ? "on" : "off"} data-nav-ready={ready ? "true" : "false"}>
       {!collapsed && <NavSearch query={query} onQuery={setQuery} items={all} lineId={lineId} onNavigate={onNavigate} shortcut={!onNavigate} listId={listId} />}
       {query && !collapsed ? (
         <div className="px-3">
           <NavSearchResults id={listId} query={query} items={all}
             onSearchAll={(q) => { setQuery(""); onNavigate?.(); openSearch(q); }}
-            render={(item) => <NavLink key={item.label} item={item} {...link} onNavigate={() => { setQuery(""); onNavigate?.(); }} />} />
+            render={(item) => <NavLink key={navKey(item)} item={item} {...link} onNavigate={() => { setQuery(""); onNavigate?.(); }} />} />
         </div>
       ) : (
         <div className={cx("space-y-1", !collapsed && "px-3")}>
-          <ul className="space-y-0.5" role={focusOn ? "group" : undefined} aria-label={focusOn ? "Pilot" : undefined}>
-            {top.map((item) => <NavLink key={item.label} item={item} {...link} />)}
+          <ul className="space-y-0.5" data-nav-pins role={focusOn ? "group" : undefined} aria-label={focusOn ? "Pilot" : "Pinned"}>
+            {plain.map((item) => <NavLink key={navKey(item)} item={item} {...link} />)}
           </ul>
-          {collapsed ? (
-            <ul className="space-y-0.5 border-t border-white/10 pt-1" aria-label="Sections">
-              {sections.map((s) => (
-                <RailSection key={s.key} section={s} current={s.key === current} open={flyKey === s.key}
-                  onOpen={() => setFly({ key: s.key, path: pathname })} onClose={closeFly} {...link} />
-              ))}
-            </ul>
-          ) : sections.map((s) => (
-            <NavSectionBlock key={s.key} section={s} open={isOpen(s.key)} onToggle={() => toggle(s.key)} current={s.key === current} {...link} />
+          {headed.map((g) => (
+            <div key={g} role="group" aria-label={g} data-nav-group={g}>
+              <p aria-hidden className={collapsed ? "mx-2 my-1 border-t border-white/10" : "px-3 pb-0.5 pt-2 text-xs font-semibold text-sidebar-ink/70"}>{collapsed ? null : g}</p>
+              <ul className="space-y-0.5">{model.pins.filter((p) => p.group === g).map((item) => <NavLink key={navKey(item)} item={item} {...link} />)}</ul>
+            </div>
           ))}
+          {!focusOn && !collapsed && (view.hidden > 0 || view.overflow > 0) && (
+            <p data-nav-note className="px-3 py-1 text-xs text-sidebar-ink/70">{view.hidden > 0 ? hiddenNote(view.hidden) : overflowNote(view.overflow)}</p>
+          )}
+          {more.items.length > 0 && (collapsed ? (
+            <ul className="space-y-0.5 border-t border-white/10 pt-1" aria-label="Sections">
+              <RailSection section={more} current={current === "more"} open={flyOpen} onOpen={() => setFly({ path: pathname })} onClose={closeFly} {...link} />
+            </ul>
+          ) : <NavSectionBlock section={more} open={isOpen("more")} onToggle={() => toggle("more")} current={current === "more"} {...link} />)}
         </div>
       )}
+    </div>
+  );
+}
+
+/** "Customize sidebar", at the bottom of the sidebar (brief 221). Pilot focus sets its own menu, so it hides there. */
+function CustomizeButton({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+  const { setPanelOpen } = useSidebar();
+  const { sidebar } = useFocus();
+  if (sidebar.mode === "focus") return null;
+  return (
+    <div className={collapsed ? "px-2" : "px-3"}>
+      <button type="button" aria-label={collapsed ? "Customize sidebar" : undefined} title={collapsed ? "Customize sidebar" : undefined}
+        onClick={() => { onNavigate?.(); setPanelOpen(true); }}
+        className={cx("flex h-11 w-full items-center gap-3 rounded-md text-sm text-sidebar-ink/80 hover:bg-sidebar-active/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
+          collapsed ? "justify-center" : "px-3")}>
+        <Icon name="settings" className="size-4 shrink-0" />
+        {!collapsed && <span>Customize sidebar</span>}
+      </button>
     </div>
   );
 }

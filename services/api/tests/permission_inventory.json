@@ -89,6 +89,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "DELETE /me/sidebar": {
+  "status": "scope_only",
+  "why": "own row: your own sidebar pins (brief 221), UI shaping like /me/profile"
+ },
  "DELETE /notifications/channels/{channel}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1851,6 +1855,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PUT /me/sidebar": {
+  "status": "scope_only",
+  "why": "own row: your own sidebar pins (brief 221), UI shaping like /me/profile"
+ },
  "PUT /migration/projects/{project_id}/cutover": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1928,6 +1936,10 @@
    "permissions.edit"
   ],
   "status": "checked"
+ },
+ "PUT /plants/{plant_id}/sidebar": {
+  "status": "scope_only",
+  "why": "plant:write; store.sidebar_prefs requires the owner or admin tenant role, RLS in 0221 too"
  },
  "PUT /plants/{plant_id}/spares/stock": {
   "status": "scope_only",
