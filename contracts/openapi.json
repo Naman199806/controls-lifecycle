@@ -42865,6 +42865,58 @@
         "title": "MyLinesIn",
         "type": "object"
       },
+      "MySidebarOut": {
+        "properties": {
+          "defaults": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Defaults",
+            "type": "object"
+          },
+          "locked": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locked",
+            "type": "array"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "prefs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SidebarPrefs"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: nothing saved, show the role default"
+          }
+        },
+        "required": [
+          "plant_id",
+          "defaults",
+          "locked",
+          "prefs"
+        ],
+        "title": "MySidebarOut",
+        "type": "object"
+      },
       "NameIn": {
         "properties": {
           "reason": {
@@ -50683,6 +50735,44 @@
         "title": "PilotWeekWindow",
         "type": "object"
       },
+      "PinModel": {
+        "properties": {
+          "group": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "key": {
+            "maxLength": 40,
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "PinModel",
+        "type": "object"
+      },
       "PipelineCountsOut": {
         "properties": {
           "by_stage": {
@@ -53086,6 +53176,71 @@
           "rollup"
         ],
         "title": "PlantRoadmapOut",
+        "type": "object"
+      },
+      "PlantSidebarIn": {
+        "properties": {
+          "defaults": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "role (line_owner, manager, maintenance, quality, controls) -> page keys",
+            "title": "Defaults",
+            "type": "object"
+          },
+          "locked": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Locked",
+            "type": "array"
+          }
+        },
+        "title": "PlantSidebarIn",
+        "type": "object"
+      },
+      "PlantSidebarOut": {
+        "properties": {
+          "defaults": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Defaults",
+            "type": "object"
+          },
+          "locked": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locked",
+            "type": "array"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          }
+        },
+        "required": [
+          "plant_id",
+          "defaults",
+          "locked"
+        ],
+        "title": "PlantSidebarOut",
         "type": "object"
       },
       "PlantSourcingOut": {
@@ -69591,6 +69746,31 @@
           }
         },
         "title": "ShiftSafetyOut",
+        "type": "object"
+      },
+      "SidebarPrefs": {
+        "properties": {
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Groups",
+            "type": "array"
+          },
+          "pins": {
+            "items": {
+              "$ref": "#/components/schemas/PinModel"
+            },
+            "maxItems": 17,
+            "title": "Pins",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pins"
+        ],
+        "title": "SidebarPrefs",
         "type": "object"
       },
       "SignIn": {
@@ -116388,6 +116568,78 @@
         ]
       }
     },
+    "/me/sidebar": {
+      "delete": {
+        "operationId": "reset_my_sidebar_me_sidebar_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset My Sidebar",
+        "tags": [
+          "sidebar"
+        ]
+      },
+      "get": {
+        "operationId": "my_sidebar_me_sidebar_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySidebarOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Sidebar",
+        "tags": [
+          "sidebar"
+        ]
+      },
+      "put": {
+        "operationId": "save_my_sidebar_me_sidebar_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SidebarPrefs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SidebarPrefs"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save My Sidebar",
+        "tags": [
+          "sidebar"
+        ]
+      }
+    },
     "/meeting-actions/{action_id}": {
       "patch": {
         "operationId": "update_meeting_action_meeting_actions__action_id__patch",
@@ -123961,6 +124213,100 @@
         "summary": "Put Security",
         "tags": [
           "permissions"
+        ]
+      }
+    },
+    "/plants/{plant_id}/sidebar": {
+      "get": {
+        "operationId": "plant_sidebar_plants__plant_id__sidebar_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantSidebarOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Sidebar",
+        "tags": [
+          "sidebar"
+        ]
+      },
+      "put": {
+        "operationId": "set_plant_sidebar_plants__plant_id__sidebar_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantSidebarIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantSidebarOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Plant Sidebar",
+        "tags": [
+          "sidebar"
         ]
       }
     },
