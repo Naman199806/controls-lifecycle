@@ -19,6 +19,8 @@ const PURPOSE: [prefix: string, line: string][] = [
   ["/capture", "Write down a fix while it is fresh so the next person finds it. For maintenance technicians."],
   ["/review", "Suggestions waiting for a person to approve or send back. For line owners and engineers."],
   ["/alerts", "Alerts that need someone, newest first. For line owners and maintenance."],
+  ["/me/scorecard", "Your goals, KPIs, projects and overdue tickets, and what changed since last week. For everyone."],
+  ["/goals", "Company goals split down to plants, departments, teams and people. For everyone in the plant."],
   ["/me", "Alerts sent to you, with your own quiet hours and limits. For anyone on call."],
   ["/reports", "Numbers and the story behind them, ready to share. For plant managers."],
   ["/select", "Find a part and check what fits, with the source for every answer. For maintenance and engineers."],

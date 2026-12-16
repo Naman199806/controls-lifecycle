@@ -42,7 +42,7 @@ const labels = (role: import("./logic").Role, admin: boolean) =>
   sidebarSections({ role, admin }).map((s) => [s.label, s.items.map((i) => i.label)] as const);
 
 test("plant manager sees My line (lines), Improve and nothing of Fix, Parts or More", () => {
-  assert.deepEqual(labels("manager", false), [["Improve", ["Review", "Alerts", "Reports"]], ["My line", ["Plants and lines", "Line book"]]]);
+  assert.deepEqual(labels("manager", false), [["Improve", ["Review", "Alerts", "Reports", "Goals"]], ["My line", ["Plants and lines", "Line book"]]]);
 });
 
 test("maintenance sees Fix, Parts and its machines; not Improve or Data & setup", () => {

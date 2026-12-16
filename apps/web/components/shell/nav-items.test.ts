@@ -51,7 +51,7 @@ test("sections: Home alone on top, then six sections in the brief's order and na
   assert.deepEqual(NAV_SECTIONS.map((s) => s.items.map((i) => i.label)), [
     ["Plants and lines", "Machines", "Floor view", "Walkdown", "Line book"],
     ["Work orders", "Incidents", "My work", "Capture a fix"],
-    ["Review", "Alerts", "Reports"],
+    ["Review", "Alerts", "Reports", "Goals"],
     ["Find a part", "Spares", "Installed base", "Sourcing"],
     ["Add data", "Settings", "Admin"],
     ["HMI screens", "Voice notes", "Use cases", "ROI", "Fixtures and brackets", "Move from another system"],

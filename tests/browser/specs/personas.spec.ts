@@ -75,7 +75,7 @@ test.describe("personas", () => {
     await expect(page.getByRole("heading", { level: 1, name: LINE.name })).toBeVisible();
     await expect(await openSections(page, ["My line", "Fix", "Improve"])).toHaveText(["Home", "Plants and lines", "Machines", "Floor view", "Walkdown", "Line book",
       "Work orders", "Incidents",
-      /^Review/, /^Alerts/, "Reports", ...DATA_ADMIN]);
+      /^Review/, /^Alerts/, "Reports", "Goals", ...DATA_ADMIN]);
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("engineer");
     await expect(page.getByRole("navigation", { name: "Line sections" }).getByRole("link"))
       .toHaveText(["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"]);   // briefs 143, 178
@@ -87,7 +87,7 @@ test.describe("personas", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
-    await expect(await openSections(page, ["Improve"])).toHaveText(["Home", /^Review/, /^Alerts/, "Reports", ...DATA_ADMIN]);   // brief 183: no Fix for a manager
+    await expect(await openSections(page, ["Improve"])).toHaveText(["Home", /^Review/, /^Alerts/, "Reports", "Goals", ...DATA_ADMIN]);   // brief 183: no Fix for a manager
     const banner = page.getByRole("alert").filter({ hasText: "Abnormal downtime today" });
     await expect(banner).toContainText("Packaging line 2");
     await expect(banner).toContainText("more than 2× the line's median daily downtime");

@@ -30,6 +30,7 @@ requires a row here (enforced by `tests/test_errors.py` in each package).
 | `STORAGE_REQUEST_FAILED` | Object storage returned an error or timed out | `jobqueue.storage_s3` | 502 | yes | Bucket status, credentials, network; retry |
 | `STORE_FORBIDDEN` | Caller is not a member of the tenant, or their role cannot manage members | `TenantForbidden` (`store.tenants`) | 403 | no | Caller's membership and role (owner/admin manage members) |
 | `STORE_LAST_OWNER` | Removing this member would leave the tenant without an owner | `LastOwnerError` (`store.tenants`) | 409 | no | Promote or invite another owner first |
+| `GOALS_FORBIDDEN` | This person may not set, change, answer or check in on that goal, or change periods | `GoalForbidden` (`store.goals`) | 403 | no | Who reports to whom (org chart) and the caller's role |
 | `STORE_SANDBOX_FULL` | Too many live sandboxes right now | `SandboxFull` (`store.sandbox`) | 503 | yes | Try again in a few minutes |
 | `LINE_HUB_HANDOVER_REQUIRED` | The member still owns line work (workspace drafts, open change requests, steward roles) | `HandoverRequiredError` (`store.tenants`) | 409 | no | Hand the work over at `/workspace/handover`, or record a skip with a reason, then remove the member |
 | `ALERTS_EMAIL_NOT_CONFIGURED` | `ALERTS_EMAIL_PROVIDER` names an unknown email provider | `worker.jobs_alerts` (permanent job error) | 500 | no | Set `ALERTS_EMAIL_PROVIDER` to a supported provider (default `console`) |

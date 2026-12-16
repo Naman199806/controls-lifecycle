@@ -37,7 +37,7 @@ export interface NavGroup { label: string; items: NavItem[] }
 export const NAV_GROUPS: NavGroup[] = [
   { label: "Work", items: [
     { href: "/", label: "Home", icon: "home" },
-    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/reports", "/hmi", "/use-cases", "/roi", "/projects", "/company"] },
+    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/reports", "/hmi", "/use-cases", "/roi", "/projects", "/company", "/goals", "/me/scorecard"] },
     { href: "/incidents", label: "Incidents", icon: "incidents", also: ["/my-work"] },
     { href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
     { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
@@ -172,6 +172,7 @@ export const NAV_SECTIONS: NavSection[] = [
     { href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
     { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
     { href: "/reports", label: "Reports", icon: "reports" },
+    { href: "/goals", label: "Goals", icon: "roi", also: ["/me/scorecard"] },
   ] },
   { key: "parts", label: "Parts", icon: "spares", items: [
     { href: "/select", label: "Find a part", icon: "devices" },
