@@ -1,6 +1,7 @@
 "use client";
 /** /lines/{id}/changeovers: the changeover log, step times and SMED checks of one line (brief 216). */
 import { useParams } from "next/navigation";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, PageHeader } from "@/components/ui/primitives";
@@ -11,7 +12,7 @@ import { getLine, getPlant } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 
-export default function LineChangeoversPage() {
+function LineChangeoversInner() {
   const { id } = useParams<{ id: string }>();
   const ctx = useLoad(async () => {
     const line = await getLine(id);
@@ -35,4 +36,8 @@ export default function LineChangeoversPage() {
       <ChangeoverPage lineId={line.id} />
     </div>
   );
+}
+
+export default function LineChangeoversPage() {
+  return <Suspense fallback={<SkeletonRows rows={6} />}><LineChangeoversInner /></Suspense>;
 }
