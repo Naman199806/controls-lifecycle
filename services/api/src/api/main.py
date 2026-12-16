@@ -125,7 +125,11 @@ from .routes.loss_tree import router as loss_tree_router
 from .routes.permissions import router as permissions_router
 from .routes.sidebar import router as sidebar_router
 from .routes.usage_meters import router as usage_meters_router
-from .routes.org import router as org_router, from .routes.kpi_library import router as kpi_library_router, from .routes.department_work import router as department_work_router, from .routes.goals import router as goals_router, from .routes.my_team import router as my_team_router,
+from .routes.org import router as org_router
+from .routes.kpi_library import router as kpi_library_router
+from .routes.department_work import router as department_work_router
+from .routes.goals import router as goals_router
+from .routes.my_team import router as my_team_router
 
 
 def create_app() -> FastAPI:
