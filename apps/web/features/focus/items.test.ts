@@ -47,7 +47,7 @@ test("More holds every other item of the usual sidebar, nothing removed, nothing
     }
   }
   const eng = focusNav("engineer", { admin: true, lineId: LINE }).more.map((m) => m.label);
-  assert.deepEqual(eng, ["Lines", "Alerts", "Line book", "Spares", "Find a part", "Sourcing", "Fixtures and brackets", "Add data", "Settings"]);
+  assert.deepEqual(eng, ["Lines", "Alerts", "Line book", "Spares", "Find a part", "Sourcing", "Fixtures and brackets", "Connect data", "Settings"]);
 });
 
 test("nothing hidden is broken by URL: every route the usual sidebar reaches lights up one of the five or More", () => {

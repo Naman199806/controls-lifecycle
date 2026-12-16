@@ -47,30 +47,30 @@ test.describe("one role, and role navigation @ 1440", () => {
     await page.goto("/");
     await ready(page);
     await page.evaluate(() => { (window as unknown as { __same?: boolean }).__same = true; });
-    await expect(pins(page).nth(1)).toHaveText("Plant overview");
+    await expect(pins(page).nth(1)).toHaveText(/^Weekly review/);
     await roleControl(page).selectOption("maintenance");
     await expect(page.getByRole("heading", { level: 1, name: "Home · Maintenance" })).toBeVisible();
-    await expect(pins(page).nth(1)).toHaveText("My work");
+    await expect(pins(page).nth(1)).toHaveText("Incidents");
     expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
   });
 
-  test("a plant manager without admin scope has no Settings or Admin, pinned or under More tools", async ({ page }) => {
+  test("a plant manager without admin scope has no Settings or Admin and no Setup section", async ({ page }) => {
     await as(page, "manager", LAKESIDE);
     await page.goto("/");
     await ready(page);
-    await expect(pins(page)).toHaveText(["Home", "Plant overview", "Weekly review", "Projects", "Tickets"]);
-    await primary(page).getByRole("button", { name: /^More tools/ }).click();
+    await expect(pins(page)).toHaveText(["Home", /^Weekly review/, "Incidents", "Company", "ROI"]);
+    await expect(primary(page).getByRole("button", { name: "Setup" })).toHaveCount(0);
     await expect(primary(page).getByRole("link", { name: "Reports" })).toBeVisible();
     for (const name of ["Settings", "Admin"]) await expect(primary(page).getByRole("link", { name, exact: true })).toHaveCount(0);
   });
 
-  test("an admin has Settings pinned whatever the role", async ({ page }) => {
+  test("an admin has Settings under Setup whatever the role", async ({ page }) => {
     for (const role of ["manager", "maintenance", "line-owner"] as const) {
       await page.context().clearCookies();
       await as(page, role);
       await page.goto("/");
       await ready(page);
-      await expect(pins(page).last(), role).toHaveText("Settings");
+      await expect(primary(page).getByRole("link", { name: "Settings", exact: true }), role).toBeVisible();
       await page.evaluate(() => window.sessionStorage.clear());
     }
   });
@@ -91,14 +91,16 @@ test.describe("one role, and role navigation @ 1440", () => {
     await expect(page.locator("[data-role-banner]")).toHaveCount(0);
   });
 
-  test("search lists no page outside the role, but still finds records", async ({ page }) => {
+  test("search finds any page the person can open, and no admin page they can't", async ({ page }) => {
     await as(page, "manager", LAKESIDE);
     await page.goto("/");
     await ready(page);
     await page.keyboard.press("Control+k");
     const box = page.getByRole("dialog").getByRole("combobox").or(page.getByRole("dialog").getByRole("searchbox")).first();
     await box.fill("spares");
-    await expect(page.getByRole("dialog")).not.toContainText("Menu");   // no page entries for a manager: Spares is outside the role
+    await expect(page.getByRole("dialog").getByRole("option").filter({ hasText: "Parts" }).first()).toBeVisible();   // brief 231
+    await box.fill("settings");
+    await expect(page.getByRole("dialog").getByRole("option").filter({ hasText: /^Settings/ })).toHaveCount(0);
     await box.fill("press");
     await expect(page.getByRole("dialog")).toContainText(/press/i);     // machines are records and still found
   });
@@ -110,8 +112,8 @@ test.describe("one role, and role navigation @ 1440", () => {
     await ready(page);
     await expect(tabs(page).getByRole("link", { name: "Improve" })).toBeVisible();
     await expect(tabs(page).getByRole("link", { name: "Work" })).toHaveCount(0);
-    await page.goto("/lines/line-a1/work");            // hidden is not blocked
-    await expect(page.locator("[data-role-banner]")).toBeVisible();
+    await page.goto("/lines/line-a1/work");            // brief 230: the tab is hidden, the page still opens for a manager (its matrix says open)
+    await expect(page.getByRole("main")).toBeVisible();
     await roleControl(page).selectOption("maintenance");
     await expect(tabs(page).getByRole("link", { name: "Work" })).toBeVisible();
     await expect(tabs(page).getByRole("link", { name: "Improve" })).toHaveCount(0);

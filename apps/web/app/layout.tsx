@@ -7,6 +7,8 @@ import { AuthProvider } from "@/lib/auth/auth-provider";
 import { TenantProvider } from "@/features/tenants/tenant-provider";
 import { TourProvider } from "@/features/tour";
 import { OfflineBar } from "@/features/offline";
+import { Suspense } from "react";
+import { PageGuard } from "@/features/access";
 
 export const metadata: Metadata = {
   title: "Racklore AI",
@@ -22,7 +24,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
         <TenantProvider>
         <TourProvider>
-        <AppShell>{children}</AppShell>
+        {/* Brief 230: who may open this page. The server checks the same matrix. */}
+        <AppShell><Suspense fallback={null}><PageGuard>{children}</PageGuard></Suspense></AppShell>
         </TourProvider>
         </TenantProvider>
         </AuthProvider>

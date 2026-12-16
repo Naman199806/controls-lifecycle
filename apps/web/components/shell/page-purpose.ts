@@ -6,6 +6,8 @@
 const PURPOSE: [prefix: string, line: string][] = [
   ["/welcome", "Your first 15 minutes: confirm your patch, do one real thing and see your numbers. For everyone."],
   ["/lines", "Plants and lines: pick your line, then see its status, work and losses. For line owners and managers."],
+  ["/my-lines", "The lines you own, with what needs you first. For line owners."],
+  ["/plant", "One plant from the top down: lines, departments, goals and people. For plant leadership and managers."],
   ["/company", "All plants side by side, with totals and where to help. For operations."],
   ["/team", "Your people's goals, KPIs, projects and 1:1 prep. For managers at every level."],
   ["/departments", "Each department's goals, KPIs and work. For department managers and plant leadership."],

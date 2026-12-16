@@ -60,6 +60,179 @@
         "title": "AcceptOut",
         "type": "object"
       },
+      "AccessGrant": {
+        "properties": {
+          "access": {
+            "enum": [
+              "read-only",
+              "open"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
+          "department": {
+            "maxLength": 40,
+            "title": "Department",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "page_key": {
+            "maxLength": 40,
+            "title": "Page Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_key",
+          "department",
+          "access"
+        ],
+        "title": "AccessGrant",
+        "type": "object"
+      },
+      "AccessGrantKey": {
+        "properties": {
+          "department": {
+            "maxLength": 40,
+            "title": "Department",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "page_key": {
+            "maxLength": 40,
+            "title": "Page Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_key",
+          "department"
+        ],
+        "title": "AccessGrantKey",
+        "type": "object"
+      },
+      "AccessMatrix": {
+        "properties": {
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/AccessGrant"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "may_edit": {
+            "title": "May Edit",
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AccessRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "grants",
+          "may_edit"
+        ],
+        "title": "AccessMatrix",
+        "type": "object"
+      },
+      "AccessMe": {
+        "properties": {
+          "admin_name": {
+            "title": "Admin Name",
+            "type": "string"
+          },
+          "department_ids": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Department Ids",
+            "type": "object"
+          },
+          "departments": {
+            "additionalProperties": {
+              "enum": [
+                "open",
+                "read-only",
+                "none"
+              ],
+              "type": "string"
+            },
+            "title": "Departments",
+            "type": "object"
+          },
+          "pages": {
+            "additionalProperties": {
+              "enum": [
+                "open",
+                "read-only",
+                "none"
+              ],
+              "type": "string"
+            },
+            "title": "Pages",
+            "type": "object"
+          },
+          "role": {
+            "$ref": "#/components/schemas/AccessRole"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "visible_people": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visible People"
+          }
+        },
+        "required": [
+          "user_id",
+          "role",
+          "pages",
+          "departments",
+          "department_ids",
+          "visible_people",
+          "admin_name"
+        ],
+        "title": "AccessMe",
+        "type": "object"
+      },
       "AccessRef": {
         "properties": {
           "citation": {
@@ -103,6 +276,148 @@
           "operand"
         ],
         "title": "AccessRef",
+        "type": "object"
+      },
+      "AccessRequestIn": {
+        "properties": {
+          "page_key": {
+            "maxLength": 40,
+            "title": "Page Key",
+            "type": "string"
+          },
+          "your_name": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_key"
+        ],
+        "title": "AccessRequestIn",
+        "type": "object"
+      },
+      "AccessRequestOut": {
+        "properties": {
+          "admin_name": {
+            "title": "Admin Name",
+            "type": "string"
+          },
+          "already": {
+            "title": "Already",
+            "type": "boolean"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "ticket_id": {
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "number",
+          "admin_name",
+          "already"
+        ],
+        "title": "AccessRequestOut",
+        "type": "object"
+      },
+      "AccessRole": {
+        "properties": {
+          "admin": {
+            "title": "Admin",
+            "type": "boolean"
+          },
+          "contribution_off": {
+            "title": "Contribution Off",
+            "type": "boolean"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "has_reports": {
+            "title": "Has Reports",
+            "type": "boolean"
+          },
+          "legacy_role": {
+            "title": "Legacy Role",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "org_configured": {
+            "title": "Org Configured",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "department",
+          "level",
+          "admin",
+          "legacy_role",
+          "org_configured",
+          "has_reports",
+          "contribution_off"
+        ],
+        "title": "AccessRole",
+        "type": "object"
+      },
+      "AccessRow": {
+        "properties": {
+          "cells": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "enum": [
+                  "open",
+                  "read-only",
+                  "none"
+                ],
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Cells",
+            "type": "object"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          },
+          "widen": {
+            "title": "Widen",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "why",
+          "widen",
+          "cells"
+        ],
+        "title": "AccessRow",
         "type": "object"
       },
       "AccuracyOut": {
@@ -41587,6 +41902,129 @@
         "title": "MatrixOut",
         "type": "object"
       },
+      "MeDevelopmentGoal": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ],
+        "title": "MeDevelopmentGoal",
+        "type": "object"
+      },
+      "MeKpi": {
+        "properties": {
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "goal_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Status"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "partial",
+              "no_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "unit",
+          "value",
+          "status",
+          "feed_hint",
+          "target",
+          "goal_status"
+        ],
+        "title": "MeKpi",
+        "type": "object"
+      },
+      "MeOneOnOne": {
+        "properties": {
+          "last_met_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Met At"
+          },
+          "manager": {
+            "title": "Manager",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "manager",
+          "notes",
+          "last_met_at"
+        ],
+        "title": "MeOneOnOne",
+        "type": "object"
+      },
       "MeOut": {
         "properties": {
           "can_write": {
@@ -41611,6 +42049,208 @@
           "orgs"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "MeSkill": {
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "line",
+          "on"
+        ],
+        "title": "MeSkill",
+        "type": "object"
+      },
+      "MeStep": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "MeStep",
+        "type": "object"
+      },
+      "MeSummary": {
+        "properties": {
+          "department_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "development_goals": {
+            "items": {
+              "$ref": "#/components/schemas/MeDevelopmentGoal"
+            },
+            "title": "Development Goals",
+            "type": "array"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/MeKpi"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "one_on_one": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeOneOnOne"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setup": {
+            "items": {
+              "$ref": "#/components/schemas/MeStep"
+            },
+            "title": "Setup",
+            "type": "array"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MeSkill"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skills"
+          },
+          "today": {
+            "items": {
+              "$ref": "#/components/schemas/MeTodayRow"
+            },
+            "title": "Today",
+            "type": "array"
+          },
+          "wins": {
+            "$ref": "#/components/schemas/MeWins"
+          }
+        },
+        "required": [
+          "department_key",
+          "today",
+          "kpis",
+          "wins",
+          "one_on_one",
+          "setup",
+          "skills",
+          "development_goals"
+        ],
+        "title": "MeSummary",
+        "type": "object"
+      },
+      "MeTodayRow": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count",
+          "href"
+        ],
+        "title": "MeTodayRow",
+        "type": "object"
+      },
+      "MeWin": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "minutes_per_month": {
+            "title": "Minutes Per Month",
+            "type": "number"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "href",
+          "on",
+          "minutes_per_month"
+        ],
+        "title": "MeWin",
+        "type": "object"
+      },
+      "MeWins": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MeWin"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "off": {
+            "title": "Off",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "off",
+          "items"
+        ],
+        "title": "MeWins",
         "type": "object"
       },
       "MeetingActionIn": {
@@ -45254,6 +45894,706 @@
         "title": "MovementOut",
         "type": "object"
       },
+      "MyLineCard": {
+        "properties": {
+          "biggest_loss": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineLoss"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes_waiting": {
+            "$ref": "#/components/schemas/MyLineItems"
+          },
+          "connect": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineConnect"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineDowntime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_data": {
+            "title": "Has Data",
+            "type": "boolean"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineOee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overdue_tickets": {
+            "$ref": "#/components/schemas/MyLineItems"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineOwner"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "projects_at_risk": {
+            "$ref": "#/components/schemas/MyLineItems"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "stops_waiting": {
+            "title": "Stops Waiting",
+            "type": "integer"
+          },
+          "trust": {
+            "$ref": "#/components/schemas/MyLineTrust"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "name",
+          "plant_id",
+          "plant_name",
+          "owner",
+          "has_data",
+          "connect",
+          "downtime",
+          "oee",
+          "biggest_loss",
+          "stops_waiting",
+          "overdue_tickets",
+          "projects_at_risk",
+          "changes_waiting",
+          "trust",
+          "machine_id",
+          "score",
+          "why"
+        ],
+        "title": "MyLineCard",
+        "type": "object"
+      },
+      "MyLineConnect": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "href"
+        ],
+        "title": "MyLineConnect",
+        "type": "object"
+      },
+      "MyLineDowntime": {
+        "properties": {
+          "normal_day": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Day"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today"
+          },
+          "today_over": {
+            "title": "Today Over",
+            "type": "boolean"
+          },
+          "week": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week"
+          },
+          "week_normal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week Normal"
+          },
+          "week_over": {
+            "title": "Week Over",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "today",
+          "week",
+          "normal_day",
+          "week_normal",
+          "today_over",
+          "week_over"
+        ],
+        "title": "MyLineDowntime",
+        "type": "object"
+      },
+      "MyLineGap": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "minutes"
+        ],
+        "title": "MyLineGap",
+        "type": "object"
+      },
+      "MyLineHandover": {
+        "properties": {
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineShiftReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "report",
+          "notes"
+        ],
+        "title": "MyLineHandover",
+        "type": "object"
+      },
+      "MyLineItem": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "href"
+        ],
+        "title": "MyLineItem",
+        "type": "object"
+      },
+      "MyLineItems": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "items"
+        ],
+        "title": "MyLineItems",
+        "type": "object"
+      },
+      "MyLineLoss": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "machine_id",
+          "machine_name",
+          "minutes"
+        ],
+        "title": "MyLineLoss",
+        "type": "object"
+      },
+      "MyLineNote": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "from_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Name"
+          },
+          "incident": {
+            "title": "Incident",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "incident",
+          "text",
+          "from_name"
+        ],
+        "title": "MyLineNote",
+        "type": "object"
+      },
+      "MyLineOee": {
+        "properties": {
+          "below": {
+            "title": "Below",
+            "type": "boolean"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "goal",
+          "below"
+        ],
+        "title": "MyLineOee",
+        "type": "object"
+      },
+      "MyLineOut": {
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/MyLineCard"
+          },
+          "handover": {
+            "$ref": "#/components/schemas/MyLineHandover"
+          },
+          "normal_rule": {
+            "title": "Normal Rule",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/MyLinePerson"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "week": {
+            "$ref": "#/components/schemas/MyLineWeek"
+          },
+          "wins": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineWin"
+            },
+            "title": "Wins",
+            "type": "array"
+          }
+        },
+        "required": [
+          "card",
+          "normal_rule",
+          "people",
+          "handover",
+          "wins",
+          "week"
+        ],
+        "title": "MyLineOut",
+        "type": "object"
+      },
+      "MyLineOwner": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "department"
+        ],
+        "title": "MyLineOwner",
+        "type": "object"
+      },
+      "MyLinePerson": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tie": {
+            "enum": [
+              "owner",
+              "solid",
+              "dotted"
+            ],
+            "title": "Tie",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "title",
+          "department",
+          "tie"
+        ],
+        "title": "MyLinePerson",
+        "type": "object"
+      },
+      "MyLineShiftReport": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lead_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Notes"
+          },
+          "shift_day": {
+            "format": "date",
+            "title": "Shift Day",
+            "type": "string"
+          },
+          "shift_name": {
+            "title": "Shift Name",
+            "type": "string"
+          },
+          "signed_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Name"
+          }
+        },
+        "required": [
+          "id",
+          "shift_name",
+          "shift_day",
+          "lead_notes",
+          "signed_name"
+        ],
+        "title": "MyLineShiftReport",
+        "type": "object"
+      },
+      "MyLineTrust": {
+        "properties": {
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "minutes_affected": {
+            "title": "Minutes Affected",
+            "type": "number"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "trusted",
+              "check",
+              "not_enough_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "label",
+          "reasons",
+          "gaps",
+          "minutes_affected"
+        ],
+        "title": "MyLineTrust",
+        "type": "object"
+      },
+      "MyLineWeek": {
+        "properties": {
+          "changeovers": {
+            "title": "Changeovers",
+            "type": "integer"
+          },
+          "rounds_late": {
+            "title": "Rounds Late",
+            "type": "integer"
+          },
+          "rounds_skipped": {
+            "title": "Rounds Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "changeovers",
+          "rounds_late",
+          "rounds_skipped"
+        ],
+        "title": "MyLineWeek",
+        "type": "object"
+      },
+      "MyLineWin": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes_per_day": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Per Day"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "href",
+          "minutes_per_day"
+        ],
+        "title": "MyLineWin",
+        "type": "object"
+      },
       "MyLinesIn": {
         "properties": {
           "line_ids": {
@@ -45279,6 +46619,56 @@
           "line_ids"
         ],
         "title": "MyLinesIn",
+        "type": "object"
+      },
+      "MyLinesOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineCard"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "normal_rule": {
+            "title": "Normal Rule",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "weekly_summary": {
+            "title": "Weekly Summary",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lines",
+          "rule",
+          "normal_rule",
+          "weekly_summary",
+          "as_of"
+        ],
+        "title": "MyLinesOut",
+        "type": "object"
+      },
+      "MyLinesWeekly": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "MyLinesWeekly",
         "type": "object"
       },
       "MySidebarOut": {
@@ -56533,6 +57923,279 @@
           "name"
         ],
         "title": "PlantCreate",
+        "type": "object"
+      },
+      "PlantHubDepartment": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "line_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Line Ids",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "line_ids"
+        ],
+        "title": "PlantHubDepartment",
+        "type": "object"
+      },
+      "PlantHubKpi": {
+        "properties": {
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "plant_id",
+          "kpi_key",
+          "name",
+          "unit",
+          "period_start",
+          "value",
+          "status",
+          "feed_hint"
+        ],
+        "title": "PlantHubKpi",
+        "type": "object"
+      },
+      "PlantHubLine": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubRef"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubOwner"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "name",
+          "plant_id",
+          "plant_name",
+          "machines",
+          "owners"
+        ],
+        "title": "PlantHubLine",
+        "type": "object"
+      },
+      "PlantHubOut": {
+        "properties": {
+          "current_plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Plant Id"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubDepartment"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "goal_owner_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Goal Owner Ids",
+            "type": "array"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubKpi"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "me": {
+            "title": "Me",
+            "type": "string"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/PlantHubRef"
+            },
+            "title": "Plants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "me",
+          "plants",
+          "current_plant_id",
+          "lines",
+          "departments",
+          "kpis",
+          "goal_owner_ids"
+        ],
+        "title": "PlantHubOut",
+        "type": "object"
+      },
+      "PlantHubOwner": {
+        "properties": {
+          "can_open": {
+            "title": "Can Open",
+            "type": "boolean"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "department_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "department_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "department_id",
+          "department_key",
+          "department_name",
+          "can_open"
+        ],
+        "title": "PlantHubOwner",
+        "type": "object"
+      },
+      "PlantHubRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "PlantHubRef",
         "type": "object"
       },
       "PlantLineOut": {
@@ -94119,6 +95782,169 @@
         ]
       }
     },
+    "/access/grants": {
+      "delete": {
+        "operationId": "delete_grant_access_grants_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessGrantKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Grant",
+        "tags": [
+          "access"
+        ]
+      },
+      "put": {
+        "operationId": "put_grant_access_grants_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessGrant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Grant",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/access/matrix": {
+      "get": {
+        "operationId": "matrix_access_matrix_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Matrix",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/access/me": {
+      "get": {
+        "operationId": "me_access_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessMe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Me",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/access/requests": {
+      "post": {
+        "operationId": "request_access_access_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Access",
+        "tags": [
+          "access"
+        ]
+      }
+    },
     "/admin/doctor": {
       "get": {
         "operationId": "doctor_admin_doctor_get",
@@ -123647,6 +125473,27 @@
         ]
       }
     },
+    "/me/summary": {
+      "get": {
+        "operationId": "my_summary_me_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Summary",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/meeting-actions/{action_id}": {
       "patch": {
         "operationId": "update_meeting_action_meeting_actions__action_id__patch",
@@ -124880,6 +126727,111 @@
         "summary": "Verify",
         "tags": [
           "moc"
+        ]
+      }
+    },
+    "/my-lines": {
+      "get": {
+        "operationId": "my_lines_my_lines_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLinesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Lines",
+        "tags": [
+          "my-lines"
+        ]
+      }
+    },
+    "/my-lines/weekly-summary": {
+      "put": {
+        "operationId": "weekly_summary_my_lines_weekly_summary_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyLinesWeekly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLinesWeekly"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Weekly Summary",
+        "tags": [
+          "my-lines"
+        ]
+      }
+    },
+    "/my-lines/{line_id}": {
+      "get": {
+        "operationId": "my_line_my_lines__line_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Line",
+        "tags": [
+          "my-lines"
         ]
       }
     },
@@ -129662,6 +131614,56 @@
         "summary": "Set Plan Status",
         "tags": [
           "plans"
+        ]
+      }
+    },
+    "/plant-hub": {
+      "get": {
+        "operationId": "plant_hub_plant_hub_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Hub",
+        "tags": [
+          "plant-hub"
         ]
       }
     },

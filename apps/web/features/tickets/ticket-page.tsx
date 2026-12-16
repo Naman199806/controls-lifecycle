@@ -240,24 +240,35 @@ function Composer({ apply }: { apply: (c: Change) => string | null }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const people = usePeople();
 
-  const addFiles = async (files: File[]) => {
+  // Files are read before they can be posted. A click on Comment while they are still being read waits for them,
+  // so a quick "attach, type, Comment" never posts the words without the files.
+  const pendingRef = useRef<Attachment[]>([]);
+  const reading = useRef<Promise<void> | null>(null);
+  const setPendingNow = (next: Attachment[]) => { pendingRef.current = next; setPending(next); };
+  const addFiles = (files: File[]) => {
     setBusy(true); setError("");
-    const at = new Date().toISOString();
-    const made: Attachment[] = [];
-    const errors: string[] = [];
-    for (const f of files.slice(0, 10)) {
-      const r = await toAttachment(f, ME, at);
-      if (r.attachment) made.push(r.attachment); else if (r.error) errors.push(r.error);
-    }
-    setPending((p) => [...p, ...made]);
-    setError(errors.join(" "));
-    setBusy(false);
+    const job = (async () => {
+      const at = new Date().toISOString();
+      const made: Attachment[] = [];
+      const errors: string[] = [];
+      for (const f of files.slice(0, 10)) {
+        const r = await toAttachment(f, ME, at);
+        if (r.attachment) made.push(r.attachment); else if (r.error) errors.push(r.error);
+      }
+      setPendingNow([...pendingRef.current, ...made]);
+      setError(errors.join(" "));
+      setBusy(false);
+    })();
+    reading.current = job.finally(() => { if (reading.current === job) reading.current = null; });
+    return reading.current;
   };
-  const submit = () => {
-    if (!text.trim() && pending.length === 0) return;
-    const msg = apply({ kind: "comment", text, attachments: pending, people });
+  const submit = async () => {
+    if (reading.current) await reading.current;
+    const files = pendingRef.current;
+    if (!text.trim() && files.length === 0) return;
+    const msg = apply({ kind: "comment", text, attachments: files, people });
     if (msg) { setError(msg); return; }
-    setText(""); setPending([]); setError("");
+    setText(""); setPendingNow([]); setError("");
   };
   const onPaste = (e: ClipboardEvent) => {
     const files = pastedFiles(e);
@@ -272,16 +283,16 @@ function Composer({ apply }: { apply: (c: Change) => string | null }) {
 
   return (
     <Card>
-      <form aria-label="Add a comment" className="space-y-3 p-4" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <form aria-label="Add a comment" className="space-y-3 p-4" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <Field label="Comment" hint="Plain text. **bold**, lines starting with - make a list, @Name mentions someone, #1042 links a ticket.">
           <textarea ref={area} value={text} rows={4} maxLength={4000} aria-label="Comment" onChange={(e) => setText(e.target.value)} onPaste={onPaste}
-            onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } }}
+            onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void submit(); } }}
             placeholder="What did you see or do?"
             className="w-full rounded-md border border-line-strong bg-surface p-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none" />
         </Field>
         {pending.length > 0 && (
           <div className="flex flex-wrap gap-2" aria-label="Files to attach">
-            {pending.map((a) => <AttachmentView key={a.id} a={a} onRemove={() => setPending((p) => p.filter((x) => x.id !== a.id))} />)}
+            {pending.map((a) => <AttachmentView key={a.id} a={a} onRemove={() => setPendingNow(pendingRef.current.filter((x) => x.id !== a.id))} />)}
           </div>
         )}
         <FilePicker onFiles={(f) => void addFiles(f)} />

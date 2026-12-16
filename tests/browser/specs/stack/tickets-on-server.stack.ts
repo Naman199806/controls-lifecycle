@@ -40,6 +40,9 @@ test("a new plant starts empty; load sample tickets (labelled sample)", async ()
   await expect(page.getByText("Sample:").first()).toBeVisible();
 });
 
+// The write that carries this run's words; marking the ticket read is a write to /tickets too and must not count.
+const saved = (page: Page) => page.waitForResponse((r) => r.request().method() !== "GET" && /\/tickets/.test(r.url()) && (r.request().postData() ?? "").includes(RUN) && r.ok());
+
 test("a comment and a file are saved on the server: they survive a reload", async () => {
   await page.getByTestId("ticket-row").first().getByRole("link").first().click();
   await expect(page).toHaveURL(/\/tickets\/[0-9a-f-]{36}$/);
@@ -48,7 +51,7 @@ test("a comment and a file are saved on the server: they survive a reload", asyn
 
   const note = `Checked the drive belt ${RUN}`;
   await page.getByRole("textbox", { name: "Comment" }).fill(note);
-  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  await Promise.all([saved(page), page.getByRole("button", { name: "Comment", exact: true }).click()]);   // the server has it
   await expect(page.getByText(note)).toBeVisible();
   await page.reload();
   await expect(page.getByText(note)).toBeVisible();
@@ -56,7 +59,7 @@ test("a comment and a file are saved on the server: they survive a reload", asyn
   const name = `oil-${RUN}.txt`;
   await page.getByLabel("Attach files").setInputFiles({ name, mimeType: "text/plain", buffer: Buffer.from("oil on the housing, synthetic") });
   await page.getByRole("textbox", { name: "Comment" }).fill(`Photo of the leak ${RUN}`);
-  await page.getByRole("button", { name: "Comment", exact: true }).click();
+  await Promise.all([saved(page), page.getByRole("button", { name: "Comment", exact: true }).click()]);
   await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
   await page.goto(url);
   await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();   // read back from the server's file store

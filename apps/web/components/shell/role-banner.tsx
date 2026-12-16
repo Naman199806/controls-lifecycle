@@ -7,12 +7,21 @@
 import { usePathname } from "next/navigation";
 import { usePersona } from "@/features/personas/persona-provider";
 import { lineTabHidden, type RoleView } from "@/features/lines/tabs";
-import { activeKey, ROLE_DEFAULTS } from "@/features/sidebar-prefs/logic";
+import { activeKey } from "@/features/sidebar-prefs/logic";
 import { pageByKey } from "@/features/sidebar-prefs/pages";
 import { ROLE_LABEL, ROLES, useRole } from "@/features/roles";
 import { pageHiddenForRole, rolesForPath, type HomeRole } from "./nav-items";
 
 const lineOf = (path: string) => /^\/lines\/([^/?#]+)/.exec(path)?.[1] ?? null;
+
+/** Pages a role works with every day: never "somebody else's", whatever the group lists say. */
+export const ROLE_OWN: Record<HomeRole, string[]> = {
+  "line-owner": ["tickets", "projects", "book", "weekly-review"],
+  maintenance: ["my-work", "tickets", "pm", "machines", "floor"],
+  quality: ["tickets", "rounds", "book", "reports"],
+  controls: ["tickets", "connect-data", "data-health", "what-changed"],
+  manager: ["plant", "weekly-review", "projects", "tickets"],
+};
 
 /** The roles that have this page in their sidebar or line tabs (pure; unit-tested). */
 export function rolesUsingPath(pathname: string): HomeRole[] {
@@ -24,8 +33,7 @@ export function rolesUsingPath(pathname: string): HomeRole[] {
 /** True when the page is outside this person's role (pure; unit-tested). */
 export function outsideRole(pathname: string, view: RoleView): boolean {
   if (!view.role) return false;
-  // Brief 221: a page the role starts with pinned is never "somebody else's". My line is left out: it would cover every line page.
-  const own = ROLE_DEFAULTS[view.role].filter((k) => k !== "home" && k !== "my-line").map((k) => pageByKey(k)!.item);
+  const own = ROLE_OWN[view.role].map((k) => pageByKey(k)!.item);
   if (activeKey(pathname, own)) return false;
   const lineId = lineOf(pathname);
   if (lineId) return lineTabHidden(pathname, decodeURIComponent(lineId), view) || pageHiddenForRole(pathname, view.role, view.admin);

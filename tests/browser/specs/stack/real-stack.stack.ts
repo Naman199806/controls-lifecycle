@@ -57,7 +57,9 @@ test("sign in as the seeded demo owner", async () => {
   await expect(page).toHaveURL(/\/plants$/);
   await expect(page.getByRole("heading", { level: 1, name: "Plants" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Lakeside Bottling" }).first().click();
+  // The plants list in the page, not the plant switcher in the context bar (brief 231), which opens the plant hub.
+  await page.getByRole("main").getByRole("link", { name: "Lakeside Bottling" }).first().click();
+  await expect(page).toHaveURL(/\/plants\/[0-9a-f-]{36}$/);
   await page.getByRole("link", { name: /Line 2/ }).filter(visible).first().click();
   await expect(page).toHaveURL(/\/lines\/[0-9a-f-]{36}$/);
   lineId = page.url().split("/lines/")[1];

@@ -5,7 +5,7 @@ import { defaultKeys } from "../sidebar-prefs/logic";
 import { pageByKey } from "../sidebar-prefs/pages";
 import { APP_ROLES, appRoleForPersona, isAppRole, personaForAppRole, roleForPersona } from "./logic";
 
-const pins = (role: "quality" | "controls") => defaultKeys(role, false).map((k) => pageByKey(k)!.item.label);
+const pins = (role: "quality" | "controls") => defaultKeys(role).map((k) => pageByKey(k)!.item.label);
 
 test("five roles, each its own persona (1:1)", () => {
   assert.deepEqual(APP_ROLES, ["manager", "maintenance", "line-owner", "quality", "controls"]);
@@ -17,12 +17,9 @@ test("five roles, each its own persona (1:1)", () => {
   assert.equal(roleForPersona("engineer"), "line-owner", "the original mapping is unchanged");
 });
 
-test("Quality starts with tickets, rounds, the line book and reports", () => {
-  assert.deepEqual(pins("quality"), ["Home", "Tickets", "Operator rounds", "Line book", "Reports"]);
-});
-
-test("Controls starts with tickets and the data: connect, health, what changed", () => {
-  assert.deepEqual(pins("controls"), ["Home", "Tickets", "Connect data", "Data health", "What changed"]);
+test("Quality and Controls start with their department's pins", () => {
+  assert.deepEqual(pins("quality"), ["Home", "Incidents", "Capture a fix", "Walkdown"]);
+  assert.deepEqual(pins("controls"), ["Home", "What changed", "Installed base", "Incidents"]);
 });
 
 test("hidden is not blocked: a page outside the role is flagged, still opens", () => {

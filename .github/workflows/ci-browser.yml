@@ -73,6 +73,15 @@ jobs:
           SKIP_WEB_BUILD: "1"
         run: npx playwright test --project=journeys --workers=2
 
+      - name: Upload the access audit tables (brief 230)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: access-audit-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: tests/browser/access-report/
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Upload report and traces on failure
         if: failure()
         uses: actions/upload-artifact@v4

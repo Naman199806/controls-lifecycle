@@ -35,7 +35,7 @@ async function sidebar(page: Page) {
   return primary.getByRole("link");
 }
 
-/** Brief 221: the persona's pins (the demo user is a tenant admin, so Settings is one). Returns the pinned links. */
+/** Briefs 221, 231: the persona's pins (its department's defaults). Returns the pinned links. */
 async function pins(page: Page) {
   await sidebar(page);
   const primary = page.getByRole("navigation", { name: "Primary" });
@@ -68,7 +68,7 @@ test.describe("personas", () => {
     await page.getByRole("main").getByRole("link", { name: "Open the line" }).click();
     await expect(page).toHaveURL(new RegExp(`/lines/${LINE.id}$`));
     await expect(page.getByRole("heading", { level: 1, name: LINE.name })).toBeVisible();
-    await expect(await pins(page)).toHaveText(["Home", "My line", "Tickets", "Projects", "Line book", "Weekly review", "Settings"]);
+    await expect(await pins(page)).toHaveText(["Home", /^Weekly review/, "Incidents", "Floor view"]);
     await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("engineer");
     await expect(page.getByRole("navigation", { name: "Line sections" }).getByRole("link"))
       .toHaveText(["Overview", "Equipment", "Work", "Improve", "Handover", "Line main"]);   // briefs 143, 178
@@ -80,7 +80,7 @@ test.describe("personas", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1, name: "Plant scorecard" })).toBeVisible();
-    await expect(await pins(page)).toHaveText(["Home", "Plant overview", "Weekly review", "Projects", "Tickets", "Settings"]);
+    await expect(await pins(page)).toHaveText(["Home", /^Weekly review/, "Incidents", "Company", "ROI"]);
     const banner = page.getByRole("alert").filter({ hasText: "Abnormal downtime today" });
     await expect(banner).toContainText("Packaging line 2");
     await expect(banner).toContainText("more than 2× the line's median daily downtime");
@@ -111,7 +111,7 @@ test.describe("personas", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/my-work$/);
     await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
-    await expect(await pins(page)).toHaveText(["Home", "My work", "Tickets", "PM", "Machines", "Floor view", "Settings"]);
+    await expect(await pins(page)).toHaveText(["Home", "Incidents", "Floor view", "Capture a fix", "Find a part"]);
     const main = page.getByRole("main");
     for (const tool of ["Fault code", "Scan or type a machine", "Find a part in stock"]) await expect(main.getByText(tool, { exact: true })).toBeVisible();
     await expect(main.getByRole("link", { name: "Voice mode" })).toBeVisible();

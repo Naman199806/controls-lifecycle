@@ -112,7 +112,11 @@ export async function uploadFile(ticketId: string, a: Attachment, me: Person): P
   const detail = await withUploadRetry(
     () => api.post<ApiTicket>(`/tickets/${encodeURIComponent(ticketId)}/files`, { query: { name: a.name, your_name: me.name, upload_id: uploadIdFor(a) }, raw: { body: file, type: a.mime }, timeoutMs: 120_000 }),
     wait);
-  return { detail, added: detail.attachments?.map((x) => x.id).find((id) => !known.has(id)) ?? null };
+  // The file we just sent: same name, newest first. Our own list may still hold only local ids (not refreshed from the
+  // server yet), so "the first one we don't know" could be an older file and the comment would link the wrong one.
+  const sameName = (detail.attachments ?? []).filter((x) => x.name === a.name && !known.has(x.id));
+  const newest = sameName.sort((x, y) => (y.created_at ?? "").localeCompare(x.created_at ?? "") || (y.id < x.id ? -1 : 1))[0];
+  return { detail, added: newest?.id ?? null };
 }
 
 /** The ticket's own timeline gets the server's version after a change. */

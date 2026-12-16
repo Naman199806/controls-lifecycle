@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PAGE_FALLBACKS } from "./fallbacks";
 import { appRoutes, sample } from "./route-list";
 import {
   activeItem, focusKeep, matchModules, isActive, NAV_GROUPS, NAV_ITEMS, NAV_SECTIONS, navGroups, PHONE_BAR, phoneBar, pendingLabel,
@@ -35,43 +36,32 @@ test("brief 178: old URLs still work: duplicates redirect, moved modules keep th
   assert.match(src("lines/[id]/meeting"), /legacyRedirect/);
   assert.match(src("lines/[id]/meeting"), /router\.replace/);
   for (const href of ["/roi", "/use-cases", "/hmi", "/voice", "/cad", "/migrate"]) assert.ok(appRoutes().includes(href), href);
-  assert.equal(sectionItem("/lines/x/meeting")?.label, "Plants and lines");
+  assert.equal(sectionItem("/lines/x/meeting")?.label, "Plant");
 });
 
-test("brief 221: Home, then the module map's sub-headings and names (Tickets and Projects are their own)", () => {
+test("brief 231: Home, then the module map's groups and names (merged pages appear once)", () => {
   assert.equal(SECTION_ITEMS[0].label, "Home");
   assert.deepEqual(NAV_SECTIONS.map((s) => s.label), ["Lines and plant", "Fix", "Improve", "Parts", "Data & setup", "Other"]);
   assert.deepEqual(NAV_SECTIONS.map((s) => s.items.map((i) => i.label)), [
-    ["My line", "Plants and lines", "Plant overview", "Projects", "My team", "Machines", "Floor view", "Operator rounds", "Walkdown", "Line book"],
-    ["Tickets", "Incidents", "My work", "PM", "Capture a fix"],
-    ["Weekly review", "Review", "Alerts", "Reports", "Goals"],
-    ["Find a part", "Spares", "Installed base", "Sourcing"],
-    ["Add data", "Connect data", "Data health", "What changed", "Settings", "Admin"],
+    ["My lines", "Plant", "Company", "Projects", "My team", "My department", "Machines", "My machines", "Floor view", "Operator rounds", "Changeovers", "Walkdown", "Line book"],
+    ["Tickets", "Incidents", "My work", "PM", "Department queue", "Capture a fix"],
+    ["My overview", "My scorecard", "My contribution", "My goals", "My alerts", "Weekly review", "Alerts", "Reports", "KPI library"],
+    ["Find a part", "Parts", "Installed base", "Sourcing"],
+    ["Connect data", "Data health", "What changed", "Org", "Settings", "Admin"],
     ["HMI screens", "Voice notes", "Use cases", "ROI", "Fixtures and brackets", "Move from another system"],
   ]);
-  assert.equal(mod("Review").badge, "review");
-  assert.equal(mod("Alerts").badge, "alerts");
+  assert.equal(mod("Weekly review").badge, "review");
+  assert.equal(mod("My alerts").badge, "alerts");
 });
 
 test("each module lights up on its own pages and the `also` ones, not look-alikes", () => {
-  assert.equal(sectionItem("/plants/plant-akron")?.label, "Plants and lines");
-  assert.equal(sectionItem("/lines/line-a1/pm")?.label, "Plants and lines");
-  assert.equal(sectionItem("/machines/mach-press/history")?.label, "Machines");
-  assert.equal(sectionItem("/work-orders/stops")?.label, "Tickets");
-  assert.equal(sectionItem("/tickets/t-1")?.label, "Tickets");
-  assert.equal(sectionItem("/projects")?.label, "Projects");
-  assert.equal(sectionItem("/company")?.label, "Plant overview");
-  assert.equal(sectionItem("/floor/rounds")?.label, "Operator rounds");
-  assert.equal(sectionItem("/devices/ENET_1")?.label, "Installed base");
-  assert.equal(sectionItem("/import/assets")?.label, "Add data");
-  assert.equal(sectionItem("/upload")?.label, "Add data");
-  assert.equal(sectionItem("/settings/plan")?.label, "Settings");
-  assert.equal(sectionItem("/admin/go-live")?.label, "Admin");
-  assert.equal(sectionItem("/it-review/tok-1")?.label, "Settings");
-  assert.equal(sectionItem("/me/alerts")?.label, "Alerts");
-  assert.equal(sectionItem("/walkdown?machine=m1")?.label, "Walkdown");
-  assert.equal(sectionItem("/review/")?.label, "Review");
-  assert.equal(sectionItem("/")?.label, "Home");
+  for (const [path, label] of [
+    ["/plants/plant-akron", "Plant"], ["/lines/line-a1/pm", "Plant"], ["/lines", "Plant"], ["/machines/mach-press/history", "Machines"],
+    ["/work-orders/stops", "Tickets"], ["/tickets/t-1", "Tickets"], ["/projects", "Projects"], ["/company", "Company"], ["/floor/rounds", "Operator rounds"],
+    ["/devices/ENET_1", "Installed base"], ["/import/assets", "Connect data"], ["/upload", "Connect data"], ["/settings/plan", "Settings"],
+    ["/settings/kpis", "KPI library"], ["/settings/org", "Org"], ["/admin/go-live", "Admin"], ["/it-review/tok-1", "Settings"], ["/me/alerts", "My alerts"],
+    ["/me/scorecard", "My scorecard"], ["/departments/quality/work", "My department"], ["/walkdown?machine=m1", "Walkdown"], ["/review/", "Weekly review"], ["/", "Home"],
+  ]) assert.equal(sectionItem(path)?.label, label, path);
   assert.equal(sectionItem("/linesX"), null);
   assert.equal(sectionItem("/login"), null);
   assert.equal(sectionOf("/work-orders/stops"), "maintenance");
@@ -104,14 +94,15 @@ test("route coverage: every page maps to exactly one module (public pages to at 
 test("every module link opens a real page", () => {
   const pages = new Set(appRoutes());
   for (const i of SECTION_ITEMS) {
-    assert.ok(pages.has(i.href), `${i.label}: ${i.href} has no page.tsx`);
+    // pages other briefs build have a stand-in until they land (./fallbacks.ts)
+    assert.ok(pages.has(i.href) || PAGE_FALLBACKS.some((f) => f.source === i.href), `${i.label}: ${i.href} has no page.tsx`);
     if (i.lineHref) assert.ok(pages.has(`/lines/[id]${i.lineHref}`), `${i.label}: /lines/[id]${i.lineHref} has no page.tsx`);
   }
   // /machines and /hmi have list pages (brief 167): they open them, whatever line is known
   assert.equal(moduleHref(mod("Machines"), "line a1"), "/machines");
   assert.equal(moduleHref(mod("HMI screens"), null), "/hmi");
   assert.equal(moduleHref(mod("Tickets"), "line-a1"), "/tickets");
-  assert.equal(moduleHref(mod("My line"), "line-a1"), "/lines/line-a1");
+  assert.equal(moduleHref(mod("My lines"), "line-a1"), "/my-lines");
   assert.equal(moduleHref(mod("PM"), "line-a1"), "/lines/line-a1/pm");
   assert.equal(moduleHref(mod("PM"), null), "/lines");
 });
@@ -129,8 +120,8 @@ test("pilot focus trims modules: the five are not repeated, the rest stays only 
   const keep = focusKeep(five, more);
   const kept = SECTION_ITEMS.filter((i) => i.key !== "home" && keep(i)).map((i) => i.label);
   // My work is under Stops (one of the five); Find a part keeps Installed base, as it did under More
-  for (const l of ["Line book", "Find a part", "Spares", "Installed base"]) assert.ok(kept.includes(l), l);
-  for (const l of ["My work", "Incidents", "Review", "Tickets"]) assert.equal(kept.includes(l), false, l);
+  for (const l of ["Line book", "Find a part", "Parts", "Installed base"]) assert.ok(kept.includes(l), l);
+  for (const l of ["My work", "Incidents", "Weekly review", "Tickets"]) assert.equal(kept.includes(l), false, l);
 });
 
 /* ---------- Brief 103/104 groups: kept for focus, search, breadcrumbs ---------- */
@@ -141,12 +132,12 @@ test("legacy groups are unchanged (pilot focus, search and breadcrumbs read them
   assert.deepEqual(NAV_GROUPS.map((g) => g.items.map((i) => i.label)), [
     ["Home", "Lines", "Incidents", "Review", "Alerts", "Line book"],
     ["Spares", "Find a part", "Sourcing", "Fixtures and brackets"],
-    ["Add data"],
+    ["Connect data"],
     ["Settings"],
   ]);
   assert.equal(isActive(item("Home"), "/"), true);
   assert.equal(isActive(item("Lines"), "/machines/mach-filler"), true);
-  assert.equal(activeItem("/capture")?.label, "Add data");
+  assert.equal(activeItem("/capture")?.label, "Connect data");
   assert.equal(activeItem("/login"), null);
 });
 

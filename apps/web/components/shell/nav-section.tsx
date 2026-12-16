@@ -7,17 +7,17 @@
  * - Collapsed icon rail: one icon per section; clicking it opens a small flyout of that section's modules.
  * The open/shut map lives in localStorage (`rl.nav.sections`, try/catch) and is read after mount: the server render
  * and the first client render are shut, then the stored map applies with no animation.
- * Brief 221: the one section is "More tools", with the module map's names as sub-headings.
+ * Brief 231: five sections (Me, My area, Work, Know, Setup), open unless the person shut them.
  */
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { cx } from "@/components/ui/primitives";
 import { badgeText } from "@/features/alerts/logic";
 import { navKey } from "@/features/sidebar-prefs/logic";
 import { Icon } from "./icons";
 import {
   isSectionOpen, moduleHref, parseStoredSections, sectionBadge, SECTIONS_KEY,
-  type BadgeCounts, type NavItem, type NavSection, type SectionKey, type StoredSections,
+  type BadgeCounts, type Me, type NavItem, type NavSection, type SidebarKey, type StoredSections,
 } from "./nav-items";
 
 function readStored(): StoredSections | null {
@@ -28,42 +28,33 @@ function writeStored(v: StoredSections) {
   try { window.localStorage.setItem(SECTIONS_KEY, JSON.stringify(v)); } catch { /* blocked storage */ }
 }
 
-/**
- * Open/shut state for one sidebar. `folded` (phone More): every section shut except the current one, and toggles
- * there are not remembered. Folding the current section by hand lasts until the page changes.
- */
-export function useSectionState(current: SectionKey | null, pathname: string | null, folded = false) {
+/** Open/shut state of the sections. Folding the current section by hand lasts until the page changes. */
+export function useSectionState(current: SidebarKey | null, pathname: string | null) {
   const [stored, setStored] = useState<StoredSections | null>(null);
-  // phone More: what was opened by hand, for this page only (More opens folded again on the next page)
-  const [local, setLocal] = useState<{ path: string | null; map: StoredSections }>({ path: null, map: {} });
-  const [foldedHere, setFoldedHere] = useState<{ key: SectionKey; path: string | null } | null>(null);
+  const [foldedHere, setFoldedHere] = useState<{ key: SidebarKey; path: string | null } | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser storage after hydration
-    if (!folded) setStored(readStored());
-  }, [folded]);
+    setStored(readStored());
+  }, []);
 
   const here = foldedHere && foldedHere.path === pathname ? foldedHere.key : null;
-  const localMap = local.path === pathname ? local.map : null;
-  const isOpen = useCallback((key: SectionKey) => isSectionOpen(key, folded
-    ? { current, stored: localMap, foldedHere: here }
-    : { current, stored, foldedHere: here }), [current, stored, localMap, here, folded]);
+  const isOpen = useCallback((key: SidebarKey) => isSectionOpen(key, { current, stored, foldedHere: here }), [current, stored, here]);
 
-  const toggle = useCallback((key: SectionKey) => {
+  const toggle = useCallback((key: SidebarKey) => {
     const open = !isOpen(key);
     if (key === current) setFoldedHere(open ? null : { key, path: pathname });
-    if (folded) { setLocal((l) => ({ path: pathname, map: { ...(l.path === pathname ? l.map : {}), [key]: open } })); return; }
     const next = { ...(readStored() ?? stored ?? {}), [key]: open };
     writeStored(next);
     setStored(next);
-  }, [isOpen, current, pathname, folded, stored]);
+  }, [isOpen, current, pathname, stored]);
 
   return { isOpen, toggle };
 }
 
 export interface LinkProps {
   item: NavItem; activeKey: string | null; badges: BadgeCounts; lineId: string | null;
-  onNavigate?: () => void; collapsed?: boolean;
+  onNavigate?: () => void; collapsed?: boolean; me?: Me;
 }
 
 /** Review: "4" / "50+" pending. Alerts: unread count. */
@@ -73,13 +64,13 @@ function itemBadge(item: NavItem, b: BadgeCounts): string | null {
   return null;
 }
 
-export function NavLink({ item, activeKey, badges, lineId, onNavigate, collapsed }: LinkProps) {
+export function NavLink({ item, activeKey, badges, lineId, onNavigate, collapsed, me }: LinkProps) {
   const active = navKey(item) === activeKey;
   const locked = !!(item as { locked?: boolean }).locked;
   const badge = itemBadge(item, badges);
   return (
     <li>
-      <Link href={moduleHref(item, lineId)} onClick={onNavigate} aria-current={active ? "page" : undefined}
+      <Link href={moduleHref(item, lineId, me)} onClick={onNavigate} aria-current={active ? "page" : undefined}
         title={collapsed ? item.label : undefined}
         className={cx(
           "relative flex h-10 items-center gap-3 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9",
@@ -103,22 +94,15 @@ export function NavLink({ item, activeKey, badges, lineId, onNavigate, collapsed
   );
 }
 
-/** More tools is long: its pages keep the module map's names as plain sub-headings. */
-export type MoreSection = NavSection & { groups?: { label: string; items: NavItem[] }[] };
+type Section = NavSection<string>;
 
-function SectionLinks({ section, ...link }: Omit<LinkProps, "item"> & { section: MoreSection }) {
-  const groups = section.groups ?? [{ label: "", items: section.items }];
-  return groups.map((g) => (
-    <Fragment key={g.label}>
-      {g.label && <li role="presentation" className="px-3 pb-0.5 pt-2 text-xs text-sidebar-ink/60">{g.label}</li>}
-      {g.items.map((item) => <NavLink key={navKey(item)} item={item} {...link} />)}
-    </Fragment>
-  ));
+function SectionLinks({ section, ...link }: Omit<LinkProps, "item"> & { section: Section }) {
+  return section.items.map((item) => <NavLink key={navKey(item)} item={item} {...link} />);
 }
 
 /** One section in the expanded sidebar: a header button that folds its modules open or shut. */
 export function NavSectionBlock({ section, open, onToggle, current, ...link }: Omit<LinkProps, "item" | "collapsed"> & {
-  section: MoreSection; open: boolean; onToggle: () => void; current: boolean;
+  section: Section; open: boolean; onToggle: () => void; current: boolean;
 }) {
   const id = useId();
   const rolled = open ? null : sectionBadge(section, link.badges);
@@ -146,7 +130,7 @@ export function NavSectionBlock({ section, open, onToggle, current, ...link }: O
 
 /** Collapsed rail: one icon per section; the flyout lists its modules. Escape or a click outside closes it. */
 export function RailSection({ section, current, open, onOpen, onClose, ...link }: Omit<LinkProps, "item" | "collapsed"> & {
-  section: MoreSection; current: boolean; open: boolean; onOpen: () => void; onClose: () => void;
+  section: Section; current: boolean; open: boolean; onOpen: () => void; onClose: () => void;
 }) {
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null);

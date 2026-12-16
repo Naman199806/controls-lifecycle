@@ -1,7 +1,7 @@
 /**
- * Brief 221: the sidebar is the person's pins plus one "More tools" fold; `NAV_SECTIONS` (at the end of this file) is
- * the module map behind it. The brief-103/104 groups below (`NAV_GROUPS`, `NAV_ITEMS`, `navGroups`, `activeItem`)
- * are kept unchanged because pilot focus (141), search, breadcrumbs and the line hierarchy read them.
+ * Brief 231: the sidebar is a Pinned strip over five fixed sections (features/sidebar-prefs/sections.ts) built from
+ * `NAV_SECTIONS` (at the end of this file), the module map of every page. The brief-103/104 groups below (`NAV_GROUPS`,
+ * `NAV_ITEMS`, `navGroups`, `activeItem`) are kept because pilot focus (141), search and the line hierarchy read them.
  *
  * App shell navigation (briefs 103, 104): four groups, eleven items at most. Pure data + matching so it can be
  * unit-tested; every app route maps to exactly one item of the engineer sidebar (see nav-items.test.ts). Pages
@@ -34,6 +34,8 @@ export interface NavItem {
   /** Opens `/lines/{line}{lineHref}` when a line is known (current, last or home line); `href` otherwise. */
   lineHref?: string;
   badge?: "review" | "alerts";
+  /** Brief 231: the link depends on who is looking: my own record, my department, or my department's queue. */
+  dynamic?: "person" | "department" | "queue";
   /** Shown only to owners and admins (and when the role is unknown). */
   admin?: boolean;
 }
@@ -56,7 +58,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/cad", label: "Fixtures and brackets", icon: "fixtures" },
   ] },
   { label: "Data", items: [
-    { href: "/add-data", label: "Add data", icon: "upload",
+    { href: "/add-data", label: "Connect data", icon: "upload",
       also: ["/upload", "/import", "/capture", "/walkdown", "/work-orders", "/tickets", "/migrate", "/onboard", "/go-live"] },
   ] },
   { label: "Admin", items: [
@@ -149,28 +151,35 @@ export function phoneBar(persona: Persona | null | undefined): PhoneItem[] {
  * Brief 162: sections that fold open. Home stays on top, alone; every module sits in one of six sections.
  * --------------------------------------------------------------------------------------------------------------- */
 
-export type SectionKey = "plant" | "maintenance" | "improve" | "parts" | "data" | "other" | "more";
+export type SectionKey = "plant" | "maintenance" | "improve" | "parts" | "data" | "other";
 
-export interface NavSection { key: SectionKey; label: string; icon: NavIcon; items: NavItem[] }
+/** Brief 231: the five sidebar sections. */
+export type SidebarKey = "me" | "area" | "work" | "know" | "setup";
+
+export interface NavSection<K extends string = SectionKey> { key: K; label: string; icon: NavIcon; items: NavItem[] }
 
 export const HOME_ITEM: NavItem = { key: "home", href: "/", label: "Home", icon: "home" };
 
 /**
- * Brief 221: the module map. The sidebar shows the person's pins (features/sidebar-prefs) and every other page under
- * one "More tools" fold, with these labels as its sub-headings. Items with `match: []` open a line page (`lineHref`);
- * their address alone never claims a path.
+ * The module map: every page with its stable key. The sidebar picks from it by key (features/sidebar-prefs/sections),
+ * search and Customize list all of it, and the role banner reads the group labels' keys. Items with `match: []` never
+ * claim an address by itself. Merged pages (brief 231): Plant takes over Plant overview and Plants and lines, Weekly
+ * review takes over Review, Connect data takes over Add data (old keys: KEY_ALIASES in sidebar-prefs/pages).
  */
 export const NAV_SECTIONS: NavSection[] = [
   { key: "plant", label: "Lines and plant", icon: "plants", items: [
-    { key: "my-line", href: "/lines", label: "My line", icon: "lines", lineHref: "", seg: "", match: [] },
-    { key: "lines", href: "/lines", label: "Plants and lines", icon: "plants", also: ["/plants", "/departments"] },
-    { key: "plant-overview", href: "/company", label: "Plant overview", icon: "reports" },
+    { key: "my-lines", href: "/my-lines", label: "My lines", icon: "lines", seg: "" },
+    { key: "plant", href: "/plant", label: "Plant", icon: "plants", also: ["/plants", "/lines"], aliases: ["Plants and lines", "Plant overview"] },
+    { key: "company", href: "/company", label: "Company", icon: "reports" },
     { key: "projects", href: "/projects", label: "Projects", icon: "work", seg: "projects" },
-    { key: "team", href: "/team", label: "My team", icon: "work", also: ["/departments", "/people", "/welcome"] },
-    // No /machines list page yet: it opens the line's Equipment list (machines, each with its HMI view).
+    { key: "team", href: "/team", label: "My team", icon: "work", also: ["/people", "/welcome"] },
+    { key: "department", href: "/departments", label: "My department", icon: "plants", dynamic: "department" },
     { key: "machines", href: "/machines", label: "Machines", icon: "machines" },
+    // The same list, as maintenance's own entry under My area.
+    { key: "my-machines", href: "/machines", label: "My machines", icon: "machines" },
     { key: "floor", href: "/floor", label: "Floor view", icon: "floor" },
     { key: "rounds", href: "/floor/rounds", label: "Operator rounds", icon: "walkdown", lineHref: "/rounds", seg: "rounds" },
+    { key: "changeovers", href: "/lines", label: "Changeovers", icon: "migrate", lineHref: "/changeovers", seg: "changeovers", match: [] },
     { key: "walkdown", href: "/walkdown", label: "Walkdown", icon: "walkdown" },
     { key: "book", href: "/book", label: "Line book", icon: "book", also: ["/lines/book"], seg: "book" },
   ] },
@@ -180,26 +189,31 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "incidents", href: "/incidents", label: "Incidents", icon: "incidents" },
     { key: "my-work", href: "/my-work", label: "My work", icon: "work" },
     { key: "pm", href: "/lines", label: "PM", icon: "maintenance", lineHref: "/pm", seg: "pm", match: [] },
+    { key: "department-queue", href: "/departments", label: "Department queue", icon: "work", dynamic: "queue", match: [] },
     { key: "capture", href: "/capture", label: "Capture a fix", icon: "capture" },
   ] },
   { key: "improve", label: "Improve", icon: "improve", items: [
-    { key: "weekly-review", href: "/lines", label: "Weekly review", icon: "improve", lineHref: "/review", seg: "review", match: [] },
-    { key: "review", href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
-    { key: "alerts", href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
+    { key: "me", href: "/me", label: "My overview", icon: "home" },
+    { key: "my-scorecard", href: "/me/scorecard", label: "My scorecard", icon: "roi" },
+    { key: "my-contribution", href: "/me", label: "My contribution", icon: "reports", dynamic: "person", match: [] },
+    { key: "goals", href: "/goals", label: "My goals", icon: "roi", aliases: ["Goals"] },
+    { key: "my-alerts", href: "/me/alerts", label: "My alerts", icon: "alerts", badge: "alerts" },
+    { key: "weekly-review", href: "/review", label: "Weekly review", icon: "review", lineHref: "/review", seg: "review", badge: "review", also: ["/workspace"], aliases: ["Review"] },
+    { key: "alerts", href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts" },
     { key: "reports", href: "/reports", label: "Reports", icon: "reports" },
-    { key: "goals", href: "/goals", label: "Goals", icon: "roi", also: ["/me/scorecard"] },
+    { key: "kpi-library", href: "/settings/kpis", label: "KPI library", icon: "roi" },
   ] },
   { key: "parts", label: "Parts", icon: "spares", items: [
     { key: "select", href: "/select", label: "Find a part", icon: "devices" },
-    { key: "spares", href: "/spares", label: "Spares", icon: "spares" },
+    { key: "spares", href: "/spares", label: "Parts", icon: "spares", aliases: ["Spares"] },
     { key: "installed-base", href: "/installed-base", label: "Installed base", icon: "installed", also: ["/devices"] },
     { key: "sourcing", href: "/sourcing", label: "Sourcing", icon: "sourcing", seg: "sourcing" },
   ] },
   { key: "data", label: "Data & setup", icon: "data", items: [
-    { key: "add-data", href: "/add-data", label: "Add data", icon: "upload", also: ["/upload", "/import", "/onboard", "/go-live"] },
-    { key: "connect-data", href: "/add-data", label: "Connect data", icon: "data", lineHref: "/data", seg: "data", match: [] },
+    { key: "connect-data", href: "/add-data", label: "Connect data", icon: "data", also: ["/upload", "/import", "/onboard", "/go-live"], seg: "data", aliases: ["Add data", "Uploads"] },
     { key: "data-health", href: "/lines", label: "Data health", icon: "admin", lineHref: "/data-health", seg: "data-health", match: [] },
     { key: "what-changed", href: "/lines", label: "What changed", icon: "migrate", lineHref: "/changes", seg: "changes", match: [] },
+    { key: "org", href: "/settings/org", label: "Org", icon: "work" },
     { key: "settings", href: "/settings/team", label: "Settings", icon: "settings", // The IT review runs from the pilot plan under Settings; its reviewer page (/it-review/<token>) lights this item.
     match: ["/settings", "/it-review"], admin: true },
     // No /admin index page: the link opens Pilots, and every /admin page lights the item up.
@@ -215,7 +229,7 @@ export const NAV_SECTIONS: NavSection[] = [
   ] },
 ];
 
-/** Every module in the sidebar, Home first. */
+/** Every module, Home first. */
 export const SECTION_ITEMS: NavItem[] = [HOME_ITEM, ...NAV_SECTIONS.flatMap((s) => s.items)];
 
 /** Top-level app folders that are public, sign-in or chrome-free: not in the sidebar on purpose. */
@@ -241,23 +255,25 @@ export type HomeRole = "manager" | "maintenance" | "line-owner" | "quality" | "c
 export type NavRole = HomeRole;
 
 /**
- * Brief 183: the pages each role usually uses. A section lists the hrefs ("all" = every item). Since brief 221 this
- * no longer trims the sidebar (everything is pinned or under More tools); it drives the "usually used by" banner.
- * Owners and admins also count for Data & setup. The API scopes decide what anyone may do.
+ * Brief 183: the pages each role usually uses. A module-map group lists the hrefs ("all" = every item). It only drives
+ * the "usually used by" banner; what is shown is `canOpen` (brief 230). Owners and admins also count for Data & setup.
+ * Your own pages (PERSONAL) are everybody's.
  */
 export const ROLE_NAV: Record<NavRole, Partial<Record<SectionKey, string[] | "all">>> = {
-  manager: { plant: ["/lines", "/company", "/projects", "/book"], maintenance: ["/tickets"], improve: "all" },
+  manager: { plant: ["/plant", "/company", "/projects", "/book", "/team", "/departments"], maintenance: ["/tickets"], improve: "all" },
   maintenance: { plant: "all", maintenance: "all", parts: "all" },
   "line-owner": { plant: "all", maintenance: ["/tickets", "/incidents"], improve: "all" },
   // Brief 200. Quality: the plant, quality holds and rework (tickets), incidents, improve. Controls: the plant, PLC changes and
-  // what changed (review, alerts), and data and connections (Data & setup).
-  quality: { plant: ["/lines", "/company", "/projects", "/machines", "/floor/rounds", "/book"], maintenance: ["/tickets", "/incidents"], improve: "all" },
-  controls: { plant: "all", maintenance: ["/tickets", "/incidents"], improve: ["/review", "/alerts"], data: "all" },
+  // what changed (weekly review, alerts), and data and connections (Data & setup).
+  quality: { plant: ["/plant", "/company", "/projects", "/machines", "/floor/rounds", "/book"], maintenance: ["/tickets", "/incidents", "/departments"], improve: "all" },
+  controls: { plant: "all", maintenance: ["/tickets", "/incidents", "/departments"], improve: ["/review", "/alerts"], data: "all" },
 };
+
+const PERSONAL = new Set(["me", "my-work", "my-scorecard", "my-contribution", "goals", "my-alerts"]);
 
 /** True when this role's sidebar holds the item. No role (still loading) sees everything. */
 export function roleSeesItem(role: NavRole | null | undefined, admin: boolean | null | undefined, section: SectionKey, item: NavItem): boolean {
-  if (!role) return true;
+  if (!role || PERSONAL.has(item.key ?? "")) return true;
   if (section === "data" && admin === true) return true;
   const rule = ROLE_NAV[role][section];
   return rule === "all" || (Array.isArray(rule) && rule.includes(item.href));
@@ -295,16 +311,23 @@ export function focusKeep(five: NavItem[], more: NavItem[]): (item: NavItem) => 
   };
 }
 
-/** Where a module's link goes: its line page when it has one and a line is known, else its href. */
-export function moduleHref(item: NavItem, lineId: string | null | undefined): string {
-  return item.lineHref !== undefined && lineId ? `/lines/${encodeURIComponent(lineId)}${item.lineHref}` : item.href;
+/** Who the dynamic links are about (brief 231). Anything unknown falls back to the item's `href`. */
+export interface Me { userId?: string | null; departmentId?: string | null; departmentKey?: string | null }
+
+/** Where a module's link goes: mine when it is dynamic, its line page when a line is known, else its href. */
+export function moduleHref(item: NavItem, lineId: string | null | undefined, me: Me = {}): string {
+  const enc = encodeURIComponent;
+  if (item.dynamic === "person" && me.userId) return `/people/${enc(me.userId)}`;
+  if (item.dynamic === "department" && me.departmentId) return `/departments/${enc(me.departmentId)}`;
+  if (item.dynamic === "queue" && me.departmentKey) return `/departments/${enc(me.departmentKey)}/work`;
+  return item.lineHref !== undefined && lineId ? `/lines/${enc(lineId)}${item.lineHref}` : item.href;
 }
 
 export const SECTIONS_KEY = "rl.nav.sections";
 
-export type StoredSections = Partial<Record<SectionKey, boolean>>;
+export type StoredSections = Partial<Record<SidebarKey, boolean>>;
 
-const SECTION_KEYS = new Set<string>(["more"]);
+const SECTION_KEYS = new Set<string>(["me", "area", "work", "know", "setup"]);
 
 /** The remembered open/shut map from localStorage; anything unreadable is ignored. */
 export function parseStoredSections(raw: string | null | undefined): StoredSections | null {
@@ -314,7 +337,7 @@ export function parseStoredSections(raw: string | null | undefined): StoredSecti
     if (!v || typeof v !== "object" || Array.isArray(v)) return null;
     const out: StoredSections = {};
     for (const [k, open] of Object.entries(v as Record<string, unknown>)) {
-      if (SECTION_KEYS.has(k) && typeof open === "boolean") out[k as SectionKey] = open;
+      if (SECTION_KEYS.has(k) && typeof open === "boolean") out[k as SidebarKey] = open;
     }
     return out;
   } catch {
@@ -324,20 +347,17 @@ export function parseStoredSections(raw: string | null | undefined): StoredSecti
 
 /**
  * Whether a section is open. The section holding the current page is always open (unless the person folded it
- * on this page); otherwise the remembered choice, else shut. `folded` (phone More): only the current one.
+ * on this page); otherwise the remembered choice, else open.
  */
-export function isSectionOpen(key: SectionKey, s: {
-  current: SectionKey | null; stored: StoredSections | null; foldedHere?: SectionKey | null; folded?: boolean;
-}): boolean {
+export function isSectionOpen(key: SidebarKey, s: { current: SidebarKey | null; stored: StoredSections | null; foldedHere?: SidebarKey | null }): boolean {
   if (key === s.current) return s.foldedHere !== key;
-  if (s.folded) return false;
-  return s.stored?.[key] ?? false;
+  return s.stored?.[key] ?? true;
 }
 
 export interface BadgeCounts { review: { count: number | null; more?: boolean }; alerts: number | null }
 
 /** A shut section's header count: its badges added up ("50+" when the review queue has more pages). */
-export function sectionBadge(section: NavSection, counts: BadgeCounts): string | null {
+export function sectionBadge(section: { items: NavItem[] }, counts: BadgeCounts): string | null {
   let n = 0;
   let more = false;
   for (const i of section.items) {

@@ -3,6 +3,12 @@
   "needs": "routing.edit",
   "status": "pending"
  },
+ "DELETE /access/grants": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
  "DELETE /admin/lois/{loi_id}/link": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -282,6 +288,10 @@
  "PATCH /workspace/items/{item_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /access/requests": {
+  "status": "scope_only",
+  "why": "anyone signed in may ask to open a page: it makes a ticket to an admin, one open request per page (brief 230)"
  },
  "POST /admin/lois": {
   "status": "scope_only",
@@ -1839,6 +1849,12 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PUT /access/grants": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
  "PUT /admin/lois/{loi_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -2020,6 +2036,10 @@
  "PUT /moc/controls-engineers": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /my-lines/weekly-summary": {
+  "status": "scope_only",
+  "why": "own opt-in only: the signed-in person, checked inside the route"
  },
  "PUT /my-team/one-on-one/{person_id}/notes": {
   "status": "scope_only",

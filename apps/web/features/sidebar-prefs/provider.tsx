@@ -8,13 +8,18 @@ import { usePersona } from "@/features/personas/persona-provider";
 import { listPlants } from "@/features/plants/api";
 import { useRole } from "@/features/roles";
 import { useTenant } from "@/features/tenants/tenant-provider";
+import { useCanOpen } from "./access";
 import { getSidebar, saveSidebar, type MySidebar, type PlantSidebar } from "./api";
 import { compose, type Ctx, type Prefs, type View } from "./logic";
+import { usePosition, type Position } from "./use-position";
 
 interface SidebarState {
   ready: boolean;
   view: View;
   ctx: Ctx;
+  /** My 223 org position (all null without one). */
+  position: Position;
+  userId: string | null;
   /** Saved in this browser only (demo, or the server could not answer). */
   sample: boolean;
   /** The plant whose defaults and locks apply to me. */
@@ -36,6 +41,8 @@ export function SidebarPrefsProvider({ children }: { children: ReactNode }) {
   const { active, userId } = useTenant();
   const { admin } = usePersona();
   const { role } = useRole();
+  const can = useCanOpen();
+  const position = usePosition();
   const who = `${active?.id ?? ""}:${userId ?? ""}`;
   const [state, setState] = useState<{ who: string; data: MySidebar } | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -52,7 +59,8 @@ export function SidebarPrefsProvider({ children }: { children: ReactNode }) {
   const matrixRole = role === "line-owner" ? "line_owner" : role;
   const ctx = useMemo<Ctx>(() => ({
     role, admin, roleDefault: (matrixRole && data?.defaults[matrixRole]) || null, locked: data?.locked ?? [],
-  }), [role, admin, matrixRole, data]);
+    department: position.departmentKey, can,
+  }), [role, admin, matrixRole, data, position, can]);
   const view = useMemo(() => compose(data?.prefs ?? null, ctx), [data, ctx]);
 
   const save = useCallback((prefs: Prefs | null) => {
@@ -68,9 +76,9 @@ export function SidebarPrefsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SidebarState>(() => ({
-    ready: !!data && role !== null, view, ctx, sample: data?.sample ?? false, plantId: data?.plant_id ?? null, error,
+    ready: !!data && role !== null, view, ctx, position, userId, sample: data?.sample ?? false, plantId: data?.plant_id ?? null, error,
     panelOpen, setPanelOpen, save, plantSaved,
-  }), [data, role, view, ctx, error, panelOpen, save, plantSaved]);
+  }), [data, role, view, ctx, position, userId, error, panelOpen, save, plantSaved]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

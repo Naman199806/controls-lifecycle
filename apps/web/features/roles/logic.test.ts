@@ -32,19 +32,12 @@ test("the old stored role preference migrates to a persona; junk is ignored", ()
   assert.equal(migratedPersona(null), null);
 });
 
-const pins = (role: import("./logic").Role, admin: boolean) => defaultKeys(role, admin).map((k) => pageByKey(k)!.item.label);
+const pins = (role: import("./logic").Role) => defaultKeys(role).map((k) => pageByKey(k)!.item.label);
 
-test("brief 221: each role starts with its own pins", () => {
-  assert.deepEqual(pins("manager", false), ["Home", "Plant overview", "Weekly review", "Projects", "Tickets"]);
-  assert.deepEqual(pins("maintenance", false), ["Home", "My work", "Tickets", "PM", "Machines", "Floor view"]);
-  assert.deepEqual(pins("line-owner", false), ["Home", "My line", "Tickets", "Projects", "Line book", "Weekly review"]);
-});
-
-test("owners and admins also start with Settings, whatever the role", () => {
-  for (const r of ROLES) {
-    assert.equal(pins(r, true).at(-1), "Settings", r);
-    assert.equal(pins(r, false).includes("Settings"), false, r);
-  }
+test("brief 231: each role starts with its department's pins, none of them already in a section", () => {
+  assert.deepEqual(pins("manager"), ["Home", "Weekly review", "Incidents", "Company", "ROI"]);
+  assert.deepEqual(pins("maintenance"), ["Home", "Incidents", "Floor view", "Capture a fix", "Find a part"]);
+  assert.deepEqual(pins("line-owner"), ["Home", "Weekly review", "Incidents", "Floor view"]);
 });
 
 test("a page outside the role is flagged (it still opens); Home and unlisted pages never are", () => {

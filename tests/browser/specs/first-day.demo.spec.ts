@@ -50,6 +50,7 @@ test.describe("First day, empty tenant", () => {
 
   test("a step is done when a file is in; progress counts; dismissible only once all six are", async ({ page }) => {
     await page.goto("/?empty=1");
+    await expect(checklist(page)).toBeVisible();   // the page has read ?empty=1 (it now renders after the access check, brief 230)
     await expect(checklist(page).getByRole("button", { name: "Dismiss" })).toHaveCount(0);
     await imported(page, { stops: 40 });
     await page.goto("/");

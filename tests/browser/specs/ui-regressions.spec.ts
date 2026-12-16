@@ -6,7 +6,6 @@ test.describe("UI regressions", () => {
     await page.goto("/lines/line-a1");
     const side = page.locator("[data-shell-chrome] nav").first();
     await expect(side).toBeVisible();
-    await side.getByRole("button", { name: /^More tools/ }).click();   // brief 221: Floor view sits under More tools
     await side.locator("a[href='/floor']").first().click();
     await expect(page).toHaveURL(/\/floor$/);
     await page.goBack();
