@@ -21,6 +21,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/access/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Grant */
+        put: operations["put_grant_access_grants_put"];
+        post?: never;
+        /** Delete Grant */
+        delete: operations["delete_grant_access_grants_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access/matrix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Matrix */
+        get: operations["matrix_access_matrix_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_access_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Access */
+        post: operations["request_access_access_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/doctor": {
         parameters: {
             query?: never;
@@ -15275,6 +15344,60 @@ export interface components {
             machine: components["schemas"]["AssetMachineOut"];
             proposal: components["schemas"]["ReviewItemOut"];
         };
+        /** AccessGrant */
+        AccessGrant: {
+            /**
+             * Access
+             * @enum {string}
+             */
+            access: "read-only" | "open";
+            /** Department */
+            department: string;
+            /** Level */
+            level?: string | null;
+            /** Page Key */
+            page_key: string;
+        };
+        /** AccessGrantKey */
+        AccessGrantKey: {
+            /** Department */
+            department: string;
+            /** Level */
+            level?: string | null;
+            /** Page Key */
+            page_key: string;
+        };
+        /** AccessMatrix */
+        AccessMatrix: {
+            /** Grants */
+            grants: components["schemas"]["AccessGrant"][];
+            /** May Edit */
+            may_edit: boolean;
+            /** Rows */
+            rows: components["schemas"]["AccessRow"][];
+        };
+        /** AccessMe */
+        AccessMe: {
+            /** Admin Name */
+            admin_name: string;
+            /** Department Ids */
+            department_ids: {
+                [key: string]: string;
+            };
+            /** Departments */
+            departments: {
+                [key: string]: "open" | "read-only" | "none";
+            };
+            /** Pages */
+            pages: {
+                [key: string]: "open" | "read-only" | "none";
+            };
+            role: components["schemas"]["AccessRole"];
+            /** User Id */
+            user_id: string;
+            /** Visible People */
+            visible_people: string[] | null;
+        };
         /** AccessRef */
         AccessRef: {
             /** Citation */
@@ -15287,6 +15410,61 @@ export interface components {
             operand: string;
             /** Role */
             role: string;
+        };
+        /** AccessRequestIn */
+        AccessRequestIn: {
+            /** Page Key */
+            page_key: string;
+            /**
+             * Your Name
+             * @default
+             */
+            your_name: string;
+        };
+        /** AccessRequestOut */
+        AccessRequestOut: {
+            /** Admin Name */
+            admin_name: string;
+            /** Already */
+            already: boolean;
+            /** Number */
+            number: number;
+            /** Ticket Id */
+            ticket_id: string;
+        };
+        /** AccessRole */
+        AccessRole: {
+            /** Admin */
+            admin: boolean;
+            /** Contribution Off */
+            contribution_off: boolean;
+            /** Department */
+            department: string | null;
+            /** Has Reports */
+            has_reports: boolean;
+            /** Legacy Role */
+            legacy_role: string;
+            /** Level */
+            level: string;
+            /** Org Configured */
+            org_configured: boolean;
+        };
+        /** AccessRow */
+        AccessRow: {
+            /** Cells */
+            cells: {
+                [key: string]: {
+                    [key: string]: "open" | "read-only" | "none";
+                };
+            };
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Why */
+            why: string;
+            /** Widen */
+            widen: boolean;
         };
         /** AccuracyOut */
         AccuracyOut: {
@@ -48368,6 +48546,145 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_grant_access_grants_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessGrant"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessMatrix"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_grant_access_grants_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessGrantKey"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessMatrix"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    matrix_access_matrix_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessMatrix"];
+                };
+            };
+        };
+    };
+    me_access_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessMe"];
+                };
+            };
+        };
+    };
+    request_access_access_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequestOut"];
+                };
             };
             /** @description Validation Error */
             422: {
