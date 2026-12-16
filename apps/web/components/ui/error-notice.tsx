@@ -13,7 +13,9 @@ export function ErrorNotice({ error, className = "" }: { error: unknown; classNa
   // Codes and request ids stay off the screen (docs/voice.md). "Copy details" puts them on the clipboard for support.
   const { message, code, requestId } = describeError(error);
   const [copied, setCopied] = useState(false);
-  const retry = retryFor(error);
+  // Only where asking again can change the answer: no connection, or the server failed. Not for "not found" or "not allowed".
+  const passing = error instanceof ApiError && (error.status >= 500 || (error.status === 0 && error.code !== "CLIENT_NOT_CONFIGURED"));
+  const retry = passing ? retryFor(error) : undefined;
   const details = [`message: ${message}`, code && `code: ${code}`, requestId && `request_id: ${requestId}`].filter(Boolean).join("\n");
 
   async function copy() {

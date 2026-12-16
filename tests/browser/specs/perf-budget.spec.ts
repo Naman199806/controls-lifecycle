@@ -24,15 +24,21 @@ const SIZES = [
   { name: "390", width: 390, height: 844 },
 ];
 
-interface Perf { useful: number | null; settled: number | null; cls: number }
+interface Perf { useful: number | null; settled: number | null; cls: number; shifts: string[] }
 declare global { interface Window { __perf: Perf } }
 
 /** Runs in the page before any of its scripts: notes when the heading shows, when the placeholders go, and shifts. */
 function watch() {
-  const perf: Perf = { useful: null, settled: null, cls: 0 };
+  const perf: Perf = { useful: null, settled: null, cls: 0, shifts: [] };
   window.__perf = perf;
+  type Shift = PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: { node?: Node; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly }[] };
+  const name = (n?: Node) => (n instanceof Element ? `${n.tagName.toLowerCase()}.${[...n.classList].slice(0, 4).join(".")} "${(n.textContent ?? "").trim().slice(0, 40)}"` : "(removed)");
   new PerformanceObserver((list) => {
-    for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) perf.cls += e.value;
+    for (const e of list.getEntries() as Shift[]) {
+      if (e.hadRecentInput) continue;
+      perf.cls += e.value;
+      if (e.value > 0.01) perf.shifts.push(`${e.value.toFixed(3)} at ${Math.round(e.startTime)} ms: ${(e.sources ?? []).map((s) => `${name(s.node)} y ${Math.round(s.previousRect.y)}>${Math.round(s.currentRect.y)} h ${Math.round(s.previousRect.height)}>${Math.round(s.currentRect.height)}`).join("; ")}`);
+    }
   }).observe({ type: "layout-shift", buffered: true });
   const shown = (el: Element) => el.getClientRects().length > 0;
   const tick = () => {
@@ -61,12 +67,13 @@ for (const size of SIZES) {
       await fresh.goto(path, { waitUntil: "load" });
       await fresh.waitForFunction(() => window.__perf.settled !== null, null, { timeout: 10_000 }).catch(() => undefined);
       await fresh.waitForTimeout(500);   // late shifts still count
-      const { useful, settled, cls } = await fresh.evaluate(() => window.__perf);
+      const { useful, settled, cls, shifts } = await fresh.evaluate(() => window.__perf);
       const slowest = await fresh.evaluate(() => (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
         .sort((a, b) => b.duration - a.duration).slice(0, 5)
         .map((r) => `${Math.round(r.duration)} ms (from ${Math.round(r.startTime)} ms) ${new URL(r.name).pathname}`));
       const report = `${label} @${size.name}: useful ${useful === null ? "never" : Math.round(useful)} ms, settled ${settled === null ? "never" : Math.round(settled)} ms, CLS ${cls.toFixed(3)}`;
       console.log(`PERF ${report}`);
+      for (const s of shifts) console.log(`SHIFT ${label} @${size.name} ${s}`);
       const detail = `${report}\nSlowest requests:\n  ${slowest.join("\n  ")}`;
       expect(useful ?? Infinity, detail).toBeLessThan(USEFUL_MS);
       expect(settled ?? Infinity, detail).toBeLessThan(SETTLED_MS);
