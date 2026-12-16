@@ -7,30 +7,18 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Explain } from "@/components/ui/explain";
+import { MetricTrend } from "@/components/metric/metric-trend";
+import { MetricValue } from "@/components/metric/metric-value";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, EmptyState, PageHeader, cx } from "@/components/ui/primitives";
-import { formatPct } from "@/features/kpis/logic";
+import { costText, fromRatio, minutesText } from "@/features/metric-source/format";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
 import { loadScorecard } from "./load";
-import { ABNORMAL_RULE, age, filterCards, LINE_FILTER_KEY, money, parseLineFilter, type LineCard, type LineFilter } from "./scorecard";
+import { ABNORMAL_RULE, age, filterCards, LINE_FILTER_KEY, parseLineFilter, type LineCard, type LineFilter } from "./scorecard";
 
 const enc = encodeURIComponent;
-
-export function Sparkline({ values, label }: { values: (number | null)[]; label: string }) {
-  const pts = values.map((v, i) => [i, v] as const).filter((p): p is readonly [number, number] => p[1] != null);
-  if (pts.length < 2) return <div className="h-8 text-xs text-ink-faint">No trend yet</div>;
-  const W = 120, H = 32;
-  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
-  const x = (i: number) => (i / Math.max(1, values.length - 1)) * W;
-  const y = (v: number) => (hi === lo ? H / 2 : H - 2 - ((v - lo) / (hi - lo)) * (H - 4));
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-8 w-[120px]" role="img" aria-label={label}>
-      <polyline fill="none" stroke="currentColor" strokeWidth={1.5} className="text-accent" points={pts.map(([i, v]) => `${x(i)},${y(v)}`).join(" ")} />
-    </svg>
-  );
-}
 
 function Card({ c }: { c: LineCard }) {
   const flagged = c.abnormal?.abnormal;
@@ -52,17 +40,17 @@ function Card({ c }: { c: LineCard }) {
           <div className="mt-3 flex items-end justify-between gap-3">
             <div>
               <div className="text-xs text-ink-muted"><span onClick={(e) => e.preventDefault()}><Explain term="oee" /></span> today</div>
-              <div className="text-2xl font-semibold tabular-nums text-ink">{formatPct(c.oeeToday)}</div>
+              <div className="text-2xl font-semibold tabular-nums text-ink"><MetricValue kpi="oee" value={fromRatio(c.oeeToday)} owner={{ id: c.lineId, name: c.lineName }} period="today" /></div>
             </div>
-            <Sparkline values={c.oeeTrend} label={`OEE over the last ${c.oeeTrend.length} days`} />
+            <MetricTrend kpi="oee" values={c.oeeTrend.map(fromRatio)} label={`OEE over the last ${c.oeeTrend.length} days`} />
           </div>
           <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-            <div><dt className="text-xs text-ink-muted">Downtime this week</dt><dd className="tabular-nums text-ink">{c.downtimeHoursWeek} h</dd></div>
+            <div><dt className="text-xs text-ink-muted">Downtime this week</dt><dd className="tabular-nums text-ink"><MetricValue kpi="downtime_minutes" value={c.downtimeMinutesWeek} owner={{ id: c.lineId, name: c.lineName }} period="last 7 days" /></dd></div>
             <div><dt className="text-xs text-ink-muted">Cost this week</dt>
               <dd className="tabular-nums text-ink" title={c.costWeek.cost != null && c.costWeek.costedMinutes < c.costWeek.totalMinutes ? "Some machines have no downtime cost per hour set" : undefined}>
-                {money(c.costWeek.cost)}{c.costWeek.cost != null && c.costWeek.costedMinutes < c.costWeek.totalMinutes ? "*" : ""}
+                {costText(c.costWeek.cost)}{c.costWeek.cost != null && c.costWeek.costedMinutes < c.costWeek.totalMinutes ? "*" : ""}
               </dd></div>
-            <div className="col-span-2"><dt className="text-xs text-ink-muted">Top loss</dt><dd className="truncate text-ink">{c.topLoss ? `${c.topLoss.label} · ${c.topLoss.minutes} min` : "No downtime recorded"}</dd></div>
+            <div className="col-span-2"><dt className="text-xs text-ink-muted">Top loss</dt><dd className="truncate text-ink">{c.topLoss ? `${c.topLoss.label} · ${minutesText(c.topLoss.minutes)}` : "No downtime recorded"}</dd></div>
           </dl>
         </>
       )}
@@ -133,7 +121,7 @@ export function PlantScorecard() {
           <ul className="mt-1 space-y-0.5">
             {flagged.map((c) => (
               <li key={c.lineId}>
-                <Link className="underline" href={`/lines/${enc(c.lineId)}/story`}>{c.lineName}</Link>: {Math.round(c.abnormal!.todayMinutes)} min today vs a median of {Math.round(c.abnormal!.medianMinutes ?? 0)} min/day.
+                <Link className="underline" href={`/lines/${enc(c.lineId)}/story`}>{c.lineName}</Link>: {minutesText(c.abnormal!.todayMinutes)} today vs a median of {minutesText(c.abnormal!.medianMinutes ?? 0)} a day.
               </li>
             ))}
           </ul>

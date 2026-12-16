@@ -5,6 +5,7 @@
  * (the line assistant, scoped to this machine by the question; labelled as an AI suggestion that needs review).
  * Devices, risk and the replacement check moved to Parts and documents › PLC program. Read-only.
  */
+import { minutesText } from "@/features/metric-source/format";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
@@ -154,7 +155,7 @@ function StopsChart({ s }: { s: StopSeries }) {
           const h = d.stops ? Math.max(4, (d.stops / max) * (H - 6)) : 0;
           return (
             <rect key={d.day} x={i * (bw + gap)} y={H - h} width={bw} height={h} rx={1.5} className="fill-danger">
-              <title>{`${d.day}: ${d.stops} stop${d.stops === 1 ? "" : "s"}, ${d.minutes} min down`}</title>
+              <title>{`${d.day}: ${d.stops} stop${d.stops === 1 ? "" : "s"}, ${minutesText(d.minutes)} down`}</title>
             </rect>
           );
         })}

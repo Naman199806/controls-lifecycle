@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  STATE_STYLE, formatDuration, formatPct, formatValue, lastSeenText, liveDuration, sortMachines, sparkline, trendWord,
+  STATE_STYLE, formatDuration, formatValue, lastSeenText, liveDuration, sortMachines, sparkline, trendWord,
 } from "./logic";
 import { simulateLine } from "./mock";
 import type { LiveMachine, LiveState } from "./types";
@@ -35,8 +35,6 @@ test("durations read naturally", () => {
 });
 
 test("numbers and percents", () => {
-  assert.equal(formatPct(0.9375), "93.8%");
-  assert.equal(formatPct(null), "—");
   assert.equal(formatValue(21.5, "°C"), "21.5 °C");
   assert.equal(formatValue(240.04, "bpm"), "240.0 bpm");
   assert.equal(formatValue(2, null), "2");

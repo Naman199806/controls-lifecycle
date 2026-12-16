@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Button, Card, CardHeader, Input } from "@/components/ui/primitives";
-import { bufferName, modelProblems, moveStation, pct } from "./logic";
+import { bufferName, modelProblems, moveStation } from "./logic";
+import { ratioText } from "@/features/metric-source/format";
 import type { LineModel, Station } from "./types";
 
 function stopsSummary(s: Station): string {
@@ -93,8 +94,8 @@ export function ModelEditor({ model, onSave, saving, error }: { model: LineModel
         )}
         {draft.actual && (
           <p className="text-xs text-ink-muted">
-            Actual in the data window: OEE {pct(draft.actual.oee)} · availability {pct(draft.actual.availability)} ·
-            performance {pct(draft.actual.performance)} · quality {pct(draft.actual.quality)} ·
+            Actual in the data window: OEE {ratioText(draft.actual.oee)} · availability {ratioText(draft.actual.availability)} ·
+            performance {ratioText(draft.actual.performance)} · quality {ratioText(draft.actual.quality)} ·
             {" "}{Math.round(draft.actual.planned_production_minutes).toLocaleString("en-US")} planned minutes.
           </p>
         )}

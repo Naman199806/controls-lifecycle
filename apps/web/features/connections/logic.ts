@@ -111,16 +111,6 @@ export function mapBody(rows: MapRow[]): { items: MapItem[] } {
   };
 }
 
-export function formatPct(x: number | null | undefined, digits = 1): string {
-  return x == null ? "n/a" : `${(x * 100).toFixed(digits)}%`;
-}
-
-export function formatMinutes(m: number | null | undefined): string {
-  if (m == null) return "n/a";
-  if (m < 1) return `${Math.round(m * 60)} s`;
-  if (m < 120) return `${Math.round(m * 10) / 10} min`;
-  return `${Math.round((m / 60) * 10) / 10} h`;
-}
 
 export const HEALTH_TEXT: Record<Health["status"], { label: string; tone: "success" | "accent" | "danger" }> = {
   ok: { label: "Healthy", tone: "success" },

@@ -1,16 +1,11 @@
 /** My lines (brief 233): how a card's numbers read, and where its actions go. No numbers are made up: no data says so. */
+import { minutesText } from "../metric-source/format";
 import type { LineCardData } from "./types";
 
-export const NO_DATA = "No data yet";
 const enc = encodeURIComponent;
 
-export const minutes = (v: number | null | undefined): string => (v == null ? NO_DATA : `${Math.round(v)} min`);
-export const percent = (v: number | null | undefined): string => (v == null ? NO_DATA : `${Math.round(v * 10) / 10}%`);
-
 export const normalText = (normal: number | null | undefined): string =>
-  normal == null ? "Normal: not enough history yet" : `Normal ${Math.round(normal)} min`;
-
-export const goalText = (goal: number | null | undefined): string => (goal == null ? "No goal set" : `Goal ${percent(goal)}`);
+  normal == null ? "Normal: not enough history yet" : `Normal ${minutesText(normal)}`;
 
 export interface Action { label: string; href: string }
 

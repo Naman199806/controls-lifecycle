@@ -2,9 +2,11 @@
 /** One line's card (brief 233). `readOnly` drops the actions: the plant hub (brief 234) shows it that way. */
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { MetricValue } from "@/components/metric/metric-value";
 import { Badge, ButtonLink, Card } from "@/components/ui/primitives";
 import { TrustBadge } from "@/features/data-quality/trust-badge";
-import { actions, goalText, minutes, normalText, ownerText, percent } from "./logic";
+import { goalLine } from "@/features/metric-source/reading";
+import { actions, normalText, ownerText } from "./logic";
 import type { LineCardData } from "./types";
 
 function Figure({ label, value, hint, bad }: { label: string; value: ReactNode; hint?: ReactNode; bad?: boolean }) {
@@ -19,6 +21,7 @@ function Figure({ label, value, hint, bad }: { label: string; value: ReactNode; 
 
 export function LineCard({ card, readOnly = false }: { card: LineCardData; readOnly?: boolean }) {
   const d = card.downtime, o = card.oee, loss = card.biggest_loss;
+  const owner = { id: card.line_id, name: card.name };
   const href = readOnly ? `/lines/${encodeURIComponent(card.line_id)}` : `/my-lines/${encodeURIComponent(card.line_id)}`;
   return (
     <Card data-testid="line-card" aria-label={card.name}>
@@ -41,11 +44,11 @@ export function LineCard({ card, readOnly = false }: { card: LineCardData; readO
         </div>
       ) : (
         <dl className="grid grid-cols-2 gap-3 px-4 pt-3 lg:grid-cols-4">
-          <Figure label="Downtime today" value={minutes(d?.today)} hint={normalText(d?.normal_day)} bad={d?.today_over} />
-          <Figure label="Downtime this week" value={minutes(d?.week)} hint={normalText(d?.week_normal)} bad={d?.week_over} />
-          <Figure label="OEE" value={percent(o?.value)} hint={goalText(o?.goal)} bad={o?.below} />
+          <Figure label="Downtime today" value={<MetricValue kpi="downtime_minutes" value={d?.today} owner={owner} period="today" />} hint={normalText(d?.normal_day)} bad={d?.today_over} />
+          <Figure label="Downtime this week" value={<MetricValue kpi="downtime_minutes" value={d?.week} owner={owner} period="this week so far" />} hint={normalText(d?.week_normal)} bad={d?.week_over} />
+          <Figure label="OEE" value={<MetricValue kpi="oee" value={o?.value} owner={owner} period="latest KPI week" />} hint={goalLine("oee", o?.goal)} bad={o?.below} />
           <Figure label="Biggest loss this week" value={loss ? loss.label : "None"}
-            hint={loss ? [loss.machine_name, minutes(loss.minutes)].filter(Boolean).join(" · ") : undefined} />
+            hint={loss ? <>{loss.machine_name && `${loss.machine_name} · `}<MetricValue kpi="downtime_minutes" value={loss.minutes} period="this week so far" /></> : undefined} />
         </dl>
       )}
       <dl className="grid grid-cols-2 gap-3 px-4 py-3 lg:grid-cols-4">

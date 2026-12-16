@@ -5,12 +5,14 @@
  */
 import Link from "next/link";
 import { useState } from "react";
+import { MetricCard } from "@/components/metric/metric-card";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Card, CardHeader, EmptyState, Select, Stat } from "@/components/ui/primitives";
+import { Card, CardHeader, EmptyState, Select } from "@/components/ui/primitives";
 import { FixesThisMonth } from "@/features/fix-check/fixes-list";
 import { getLineKpis } from "@/features/kpis/api";
 import { ParetoChart } from "@/features/kpis/charts";
-import { formatMinutes, formatPct, windowText } from "@/features/kpis/logic";
+import { windowText } from "@/features/kpis/logic";
+import { fromRatio, ratioText } from "@/features/metric-source/format";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import type { Line, Machine } from "@/lib/types";
@@ -26,6 +28,8 @@ export function MachinePerformanceView({ machine, line }: { machine: Machine; li
   const p = machinePerformance(kpis.data, machine.id, machine.name);
   const rel = p.reliability;
   const empty = !p.oee && !rel && p.reasons.length === 0;
+  const owner = { id: machine.id, name: machine.name };
+  const period = windowText(kpis.data.window);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -46,11 +50,17 @@ export function MachinePerformanceView({ machine, line }: { machine: Machine; li
       ) : (
         <>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <Stat label="OEE" value={formatPct(p.oee?.oee)} hint={p.oee ? `Availability ${formatPct(p.oee.availability)}` : "Line-level counts only"} />
-            <Stat label="Unplanned downtime" value={formatMinutes(p.downtimeMinutes)}
-              hint={p.lineShare != null ? `${formatPct(p.lineShare, 0)} of the line's stops` : undefined} tone={p.lineShare != null && p.lineShare > 0.4 ? "danger" : undefined} />
-            <Stat label="MTBF" value={rel?.mtbf_minutes != null ? formatMinutes(rel.mtbf_minutes) : "Not enough data"} hint={rel ? `${rel.failures} failures` : undefined} />
-            <Stat label="MTTR" value={rel?.mttr_minutes != null ? formatMinutes(rel.mttr_minutes) : "Not enough data"} />
+            <MetricCard kpi="oee" value={fromRatio(p.oee?.oee)} owner={owner} period={period} hint={p.oee ? undefined : "Line-level counts only"}>
+              {p.oee ? `Availability ${ratioText(p.oee.availability)}` : "Line-level counts only"}
+            </MetricCard>
+            <MetricCard kpi="downtime_minutes" label="Unplanned downtime" value={p.downtimeMinutes} owner={owner} period={period}
+              tone={p.lineShare != null && p.lineShare > 0.4 ? "danger" : undefined}>
+              {p.lineShare != null && `${ratioText(p.lineShare)} of the line's stops`}
+            </MetricCard>
+            <MetricCard kpi="mtbf_minutes" label="MTBF" value={rel?.mtbf_minutes} owner={owner} period={period} hint="Not enough data">
+              {rel && `${rel.failures} failures`}
+            </MetricCard>
+            <MetricCard kpi="mttr" label="MTTR" value={rel?.mttr_minutes} owner={owner} period={period} hint="Not enough data" />
           </div>
           <Card>
             <CardHeader title="Downtime by reason" subtitle="Unplanned stop minutes on this machine, most first" />

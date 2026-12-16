@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { MetricValue } from "@/components/metric/metric-value";
+import { fromRatio } from "@/features/metric-source/format";
 import { Badge, Card, EmptyState, cx } from "@/components/ui/primitives";
 import {
-  STATE_STYLE, formatDuration, formatPct, formatValue, lastSeenText, liveDuration, sortMachines, sparkline, trendWord,
+  STATE_STYLE, formatDuration, formatValue, lastSeenText, liveDuration, sortMachines, sparkline, trendWord,
 } from "./logic";
 import type { LineLive, LiveMachine, LiveParameter, LiveState } from "./types";
 import { troubleshootHref } from "@/features/parts/links";
@@ -81,7 +83,7 @@ function MachineTile({ m, asOf, now, focused }: { m: LiveMachine; asOf: string; 
             </Link>
           )}
           <dl className="mt-2 grid grid-cols-3 gap-2 text-xs">
-            <div><dt className="text-ink-muted">Running today</dt><dd className="font-semibold tabular-nums text-ink">{formatPct(m.running_pct_today)}</dd></div>
+            <div><dt className="text-ink-muted">Running today</dt><dd className="font-semibold tabular-nums text-ink"><MetricValue kpi="running_time" value={fromRatio(m.running_pct_today)} period="today" /></dd></div>
             <div><dt className="text-ink-muted">Stops today</dt><dd className="font-semibold tabular-nums text-ink">{m.stops_today}</dd></div>
             <div><dt className="text-ink-muted">Down today</dt><dd className="font-semibold tabular-nums text-ink">{formatDuration(m.downtime_minutes_today == null ? null : m.downtime_minutes_today * 60)}</dd></div>
           </dl>

@@ -3,8 +3,10 @@
  *  brief that owns it (219 roll-ups, 224 KPIs, 225 goals, 226 departments, 227 queues, 223 org). */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { MetricCard } from "@/components/metric/metric-card";
+import { MetricValue } from "@/components/metric/metric-value";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Card, CardHeader, EmptyState, Stat } from "@/components/ui/primitives";
+import { Badge, Card, CardHeader, EmptyState } from "@/components/ui/primitives";
 import { listGoals } from "@/features/goals/api";
 import { StatusBadge } from "@/features/goals/goal-panel";
 import { buildTree, targetLine } from "@/features/goals/logic";
@@ -16,7 +18,8 @@ import type { PositionView } from "@/features/org/types";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getPlantOverview } from "@/features/rollup/api";
-import { STATUS_LABEL, STATUS_TONE, minutesText, pctText } from "@/features/rollup/logic";
+import { fromRatio } from "@/features/metric-source/format";
+import { STATUS_LABEL, STATUS_TONE } from "@/features/rollup/logic";
 import type { PlantOverview } from "@/features/rollup/types";
 import { BiggestLosses, Excluded, LineTable, TotalTiles, WhereToHelp } from "@/features/rollup/views";
 import { getQueue } from "./api";
@@ -44,8 +47,10 @@ function CostOfDowntime({ hub }: { hub: Hub }) {
   const value = rows.length && rows.every((k) => k.value != null) ? rows.reduce((n, k) => n + (k.value as number), 0) : null;
   return (
     <div data-testid="cost-of-downtime">
-      <Stat label="Cost of downtime" value={value == null ? "No data yet" : Math.round(value).toLocaleString("en-US")}
-        hint={value == null ? rows[0]?.feed_hint || "Needs the stop log and a cost per hour on the machines" : `Week of ${rows[0].period_start}`} />
+      <MetricCard kpi="cost_of_downtime" value={value} period={rows[0] ? `Week of ${rows[0].period_start}` : undefined}
+        hint={rows[0]?.feed_hint || "Needs the stop log and a cost per hour on the machines"}>
+        {value != null && `Week of ${rows[0].period_start}`}
+      </MetricCard>
     </div>
   );
 }
@@ -128,10 +133,10 @@ function HubLineCard({ card, me }: { card: LineCard; me: string }) {
       <Owners line={line} me={me} />
       {row ? (
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-          <dt className="text-ink-muted">OEE</dt><dd className="text-right tabular-nums">{pctText(row.oee)}</dd>
-          <dt className="text-ink-muted">Downtime this week</dt><dd className="text-right tabular-nums">{minutesText(row.downtime_minutes)}</dd>
-          <dt className="text-ink-muted">Biggest loss</dt><dd className="text-right">{topLoss ? `${topLoss.label}, ${minutesText(topLoss.minutes)}` : "No data yet"}</dd>
-          <dt className="text-ink-muted">Stop minutes with a reason</dt><dd className="text-right tabular-nums">{row.coverage_pct == null ? "No data yet" : `${row.coverage_pct.toFixed(1)}%`}</dd>
+          <dt className="text-ink-muted">OEE</dt><dd className="text-right tabular-nums"><MetricValue kpi="oee" value={fromRatio(row.oee)} owner={{ id: line.line_id, name: line.name }} period={row.week} /></dd>
+          <dt className="text-ink-muted">Downtime this week</dt><dd className="text-right tabular-nums"><MetricValue kpi="downtime_minutes" value={row.downtime_minutes} owner={{ id: line.line_id, name: line.name }} period={row.week} /></dd>
+          <dt className="text-ink-muted">Biggest loss</dt><dd className="text-right">{topLoss ? <>{topLoss.label}, <MetricValue kpi="downtime_minutes" value={topLoss.minutes} period={row.week} /></> : "No data yet"}</dd>
+          <dt className="text-ink-muted">Stop minutes with a reason</dt><dd className="text-right tabular-nums">{row.coverage_pct == null ? "No data yet" : <MetricValue kpi="reason_coverage" value={row.coverage_pct} owner={{ id: line.line_id, name: line.name }} period={row.week} />}</dd>
           <dt className="text-ink-muted">Overdue tickets</dt><dd className="text-right tabular-nums">{row.overdue_tickets}</dd>
           <dt className="text-ink-muted">Projects at risk</dt><dd className="text-right tabular-nums">{row.projects_at_risk}</dd>
         </dl>

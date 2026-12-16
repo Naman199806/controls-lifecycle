@@ -1,5 +1,6 @@
 /** Pure view logic for goals: the cascade tree, labels and the cascade sentence (the API's rules.goals decides the
  *  status; this file only shows it). */
+import { formatMetric } from "../metric-source/format";
 import type { Cascade, Goal } from "./types";
 
 export interface Node { goal: Goal; depth: number; children: number }
@@ -40,7 +41,7 @@ export function statusBadge(g: Pick<Goal, "status" | "agreement" | "has_data">):
 
 export const HEALTH_LABEL = { on_track: "On track", at_risk: "At risk", off_track: "Off track" } as const;
 
-export const amount = (v: number, unit: string) => `${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}${unit ? (unit === "%" ? "%" : ` ${unit}`) : ""}`;
+export const amount = (v: number, unit: string) => formatMetric(v, unit);
 
 /** "1,000 min to 900 min by 2027-03-31"; a milestone goal has no numbers to show. */
 export function targetLine(g: Pick<Goal, "kpi_key" | "baseline" | "target" | "unit" | "due">): string {

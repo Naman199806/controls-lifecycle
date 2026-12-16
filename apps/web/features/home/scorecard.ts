@@ -62,7 +62,7 @@ export interface LineCard {
   hasData: boolean;
   oeeToday: number | null;
   oeeTrend: (number | null)[];
-  downtimeHoursWeek: number;
+  downtimeMinutesWeek: number;
   costWeek: Cost;
   topLoss: { label: string; minutes: number } | null;
   openIncidents: number;
@@ -86,7 +86,7 @@ export function lineCard(o: {
     lineId: o.lineId, lineName: o.lineName, plantName: o.plantName ?? null, hasData,
     oeeToday: trend.length ? trend[trend.length - 1].oee : null,
     oeeTrend: trend.slice(-30).map((d) => d.oee),
-    downtimeHoursWeek: Math.round((recentDowntime(trend, 7) / 60) * 10) / 10,
+    downtimeMinutesWeek: recentDowntime(trend, 7),
     costWeek: downtimeCost(o.week?.pareto_machine ?? [], o.rates),
     // The reason only: manager pages name what went wrong, not device or controller detail.
     topLoss: top ? { label: top.reason_text ?? top.label, minutes: Math.round(top.minutes) } : null,
@@ -100,12 +100,8 @@ export function lineCard(o: {
 export function sortCards(cards: LineCard[]): LineCard[] {
   return [...cards].sort((a, b) =>
     (b.costWeek.cost ?? -1) - (a.costWeek.cost ?? -1)
-    || b.downtimeHoursWeek - a.downtimeHoursWeek
+    || b.downtimeMinutesWeek - a.downtimeMinutesWeek
     || a.lineName.localeCompare(b.lineName));
-}
-
-export function money(n: number | null): string {
-  return n == null ? "—" : `$${Math.round(n).toLocaleString("en-US")}`;
 }
 
 export function age(iso: string | null, now: Date = new Date()): string {

@@ -8,7 +8,8 @@ import { useLoad } from "@/features/plants/use-load";
 import { loss } from "./api";
 import { errText, PreviewTable, ProposeFields } from "./bits";
 import { ErrorLine } from "./error-line";
-import { BIG_LOSS_LABEL, MAP_CSV_EXAMPLE, minutesText } from "./logic";
+import { minutesText } from "@/features/metric-source/format";
+import { BIG_LOSS_LABEL, MAP_CSV_EXAMPLE } from "./logic";
 import type { MapCsv, MapOp, Overview, Preview } from "./types";
 
 export function FaultMapView({ plantId, overview, reload }: { plantId: string; overview: Overview; reload: () => void }) {

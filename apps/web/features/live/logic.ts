@@ -28,10 +28,6 @@ export function formatDuration(seconds: number | null): string {
   return `${Math.floor(h / 24)} d ${h % 24} h`;
 }
 
-export function formatPct(v: number | null): string {
-  return v == null ? "—" : `${(v * 100).toFixed(1)}%`;
-}
-
 export function formatValue(v: number | null, unit: string | null): string {
   if (v == null) return "—";
   const abs = Math.abs(v);

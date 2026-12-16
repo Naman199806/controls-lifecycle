@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_LINE_KPIS } from "../kpis/demo-data";
 import type { KpiLoss, KpiOee } from "../kpis/types";
-import { abnormalDowntime, age, downtimeCost, lineCard, median, money, recentDowntime, sortCards } from "./scorecard";
+import { abnormalDowntime, age, downtimeCost, lineCard, median, recentDowntime, sortCards } from "./scorecard";
 
 const day = (minutes: number, planned = 1400): KpiOee => ({
   ...DEMO_LINE_KPIS.trend[0], inputs: { ...DEMO_LINE_KPIS.trend[0].inputs, unplanned_downtime_minutes: minutes, planned_production_minutes: planned },
@@ -40,7 +40,7 @@ test("line card from the KPI report; cards sorted by cost then downtime", () => 
   });
   assert.equal(c.hasData, true);
   assert.equal(c.oeeToday, DEMO_LINE_KPIS.trend.at(-1)!.oee);
-  assert.equal(c.downtimeHoursWeek, Math.round(recentDowntime(DEMO_LINE_KPIS.trend) / 6) / 10);
+  assert.equal(c.downtimeMinutesWeek, recentDowntime(DEMO_LINE_KPIS.trend));
   assert.ok(c.costWeek.cost! > 0 && c.topLoss && c.topLoss.minutes > 0);
   assert.deepEqual([c.openIncidents, c.oldestIncidentAt], [2, "2026-12-01T08:00:00Z"]);
   const empty = lineCard({ lineId: "x", lineName: "Aaa", month: null, week: null, rates: {}, incidents: [] });
@@ -50,8 +50,6 @@ test("line card from the KPI report; cards sorted by cost then downtime", () => 
 });
 
 test("formatting", () => {
-  assert.equal(money(12345.6), "$12,346");
-  assert.equal(money(null), "—");
   assert.equal(age("2026-12-08T10:00:00Z", new Date("2026-12-08T12:00:00Z")), "2 h");
   assert.equal(age("2026-12-01T10:00:00Z", new Date("2026-12-08T10:00:00Z")), "7 days");
 });

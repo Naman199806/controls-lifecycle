@@ -3,7 +3,9 @@
  *  Every figure names its source and links to the rows behind it. Nothing here decides anything: the API sends the numbers. */
 import Link from "next/link";
 import { Badge } from "@/components/ui/primitives";
-import { barWidths, changedLabel, changedValue, compareText, minutes, pct, points, signedMinutes, tone } from "./logic";
+import { MetricValue } from "@/components/metric/metric-value";
+import { fromRatio, minutesText, ratioText, signedMetric } from "@/features/metric-source/format";
+import { barWidths, changedLabel, changedValue, compareText, points, tone } from "./logic";
 import type { Review, SourceLink } from "./types";
 
 const TONE_CLASS = { success: "text-success", danger: "text-danger", neutral: "text-ink-muted" } as const;
@@ -20,14 +22,14 @@ export function TrustNotice({ r }: { r: Review }) {
   const t = r.report.trust;
   return (
     <div data-testid="trust" data-state={t.state} className={`rounded-md border px-3 py-2 text-sm ${t.state === "trusted" ? "border-line bg-surface-sunken text-ink-muted" : "border-danger/40 bg-danger-soft text-ink"}`}>
-      {t.state === "trusted" ? <p>Every weekday has data{t.coverage.state === "ok" ? ` and ${pct(t.coverage.value)} of stop minutes have a reason` : ""}.</p> : (
+      {t.state === "trusted" ? <p>Every weekday has data{t.coverage.state === "ok" ? ` and ${ratioText(t.coverage.value)} of stop minutes have a reason` : ""}.</p> : (
         <>
           <p className="font-medium">Not yet trusted: read these numbers with care.</p>
           <ul className="mt-1 list-disc pl-5">{t.reasons.map((x) => <li key={x}>{x}</li>)}</ul>
         </>
       )}
       <p className="mt-1 text-xs text-ink-muted">
-        Reason coverage: {t.coverage.state === "coming_soon" ? "coming soon (not measured yet)" : pct(t.coverage.value)} · Data trust badges: {t.badges.state === "coming_soon" ? "coming soon" : t.badges.items.map((b) => b.label).join(", ") || "none"}
+        Reason coverage: {t.coverage.state === "coming_soon" ? "coming soon (not measured yet)" : ratioText(t.coverage.value)} · Data trust badges: {t.badges.state === "coming_soon" ? "coming soon" : t.badges.items.map((b) => b.label).join(", ") || "none"}
       </p>
     </div>
   );
@@ -56,7 +58,7 @@ export function SummarySection({ r }: { r: Review }) {
         {rep.kpis.map((k) => (
           <li key={k.key} data-kpi={k.key} className="rounded-lg border border-line bg-surface p-3">
             <p className="text-xs font-medium text-ink-muted">{k.label} <span className="font-normal ">({k.unit})</span></p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums text-ink">{pct(k.value)}</p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums text-ink"><MetricValue kpi={k.key} value={fromRatio(k.value)} owner={{ id: r.line_id, name: rep.line_name }} period={rep.week.label} /></p>
             <p className={`mt-1 text-xs tabular-nums ${TONE_CLASS[tone(k.vs_last_points)]}`}>{k.vs_last_points == null ? "no last week" : `${points(k.vs_last_points)} vs last week`}</p>
             <p className="text-xs tabular-nums text-ink-muted">{compareText(k)}</p>
             <p className="mt-1 text-xs text-ink-faint">{k.reference}</p>
@@ -65,7 +67,7 @@ export function SummarySection({ r }: { r: Review }) {
         ))}
       </ul>
       {!rep.has_counts && <p className="text-sm text-ink-muted">No production counts were imported for this week, so there are no KPIs to show.</p>}
-      <p className="text-sm text-ink-muted">Unplanned downtime: <span className="font-medium tabular-nums text-ink">{minutes(rep.unplanned_minutes)}</span> in {rep.stops} stops. Weeks run Monday to Monday in plant time ({rep.week.tz}).</p>
+      <p className="text-sm text-ink-muted">Unplanned downtime: <MetricValue kpi="downtime_minutes" value={rep.unplanned_minutes} owner={{ id: r.line_id, name: rep.line_name }} period={rep.week.label} className="font-medium tabular-nums text-ink" /> in {rep.stops} stops. Weeks run Monday to Monday in plant time ({rep.week.tz}).</p>
     </div>
   );
 }
@@ -81,14 +83,14 @@ export function LossesSection({ r }: { r: Review }) {
           <li key={it.key} data-loss={it.key} className="space-y-1">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
               <span className="font-medium text-ink">{it.rank}. {it.label} {it.no_reason && <Badge tone="danger">No reason</Badge>}</span>
-              <span className="tabular-nums text-ink">{minutes(it.minutes)} <span className="text-ink-muted">· {it.stops} stops · {(it.share * 100).toFixed(0)}%</span></span>
+              <span className="tabular-nums text-ink">{minutesText(it.minutes)} <span className="text-ink-muted">· {it.stops} stops · {ratioText(it.share)}</span></span>
             </div>
             <div className="h-2.5 rounded bg-surface-sunken" aria-hidden><div className="h-2.5 rounded bg-accent-strong" style={{ width: `${widths[i]}%` }} /></div>
             <p className="text-xs text-ink-muted">{it.rows.length > 0 ? `${it.rows.join(", ")}${it.rows_total > it.rows.length ? ` and ${it.rows_total - it.rows.length} more` : ""} · ` : ""}<Source s={it.source} /></p>
           </li>
         ))}
       </ol>
-      <p className="text-xs text-ink-muted">Top {items.length} of {minutes(total_minutes)} unplanned{others_minutes > 0 ? `; ${minutes(others_minutes)} in other reasons` : ""}. {r.report.losses.reference}.</p>
+      <p className="text-xs text-ink-muted">Top {items.length} of {minutesText(total_minutes)} unplanned{others_minutes > 0 ? `; ${minutesText(others_minutes)} in other reasons` : ""}. {r.report.losses.reference}.</p>
     </div>
   );
 }
@@ -98,15 +100,15 @@ export function FixesSection({ r }: { r: Review }) {
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <p className="rounded-lg border border-line bg-surface p-3"><span className="block text-xs font-medium text-ink-muted">Minutes recovered this week</span><span data-testid="recovered-week" className="text-3xl font-semibold tabular-nums text-ink">{signedMinutes(f.week_minutes)}</span></p>
-        <p className="rounded-lg border border-line bg-surface p-3"><span className="block text-xs font-medium text-ink-muted">Month to date</span><span data-testid="recovered-month" className="text-3xl font-semibold tabular-nums text-ink">{signedMinutes(f.month_minutes)}</span></p>
+        <p className="rounded-lg border border-line bg-surface p-3"><span className="block text-xs font-medium text-ink-muted">Minutes recovered this week</span><span data-testid="recovered-week" className="text-3xl font-semibold tabular-nums text-ink">{signedMetric(f.week_minutes, "min")}</span></p>
+        <p className="rounded-lg border border-line bg-surface p-3"><span className="block text-xs font-medium text-ink-muted">Month to date</span><span data-testid="recovered-month" className="text-3xl font-semibold tabular-nums text-ink">{signedMetric(f.month_minutes, "min")}</span></p>
       </div>
       {f.items.length === 0 ? <p className="text-sm text-ink-muted">No verified fixes counted this week.</p> : (
         <ul className="divide-y divide-line rounded-md border border-line" aria-label="Verified fixes">
           {f.items.map((x) => (
             <li key={x.ticket_id} className="space-y-0.5 px-3 py-2 text-sm">
-              <p className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-medium text-ink"><Link href={`/tickets/${encodeURIComponent(x.ticket_id)}`} className="underline-offset-2 hover:underline">{x.number}</Link> {x.title}</span><span className="tabular-nums text-ink">{signedMinutes(x.week_minutes)} this week</span></p>
-              <p className="text-xs text-ink-muted">{x.no_baseline ? `No stops of ${x.fault} in the 14 days before the fix, so nothing to compare.` : `${x.fault}: ${x.before_stops} stops (${minutes(x.before_minutes)}) in the 14 days before, ${x.after_stops} (${minutes(x.after_minutes)}) in the ${x.elapsed_days} days since.`} <Source s={x.source} /></p>
+              <p className="flex flex-wrap items-baseline justify-between gap-2"><span className="font-medium text-ink"><Link href={`/tickets/${encodeURIComponent(x.ticket_id)}`} className="underline-offset-2 hover:underline">{x.number}</Link> {x.title}</span><span className="tabular-nums text-ink">{signedMetric(x.week_minutes, "min")} this week</span></p>
+              <p className="text-xs text-ink-muted">{x.no_baseline ? `No stops of ${x.fault} in the 14 days before the fix, so nothing to compare.` : `${x.fault}: ${x.before_stops} stops (${minutesText(x.before_minutes)}) in the 14 days before, ${x.after_stops} (${minutesText(x.after_minutes)}) in the ${x.elapsed_days} days since.`} <Source s={x.source} /></p>
             </li>
           ))}
         </ul>

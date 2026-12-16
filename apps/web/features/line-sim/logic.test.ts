@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DEMO_SIM_MODEL, DEMO_SIM_RUNS } from "./demo-data";
 import {
   calibrationTone, changeText, emptyForm, formToChange, headline, minutesRange, modelProblems, moveStation, oeeAxis,
-  pct, rangePositions, rangeText, runTitle, signed, stationBars,
+  rangePositions, rangeText, runTitle, signed, stationBars,
 } from "./logic";
 import type { LineModel, Stat } from "./types";
 
@@ -11,8 +11,6 @@ const model: LineModel = DEMO_SIM_MODEL.model;
 const stat = (p10: number, p50: number, p90: number): Stat => ({ p10, p50, p90, mean: p50 });
 
 test("numbers read plainly", () => {
-  assert.equal(pct(0.8213), "82.1%");
-  assert.equal(pct(null), "n/a");
   assert.equal(signed(1.24), "+1.2");
   assert.equal(signed(-0.04), "0.0");
   assert.equal(signed(-0.5), "-0.5");
@@ -89,6 +87,6 @@ test("demo runs: newest first, calibration kept, headline from outputs", () => {
   assert.equal(runTitle(DEMO_SIM_RUNS.at(-1)!), "Calibration");
   assert.equal(DEMO_SIM_MODEL.calibration_status, "calibrated");
   const r = DEMO_SIM_RUNS[0];
-  assert.match(headline(r)!, /^OEE \d+\.\d% → \d+\.\d%$/);
+  assert.match(headline(r)!, /^OEE \d+(\.\d)?% → \d+(\.\d)?%$/);
   assert.ok(DEMO_SIM_RUNS.some((x) => x.proposal_id), "a demo proposal was simulated");
 });

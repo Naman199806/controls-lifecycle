@@ -5,7 +5,9 @@ import Link from "next/link";
 import { Explain } from "@/components/ui/explain";
 import { Card } from "@/components/ui/primitives";
 import { getKpiSummary } from "@/features/kpis/api";
-import { changeText, formatMinutes, formatPct } from "@/features/kpis/logic";
+import { MetricValue } from "@/components/metric/metric-value";
+import { fromRatio, minutesText } from "@/features/metric-source/format";
+import { changeText } from "@/features/kpis/logic";
 import { proposalsHref } from "@/features/parts/links";
 import { useLoad } from "@/features/plants/use-load";
 
@@ -14,18 +16,19 @@ export function KpiTiles({ tenantKey }: { tenantKey: string | null }) {
   if (error != null || !data || !data.has_data) return null;   // no MES imports yet: no tiles
   const line = data.lines.length === 1 ? data.lines[0] : null;
   const loss = data.top_loss;
+  const owner = line ? { id: line.id, name: line.name } : { id: "all-lines", name: "All lines" };
   return (
     <div data-tour="kpi-tiles" className="grid gap-4 md:grid-cols-2">
       <Card className="px-4 py-3">
         <div className="text-xs font-medium text-ink-muted"><Explain term="oee" /> · last 7 days</div>
         <div className="mt-1 flex items-baseline gap-3">
-          <span className={`text-2xl font-semibold tabular-nums ${data.change.direction === "down" ? "text-danger" : "text-ink"}`}>{formatPct(data.current.oee)}</span>
+          <span className={`text-2xl font-semibold tabular-nums ${data.change.direction === "down" ? "text-danger" : "text-ink"}`}><MetricValue kpi="oee" value={fromRatio(data.current.oee)} owner={owner} period="last 7 days" /></span>
           <span className="text-xs text-ink-faint">{changeText(data.change)}</span>
         </div>
         <div className="mt-0.5 text-xs text-ink-faint">
           {line ? <Link href={line.href} className="hover:text-ink hover:underline">{line.name}</Link>
             : `${data.lines.length} lines with production counts`}
-          {" · "}<Explain term="availability" /> {formatPct(data.current.availability, 0)} · <Explain term="performance" /> {formatPct(data.current.performance, 0)} · <Explain term="quality" /> {formatPct(data.current.quality, 0)}
+          {" · "}<Explain term="availability" /> <MetricValue kpi="availability" value={fromRatio(data.current.availability)} owner={owner} period="last 7 days" /> · <Explain term="performance" /> <MetricValue kpi="performance" value={fromRatio(data.current.performance)} owner={owner} period="last 7 days" /> · <Explain term="quality" /> <MetricValue kpi="quality" value={fromRatio(data.current.quality)} owner={owner} period="last 7 days" />
         </div>
       </Card>
       <Card className="px-4 py-3">
@@ -33,7 +36,7 @@ export function KpiTiles({ tenantKey }: { tenantKey: string | null }) {
         {loss ? (
           <>
             <div className="mt-1 flex items-baseline gap-3">
-              <span className="text-2xl font-semibold tabular-nums text-ink">{formatMinutes(loss.minutes)}</span>
+              <span className="text-2xl font-semibold tabular-nums text-ink">{minutesText(loss.minutes)}</span>
               <span className="truncate text-sm text-ink">{[loss.reason_code, loss.reason_text].filter(Boolean).join(" · ") || "No reason given"}</span>
             </div>
             <div className="mt-0.5 truncate text-xs text-ink-faint">

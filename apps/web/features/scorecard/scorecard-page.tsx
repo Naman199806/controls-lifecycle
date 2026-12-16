@@ -3,6 +3,7 @@
  *  Built for a phone. It is about my own work: nobody is ranked against anybody. */
 import Link from "next/link";
 import { useState } from "react";
+import { MetricValue } from "@/components/metric/metric-value";
 import { Dialog } from "@/components/ui/dialog";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, PageHeader } from "@/components/ui/primitives";
@@ -10,7 +11,7 @@ import { Loading } from "@/components/ui/states";
 import { getGoal, getMeta, getScorecard } from "@/features/goals/api";
 import { CheckInForm } from "@/features/goals/check-in-form";
 import { GoalPanel, StatusBadge } from "@/features/goals/goal-panel";
-import { amount, targetLine, trendLine } from "@/features/goals/logic";
+import { targetLine, trendLine } from "@/features/goals/logic";
 import type { Goal } from "@/features/goals/types";
 import { useLoad } from "@/features/plants/use-load";
 
@@ -86,7 +87,7 @@ export function ScorecardPage() {
             {d.kpis.map((k, i) => (
               <li key={`${k.kpi_key}-${i}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="text-ink">{label(k.kpi_key)}</span>
-                <span className="text-right text-ink-muted">{k.value == null ? `No data yet${k.feed_hint ? `: ${k.feed_hint}` : ""}` : amount(k.value, "")}</span>
+                <span className="text-right text-ink-muted"><MetricValue kpi={k.kpi_key} value={k.value} hint={k.feed_hint ?? undefined} />{k.value == null && k.feed_hint ? `: ${k.feed_hint}` : ""}</span>
               </li>
             ))}
           </Section>

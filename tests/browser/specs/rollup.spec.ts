@@ -28,7 +28,7 @@ test.describe("plant view @ 1440", () => {
     await expect(page.getByTestId("excluded-note")).toContainText("No data on 2 weekdays");
     await expect(page.getByTestId("rollup-totals")).toContainText("weighted by planned production time");
     // (68.8 x 9600 + 81.2 x 4800) / 14400
-    await expect(page.getByTestId("total-oee")).toHaveText("72.9%");
+    await expect(page.getByTestId("total-oee")).toHaveText("73%");
     await expect(page.getByTestId("where-to-help")).toContainText("OEE fell 3 points or more for 2 weeks");
     await expect(page.getByTestId("where-to-help")).toContainText("3 overdue tickets");
     await expect(page.getByTestId("biggest-losses")).toContainText("Equipment failure");
@@ -42,7 +42,7 @@ test.describe("company view @ 1440", () => {
     await expect(page.getByTestId("dt-row").locator('[data-plant-trusted="false"]')).toHaveCount(2); // rows only: hidden phone cards repeat it
     await expect(page.getByTestId("excluded-note")).toContainText("Toledo");
     // Dayton only: (72 x 9000 + 52 x 3000) / 12000
-    await expect(page.getByTestId("total-oee")).toHaveText("67.0%");
+    await expect(page.getByTestId("total-oee")).toHaveText("67%");
     await expect(page.getByTestId("biggest-losses")).toContainText("Extruder 2");
     await expect(page.getByTestId("operations-card")).toContainText("Ravi Shah");
     await page.getByRole("link", { name: "Dayton Extrusion" }).first().click();

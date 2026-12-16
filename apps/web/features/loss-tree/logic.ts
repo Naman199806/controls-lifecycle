@@ -63,7 +63,6 @@ export const pathOf = (nodes: readonly NodeIn[], id: string): string => {
 
 export const sameNodes = (a: readonly NodeIn[], b: readonly NodeIn[]): boolean => JSON.stringify([...a].sort((x, y) => x.id.localeCompare(y.id))) === JSON.stringify([...b].sort((x, y) => x.id.localeCompare(y.id)));
 
-export const minutesText = (m: number): string => (m >= 120 ? `${(m / 60).toFixed(1)} h` : `${Math.round(m)} min`);
 
 export const TREE_CSV_EXAMPLE = "level 1,level 2,level 3,big loss\nBreakdown,Filler,Valve or seal failure,breakdowns\nMinor stop,Infeed,Jam at infeed,minor_stops\nPlanned,Breaks,Shift break,planned_stop\n";
 export const MAP_CSV_EXAMPLE = "code,reason,machine\nF21,Minor stop > Infeed > Jam at infeed,Filler 2\n";

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  HEALTH_TEXT, KINDS, ROLES, STATE_TEXT, STEPS, agoText, currentStep, draftRows, formatMinutes, formatPct, labelProblem,
+  HEALTH_TEXT, KINDS, ROLES, STATE_TEXT, STEPS, agoText, currentStep, draftRows, labelProblem,
   mapBody, mapProblems, timeline, type MapRow,
 } from "./logic";
 import { mockStore } from "./mock";
@@ -65,11 +65,6 @@ test("map problems: nothing confirmed, missing ideal cycle, a role twice", () =>
 });
 
 test("formatting", () => {
-  assert.equal(formatPct(0.4333), "43.3%");
-  assert.equal(formatPct(null), "n/a");
-  assert.equal(formatMinutes(0.5), "30 s");
-  assert.equal(formatMinutes(10), "10 min");
-  assert.equal(formatMinutes(150), "2.5 h");
   const now = Date.parse("2026-12-01T08:00:00Z");
   assert.equal(agoText("2026-12-01T07:59:30Z", now), "30 s ago");
   assert.equal(agoText(null, now), "never");

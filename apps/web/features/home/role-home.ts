@@ -5,6 +5,7 @@
  */
 import type { KpiOee } from "../kpis/types";
 import type { Role } from "../roles/logic";
+import { minutesText as minutes } from "../metric-source/format";
 import { recentDowntime } from "./scorecard";
 
 export interface RoleCard {
@@ -19,7 +20,6 @@ export interface RoleCard {
 
 const enc = encodeURIComponent;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-export const minutes = (n: number) => `${Math.round(n).toLocaleString("en-US")} min`;
 
 const down = (d: KpiOee) => d.inputs?.unplanned_downtime_minutes ?? 0;
 

@@ -9,7 +9,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, ButtonLink, EmptyState, PageHeader } from "@/components/ui/primitives";
-import { formatPct } from "@/features/kpis/logic";
+import { MetricValue } from "@/components/metric/metric-value";
+import { fromRatio } from "@/features/metric-source/format";
 import { loadScorecard } from "@/features/home/load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
@@ -83,7 +84,7 @@ export function LinePicker() {
                           </span>
                           <span className="mt-3 grid grid-cols-3 gap-2 text-xs">
                             <span><span className="block text-ink-muted">Owner</span><span className="block truncate text-ink">{l.owners.join(", ") || "None yet"}</span></span>
-                            <span><span className="block text-ink-muted">OEE today</span><span className="block tabular-nums text-ink">{l.oee == null ? "–" : formatPct(l.oee)}</span></span>
+                            <span><span className="block text-ink-muted">OEE today</span><span className="block tabular-nums text-ink"><MetricValue kpi="oee" value={fromRatio(l.oee)} period="today" /></span></span>
                             <span><span className="block text-ink-muted">Open incidents</span><span className="block tabular-nums text-ink">{l.incidents ?? "–"}</span></span>
                           </span>
                         </Link>

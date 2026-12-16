@@ -1,6 +1,7 @@
 "use client";
 /** /my-lines/<line> (brief 233): the Owner tab. The card in full, the people, the handover and this week's verified wins. */
 import Link from "next/link";
+import { minutesText } from "@/features/metric-source/format";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Card, CardHeader, PageHeader } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -91,7 +92,7 @@ export function OwnerView({ lineId }: { lineId: string }) {
               {data.wins.map((w) => (
                 <li key={w.id} className="px-4 py-2 text-sm">
                   <Link href={w.href} className="font-medium text-ink underline">{w.title}</Link>
-                  {w.minutes_per_day != null && <span className="text-ink-muted"> · {w.minutes_per_day} min a day recovered</span>}
+                  {w.minutes_per_day != null && <span className="text-ink-muted"> · {minutesText(w.minutes_per_day)} a day recovered</span>}
                 </li>
               ))}
             </ul>

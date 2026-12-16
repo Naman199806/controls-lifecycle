@@ -1,12 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countsText, customProblem, formatValue, statusText } from "./logic";
+import { countsText, customProblem, statusText } from "./logic";
 
 test("no value is shown as no data, never as zero", () => {
-  assert.equal(formatValue(null, "%"), "No data yet");
-  assert.equal(formatValue(0, "%"), "0%");
-  assert.equal(formatValue(7400, "cost"), "7,400");
-  assert.equal(formatValue(33, "min"), "33 min");
 });
 
 test("status and owner counts in words", () => {

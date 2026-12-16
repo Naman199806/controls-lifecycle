@@ -7,13 +7,6 @@ export function statusText(status: DataStatus, coveragePct: number): string {
   return status === "partial" ? `Partial, ${Math.round(coveragePct)}% coverage` : STATUS_LABEL[status];
 }
 
-export function formatValue(value: number | null, unit: string): string {
-  if (value === null) return "No data yet";
-  const n = value.toLocaleString("en-US", { maximumFractionDigits: Math.abs(value) >= 100 ? 0 : 2 });
-  if (!unit || unit === "cost") return n;
-  return unit === "%" ? `${n}%` : `${n} ${unit}`;
-}
-
 /** "2 live, 1 partial, 3 no data yet" across the owners of one KPI. */
 export function countsText(c: KpiDef["counts"]): string {
   const got = (["live", "partial", "no_data"] as const).filter((k) => (c?.[k] ?? 0) > 0).map((k) => `${c![k]} ${STATUS_LABEL[k].toLowerCase()}`);

@@ -5,7 +5,9 @@
  * server's fixed rule (routes/focus.py) and the page says how it was computed. Reads only: nothing here writes to a
  * PLC, MES or CMMS, and no AI writes any of it.
  */
+import { minutesText } from "@/features/metric-source/format";
 import Link from "next/link";
+import { MetricValue } from "@/components/metric/metric-value";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, ButtonLink, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -13,7 +15,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
 import { getFocusHome } from "./api";
 import { RESULTS_HREF, lineMainHref } from "./items";
-import { changeLabel, changeTone, dayLabel, formatValue, isWeek, percentChange, severityLabel, windowLabel } from "./logic";
+import { changeLabel, changeTone, dayLabel, isWeek, percentChange, severityLabel, windowLabel } from "./logic";
 import type { FocusFixFirst, FocusHome as Home, FocusNumber, FocusOpenStop } from "./types";
 
 const enc = encodeURIComponent;
@@ -30,6 +32,7 @@ function Change({ n, base }: { n: FocusNumber; base?: string }) {
 }
 
 function OneNumber({ home }: { home: Home }) {
+  const read = (n: FocusNumber, value: number | null) => <MetricValue kpi={n.key} unit={n.unit} value={value} period={home.week.label} />;
   const [downtime, ...rest] = home.numbers;
   const weekly = isWeek(home.week);
   const baseWord = weekly ? "baseline week" : "baseline";
@@ -38,17 +41,17 @@ function OneNumber({ home }: { home: Home }) {
       <div className="grid gap-0 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div className="border-b border-line px-4 py-4 lg:border-b-0 lg:border-r">
           <p id="focus-number" className="text-xs font-medium text-ink-muted">{downtime.label}</p>
-          <p className="mt-1 text-4xl font-semibold tabular-nums text-ink">{formatValue(downtime.this_week, downtime.unit)}</p>
+          <p className="mt-1 text-4xl font-semibold tabular-nums text-ink">{read(downtime, downtime.this_week)}</p>
           <p className="mt-1 text-sm text-ink-muted">
-            {weekly ? "Baseline week" : "Baseline"} <span className="tabular-nums text-ink">{formatValue(downtime.baseline_week, downtime.unit)}</span>
+            {weekly ? "Baseline week" : "Baseline"} <span className="tabular-nums text-ink">{read(downtime, downtime.baseline_week)}</span>
           </p>
           <div className="mt-2"><Change n={downtime} base={baseWord} /></div>
         </div>
         {rest.map((n, i) => (
           <div key={n.key} className={i === 0 ? "border-b border-line px-4 py-4 lg:border-b-0 lg:border-r" : "px-4 py-4"}>
             <p className="text-xs font-medium text-ink-muted">{n.label}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{formatValue(n.this_week, n.unit)}</p>
-            <p className="mt-1 text-sm text-ink-muted">{weekly ? "Baseline week" : "Baseline"} <span className="tabular-nums text-ink">{formatValue(n.baseline_week, n.unit)}</span></p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{read(n, n.this_week)}</p>
+            <p className="mt-1 text-sm text-ink-muted">{weekly ? "Baseline week" : "Baseline"} <span className="tabular-nums text-ink">{read(n, n.baseline_week)}</span></p>
             <div className="mt-2"><Change n={n} base={baseWord} /></div>
           </div>
         ))}
@@ -114,7 +117,7 @@ function FixFirst({ rows, rule, window }: { rows: FocusFixFirst[]; rule: string;
                   <span className="font-medium">{f.machine}</span> · <span className={f.basis === "description" ? "" : "font-mono"}>{f.fault}</span>
                 </p>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  <span className="tabular-nums">{f.downtime_minutes.toLocaleString("en-US")} min</span> over {f.stops} {f.stops === 1 ? "stop" : "stops"} · last {dayLabel(f.last_stop)}
+                  <span className="tabular-nums">{minutesText(f.downtime_minutes)}</span> over {f.stops} {f.stops === 1 ? "stop" : "stops"} · last {dayLabel(f.last_stop)}
                   {f.stops >= 2 && <> · <span className="font-medium text-ink">repeats</span></>}
                 </p>
               </div>

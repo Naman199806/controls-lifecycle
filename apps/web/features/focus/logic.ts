@@ -1,26 +1,12 @@
 /** Display helpers for pilot focus (brief 141). Formatting only: every number comes from the server's fixed rule. */
+import { formatMetric } from "../metric-source/format";
 import type { FocusNumber, FocusSetting } from "./types";
-
-const DASH = "—";
-
-function trim(v: number): string {
-  const r = Math.round(v * 10) / 10;
-  return Number.isInteger(r) ? r.toLocaleString("en-US") : r.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-}
-
-/** "212 min", "3.5 stops", "1 stop", or a dash when there is no value (no closed stop for MTTR). */
-export function formatValue(value: number | null, unit: string): string {
-  if (value == null || !Number.isFinite(value)) return DASH;
-  if (unit === "minutes") return `${trim(value)} min`;
-  if (unit === "stops") return `${trim(value)} ${value === 1 ? "stop" : "stops"}`;
-  return `${trim(value)} ${unit}`;
-}
 
 /** "174.4 min less than the baseline week", "1 stop more ...", "Same as the baseline week", "No baseline yet". */
 export function changeLabel(n: FocusNumber, base = "baseline week"): string {
   if (n.baseline_week == null || n.this_week == null || n.change == null) return "No baseline to compare yet";
   if (n.change === 0) return `Same as the ${base}`;
-  const amount = formatValue(Math.abs(n.change), n.unit);
+  const amount = formatMetric(Math.abs(n.change), n.unit);
   return `${amount} ${n.change < 0 ? "less" : "more"} than the ${base}`;
 }
 

@@ -1,4 +1,5 @@
 /** Pure helpers for the contribution pages (brief 229). Nothing here orders or compares people by a number. */
+import { ratioText } from "../metric-source/format";
 import type { Contribution, Metric } from "./types";
 
 export const GROUPS: [string, string][] = [
@@ -26,10 +27,8 @@ export function periodOptions(today: Date): { key: string; label: string }[] {
   return [...out, { key: String(now), label: `Year ${now}` }, { key: String(now - 1), label: `Year ${now - 1}` }];
 }
 
-const pct = (v: number | null | undefined) => (v == null ? "no data yet" : `${Math.round(v * 100)}%`);
-
 /** The short context shown beside each number: workload and how hard their lines are against the plant. */
 export function contextShort(c: Contribution["context"]): string {
   const work = `${c.workload.open_items} open, ${c.workload.lines_owned} line${c.workload.lines_owned === 1 ? "" : "s"} owned`;
-  return [work, ...c.lines.map((l) => `${l.name} OEE ${pct(l.baseline_oee)} vs plant ${pct(l.plant_oee)}`)].join(" · ");
+  return [work, ...c.lines.map((l) => `${l.name} OEE ${ratioText(l.baseline_oee)} vs plant ${ratioText(l.plant_oee)}`)].join(" · ");
 }

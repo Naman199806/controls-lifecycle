@@ -2,6 +2,7 @@
 /** /people/{id}/one-pager: one page for a period, to read, print or export. */
 import Link from "next/link";
 import { useState } from "react";
+import { costText, minutesText } from "@/features/metric-source/format";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, ButtonLink, PageHeader } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -50,8 +51,8 @@ export function OnePagerView({ personId, period, onPeriod }: { personId: string;
       <section aria-label="Top verified wins" className="text-sm">
         <h2 className="font-semibold text-ink">Top verified wins</h2>
         {data.top_wins.length === 0 ? <p className="text-ink-muted">No verified win in this period.</p> : (
-          <ul>{data.top_wins.map((w) => <li key={w.href}><Link href={w.href} className="underline">{w.title}</Link> ({w.role}, {w.on}): {w.minutes_per_month} min a month recovered
-            {w.savings_per_month != null && `, $${w.savings_per_month.toLocaleString("en-US")} a month saved`}</li>)}</ul>
+          <ul>{data.top_wins.map((w) => <li key={w.href}><Link href={w.href} className="underline">{w.title}</Link> ({w.role}, {w.on}): {minutesText(w.minutes_per_month)} a month recovered
+            {w.savings_per_month != null && `, ${costText(w.savings_per_month)} a month saved`}</li>)}</ul>
         )}
       </section>
       <section aria-label="Open goals" className="text-sm">

@@ -3,11 +3,14 @@ import Link from "next/link";
 import { Answer, Details } from "@/components/ui/page-parts";
 import { Explain } from "@/components/ui/explain";
 import { whatToDo } from "@/lib/glossary";
-import { Badge, Card, CardHeader, EmptyState, Stat, Table, Td, Th } from "@/components/ui/primitives";
+import { Badge, Card, CardHeader, EmptyState, Table, Td, Th } from "@/components/ui/primitives";
 import { TrustBadge, TrustNote } from "@/features/data-quality/trust-badge";
 import type { DataQuality } from "@/features/data-quality/types";
 import { OeeTrendChart, ParetoChart } from "./charts";
-import { changeText, formatCount, formatMinutes, formatPct, windowText } from "./logic";
+import { MetricCard } from "@/components/metric/metric-card";
+import { MetricValue } from "@/components/metric/metric-value";
+import { fromRatio, minutesText, ratioText } from "@/features/metric-source/format";
+import { changeText, formatCount, windowText } from "./logic";
 import type { KpiLoss, KpiOee, LineKpis } from "./types";
 
 /** Brief 143 order: the answer (the biggest loss in this period), three key numbers (OEE, availability,
@@ -24,21 +27,31 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
     );
   }
   const i = c.inputs;
+  const owner = { id: data.line.id, name: data.line.name };
+  const period = windowText(data.window);
+  const read = (k: "oee" | "availability" | "performance") => ({
+    kpi: k, value: fromRatio(c[k]), previous: fromRatio(data.previous[k]), owner, period, size: "M" as const,
+  });
   const top = data.top_losses[0] ?? null;
   const oeeAction = whatToDo("oee", c.oee, data.previous.oee, top ? `${top.reason_text ?? top.label}${top.machine_name ? ` on ${top.machine_name}` : ""}` : null);
   return (
     <div className="space-y-4">
       <Answer tone={top ? "bad" : "good"} source={`${windowText(data.window)} · from the line's MES exports, read-only.`}>
-        {top ? <>Most time is lost to {top.reason_text ?? top.label}{top.machine_name ? <> on {top.machine_name}</> : null}: {formatMinutes(top.minutes)} in {top.events} stop{top.events === 1 ? "" : "s"}.</>
+        {top ? <>Most time is lost to {top.reason_text ?? top.label}{top.machine_name ? <> on {top.machine_name}</> : null}: {minutesText(top.minutes)} in {top.events} stop{top.events === 1 ? "" : "s"}.</>
           : "No unplanned stops in this period."}
       </Answer>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label={<><Explain term="oee" /> · {windowText(data.window)} <TrustBadge trust={trust?.kpis.oee} kpi="OEE" /></>} value={formatPct(c.oee)} tone={data.change.direction === "down" ? "danger" : undefined}
-          hint={<>{changeText(data.change)}{oeeAction && <span data-what-to-do className="mt-1 block text-ink">What to do: {oeeAction}</span>}</>} />
-        <Stat label={<><Explain term="availability" /> · {windowText(data.window)} <TrustBadge trust={trust?.kpis.availability} kpi="Availability" /></>} value={formatPct(c.availability)}
-          hint={`${formatMinutes(i.unplanned_downtime_minutes)} unplanned down of ${formatMinutes(i.planned_production_minutes)}`} />
-        <Stat label={<><Explain term="performance" /> · {windowText(data.window)} <TrustBadge trust={trust?.kpis.performance} kpi="Performance" /></>} value={formatPct(c.performance)}
-          hint={`${formatMinutes(i.ideal_output_minutes)} ideal output in ${formatMinutes(i.run_minutes)} run`} />
+        <MetricCard {...read("oee")} previous={null} change={{ text: changeText(data.change), tone: data.change.direction === "down" ? "danger" : "neutral" }}
+          tone={data.change.direction === "down" ? "danger" : undefined} context={Boolean(lineId)}
+          label={<><Explain term="oee" /> · {period} <TrustBadge trust={trust?.kpis.oee} kpi="OEE" /></>}>
+          {oeeAction && <span data-what-to-do className="block text-ink">What to do: {oeeAction}</span>}
+        </MetricCard>
+        <MetricCard {...read("availability")} label={<><Explain term="availability" /> · {period} <TrustBadge trust={trust?.kpis.availability} kpi="Availability" /></>}>
+          <MetricValue kpi="downtime_minutes" value={i.unplanned_downtime_minutes} owner={owner} period={period} /> unplanned down of {minutesText(i.planned_production_minutes)}
+        </MetricCard>
+        <MetricCard {...read("performance")} label={<><Explain term="performance" /> · {period} <TrustBadge trust={trust?.kpis.performance} kpi="Performance" /></>}>
+          {minutesText(i.ideal_output_minutes)} ideal output in {minutesText(i.run_minutes)} run
+        </MetricCard>
       </div>
       {lineId && trust && (["oee", "availability", "performance", "quality"] as const).some((k) => trust.kpis[k].status === "check") && (
         <div className="rounded-lg border border-line bg-surface px-4 py-3 shadow-card" data-trust-warning>
@@ -55,7 +68,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <TopLosses losses={data.top_losses} />
         <Card>
-          <CardHeader title="Downtime by reason" subtitle={<>Unplanned only · {formatMinutes(data.planned_downtime_minutes)} <Explain term="planned_stop" /> time excluded</>} />
+          <CardHeader title="Downtime by reason" subtitle={<>Unplanned only · {minutesText(data.planned_downtime_minutes)} <Explain term="planned_stop" /> time excluded</>} />
           <div className="px-4 py-3">
             {data.pareto_reason.length ? <ParetoChart losses={data.pareto_reason} /> : <p className="text-sm text-ink-muted">No unplanned stops in this period.</p>}
           </div>
@@ -65,7 +78,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
       <Details hint="OEE per day, downtime by machine, by shift, reliability, how it is computed">
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>
-          <CardHeader title="OEE per day" subtitle={`${windowText(data.window)} · previous period ${formatPct(data.previous.oee)}`} />
+          <CardHeader title="OEE per day" subtitle={`${windowText(data.window)} · previous period ${ratioText(data.previous.oee)}`} />
           <div className="px-2 py-3 sm:px-4">
             {data.trend.length ? <OeeTrendChart days={data.trend} /> : <p className="text-sm text-ink-muted">No production counts in this period.</p>}
           </div>
@@ -85,8 +98,8 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
           <h2 className="text-sm font-semibold text-ink">Machine reliability</h2>
           <MobileCards rows={data.reliability.map((r) => ({
             key: r.machine_id, title: r.machine_name ?? r.machine_id, href: `/machines/${encodeURIComponent(r.machine_id)}`,
-            cells: [["Failures", String(r.failures)], ["Unplanned down", formatMinutes(r.downtime_minutes)],
-              ["MTBF", r.mtbf_minutes == null ? "No failures" : formatMinutes(r.mtbf_minutes)], ["MTTR", formatMinutes(r.mttr_minutes)]],
+            cells: [["Failures", String(r.failures)], ["Unplanned down", minutesText(r.downtime_minutes)],
+              ["MTBF", r.mtbf_minutes == null ? "No failures" : minutesText(r.mtbf_minutes)], ["MTTR", minutesText(r.mttr_minutes)]],
           }))} />
           <div className="hidden md:block"><Table>
             <thead><tr><Th>Machine</Th><Th className="text-right">Failures</Th><Th className="text-right">Unplanned down</Th><Th className="text-right"><Explain term="mtbf" /></Th><Th className="text-right"><Explain term="mttr" /></Th></tr></thead>
@@ -95,9 +108,9 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
                 <tr key={r.machine_id}>
                   <Td><Link href={`/machines/${encodeURIComponent(r.machine_id)}`} className="hover:underline">{r.machine_name ?? r.machine_id}</Link></Td>
                   <Td className="text-right tabular-nums">{r.failures}</Td>
-                  <Td className="text-right tabular-nums">{formatMinutes(r.downtime_minutes)}</Td>
-                  <Td className="text-right tabular-nums" title={r.formula.mtbf}>{r.mtbf_minutes == null ? "No failures" : formatMinutes(r.mtbf_minutes)}</Td>
-                  <Td className="text-right tabular-nums" title={r.formula.mttr}>{formatMinutes(r.mttr_minutes)}</Td>
+                  <Td className="text-right tabular-nums">{minutesText(r.downtime_minutes)}</Td>
+                  <Td className="text-right tabular-nums" title={r.formula.mtbf}>{r.mtbf_minutes == null ? "No failures" : minutesText(r.mtbf_minutes)}</Td>
+                  <Td className="text-right tabular-nums" title={r.formula.mttr}>{minutesText(r.mttr_minutes)}</Td>
                 </tr>
               ))}
             </tbody>
@@ -105,7 +118,7 @@ export function LineKpiView({ data, trust, lineId }: { data: LineKpis; trust?: D
         </section>
       )}
 
-      <p className="text-sm text-ink-muted"><Explain term="quality" /> {formatPct(c.quality)}: {formatCount(i.good_count)} good · {formatCount(i.scrap_count)} scrap.</p>
+      <p className="text-sm text-ink-muted"><Explain term="quality" /> <MetricValue kpi="quality" value={fromRatio(c.quality)} owner={owner} period={period} />: {formatCount(i.good_count)} good · {formatCount(i.scrap_count)} scrap.</p>
       <HowComputed oee={c} />
       </Details>
     </div>
@@ -127,7 +140,7 @@ function TopLosses({ losses }: { losses: KpiLoss[] }) {
                 </div>
                 <div className="truncate text-xs text-ink-muted">{[l.reason_code, l.reason_text].filter(Boolean).join(" · ") || "No reason given"}</div>
               </div>
-              <span className="text-sm tabular-nums text-ink">{formatMinutes(l.minutes)}</span>
+              <span className="text-sm tabular-nums text-ink">{minutesText(l.minutes)}</span>
               <span className="w-16 text-xs tabular-nums text-ink-muted">{l.events} stop{l.events === 1 ? "" : "s"}</span>
               {l.machine_href && (
                 <Link href={`${l.machine_href}#risk`} className="flex min-h-10 items-center text-xs text-ink-muted hover:text-ink hover:underline">
@@ -148,9 +161,9 @@ function OeeTable({ title, rows }: { title: string; rows: KpiOee[] }) {
       <h2 className="text-sm font-semibold text-ink">{title}</h2>
       <MobileCards rows={rows.map((r) => ({
         key: r.key, title: r.label,
-        cells: [["OEE", formatPct(r.oee)], ["Availability", formatPct(r.availability)], ["Performance", formatPct(r.performance)],
-          ["Quality", formatPct(r.quality)], ["Good / scrap", `${formatCount(r.inputs.good_count)} / ${formatCount(r.inputs.scrap_count)}`],
-          ["Unplanned down", formatMinutes(r.inputs.unplanned_downtime_minutes)]],
+        cells: [["OEE", ratioText(r.oee)], ["Availability", ratioText(r.availability)], ["Performance", ratioText(r.performance)],
+          ["Quality", ratioText(r.quality)], ["Good / scrap", `${formatCount(r.inputs.good_count)} / ${formatCount(r.inputs.scrap_count)}`],
+          ["Unplanned down", minutesText(r.inputs.unplanned_downtime_minutes)]],
       }))} />
       <div className="hidden md:block"><Table>
         <thead>
@@ -160,13 +173,13 @@ function OeeTable({ title, rows }: { title: string; rows: KpiOee[] }) {
           {rows.map((r) => (
             <tr key={r.key}>
               <Td className="font-medium">{r.label}</Td>
-              <Td className="text-right font-semibold tabular-nums" title={r.formula.oee}>{formatPct(r.oee)}</Td>
-              <Td className="text-right tabular-nums" title={r.formula.availability}>{formatPct(r.availability)}</Td>
-              <Td className="text-right tabular-nums" title={r.formula.performance}>{formatPct(r.performance)}</Td>
-              <Td className="text-right tabular-nums" title={r.formula.quality}>{formatPct(r.quality)}</Td>
+              <Td className="text-right font-semibold tabular-nums" title={r.formula.oee}>{ratioText(r.oee)}</Td>
+              <Td className="text-right tabular-nums" title={r.formula.availability}>{ratioText(r.availability)}</Td>
+              <Td className="text-right tabular-nums" title={r.formula.performance}>{ratioText(r.performance)}</Td>
+              <Td className="text-right tabular-nums" title={r.formula.quality}>{ratioText(r.quality)}</Td>
               <Td className="text-right tabular-nums">{formatCount(r.inputs.good_count)}</Td>
               <Td className="text-right tabular-nums">{formatCount(r.inputs.scrap_count)}</Td>
-              <Td className="text-right tabular-nums">{formatMinutes(r.inputs.unplanned_downtime_minutes)}</Td>
+              <Td className="text-right tabular-nums">{minutesText(r.inputs.unplanned_downtime_minutes)}</Td>
             </tr>
           ))}
         </tbody>
