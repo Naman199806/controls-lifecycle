@@ -28,7 +28,7 @@ export function KpiPage({ kpiKey }: { kpiKey: string }) {
     ["Unit and direction", `${kpi.unit || "number"}, ${goodText(kpi.direction).toLowerCase()}`],
     ["Measured per", `${kpi.owner_kinds.join(", ")}; by day and by week`],
     ["Source", <span key="s" data-testid="citation">{kpi.source}</span>],
-    ["Data needed", <span key="d">{kpi.data_needed}. <Link className="underline" href={kpi.module_href}>{kpi.module_name}</Link></span>],
+    ["Data needed", <span key="d">{kpi.data_needed}. {kpi.module_href ? <Link className="underline" href={kpi.module_href}>{kpi.module_name}</Link> : kpi.module_name}</span>],
   ];
   return (
     <div data-testid="kpi-page">

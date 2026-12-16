@@ -27,7 +27,7 @@ MODULES = {
     "process": ("Process parameters", "/lines"),
     "projects": ("Projects", "/projects"),
     "department_work": ("Department work", "/tickets"),
-    "goals": ("Goals", "/goals"),
+    "goals": ("Goals", ""),  # no link until the goals pages (brief 225) exist: /goals is a 404 today
     "not_connected": ("a source not connected yet", "/settings/integrations"),
 }
 

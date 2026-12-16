@@ -35,9 +35,9 @@ test.describe("kpi library", () => {
     await page.getByRole("button", { name: "New custom KPI" }).click();
     const form = page.getByTestId("custom-form");
     await form.getByLabel("Name").fill("Scrap per good unit");
-    await form.getByLabel("Department").selectOption("quality");
+    await form.getByRole("combobox", { name: "Department", exact: true }).selectOption("quality");
     await form.getByRole("combobox", { name: "Measure", exact: true }).selectOption("scrap_count");
-    await form.getByRole("combobox", { name: "Divided by" }).selectOption("good_count");
+    await form.getByRole("combobox", { name: "Divided by", exact: true }).selectOption("good_count");
     await expect(form.getByRole("button", { name: "Preview last month" })).toBeDisabled();
     await form.getByLabel(/Written definition/).fill("Scrapped units for each good unit.");
     await form.getByRole("button", { name: "Preview last month" }).click();

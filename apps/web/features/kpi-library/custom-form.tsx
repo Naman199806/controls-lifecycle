@@ -34,7 +34,7 @@ export function CustomForm({ library, onSaved, onCancel }: { library: Library; o
       <div className="grid gap-3 p-4 sm:grid-cols-2">
         <Field label="Name"><Input value={form.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} /></Field>
         <Field label="Department">
-          <Select value={form.department_key} onChange={(e) => set({ department_key: e.target.value })}>
+          <Select aria-label="Department" value={form.department_key} onChange={(e) => set({ department_key: e.target.value })}>
             {library.departments.map((d) => <option key={d.key} value={d.key}>{d.name}</option>)}
           </Select>
         </Field>
@@ -44,13 +44,13 @@ export function CustomForm({ library, onSaved, onCancel }: { library: Library; o
           </Field>
         </div>
         <Field label="Calculation">
-          <Select value={form.op} onChange={(e) => set({ op: e.target.value as CustomIn["op"], measures: [] })}>
+          <Select aria-label="Calculation" value={form.op} onChange={(e) => set({ op: e.target.value as CustomIn["op"], measures: [] })}>
             {OPS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>
         </Field>
         {Array.from({ length: slots }, (_, i) => (
           <Field key={i} label={form.op === "ratio" ? (i ? "Divided by" : "Measure") : `Measure ${slots > 1 ? i + 1 : ""}`.trim()}>
-            <Select value={form.measures[i] ?? ""} onChange={(e) => pick(i, e.target.value)}>
+            <Select aria-label={form.op === "ratio" ? (i ? "Divided by" : "Measure") : `Measure ${slots > 1 ? i + 1 : ""}`.trim()} value={form.measures[i] ?? ""} onChange={(e) => pick(i, e.target.value)}>
               <option value="">Pick a measure</option>
               {Object.entries(library.measures).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
             </Select>
@@ -58,12 +58,12 @@ export function CustomForm({ library, onSaved, onCancel }: { library: Library; o
         ))}
         <Field label="Unit (optional)"><Input value={form.unit} maxLength={20} onChange={(e) => set({ unit: e.target.value })} /></Field>
         <Field label="Good direction">
-          <Select value={form.direction} onChange={(e) => set({ direction: e.target.value as CustomIn["direction"] })}>
+          <Select aria-label="Good direction" value={form.direction} onChange={(e) => set({ direction: e.target.value as CustomIn["direction"] })}>
             <option value="up">Higher is better</option><option value="down">Lower is better</option>
           </Select>
         </Field>
         <Field label="Measured per">
-          <Select value={form.owner_kind} onChange={(e) => set({ owner_kind: e.target.value as CustomIn["owner_kind"] })}>
+          <Select aria-label="Measured per" value={form.owner_kind} onChange={(e) => set({ owner_kind: e.target.value as CustomIn["owner_kind"] })}>
             <option value="line">Line</option><option value="machine">Machine</option><option value="department">Department</option>
           </Select>
         </Field>
