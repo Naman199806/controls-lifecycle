@@ -14,7 +14,7 @@ import { listLines, listMachines, listPlants } from "@/features/plants/api";
 import { api, API_CONFIGURED, ApiError } from "@/lib/api";
 import { applyBulk, noticesFor, type Change, type NewTicket, type Notice } from "./logic";
 import {
-  callsFor, mergeList, newTicketBody, ticketFromApi, uploadIdFor, withUploadRetry, type ApiTicket, type Call, type Names,
+  callsFor, loadOrder, mergeRows, newTicketBody, ticketFromApi, uploadIdFor, withUploadRetry, type ApiTicket, type Call, type Names,
 } from "./server-map";
 import type { Attachment, Person, Ticket } from "./types";
 
@@ -42,6 +42,10 @@ export async function plant(): Promise<string | null> {
   return first?.id ?? null;
 }
 
+/** Loads answer in any order: see `loadOrder`. Keys are ticket ids, plus LIST for the list. */
+const order = loadOrder();
+const LIST = "list";
+
 /** Machine and line names for the rows (the API sends ids). Loaded once, in the background. */
 let namesLoading = false;
 async function loadNames(plantId: string) {
@@ -58,10 +62,11 @@ async function loadNames(plantId: string) {
 }
 
 export async function reload(me?: Person): Promise<void> {
+  const started = order.start();
+  const changedSince = (id: string) => order.newer(id, started);
   const plantId = await plant();
   if (!plantId) { set({ ready: true, tickets: [] }); return; }
   try {
-    const prev = new Map(state.tickets.map((t) => [t.id, t]));
     const rows: ApiTicket[] = [];
     let cursor: string | undefined;
     for (let page = 0; page < MAX_PAGES; page++) {
@@ -69,11 +74,12 @@ export async function reload(me?: Person): Promise<void> {
       rows.push(...r.items);
       if (!r.next_cursor) break;
       // brief 220: on first open, show the newest page at once instead of waiting for all of them
-      if (!state.ready) set({ ready: true, tickets: rows.map((a) => ticketFromApi(a, state.names)) });
+      if (!state.ready) set({ ready: true, tickets: mergeRows(state.tickets, rows.map((a) => ticketFromApi(a, state.names)), changedSince) });
       cursor = r.next_cursor;
     }
-    const tickets = rows.map((a) => mergeList(prev.get(a.id), ticketFromApi(a, state.names)));
     const n = await api.get<{ id: string; ticket_id: string; code: string; title: string; text: string; created_at: string; read_at: string | null }[]>("/ticket-notices", { query: { limit: 100 } }).catch(() => []);
+    if (!order.apply(LIST, started)) return; // a list asked for later is already on screen
+    const tickets = mergeRows(state.tickets, rows.map((a) => ticketFromApi(a, state.names)), changedSince);
     set({ ready: true, error: "", tickets, notices: n.map((x) => ({ id: x.id, ticket_id: x.ticket_id, number: x.code, title: x.title, to: me?.id ?? "", at: x.created_at, text: x.text, read: !!x.read_at })) });
     void loadNames(plantId);
   } catch (e) { set({ ready: true, error: message(e) }); }
@@ -81,10 +87,12 @@ export async function reload(me?: Person): Promise<void> {
 
 /** Open one ticket: its timeline, files, links and followers. */
 export async function loadTicket(id: string): Promise<void> {
+  const started = order.start();
   try {
     const a = await api.get<ApiTicket>(`/tickets/${encodeURIComponent(id)}`);
-    put(ticketFromApi(a, state.names));
+    if (order.apply(id, started)) put(ticketFromApi(a, state.names));
   } catch (e) {
+    if (!order.apply(id, started)) return;
     if (e instanceof ApiError && e.status === 404) set({ tickets: state.tickets.filter((t) => t.id !== id) }); // gone, or restricted to someone else
     else set({ error: message(e) });
   }
@@ -130,6 +138,7 @@ export function actServer(ids: string[], change: Change, me: Person, people: Per
   const res = applyBulk(before, new Set(ids), change, me, at, uid);
   const changed = res.tickets.filter((t, i) => t !== before[i]);
   set({ tickets: res.tickets, error: "" });
+  for (const t of changed) order.apply(t.id, order.start()); // answers asked for before this change no longer apply
   const notes: Notice[] = [];
   res.tickets.forEach((t, i) => { if (t !== before[i]) notes.push(...noticesFor(before[i], t, change, me, at, uid)); });
   void (async () => {
@@ -156,6 +165,7 @@ export async function createServer(n: NewTicket, me: Person): Promise<Ticket> {
   for (const f of n.attachments ?? []) { try { await uploadFile(made.id, f, me); } catch (e) { set({ error: `The ticket was made, but ${f.name} did not upload: ${message(e)}` }); } }
   const full = await api.get<ApiTicket>(`/tickets/${encodeURIComponent(made.id)}`);
   const t = ticketFromApi(full, state.names);
+  order.apply(t.id, order.start());
   put(t);
   return t;
 }
