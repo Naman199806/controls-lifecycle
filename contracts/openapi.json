@@ -59246,6 +59246,81 @@
         "title": "RecentOut",
         "type": "object"
       },
+      "RecentStop": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "fault_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault Code"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None while the stop is still running",
+            "title": "Minutes"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason a person gave, if any; never guessed",
+            "title": "Reason"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "stop_id": {
+            "title": "Stop Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stop_id",
+          "started_at",
+          "ended_at",
+          "minutes",
+          "fault_code",
+          "reason",
+          "planned"
+        ],
+        "title": "RecentStop",
+        "type": "object"
+      },
       "RecipientIn": {
         "properties": {
           "supplier_id": {
@@ -115202,6 +115277,65 @@
           }
         },
         "summary": "Machine Queue",
+        "tags": [
+          "stop-reasons"
+        ]
+      }
+    },
+    "/machines/{machine_id}/stops": {
+      "get": {
+        "operationId": "recent_stops_machines__machine_id__stops_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 31,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecentStop"
+                  },
+                  "title": "Response Recent Stops Machines  Machine Id  Stops Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recent Stops",
         "tags": [
           "stop-reasons"
         ]

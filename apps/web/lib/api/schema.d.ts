@@ -7442,6 +7442,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/machines/{machine_id}/stops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent Stops */
+        get: operations["recent_stops_machines__machine_id__stops_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/machines/{machine_id}/troubleshoot": {
         parameters: {
             query?: never;
@@ -34743,6 +34760,32 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** RecentStop */
+        RecentStop: {
+            /** Ended At */
+            ended_at: string | null;
+            /** Fault Code */
+            fault_code: string | null;
+            /**
+             * Minutes
+             * @description None while the stop is still running
+             */
+            minutes: number | null;
+            /** Planned */
+            planned: boolean;
+            /**
+             * Reason
+             * @description The reason a person gave, if any; never guessed
+             */
+            reason: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Stop Id */
+            stop_id: string;
+        };
         /** RecipientIn */
         RecipientIn: {
             /**
@@ -61207,6 +61250,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StopQueueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recent_stops_machines__machine_id__stops_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentStop"][];
                 };
             };
             /** @description Validation Error */
