@@ -99,7 +99,7 @@ test.describe("changeover on the floor", () => {
   test("the floor home leads to the changeover screen", async ({ page }) => {
     await page.goto("/floor");
     await page.getByTestId("floor-changeover-tile").click();
-    await page.getByTestId("changeover-choose").getByRole("link").first().click();
+    await page.getByTestId("changeover-choose").getByRole("listitem").getByRole("link").first().click();   // not "Back to floor home", which renders before the lines load
     await expect(page.getByRole("heading", { level: 1, name: /Changeover/ })).toBeVisible();
   });
 });

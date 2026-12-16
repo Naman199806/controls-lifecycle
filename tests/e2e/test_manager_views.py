@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import sys
+import traceback
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -140,6 +141,9 @@ def test_manager_views_end_to_end(engine, monkeypatch):
 
     assert as_("mgr").put("/my-team/weekly-note", json={"enabled": True}).json() == {"enabled": True}
     assert as_("mgr").get("/my-team").json()["weekly_note"] is True
+    real_log = job.logs.log_event                                             # the job logs only the error class:
+    monkeypatch.setattr(job.logs, "log_event", lambda event, *a, **k: (       # show the traceback when this fails
+        traceback.print_exc() if event.endswith("_failed") else None, real_log(event, *a, **k))[-1])
     stats = job.tick_all(engine, at=NOW, sink_factory=MemorySinks())
     assert stats.get("notes") == 1 and not stats.get("note_errors"), stats
     with engine.begin() as c:
