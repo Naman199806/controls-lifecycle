@@ -2201,6 +2201,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/department-work/kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Kinds */
+        get: operations["list_kinds_department_work_kinds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/department-work/{ticket_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Request */
+        get: operations["get_request_department_work__ticket_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/department-work/{ticket_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_department_work__ticket_id__decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/department-work/{ticket_id}/ppap-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ppap Status */
+        post: operations["ppap_status_department_work__ticket_id__ppap_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/department-work/{ticket_id}/project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idea To Project */
+        post: operations["idea_to_project_department_work__ticket_id__project_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/departments/{department_key}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Department Queue */
+        get: operations["department_queue_departments__department_key__work_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/departments/{department_key}/work-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Department Counts */
+        get: operations["department_counts_departments__department_key__work_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/derived-stops/confirm": {
         parameters: {
             query?: never;
@@ -9494,6 +9613,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/department-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Request */
+        post: operations["create_request_plants__plant_id__department_work_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/department-work/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Escalate */
+        post: operations["escalate_plants__plant_id__department_work_escalate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/devices": {
         parameters: {
             query?: never;
@@ -10197,6 +10350,23 @@ export interface paths {
         };
         /** Where Used */
         get: operations["where_used_plants__plant_id__spares_where_used_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/stop-causes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Stop Causes */
+        get: operations["list_stop_causes_plants__plant_id__stop_causes_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12750,6 +12920,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stops/{stop_id}/cause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Tag Stop */
+        put: operations["tag_stop_stops__stop_id__cause_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/stops/{stop_id}/reasons": {
         parameters: {
             query?: never;
@@ -15229,6 +15416,22 @@ export interface components {
             decision: "approved" | "rejected" | "withdrawn";
             /** Note */
             note: string | null;
+        };
+        /** ApprovalTeamOut */
+        ApprovalTeamOut: {
+            /** By Name */
+            by_name: string | null;
+            /** Comment */
+            comment: string | null;
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
         };
         /** ApproveIn */
         ApproveIn: {
@@ -19238,6 +19441,165 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** DepartmentApprovalOut */
+        DepartmentApprovalOut: {
+            /** Pending */
+            pending: string[];
+            /** Source */
+            source: string;
+            /** State */
+            state: string;
+            /** Teams */
+            teams: components["schemas"]["ApprovalTeamOut"][];
+        };
+        /** DepartmentDecisionIn */
+        DepartmentDecisionIn: {
+            /**
+             * Comment
+             * @default
+             */
+            comment: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject" | "changes";
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** DepartmentFieldOut */
+        DepartmentFieldOut: {
+            /** Choices */
+            choices: string[];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Required */
+            required: boolean;
+            /** Type */
+            type: string;
+        };
+        /** DepartmentItemOut */
+        DepartmentItemOut: {
+            /** Age Hours */
+            age_hours: number;
+            /** Author Name */
+            author_name: string;
+            /** Breaches */
+            breaches: number;
+            /** Department Key */
+            department_key: string;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Kind Key */
+            kind_key: string;
+            /** Project Id */
+            project_id: string | null;
+            /**
+             * Sla Due At
+             * Format: date-time
+             */
+            sla_due_at: string;
+            /** Source Ticket Id */
+            source_ticket_id: string | null;
+            ticket: components["schemas"]["TicketOut"];
+        };
+        /** DepartmentKindOut */
+        DepartmentKindOut: {
+            /** Department Key */
+            department_key: string;
+            /** Fields */
+            fields: components["schemas"]["DepartmentFieldOut"][];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Sla Hours */
+            sla_hours: number;
+            /** Team */
+            team: string;
+        };
+        /** DepartmentKindsOut */
+        DepartmentKindsOut: {
+            /** Departments */
+            departments: {
+                [key: string]: string;
+            };
+            /**
+             * Existing Kinds
+             * @description Ticket kinds from before brief 227 and their department
+             */
+            existing_kinds: {
+                [key: string]: string;
+            };
+            /** Kinds */
+            kinds: components["schemas"]["DepartmentKindOut"][];
+        };
+        /** DepartmentQueueOut */
+        DepartmentQueueOut: {
+            /** Items */
+            items: components["schemas"]["DepartmentItemOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** DepartmentRequestIn */
+        DepartmentRequestIn: {
+            /** Form */
+            form?: {
+                [key: string]: string;
+            };
+            /**
+             * Kind Key
+             * @enum {string}
+             */
+            kind_key: "eng_change" | "standard_work" | "cycle_time_study" | "ci_idea" | "kaizen" | "a3" | "npi_issue" | "ppap_item" | "gate_review" | "escalation";
+            /** Line Id */
+            line_id?: string | null;
+            /** Machine Id */
+            machine_id?: string | null;
+            owner?: components["schemas"]["api__routes__tickets__PersonIn"] | null;
+            /** Source Ticket Id */
+            source_ticket_id?: string | null;
+            /** Your Name */
+            your_name: string;
+        };
+        /** DepartmentRequestOut */
+        DepartmentRequestOut: {
+            /** Age Hours */
+            age_hours: number;
+            approval: components["schemas"]["DepartmentApprovalOut"] | null;
+            /** Author Name */
+            author_name: string;
+            /** Breaches */
+            breaches: number;
+            /** Department Key */
+            department_key: string;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Kind Key */
+            kind_key: string;
+            outcome: components["schemas"]["IdeaOutcomeOut"] | null;
+            /** Project Id */
+            project_id: string | null;
+            /**
+             * Sla Due At
+             * Format: date-time
+             */
+            sla_due_at: string;
+            /** Source Ticket Id */
+            source_ticket_id: string | null;
+            ticket: components["schemas"]["TicketOut"];
+        };
         /** Derived */
         Derived: {
             /** Field */
@@ -22623,6 +22985,32 @@ export interface components {
             stewards: components["schemas"]["StewardsOut"];
             /** Waiting On Me */
             waiting_on_me: number;
+        };
+        /** IdeaOutcomeOut */
+        IdeaOutcomeOut: {
+            /** Minutes Per Month */
+            minutes_per_month: number | null;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Project Status */
+            project_status: string;
+            /** Savings Per Month */
+            savings_per_month: number | null;
+            /**
+             * State
+             * @description verified, or no_data until the finished project has a measured result
+             */
+            state: string;
+        };
+        /** IdeaProjectIn */
+        IdeaProjectIn: {
+            /** Line Id */
+            line_id?: string | null;
+            /** Your Name */
+            your_name: string;
         };
         /** ImpactCheck */
         ImpactCheck: {
@@ -33090,6 +33478,16 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** PpapStatusIn */
+        PpapStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "approved" | "rejected";
+            /** Your Name */
+            your_name: string;
+        };
         /** PrefIO */
         PrefIO: {
             /** Channels */
@@ -39986,6 +40384,21 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** StopCauseIn */
+        StopCauseIn: {
+            /**
+             * Department Key
+             * @description null clears the tag
+             */
+            department_key?: ("quality" | "controls" | "process_engineering") | null;
+            /**
+             * Segment
+             * @default 0
+             */
+            segment: number;
+            /** Your Name */
+            your_name: string;
+        };
         /** StopCoverageOut */
         StopCoverageOut: {
             /**
@@ -40116,6 +40529,31 @@ export interface components {
             observed_minutes: number;
             /** Reason Code */
             reason_code?: string | null;
+        };
+        /** StopPartOut */
+        StopPartOut: {
+            /** Department Key */
+            department_key: string | null;
+            /** Line Name */
+            line_name: string;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason: string | null;
+            /** Segment */
+            segment: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Stop Id
+             * Format: uuid
+             */
+            stop_id: string;
         };
         /** StopQueueItem */
         StopQueueItem: {
@@ -43224,6 +43662,25 @@ export interface components {
             /** Wires */
             wires: components["schemas"]["Wire"][];
         };
+        /** WorkCountsOut */
+        WorkCountsOut: {
+            /** Breached */
+            breached: number;
+            /** By Kind */
+            by_kind: {
+                [key: string]: number;
+            };
+            /** Cause Minutes */
+            cause_minutes: number;
+            /** Closed */
+            closed: number;
+            /** Department Key */
+            department_key: string;
+            /** Open */
+            open: number;
+            /** Opened */
+            opened: number;
+        };
         /** WorkItemIn */
         WorkItemIn: {
             /** Body */
@@ -43441,6 +43898,11 @@ export interface components {
             spend: components["schemas"]["Range"];
             /** Year */
             year: number;
+        };
+        /** YourNameIn */
+        YourNameIn: {
+            /** Your Name */
+            your_name: string;
         };
         /** ImportIn */
         api__routes__bulletins__ImportIn: {
@@ -49851,6 +50313,231 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CopilotResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_kinds_department_work_kinds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentKindsOut"];
+                };
+            };
+        };
+    };
+    get_request_department_work__ticket_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_department_work__ticket_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ppap_status_department_work__ticket_id__ppap_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PpapStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    idea_to_project_department_work__ticket_id__project_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdeaProjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    department_queue_departments__department_key__work_get: {
+        parameters: {
+            query: {
+                plant_id: string;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                department_key: "plant_leadership" | "production" | "maintenance" | "quality" | "controls" | "process_engineering" | "continuous_improvement" | "npi";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentQueueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    department_counts_departments__department_key__work_counts_get: {
+        parameters: {
+            query: {
+                plant_id: string;
+                since?: string | null;
+            };
+            header?: never;
+            path: {
+                department_key: "plant_leadership" | "production" | "maintenance" | "quality" | "controls" | "process_engineering" | "continuous_improvement" | "npi";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkCountsOut"];
                 };
             };
             /** @description Validation Error */
@@ -65609,6 +66296,76 @@ export interface operations {
             };
         };
     };
+    create_request_plants__plant_id__department_work_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    escalate_plants__plant_id__department_work_escalate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YourNameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentQueueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_plant_devices_plants__plant_id__devices_get: {
         parameters: {
             query?: {
@@ -67173,6 +67930,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WhereUsedOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_stop_causes_plants__plant_id__stop_causes_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopPartOut"][];
                 };
             };
             /** @description Validation Error */
@@ -72667,6 +73458,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StopReasonSyncOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tag_stop_stops__stop_id__cause_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopCauseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

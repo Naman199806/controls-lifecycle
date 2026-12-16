@@ -3604,6 +3604,54 @@
         "title": "ApprovalOut",
         "type": "object"
       },
+      "ApprovalTeamOut": {
+        "properties": {
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "name",
+          "state",
+          "by_name",
+          "comment"
+        ],
+        "title": "ApprovalTeamOut",
+        "type": "object"
+      },
       "ApproveIn": {
         "properties": {
           "confirm": {
@@ -15116,6 +15164,477 @@
         "title": "DeliveryPage",
         "type": "object"
       },
+      "DepartmentApprovalOut": {
+        "properties": {
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pending",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalTeamOut"
+            },
+            "title": "Teams",
+            "type": "array"
+          }
+        },
+        "required": [
+          "state",
+          "pending",
+          "source",
+          "teams"
+        ],
+        "title": "DepartmentApprovalOut",
+        "type": "object"
+      },
+      "DepartmentDecisionIn": {
+        "properties": {
+          "comment": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject",
+              "changes"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "team_id",
+          "decision"
+        ],
+        "title": "DepartmentDecisionIn",
+        "type": "object"
+      },
+      "DepartmentFieldOut": {
+        "properties": {
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "required",
+          "type",
+          "choices"
+        ],
+        "title": "DepartmentFieldOut",
+        "type": "object"
+      },
+      "DepartmentItemOut": {
+        "properties": {
+          "age_hours": {
+            "title": "Age Hours",
+            "type": "integer"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "breaches": {
+            "title": "Breaches",
+            "type": "integer"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Details",
+            "type": "object"
+          },
+          "kind_key": {
+            "title": "Kind Key",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "sla_due_at": {
+            "format": "date-time",
+            "title": "Sla Due At",
+            "type": "string"
+          },
+          "source_ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ticket Id"
+          },
+          "ticket": {
+            "$ref": "#/components/schemas/TicketOut"
+          }
+        },
+        "required": [
+          "ticket",
+          "kind_key",
+          "department_key",
+          "details",
+          "sla_due_at",
+          "breaches",
+          "age_hours",
+          "source_ticket_id",
+          "project_id",
+          "author_name"
+        ],
+        "title": "DepartmentItemOut",
+        "type": "object"
+      },
+      "DepartmentKindOut": {
+        "properties": {
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentFieldOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "sla_hours": {
+            "title": "Sla Hours",
+            "type": "integer"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "department_key",
+          "team",
+          "sla_hours",
+          "fields"
+        ],
+        "title": "DepartmentKindOut",
+        "type": "object"
+      },
+      "DepartmentKindsOut": {
+        "properties": {
+          "departments": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Departments",
+            "type": "object"
+          },
+          "existing_kinds": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Ticket kinds from before brief 227 and their department",
+            "title": "Existing Kinds",
+            "type": "object"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentKindOut"
+            },
+            "title": "Kinds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "departments",
+          "kinds",
+          "existing_kinds"
+        ],
+        "title": "DepartmentKindsOut",
+        "type": "object"
+      },
+      "DepartmentQueueOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "DepartmentQueueOut",
+        "type": "object"
+      },
+      "DepartmentRequestIn": {
+        "properties": {
+          "form": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 10,
+            "title": "Form",
+            "type": "object"
+          },
+          "kind_key": {
+            "enum": [
+              "eng_change",
+              "standard_work",
+              "cycle_time_study",
+              "ci_idea",
+              "kaizen",
+              "a3",
+              "npi_issue",
+              "ppap_item",
+              "gate_review",
+              "escalation"
+            ],
+            "title": "Kind Key",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ticket Id"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "kind_key"
+        ],
+        "title": "DepartmentRequestIn",
+        "type": "object"
+      },
+      "DepartmentRequestOut": {
+        "properties": {
+          "age_hours": {
+            "title": "Age Hours",
+            "type": "integer"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "breaches": {
+            "title": "Breaches",
+            "type": "integer"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Details",
+            "type": "object"
+          },
+          "kind_key": {
+            "title": "Kind Key",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdeaOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "sla_due_at": {
+            "format": "date-time",
+            "title": "Sla Due At",
+            "type": "string"
+          },
+          "source_ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ticket Id"
+          },
+          "ticket": {
+            "$ref": "#/components/schemas/TicketOut"
+          }
+        },
+        "required": [
+          "ticket",
+          "kind_key",
+          "department_key",
+          "details",
+          "sla_due_at",
+          "breaches",
+          "age_hours",
+          "source_ticket_id",
+          "project_id",
+          "author_name",
+          "approval",
+          "outcome"
+        ],
+        "title": "DepartmentRequestOut",
+        "type": "object"
+      },
       "Derived": {
         "properties": {
           "field": {
@@ -24448,6 +24967,82 @@
           "covering_note"
         ],
         "title": "HubOut",
+        "type": "object"
+      },
+      "IdeaOutcomeOut": {
+        "properties": {
+          "minutes_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Per Month"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "project_status": {
+            "title": "Project Status",
+            "type": "string"
+          },
+          "savings_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Savings Per Month"
+          },
+          "state": {
+            "description": "verified, or no_data until the finished project has a measured result",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "project_status",
+          "state",
+          "minutes_per_month",
+          "savings_per_month"
+        ],
+        "title": "IdeaOutcomeOut",
+        "type": "object"
+      },
+      "IdeaProjectIn": {
+        "properties": {
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "IdeaProjectIn",
         "type": "object"
       },
       "ImpactCheck": {
@@ -54400,6 +54995,33 @@
         "title": "PostOut",
         "type": "object"
       },
+      "PpapStatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "submitted",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "status"
+        ],
+        "title": "PpapStatusIn",
+        "type": "object"
+      },
       "PrefIO": {
         "properties": {
           "channels": {
@@ -74028,6 +74650,45 @@
         "title": "StockPage",
         "type": "object"
       },
+      "StopCauseIn": {
+        "properties": {
+          "department_key": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quality",
+                  "controls",
+                  "process_engineering"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null clears the tag",
+            "title": "Department Key"
+          },
+          "segment": {
+            "default": 0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Segment",
+            "type": "integer"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "StopCauseIn",
+        "type": "object"
+      },
       "StopCoverageOut": {
         "properties": {
           "by_shift": {
@@ -74346,6 +75007,77 @@
           "mean_minutes"
         ],
         "title": "StopMode",
+        "type": "object"
+      },
+      "StopPartOut": {
+        "properties": {
+          "department_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "stop_id": {
+            "format": "uuid",
+            "title": "Stop Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stop_id",
+          "segment",
+          "started_at",
+          "line_name",
+          "machine_name",
+          "reason",
+          "minutes",
+          "department_key"
+        ],
+        "title": "StopPartOut",
         "type": "object"
       },
       "StopQueueItem": {
@@ -82917,6 +83649,52 @@
         "title": "WiringSketch",
         "type": "object"
       },
+      "WorkCountsOut": {
+        "properties": {
+          "breached": {
+            "title": "Breached",
+            "type": "integer"
+          },
+          "by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Kind",
+            "type": "object"
+          },
+          "cause_minutes": {
+            "title": "Cause Minutes",
+            "type": "number"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "opened": {
+            "title": "Opened",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "department_key",
+          "opened",
+          "closed",
+          "open",
+          "breached",
+          "by_kind",
+          "cause_minutes"
+        ],
+        "title": "WorkCountsOut",
+        "type": "object"
+      },
       "WorkItemIn": {
         "properties": {
           "body": {
@@ -83684,6 +84462,21 @@
           "risk_end"
         ],
         "title": "YearPlan",
+        "type": "object"
+      },
+      "YourNameIn": {
+        "properties": {
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "YourNameIn",
         "type": "object"
       },
       "api__routes__bulletins__ImportIn": {
@@ -96119,6 +96912,398 @@
           }
         },
         "summary": "Copilot Ask"
+      }
+    },
+    "/department-work/kinds": {
+      "get": {
+        "operationId": "list_kinds_department_work_kinds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentKindsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Kinds",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/department-work/{ticket_id}": {
+      "get": {
+        "operationId": "get_request_department_work__ticket_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Request",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/department-work/{ticket_id}/decisions": {
+      "post": {
+        "operationId": "decide_department_work__ticket_id__decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/department-work/{ticket_id}/ppap-status": {
+      "post": {
+        "operationId": "ppap_status_department_work__ticket_id__ppap_status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PpapStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ppap Status",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/department-work/{ticket_id}/project": {
+      "post": {
+        "operationId": "idea_to_project_department_work__ticket_id__project_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdeaProjectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Idea To Project",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/departments/{department_key}/work": {
+      "get": {
+        "operationId": "department_queue_departments__department_key__work_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "department_key",
+            "required": true,
+            "schema": {
+              "enum": [
+                "plant_leadership",
+                "production",
+                "maintenance",
+                "quality",
+                "controls",
+                "process_engineering",
+                "continuous_improvement",
+                "npi"
+              ],
+              "title": "Department Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentQueueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Department Queue",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/departments/{department_key}/work-counts": {
+      "get": {
+        "operationId": "department_counts_departments__department_key__work_counts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "department_key",
+            "required": true,
+            "schema": {
+              "enum": [
+                "plant_leadership",
+                "production",
+                "maintenance",
+                "quality",
+                "controls",
+                "process_engineering",
+                "continuous_improvement",
+                "npi"
+              ],
+              "title": "Department Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkCountsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Department Counts",
+        "tags": [
+          "department-work"
+        ]
       }
     },
     "/derived-stops/confirm": {
@@ -121926,6 +123111,112 @@
         ]
       }
     },
+    "/plants/{plant_id}/department-work": {
+      "post": {
+        "operationId": "create_request_plants__plant_id__department_work_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Request",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/plants/{plant_id}/department-work/escalate": {
+      "post": {
+        "operationId": "escalate_plants__plant_id__department_work_escalate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/YourNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentQueueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Escalate",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
     "/plants/{plant_id}/devices": {
       "get": {
         "operationId": "list_plant_devices_plants__plant_id__devices_get",
@@ -124498,6 +125789,77 @@
         "summary": "Where Used",
         "tags": [
           "spares"
+        ]
+      }
+    },
+    "/plants/{plant_id}/stop-causes": {
+      "get": {
+        "operationId": "list_stop_causes_plants__plant_id__stop_causes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 28,
+              "maximum": 366,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StopPartOut"
+                  },
+                  "title": "Response List Stop Causes Plants  Plant Id  Stop Causes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Stop Causes",
+        "tags": [
+          "department-work"
         ]
       }
     },
@@ -132445,6 +133807,52 @@
         "summary": "Sync",
         "tags": [
           "stop-reasons"
+        ]
+      }
+    },
+    "/stops/{stop_id}/cause": {
+      "put": {
+        "operationId": "tag_stop_stops__stop_id__cause_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stop_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopCauseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tag Stop",
+        "tags": [
+          "department-work"
         ]
       }
     },

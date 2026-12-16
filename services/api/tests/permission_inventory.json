@@ -499,6 +499,24 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /department-work/{ticket_id}/decisions": {
+  "actions": [
+   "tickets.comment"
+  ],
+  "status": "checked"
+ },
+ "POST /department-work/{ticket_id}/ppap-status": {
+  "actions": [
+   "tickets.comment"
+  ],
+  "status": "checked"
+ },
+ "POST /department-work/{ticket_id}/project": {
+  "actions": [
+   "projects.edit"
+  ],
+  "status": "checked"
+ },
  "POST /derived-stops/confirm": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1206,6 +1224,18 @@
  "POST /plants/{plant_id}/book/settings/{type_key}/make-general": {
   "needs": "plant_settings.edit",
   "status": "pending"
+ },
+ "POST /plants/{plant_id}/department-work": {
+  "actions": [
+   "tickets.create"
+  ],
+  "status": "checked"
+ },
+ "POST /plants/{plant_id}/department-work/escalate": {
+  "actions": [
+   "tickets.create"
+  ],
+  "status": "checked"
  },
  "POST /plants/{plant_id}/lines": {
   "status": "scope_only",
@@ -1994,6 +2024,12 @@
  "PUT /sourcing/suppliers/{supplier_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /stops/{stop_id}/cause": {
+  "actions": [
+   "tickets.create"
+  ],
+  "status": "checked"
  },
  "PUT /storerooms/{storeroom_id}/items": {
   "status": "scope_only",
