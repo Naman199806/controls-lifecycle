@@ -8962,6 +8962,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/my-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Lines */
+        get: operations["my_lines_my_lines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-lines/weekly-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Weekly Summary */
+        put: operations["weekly_summary_my_lines_weekly_summary_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-lines/{line_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Line */
+        get: operations["my_line_my_lines__line_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/my-team": {
         parameters: {
             query?: never;
@@ -31571,6 +31622,220 @@ export interface components {
             /** Work Order Ref */
             work_order_ref: string | null;
         };
+        /** MyLineCard */
+        MyLineCard: {
+            biggest_loss: components["schemas"]["MyLineLoss"] | null;
+            changes_waiting: components["schemas"]["MyLineItems"];
+            connect: components["schemas"]["MyLineConnect"] | null;
+            downtime: components["schemas"]["MyLineDowntime"] | null;
+            /** Has Data */
+            has_data: boolean;
+            /** Line Id */
+            line_id: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Name */
+            name: string;
+            oee: components["schemas"]["MyLineOee"] | null;
+            overdue_tickets: components["schemas"]["MyLineItems"];
+            owner: components["schemas"]["MyLineOwner"] | null;
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            projects_at_risk: components["schemas"]["MyLineItems"];
+            /** Score */
+            score: number;
+            /** Stops Waiting */
+            stops_waiting: number;
+            trust: components["schemas"]["MyLineTrust"];
+            /** Why */
+            why: string[];
+        };
+        /** MyLineConnect */
+        MyLineConnect: {
+            /** Href */
+            href: string;
+            /** Message */
+            message: string;
+        };
+        /** MyLineDowntime */
+        MyLineDowntime: {
+            /** Normal Day */
+            normal_day: number | null;
+            /** Today */
+            today: number | null;
+            /** Today Over */
+            today_over: boolean;
+            /** Week */
+            week: number | null;
+            /** Week Normal */
+            week_normal: number | null;
+            /** Week Over */
+            week_over: boolean;
+        };
+        /** MyLineGap */
+        MyLineGap: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Minutes */
+            minutes: number;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** MyLineHandover */
+        MyLineHandover: {
+            /** Notes */
+            notes: components["schemas"]["MyLineNote"][];
+            report: components["schemas"]["MyLineShiftReport"] | null;
+        };
+        /** MyLineItem */
+        MyLineItem: {
+            /** Detail */
+            detail: string;
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** MyLineItems */
+        MyLineItems: {
+            /** Count */
+            count: number;
+            /** Items */
+            items: components["schemas"]["MyLineItem"][];
+        };
+        /** MyLineLoss */
+        MyLineLoss: {
+            /** Label */
+            label: string;
+            /** Machine Id */
+            machine_id: string | null;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Minutes */
+            minutes: number;
+        };
+        /** MyLineNote */
+        MyLineNote: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** From Name */
+            from_name: string | null;
+            /** Incident */
+            incident: string;
+            /** Text */
+            text: string;
+        };
+        /** MyLineOee */
+        MyLineOee: {
+            /** Below */
+            below: boolean;
+            /** Goal */
+            goal: number | null;
+            /** Value */
+            value: number | null;
+        };
+        /** MyLineOut */
+        MyLineOut: {
+            card: components["schemas"]["MyLineCard"];
+            handover: components["schemas"]["MyLineHandover"];
+            /** Normal Rule */
+            normal_rule: string;
+            /** People */
+            people: components["schemas"]["MyLinePerson"][];
+            week: components["schemas"]["MyLineWeek"];
+            /** Wins */
+            wins: components["schemas"]["MyLineWin"][];
+        };
+        /** MyLineOwner */
+        MyLineOwner: {
+            /** Department */
+            department: string | null;
+            /** Name */
+            name: string;
+            /** User Id */
+            user_id: string;
+        };
+        /** MyLinePerson */
+        MyLinePerson: {
+            /** Department */
+            department: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Tie
+             * @enum {string}
+             */
+            tie: "owner" | "solid" | "dotted";
+            /** Title */
+            title: string;
+            /** User Id */
+            user_id: string;
+        };
+        /** MyLineShiftReport */
+        MyLineShiftReport: {
+            /** Id */
+            id: string;
+            /** Lead Notes */
+            lead_notes: string | null;
+            /**
+             * Shift Day
+             * Format: date
+             */
+            shift_day: string;
+            /** Shift Name */
+            shift_name: string;
+            /** Signed Name */
+            signed_name: string | null;
+        };
+        /** MyLineTrust */
+        MyLineTrust: {
+            /** Gaps */
+            gaps: components["schemas"]["MyLineGap"][];
+            /** Label */
+            label: string;
+            /** Minutes Affected */
+            minutes_affected: number;
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "trusted" | "check" | "not_enough_data";
+        };
+        /** MyLineWeek */
+        MyLineWeek: {
+            /** Changeovers */
+            changeovers: number;
+            /** Rounds Late */
+            rounds_late: number;
+            /** Rounds Skipped */
+            rounds_skipped: number;
+        };
+        /** MyLineWin */
+        MyLineWin: {
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Minutes Per Day */
+            minutes_per_day: number | null;
+            /** Title */
+            title: string;
+        };
         /** MyLinesIn */
         MyLinesIn: {
             /** Line Ids */
@@ -31581,6 +31846,27 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "member";
+        };
+        /** MyLinesOut */
+        MyLinesOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Lines */
+            lines: components["schemas"]["MyLineCard"][];
+            /** Normal Rule */
+            normal_rule: string;
+            /** Rule */
+            rule: string;
+            /** Weekly Summary */
+            weekly_summary: boolean;
+        };
+        /** MyLinesWeekly */
+        MyLinesWeekly: {
+            /** Enabled */
+            enabled: boolean;
         };
         /** MySidebarOut */
         MySidebarOut: {
@@ -67770,6 +68056,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MocOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_lines_my_lines_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLinesOut"];
+                };
+            };
+        };
+    };
+    weekly_summary_my_lines_weekly_summary_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyLinesWeekly"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLinesWeekly"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_line_my_lines__line_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLineOut"];
                 };
             };
             /** @description Validation Error */

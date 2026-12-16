@@ -45894,6 +45894,706 @@
         "title": "MovementOut",
         "type": "object"
       },
+      "MyLineCard": {
+        "properties": {
+          "biggest_loss": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineLoss"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes_waiting": {
+            "$ref": "#/components/schemas/MyLineItems"
+          },
+          "connect": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineConnect"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "downtime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineDowntime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_data": {
+            "title": "Has Data",
+            "type": "boolean"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineOee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overdue_tickets": {
+            "$ref": "#/components/schemas/MyLineItems"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineOwner"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "projects_at_risk": {
+            "$ref": "#/components/schemas/MyLineItems"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "stops_waiting": {
+            "title": "Stops Waiting",
+            "type": "integer"
+          },
+          "trust": {
+            "$ref": "#/components/schemas/MyLineTrust"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "name",
+          "plant_id",
+          "plant_name",
+          "owner",
+          "has_data",
+          "connect",
+          "downtime",
+          "oee",
+          "biggest_loss",
+          "stops_waiting",
+          "overdue_tickets",
+          "projects_at_risk",
+          "changes_waiting",
+          "trust",
+          "machine_id",
+          "score",
+          "why"
+        ],
+        "title": "MyLineCard",
+        "type": "object"
+      },
+      "MyLineConnect": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "href"
+        ],
+        "title": "MyLineConnect",
+        "type": "object"
+      },
+      "MyLineDowntime": {
+        "properties": {
+          "normal_day": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Day"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today"
+          },
+          "today_over": {
+            "title": "Today Over",
+            "type": "boolean"
+          },
+          "week": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week"
+          },
+          "week_normal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week Normal"
+          },
+          "week_over": {
+            "title": "Week Over",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "today",
+          "week",
+          "normal_day",
+          "week_normal",
+          "today_over",
+          "week_over"
+        ],
+        "title": "MyLineDowntime",
+        "type": "object"
+      },
+      "MyLineGap": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "minutes"
+        ],
+        "title": "MyLineGap",
+        "type": "object"
+      },
+      "MyLineHandover": {
+        "properties": {
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyLineShiftReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "report",
+          "notes"
+        ],
+        "title": "MyLineHandover",
+        "type": "object"
+      },
+      "MyLineItem": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "href"
+        ],
+        "title": "MyLineItem",
+        "type": "object"
+      },
+      "MyLineItems": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "items"
+        ],
+        "title": "MyLineItems",
+        "type": "object"
+      },
+      "MyLineLoss": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "machine_id",
+          "machine_name",
+          "minutes"
+        ],
+        "title": "MyLineLoss",
+        "type": "object"
+      },
+      "MyLineNote": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "from_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Name"
+          },
+          "incident": {
+            "title": "Incident",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "incident",
+          "text",
+          "from_name"
+        ],
+        "title": "MyLineNote",
+        "type": "object"
+      },
+      "MyLineOee": {
+        "properties": {
+          "below": {
+            "title": "Below",
+            "type": "boolean"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "goal",
+          "below"
+        ],
+        "title": "MyLineOee",
+        "type": "object"
+      },
+      "MyLineOut": {
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/MyLineCard"
+          },
+          "handover": {
+            "$ref": "#/components/schemas/MyLineHandover"
+          },
+          "normal_rule": {
+            "title": "Normal Rule",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/MyLinePerson"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "week": {
+            "$ref": "#/components/schemas/MyLineWeek"
+          },
+          "wins": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineWin"
+            },
+            "title": "Wins",
+            "type": "array"
+          }
+        },
+        "required": [
+          "card",
+          "normal_rule",
+          "people",
+          "handover",
+          "wins",
+          "week"
+        ],
+        "title": "MyLineOut",
+        "type": "object"
+      },
+      "MyLineOwner": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "department"
+        ],
+        "title": "MyLineOwner",
+        "type": "object"
+      },
+      "MyLinePerson": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tie": {
+            "enum": [
+              "owner",
+              "solid",
+              "dotted"
+            ],
+            "title": "Tie",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "title",
+          "department",
+          "tie"
+        ],
+        "title": "MyLinePerson",
+        "type": "object"
+      },
+      "MyLineShiftReport": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lead_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Notes"
+          },
+          "shift_day": {
+            "format": "date",
+            "title": "Shift Day",
+            "type": "string"
+          },
+          "shift_name": {
+            "title": "Shift Name",
+            "type": "string"
+          },
+          "signed_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Name"
+          }
+        },
+        "required": [
+          "id",
+          "shift_name",
+          "shift_day",
+          "lead_notes",
+          "signed_name"
+        ],
+        "title": "MyLineShiftReport",
+        "type": "object"
+      },
+      "MyLineTrust": {
+        "properties": {
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineGap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "minutes_affected": {
+            "title": "Minutes Affected",
+            "type": "number"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "trusted",
+              "check",
+              "not_enough_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "label",
+          "reasons",
+          "gaps",
+          "minutes_affected"
+        ],
+        "title": "MyLineTrust",
+        "type": "object"
+      },
+      "MyLineWeek": {
+        "properties": {
+          "changeovers": {
+            "title": "Changeovers",
+            "type": "integer"
+          },
+          "rounds_late": {
+            "title": "Rounds Late",
+            "type": "integer"
+          },
+          "rounds_skipped": {
+            "title": "Rounds Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "changeovers",
+          "rounds_late",
+          "rounds_skipped"
+        ],
+        "title": "MyLineWeek",
+        "type": "object"
+      },
+      "MyLineWin": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes_per_day": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Per Day"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "href",
+          "minutes_per_day"
+        ],
+        "title": "MyLineWin",
+        "type": "object"
+      },
       "MyLinesIn": {
         "properties": {
           "line_ids": {
@@ -45919,6 +46619,56 @@
           "line_ids"
         ],
         "title": "MyLinesIn",
+        "type": "object"
+      },
+      "MyLinesOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/MyLineCard"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "normal_rule": {
+            "title": "Normal Rule",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "weekly_summary": {
+            "title": "Weekly Summary",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lines",
+          "rule",
+          "normal_rule",
+          "weekly_summary",
+          "as_of"
+        ],
+        "title": "MyLinesOut",
+        "type": "object"
+      },
+      "MyLinesWeekly": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "MyLinesWeekly",
         "type": "object"
       },
       "MySidebarOut": {
@@ -125704,6 +126454,111 @@
         "summary": "Verify",
         "tags": [
           "moc"
+        ]
+      }
+    },
+    "/my-lines": {
+      "get": {
+        "operationId": "my_lines_my_lines_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLinesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Lines",
+        "tags": [
+          "my-lines"
+        ]
+      }
+    },
+    "/my-lines/weekly-summary": {
+      "put": {
+        "operationId": "weekly_summary_my_lines_weekly_summary_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyLinesWeekly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLinesWeekly"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Weekly Summary",
+        "tags": [
+          "my-lines"
+        ]
+      }
+    },
+    "/my-lines/{line_id}": {
+      "get": {
+        "operationId": "my_line_my_lines__line_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Line",
+        "tags": [
+          "my-lines"
         ]
       }
     },
