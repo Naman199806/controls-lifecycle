@@ -58,6 +58,8 @@ test("sign in as the seeded demo owner", async () => {
   await expect(page.getByRole("heading", { level: 1, name: "Plants" })).toBeVisible();
 
   await page.getByRole("link", { name: "Lakeside Bottling" }).first().click();
+  const linesTab = page.getByRole("navigation", { name: "Plant hub" }).getByRole("link", { name: "Lines" });   // brief 234: a plant opens on its hub
+  if (await linesTab.count().catch(() => 0)) await linesTab.click();
   await page.getByRole("link", { name: /Line 2/ }).filter(visible).first().click();
   await expect(page).toHaveURL(/\/lines\/[0-9a-f-]{36}$/);
   lineId = page.url().split("/lines/")[1];
