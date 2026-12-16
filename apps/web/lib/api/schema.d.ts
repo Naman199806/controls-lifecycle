@@ -8545,6 +8545,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Summary */
+        get: operations["my_summary_me_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meeting-actions/{action_id}": {
         parameters: {
             query?: never;
@@ -30196,6 +30213,44 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** MeDevelopmentGoal */
+        MeDevelopmentGoal: {
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** MeKpi */
+        MeKpi: {
+            /** Feed Hint */
+            feed_hint: string;
+            /** Goal Status */
+            goal_status: string | null;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "partial" | "no_data";
+            /** Target */
+            target: number | null;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** MeOneOnOne */
+        MeOneOnOne: {
+            /** Last Met At */
+            last_met_at: string | null;
+            /** Manager */
+            manager: string;
+            /** Notes */
+            notes: string;
+        };
         /** MeOut */
         MeOut: {
             /** Can Write */
@@ -30204,6 +30259,74 @@ export interface components {
             orgs: components["schemas"]["MembershipOut"][];
             /** User Id */
             user_id: string;
+        };
+        /** MeSkill */
+        MeSkill: {
+            /** Line */
+            line: string;
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            /** Title */
+            title: string;
+        };
+        /** MeStep */
+        MeStep: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /** MeSummary */
+        MeSummary: {
+            /** Department Key */
+            department_key: string | null;
+            /** Development Goals */
+            development_goals: components["schemas"]["MeDevelopmentGoal"][];
+            /** Kpis */
+            kpis: components["schemas"]["MeKpi"][];
+            one_on_one: components["schemas"]["MeOneOnOne"] | null;
+            /** Setup */
+            setup: components["schemas"]["MeStep"][];
+            /** Skills */
+            skills: components["schemas"]["MeSkill"][] | null;
+            /** Today */
+            today: components["schemas"]["MeTodayRow"][];
+            wins: components["schemas"]["MeWins"];
+        };
+        /** MeTodayRow */
+        MeTodayRow: {
+            /** Count */
+            count: number;
+            /** Href */
+            href: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /** MeWin */
+        MeWin: {
+            /** Href */
+            href: string;
+            /** Minutes Per Month */
+            minutes_per_month: number;
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            /** Title */
+            title: string;
+        };
+        /** MeWins */
+        MeWins: {
+            /** Items */
+            items: components["schemas"]["MeWin"][];
+            /** Off */
+            off: boolean;
         };
         /** MeetingActionIn */
         MeetingActionIn: {
@@ -66797,6 +66920,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    my_summary_me_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeSummary"];
+                };
             };
         };
     };

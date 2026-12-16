@@ -41902,6 +41902,129 @@
         "title": "MatrixOut",
         "type": "object"
       },
+      "MeDevelopmentGoal": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ],
+        "title": "MeDevelopmentGoal",
+        "type": "object"
+      },
+      "MeKpi": {
+        "properties": {
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "goal_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Status"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "partial",
+              "no_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "unit",
+          "value",
+          "status",
+          "feed_hint",
+          "target",
+          "goal_status"
+        ],
+        "title": "MeKpi",
+        "type": "object"
+      },
+      "MeOneOnOne": {
+        "properties": {
+          "last_met_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Met At"
+          },
+          "manager": {
+            "title": "Manager",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "manager",
+          "notes",
+          "last_met_at"
+        ],
+        "title": "MeOneOnOne",
+        "type": "object"
+      },
       "MeOut": {
         "properties": {
           "can_write": {
@@ -41926,6 +42049,208 @@
           "orgs"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "MeSkill": {
+        "properties": {
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "line",
+          "on"
+        ],
+        "title": "MeSkill",
+        "type": "object"
+      },
+      "MeStep": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "MeStep",
+        "type": "object"
+      },
+      "MeSummary": {
+        "properties": {
+          "department_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "development_goals": {
+            "items": {
+              "$ref": "#/components/schemas/MeDevelopmentGoal"
+            },
+            "title": "Development Goals",
+            "type": "array"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/MeKpi"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "one_on_one": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeOneOnOne"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setup": {
+            "items": {
+              "$ref": "#/components/schemas/MeStep"
+            },
+            "title": "Setup",
+            "type": "array"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MeSkill"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skills"
+          },
+          "today": {
+            "items": {
+              "$ref": "#/components/schemas/MeTodayRow"
+            },
+            "title": "Today",
+            "type": "array"
+          },
+          "wins": {
+            "$ref": "#/components/schemas/MeWins"
+          }
+        },
+        "required": [
+          "department_key",
+          "today",
+          "kpis",
+          "wins",
+          "one_on_one",
+          "setup",
+          "skills",
+          "development_goals"
+        ],
+        "title": "MeSummary",
+        "type": "object"
+      },
+      "MeTodayRow": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count",
+          "href"
+        ],
+        "title": "MeTodayRow",
+        "type": "object"
+      },
+      "MeWin": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "minutes_per_month": {
+            "title": "Minutes Per Month",
+            "type": "number"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "href",
+          "on",
+          "minutes_per_month"
+        ],
+        "title": "MeWin",
+        "type": "object"
+      },
+      "MeWins": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MeWin"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "off": {
+            "title": "Off",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "off",
+          "items"
+        ],
+        "title": "MeWins",
         "type": "object"
       },
       "MeetingActionIn": {
@@ -124122,6 +124447,27 @@
         "summary": "Save My Sidebar",
         "tags": [
           "sidebar"
+        ]
+      }
+    },
+    "/me/summary": {
+      "get": {
+        "operationId": "my_summary_me_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Summary",
+        "tags": [
+          "me"
         ]
       }
     },
