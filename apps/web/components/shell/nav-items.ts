@@ -43,7 +43,7 @@ export interface NavGroup { label: string; items: NavItem[] }
 export const NAV_GROUPS: NavGroup[] = [
   { label: "Work", items: [
     { href: "/", label: "Home", icon: "home" },
-    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/reports", "/hmi", "/use-cases", "/roi", "/projects", "/company"] },
+    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/reports", "/hmi", "/use-cases", "/roi", "/projects", "/company", "/departments"] },
     { href: "/incidents", label: "Incidents", icon: "incidents", also: ["/my-work"] },
     { href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
     { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
@@ -163,7 +163,7 @@ export const HOME_ITEM: NavItem = { key: "home", href: "/", label: "Home", icon:
 export const NAV_SECTIONS: NavSection[] = [
   { key: "plant", label: "Lines and plant", icon: "plants", items: [
     { key: "my-line", href: "/lines", label: "My line", icon: "lines", lineHref: "", seg: "", match: [] },
-    { key: "lines", href: "/lines", label: "Plants and lines", icon: "plants", also: ["/plants"] },
+    { key: "lines", href: "/lines", label: "Plants and lines", icon: "plants", also: ["/plants", "/departments"] },
     { key: "plant-overview", href: "/company", label: "Plant overview", icon: "reports" },
     { key: "projects", href: "/projects", label: "Projects", icon: "work", seg: "projects" },
     // No /machines list page yet: it opens the line's Equipment list (machines, each with its HMI view).
