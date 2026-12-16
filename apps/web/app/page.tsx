@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 import { HomeGate } from "@/features/home/home-gate";
+import { ResumeWelcome } from "@/features/person-onboarding/resume-banner";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 
 /** Home (brief 104): the landing page follows the persona. Managers: plant scorecard. Engineers with a line: their
@@ -9,6 +10,7 @@ import { SkeletonRows } from "@/features/plants/skeleton-list";
 export default function Page() {
   return (
     <ErrorBoundary>
+      <ResumeWelcome />
       <Suspense fallback={<SkeletonRows rows={6} />}>
         <HomeGate dashboard={<DashboardView />} />
       </Suspense>
