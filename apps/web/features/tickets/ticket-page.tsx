@@ -15,6 +15,7 @@ import { Avatar, KindBadge, PriorityBadge, RichText, StatusBadge } from "./bits"
 import {
   CLOSE_LABEL, commentRights, isClosed, isComment, isOverdue, STATUS_LABEL, TicketError, WAIT_LABEL, whenText, type Change,
 } from "./logic";
+import { MentionPicker } from "@/features/ticket-views/mention-picker";
 import { RoutingPanel } from "@/features/teams/routing-panel";
 import { SidePanel } from "./side-panel";
 import { loadTicket, removeFileServer, SERVER_MODE } from "./server-store";
@@ -101,7 +102,7 @@ export function TicketPage({ id }: { id: string }) {
               ))}
             </ol>
           </Card>
-          <Composer apply={apply} />
+          <Composer apply={apply} tickets={tickets} />
         </main>
         <div className="space-y-4">
           <RoutingPanel t={t} />
@@ -232,7 +233,7 @@ function EntryView({ a, t, ctx, numberToId, nowMs, onEdit, onRemove }: {
   );
 }
 
-function Composer({ apply }: { apply: (c: Change) => string | null }) {
+function Composer({ apply, tickets }: { apply: (c: Change) => string | null; tickets: Ticket[] }) {
   const [text, setText] = useState("");
   const [pending, setPending] = useState<Attachment[]>([]);
   const [error, setError] = useState("");
@@ -297,10 +298,7 @@ function Composer({ apply }: { apply: (c: Change) => string | null }) {
         )}
         <FilePicker onFiles={(f) => void addFiles(f)} />
         <div className="flex flex-wrap items-center gap-2">
-          <Select aria-label="Mention someone" value="" className="w-44" onChange={(e) => { if (e.target.value) mention(e.target.value); }}>
-            <option value="">@ Mention…</option>
-            {people.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
-          </Select>
+          <MentionPicker people={people} tickets={tickets} onPick={mention} />
           <span className="text-xs text-ink-muted">Press Ctrl+Enter to send.</span>
           <Button type="submit" variant="primary" className="ml-auto" disabled={busy || (!text.trim() && pending.length === 0)}>Comment</Button>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 /**
- * Tickets (brief 195): the plant's shared list. Open and Closed tabs with counts, filters with counts, saved filters,
- * sort, bulk change. Every row shows number, title, kind, status, owner and assignees, comments, files and age.
+ * Tickets (brief 195): the plant's shared list. Open and Closed tabs with counts, filters with counts, saved views,
+ * sort, bulk change with one undo, and the keyboard (brief 237). Every row shows number, title, kind, status, owner and assignees, comments, files and age.
  * Everyone in the plant sees every ticket except Restricted ones. Racklore's own tickets: nothing here writes to a CMMS.
  */
 import Link from "next/link";
@@ -9,16 +9,27 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Chip } from "@/components/ui/page-parts";
 import { Button, ButtonLink, Card, cx, EmptyState, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { Loading } from "@/components/ui/states";
+import { useAccessView } from "@/features/access";
 import { usePersona } from "@/features/personas/persona-provider";
+import { getView, type Extra } from "@/features/ticket-views/api";
+import { BulkBar, UndoBar, type FocusWanted } from "@/features/ticket-views/bulk-bar";
+import {
+  applyView, COLUMNS, keyAction, linkedPlace, matchesPreset, moveCursor, NO_PRESET, presetActive, sameView, SLA_LABEL, slaState,
+  starterViews, type Column, type ViewConfig,
+} from "@/features/ticket-views/logic";
+import { useBulk } from "@/features/ticket-views/use-bulk";
+import { useCurrentView, useListExtras, useTicketViews } from "@/features/ticket-views/use-views";
+import { ViewsBar } from "@/features/ticket-views/views-bar";
 import { Avatar, KindBadge, PeopleStack, PriorityBadge, StatusBadge } from "./bits";
 import {
-  activeFilterCount, ageText, applyFilters, CLOSE_LABEL, facetCounts, isClosed, isOverdue, KIND_LABEL, matches, overdueCount, PRIORITY_LABEL,
-  sameFilters, sortTickets, STATUS_LABEL, tabCounts, ticketsToCsv, WAIT_LABEL, type Dim,
+  activeFilterCount, ageText, facetCounts, isClosed, isOverdue, KIND_LABEL, matches, overdueCount, PRIORITY_LABEL,
+  sortTickets, STATUS_LABEL, tabCounts, ticketsToCsv, type Dim,
 } from "./logic";
-import { useFilters, useNotices, useNowMs, usePeople, usePlaces, useSavedViews, useSort, useTickets, useToday, useViewer } from "./store";
+import { SERVER_MODE } from "./server-store";
+import { useFilters, useNotices, useNowMs, usePeople, usePlaces, useSort, useTickets, useToday, useViewer } from "./store";
 import {
-  CLOSE_REASONS, NO_FILTERS, PRIORITIES, STATUSES, TICKET_KINDS, UNASSIGNED, WAIT_REASONS,
-  type CloseReason, type Filters, type SortKey, type Ticket, type TicketKind, type TicketStatus, type WaitReason,
+  NO_FILTERS, PRIORITIES, STATUSES, TICKET_KINDS, UNASSIGNED,
+  type Filters, type SortKey, type Ticket, type TicketKind,
 } from "./types";
 
 export function download(name: string, text: string) {
@@ -48,16 +59,21 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
   const places = usePlaces();
   const [filters, setFilters] = useFilters();
   const [sort, setSort] = useSort();
-  const { views, save, remove } = useSavedViews();
+  const saved = useTicketViews();
+  const [{ preset, columns }, setCurrent] = useCurrentView();
+  const access = useAccessView();
+  const extras = useListExtras(tickets);
+  const bulk = useBulk(tickets, act);
+  const [cursor, setCursor] = useState(-1);
+  const [focus, setFocus] = useState<FocusWanted | null>(null);
   const { notices, unread, markRead } = useNotices();
   const [tab, setTab] = useState<"open" | "closed">("open");
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [viewName, setViewName] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [message, setMessage] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const today = useToday();
   const me = useMemo(() => ({ id: viewer.id }), [viewer.id]);
+  const nowMs = useNowMs();
+  const ctx = useMemo(() => ({ today, now: nowMs, viewer, due: (id: string) => extras.get(id)?.sla_due_at }), [today, nowMs, viewer, extras]);
 
   // Keyboard: "/" jumps to search, Escape clears the selection. Typing in a field is never hijacked.
   useEffect(() => {
@@ -65,20 +81,25 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
       const el = e.target as HTMLElement | null;
       const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
       if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); search.current?.focus(); }
-      if (e.key === "Escape") setSelected(new Set());
+      if (e.key === "Escape") { setSelected(new Set()); setFocus(null); }
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, []);
 
   const inScope = useMemo(() => tickets.filter((t) => (!scopeLine || t.line_id === scopeLine) && (!scopeMachine || t.machine_id === scopeMachine) && (!scopeKind || t.kind === scopeKind)), [tickets, scopeLine, scopeMachine, scopeKind]);
-  const afterFilters = useMemo(() => applyFilters(inScope, filters, today, me), [inScope, filters, today, me]);
+  const inPreset = useMemo(() => inScope.filter((x) => matchesPreset(x, preset, ctx)), [inScope, preset, ctx]);
+  const afterFilters = useMemo(() => applyView(inScope, filters, preset, ctx), [inScope, filters, preset, ctx]);
   const counts = useMemo(() => tabCounts(afterFilters), [afterFilters]);
   const shown = useMemo(() => sortTickets(afterFilters.filter((t) => (tab === "closed") === isClosed(t)), today, sort), [afterFilters, tab, today, sort]);
   const ids = shown.map((t) => t.id);
   const picked = [...selected].filter((id) => ids.includes(id));
+  // Once the list is changed by hand it is no longer the linked view: a reload must not put the view back over it.
+  const dropLink = () => { if (!scope && window.location.search.includes("view=")) window.history.replaceState(null, "", "/tickets"); };
   const set = (patch: Partial<Filters>) => {
-    setFilters({ ...filters, ...patch }); setSelected(new Set()); setMessage("");
+    dropLink();
+    setFilters({ ...filters, ...patch }); setSelected(new Set()); bulk.clear();
+    if (patch === NO_FILTERS) setCurrent({ preset: NO_PRESET, columns });
     if (patch.status) setTab(patch.status === "done" || patch.status === "verified" ? "closed" : "open");
   };
 
@@ -94,9 +115,49 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
     return { line, machine, team: [...team].sort(), label: [...label].sort() };
   }, [inScope, places.data]);
 
+  const toggle = (id: string) => { setFocus(null); setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
+  const starters = starterViews(access?.department ?? null, scope ? null : profile?.home_line_id ?? null);
+  const starterCounts = new Map(starters.map((v) => [v.id, applyView(inScope, v.config.filters, v.config.preset, ctx).filter((x) => !isClosed(x)).length]));
+  const applyConfig = (id: string, c: ViewConfig) => {
+    setFilters(c.filters); setSort(c.sort); setCurrent({ preset: c.preset, columns: c.columns });
+    setTab("open"); setSelected(new Set()); setCursor(-1); bulk.clear();
+    if (!scope) window.history.replaceState(null, "", `/tickets?view=${encodeURIComponent(id)}`);
+  };
+
+  // A shared link (?view=…) opens its view once, when the views and the person are known.
+  const linked = useRef(false);
+  useEffect(() => {
+    if (linked.current || scope || !ready || !profile || !saved.ready || (SERVER_MODE && !access)) return;
+    linked.current = true;
+    const id = new URLSearchParams(window.location.search).get("view");
+    if (!id) return;
+    const found = [...starters, ...saved.views].find((v) => v.id === id);
+    if (found) queueMicrotask(() => applyConfig(id, found.config));
+    else if (SERVER_MODE && !id.startsWith("starter:")) void getView(id).then((v) => applyConfig(id, v.config), () => { /* gone: the list stays as it was */ });
+  });
+
+  // j/k move, x selects, a assigns, l labels, e closes: on the selection, or on the row under the cursor.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      const typing = !!el && (el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable || (el.tagName === "INPUT" && (el as HTMLInputElement).type !== "checkbox"));
+      const action = keyAction(e, typing);
+      if (!action || !ids.length) return;
+      e.preventDefault();
+      const at = Math.min(cursor, ids.length - 1);
+      if (action === "down" || action === "up") { setCursor(at < 0 ? 0 : moveCursor(at, action === "down" ? 1 : -1, ids.length)); return; }
+      const here = at < 0 ? null : ids[at];
+      if (action === "select") { if (here) toggle(here); return; }
+      if (!picked.length) { if (!here) return; setSelected(new Set([here])); }
+      setFocus((f) => ({ field: action, n: (f?.n ?? 0) + 1 }));
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  });
+
   if (!ready || !profile) return <Loading label="Loading tickets…" />;
 
-  const count = (dim: Dim) => facetCounts(inScope, filters, dim, today, me);
+  const count = (dim: Dim) => facetCounts(inPreset, filters, dim, today, me);
   const sel = (dim: Dim, label: string, all: string, entries: [string, string][], extra: [string, string][] = []) => {
     const c = count(dim);
     return (
@@ -109,18 +170,13 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
       </label>
     );
   };
-  const filtered = activeFilterCount(filters) > 0;
-  const lateAll = overdueCount(inScope, filters, today, me);
-  const mineCount = inScope.filter((t) => matches(t, { ...filters, mine: true }, today, me) && !isClosed(t)).length;
-  const followCount = inScope.filter((t) => matches(t, { ...filters, following: true }, today, me) && !isClosed(t)).length;
+  const filtered = activeFilterCount(filters) > 0 || presetActive(preset);
+  const lateAll = overdueCount(inPreset, filters, today, me);
+  const mineCount = inPreset.filter((t) => matches(t, { ...filters, mine: true }, today, me) && !isClosed(t)).length;
+  const followCount = inPreset.filter((t) => matches(t, { ...filters, following: true }, today, me) && !isClosed(t)).length;
   const sortedEntries = (m: Map<string, string>): [string, string][] => [...m.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   const ownerEntries: [string, string][] = people.map((p) => [p.id, p.name]);
 
-  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const doAct = (c: Parameters<typeof act>[1]) => {
-    const r = act(picked, c);
-    setMessage(r.skipped.length ? `${r.skipped.length} left as they were: ${r.skipped[0].message}` : "");
-  };
   const newHref = (scope?.machineId ? `/tickets/new?machine=${encodeURIComponent(scope.machineId)}` : "/tickets/new") + (scopeKind ? `${scope?.machineId ? "&" : "?"}kind=${scopeKind}` : "");
   const open = counts.open;
 
@@ -175,27 +231,15 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
             <Chip on={filters.overdue} onClick={() => set({ overdue: !filters.overdue })} count={lateAll}>Overdue</Chip>
             {filtered && <Button size="sm" variant="ghost" onClick={() => set(NO_FILTERS)}>Clear filters</Button>}
             <label className="ml-auto flex items-center gap-2 text-xs text-ink-muted">Sort
-              <Select aria-label="Sort" className="w-44" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+              <Select aria-label="Sort" className="w-44" value={sort} onChange={(e) => { dropLink(); setSort(e.target.value as SortKey); }}>
                 {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </Select>
             </label>
           </div>
-          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3" role="group" aria-label="Saved filters">
-            <span className="text-xs font-medium text-ink">Saved filters</span>
-            {views.length === 0 && <span className="text-xs text-ink-muted">None yet. Set filters, name them, save.</span>}
-            {views.map((v) => (
-              <span key={v.id} className="inline-flex items-center gap-1">
-                <Chip on={sameFilters(v.filters, filters)} onClick={() => set(v.filters)}>{v.name}</Chip>
-                <button type="button" aria-label={`Delete saved filter ${v.name}`} onClick={() => remove(v.id)}
-                  className="h-10 w-8 rounded text-ink-muted hover:bg-surface-sunken hover:text-ink md:h-8">×</button>
-              </span>
-            ))}
-            <form className="ml-auto flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (viewName.trim()) { save(viewName, filters); setViewName(""); } }}>
-              <Input aria-label="Name for this filter" placeholder="Name it, e.g. Line 1 overdue" value={viewName} maxLength={60}
-                onChange={(e) => setViewName(e.target.value)} className="w-56" />
-              <Button type="submit" disabled={!viewName.trim() || !filtered}>Save filter</Button>
-            </form>
-          </div>
+          <ViewsBar starters={starters} views={saved.views} counts={starterCounts} columns={columns} error={saved.error}
+            isOn={(c) => sameView(c, filters, preset)} onApply={applyConfig} canSave={filtered || sort !== "smart" || columns.length < COLUMNS.length}
+            onColumns={(c) => { dropLink(); setCurrent({ preset, columns: c }); }}
+            onSave={(name, scope) => void saved.save(name, scope, { filters, preset, sort, columns })} onDelete={(id) => void saved.remove(id)} />
         </div>
       </Card>
 
@@ -208,11 +252,9 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
         ))}
       </div>
 
-      {picked.length > 0 && (
-        <BulkBar count={picked.length} dueDate={dueDate} setDueDate={setDueDate} doAct={doAct} onClear={() => setSelected(new Set())} />
-      )}
+      {picked.length > 0 && <BulkBar count={picked.length} focus={focus} run={(x) => void bulk.run(x, picked)} onClear={() => { setSelected(new Set()); setFocus(null); }} />}
+      {bulk.done && <UndoBar done={bulk.done} undo={() => void bulk.undo()} clear={bulk.clear} setDone={bulk.setDone} />}
       {error && <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-ink">{error}</p>}
-      {message && <p role="status" className="rounded-md border border-line bg-surface-sunken px-3 py-2 text-sm text-ink">{message}</p>}
 
       {inScope.length === 0 ? (
         <EmptyState title="No tickets yet" body="Make one from a stop, an alarm or a machine page, or start one here."
@@ -222,51 +264,9 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
         <EmptyState title={filtered ? "Nothing matches these filters" : tab === "open" ? "Nothing open" : "Nothing closed yet"}
           action={filtered ? <Button onClick={() => set(NO_FILTERS)}>Clear filters</Button> : undefined} />
       ) : (
-        <TicketList tickets={shown} today={today} selected={selected} onToggle={toggle}
+        <TicketList tickets={shown} today={today} selected={selected} onToggle={toggle} columns={columns} extras={extras} cursor={cursor}
           onAll={(on) => setSelected(on ? new Set(ids) : new Set())} />
       )}
-    </div>
-  );
-}
-
-function BulkBar({ count, dueDate, setDueDate, doAct, onClear }: {
-  count: number; dueDate: string; setDueDate: (v: string) => void; doAct: (c: Parameters<ReturnType<typeof useTickets>["act"]>[1]) => void; onClear: () => void;
-}) {
-  const people = usePeople();
-  const [wait, setWait] = useState<WaitReason | "">("");
-  const [close, setClose] = useState<CloseReason | "">("");
-  return (
-    <div role="region" aria-label="Bulk actions" className="sticky top-2 z-10 flex flex-wrap items-end gap-3 rounded-lg border border-accent bg-accent-soft p-3 shadow-sm">
-      <p className="mr-2 self-center text-sm font-medium text-ink"><span data-testid="selected-count">{count}</span> selected</p>
-      <label className="block"><span className="mb-1 block text-xs font-medium text-ink">Assign to</span>
-        <Select aria-label="Assign selected to" value="" onChange={(e) => { const v = e.target.value; if (v) doAct({ kind: "assign", to: v === UNASSIGNED ? null : people.find((p) => p.id === v) ?? null }); }}>
-          <option value="">Choose a person…</option>
-          {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          <option value={UNASSIGNED}>No assignee</option>
-        </Select></label>
-      <label className="block"><span className="mb-1 block text-xs font-medium text-ink">Change status</span>
-        <Select aria-label="Set status of selected" value="" onChange={(e) => {
-          const v = e.target.value as TicketStatus | "";
-          if (!v) return;
-          doAct({ kind: "status", to: v, wait_reason: v === "waiting" ? wait || null : undefined, close_reason: v === "done" ? close || null : undefined });
-        }}>
-          <option value="">Choose a status…</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-        </Select></label>
-      <label className="block"><span className="mb-1 block text-xs font-medium text-ink">If Waiting, for</span>
-        <Select aria-label="Waiting for" value={wait} onChange={(e) => setWait(e.target.value as WaitReason | "")}>
-          <option value="">Pick one</option>
-          {WAIT_REASONS.map((r) => <option key={r} value={r}>{WAIT_LABEL[r]}</option>)}
-        </Select></label>
-      <label className="block"><span className="mb-1 block text-xs font-medium text-ink">If Done, because</span>
-        <Select aria-label="Closed because" value={close} onChange={(e) => setClose(e.target.value as CloseReason | "")}>
-          <option value="">Pick one</option>
-          {CLOSE_REASONS.filter((r) => r !== "duplicate").map((r) => <option key={r} value={r}>{CLOSE_LABEL[r]}</option>)}
-        </Select></label>
-      <label className="block"><span className="mb-1 block text-xs font-medium text-ink">Due date</span>
-        <span className="flex gap-2"><Input type="date" aria-label="Due date for selected" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-          <Button disabled={!dueDate} onClick={() => { doAct({ kind: "due", to: dueDate }); setDueDate(""); }}>Set</Button></span></label>
-      <Button variant="ghost" onClick={onClear}>Clear selection</Button>
     </div>
   );
 }
@@ -282,21 +282,29 @@ export function commentCount(t: Ticket): number {
   return t.activity.filter((a) => a.type === "comment" && !a.struck_at).length;
 }
 
-function TicketList({ tickets, today, selected, onToggle, onAll }: {
+function TicketList({ tickets, today, selected, onToggle, onAll, columns, extras, cursor }: {
   tickets: Ticket[]; today: string; selected: Set<string>; onToggle: (id: string) => void; onAll: (on: boolean) => void;
+  columns: Column[]; extras: Map<string, Extra>; cursor: number;
 }) {
   const all = tickets.length > 0 && tickets.every((t) => selected.has(t.id));
   const nowMs = useNowMs();
   const now = new Date(nowMs);
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => { list.current?.children[cursor]?.scrollIntoView({ block: "nearest" }); }, [cursor]);
+  const has = (c: Column) => columns.includes(c);
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-surface">
       <div className="flex items-center gap-3 border-b border-line bg-surface-sunken px-3 py-2">
         <input type="checkbox" aria-label="Select all shown" checked={all} onChange={(e) => onAll(e.target.checked)} className="h-5 w-5" />
         <span className="text-xs text-ink-muted" aria-live="polite">{tickets.length} shown</span>
+        <span className="ml-auto hidden text-xs text-ink-muted md:inline">Keys: j k move · x select · a assign · l label · e close</span>
       </div>
-      <ul aria-label="Tickets" className="divide-y divide-line">
-        {tickets.map((t) => (
-          <li key={t.id} data-testid="ticket-row" className={cx("flex items-start gap-3 px-3 py-3", selected.has(t.id) && "bg-accent-soft")}>
+      <ul ref={list} aria-label="Tickets" className="divide-y divide-line">
+        {tickets.map((t, i) => {
+          const sla = nowMs && has("sla") ? slaState(t, nowMs, extras.get(t.id)?.sla_due_at) : null;
+          const place = has("link") ? linkedPlace(t, extras.get(t.id)?.stop) : null;
+          return (
+          <li key={t.id} data-testid="ticket-row" aria-current={i === cursor || undefined} className={cx("flex items-start gap-3 px-3 py-3", selected.has(t.id) && "bg-accent-soft", i === cursor && "ring-2 ring-inset ring-accent")}>
             <input type="checkbox" aria-label={`Select ${t.number}`} checked={selected.has(t.id)} onChange={() => onToggle(t.id)} className="mt-1 h-5 w-5 shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -309,8 +317,10 @@ function TicketList({ tickets, today, selected, onToggle, onAll }: {
                 <KindBadge k={t.kind} />
                 <StatusBadge t={t} />
                 {t.priority !== "normal" && <PriorityBadge p={t.priority} />}
-                {t.machine_name && <span>{t.line_name ? `${t.line_name} › ` : ""}{t.machine_name}</span>}
-                <Due t={t} today={today} />
+                {place && <span>{t.line_name ? `${t.line_name} › ` : ""}{place.href ? <Link className="hover:underline" href={place.href}>{place.label}</Link> : place.label}</span>}
+                {has("sla") && <Due t={t} today={today} />}
+                {sla && <span data-testid="sla" className={cx("rounded border px-1.5", sla === "late" ? "border-danger font-medium text-danger" : sla === "due_soon" ? "border-accent font-medium text-ink" : "border-line")}>{SLA_LABEL[sla]}</span>}
+                {has("updated") && nowMs > 0 && <span data-testid="updated" title={t.updated_at}>Updated {ageText(t.updated_at, now)}</span>}
                 {t.labels.map((l) => <span key={l} className="rounded-full border border-line px-2">{l}</span>)}
               </div>
             </div>
@@ -319,11 +329,12 @@ function TicketList({ tickets, today, selected, onToggle, onAll }: {
               <span className="flex items-center gap-2">
                 {commentCount(t) > 0 && <span aria-label={`${commentCount(t)} comments`} title="Comments">💬 {commentCount(t)}</span>}
                 {t.attachments.length > 0 && <span aria-label={`${t.attachments.length} files`} title="Files">📎 {t.attachments.length}</span>}
-                <span title={`Opened ${t.created_at}`}>{nowMs ? ageText(t.created_at, now) : ""}</span>
+                {has("age") && <span data-testid="age" title={`Opened ${t.created_at}`}>{nowMs ? ageText(t.created_at, now) : ""}</span>}
               </span>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </div>
   );
