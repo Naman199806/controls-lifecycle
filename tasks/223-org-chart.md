@@ -4,7 +4,7 @@ Why: a plant isn't just line owners and maintenance. Eight core manufacturing de
 
 The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
 
-**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, and push your fakes in your first commit. Use the other briefs' fakes until they merge. Don't wait for them.
+**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, with a fake. For names other briefs own, put a minimal fake in your own tests that follows the contract. Don't wait for them.
 
 Own: new `features/org/**`, `app/settings/org/**`, `packages/store/src/store/org.py`, `services/api/src/api/routes/org.py`, migration `0223_org.sql`, `packages/rules/src/rules/org.py`, and specs and e2e under your own names. Reuse teams (200), permissions (206) and invites. 221 owns `components/shell`: put any sidebar change under Integration notes.
 

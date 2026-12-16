@@ -4,7 +4,7 @@ Why: a company goal (say, "recover 10% of downtime minutes") should flow down to
 
 The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
 
-**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, and push your fakes in your first commit. Use the other briefs' fakes until they merge. Don't wait for them.
+**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, with a fake. For names other briefs own, put a minimal fake in your own tests that follows the contract. Don't wait for them.
 
 Own: `features/goals/**`, `features/scorecard/**`, `app/me/scorecard/**`, `app/goals/**`, `services/api/src/api/routes/goals.py`, store module `goals.py`, migration `0225_goals.sql`, `packages/rules/src/rules/goals.py`, and specs and e2e under your own names. Depends on 223 (org) and 224 (KPI library).
 

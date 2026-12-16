@@ -4,7 +4,7 @@ Why: each manager, at every level and in every department, should see their peop
 
 The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
 
-**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, and push your fakes in your first commit. Use the other briefs' fakes until they merge. Don't wait for them.
+**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, with a fake. For names other briefs own, put a minimal fake in your own tests that follows the contract. Don't wait for them.
 
 Own: `features/my-team/**`, `app/team/**`, `app/departments/**`, `services/api/src/api/routes/my_team.py`, and specs and e2e under your own names. Reuse 223 (org), 224 (KPIs), 225 (goals and scorecards), 201 (project views; don't copy them), 203 (tickets), 204 (notifications) and 219 (place roll-ups).
 

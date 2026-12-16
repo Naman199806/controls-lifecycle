@@ -2,7 +2,7 @@
 
 Why: production, maintenance, quality and controls already get work routed to them (200/203). Process engineering, continuous improvement, NPI / launch and plant leadership don't. Every department's work is the input to its KPIs (224). It goes through the same tickets, not a new silo. Scope is the 8 core departments only: the department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
 
-**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, and push your fakes in your first commit. Use the other briefs' fakes until they merge. Don't wait for them.
+**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, with a fake. For names other briefs own, put a minimal fake in your own tests that follows the contract. Don't wait for them.
 
 Own: `features/department-work/**`, `app/departments/[id]/work/**`, `services/api/src/api/routes/department_work.py`, store module `department_work.py`, migration `0227_department_work.sql`, and specs and e2e under your own names. Extend tickets through their public API. 222 owns the ticket side panel fields: put any change there under Integration notes. Depends on 223.
 

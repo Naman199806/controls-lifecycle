@@ -1,6 +1,6 @@
 # Org, KPI and goal contract (briefs 223–228 run in parallel)
 
-223–227 are built at the same time. Each one codes against the names below, never against another brief's internals. The brief that owns a name implements it. Until that brief merges, the others use the in-memory fakes from that same module (`*_fake.py` or `fake.ts`), which the owner writes first and pushes early. Change this file only through your PR's Integration notes.
+223–227 are built at the same time. Each one codes against the names below, never against another brief's internals. The brief that owns a name implements it. Each owner also ships an in-memory fake (`*_fake.py` or `fake.ts`). Until the owner merges, a consumer writes its own minimal fake under its own tests, following this contract exactly. The lead swaps it for the real one at integration. Change this file only through your PR's Integration notes.
 
 ## 223 owns: `store.org` (Python) and `features/org` (web)
 - `Department{id, key, name, scope: "company"|"plant", plant_id|None, hidden}`. Keys: plant_leadership, production, maintenance, quality, controls, process_engineering, continuous_improvement, npi.
