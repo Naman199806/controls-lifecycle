@@ -27,6 +27,12 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "DELETE /company/operations/{user_id}": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
  "DELETE /failure-codes/{entry_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1682,6 +1688,12 @@
  "PUT /cad/parts/{part_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /company/operations/{user_id}": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
  },
  "PUT /connections/{connection_id}/automation": {
   "needs": "connections.edit",
