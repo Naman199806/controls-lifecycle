@@ -15,6 +15,7 @@ import type { Line, Machine, Plant } from "@/lib/types";
 import { tabCrumb } from "./breadcrumbs";
 import { routeContext, siblingHref, type ContextRef } from "./context";
 import { activeItem, NAV_GROUPS } from "./nav-items";
+import { NewTicketButton } from "./new-ticket-button";
 import { useShell } from "./shell-state";
 
 export interface Trail {
@@ -99,6 +100,7 @@ export function ContextBar() {
           <span>Search</span>
           <kbd className="rounded border border-line bg-surface-sunken px-1.5 font-sans text-xs text-ink-muted" aria-label="Control K">Ctrl K</kbd>
         </button>
+        <NewTicketButton className="hidden md:inline-flex" />
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Brief 173: one Home per role. Mock project (offline web build). Each role sees its three cards, each card ends in one
- * action; switching role swaps Home in place (no reload); the sidebar order follows the role and no item disappears.
+ * action; switching role swaps Home in place (no reload); the sidebar pins follow the role.
  */
 
 const PERSONA_KEY = "cl.persona.v1";
@@ -88,15 +88,13 @@ test.describe("home by role @ 1440", () => {
     await expect(page.locator("[data-role-card-picker]")).toHaveCount(0);
   });
 
-  test("the sidebar follows the role: each role's sections lead and only its own show", async ({ page }) => {
-    const nav = page.getByRole("navigation", { name: "Primary" });
-    const sections = async () => (await nav.locator("button[aria-expanded]").allInnerTexts()).map((t) => t.split("\n")[0].trim());
+  test("the sidebar follows the role: each role starts with its own pins", async ({ page }) => {
+    const pins = page.getByRole("navigation", { name: "Primary" }).locator("[data-nav-pins] a");
     await as(page, "maintenance");
     await page.goto("/");
     await expect(page.locator("[data-role-home]")).toBeVisible();
-    expect((await sections())[0]).toMatch(/^fix/i);
+    await expect(pins.nth(1)).toHaveText("My work");
     await roleControl(page).selectOption("manager");
-    await expect.poll(async () => (await sections())[0]).toMatch(/^improve/i);
-    expect((await sections()).some((t) => /^fix/i.test(t))).toBe(false);
+    await expect(pins.nth(1)).toHaveText("Plant overview");
   });
 });
