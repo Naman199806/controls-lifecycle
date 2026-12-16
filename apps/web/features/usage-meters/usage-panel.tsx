@@ -8,6 +8,7 @@ import { Badge, Button, Card, CardHeader, Field, Input } from "@/components/ui/p
 import { myName, setMyName } from "@/features/line-book/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+import { API_CONFIGURED } from "@/lib/api";
 import { addReading, createSuggestedTicket, createUsagePlan, getMeters, getWarnPct, listUsagePlans, retireUsagePlan, setWarnPct } from "./api";
 import { byUrgency, criterionText, KIND_LABEL, planBody, STATE_LABEL, STATE_TONE, type PlanForm } from "./logic";
 import type { Meter, UsagePlan } from "./types";
@@ -136,11 +137,13 @@ function Meters({ meters, onReading }: { meters: Meter[]; onReading: (k: Meter["
 function ReadingForm({ meter, onSave }: { meter: Meter; onSave: (b: { reading: number; reset: boolean; your_name: string }) => Promise<boolean> }) {
   const [value, setValue] = useState("");
   const [reset, setReset] = useState(false);
+  const [problem, setProblem] = useState("");
   const last = meter.readings[0];
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const reading = Number(value);
-    if (value.trim() === "" || !Number.isFinite(reading) || reading < 0) return;
+    if (value.trim() === "" || !Number.isFinite(reading) || reading < 0) { setProblem("Type the number on the meter, 0 or more."); return; }
+    setProblem("");
     if (await onSave({ reading, reset, your_name: myName() || "Someone" })) { setValue(""); setReset(false); }
   };
   return (
@@ -150,16 +153,26 @@ function ReadingForm({ meter, onSave }: { meter: Meter; onSave: (b: { reading: n
       </Field>
       <label className="flex items-center gap-2 text-xs text-ink-muted"><input type="checkbox" checked={reset} onChange={(e) => setReset(e.target.checked)} /> Meter was zeroed or replaced</label>
       <Button size="sm" type="submit">Save reading</Button>
+      {problem && <p role="alert" className="text-xs text-danger">{problem}</p>}
     </form>
   );
 }
 
 function WarnSetting({ pct, onSave }: { pct: number; onSave: (n: number) => Promise<boolean> }) {
   const [value, setValue] = useState(String(pct));
+  const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < 1 || n > 100) { setSaid({ ok: false, text: "Type a whole number from 1 to 100." }); return; }
+    setSaid(null);
+    if (await onSave(n)) setSaid({ ok: true, text: API_CONFIGURED ? `Saved: the plant warns at ${n}%.` : "Sample data: the warning level is not saved." });
+  };
   return (
-    <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); const n = Number(value); if (Number.isInteger(n) && n >= 1 && n <= 100) void onSave(n); }}>
+    <form className="flex flex-wrap items-end gap-2" onSubmit={submit} noValidate>
       <div className="w-56"><Field label="Warn at percent (whole plant)"><Input inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} /></Field></div>
-      <Button size="sm" type="submit">Save</Button>
+      <Button size="sm" type="submit">Save warning level</Button>
+      {said && <p role={said.ok ? "status" : "alert"} className={said.ok ? "text-xs text-ink-muted" : "text-xs text-danger"}>{said.text}</p>}
     </form>
   );
 }
