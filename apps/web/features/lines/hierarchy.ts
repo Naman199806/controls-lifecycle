@@ -37,6 +37,7 @@ export function placeOf(url: string): Place | null {
   if (a === "hmi" && b && b !== "setup") return machine(dec(b));
   const q = new URLSearchParams(query).get("machine");
   if (q && (path === "/cad" || path === "/sourcing/new")) return machine(q);
+  if (path === "/me") return { level: "app", area: "Me" };
   const item = activeItem(path);
   return item ? { level: "app", area: item.label } : null;
 }
