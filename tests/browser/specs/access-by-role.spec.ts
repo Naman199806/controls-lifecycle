@@ -107,12 +107,15 @@ test.describe("blocked, read-only and widened @ 1440", () => {
 
   test("the role switcher applies the same matrix", async ({ page }) => {
     await page.addInitScript(([pk, tk, tenant]) => {
+      if (window.sessionStorage.getItem("cl.test.seeded")) return;   // or each visit would undo the switch
       window.localStorage.setItem(pk, JSON.stringify({ persona: "maintenance" }));
       window.localStorage.setItem(tk, tenant);
+      window.sessionStorage.setItem("cl.test.seeded", "1");
     }, [PERSONA_KEY, ...TENANT] as const);
     await page.goto("/admin/pilots");
     await expect(page.getByRole("heading", { name: "You don’t have access to Admin" })).toBeVisible();
     await page.getByRole("combobox", { name: "Role" }).selectOption("manager");
+    await expect(page).toHaveURL(/\/$/);
     await page.goto("/admin/pilots");
     await expect(page.locator('[data-access="open"]')).toBeAttached();
   });
@@ -121,7 +124,7 @@ test.describe("blocked, read-only and widened @ 1440", () => {
     await as(page, PERSONAS.find((p) => p.admin)!);
     await page.goto("/settings/access");
     await page.getByLabel("Page", { exact: true }).selectOption("settings");
-    await page.getByLabel("Department").selectOption("quality");
+    await page.getByLabel("Department", { exact: true }).selectOption("quality");
     await page.getByRole("button", { name: "Widen" }).click();
     await expect(page.getByText("Settings: Quality, all levels · Read only")).toBeVisible();
     await page.getByRole("button", { name: "Remove widening of Settings for Quality" }).click();

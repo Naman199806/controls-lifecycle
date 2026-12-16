@@ -30,10 +30,10 @@ export function WidenPanel() {
           <CardHeader title="Open a page wider" subtitle={row?.why} />
           <form className="flex flex-wrap items-end gap-3"
             onSubmit={(e) => { e.preventDefault(); run(addGrant({ page_key: page, department, level: level || null, access })); }}>
-            <Field label="Page"><Select value={page} onChange={(e) => setPage(e.target.value)}>{WIDENABLE.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}</Select></Field>
-            <Field label="Department"><Select value={department} onChange={(e) => setDepartment(e.target.value)}>{DEPARTMENTS.map((d) => <option key={d} value={d}>{words(d)}</option>)}</Select></Field>
-            <Field label="Level"><Select value={level} onChange={(e) => setLevel(e.target.value)}><option value="">All levels</option>{LEVELS.map((x) => <option key={x} value={x}>{words(x)}</option>)}</Select></Field>
-            <Field label="Access"><Select value={access} onChange={(e) => setAccess(e.target.value as Grant["access"])}><option value="read-only">Read only</option><option value="open">Open</option></Select></Field>
+            <Field label="Page"><Select aria-label="Page" value={page} onChange={(e) => setPage(e.target.value)}>{WIDENABLE.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}</Select></Field>
+            <Field label="Department"><Select aria-label="Department" value={department} onChange={(e) => setDepartment(e.target.value)}>{DEPARTMENTS.map((d) => <option key={d} value={d}>{words(d)}</option>)}</Select></Field>
+            <Field label="Level"><Select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value)}><option value="">All levels</option>{LEVELS.map((x) => <option key={x} value={x}>{words(x)}</option>)}</Select></Field>
+            <Field label="Access"><Select aria-label="Access" value={access} onChange={(e) => setAccess(e.target.value as Grant["access"])}><option value="read-only">Read only</option><option value="open">Open</option></Select></Field>
             <Button type="submit" variant="primary">Widen</Button>
           </form>
         </Card>
