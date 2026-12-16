@@ -31,6 +31,7 @@ export function FloorHome({ go }: { go: (v: string) => void }) {
             className={cx(TILE, x.primary ? "border-transparent bg-accent text-accent-ink" : "border-ink/70 bg-surface text-ink")}>{x.label}</button>
         ))}
         <Link href="/floor/stops" data-testid="floor-stops-tile" className={cx(TILE, "border-ink/70 bg-surface text-ink")}>Stop reasons</Link>
+        <Link href="/floor/changeover" data-testid="floor-changeover-tile" className={cx(TILE, "border-ink/70 bg-surface text-ink")}>Changeover</Link>
       </div>
       <DisplayToggles />
       <div className="flex flex-wrap items-center gap-2"><NotifyMe /><Link href="/floor/labels" className="min-h-12 content-center px-2 text-sm font-semibold underline">Print labels</Link></div>
