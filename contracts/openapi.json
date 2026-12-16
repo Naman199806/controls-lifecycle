@@ -29849,6 +29849,112 @@
         "title": "KpiCompareOut",
         "type": "object"
       },
+      "KpiCustomIn": {
+        "properties": {
+          "definition": {
+            "description": "What it means, in words. Required.",
+            "maxLength": 1000,
+            "title": "Definition",
+            "type": "string"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Measures",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "sum",
+              "ratio",
+              "average",
+              "per_unit"
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "owner_kind": {
+            "default": "line",
+            "enum": [
+              "line",
+              "machine",
+              "department"
+            ],
+            "title": "Owner Kind",
+            "type": "string"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "definition",
+          "department_key",
+          "direction",
+          "op",
+          "measures"
+        ],
+        "title": "KpiCustomIn",
+        "type": "object"
+      },
+      "KpiCustomPreviewOut": {
+        "properties": {
+          "formula_text": {
+            "title": "Formula Text",
+            "type": "string"
+          },
+          "month_end": {
+            "format": "date",
+            "title": "Month End",
+            "type": "string"
+          },
+          "month_start": {
+            "format": "date",
+            "title": "Month Start",
+            "type": "string"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/KpiPreviewOwnerOut"
+            },
+            "title": "Owners",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month_start",
+          "month_end",
+          "formula_text",
+          "owners"
+        ],
+        "title": "KpiCustomPreviewOut",
+        "type": "object"
+      },
       "KpiDataCounts": {
         "properties": {
           "events": {
@@ -29865,6 +29971,178 @@
           "events"
         ],
         "title": "KpiDataCounts",
+        "type": "object"
+      },
+      "KpiDefOut": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/KpiStatusCounts"
+          },
+          "custom": {
+            "default": false,
+            "title": "Custom",
+            "type": "boolean"
+          },
+          "data_needed": {
+            "title": "Data Needed",
+            "type": "string"
+          },
+          "definition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definition"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "formula_text": {
+            "title": "Formula Text",
+            "type": "string"
+          },
+          "grain": {
+            "enum": [
+              "day",
+              "week"
+            ],
+            "title": "Grain",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "module": {
+            "title": "Module",
+            "type": "string"
+          },
+          "module_href": {
+            "title": "Module Href",
+            "type": "string"
+          },
+          "module_name": {
+            "title": "Module Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_kind": {
+            "title": "Owner Kind",
+            "type": "string"
+          },
+          "owner_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Owner Kinds",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "department_key",
+          "unit",
+          "direction",
+          "grain",
+          "owner_kind",
+          "owner_kinds",
+          "formula_text",
+          "source",
+          "data_needed",
+          "module",
+          "module_name",
+          "module_href",
+          "feed_hint"
+        ],
+        "title": "KpiDefOut",
+        "type": "object"
+      },
+      "KpiDepartmentOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "KpiDepartmentOut",
+        "type": "object"
+      },
+      "KpiDetailOut": {
+        "properties": {
+          "kpi": {
+            "$ref": "#/components/schemas/KpiDefOut"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/KpiValueOut"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "selected_owner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Owner Id"
+          },
+          "trend": {
+            "description": "Weekly values of the selected owner, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/KpiValueOut"
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kpi",
+          "owners",
+          "selected_owner_id",
+          "trend"
+        ],
+        "title": "KpiDetailOut",
         "type": "object"
       },
       "KpiImportOut": {
@@ -30022,6 +30300,56 @@
           "periods"
         ],
         "title": "KpiInputs",
+        "type": "object"
+      },
+      "KpiLibraryOut": {
+        "properties": {
+          "can_admin": {
+            "title": "Can Admin",
+            "type": "boolean"
+          },
+          "computed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed At"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/KpiDepartmentOut"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/KpiDefOut"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "measures": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Measures",
+            "type": "object"
+          }
+        },
+        "required": [
+          "departments",
+          "kpis",
+          "measures",
+          "computed_at",
+          "can_admin"
+        ],
+        "title": "KpiLibraryOut",
         "type": "object"
       },
       "KpiLineSummary": {
@@ -30490,6 +30818,46 @@
         "title": "KpiPreviewOut",
         "type": "object"
       },
+      "KpiPreviewOwnerOut": {
+        "properties": {
+          "days_with_data": {
+            "title": "Days With Data",
+            "type": "integer"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "owner_id",
+          "name",
+          "value",
+          "days_with_data",
+          "formula"
+        ],
+        "title": "KpiPreviewOwnerOut",
+        "type": "object"
+      },
       "KpiRef": {
         "properties": {
           "id": {
@@ -30507,6 +30875,19 @@
           "name"
         ],
         "title": "KpiRef",
+        "type": "object"
+      },
+      "KpiRefreshOut": {
+        "properties": {
+          "values": {
+            "title": "Values",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "values"
+        ],
+        "title": "KpiRefreshOut",
         "type": "object"
       },
       "KpiRejectedRow": {
@@ -30602,6 +30983,27 @@
           "formula"
         ],
         "title": "KpiReliability",
+        "type": "object"
+      },
+      "KpiStatusCounts": {
+        "properties": {
+          "live": {
+            "default": 0,
+            "title": "Live",
+            "type": "integer"
+          },
+          "no_data": {
+            "default": 0,
+            "title": "No Data",
+            "type": "integer"
+          },
+          "partial": {
+            "default": 0,
+            "title": "Partial",
+            "type": "integer"
+          }
+        },
+        "title": "KpiStatusCounts",
         "type": "object"
       },
       "KpiSummaryOut": {
@@ -30832,6 +31234,89 @@
           "reason"
         ],
         "title": "KpiUnmatchedRow",
+        "type": "object"
+      },
+      "KpiValueOut": {
+        "properties": {
+          "coverage_pct": {
+            "title": "Coverage Pct",
+            "type": "number"
+          },
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "inputs": {
+            "default": "",
+            "title": "Inputs",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "owner_kind": {
+            "title": "Owner Kind",
+            "type": "string"
+          },
+          "owner_name": {
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "partial",
+              "no_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "kpi_key",
+          "owner_kind",
+          "owner_id",
+          "owner_name",
+          "plant_id",
+          "period_start",
+          "value",
+          "status",
+          "coverage_pct",
+          "feed_hint"
+        ],
+        "title": "KpiValueOut",
         "type": "object"
       },
       "KpiWindow": {
@@ -100695,6 +101180,224 @@
         ]
       }
     },
+    "/kpi-library": {
+      "get": {
+        "operationId": "kpi_library_kpi_library_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiLibraryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Kpi Library",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/custom": {
+      "post": {
+        "operationId": "create_custom_kpi_kpi_library_custom_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KpiCustomIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiDefOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Custom Kpi",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/custom/preview": {
+      "post": {
+        "operationId": "preview_custom_kpi_kpi_library_custom_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KpiCustomIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiCustomPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Custom Kpi",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/custom/{key}": {
+      "delete": {
+        "operationId": "delete_custom_kpi_kpi_library_custom__key__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Custom Kpi",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/refresh": {
+      "post": {
+        "operationId": "refresh_kpis_kpi_library_refresh_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiRefreshOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Refresh Kpis",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/{key}": {
+      "get": {
+        "operationId": "kpi_detail_kpi_library__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "owner_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Owner Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kpi Detail",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
     "/kpis/import": {
       "post": {
         "operationId": "import_mes_export_kpis_import_post",
@@ -116589,6 +117292,31 @@
         "summary": "Mark Read",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/me/kpis": {
+      "get": {
+        "operationId": "my_kpis_me_kpis_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KpiValueOut"
+                  },
+                  "title": "Response My Kpis Me Kpis Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Kpis",
+        "tags": [
+          "kpi-library"
         ]
       }
     },

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SettingsNav } from "@/features/tenants/settings-nav";
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
@@ -9,7 +10,8 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
       </div>
       <div className="flex flex-col gap-4 lg:flex-row lg:gap-6">
         <aside className="lg:w-52 lg:shrink-0">
-          <SettingsNav />
+          {/* reads the path: on /settings/kpis/[key] that is only known at request time */}
+          <Suspense fallback={null}><SettingsNav /></Suspense>
         </aside>
         <div className="min-w-0 flex-1">{children}</div>
       </div>
