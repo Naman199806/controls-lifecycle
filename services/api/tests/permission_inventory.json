@@ -981,6 +981,14 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /machines/{machine_id}/usage-meters/{kind}/readings": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /machines/{machine_id}/usage-plans": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
  "POST /machines/{machine_id}/walkdowns": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1615,6 +1623,14 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /usage-plans/{plan_id}/retire": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /usage-plans/{plan_id}/ticket": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
  "POST /verdict": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1868,6 +1884,10 @@
  "PUT /plants/{plant_id}/teams/{team_id}": {
   "needs": "routing.edit",
   "status": "pending"
+ },
+ "PUT /plants/{plant_id}/usage-settings": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
  },
  "PUT /problem-reports/{report_id}": {
   "status": "scope_only",

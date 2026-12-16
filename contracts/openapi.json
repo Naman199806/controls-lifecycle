@@ -12855,6 +12855,67 @@
         "title": "CriterionInfoOut",
         "type": "object"
       },
+      "CriterionOut": {
+        "properties": {
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Left"
+          },
+          "every": {
+            "title": "Every",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "run_hours",
+              "cycles",
+              "parts",
+              "days"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "integer"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "number"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "warning",
+              "due"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "used": {
+            "title": "Used",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "every",
+          "used",
+          "remaining",
+          "pct",
+          "state",
+          "days_left"
+        ],
+        "title": "CriterionOut",
+        "type": "object"
+      },
       "DataQualityOut": {
         "properties": {
           "hours": {
@@ -36170,6 +36231,28 @@
         "title": "MachineCreate",
         "type": "object"
       },
+      "MachineMetersOut": {
+        "properties": {
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "meters": {
+            "items": {
+              "$ref": "#/components/schemas/MeterOut"
+            },
+            "title": "Meters",
+            "type": "array"
+          }
+        },
+        "required": [
+          "machine_id",
+          "meters"
+        ],
+        "title": "MachineMetersOut",
+        "type": "object"
+      },
       "MachineOption": {
         "properties": {
           "id": {
@@ -38658,6 +38741,81 @@
           "items"
         ],
         "title": "MessagesOut",
+        "type": "object"
+      },
+      "MeterOut": {
+        "properties": {
+          "check_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Reason"
+          },
+          "kind": {
+            "enum": [
+              "run_hours",
+              "cycles",
+              "parts"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_14_days": {
+            "title": "Last 14 Days",
+            "type": "number"
+          },
+          "per_day": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Day"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingOut"
+            },
+            "title": "Readings",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "signal",
+              "manual"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "today": {
+            "title": "Today",
+            "type": "number"
+          },
+          "total": {
+            "description": "Everything counted since the meter started",
+            "title": "Total",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "today",
+          "last_14_days",
+          "per_day",
+          "total",
+          "check_reason",
+          "readings"
+        ],
+        "title": "MeterOut",
         "type": "object"
       },
       "MigrationCutoverIn": {
@@ -57728,6 +57886,77 @@
         "title": "ReadinessPartOut",
         "type": "object"
       },
+      "ReadingIn": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "reading": {
+            "description": "The number on the meter",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Reading",
+            "type": "number"
+          },
+          "reset": {
+            "default": false,
+            "description": "The meter was zeroed or replaced",
+            "title": "Reset",
+            "type": "boolean"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reading",
+          "your_name"
+        ],
+        "title": "ReadingIn",
+        "type": "object"
+      },
+      "ReadingOut": {
+        "properties": {
+          "by_name": {
+            "title": "By Name",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "reading": {
+            "title": "Reading",
+            "type": "number"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "reading",
+          "by_name",
+          "recorded_at"
+        ],
+        "title": "ReadingOut",
+        "type": "object"
+      },
       "ReasonIn": {
         "properties": {
           "reason": {
@@ -65493,6 +65722,58 @@
           "supplier_id"
         ],
         "title": "SentIn",
+        "type": "object"
+      },
+      "ServiceOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by_name": {
+            "title": "By Name",
+            "type": "string"
+          },
+          "done_on": {
+            "format": "date",
+            "title": "Done On",
+            "type": "string"
+          },
+          "meters": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Meters",
+            "type": "object"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "ticket_id": {
+            "format": "uuid",
+            "title": "Ticket Id",
+            "type": "string"
+          },
+          "used": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Used",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "done_on",
+          "outcome",
+          "used",
+          "meters",
+          "by_name",
+          "at"
+        ],
+        "title": "ServiceOut",
         "type": "object"
       },
       "SettingsIn": {
@@ -77362,6 +77643,282 @@
           "rca"
         ],
         "title": "UpdateIn",
+        "type": "object"
+      },
+      "UsageNameIn": {
+        "properties": {
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "UsageNameIn",
+        "type": "object"
+      },
+      "UsagePlanIn": {
+        "properties": {
+          "every_cycles": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every Cycles"
+          },
+          "every_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every Days"
+          },
+          "every_parts": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every Parts"
+          },
+          "every_run_hours": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every Run Hours"
+          },
+          "last_done": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Count from this day (default today)",
+            "title": "Last Done"
+          },
+          "parts_per_cycle": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For the cycles meter",
+            "title": "Parts Per Cycle"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "your_name"
+        ],
+        "title": "UsagePlanIn",
+        "type": "object"
+      },
+      "UsagePlanList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UsagePlanOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "UsagePlanList",
+        "type": "object"
+      },
+      "UsagePlanOut": {
+        "properties": {
+          "check_this": {
+            "description": "Why a meter this plan uses should be checked (brief 214)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Check This",
+            "type": "array"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionOut"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Days until due at the last 14 days' rate; null when not forecast",
+            "title": "Days Left"
+          },
+          "forecast": {
+            "title": "Forecast",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_done": {
+            "format": "date",
+            "title": "Last Done",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "format": "uuid",
+            "title": "Machine Id",
+            "type": "string"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "warning",
+              "due"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "suggest_ticket": {
+            "description": "Due only on a flagged meter: not created by itself, a person decides",
+            "title": "Suggest Ticket",
+            "type": "boolean"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "ticket_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "machine_id",
+          "machine_name",
+          "line_id",
+          "title",
+          "last_done",
+          "state",
+          "criteria",
+          "days_left",
+          "forecast",
+          "check_this",
+          "suggest_ticket",
+          "ticket_id",
+          "ticket_number"
+        ],
+        "title": "UsagePlanOut",
+        "type": "object"
+      },
+      "UsageSettings": {
+        "properties": {
+          "warn_pct": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Warn Pct",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "warn_pct"
+        ],
+        "title": "UsageSettings",
         "type": "object"
       },
       "ValidationError": {
@@ -111452,6 +112009,169 @@
         ]
       }
     },
+    "/machines/{machine_id}/usage-meters": {
+      "get": {
+        "operationId": "machine_usage_meters_machines__machine_id__usage_meters_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineMetersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Machine Usage Meters",
+        "tags": [
+          "usage-pm"
+        ]
+      }
+    },
+    "/machines/{machine_id}/usage-meters/{kind}/readings": {
+      "post": {
+        "operationId": "add_usage_reading_machines__machine_id__usage_meters__kind__readings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "run_hours",
+                "cycles",
+                "parts"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineMetersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Usage Reading",
+        "tags": [
+          "usage-pm"
+        ]
+      }
+    },
+    "/machines/{machine_id}/usage-plans": {
+      "post": {
+        "operationId": "create_usage_plan_machines__machine_id__usage_plans_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "machine_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Machine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsagePlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsagePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Usage Plan",
+        "tags": [
+          "usage-pm"
+        ]
+      }
+    },
     "/machines/{machine_id}/walkdowns": {
       "post": {
         "operationId": "start_walkdown_machines__machine_id__walkdowns_post",
@@ -120807,6 +121527,100 @@
         "summary": "Load Samples",
         "tags": [
           "tickets"
+        ]
+      }
+    },
+    "/plants/{plant_id}/usage-settings": {
+      "get": {
+        "operationId": "get_usage_settings_plants__plant_id__usage_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Usage Settings",
+        "tags": [
+          "usage-pm"
+        ]
+      },
+      "put": {
+        "operationId": "put_usage_settings_plants__plant_id__usage_settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Usage Settings",
+        "tags": [
+          "usage-pm"
         ]
       }
     },
@@ -130257,6 +131071,244 @@
         "summary": "Start Files Only Trial",
         "tags": [
           "public"
+        ]
+      }
+    },
+    "/usage-plans": {
+      "get": {
+        "operationId": "list_usage_plans_usage_plans_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "machine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Machine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsagePlanList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Usage Plans",
+        "tags": [
+          "usage-pm"
+        ]
+      }
+    },
+    "/usage-plans/{plan_id}/history": {
+      "get": {
+        "operationId": "usage_plan_history_usage_plans__plan_id__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceOut"
+                  },
+                  "title": "Response Usage Plan History Usage Plans  Plan Id  History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Usage Plan History",
+        "tags": [
+          "usage-pm"
+        ]
+      }
+    },
+    "/usage-plans/{plan_id}/retire": {
+      "post": {
+        "operationId": "retire_usage_plan_usage_plans__plan_id__retire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsagePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retire Usage Plan",
+        "tags": [
+          "usage-pm"
+        ]
+      }
+    },
+    "/usage-plans/{plan_id}/ticket": {
+      "post": {
+        "operationId": "create_usage_ticket_usage_plans__plan_id__ticket_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsagePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Usage Ticket",
+        "tags": [
+          "usage-pm"
         ]
       }
     },
