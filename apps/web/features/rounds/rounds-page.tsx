@@ -63,6 +63,7 @@ export function RoundsPage() {
   const [last, setLast] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [online, setOnline] = useState(true);
+  const [now, setNow] = useState<Date | null>(null);       // the clock is read after mount: the page is prerendered
 
   useEffect(() => {
     // Saved name and connection state are only known after mount.
@@ -76,9 +77,16 @@ export function RoundsPage() {
     return () => { window.removeEventListener("online", set); window.removeEventListener("offline", set); };
   }, []);
 
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    tick();
+    const timer = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const rounds = list.data?.rounds ?? [];
-  const items = dueList(rounds.filter((r) => !team || r.schedule?.team_id === team), new Date(), box.queue);
-  const periodOf = (r: Round) => dueList([r], new Date(), box.queue)[0].period;
+  const items = now ? dueList(rounds.filter((r) => !team || r.schedule?.team_id === team), now, box.queue) : [];
+  const periodOf = (r: Round) => (now ? dueList([r], now, box.queue)[0].period : null);
 
   const onToken = useCallback(async (token: string) => {
     if (!scanFor) return;
@@ -147,8 +155,8 @@ export function RoundsPage() {
                 </select>
               </label>
             )}
-            <Section title="Due list" count={list.data ? items.length : undefined}>
-              {!list.data ? <Skeleton className="h-24 w-full" /> : items.length === 0 ? (
+            <Section title="Due list" count={list.data && now ? items.length : undefined}>
+              {!list.data || !now ? <Skeleton className="h-24 w-full" /> : items.length === 0 ? (
                 <p className="text-base text-ink-muted">No rounds yet. Write one on a line’s Rounds page; it appears here once approved.</p>
               ) : (
                 <ul className="space-y-2" aria-label="Rounds">
