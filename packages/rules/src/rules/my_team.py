@@ -507,11 +507,11 @@ def prep(r: Any, viewer: str, person: str, *, since: Optional[date], today: date
                       "checkins": [{"on": _iso(_checkin_day(c)), "status": c.status, "note": c.note or ""}
                                    for c in log[:4]]})
         if g.status in ("at_risk", "off_track"):
-            stuck.append({"kind": "goal", "reason": f"Goal {title} is {g.status.replace('_', ' ')}", "href": "/goals"})
+            stuck.append({"kind": "goal", "reason": f"Goal {title} is {g.status.replace('_', ' ')}", "href": "#goals"})
         for c in log:
             if (_checkin_day(c) or date.min) >= start:
                 change(_checkin_day(c), f"Check-in on {title}: {c.status.replace('_', ' ')}. {c.note or ''}".strip(),
-                       "/goals")
+                       "#goals")
 
     for v in r.kpis_for(person):
         d = r.kpi_def(v.kpi_key)

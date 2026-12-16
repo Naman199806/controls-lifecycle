@@ -134,9 +134,9 @@ export function mockPrep(personId: string): Prep {
       checkins: p.checkin ? [{ on: p.checkin, status: off ? "off_track" : "on_track", note: off ? "Waiting for a capper spare" : "As planned" }] : [] }],
     wins: { minutes_per_day: 12, value_per_year: 9000, projects: [{ id: "proj-done", title: "Guard switch relocation" }],
       verified_tickets: [{ id: "T-1042", title: "Conveyor sensor false trips" }] },
-    stuck: off ? [{ kind: "goal", reason: `Goal ${title} is off track`, href: "/goals" },
+    stuck: off ? [{ kind: "goal", reason: `Goal ${title} is off track`, href: "#goals" },
       { kind: "ticket", reason: "Ticket #1051 Capper jam: waiting for parts", href: "/tickets" }] : [],
-    changes: [{ on: p.checkin ?? "2026-11-18", text: `Check-in on ${title}`, href: "/goals" }],
+    changes: [{ on: p.checkin ?? "2026-11-18", text: `Check-in on ${title}`, href: "#goals" }],
     shared,
   };
 }

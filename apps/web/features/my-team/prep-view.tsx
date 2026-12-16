@@ -41,7 +41,7 @@ export function PrepView({ personId }: { personId: string }) {
           <ul className="divide-y divide-line">{data.stuck.map((s) => <li key={s.reason} className="px-4 py-2 text-sm"><Link className="underline" href={s.href}>{s.reason}</Link></li>)}</ul>
         )}
       </Card>
-      <Card data-testid="prep-goals">
+      <Card data-testid="prep-goals" id="goals">
         <CardHeader title="Goals and check-ins" />
         {data.goals.length === 0 ? none("No goals yet.") : (
           <ul className="divide-y divide-line">
