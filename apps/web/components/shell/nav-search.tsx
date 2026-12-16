@@ -8,11 +8,11 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Icon } from "./icons";
-import { isTypingTarget, matchModules, moduleHref, type NavItem } from "./nav-items";
+import { isTypingTarget, matchModules, moduleHref, type Me, type NavItem } from "./nav-items";
 import { useShell } from "./shell-state";
 
-export function NavSearch({ query, onQuery, items, lineId, onNavigate, shortcut = false, listId }: {
-  query: string; onQuery: (q: string) => void; items: NavItem[]; lineId: string | null;
+export function NavSearch({ query, onQuery, items, lineId, me, onNavigate, shortcut = false, listId }: {
+  query: string; onQuery: (q: string) => void; items: NavItem[]; lineId: string | null; me?: Me;
   onNavigate?: () => void; shortcut?: boolean; listId: string;
 }) {
   const router = useRouter();
@@ -43,7 +43,7 @@ export function NavSearch({ query, onQuery, items, lineId, onNavigate, shortcut 
         onKeyDown={(e) => {
           if (e.key === "Enter" && hits[0]) {
             e.preventDefault();
-            router.push(moduleHref(hits[0], lineId));
+            router.push(moduleHref(hits[0], lineId, me));
             onQuery("");
             box.current?.blur();
             onNavigate?.();

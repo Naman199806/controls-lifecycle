@@ -93,8 +93,8 @@ test.describe("home by role @ 1440", () => {
     await as(page, "maintenance");
     await page.goto("/");
     await expect(page.locator("[data-role-home]")).toBeVisible();
-    await expect(pins.nth(1)).toHaveText("My work");
+    await expect(pins.nth(1)).toHaveText("Incidents");
     await roleControl(page).selectOption("manager");
-    await expect(pins.nth(1)).toHaveText("Plant overview");
+    await expect(pins.nth(1)).toHaveText(/^Weekly review/);
   });
 });

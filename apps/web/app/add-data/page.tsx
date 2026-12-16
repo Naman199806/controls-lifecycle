@@ -12,7 +12,7 @@ export default function AddDataPage() {
   const { lastLine } = useShell();
   return (
     <div className="mx-auto max-w-[1400px]">
-      <PageHeader title="Add data"
+      <PageHeader title="Connect data"
         description="One place for every source: what is in, how fresh it is, and what to import next. All of it is read only toward your plant systems." />
       <FirstDayChecklist />
       <DataHub />

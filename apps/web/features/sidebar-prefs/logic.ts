@@ -5,9 +5,10 @@
  */
 import { isActive, type NavItem } from "../../components/shell/nav-items";
 import type { Role } from "../roles/logic";
-import { PAGES, pageByKey } from "./pages";
+import { canonicalKey, pageByKey } from "./pages";
+import { departmentFor } from "./sections";
 
-export const MAX_PINS = 12;
+export const MAX_PINS = 8;
 export const MAX_LOCKS = 3;
 export const MAX_GROUPS = 6;
 export const MAX_LABEL = 24;
@@ -15,21 +16,33 @@ export const MAX_LABEL = 24;
 export interface Pin { key: string; label?: string; group?: string }
 export interface Prefs { pins: Pin[]; groups: string[] }
 
-/** Who is looking and what their plant's admin set. `admin` null: unknown (dev mode), nothing is hidden. */
-export interface Ctx { role: Role | null; admin: boolean | null; roleDefault: string[] | null; locked: string[] }
+/** Brief 230's `canOpen(pageKey)`. */
+export type CanOpen = (pageKey: string) => boolean;
 
-export const ROLE_DEFAULTS: Record<Role, string[]> = {
-  "line-owner": ["home", "my-line", "tickets", "projects", "book", "weekly-review"],
-  maintenance: ["home", "my-work", "tickets", "pm", "machines", "floor"],
-  quality: ["home", "tickets", "rounds", "book", "reports"],
-  controls: ["home", "tickets", "connect-data", "data-health", "what-changed"],
-  manager: ["home", "plant-overview", "weekly-review", "projects", "tickets"],
+/** Who is looking and what their plant's admin set. `admin` null: unknown (dev mode), nothing is hidden. */
+export interface Ctx { role: Role | null; admin: boolean | null; roleDefault: string[] | null; locked: string[]; department?: string | null; can?: CanOpen }
+
+/**
+ * The pins a person starts with, by department (docs/departments.md). Only pages the five sections do not already
+ * hold, so nothing shows twice on a first visit.
+ */
+export const DEPARTMENT_DEFAULTS: Record<string, string[]> = {
+  plant_leadership: ["home", "weekly-review", "incidents", "company", "roi"],
+  production: ["home", "weekly-review", "incidents", "floor"],
+  maintenance: ["home", "incidents", "floor", "capture", "select"],
+  quality: ["home", "incidents", "capture", "walkdown"],
+  controls: ["home", "what-changed", "installed-base", "incidents"],
+  process_engineering: ["home", "weekly-review", "cad", "use-cases"],
+  continuous_improvement: ["home", "weekly-review", "incidents", "roi"],
+  npi: ["home", "weekly-review", "walkdown", "hmi"],
 };
 
-export function defaultKeys(role: Role | null, admin: boolean | null): string[] {
-  const base = ROLE_DEFAULTS[role ?? "line-owner"];
-  return admin === true ? [...base, "settings"] : base;
+export function defaultKeys(role: Role | null, department: string | null = null): string[] {
+  return DEPARTMENT_DEFAULTS[departmentFor(role, department)] ?? DEPARTMENT_DEFAULTS.production;
 }
+
+/** The fallback until brief 230: admin pages hide only for people known not to be owners or admins. */
+export const defaultCanOpen = (admin: boolean | null): CanOpen => (key) => canOpen(key, admin);
 
 /** The pages this person can open: admin pages hide only for people known not to be owners or admins. */
 export function canOpen(key: string, admin: boolean | null): boolean {
@@ -37,12 +50,15 @@ export function canOpen(key: string, admin: boolean | null): boolean {
   return !!p && !(p.admin && admin === false);
 }
 
+export const allowed = (key: string, ctx: Ctx): boolean => !!pageByKey(key) && (ctx.can ?? defaultCanOpen(ctx.admin))(key);
+
 /** Home first, then the pins without a heading, then each heading's pins; duplicates and unknown keys dropped. */
 function normalize(p: Prefs): Prefs {
   const groups = p.groups.slice(0, MAX_GROUPS);
   const seen = new Set<string>(["home"]);
   const rest: Pin[] = [];
-  for (const pin of p.pins) {
+  for (const raw of p.pins) {
+    const pin = { ...raw, key: canonicalKey(raw.key) };
     if (seen.has(pin.key) || !pageByKey(pin.key)) continue;
     seen.add(pin.key);
     const group = pin.group && groups.includes(pin.group) ? pin.group : undefined;
@@ -68,15 +84,14 @@ export interface View {
   saved: Prefs;
 }
 
-/** What to show for `saved` (null: the plant's default for the role, else the built-in one). */
+/** What to show for `saved` (null: the plant's default for the role, else the department's). */
 export function compose(saved: Prefs | null, ctx: Ctx): View {
-  // A plant's default carries no admin pages (see forEveryone); owners and admins still get Settings on top of it.
-  const start = ctx.roleDefault?.length ? [...ctx.roleDefault, ...(ctx.admin === true ? ["settings"] : [])] : defaultKeys(ctx.role, ctx.admin);
+  const start = ctx.roleDefault?.length ? ctx.roleDefault : defaultKeys(ctx.role, ctx.department);
   const base: Prefs = saved ?? { pins: start.map((key) => ({ key })), groups: [] };
   const own = normalize(base);
-  const locked = ctx.locked.filter((k) => !!pageByKey(k)).slice(0, MAX_LOCKS);
+  const locked = [...new Set(ctx.locked.map(canonicalKey))].filter((k) => !!pageByKey(k)).slice(0, MAX_LOCKS);
   const all = normalize({ groups: own.groups, pins: [...own.pins, ...locked.map((key) => ({ key }))] });
-  const open = all.pins.filter((p) => canOpen(p.key, ctx.admin));
+  const open = all.pins.filter((p) => allowed(p.key, ctx));
   // Home and locked pages always fit; the rest fill what is left, in order.
   let room = MAX_PINS - open.filter((p) => p.key === "home" || locked.includes(p.key)).length;
   const shown = open.filter((p) => p.key === "home" || locked.includes(p.key) || room-- > 0);
@@ -95,19 +110,19 @@ export function compose(saved: Prefs | null, ctx: Ctx): View {
 export type PinResult = { ok: true; prefs: Prefs } | { ok: false; why: string };
 
 export function pinPage(prefs: Prefs, key: string, ctx: Ctx): PinResult {
-  if (!canOpen(key, ctx.admin)) return { ok: false, why: "You can't open that page, so it can't be pinned." };
+  if (!allowed(key, ctx)) return { ok: false, why: "You can't open that page, so it can't be pinned." };
   const view = compose(prefs, ctx);
   if (view.pins.some((p) => p.key === key)) return { ok: true, prefs: view.saved };
   if (view.pins.length >= MAX_PINS) return { ok: false, why: `You can pin at most ${MAX_PINS} pages. Unpin one first.` };
   // Past the limit a new pin would sit hidden behind older hidden ones: move it in front of them.
-  const at = view.saved.pins.findIndex((p) => p.key !== "home" && canOpen(p.key, ctx.admin) && !view.pins.some((s) => s.key === p.key));
+  const at = view.saved.pins.findIndex((p) => p.key !== "home" && allowed(p.key, ctx) && !view.pins.some((s) => s.key === p.key));
   const pins = view.saved.pins.filter((p) => p.key !== key);
   pins.splice(at < 0 ? pins.length : at, 0, { key });
   return { ok: true, prefs: normalize({ groups: view.groups, pins }) };
 }
 
 export function unpinPage(prefs: Prefs, key: string, ctx: Ctx): Prefs {
-  if (key === "home" || ctx.locked.includes(key)) return prefs;
+  if (key === "home" || ctx.locked.map(canonicalKey).includes(key)) return prefs;
   return normalize({ groups: prefs.groups, pins: prefs.pins.filter((p) => p.key !== key) });
 }
 
@@ -162,13 +177,9 @@ export function toggleLock(locked: string[], key: string): string[] {
   return locked.length >= MAX_LOCKS || key === "home" || !pageByKey(key) ? locked : [...locked, key];
 }
 
-/** The sidebar: pinned entries (with the person's labels) and, under More tools, every other page they can open. */
-export function sidebarModel(view: View, ctx: Ctx): { pins: (NavItem & { locked?: boolean; group: string | null })[]; more: NavItem[] } {
-  const pinned = new Set(view.pins.map((p) => p.key));
-  return {
-    pins: view.pins.map((p) => ({ ...p.item, label: p.label, aliases: p.label !== p.original ? [p.original, ...(p.item.aliases ?? [])] : p.item.aliases, locked: p.locked, group: p.group })),
-    more: PAGES.filter((p) => !pinned.has(p.key) && canOpen(p.key, ctx.admin)).map((p) => p.item),
-  };
+/** The pinned entries, with the person's labels. The five sections under them are in ./sections. */
+export function pinItems(view: View): (NavItem & { locked?: boolean; group: string | null })[] {
+  return view.pins.map((p) => ({ ...p.item, label: p.label, aliases: p.label !== p.original ? [p.original, ...(p.item.aliases ?? [])] : p.item.aliases, locked: p.locked, group: p.group }));
 }
 
 const LINE = /^\/lines\/[^/]+(?:\/([^?#]*))?$/;

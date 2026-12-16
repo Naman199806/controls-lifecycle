@@ -8,8 +8,10 @@
  * with the query +50. Ties: kind priority, then shorter label, then alphabetical.
  */
 import { ADD_DATA_CARDS, cardHref } from "../../components/shell/add-data-cards";
-import { NAV_ITEMS, pageHiddenForRole } from "../../components/shell/nav-items";
+import { moduleHref, NAV_ITEMS, pageHiddenForRole } from "../../components/shell/nav-items";
 import { lineDestinations, type RoleView } from "../lines/tabs";
+import { defaultCanOpen, type CanOpen } from "../sidebar-prefs/logic";
+import { PAGES } from "../sidebar-prefs/pages";
 import { machineDestinations } from "../machines/tabs";
 
 export type SearchKind = "page" | "machine" | "line" | "plant" | "fault" | "alarm" | "catalog" | "workorder" | "incident" | "hmi" | "help";
@@ -105,13 +107,17 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
  * Every page and section by name. Line pages point at the current (or last) line; without one they open the
  * line picker. Machine pages appear only when a machine is in context.
  */
-export function pageEntries(ctx: { lineId?: string | null; machineId?: string | null; machineLineId?: string | null }, view: RoleView = {}): SearchItem[] {
+export function pageEntries(ctx: { lineId?: string | null; machineId?: string | null; machineLineId?: string | null }, view: RoleView = {}, can: CanOpen = defaultCanOpen(view.admin ?? null)): SearchItem[] {
   const out: SearchItem[] = [];
   // Brief 183: pages outside the person's role are not listed (they still open by URL); records are unaffected.
   const add = (it: SearchItem) => {
     if (pageHiddenForRole(it.href, view.role, view.admin)) return;
     if (!out.some((o) => o.label === it.label && o.href === it.href)) out.push(it);
   };
+  // Brief 231: every page the person can open, whatever their role. The role filter below is for line and machine tabs.
+  for (const p of PAGES) {
+    if (can(p.key)) out.push({ kind: "page", label: p.item.label, href: moduleHref(p.item, ctx.lineId), sublabel: "Menu", keywords: [...(p.item.aliases ?? []), ...(EXTRA_KEYWORDS[p.item.label] ?? [])] });
+  }
   for (const n of NAV_ITEMS) add({ kind: "page", label: n.label, href: n.href, sublabel: "Menu", keywords: EXTRA_KEYWORDS[n.label] });
   add({ kind: "page", label: "My work", href: "/my-work", sublabel: "Menu", keywords: EXTRA_KEYWORDS["My work"] });
   add({ kind: "page", label: "Plant scorecard", href: "/", sublabel: "Menu", keywords: ["manager", "kpi", "downtime cost"] });

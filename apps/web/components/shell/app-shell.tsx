@@ -7,6 +7,7 @@ import { cx } from "@/components/ui/primitives";
 import AuthMenu from "@/components/AuthMenu";
 import { useUnreadAlerts } from "@/features/alerts/unread-badge";
 import { focusPhoneBar, useFocus } from "@/features/focus";
+import { API_CONFIGURED } from "@/lib/api";
 import { PersonaProvider, usePersona } from "@/features/personas/persona-provider";
 import { CommandPalette, ShortcutsHost } from "@/features/search";
 import { InboxBell } from "@/features/notifications/inbox-bell";
@@ -14,25 +15,28 @@ import { SidebarTourButton } from "@/features/tour";
 import { VoiceFab } from "@/features/voice/voice-fab";
 import { ContextBar, useRouteContext, useTrail } from "./context-bar";
 import { Icon } from "./icons";
-import { activeKey, canOpen, navKey, sidebarModel } from "@/features/sidebar-prefs/logic";
+import { activeKey, allowed, navKey, pinItems } from "@/features/sidebar-prefs/logic";
 import { PAGES } from "@/features/sidebar-prefs/pages";
+import { buildSections } from "@/features/sidebar-prefs/sections";
 import { SidebarPrefsProvider, useSidebar } from "@/features/sidebar-prefs/provider";
 import { CustomizePanel, hiddenNote, overflowNote } from "./customize-panel";
-import { focusKeep, isActive, NAV_SECTIONS, phoneBar, pendingLabel, type BadgeCounts } from "./nav-items";
+import { focusKeep, isActive, phoneBar, pendingLabel, type BadgeCounts, type Me } from "./nav-items";
+import { MergedPageTabs } from "./page-tabs";
 import { NewTicketButton, NewTicketShortcut } from "./new-ticket-button";
 import { NavSearch, NavSearchResults } from "./nav-search";
-import { NavLink, NavSectionBlock, RailSection, useSectionState, type MoreSection } from "./nav-section";
+import { NavLink, NavSectionBlock, RailSection, useSectionState } from "./nav-section";
 import { PersonaMenu } from "./persona-menu";
 import { RoleBanner } from "./role-banner";
+import { useRole } from "@/features/roles";
 import { ShellStateProvider, useShell } from "./shell-state";
 import { TenantMenu } from "./tenant-menu";
 import { usePendingCount } from "./use-pending-count";
 import { Wordmark } from "./wordmark";
 
 /**
- * App shell (brief 103). Desktop: a left sidebar that can collapse to icons (brief 162: Home, then Plant,
- * Maintenance, Improve, Parts, Data and Admin sections that fold open, a "Go to…" box on top, and in the icon
- * rail one flyout per section), and a context bar on top (Plant ▾ › Line ▾ › Machine ▾, plus Search). Phone: a slim top bar, the
+ * App shell (brief 103). Desktop: a left sidebar that can collapse to icons (brief 231: the pins, then Me, My area,
+ * Work, Know and Setup sections that fold, a "Go to…" box on top, and in the icon rail one flyout per section), and
+ * a context bar on top (company › plant › department › line › machine, plus Search). Phone: a slim top bar, the
  * context bar, and a bottom bar Home · Lines · Incidents · Search · More (More opens the full menu).
  * Ctrl/⌘ K opens search everywhere. Brief 104: the sidebar and phone bar follow the persona (engineer, manager,
  * maintenance; switch it in the sidebar's Workspace menu); search still reaches every page. A page can opt out of the chrome (sign-in) by rendering an element with
@@ -80,6 +84,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-6 pt-5 md:px-8 md:py-7">
           <StaleDataNote />
           <Suspense fallback={null}><RoleBanner /></Suspense>
+          <Suspense fallback={null}><MergedPageTabs /></Suspense>
           {children}
         </main>
         <ServerStatusFooter className="mb-24 md:mb-0" />
@@ -164,67 +169,84 @@ const lineInPath = (pathname: string | null) => {
 };
 
 /**
- * Brief 221: the person's pins on top (Home first, then their own headings), every other page they can open under one
- * "More tools" fold. Pilot focus (brief 141): the five instead of the pins, and More tools keeps only what focus keeps.
+ * Brief 231: the person's pins on top (Home first, then their own headings), then the five fixed sections. Only pages
+ * they can open are listed; "Go to…" finds every one of those. Pilot focus (brief 141): the five instead of the pins,
+ * and the sections keep only what focus keeps.
  */
 function NavList({ pathname, review, onNavigate, collapsed }: {
   pathname: string | null; review: BadgeCounts["review"]; onNavigate?: () => void; collapsed?: boolean;
 }) {
-  const { persona, homeLineId } = usePersona();
+  const { persona, homeLineId, admin } = usePersona();
   const { lastLine, openSearch } = useShell();
   const { sidebar } = useFocus();
-  const { view, ctx, ready } = useSidebar();
+  const { role } = useRole();
+  const { view, ctx, ready, position, userId } = useSidebar();
   const alerts = useUnreadAlerts();
   const badges: BadgeCounts = { review, alerts };
   const lineId = lineInPath(pathname) ?? lastLine ?? homeLineId;
+  const me: Me = { userId: API_CONFIGURED ? userId : null, departmentId: position.departmentId, departmentKey: position.departmentKey };
   const focusOn = sidebar.mode === "focus";
-  const model = sidebarModel(view, ctx);
-  const top = focusOn ? sidebar.items : model.pins;
+  const pins = pinItems(view);
+  const top = focusOn ? sidebar.items : pins;
+  const can = (key: string) => allowed(key, ctx);
   const keep = focusOn ? focusKeep(sidebar.items, sidebar.more) : null;
-  const rest = keep ? PAGES.filter((p) => p.key !== "home" && canOpen(p.key, ctx.admin) && keep(p.item)).map((p) => p.item) : model.more;
-  const groups = NAV_SECTIONS.map((s) => ({ label: s.label, items: s.items.filter((i) => rest.some((r) => r.key === i.key)) })).filter((g) => g.items.length > 0);
-  const more: MoreSection = { key: "more", label: "More tools", icon: "more", items: groups.flatMap((g) => g.items), groups };
-  const all = [...top, ...more.items];
-  const on = activeKey(pathname, all);
-  const current = more.items.some((i) => navKey(i) === on) ? "more" : null;
-  const { isOpen, toggle } = useSectionState(current, pathname, !!onNavigate);
+  const sections = buildSections({ role, department: position.departmentKey, level: position.level }, { can, admin, me })
+    .map((s) => (keep ? { ...s, items: s.items.filter(keep) } : s)).filter((s) => s.items.length > 0);
+  // One entry lights: a pin first, else the section's.
+  const on = activeKey(pathname, [...top, ...sections.flatMap((s) => s.items)]);
+  const pinnedOn = top.some((i) => navKey(i) === on);
+  const current = pinnedOn ? null : sections.find((s) => s.items.some((i) => navKey(i) === on))?.key ?? null;
+  const { isOpen, toggle } = useSectionState(current, pathname);
   const [query, setQuery] = useState("");
-  const [fly, setFly] = useState<{ path: string | null } | null>(null);
-  const flyOpen = !!fly && fly.path === pathname;     // a flyout closes when the page changes
+  const [fly, setFly] = useState<{ path: string | null; key: string } | null>(null);
+  const flyKey = fly && fly.path === pathname ? fly.key : null;     // a flyout closes when the page changes
   const closeFly = useCallback(() => setFly(null), []);
   const listId = useId();
-  const link = { activeKey: on, badges, lineId, onNavigate, collapsed };
-  const headed = focusOn ? [] : view.groups.filter((g) => model.pins.some((p) => p.group === g));
-  const plain = focusOn ? sidebar.items : model.pins.filter((p) => !p.group);
+  const link = { activeKey: on, badges, lineId, me, onNavigate, collapsed };
+  const sectionLink = { ...link, activeKey: pinnedOn ? null : on };
+  const headed = focusOn ? [] : view.groups.filter((g) => pins.some((p) => p.group === g));
+  const plain = focusOn ? sidebar.items : pins.filter((p) => !p.group);
+  // "Go to…": the pins under their own names, then every other page this person can open.
+  const everything = [...top, ...PAGES.filter((p) => can(p.key) && !top.some((t) => navKey(t) === p.key) && (!keep || keep(p.item))).map((p) => p.item)];
 
   return (
     <div data-nav-persona={persona ?? "loading"} data-nav-focus={focusOn ? "on" : "off"} data-nav-ready={ready ? "true" : "false"}>
-      {!collapsed && <NavSearch query={query} onQuery={setQuery} items={all} lineId={lineId} onNavigate={onNavigate} shortcut={!onNavigate} listId={listId} />}
+      {!collapsed && <NavSearch query={query} onQuery={setQuery} items={everything} lineId={lineId} me={me} onNavigate={onNavigate} shortcut={!onNavigate} listId={listId} />}
       {query && !collapsed ? (
         <div className="px-3">
-          <NavSearchResults id={listId} query={query} items={all}
+          <NavSearchResults id={listId} query={query} items={everything}
             onSearchAll={(q) => { setQuery(""); onNavigate?.(); openSearch(q); }}
             render={(item) => <NavLink key={navKey(item)} item={item} {...link} onNavigate={() => { setQuery(""); onNavigate?.(); }} />} />
         </div>
       ) : (
         <div className={cx("space-y-1", !collapsed && "px-3")}>
-          <ul className="space-y-0.5" data-nav-pins role={focusOn ? "group" : undefined} aria-label={focusOn ? "Pilot" : "Pinned"}>
-            {plain.map((item) => <NavLink key={navKey(item)} item={item} {...link} />)}
-          </ul>
-          {headed.map((g) => (
-            <div key={g} role="group" aria-label={g} data-nav-group={g}>
-              <p aria-hidden className={collapsed ? "mx-2 my-1 border-t border-white/10" : "px-3 pb-0.5 pt-2 text-xs font-semibold text-sidebar-ink/70"}>{collapsed ? null : g}</p>
-              <ul className="space-y-0.5">{model.pins.filter((p) => p.group === g).map((item) => <NavLink key={navKey(item)} item={item} {...link} />)}</ul>
-            </div>
-          ))}
+          <div data-nav-pinned>
+            {!collapsed && <p aria-hidden className="px-3 pb-0.5 text-xs font-semibold text-sidebar-ink/70">{focusOn ? "Pilot" : "Pinned"}</p>}
+            <ul className="space-y-0.5" data-nav-pins role={focusOn ? "group" : undefined} aria-label={focusOn ? "Pilot" : "Pinned"}>
+              {plain.map((item) => <NavLink key={navKey(item)} item={item} {...link} />)}
+            </ul>
+            {headed.map((g) => (
+              <div key={g} role="group" aria-label={g} data-nav-group={g}>
+                <p aria-hidden className={collapsed ? "mx-2 my-1 border-t border-white/10" : "px-3 pb-0.5 pt-2 text-xs font-semibold text-sidebar-ink/70"}>{collapsed ? null : g}</p>
+                <ul className="space-y-0.5">{pins.filter((p) => p.group === g).map((item) => <NavLink key={navKey(item)} item={item} {...link} />)}</ul>
+              </div>
+            ))}
+          </div>
           {!focusOn && !collapsed && (view.hidden > 0 || view.overflow > 0) && (
             <p data-nav-note className="px-3 py-1 text-xs text-sidebar-ink/70">{view.hidden > 0 ? hiddenNote(view.hidden) : overflowNote(view.overflow)}</p>
           )}
-          {more.items.length > 0 && (collapsed ? (
+          {collapsed ? (
             <ul className="space-y-0.5 border-t border-white/10 pt-1" aria-label="Sections">
-              <RailSection section={more} current={current === "more"} open={flyOpen} onOpen={() => setFly({ path: pathname })} onClose={closeFly} {...link} />
+              {sections.map((s) => (
+                <RailSection key={s.key} section={s} current={current === s.key} open={flyKey === s.key}
+                  onOpen={() => setFly({ path: pathname, key: s.key })} onClose={closeFly} {...sectionLink} />
+              ))}
             </ul>
-          ) : <NavSectionBlock section={more} open={isOpen("more")} onToggle={() => toggle("more")} current={current === "more"} {...link} />)}
+          ) : (
+            <div className="border-t border-white/10 pt-1">
+              {sections.map((s) => <NavSectionBlock key={s.key} section={s} open={isOpen(s.key)} onToggle={() => toggle(s.key)} current={current === s.key} {...sectionLink} />)}
+            </div>
+          )}
         </div>
       )}
     </div>
