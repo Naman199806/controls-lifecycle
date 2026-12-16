@@ -132,6 +132,13 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
         href = await page.locator('[role="menu"]:visible:not([data-closed]):not([data-ending-style])').getByRole("menuitem", { name, exact: true }).first()
           .getAttribute("href", { timeout: 500 }).catch(() => null);
       }
+      // Ask the page in one step too: a live page can swap the item between our lookups, but its link stays a link.
+      if (!href) {
+        href = await page.evaluate((n) => {
+          const a = [...document.querySelectorAll('[role="menu"] a[role="menuitem"][href]')].find((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim() === n);
+          return a ? a.getAttribute("href") : null;
+        }, name).catch(() => null);
+      }
       if (href) { await closeOverlays(page); continue; }
       const at = page.url();
       await arm(page);
