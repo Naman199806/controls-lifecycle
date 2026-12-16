@@ -130,6 +130,7 @@ from .routes.kpi_library import router as kpi_library_router
 from .routes.department_work import router as department_work_router
 from .routes.goals import router as goals_router
 from .routes.my_team import router as my_team_router
+from .routes.person_onboarding import router as person_onboarding_router
 
 
 def create_app() -> FastAPI:
@@ -161,7 +162,7 @@ def create_app() -> FastAPI:
         back_up_time_router, input_checks_router, what_changed_router,
         suggestions_router, job_notes_router, sop_from_fix_router, kpi_check_router,
         tickets_router, line_setup_router, spares_book_router, machine_record_router, project_board_router, routing_router, routing_public_router, ticket_files_router, ticket_files_public_router, go_live_router, line_book_router,
-        data_quality_router, loss_tree_router, stop_reasons_router, permissions_router, weekly_review_router, changeovers_router, search_index_router, rollup_router, rounds_router, sidebar_router, usage_meters_router, org_router, kpi_library_router, department_work_router, goals_router, my_team_router,
+        data_quality_router, loss_tree_router, stop_reasons_router, permissions_router, weekly_review_router, changeovers_router, search_index_router, rollup_router, rounds_router, sidebar_router, usage_meters_router, org_router, kpi_library_router, department_work_router, goals_router, my_team_router, person_onboarding_router,
     ):
         app.include_router(r)
     register_readiness(app)
