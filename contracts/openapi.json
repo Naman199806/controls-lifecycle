@@ -3604,6 +3604,54 @@
         "title": "ApprovalOut",
         "type": "object"
       },
+      "ApprovalTeamOut": {
+        "properties": {
+          "by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By Name"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "name",
+          "state",
+          "by_name",
+          "comment"
+        ],
+        "title": "ApprovalTeamOut",
+        "type": "object"
+      },
       "ApproveIn": {
         "properties": {
           "confirm": {
@@ -15116,6 +15164,477 @@
         "title": "DeliveryPage",
         "type": "object"
       },
+      "DepartmentApprovalOut": {
+        "properties": {
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pending",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalTeamOut"
+            },
+            "title": "Teams",
+            "type": "array"
+          }
+        },
+        "required": [
+          "state",
+          "pending",
+          "source",
+          "teams"
+        ],
+        "title": "DepartmentApprovalOut",
+        "type": "object"
+      },
+      "DepartmentDecisionIn": {
+        "properties": {
+          "comment": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject",
+              "changes"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "team_id": {
+            "format": "uuid",
+            "title": "Team Id",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "team_id",
+          "decision"
+        ],
+        "title": "DepartmentDecisionIn",
+        "type": "object"
+      },
+      "DepartmentFieldOut": {
+        "properties": {
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "required",
+          "type",
+          "choices"
+        ],
+        "title": "DepartmentFieldOut",
+        "type": "object"
+      },
+      "DepartmentItemOut": {
+        "properties": {
+          "age_hours": {
+            "title": "Age Hours",
+            "type": "integer"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "breaches": {
+            "title": "Breaches",
+            "type": "integer"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Details",
+            "type": "object"
+          },
+          "kind_key": {
+            "title": "Kind Key",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "sla_due_at": {
+            "format": "date-time",
+            "title": "Sla Due At",
+            "type": "string"
+          },
+          "source_ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ticket Id"
+          },
+          "ticket": {
+            "$ref": "#/components/schemas/TicketOut"
+          }
+        },
+        "required": [
+          "ticket",
+          "kind_key",
+          "department_key",
+          "details",
+          "sla_due_at",
+          "breaches",
+          "age_hours",
+          "source_ticket_id",
+          "project_id",
+          "author_name"
+        ],
+        "title": "DepartmentItemOut",
+        "type": "object"
+      },
+      "DepartmentKindOut": {
+        "properties": {
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentFieldOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "sla_hours": {
+            "title": "Sla Hours",
+            "type": "integer"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "department_key",
+          "team",
+          "sla_hours",
+          "fields"
+        ],
+        "title": "DepartmentKindOut",
+        "type": "object"
+      },
+      "DepartmentKindsOut": {
+        "properties": {
+          "departments": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Departments",
+            "type": "object"
+          },
+          "existing_kinds": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Ticket kinds from before brief 227 and their department",
+            "title": "Existing Kinds",
+            "type": "object"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentKindOut"
+            },
+            "title": "Kinds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "departments",
+          "kinds",
+          "existing_kinds"
+        ],
+        "title": "DepartmentKindsOut",
+        "type": "object"
+      },
+      "DepartmentQueueOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "DepartmentQueueOut",
+        "type": "object"
+      },
+      "DepartmentRequestIn": {
+        "properties": {
+          "form": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 10,
+            "title": "Form",
+            "type": "object"
+          },
+          "kind_key": {
+            "enum": [
+              "eng_change",
+              "standard_work",
+              "cycle_time_study",
+              "ci_idea",
+              "kaizen",
+              "a3",
+              "npi_issue",
+              "ppap_item",
+              "gate_review",
+              "escalation"
+            ],
+            "title": "Kind Key",
+            "type": "string"
+          },
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/api__routes__tickets__PersonIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ticket Id"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "kind_key"
+        ],
+        "title": "DepartmentRequestIn",
+        "type": "object"
+      },
+      "DepartmentRequestOut": {
+        "properties": {
+          "age_hours": {
+            "title": "Age Hours",
+            "type": "integer"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "breaches": {
+            "title": "Breaches",
+            "type": "integer"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Details",
+            "type": "object"
+          },
+          "kind_key": {
+            "title": "Kind Key",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdeaOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "sla_due_at": {
+            "format": "date-time",
+            "title": "Sla Due At",
+            "type": "string"
+          },
+          "source_ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ticket Id"
+          },
+          "ticket": {
+            "$ref": "#/components/schemas/TicketOut"
+          }
+        },
+        "required": [
+          "ticket",
+          "kind_key",
+          "department_key",
+          "details",
+          "sla_due_at",
+          "breaches",
+          "age_hours",
+          "source_ticket_id",
+          "project_id",
+          "author_name",
+          "approval",
+          "outcome"
+        ],
+        "title": "DepartmentRequestOut",
+        "type": "object"
+      },
       "Derived": {
         "properties": {
           "field": {
@@ -23142,6 +23661,485 @@
         "title": "GoLiveFacts",
         "type": "object"
       },
+      "GoalAnswerIn": {
+        "properties": {
+          "accept": {
+            "title": "Accept",
+            "type": "boolean"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accept"
+        ],
+        "title": "GoalAnswerIn",
+        "type": "object"
+      },
+      "GoalCheckInIn": {
+        "properties": {
+          "health": {
+            "enum": [
+              "on_track",
+              "at_risk",
+              "off_track"
+            ],
+            "title": "Health",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "health",
+          "note"
+        ],
+        "title": "GoalCheckInIn",
+        "type": "object"
+      },
+      "GoalCopyIn": {
+        "properties": {
+          "to_period_id": {
+            "format": "uuid",
+            "title": "To Period Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to_period_id"
+        ],
+        "title": "GoalCopyIn",
+        "type": "object"
+      },
+      "GoalIn": {
+        "properties": {
+          "baseline": {
+            "default": 0,
+            "title": "Baseline",
+            "type": "number"
+          },
+          "cadence": {
+            "default": "weekly",
+            "enum": [
+              "weekly",
+              "monthly"
+            ],
+            "title": "Cadence",
+            "type": "string"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "kpi_key": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kpi Key"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "owner_id": {
+            "format": "uuid",
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "owner_kind": {
+            "enum": [
+              "company",
+              "plant",
+              "department",
+              "team",
+              "person"
+            ],
+            "title": "Owner Kind",
+            "type": "string"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Name"
+          },
+          "parent_goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Goal Id"
+          },
+          "period_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Id"
+          },
+          "person_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Id"
+          },
+          "person_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Name"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "target": {
+            "default": 1,
+            "title": "Target",
+            "type": "number"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner_kind",
+          "owner_id",
+          "title"
+        ],
+        "title": "GoalIn",
+        "type": "object"
+      },
+      "GoalPartIn": {
+        "properties": {
+          "baseline": {
+            "default": 0,
+            "title": "Baseline",
+            "type": "number"
+          },
+          "owner_id": {
+            "format": "uuid",
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "owner_kind": {
+            "enum": [
+              "company",
+              "plant",
+              "department",
+              "team",
+              "person"
+            ],
+            "title": "Owner Kind",
+            "type": "string"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Name"
+          },
+          "person_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Id"
+          },
+          "person_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Name"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "owner_kind",
+          "owner_id",
+          "target"
+        ],
+        "title": "GoalPartIn",
+        "type": "object"
+      },
+      "GoalPatch": {
+        "description": "Only the fields sent change.",
+        "properties": {
+          "baseline": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline"
+          },
+          "cadence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "weekly",
+                  "monthly"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cadence"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "kpi_key": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kpi Key"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "parent_goal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Goal Id"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "title": "GoalPatch",
+        "type": "object"
+      },
+      "GoalPeriodIn": {
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day"
+        ],
+        "title": "GoalPeriodIn",
+        "type": "object"
+      },
+      "GoalSettingsIn": {
+        "properties": {
+          "peers_see_goals": {
+            "title": "Peers See Goals",
+            "type": "boolean"
+          },
+          "period_kind": {
+            "enum": [
+              "quarterly",
+              "yearly"
+            ],
+            "title": "Period Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period_kind",
+          "peers_see_goals"
+        ],
+        "title": "GoalSettingsIn",
+        "type": "object"
+      },
+      "GoalSplitIn": {
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/GoalPartIn"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Parts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parts"
+        ],
+        "title": "GoalSplitIn",
+        "type": "object"
+      },
       "GuestCommentIn": {
         "properties": {
           "text": {
@@ -24448,6 +25446,82 @@
           "covering_note"
         ],
         "title": "HubOut",
+        "type": "object"
+      },
+      "IdeaOutcomeOut": {
+        "properties": {
+          "minutes_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Per Month"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "project_status": {
+            "title": "Project Status",
+            "type": "string"
+          },
+          "savings_per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Savings Per Month"
+          },
+          "state": {
+            "description": "verified, or no_data until the finished project has a measured result",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "project_status",
+          "state",
+          "minutes_per_month",
+          "savings_per_month"
+        ],
+        "title": "IdeaOutcomeOut",
+        "type": "object"
+      },
+      "IdeaProjectIn": {
+        "properties": {
+          "line_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Id"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "IdeaProjectIn",
         "type": "object"
       },
       "ImpactCheck": {
@@ -29849,6 +30923,112 @@
         "title": "KpiCompareOut",
         "type": "object"
       },
+      "KpiCustomIn": {
+        "properties": {
+          "definition": {
+            "description": "What it means, in words. Required.",
+            "maxLength": 1000,
+            "title": "Definition",
+            "type": "string"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Measures",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "sum",
+              "ratio",
+              "average",
+              "per_unit"
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "owner_kind": {
+            "default": "line",
+            "enum": [
+              "line",
+              "machine",
+              "department"
+            ],
+            "title": "Owner Kind",
+            "type": "string"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "definition",
+          "department_key",
+          "direction",
+          "op",
+          "measures"
+        ],
+        "title": "KpiCustomIn",
+        "type": "object"
+      },
+      "KpiCustomPreviewOut": {
+        "properties": {
+          "formula_text": {
+            "title": "Formula Text",
+            "type": "string"
+          },
+          "month_end": {
+            "format": "date",
+            "title": "Month End",
+            "type": "string"
+          },
+          "month_start": {
+            "format": "date",
+            "title": "Month Start",
+            "type": "string"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/KpiPreviewOwnerOut"
+            },
+            "title": "Owners",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month_start",
+          "month_end",
+          "formula_text",
+          "owners"
+        ],
+        "title": "KpiCustomPreviewOut",
+        "type": "object"
+      },
       "KpiDataCounts": {
         "properties": {
           "events": {
@@ -29865,6 +31045,178 @@
           "events"
         ],
         "title": "KpiDataCounts",
+        "type": "object"
+      },
+      "KpiDefOut": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/KpiStatusCounts"
+          },
+          "custom": {
+            "default": false,
+            "title": "Custom",
+            "type": "boolean"
+          },
+          "data_needed": {
+            "title": "Data Needed",
+            "type": "string"
+          },
+          "definition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definition"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "formula_text": {
+            "title": "Formula Text",
+            "type": "string"
+          },
+          "grain": {
+            "enum": [
+              "day",
+              "week"
+            ],
+            "title": "Grain",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "module": {
+            "title": "Module",
+            "type": "string"
+          },
+          "module_href": {
+            "title": "Module Href",
+            "type": "string"
+          },
+          "module_name": {
+            "title": "Module Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_kind": {
+            "title": "Owner Kind",
+            "type": "string"
+          },
+          "owner_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Owner Kinds",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "department_key",
+          "unit",
+          "direction",
+          "grain",
+          "owner_kind",
+          "owner_kinds",
+          "formula_text",
+          "source",
+          "data_needed",
+          "module",
+          "module_name",
+          "module_href",
+          "feed_hint"
+        ],
+        "title": "KpiDefOut",
+        "type": "object"
+      },
+      "KpiDepartmentOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "KpiDepartmentOut",
+        "type": "object"
+      },
+      "KpiDetailOut": {
+        "properties": {
+          "kpi": {
+            "$ref": "#/components/schemas/KpiDefOut"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/KpiValueOut"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "selected_owner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Owner Id"
+          },
+          "trend": {
+            "description": "Weekly values of the selected owner, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/KpiValueOut"
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kpi",
+          "owners",
+          "selected_owner_id",
+          "trend"
+        ],
+        "title": "KpiDetailOut",
         "type": "object"
       },
       "KpiImportOut": {
@@ -30022,6 +31374,56 @@
           "periods"
         ],
         "title": "KpiInputs",
+        "type": "object"
+      },
+      "KpiLibraryOut": {
+        "properties": {
+          "can_admin": {
+            "title": "Can Admin",
+            "type": "boolean"
+          },
+          "computed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computed At"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/KpiDepartmentOut"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/KpiDefOut"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "measures": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Measures",
+            "type": "object"
+          }
+        },
+        "required": [
+          "departments",
+          "kpis",
+          "measures",
+          "computed_at",
+          "can_admin"
+        ],
+        "title": "KpiLibraryOut",
         "type": "object"
       },
       "KpiLineSummary": {
@@ -30490,6 +31892,46 @@
         "title": "KpiPreviewOut",
         "type": "object"
       },
+      "KpiPreviewOwnerOut": {
+        "properties": {
+          "days_with_data": {
+            "title": "Days With Data",
+            "type": "integer"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "owner_id",
+          "name",
+          "value",
+          "days_with_data",
+          "formula"
+        ],
+        "title": "KpiPreviewOwnerOut",
+        "type": "object"
+      },
       "KpiRef": {
         "properties": {
           "id": {
@@ -30507,6 +31949,19 @@
           "name"
         ],
         "title": "KpiRef",
+        "type": "object"
+      },
+      "KpiRefreshOut": {
+        "properties": {
+          "values": {
+            "title": "Values",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "values"
+        ],
+        "title": "KpiRefreshOut",
         "type": "object"
       },
       "KpiRejectedRow": {
@@ -30602,6 +32057,27 @@
           "formula"
         ],
         "title": "KpiReliability",
+        "type": "object"
+      },
+      "KpiStatusCounts": {
+        "properties": {
+          "live": {
+            "default": 0,
+            "title": "Live",
+            "type": "integer"
+          },
+          "no_data": {
+            "default": 0,
+            "title": "No Data",
+            "type": "integer"
+          },
+          "partial": {
+            "default": 0,
+            "title": "Partial",
+            "type": "integer"
+          }
+        },
+        "title": "KpiStatusCounts",
         "type": "object"
       },
       "KpiSummaryOut": {
@@ -30832,6 +32308,89 @@
           "reason"
         ],
         "title": "KpiUnmatchedRow",
+        "type": "object"
+      },
+      "KpiValueOut": {
+        "properties": {
+          "coverage_pct": {
+            "title": "Coverage Pct",
+            "type": "number"
+          },
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "inputs": {
+            "default": "",
+            "title": "Inputs",
+            "type": "string"
+          },
+          "kpi_key": {
+            "title": "Kpi Key",
+            "type": "string"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "owner_kind": {
+            "title": "Owner Kind",
+            "type": "string"
+          },
+          "owner_name": {
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "partial",
+              "no_data"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "kpi_key",
+          "owner_kind",
+          "owner_id",
+          "owner_name",
+          "plant_id",
+          "period_start",
+          "value",
+          "status",
+          "coverage_pct",
+          "feed_hint"
+        ],
+        "title": "KpiValueOut",
         "type": "object"
       },
       "KpiWindow": {
@@ -45107,6 +46666,123 @@
         "title": "OrgCreated",
         "type": "object"
       },
+      "OrgCsvIn": {
+        "properties": {
+          "csv": {
+            "maxLength": 1000000,
+            "minLength": 1,
+            "title": "Csv",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csv"
+        ],
+        "title": "OrgCsvIn",
+        "type": "object"
+      },
+      "OrgDepartmentIn": {
+        "properties": {
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          }
+        },
+        "title": "OrgDepartmentIn",
+        "type": "object"
+      },
+      "OrgDottedIn": {
+        "properties": {
+          "target_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Target Id",
+            "type": "string"
+          },
+          "target_kind": {
+            "enum": [
+              "line",
+              "project",
+              "area"
+            ],
+            "title": "Target Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_kind",
+          "target_id"
+        ],
+        "title": "OrgDottedIn",
+        "type": "object"
+      },
+      "OrgDottedList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrgDottedIn"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "OrgDottedList",
+        "type": "object"
+      },
+      "OrgMoveIn": {
+        "properties": {
+          "reports_to_position_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reports To Position Id"
+          }
+        },
+        "title": "OrgMoveIn",
+        "type": "object"
+      },
       "OrgOut": {
         "properties": {
           "activated_at": {
@@ -45147,6 +46823,252 @@
           "created_at"
         ],
         "title": "OrgOut",
+        "type": "object"
+      },
+      "OrgOwnedIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "machine",
+              "area",
+              "process",
+              "launch",
+              "department",
+              "team"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "target_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "target_id"
+        ],
+        "title": "OrgOwnedIn",
+        "type": "object"
+      },
+      "OrgOwnedList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrgOwnedIn"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "OrgOwnedList",
+        "type": "object"
+      },
+      "OrgPositionIn": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "department key or id",
+            "title": "Department"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "level": {
+            "default": "individual",
+            "enum": [
+              "director",
+              "manager",
+              "lead",
+              "individual"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "reports_to_position_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reports To Position Id"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "OrgPositionIn",
+        "type": "object"
+      },
+      "OrgPositionPatch": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "director",
+                  "manager",
+                  "lead",
+                  "individual"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "vacate": {
+            "default": false,
+            "title": "Vacate",
+            "type": "boolean"
+          }
+        },
+        "title": "OrgPositionPatch",
         "type": "object"
       },
       "OtherPlantOut": {
@@ -54553,6 +56475,33 @@
           "created_at"
         ],
         "title": "PostOut",
+        "type": "object"
+      },
+      "PpapStatusIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "submitted",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name",
+          "status"
+        ],
+        "title": "PpapStatusIn",
         "type": "object"
       },
       "PrefIO": {
@@ -74208,6 +76157,45 @@
         "title": "StockPage",
         "type": "object"
       },
+      "StopCauseIn": {
+        "properties": {
+          "department_key": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quality",
+                  "controls",
+                  "process_engineering"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null clears the tag",
+            "title": "Department Key"
+          },
+          "segment": {
+            "default": 0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Segment",
+            "type": "integer"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "StopCauseIn",
+        "type": "object"
+      },
       "StopCoverageOut": {
         "properties": {
           "by_shift": {
@@ -74526,6 +76514,77 @@
           "mean_minutes"
         ],
         "title": "StopMode",
+        "type": "object"
+      },
+      "StopPartOut": {
+        "properties": {
+          "department_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "machine_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Name"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "stop_id": {
+            "format": "uuid",
+            "title": "Stop Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stop_id",
+          "segment",
+          "started_at",
+          "line_name",
+          "machine_name",
+          "reason",
+          "minutes",
+          "department_key"
+        ],
+        "title": "StopPartOut",
         "type": "object"
       },
       "StopQueueItem": {
@@ -78117,6 +80176,347 @@
         "title": "TaskPatch",
         "type": "object"
       },
+      "TeamChange": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "text",
+          "href"
+        ],
+        "title": "TeamChange",
+        "type": "object"
+      },
+      "TeamCheckin": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "status",
+          "note"
+        ],
+        "title": "TeamCheckin",
+        "type": "object"
+      },
+      "TeamDepartmentGoal": {
+        "properties": {
+          "due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "due"
+        ],
+        "title": "TeamDepartmentGoal",
+        "type": "object"
+      },
+      "TeamDepartmentOut": {
+        "properties": {
+          "department_goals": {
+            "items": {
+              "$ref": "#/components/schemas/TeamDepartmentGoal"
+            },
+            "title": "Department Goals",
+            "type": "array"
+          },
+          "goals": {
+            "$ref": "#/components/schemas/TeamGoalCounts"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/TeamKpiCount"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "open_work": {
+            "$ref": "#/components/schemas/TeamOpenWork"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/TeamPersonRow"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "people_count": {
+            "title": "People Count",
+            "type": "integer"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProject"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "whole": {
+            "title": "Whole",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "plant_id",
+          "whole",
+          "goals",
+          "kpis",
+          "department_goals",
+          "people_count",
+          "people",
+          "projects",
+          "open_work"
+        ],
+        "title": "TeamDepartmentOut",
+        "type": "object"
+      },
+      "TeamDepartmentRollup": {
+        "properties": {
+          "goals": {
+            "$ref": "#/components/schemas/TeamGoalCounts"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/TeamKpiCount"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "slips": {
+            "title": "Slips",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "people",
+          "goals",
+          "kpis",
+          "slips"
+        ],
+        "title": "TeamDepartmentRollup",
+        "type": "object"
+      },
+      "TeamDottedRow": {
+        "description": "Someone outside my chain working on my line or project: that work only.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProjectRef"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "target_id": {
+            "title": "Target Id",
+            "type": "string"
+          },
+          "target_kind": {
+            "title": "Target Kind",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "target_kind",
+          "target_id",
+          "projects",
+          "overdue_tickets"
+        ],
+        "title": "TeamDottedRow",
+        "type": "object"
+      },
+      "TeamGoal": {
+        "properties": {
+          "checkins": {
+            "items": {
+              "$ref": "#/components/schemas/TeamCheckin"
+            },
+            "title": "Checkins",
+            "type": "array"
+          },
+          "due": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "due",
+          "checkins"
+        ],
+        "title": "TeamGoal",
+        "type": "object"
+      },
+      "TeamGoalCounts": {
+        "properties": {
+          "at_risk": {
+            "title": "At Risk",
+            "type": "integer"
+          },
+          "off_track": {
+            "title": "Off Track",
+            "type": "integer"
+          },
+          "on_track": {
+            "title": "On Track",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on_track",
+          "at_risk",
+          "off_track"
+        ],
+        "title": "TeamGoalCounts",
+        "type": "object"
+      },
+      "TeamGoalRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "TeamGoalRef",
+        "type": "object"
+      },
       "TeamIn": {
         "properties": {
           "lead": {
@@ -78148,6 +80548,89 @@
           "name"
         ],
         "title": "TeamIn",
+        "type": "object"
+      },
+      "TeamKpi": {
+        "properties": {
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "unit",
+          "value",
+          "status",
+          "feed_hint"
+        ],
+        "title": "TeamKpi",
+        "type": "object"
+      },
+      "TeamKpiCount": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "no_data": {
+            "title": "No Data",
+            "type": "integer"
+          },
+          "owners": {
+            "title": "Owners",
+            "type": "integer"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "worsening": {
+            "title": "Worsening",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "unit",
+          "owners",
+          "worsening",
+          "no_data"
+        ],
+        "title": "TeamKpiCount",
         "type": "object"
       },
       "TeamMember": {
@@ -78184,6 +80667,580 @@
         "title": "TeamMember",
         "type": "object"
       },
+      "TeamNamed": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TeamNamed",
+        "type": "object"
+      },
+      "TeamNotes": {
+        "properties": {
+          "last_met_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Met At"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "notes",
+          "updated_at",
+          "last_met_at"
+        ],
+        "title": "TeamNotes",
+        "type": "object"
+      },
+      "TeamNotesIn": {
+        "properties": {
+          "notes": {
+            "maxLength": 8000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "notes"
+        ],
+        "title": "TeamNotesIn",
+        "type": "object"
+      },
+      "TeamOpenWork": {
+        "properties": {
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "overdue",
+          "waiting"
+        ],
+        "title": "TeamOpenWork",
+        "type": "object"
+      },
+      "TeamOut": {
+        "properties": {
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/TeamNamed"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "dotted": {
+            "items": {
+              "$ref": "#/components/schemas/TeamDottedRow"
+            },
+            "title": "Dotted",
+            "type": "array"
+          },
+          "levels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "manager_id": {
+            "title": "Manager Id",
+            "type": "string"
+          },
+          "manager_name": {
+            "title": "Manager Name",
+            "type": "string"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/TeamNamed"
+            },
+            "title": "Plants",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TeamPersonRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "weekly_note": {
+            "title": "Weekly Note",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "manager_id",
+          "manager_name",
+          "scope",
+          "total",
+          "rows",
+          "next_cursor",
+          "dotted",
+          "departments",
+          "plants",
+          "levels",
+          "weekly_note"
+        ],
+        "title": "TeamOut",
+        "type": "object"
+      },
+      "TeamPersonRow": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "goals": {
+            "$ref": "#/components/schemas/TeamGoalCounts"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/TeamKpi"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "last_checkin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Checkin"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "reports": {
+            "title": "Reports",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "title",
+          "level",
+          "plant_id",
+          "department",
+          "department_id",
+          "reports",
+          "goals",
+          "kpis",
+          "projects_at_risk",
+          "overdue_tickets",
+          "last_checkin"
+        ],
+        "title": "TeamPersonRow",
+        "type": "object"
+      },
+      "TeamPlantView": {
+        "properties": {
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/TeamDepartmentRollup"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/TeamNamed"
+            },
+            "title": "Plants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "plants",
+          "departments"
+        ],
+        "title": "TeamPlantView",
+        "type": "object"
+      },
+      "TeamPrepOut": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/TeamChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/TeamGoal"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "shared": {
+            "$ref": "#/components/schemas/TeamNotes"
+          },
+          "since": {
+            "title": "Since",
+            "type": "string"
+          },
+          "stuck": {
+            "items": {
+              "$ref": "#/components/schemas/TeamStuck"
+            },
+            "title": "Stuck",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "wins": {
+            "$ref": "#/components/schemas/TeamWins"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "title",
+          "level",
+          "department",
+          "since",
+          "goals",
+          "wins",
+          "stuck",
+          "changes",
+          "shared"
+        ],
+        "title": "TeamPrepOut",
+        "type": "object"
+      },
+      "TeamProject": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/TeamGoalRef"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "health": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "owner_name": {
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "risk_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Reason"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "via": {
+            "title": "Via",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "line_id",
+          "line_name",
+          "owner_id",
+          "owner_name",
+          "department",
+          "status",
+          "start_date",
+          "due_date",
+          "overdue",
+          "health",
+          "risk_reason",
+          "goals",
+          "via"
+        ],
+        "title": "TeamProject",
+        "type": "object"
+      },
+      "TeamProjectRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "TeamProjectRef",
+        "type": "object"
+      },
+      "TeamProjectsOut": {
+        "properties": {
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProject"
+            },
+            "title": "Projects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "projects"
+        ],
+        "title": "TeamProjectsOut",
+        "type": "object"
+      },
       "TeamRef": {
         "properties": {
           "id": {
@@ -78201,6 +81258,133 @@
           "name"
         ],
         "title": "TeamRef",
+        "type": "object"
+      },
+      "TeamRollupOut": {
+        "properties": {
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/TeamDepartmentRollup"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "slips": {
+            "items": {
+              "$ref": "#/components/schemas/TeamSlip"
+            },
+            "title": "Slips",
+            "type": "array"
+          }
+        },
+        "required": [
+          "departments",
+          "slips"
+        ],
+        "title": "TeamRollupOut",
+        "type": "object"
+      },
+      "TeamSharedNote": {
+        "properties": {
+          "last_met_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Met At"
+          },
+          "leader_id": {
+            "title": "Leader Id",
+            "type": "string"
+          },
+          "leader_name": {
+            "title": "Leader Name",
+            "type": "string"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "notes",
+          "updated_at",
+          "last_met_at",
+          "leader_id",
+          "leader_name"
+        ],
+        "title": "TeamSharedNote",
+        "type": "object"
+      },
+      "TeamSharedNotesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TeamSharedNote"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "TeamSharedNotesOut",
+        "type": "object"
+      },
+      "TeamSlip": {
+        "properties": {
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "kind",
+          "reason",
+          "ref",
+          "department"
+        ],
+        "title": "TeamSlip",
         "type": "object"
       },
       "TeamStateOut": {
@@ -78273,6 +81457,76 @@
           "mine"
         ],
         "title": "TeamStateOut",
+        "type": "object"
+      },
+      "TeamStuck": {
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "reason",
+          "href"
+        ],
+        "title": "TeamStuck",
+        "type": "object"
+      },
+      "TeamWeeklyNote": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "TeamWeeklyNote",
+        "type": "object"
+      },
+      "TeamWins": {
+        "properties": {
+          "minutes_per_day": {
+            "title": "Minutes Per Day",
+            "type": "number"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProjectRef"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "value_per_year": {
+            "title": "Value Per Year",
+            "type": "number"
+          },
+          "verified_tickets": {
+            "items": {
+              "$ref": "#/components/schemas/TeamProjectRef"
+            },
+            "title": "Verified Tickets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "minutes_per_day",
+          "value_per_year",
+          "projects",
+          "verified_tickets"
+        ],
+        "title": "TeamWins",
         "type": "object"
       },
       "TemplateList": {
@@ -83097,6 +86351,52 @@
         "title": "WiringSketch",
         "type": "object"
       },
+      "WorkCountsOut": {
+        "properties": {
+          "breached": {
+            "title": "Breached",
+            "type": "integer"
+          },
+          "by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Kind",
+            "type": "object"
+          },
+          "cause_minutes": {
+            "title": "Cause Minutes",
+            "type": "number"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "opened": {
+            "title": "Opened",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "department_key",
+          "opened",
+          "closed",
+          "open",
+          "breached",
+          "by_kind",
+          "cause_minutes"
+        ],
+        "title": "WorkCountsOut",
+        "type": "object"
+      },
       "WorkItemIn": {
         "properties": {
           "body": {
@@ -83864,6 +87164,21 @@
           "risk_end"
         ],
         "title": "YearPlan",
+        "type": "object"
+      },
+      "YourNameIn": {
+        "properties": {
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "your_name"
+        ],
+        "title": "YourNameIn",
         "type": "object"
       },
       "api__routes__bulletins__ImportIn": {
@@ -96301,6 +99616,398 @@
         "summary": "Copilot Ask"
       }
     },
+    "/department-work/kinds": {
+      "get": {
+        "operationId": "list_kinds_department_work_kinds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentKindsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Kinds",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/department-work/{ticket_id}": {
+      "get": {
+        "operationId": "get_request_department_work__ticket_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Request",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/department-work/{ticket_id}/decisions": {
+      "post": {
+        "operationId": "decide_department_work__ticket_id__decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/department-work/{ticket_id}/ppap-status": {
+      "post": {
+        "operationId": "ppap_status_department_work__ticket_id__ppap_status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PpapStatusIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ppap Status",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/department-work/{ticket_id}/project": {
+      "post": {
+        "operationId": "idea_to_project_department_work__ticket_id__project_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ticket_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ticket Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdeaProjectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Idea To Project",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/departments/{department_key}/work": {
+      "get": {
+        "operationId": "department_queue_departments__department_key__work_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "department_key",
+            "required": true,
+            "schema": {
+              "enum": [
+                "plant_leadership",
+                "production",
+                "maintenance",
+                "quality",
+                "controls",
+                "process_engineering",
+                "continuous_improvement",
+                "npi"
+              ],
+              "title": "Department Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentQueueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Department Queue",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/departments/{department_key}/work-counts": {
+      "get": {
+        "operationId": "department_counts_departments__department_key__work_counts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "department_key",
+            "required": true,
+            "schema": {
+              "enum": [
+                "plant_leadership",
+                "production",
+                "maintenance",
+                "quality",
+                "controls",
+                "process_engineering",
+                "continuous_improvement",
+                "npi"
+              ],
+              "title": "Department Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkCountsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Department Counts",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
     "/derived-stops/confirm": {
       "post": {
         "operationId": "confirm_derived_stops_derived_stops_confirm_post",
@@ -98268,6 +101975,571 @@
         "summary": "Get Setup",
         "tags": [
           "go-live"
+        ]
+      }
+    },
+    "/goal-periods": {
+      "post": {
+        "operationId": "open_period_goal_periods_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalPeriodIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Open Period Goal Periods Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Period",
+        "tags": [
+          "goals"
+        ]
+      }
+    },
+    "/goal-periods/{period_id}/close": {
+      "post": {
+        "operationId": "close_period_goal_periods__period_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "period_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Period Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Close Period Goal Periods  Period Id  Close Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Period",
+        "tags": [
+          "goals"
+        ]
+      }
+    },
+    "/goal-periods/{period_id}/copy": {
+      "post": {
+        "operationId": "copy_period_goal_periods__period_id__copy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "period_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Period Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalCopyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Copy Period Goal Periods  Period Id  Copy Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Copy Period",
+        "tags": [
+          "goals"
+        ]
+      }
+    },
+    "/goal-settings": {
+      "put": {
+        "operationId": "change_settings_goal_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Change Settings Goal Settings Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Settings",
+        "tags": [
+          "goals"
+        ]
+      }
+    },
+    "/goals": {
+      "get": {
+        "operationId": "list_goals_goals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Goals Goals Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Goals",
+        "tags": [
+          "goals"
+        ]
+      },
+      "post": {
+        "operationId": "create_goal_goals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Goal Goals Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Goal",
+        "tags": [
+          "goals"
+        ]
+      }
+    },
+    "/goals/meta": {
+      "get": {
+        "operationId": "meta_goals_meta_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Meta Goals Meta Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Meta",
+        "tags": [
+          "goals"
+        ]
+      }
+    },
+    "/goals/{goal_id}": {
+      "get": {
+        "operationId": "one_goal_goals__goal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Goal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response One Goal Goals  Goal Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One Goal",
+        "tags": [
+          "goals"
+        ]
+      },
+      "put": {
+        "operationId": "change_goal_goals__goal_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Goal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Change Goal Goals  Goal Id  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Goal",
+        "tags": [
+          "goals"
+        ]
+      }
+    },
+    "/goals/{goal_id}/checkins": {
+      "post": {
+        "operationId": "add_checkin_goals__goal_id__checkins_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Goal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalCheckInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Add Checkin Goals  Goal Id  Checkins Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Checkin",
+        "tags": [
+          "goals"
+        ]
+      }
+    },
+    "/goals/{goal_id}/respond": {
+      "post": {
+        "operationId": "answer_goal_goals__goal_id__respond_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Goal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Answer Goal Goals  Goal Id  Respond Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Goal",
+        "tags": [
+          "goals"
+        ]
+      }
+    },
+    "/goals/{goal_id}/split": {
+      "post": {
+        "operationId": "split_goal_goals__goal_id__split_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Goal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalSplitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Split Goal Goals  Goal Id  Split Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Split Goal",
+        "tags": [
+          "goals"
         ]
       }
     },
@@ -100329,6 +104601,224 @@
         "summary": "Decide",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/kpi-library": {
+      "get": {
+        "operationId": "kpi_library_kpi_library_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiLibraryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Kpi Library",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/custom": {
+      "post": {
+        "operationId": "create_custom_kpi_kpi_library_custom_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KpiCustomIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiDefOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Custom Kpi",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/custom/preview": {
+      "post": {
+        "operationId": "preview_custom_kpi_kpi_library_custom_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KpiCustomIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiCustomPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Custom Kpi",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/custom/{key}": {
+      "delete": {
+        "operationId": "delete_custom_kpi_kpi_library_custom__key__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Custom Kpi",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/refresh": {
+      "post": {
+        "operationId": "refresh_kpis_kpi_library_refresh_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiRefreshOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Refresh Kpis",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
+    "/kpi-library/{key}": {
+      "get": {
+        "operationId": "kpi_detail_kpi_library__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "owner_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Owner Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KpiDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kpi Detail",
+        "tags": [
+          "kpi-library"
         ]
       }
     },
@@ -116229,6 +120719,31 @@
         ]
       }
     },
+    "/me/kpis": {
+      "get": {
+        "operationId": "my_kpis_me_kpis_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KpiValueOut"
+                  },
+                  "title": "Response My Kpis Me Kpis Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Kpis",
+        "tags": [
+          "kpi-library"
+        ]
+      }
+    },
     "/me/lines": {
       "put": {
         "operationId": "set_my_lines_me_lines_put",
@@ -116565,6 +121080,29 @@
         "summary": "Add Push",
         "tags": [
           "alerts-mobile"
+        ]
+      }
+    },
+    "/me/scorecard": {
+      "get": {
+        "operationId": "scorecard_me_scorecard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Scorecard Me Scorecard Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Scorecard",
+        "tags": [
+          "goals"
         ]
       }
     },
@@ -117873,6 +122411,551 @@
         "summary": "Verify",
         "tags": [
           "moc"
+        ]
+      }
+    },
+    "/my-team": {
+      "get": {
+        "operationId": "my_team_my_team_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "direct",
+              "enum": [
+                "direct",
+                "all"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "manager_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Manager Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Team",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/departments": {
+      "get": {
+        "operationId": "plant_departments_my_team_departments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamPlantView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Departments",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/departments/{department_id}": {
+      "get": {
+        "operationId": "department_page_my_team_departments__department_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "department_id",
+            "required": true,
+            "schema": {
+              "title": "Department Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "plant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDepartmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Department Page",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/one-on-one/{person_id}": {
+      "get": {
+        "operationId": "one_on_one_my_team_one_on_one__person_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamPrepOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One On One",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/one-on-one/{person_id}/met": {
+      "post": {
+        "operationId": "met_my_team_one_on_one__person_id__met_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamNotes"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Met",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/one-on-one/{person_id}/notes": {
+      "put": {
+        "operationId": "save_notes_my_team_one_on_one__person_id__notes_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "title": "Person Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamNotesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamNotes"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Notes",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/projects": {
+      "get": {
+        "operationId": "team_projects_my_team_projects_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamProjectsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Team Projects",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/rollup": {
+      "get": {
+        "operationId": "team_rollup_my_team_rollup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRollupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Team Rollup",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/shared-notes": {
+      "get": {
+        "operationId": "shared_notes_my_team_shared_notes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamSharedNotesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Shared Notes",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/shared-notes/{leader_id}": {
+      "put": {
+        "operationId": "save_shared_notes_my_team_shared_notes__leader_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "leader_id",
+            "required": true,
+            "schema": {
+              "title": "Leader Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamNotesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamNotes"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Shared Notes",
+        "tags": [
+          "my-team"
+        ]
+      }
+    },
+    "/my-team/weekly-note": {
+      "put": {
+        "operationId": "weekly_note_my_team_weekly_note_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamWeeklyNote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamWeeklyNote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Weekly Note",
+        "tags": [
+          "my-team"
         ]
       }
     },
@@ -119245,6 +124328,541 @@
         "summary": "Withdraw Oem Publication",
         "tags": [
           "oem"
+        ]
+      }
+    },
+    "/org": {
+      "get": {
+        "operationId": "get_org_org_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Org Org Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Org",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/departments/{key}": {
+      "put": {
+        "operationId": "put_department_org_departments__key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgDepartmentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Department Org Departments  Key  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Department",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/health": {
+      "get": {
+        "operationId": "get_health_org_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Health Org Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Health",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/import/apply": {
+      "post": {
+        "operationId": "post_apply_org_import_apply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgCsvIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Post Apply Org Import Apply Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Apply",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/import/preview": {
+      "post": {
+        "operationId": "post_preview_org_import_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgCsvIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Preview Org Import Preview Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Preview",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/people/{user_id}": {
+      "get": {
+        "operationId": "get_person_org_people__user_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Person Org People  User Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Person",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/people/{user_id}/history": {
+      "get": {
+        "operationId": "get_history_org_people__user_id__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get History Org People  User Id  History Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get History",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/positions": {
+      "post": {
+        "operationId": "post_position_org_positions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgPositionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Post Position Org Positions Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Position",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/positions/{position_id}": {
+      "delete": {
+        "operationId": "delete_position_org_positions__position_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Position",
+        "tags": [
+          "org"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_position_org_positions__position_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgPositionPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Position",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/positions/{position_id}/dotted-lines": {
+      "put": {
+        "operationId": "put_dotted_org_positions__position_id__dotted_lines_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgDottedList"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Dotted",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/positions/{position_id}/move": {
+      "post": {
+        "operationId": "post_move_org_positions__position_id__move_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgMoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Move",
+        "tags": [
+          "org"
+        ]
+      }
+    },
+    "/org/positions/{position_id}/ownership": {
+      "put": {
+        "operationId": "put_ownership_org_positions__position_id__ownership_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgOwnedList"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Ownership",
+        "tags": [
+          "org"
         ]
       }
     },
@@ -122178,6 +127796,112 @@
         ]
       }
     },
+    "/plants/{plant_id}/department-work": {
+      "post": {
+        "operationId": "create_request_plants__plant_id__department_work_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartmentRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Request",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
+    "/plants/{plant_id}/department-work/escalate": {
+      "post": {
+        "operationId": "escalate_plants__plant_id__department_work_escalate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/YourNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentQueueOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Escalate",
+        "tags": [
+          "department-work"
+        ]
+      }
+    },
     "/plants/{plant_id}/devices": {
       "get": {
         "operationId": "list_plant_devices_plants__plant_id__devices_get",
@@ -124844,6 +130568,77 @@
         "summary": "Where Used",
         "tags": [
           "spares"
+        ]
+      }
+    },
+    "/plants/{plant_id}/stop-causes": {
+      "get": {
+        "operationId": "list_stop_causes_plants__plant_id__stop_causes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 28,
+              "maximum": 366,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StopPartOut"
+                  },
+                  "title": "Response List Stop Causes Plants  Plant Id  Stop Causes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Stop Causes",
+        "tags": [
+          "department-work"
         ]
       }
     },
@@ -132791,6 +138586,52 @@
         "summary": "Sync",
         "tags": [
           "stop-reasons"
+        ]
+      }
+    },
+    "/stops/{stop_id}/cause": {
+      "put": {
+        "operationId": "tag_stop_stops__stop_id__cause_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stop_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Stop Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopCauseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tag Stop",
+        "tags": [
+          "department-work"
         ]
       }
     },

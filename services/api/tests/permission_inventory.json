@@ -45,6 +45,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "DELETE /kpi-library/custom/{key}": {
+  "status": "scope_only",
+  "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+ },
  "DELETE /line-members/{member_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -96,6 +100,12 @@
  "DELETE /oem-sharing/{org_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "DELETE /org/positions/{position_id}": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
  },
  "DELETE /partners/{connection_id}": {
   "status": "scope_only",
@@ -230,6 +240,12 @@
  "PATCH /moc/{moc_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PATCH /org/positions/{position_id}": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
  },
  "PATCH /pilots/{pilot_id}": {
   "status": "scope_only",
@@ -503,6 +519,24 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /department-work/{ticket_id}/decisions": {
+  "actions": [
+   "tickets.comment"
+  ],
+  "status": "checked"
+ },
+ "POST /department-work/{ticket_id}/ppap-status": {
+  "actions": [
+   "tickets.comment"
+  ],
+  "status": "checked"
+ },
+ "POST /department-work/{ticket_id}/project": {
+  "actions": [
+   "projects.edit"
+  ],
+  "status": "checked"
+ },
  "POST /derived-stops/confirm": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -558,6 +592,34 @@
  "POST /go-live/plants/{plant_id}/rehearsal": {
   "needs": "plant_settings.edit",
   "status": "pending"
+ },
+ "POST /goal-periods": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goal-periods/{period_id}/close": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goal-periods/{period_id}/copy": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goals": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goals/{goal_id}/checkins": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goals/{goal_id}/respond": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goals/{goal_id}/split": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
  },
  "POST /incident-actions/{action_id}/work-order": {
   "status": "scope_only",
@@ -638,6 +700,18 @@
  "POST /knowledge/suggestions/{suggestion_id}/decision": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /kpi-library/custom": {
+  "status": "scope_only",
+  "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+ },
+ "POST /kpi-library/custom/preview": {
+  "status": "scope_only",
+  "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
+ },
+ "POST /kpi-library/refresh": {
+  "status": "scope_only",
+  "why": "KPI library: API scope; creating, deleting and recomputing are owners and admins only, checked in the store"
  },
  "POST /kpis/import": {
   "status": "scope_only",
@@ -1071,6 +1145,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /my-team/one-on-one/{person_id}/met": {
+  "status": "scope_only",
+  "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+ },
  "POST /nameplate": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1118,6 +1196,30 @@
  "POST /oem/publications/{publication_id}/withdraw": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /org/import/apply": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
+ "POST /org/import/preview": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
+ "POST /org/positions": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
+ "POST /org/positions/{position_id}/move": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
  },
  "POST /partner-links/{link_id}/confirm": {
   "status": "scope_only",
@@ -1210,6 +1312,18 @@
  "POST /plants/{plant_id}/book/settings/{type_key}/make-general": {
   "needs": "plant_settings.edit",
   "status": "pending"
+ },
+ "POST /plants/{plant_id}/department-work": {
+  "actions": [
+   "tickets.create"
+  ],
+  "status": "checked"
+ },
+ "POST /plants/{plant_id}/department-work/escalate": {
+  "actions": [
+   "tickets.create"
+  ],
+  "status": "checked"
  },
  "POST /plants/{plant_id}/lines": {
   "status": "scope_only",
@@ -1751,6 +1865,14 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PUT /goal-settings": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "PUT /goals/{goal_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
  "PUT /incidents/{incident_id}/summary": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1859,6 +1981,18 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PUT /my-team/one-on-one/{person_id}/notes": {
+  "status": "scope_only",
+  "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+ },
+ "PUT /my-team/shared-notes/{leader_id}": {
+  "status": "scope_only",
+  "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+ },
+ "PUT /my-team/weekly-note": {
+  "status": "scope_only",
+  "why": "own records only (1:1 notes of the two people, own opt-in): the signed-in person, checked inside the route"
+ },
  "PUT /notifications/channels/{channel}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1874,6 +2008,24 @@
  "PUT /oem-sharing/{org_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /org/departments/{key}": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
+ "PUT /org/positions/{position_id}/dotted-lines": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
+ "PUT /org/positions/{position_id}/ownership": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
  },
  "PUT /personas/members/{user_id}": {
   "status": "scope_only",
@@ -2006,6 +2158,12 @@
  "PUT /sourcing/suppliers/{supplier_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /stops/{stop_id}/cause": {
+  "actions": [
+   "tickets.create"
+  ],
+  "status": "checked"
  },
  "PUT /storerooms/{storeroom_id}/items": {
   "status": "scope_only",

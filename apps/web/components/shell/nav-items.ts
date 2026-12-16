@@ -43,7 +43,7 @@ export interface NavGroup { label: string; items: NavItem[] }
 export const NAV_GROUPS: NavGroup[] = [
   { label: "Work", items: [
     { href: "/", label: "Home", icon: "home" },
-    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/reports", "/hmi", "/use-cases", "/roi", "/projects", "/company"] },
+    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/reports", "/hmi", "/use-cases", "/roi", "/projects", "/company", "/departments", "/goals", "/me/scorecard", "/team"] },
     { href: "/incidents", label: "Incidents", icon: "incidents", also: ["/my-work"] },
     { href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
     { href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
@@ -72,7 +72,7 @@ const SETTINGS: NavGroup = NAV_GROUPS[NAV_GROUPS.length - 1];
 const MANAGER_GROUPS: NavGroup[] = [
   { label: "Work", items: [
     { href: "/", label: "Home", icon: "home" },
-    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/hmi", "/company"] },
+    { href: "/lines", label: "Lines", icon: "lines", also: ["/plants", "/machines", "/voice", "/hmi", "/company", "/team", "/departments"] },
     { href: "/incidents", label: "Incidents", icon: "incidents" },
     { href: "/reports", label: "Reports", icon: "reports" },
     { href: "/book", label: "Line book", icon: "book", also: ["/lines/book"] },
@@ -163,9 +163,10 @@ export const HOME_ITEM: NavItem = { key: "home", href: "/", label: "Home", icon:
 export const NAV_SECTIONS: NavSection[] = [
   { key: "plant", label: "Lines and plant", icon: "plants", items: [
     { key: "my-line", href: "/lines", label: "My line", icon: "lines", lineHref: "", seg: "", match: [] },
-    { key: "lines", href: "/lines", label: "Plants and lines", icon: "plants", also: ["/plants"] },
+    { key: "lines", href: "/lines", label: "Plants and lines", icon: "plants", also: ["/plants", "/departments"] },
     { key: "plant-overview", href: "/company", label: "Plant overview", icon: "reports" },
     { key: "projects", href: "/projects", label: "Projects", icon: "work", seg: "projects" },
+    { key: "team", href: "/team", label: "My team", icon: "work", also: ["/departments"] },
     // No /machines list page yet: it opens the line's Equipment list (machines, each with its HMI view).
     { key: "machines", href: "/machines", label: "Machines", icon: "machines" },
     { key: "floor", href: "/floor", label: "Floor view", icon: "floor" },
@@ -186,6 +187,7 @@ export const NAV_SECTIONS: NavSection[] = [
     { key: "review", href: "/review", label: "Review", icon: "review", badge: "review", also: ["/workspace"] },
     { key: "alerts", href: "/alerts", label: "Alerts", icon: "alerts", badge: "alerts", also: ["/me/alerts"] },
     { key: "reports", href: "/reports", label: "Reports", icon: "reports" },
+    { key: "goals", href: "/goals", label: "Goals", icon: "roi", also: ["/me/scorecard"] },
   ] },
   { key: "parts", label: "Parts", icon: "spares", items: [
     { key: "select", href: "/select", label: "Find a part", icon: "devices" },

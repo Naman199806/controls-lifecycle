@@ -19,10 +19,10 @@ def backoff_seconds(retries: int) -> float:
 def make_app() -> Celery:
     url = os.environ.get("REDIS_URL", "memory://")
     app = Celery("worker", broker=url, backend=url if url.startswith("redis") else "cache+memory://",
-                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cockpit_digest", "worker.jobs_chat", "worker.jobs_suggestions", "worker.jobs_escalation", "worker.jobs_data_quality", "worker.jobs_usage_meters",
+                 include=["worker.jobs", "worker.jobs_lifecycle", "worker.jobs_alerts", "worker.jobs_alert_rules", "worker.jobs_manuals", "worker.jobs_troubleshoot", "worker.jobs_cmms", "worker.jobs_cad", "worker.jobs_cockpit_digest", "worker.jobs_chat", "worker.jobs_suggestions", "worker.jobs_escalation", "worker.jobs_data_quality", "worker.jobs_usage_meters", "worker.jobs_kpi_library",
                           "worker.tasks.bulletins", "worker.schedules.jobs",
                           "worker.tasks.partner_sync",
-                          "worker.jobs_weekly_review"])
+                          "worker.jobs_weekly_review", "worker.jobs_my_team_note"])
     app.conf.update(
         task_serializer="json", result_serializer="json", accept_content=["json"],
         task_acks_late=True, worker_prefetch_multiplier=1,
@@ -49,6 +49,7 @@ def make_app() -> Celery:
                                              "schedule": crontab(minute="*")},
                        "usage-pm": {"task": "worker.refresh_usage_pm",
                                     "schedule": crontab(minute="7-59/15")},
+                       "kpi-library": {"task": "worker.refresh_kpi_values", "schedule": crontab(minute=20)},
                        "data-quality-watch": {"task": "worker.scan_data_quality",
                                               "schedule": crontab(minute="*/5")},
                        "weekly-suggestions": {"task": "worker.run_suggestions",
@@ -56,7 +57,9 @@ def make_app() -> Celery:
                        "daily-partner-sync": {"task": "worker.daily_partner_sync",
                                               "schedule": crontab(minute=45, hour=4)},
                        "weekly-review-snapshot": {"task": "worker.weekly_review_snapshot",
-                                                  "schedule": crontab(minute="*/15")}},
+                                                  "schedule": crontab(minute="*/15")},
+                       "my-team-weekly-note": {"task": "worker.my_team_weekly_note",
+                                               "schedule": crontab(minute=20, hour="6-23", day_of_week=1)}},
     )
     return app
 

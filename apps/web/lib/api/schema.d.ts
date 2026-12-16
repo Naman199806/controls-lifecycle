@@ -2201,6 +2201,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/department-work/kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Kinds */
+        get: operations["list_kinds_department_work_kinds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/department-work/{ticket_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Request */
+        get: operations["get_request_department_work__ticket_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/department-work/{ticket_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_department_work__ticket_id__decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/department-work/{ticket_id}/ppap-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ppap Status */
+        post: operations["ppap_status_department_work__ticket_id__ppap_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/department-work/{ticket_id}/project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idea To Project */
+        post: operations["idea_to_project_department_work__ticket_id__project_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/departments/{department_key}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Department Queue */
+        get: operations["department_queue_departments__department_key__work_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/departments/{department_key}/work-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Department Counts */
+        get: operations["department_counts_departments__department_key__work_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/derived-stops/confirm": {
         parameters: {
             query?: never;
@@ -2841,6 +2960,178 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/goal-periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Period */
+        post: operations["open_period_goal_periods_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goal-periods/{period_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Period */
+        post: operations["close_period_goal_periods__period_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goal-periods/{period_id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy Period */
+        post: operations["copy_period_goal_periods__period_id__copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goal-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Settings */
+        put: operations["change_settings_goal_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Goals */
+        get: operations["list_goals_goals_get"];
+        put?: never;
+        /** Create Goal */
+        post: operations["create_goal_goals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goals/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meta */
+        get: operations["meta_goals_meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goals/{goal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One Goal */
+        get: operations["one_goal_goals__goal_id__get"];
+        /** Change Goal */
+        put: operations["change_goal_goals__goal_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goals/{goal_id}/checkins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Checkin */
+        post: operations["add_checkin_goals__goal_id__checkins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goals/{goal_id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Goal */
+        post: operations["answer_goal_goals__goal_id__respond_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/goals/{goal_id}/split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Split Goal */
+        post: operations["split_goal_goals__goal_id__split_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -3459,6 +3750,108 @@ export interface paths {
         put?: never;
         /** Decide */
         post: operations["decide_knowledge_suggestions__suggestion_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kpi Library */
+        get: operations["kpi_library_kpi_library_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/custom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Custom Kpi */
+        post: operations["create_custom_kpi_kpi_library_custom_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/custom/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Custom Kpi */
+        post: operations["preview_custom_kpi_kpi_library_custom_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/custom/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Custom Kpi */
+        delete: operations["delete_custom_kpi_kpi_library_custom__key__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh Kpis */
+        post: operations["refresh_kpis_kpi_library_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kpi-library/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kpi Detail */
+        get: operations["kpi_detail_kpi_library__key__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7697,6 +8090,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/kpis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Kpis */
+        get: operations["my_kpis_me_kpis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/lines": {
         parameters: {
             query?: never;
@@ -7783,6 +8193,23 @@ export interface paths {
         post: operations["add_push_me_push_subscriptions_post"];
         /** Remove Push */
         delete: operations["remove_push_me_push_subscriptions_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/scorecard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scorecard */
+        get: operations["scorecard_me_scorecard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -8207,6 +8634,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/my-team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Team */
+        get: operations["my_team_my_team_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Departments */
+        get: operations["plant_departments_my_team_departments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/departments/{department_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Department Page */
+        get: operations["department_page_my_team_departments__department_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/one-on-one/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One On One */
+        get: operations["one_on_one_my_team_one_on_one__person_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/one-on-one/{person_id}/met": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Met */
+        post: operations["met_my_team_one_on_one__person_id__met_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/one-on-one/{person_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Notes */
+        put: operations["save_notes_my_team_one_on_one__person_id__notes_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team Projects */
+        get: operations["team_projects_my_team_projects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/rollup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team Rollup */
+        get: operations["team_rollup_my_team_rollup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/shared-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shared Notes */
+        get: operations["shared_notes_my_team_shared_notes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/shared-notes/{leader_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Shared Notes */
+        put: operations["save_shared_notes_my_team_shared_notes__leader_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-team/weekly-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Weekly Note */
+        put: operations["weekly_note_my_team_weekly_note_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nameplate": {
         parameters: {
             query?: never;
@@ -8591,6 +9205,211 @@ export interface paths {
         put?: never;
         /** Withdraw Oem Publication */
         post: operations["withdraw_oem_publication_oem_publications__publication_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Org */
+        get: operations["get_org_org_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/departments/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Department */
+        put: operations["put_department_org_departments__key__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Health */
+        get: operations["get_health_org_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/import/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Apply */
+        post: operations["post_apply_org_import_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Preview */
+        post: operations["post_preview_org_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/people/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Person */
+        get: operations["get_person_org_people__user_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/people/{user_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get History */
+        get: operations["get_history_org_people__user_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Position */
+        post: operations["post_position_org_positions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/positions/{position_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Position */
+        delete: operations["delete_position_org_positions__position_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Position */
+        patch: operations["patch_position_org_positions__position_id__patch"];
+        trace?: never;
+    };
+    "/org/positions/{position_id}/dotted-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Dotted */
+        put: operations["put_dotted_org_positions__position_id__dotted_lines_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/positions/{position_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Move */
+        post: operations["post_move_org_positions__position_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/org/positions/{position_id}/ownership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Ownership */
+        put: operations["put_ownership_org_positions__position_id__ownership_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9513,6 +10332,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/department-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Request */
+        post: operations["create_request_plants__plant_id__department_work_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/department-work/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Escalate */
+        post: operations["escalate_plants__plant_id__department_work_escalate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/devices": {
         parameters: {
             query?: never;
@@ -10234,6 +11087,23 @@ export interface paths {
         };
         /** Where Used */
         get: operations["where_used_plants__plant_id__spares_where_used_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/stop-causes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Stop Causes */
+        get: operations["list_stop_causes_plants__plant_id__stop_causes_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12787,6 +13657,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stops/{stop_id}/cause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Tag Stop */
+        put: operations["tag_stop_stops__stop_id__cause_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/stops/{stop_id}/reasons": {
         parameters: {
             query?: never;
@@ -15266,6 +16153,22 @@ export interface components {
             decision: "approved" | "rejected" | "withdrawn";
             /** Note */
             note: string | null;
+        };
+        /** ApprovalTeamOut */
+        ApprovalTeamOut: {
+            /** By Name */
+            by_name: string | null;
+            /** Comment */
+            comment: string | null;
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
         };
         /** ApproveIn */
         ApproveIn: {
@@ -19275,6 +20178,165 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** DepartmentApprovalOut */
+        DepartmentApprovalOut: {
+            /** Pending */
+            pending: string[];
+            /** Source */
+            source: string;
+            /** State */
+            state: string;
+            /** Teams */
+            teams: components["schemas"]["ApprovalTeamOut"][];
+        };
+        /** DepartmentDecisionIn */
+        DepartmentDecisionIn: {
+            /**
+             * Comment
+             * @default
+             */
+            comment: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject" | "changes";
+            /**
+             * Team Id
+             * Format: uuid
+             */
+            team_id: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** DepartmentFieldOut */
+        DepartmentFieldOut: {
+            /** Choices */
+            choices: string[];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Required */
+            required: boolean;
+            /** Type */
+            type: string;
+        };
+        /** DepartmentItemOut */
+        DepartmentItemOut: {
+            /** Age Hours */
+            age_hours: number;
+            /** Author Name */
+            author_name: string;
+            /** Breaches */
+            breaches: number;
+            /** Department Key */
+            department_key: string;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Kind Key */
+            kind_key: string;
+            /** Project Id */
+            project_id: string | null;
+            /**
+             * Sla Due At
+             * Format: date-time
+             */
+            sla_due_at: string;
+            /** Source Ticket Id */
+            source_ticket_id: string | null;
+            ticket: components["schemas"]["TicketOut"];
+        };
+        /** DepartmentKindOut */
+        DepartmentKindOut: {
+            /** Department Key */
+            department_key: string;
+            /** Fields */
+            fields: components["schemas"]["DepartmentFieldOut"][];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Sla Hours */
+            sla_hours: number;
+            /** Team */
+            team: string;
+        };
+        /** DepartmentKindsOut */
+        DepartmentKindsOut: {
+            /** Departments */
+            departments: {
+                [key: string]: string;
+            };
+            /**
+             * Existing Kinds
+             * @description Ticket kinds from before brief 227 and their department
+             */
+            existing_kinds: {
+                [key: string]: string;
+            };
+            /** Kinds */
+            kinds: components["schemas"]["DepartmentKindOut"][];
+        };
+        /** DepartmentQueueOut */
+        DepartmentQueueOut: {
+            /** Items */
+            items: components["schemas"]["DepartmentItemOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** DepartmentRequestIn */
+        DepartmentRequestIn: {
+            /** Form */
+            form?: {
+                [key: string]: string;
+            };
+            /**
+             * Kind Key
+             * @enum {string}
+             */
+            kind_key: "eng_change" | "standard_work" | "cycle_time_study" | "ci_idea" | "kaizen" | "a3" | "npi_issue" | "ppap_item" | "gate_review" | "escalation";
+            /** Line Id */
+            line_id?: string | null;
+            /** Machine Id */
+            machine_id?: string | null;
+            owner?: components["schemas"]["api__routes__tickets__PersonIn"] | null;
+            /** Source Ticket Id */
+            source_ticket_id?: string | null;
+            /** Your Name */
+            your_name: string;
+        };
+        /** DepartmentRequestOut */
+        DepartmentRequestOut: {
+            /** Age Hours */
+            age_hours: number;
+            approval: components["schemas"]["DepartmentApprovalOut"] | null;
+            /** Author Name */
+            author_name: string;
+            /** Breaches */
+            breaches: number;
+            /** Department Key */
+            department_key: string;
+            /** Details */
+            details: {
+                [key: string]: string;
+            };
+            /** Kind Key */
+            kind_key: string;
+            outcome: components["schemas"]["IdeaOutcomeOut"] | null;
+            /** Project Id */
+            project_id: string | null;
+            /**
+             * Sla Due At
+             * Format: date-time
+             */
+            sla_due_at: string;
+            /** Source Ticket Id */
+            source_ticket_id: string | null;
+            ticket: components["schemas"]["TicketOut"];
+        };
         /** Derived */
         Derived: {
             /** Field */
@@ -22196,6 +23258,171 @@ export interface components {
             /** Tickets Routed */
             tickets_routed: number;
         };
+        /** GoalAnswerIn */
+        GoalAnswerIn: {
+            /** Accept */
+            accept: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** GoalCheckInIn */
+        GoalCheckInIn: {
+            /**
+             * Health
+             * @enum {string}
+             */
+            health: "on_track" | "at_risk" | "off_track";
+            /** Note */
+            note: string;
+        };
+        /** GoalCopyIn */
+        GoalCopyIn: {
+            /**
+             * To Period Id
+             * Format: uuid
+             */
+            to_period_id: string;
+        };
+        /** GoalIn */
+        GoalIn: {
+            /**
+             * Baseline
+             * @default 0
+             */
+            baseline: number;
+            /**
+             * Cadence
+             * @default weekly
+             * @enum {string}
+             */
+            cadence: "weekly" | "monthly";
+            /** Due */
+            due?: string | null;
+            /** Kpi Key */
+            kpi_key?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Owner Id
+             * Format: uuid
+             */
+            owner_id: string;
+            /**
+             * Owner Kind
+             * @enum {string}
+             */
+            owner_kind: "company" | "plant" | "department" | "team" | "person";
+            /** Owner Name */
+            owner_name?: string | null;
+            /** Parent Goal Id */
+            parent_goal_id?: string | null;
+            /** Period Id */
+            period_id?: string | null;
+            /** Person Id */
+            person_id?: string | null;
+            /** Person Name */
+            person_name?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+            /**
+             * Target
+             * @default 1
+             */
+            target: number;
+            /** Title */
+            title: string;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+        };
+        /** GoalPartIn */
+        GoalPartIn: {
+            /**
+             * Baseline
+             * @default 0
+             */
+            baseline: number;
+            /**
+             * Owner Id
+             * Format: uuid
+             */
+            owner_id: string;
+            /**
+             * Owner Kind
+             * @enum {string}
+             */
+            owner_kind: "company" | "plant" | "department" | "team" | "person";
+            /** Owner Name */
+            owner_name?: string | null;
+            /** Person Id */
+            person_id?: string | null;
+            /** Person Name */
+            person_name?: string | null;
+            /** Target */
+            target: number;
+            /** Title */
+            title?: string | null;
+        };
+        /**
+         * GoalPatch
+         * @description Only the fields sent change.
+         */
+        GoalPatch: {
+            /** Baseline */
+            baseline?: number | null;
+            /** Cadence */
+            cadence?: ("weekly" | "monthly") | null;
+            /** Due */
+            due?: string | null;
+            /** Kpi Key */
+            kpi_key?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Parent Goal Id */
+            parent_goal_id?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+            /** Target */
+            target?: number | null;
+            /** Title */
+            title?: string | null;
+            /** Unit */
+            unit?: string | null;
+        };
+        /** GoalPeriodIn */
+        GoalPeriodIn: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+        };
+        /** GoalSettingsIn */
+        GoalSettingsIn: {
+            /** Peers See Goals */
+            peers_see_goals: boolean;
+            /**
+             * Period Kind
+             * @enum {string}
+             */
+            period_kind: "quarterly" | "yearly";
+        };
+        /** GoalSplitIn */
+        GoalSplitIn: {
+            /** Parts */
+            parts: components["schemas"]["GoalPartIn"][];
+        };
         /** GuestCommentIn */
         GuestCommentIn: {
             /** Text */
@@ -22660,6 +23887,32 @@ export interface components {
             stewards: components["schemas"]["StewardsOut"];
             /** Waiting On Me */
             waiting_on_me: number;
+        };
+        /** IdeaOutcomeOut */
+        IdeaOutcomeOut: {
+            /** Minutes Per Month */
+            minutes_per_month: number | null;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Project Status */
+            project_status: string;
+            /** Savings Per Month */
+            savings_per_month: number | null;
+            /**
+             * State
+             * @description verified, or no_data until the finished project has a measured result
+             */
+            state: string;
+        };
+        /** IdeaProjectIn */
+        IdeaProjectIn: {
+            /** Line Id */
+            line_id?: string | null;
+            /** Your Name */
+            your_name: string;
         };
         /** ImpactCheck */
         ImpactCheck: {
@@ -24611,12 +25864,131 @@ export interface components {
             /** Now */
             now: number | null;
         };
+        /** KpiCustomIn */
+        KpiCustomIn: {
+            /**
+             * Definition
+             * @description What it means, in words. Required.
+             */
+            definition: string;
+            /** Department Key */
+            department_key: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /** Measures */
+            measures: string[];
+            /** Name */
+            name: string;
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: "sum" | "ratio" | "average" | "per_unit";
+            /**
+             * Owner Kind
+             * @default line
+             * @enum {string}
+             */
+            owner_kind: "line" | "machine" | "department";
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+        };
+        /** KpiCustomPreviewOut */
+        KpiCustomPreviewOut: {
+            /** Formula Text */
+            formula_text: string;
+            /**
+             * Month End
+             * Format: date
+             */
+            month_end: string;
+            /**
+             * Month Start
+             * Format: date
+             */
+            month_start: string;
+            /** Owners */
+            owners: components["schemas"]["KpiPreviewOwnerOut"][];
+        };
         /** KpiDataCounts */
         KpiDataCounts: {
             /** Events */
             events: number;
             /** Runs */
             runs: number;
+        };
+        /** KpiDefOut */
+        KpiDefOut: {
+            counts?: components["schemas"]["KpiStatusCounts"];
+            /**
+             * Custom
+             * @default false
+             */
+            custom: boolean;
+            /** Data Needed */
+            data_needed: string;
+            /** Definition */
+            definition?: string | null;
+            /** Department Key */
+            department_key: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /** Feed Hint */
+            feed_hint: string;
+            /** Formula Text */
+            formula_text: string;
+            /**
+             * Grain
+             * @enum {string}
+             */
+            grain: "day" | "week";
+            /** Key */
+            key: string;
+            /** Module */
+            module: string;
+            /** Module Href */
+            module_href: string;
+            /** Module Name */
+            module_name: string;
+            /** Name */
+            name: string;
+            /** Owner Kind */
+            owner_kind: string;
+            /** Owner Kinds */
+            owner_kinds: string[];
+            /** Source */
+            source: string;
+            /** Unit */
+            unit: string;
+        };
+        /** KpiDepartmentOut */
+        KpiDepartmentOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** KpiDetailOut */
+        KpiDetailOut: {
+            kpi: components["schemas"]["KpiDefOut"];
+            /** Owners */
+            owners: components["schemas"]["KpiValueOut"][];
+            /** Selected Owner Id */
+            selected_owner_id: string | null;
+            /**
+             * Trend
+             * @description Weekly values of the selected owner, oldest first
+             */
+            trend: components["schemas"]["KpiValueOut"][];
         };
         /** KpiImportOut */
         KpiImportOut: {
@@ -24683,6 +26055,21 @@ export interface components {
             total_count: number;
             /** Unplanned Downtime Minutes */
             unplanned_downtime_minutes: number;
+        };
+        /** KpiLibraryOut */
+        KpiLibraryOut: {
+            /** Can Admin */
+            can_admin: boolean;
+            /** Computed At */
+            computed_at: string | null;
+            /** Departments */
+            departments: components["schemas"]["KpiDepartmentOut"][];
+            /** Kpis */
+            kpis: components["schemas"]["KpiDefOut"][];
+            /** Measures */
+            measures: {
+                [key: string]: string;
+            };
         };
         /** KpiLineSummary */
         KpiLineSummary: {
@@ -24842,6 +26229,19 @@ export interface components {
             /** Valid Rows */
             valid_rows: number;
         };
+        /** KpiPreviewOwnerOut */
+        KpiPreviewOwnerOut: {
+            /** Days With Data */
+            days_with_data: number;
+            /** Formula */
+            formula: string;
+            /** Name */
+            name: string;
+            /** Owner Id */
+            owner_id: string;
+            /** Value */
+            value: number | null;
+        };
         /** KpiRef */
         KpiRef: {
             /**
@@ -24851,6 +26251,11 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** KpiRefreshOut */
+        KpiRefreshOut: {
+            /** Values */
+            values: number;
         };
         /** KpiRejectedRow */
         KpiRejectedRow: {
@@ -24881,6 +26286,24 @@ export interface components {
             mttr_minutes: number | null;
             /** Planned Minutes */
             planned_minutes: number;
+        };
+        /** KpiStatusCounts */
+        KpiStatusCounts: {
+            /**
+             * Live
+             * @default 0
+             */
+            live: number;
+            /**
+             * No Data
+             * @default 0
+             */
+            no_data: number;
+            /**
+             * Partial
+             * @default 0
+             */
+            partial: number;
         };
         /** KpiSummaryOut */
         KpiSummaryOut: {
@@ -24943,6 +26366,40 @@ export interface components {
             reason: string;
             /** Row */
             row: number;
+        };
+        /** KpiValueOut */
+        KpiValueOut: {
+            /** Coverage Pct */
+            coverage_pct: number;
+            /** Feed Hint */
+            feed_hint: string;
+            /**
+             * Inputs
+             * @default
+             */
+            inputs: string;
+            /** Kpi Key */
+            kpi_key: string;
+            /** Owner Id */
+            owner_id: string;
+            /** Owner Kind */
+            owner_kind: string;
+            /** Owner Name */
+            owner_name: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Plant Id */
+            plant_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "partial" | "no_data";
+            /** Value */
+            value: number | null;
         };
         /** KpiWindow */
         KpiWindow: {
@@ -29901,6 +31358,40 @@ export interface components {
             /** Signup Path */
             signup_path: string;
         };
+        /** OrgCsvIn */
+        OrgCsvIn: {
+            /** Csv */
+            csv: string;
+        };
+        /** OrgDepartmentIn */
+        OrgDepartmentIn: {
+            /** Hidden */
+            hidden?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Plant Id */
+            plant_id?: string | null;
+        };
+        /** OrgDottedIn */
+        OrgDottedIn: {
+            /** Target Id */
+            target_id: string;
+            /**
+             * Target Kind
+             * @enum {string}
+             */
+            target_kind: "line" | "project" | "area";
+        };
+        /** OrgDottedList */
+        OrgDottedList: {
+            /** Items */
+            items: components["schemas"]["OrgDottedIn"][];
+        };
+        /** OrgMoveIn */
+        OrgMoveIn: {
+            /** Reports To Position Id */
+            reports_to_position_id?: string | null;
+        };
         /** OrgOut */
         OrgOut: {
             /** Activated At */
@@ -29919,6 +31410,69 @@ export interface components {
             name: string;
             /** Status */
             status: string;
+        };
+        /** OrgOwnedIn */
+        OrgOwnedIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line" | "machine" | "area" | "process" | "launch" | "department" | "team";
+            /** Target Id */
+            target_id: string;
+        };
+        /** OrgOwnedList */
+        OrgOwnedList: {
+            /** Items */
+            items: components["schemas"]["OrgOwnedIn"][];
+        };
+        /** OrgPositionIn */
+        OrgPositionIn: {
+            /**
+             * Department
+             * @description department key or id
+             */
+            department?: string | null;
+            /** Email */
+            email?: string | null;
+            /**
+             * Level
+             * @default individual
+             * @enum {string}
+             */
+            level: "director" | "manager" | "lead" | "individual";
+            /** Name */
+            name?: string | null;
+            /** Plant Id */
+            plant_id?: string | null;
+            /** Reports To Position Id */
+            reports_to_position_id?: string | null;
+            /** Title */
+            title: string;
+            /** User Id */
+            user_id?: string | null;
+        };
+        /** OrgPositionPatch */
+        OrgPositionPatch: {
+            /** Department */
+            department?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Level */
+            level?: ("director" | "manager" | "lead" | "individual") | null;
+            /** Name */
+            name?: string | null;
+            /** Plant Id */
+            plant_id?: string | null;
+            /** Title */
+            title?: string | null;
+            /** User Id */
+            user_id?: string | null;
+            /**
+             * Vacate
+             * @default false
+             */
+            vacate: boolean;
         };
         /** OtherPlantOut */
         OtherPlantOut: {
@@ -33171,6 +34725,16 @@ export interface components {
             id: string;
             /** Note */
             note: string;
+        };
+        /** PpapStatusIn */
+        PpapStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted" | "approved" | "rejected";
+            /** Your Name */
+            your_name: string;
         };
         /** PrefIO */
         PrefIO: {
@@ -40075,6 +41639,21 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** StopCauseIn */
+        StopCauseIn: {
+            /**
+             * Department Key
+             * @description null clears the tag
+             */
+            department_key?: ("quality" | "controls" | "process_engineering") | null;
+            /**
+             * Segment
+             * @default 0
+             */
+            segment: number;
+            /** Your Name */
+            your_name: string;
+        };
         /** StopCoverageOut */
         StopCoverageOut: {
             /**
@@ -40205,6 +41784,31 @@ export interface components {
             observed_minutes: number;
             /** Reason Code */
             reason_code?: string | null;
+        };
+        /** StopPartOut */
+        StopPartOut: {
+            /** Department Key */
+            department_key: string | null;
+            /** Line Name */
+            line_name: string;
+            /** Machine Name */
+            machine_name: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason: string | null;
+            /** Segment */
+            segment: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Stop Id
+             * Format: uuid
+             */
+            stop_id: string;
         };
         /** StopQueueItem */
         StopQueueItem: {
@@ -41430,6 +43034,119 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** TeamChange */
+        TeamChange: {
+            /** Href */
+            href: string;
+            /** On */
+            on: string | null;
+            /** Text */
+            text: string;
+        };
+        /** TeamCheckin */
+        TeamCheckin: {
+            /** Note */
+            note: string;
+            /** On */
+            on: string | null;
+            /** Status */
+            status: string;
+        };
+        /** TeamDepartmentGoal */
+        TeamDepartmentGoal: {
+            /** Due */
+            due: string | null;
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** TeamDepartmentOut */
+        TeamDepartmentOut: {
+            /** Department Goals */
+            department_goals: components["schemas"]["TeamDepartmentGoal"][];
+            goals: components["schemas"]["TeamGoalCounts"];
+            /** Id */
+            id: string;
+            /** Kpis */
+            kpis: components["schemas"]["TeamKpiCount"][];
+            /** Name */
+            name: string;
+            open_work: components["schemas"]["TeamOpenWork"];
+            /** People */
+            people: components["schemas"]["TeamPersonRow"][];
+            /** People Count */
+            people_count: number;
+            /** Plant Id */
+            plant_id: string | null;
+            /** Projects */
+            projects: components["schemas"]["TeamProject"][];
+            /** Whole */
+            whole: boolean;
+        };
+        /** TeamDepartmentRollup */
+        TeamDepartmentRollup: {
+            goals: components["schemas"]["TeamGoalCounts"];
+            /** Id */
+            id: string;
+            /** Kpis */
+            kpis: components["schemas"]["TeamKpiCount"][];
+            /** Name */
+            name: string;
+            /** People */
+            people: number;
+            /** Slips */
+            slips: number;
+        };
+        /**
+         * TeamDottedRow
+         * @description Someone outside my chain working on my line or project: that work only.
+         */
+        TeamDottedRow: {
+            /** Name */
+            name: string;
+            /** Overdue Tickets */
+            overdue_tickets: number;
+            /** Projects */
+            projects: components["schemas"]["TeamProjectRef"][];
+            /** Target Id */
+            target_id: string;
+            /** Target Kind */
+            target_kind: string;
+            /** User Id */
+            user_id: string;
+        };
+        /** TeamGoal */
+        TeamGoal: {
+            /** Checkins */
+            checkins: components["schemas"]["TeamCheckin"][];
+            /** Due */
+            due: string | null;
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** TeamGoalCounts */
+        TeamGoalCounts: {
+            /** At Risk */
+            at_risk: number;
+            /** Off Track */
+            off_track: number;
+            /** On Track */
+            on_track: number;
+        };
+        /** TeamGoalRef */
+        TeamGoalRef: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
         /** TeamIn */
         TeamIn: {
             lead?: components["schemas"]["api__routes__routing__PersonIn"] | null;
@@ -41437,6 +43154,36 @@ export interface components {
             members?: components["schemas"]["api__routes__routing__PersonIn"][];
             /** Name */
             name: string;
+        };
+        /** TeamKpi */
+        TeamKpi: {
+            /** Feed Hint */
+            feed_hint: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
+        /** TeamKpiCount */
+        TeamKpiCount: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** No Data */
+            no_data: number;
+            /** Owners */
+            owners: number;
+            /** Unit */
+            unit: string;
+            /** Worsening */
+            worsening: number;
         };
         /** TeamMember */
         TeamMember: {
@@ -41450,6 +43197,170 @@ export interface components {
             /** User Id */
             user_id?: string | null;
         };
+        /** TeamNamed */
+        TeamNamed: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** TeamNotes */
+        TeamNotes: {
+            /** Last Met At */
+            last_met_at: string | null;
+            /** Notes */
+            notes: string;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** TeamNotesIn */
+        TeamNotesIn: {
+            /** Notes */
+            notes: string;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** TeamOpenWork */
+        TeamOpenWork: {
+            /** Open */
+            open: number;
+            /** Overdue */
+            overdue: number;
+            /** Waiting */
+            waiting: number;
+        };
+        /** TeamOut */
+        TeamOut: {
+            /** Departments */
+            departments: components["schemas"]["TeamNamed"][];
+            /** Dotted */
+            dotted: components["schemas"]["TeamDottedRow"][];
+            /** Levels */
+            levels: string[];
+            /** Manager Id */
+            manager_id: string;
+            /** Manager Name */
+            manager_name: string;
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Plants */
+            plants: components["schemas"]["TeamNamed"][];
+            /** Rows */
+            rows: components["schemas"]["TeamPersonRow"][];
+            /** Scope */
+            scope: string;
+            /** Total */
+            total: number;
+            /** Weekly Note */
+            weekly_note: boolean;
+        };
+        /** TeamPersonRow */
+        TeamPersonRow: {
+            /** Department */
+            department: string | null;
+            /** Department Id */
+            department_id: string | null;
+            goals: components["schemas"]["TeamGoalCounts"];
+            /** Kpis */
+            kpis: components["schemas"]["TeamKpi"][];
+            /** Last Checkin */
+            last_checkin: string | null;
+            /** Level */
+            level: string | null;
+            /** Name */
+            name: string;
+            /** Overdue Tickets */
+            overdue_tickets: number;
+            /** Plant Id */
+            plant_id: string | null;
+            /** Projects At Risk */
+            projects_at_risk: number;
+            /** Reports */
+            reports: number;
+            /** Title */
+            title: string;
+            /** User Id */
+            user_id: string;
+        };
+        /** TeamPlantView */
+        TeamPlantView: {
+            /** Departments */
+            departments: components["schemas"]["TeamDepartmentRollup"][];
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Plants */
+            plants: components["schemas"]["TeamNamed"][];
+        };
+        /** TeamPrepOut */
+        TeamPrepOut: {
+            /** Changes */
+            changes: components["schemas"]["TeamChange"][];
+            /** Department */
+            department: string | null;
+            /** Goals */
+            goals: components["schemas"]["TeamGoal"][];
+            /** Level */
+            level: string | null;
+            /** Name */
+            name: string;
+            shared: components["schemas"]["TeamNotes"];
+            /** Since */
+            since: string;
+            /** Stuck */
+            stuck: components["schemas"]["TeamStuck"][];
+            /** Title */
+            title: string;
+            /** User Id */
+            user_id: string;
+            wins: components["schemas"]["TeamWins"];
+        };
+        /** TeamProject */
+        TeamProject: {
+            /** Department */
+            department: string | null;
+            /** Due Date */
+            due_date: string | null;
+            /** Goals */
+            goals: components["schemas"]["TeamGoalRef"][];
+            /** Health */
+            health: string | null;
+            /** Id */
+            id: string;
+            /** Line Id */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Overdue */
+            overdue: boolean;
+            /** Owner Id */
+            owner_id: string;
+            /** Owner Name */
+            owner_name: string;
+            /** Risk Reason */
+            risk_reason: string | null;
+            /** Start Date */
+            start_date: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Via */
+            via: string;
+        };
+        /** TeamProjectRef */
+        TeamProjectRef: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** TeamProjectsOut */
+        TeamProjectsOut: {
+            /** Projects */
+            projects: components["schemas"]["TeamProject"][];
+        };
         /** TeamRef */
         TeamRef: {
             /**
@@ -41459,6 +43370,46 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** TeamRollupOut */
+        TeamRollupOut: {
+            /** Departments */
+            departments: components["schemas"]["TeamDepartmentRollup"][];
+            /** Slips */
+            slips: components["schemas"]["TeamSlip"][];
+        };
+        /** TeamSharedNote */
+        TeamSharedNote: {
+            /** Last Met At */
+            last_met_at: string | null;
+            /** Leader Id */
+            leader_id: string;
+            /** Leader Name */
+            leader_name: string;
+            /** Notes */
+            notes: string;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** TeamSharedNotesOut */
+        TeamSharedNotesOut: {
+            /** Items */
+            items: components["schemas"]["TeamSharedNote"][];
+        };
+        /** TeamSlip */
+        TeamSlip: {
+            /** Department */
+            department: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /** Ref */
+            ref: string;
+            /** User Id */
+            user_id: string;
         };
         /** TeamStateOut */
         TeamStateOut: {
@@ -41482,6 +43433,31 @@ export interface components {
              * Format: uuid
              */
             team_id: string;
+        };
+        /** TeamStuck */
+        TeamStuck: {
+            /** Href */
+            href: string;
+            /** Kind */
+            kind: string;
+            /** Reason */
+            reason: string;
+        };
+        /** TeamWeeklyNote */
+        TeamWeeklyNote: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** TeamWins */
+        TeamWins: {
+            /** Minutes Per Day */
+            minutes_per_day: number;
+            /** Projects */
+            projects: components["schemas"]["TeamProjectRef"][];
+            /** Value Per Year */
+            value_per_year: number;
+            /** Verified Tickets */
+            verified_tickets: components["schemas"]["TeamProjectRef"][];
         };
         /** TemplateList */
         TemplateList: {
@@ -43313,6 +45289,25 @@ export interface components {
             /** Wires */
             wires: components["schemas"]["Wire"][];
         };
+        /** WorkCountsOut */
+        WorkCountsOut: {
+            /** Breached */
+            breached: number;
+            /** By Kind */
+            by_kind: {
+                [key: string]: number;
+            };
+            /** Cause Minutes */
+            cause_minutes: number;
+            /** Closed */
+            closed: number;
+            /** Department Key */
+            department_key: string;
+            /** Open */
+            open: number;
+            /** Opened */
+            opened: number;
+        };
         /** WorkItemIn */
         WorkItemIn: {
             /** Body */
@@ -43530,6 +45525,11 @@ export interface components {
             spend: components["schemas"]["Range"];
             /** Year */
             year: number;
+        };
+        /** YourNameIn */
+        YourNameIn: {
+            /** Your Name */
+            your_name: string;
         };
         /** ImportIn */
         api__routes__bulletins__ImportIn: {
@@ -49953,6 +51953,231 @@ export interface operations {
             };
         };
     };
+    list_kinds_department_work_kinds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentKindsOut"];
+                };
+            };
+        };
+    };
+    get_request_department_work__ticket_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_department_work__ticket_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ppap_status_department_work__ticket_id__ppap_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PpapStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    idea_to_project_department_work__ticket_id__project_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdeaProjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    department_queue_departments__department_key__work_get: {
+        parameters: {
+            query: {
+                plant_id: string;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                department_key: "plant_leadership" | "production" | "maintenance" | "quality" | "controls" | "process_engineering" | "continuous_improvement" | "npi";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentQueueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    department_counts_departments__department_key__work_counts_get: {
+        parameters: {
+            query: {
+                plant_id: string;
+                since?: string | null;
+            };
+            header?: never;
+            path: {
+                department_key: "plant_leadership" | "production" | "maintenance" | "quality" | "controls" | "process_engineering" | "continuous_improvement" | "npi";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkCountsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     confirm_derived_stops_derived_stops_confirm_post: {
         parameters: {
             query?: never;
@@ -51241,6 +53466,417 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RehearsalSetup"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_period_goal_periods_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalPeriodIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_period_goal_periods__period_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copy_period_goal_periods__period_id__copy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                period_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalCopyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_settings_goal_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_goals_goals_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_goal_goals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meta_goals_meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    one_goal_goals__goal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_goal_goals__goal_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_checkin_goals__goal_id__checkins_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalCheckInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_goal_goals__goal_id__respond_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    split_goal_goals__goal_id__split_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalSplitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -52552,6 +55188,174 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibDecisionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    kpi_library_kpi_library_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiLibraryOut"];
+                };
+            };
+        };
+    };
+    create_custom_kpi_kpi_library_custom_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiCustomIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiDefOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_custom_kpi_kpi_library_custom_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiCustomIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiCustomPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_kpi_kpi_library_custom__key__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_kpis_kpi_library_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiRefreshOut"];
+                };
+            };
+        };
+    };
+    kpi_detail_kpi_library__key__get: {
+        parameters: {
+            query?: {
+                owner_id?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -61832,6 +64636,26 @@ export interface operations {
             };
         };
     };
+    my_kpis_me_kpis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiValueOut"][];
+                };
+            };
+        };
+    };
     set_my_lines_me_lines_put: {
         parameters: {
             query?: never;
@@ -62126,6 +64950,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scorecard_me_scorecard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -63041,6 +65887,332 @@ export interface operations {
             };
         };
     };
+    my_team_my_team_get: {
+        parameters: {
+            query?: {
+                scope?: "direct" | "all";
+                manager_id?: string | null;
+                department?: string | null;
+                plant?: string | null;
+                level?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_departments_my_team_departments_get: {
+        parameters: {
+            query?: {
+                plant_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamPlantView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    department_page_my_team_departments__department_id__get: {
+        parameters: {
+            query?: {
+                plant_id?: string | null;
+            };
+            header?: never;
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamDepartmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    one_on_one_my_team_one_on_one__person_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamPrepOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    met_my_team_one_on_one__person_id__met_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamNotes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_notes_my_team_one_on_one__person_id__notes_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamNotesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamNotes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    team_projects_my_team_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamProjectsOut"];
+                };
+            };
+        };
+    };
+    team_rollup_my_team_rollup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamRollupOut"];
+                };
+            };
+        };
+    };
+    shared_notes_my_team_shared_notes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamSharedNotesOut"];
+                };
+            };
+        };
+    };
+    save_shared_notes_my_team_shared_notes__leader_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                leader_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamNotesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamNotes"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    weekly_note_my_team_weekly_note_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamWeeklyNote"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamWeeklyNote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     nameplate_nameplate_post: {
         parameters: {
             query?: never;
@@ -63890,6 +67062,419 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PublicationOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_org_org_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    put_department_org_departments__key__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgDepartmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_health_org_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    post_apply_org_import_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgCsvIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_preview_org_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgCsvIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_person_org_people__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_history_org_people__user_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_position_org_positions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgPositionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_position_org_positions__position_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_position_org_positions__position_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgPositionPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_dotted_org_positions__position_id__dotted_lines_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgDottedList"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_move_org_positions__position_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgMoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_ownership_org_positions__position_id__ownership_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrgOwnedList"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -65769,6 +69354,76 @@ export interface operations {
             };
         };
     };
+    create_request_plants__plant_id__department_work_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    escalate_plants__plant_id__department_work_escalate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YourNameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentQueueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_plant_devices_plants__plant_id__devices_get: {
         parameters: {
             query?: {
@@ -67399,6 +71054,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WhereUsedOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_stop_causes_plants__plant_id__stop_causes_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StopPartOut"][];
                 };
             };
             /** @description Validation Error */
@@ -72893,6 +76582,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StopReasonSyncOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tag_stop_stops__stop_id__cause_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stop_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopCauseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

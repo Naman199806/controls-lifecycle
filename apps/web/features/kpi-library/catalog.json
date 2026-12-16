@@ -1,0 +1,742 @@
+{
+ "departments": [
+  {
+   "key": "plant_leadership",
+   "name": "Plant leadership"
+  },
+  {
+   "key": "production",
+   "name": "Production"
+  },
+  {
+   "key": "maintenance",
+   "name": "Maintenance and reliability"
+  },
+  {
+   "key": "quality",
+   "name": "Quality"
+  },
+  {
+   "key": "controls",
+   "name": "Controls and automation"
+  },
+  {
+   "key": "process_engineering",
+   "name": "Process engineering"
+  },
+  {
+   "key": "continuous_improvement",
+   "name": "Continuous improvement"
+  },
+  {
+   "key": "npi",
+   "name": "NPI / launch"
+  }
+ ],
+ "measures": {
+  "good_count": "Good units",
+  "scrap_count": "Scrapped units",
+  "total_count": "Total units",
+  "run_minutes": "Run time (min)",
+  "planned_production_minutes": "Planned production time (min)",
+  "ideal_minutes": "Ideal time for the output (min)",
+  "unplanned_stop_minutes": "Unplanned stop time (min)",
+  "stop_count": "Unplanned stops"
+ },
+ "kpis": [
+  {
+   "key": "oee",
+   "name": "OEE",
+   "department_key": "production",
+   "unit": "%",
+   "direction": "up",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Availability x performance x quality rate",
+   "source": "ISO 22400-2:2014, Key performance indicators for manufacturing operations management: OEE index",
+   "owner_kinds": [
+    "line",
+    "machine",
+    "department"
+   ],
+   "data_needed": "production counts and the stop log of the line",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: production counts and the stop log of the line.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "availability",
+   "name": "Availability",
+   "department_key": "production",
+   "unit": "%",
+   "direction": "up",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Run time / planned production time",
+   "source": "ISO 22400-2:2014, Key performance indicators for manufacturing operations management: availability",
+   "owner_kinds": [
+    "line",
+    "machine",
+    "department"
+   ],
+   "data_needed": "production counts and the stop log of the line",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: production counts and the stop log of the line.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "performance",
+   "name": "Performance",
+   "department_key": "production",
+   "unit": "%",
+   "direction": "up",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Ideal cycle time x total count / run time",
+   "source": "ISO 22400-2:2014, Key performance indicators for manufacturing operations management: effectiveness",
+   "owner_kinds": [
+    "line",
+    "machine",
+    "department"
+   ],
+   "data_needed": "production counts and the stop log of the line, with the ideal cycle time",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: production counts and the stop log of the line, with the ideal cycle time.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "quality_rate",
+   "name": "Quality rate",
+   "department_key": "production",
+   "unit": "%",
+   "direction": "up",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Good count / total count",
+   "source": "ISO 22400-2:2014, Key performance indicators for manufacturing operations management: quality ratio",
+   "owner_kinds": [
+    "line",
+    "machine",
+    "department"
+   ],
+   "data_needed": "good and scrap counts",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: good and scrap counts.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "schedule_attainment",
+   "name": "Schedule attainment",
+   "department_key": "production",
+   "unit": "%",
+   "direction": "up",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Good count / scheduled count",
+   "source": "Racklore definition (common production measure)",
+   "owner_kinds": [
+    "line",
+    "department"
+   ],
+   "data_needed": "a production schedule with the planned quantity per shift",
+   "module": "not_connected",
+   "feed_hint": "Fed by a source not connected yet: a production schedule with the planned quantity per shift.",
+   "custom": false,
+   "module_name": "a source not connected yet",
+   "module_href": "/settings/integrations"
+  },
+  {
+   "key": "units_per_labour_hour",
+   "name": "Units per labour hour",
+   "department_key": "production",
+   "unit": "units/h",
+   "direction": "up",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Good count / paid labour hours of the whole shift",
+   "source": "Racklore definition (labour productivity)",
+   "owner_kinds": [
+    "line",
+    "department"
+   ],
+   "data_needed": "total labour hours per shift and line, never per person",
+   "module": "not_connected",
+   "feed_hint": "Fed by a source not connected yet: total labour hours per shift and line, never per person.",
+   "custom": false,
+   "module_name": "a source not connected yet",
+   "module_href": "/settings/integrations"
+  },
+  {
+   "key": "mttr",
+   "name": "MTTR",
+   "department_key": "maintenance",
+   "unit": "min",
+   "direction": "down",
+   "grain": "week",
+   "owner_kind": "machine",
+   "formula_text": "Unplanned stop time / failures",
+   "source": "SMRP Best Practices (Society for Maintenance & Reliability Professionals): Mean Time To Repair",
+   "owner_kinds": [
+    "machine",
+    "line",
+    "department"
+   ],
+   "data_needed": "machine stops in the stop log",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: machine stops in the stop log.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "mtbf",
+   "name": "MTBF",
+   "department_key": "maintenance",
+   "unit": "h",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "machine",
+   "formula_text": "Operating time / failures",
+   "source": "SMRP Best Practices (Society for Maintenance & Reliability Professionals): Mean Time Between Failures",
+   "owner_kinds": [
+    "machine",
+    "line",
+    "department"
+   ],
+   "data_needed": "machine stops and production periods",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: machine stops and production periods.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "pm_compliance",
+   "name": "PM compliance",
+   "department_key": "maintenance",
+   "unit": "%",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "machine",
+   "formula_text": "PMs done by their due date / PMs due",
+   "source": "SMRP Best Practices (Society for Maintenance & Reliability Professionals): PM and PdM Compliance",
+   "owner_kinds": [
+    "machine",
+    "line",
+    "department"
+   ],
+   "data_needed": "PM tickets with a due date",
+   "module": "tickets",
+   "feed_hint": "Fed by Tickets: PM tickets with a due date.",
+   "custom": false,
+   "module_name": "Tickets",
+   "module_href": "/tickets"
+  },
+  {
+   "key": "planned_work_pct",
+   "name": "Planned work",
+   "department_key": "maintenance",
+   "unit": "%",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "Planned work hours / total maintenance hours",
+   "source": "SMRP Best Practices (Society for Maintenance & Reliability Professionals): Planned Work",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "labour hours per work order, from the CMMS export",
+   "module": "not_connected",
+   "feed_hint": "Fed by a source not connected yet: labour hours per work order, from the CMMS export.",
+   "custom": false,
+   "module_name": "a source not connected yet",
+   "module_href": "/settings/integrations"
+  },
+  {
+   "key": "backlog_weeks",
+   "name": "Backlog weeks",
+   "department_key": "maintenance",
+   "unit": "weeks",
+   "direction": "down",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "Backlog labour hours / weekly crew hours",
+   "source": "SMRP Best Practices (Society for Maintenance & Reliability Professionals): Planned Backlog",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "estimated hours on open work orders and weekly crew hours",
+   "module": "not_connected",
+   "feed_hint": "Fed by a source not connected yet: estimated hours on open work orders and weekly crew hours.",
+   "custom": false,
+   "module_name": "a source not connected yet",
+   "module_href": "/settings/integrations"
+  },
+  {
+   "key": "repeat_faults",
+   "name": "Repeat faults",
+   "department_key": "maintenance",
+   "unit": "faults",
+   "direction": "down",
+   "grain": "week",
+   "owner_kind": "machine",
+   "formula_text": "Faults seen 3 or more times on one machine in the last 28 days",
+   "source": "Racklore definition (repeat fault grouping rules)",
+   "owner_kinds": [
+    "machine",
+    "line",
+    "department"
+   ],
+   "data_needed": "work orders with a description or failure code",
+   "module": "work_orders",
+   "feed_hint": "Fed by Work orders: work orders with a description or failure code.",
+   "custom": false,
+   "module_name": "Work orders",
+   "module_href": "/work-orders"
+  },
+  {
+   "key": "first_pass_yield",
+   "name": "First pass yield",
+   "department_key": "quality",
+   "unit": "%",
+   "direction": "up",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Units good the first time / units started",
+   "source": "ISO 22400-2:2014, Key performance indicators for manufacturing operations management: first pass yield",
+   "owner_kinds": [
+    "line",
+    "department"
+   ],
+   "data_needed": "rework counts from the MES or inspection",
+   "module": "not_connected",
+   "feed_hint": "Fed by a source not connected yet: rework counts from the MES or inspection.",
+   "custom": false,
+   "module_name": "a source not connected yet",
+   "module_href": "/settings/integrations"
+  },
+  {
+   "key": "scrap_pct",
+   "name": "Scrap",
+   "department_key": "quality",
+   "unit": "%",
+   "direction": "down",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Scrap count / total count",
+   "source": "ISO 22400-2:2014, Key performance indicators for manufacturing operations management: scrap ratio",
+   "owner_kinds": [
+    "line",
+    "machine",
+    "department"
+   ],
+   "data_needed": "good and scrap counts",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: good and scrap counts.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "defect_ppm",
+   "name": "Defect PPM",
+   "department_key": "quality",
+   "unit": "ppm",
+   "direction": "down",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Scrapped units / total count x 1,000,000",
+   "source": "Racklore definition (parts per million defective)",
+   "owner_kinds": [
+    "line",
+    "machine",
+    "department"
+   ],
+   "data_needed": "good and scrap counts",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: good and scrap counts.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "open_holds",
+   "name": "Open holds",
+   "department_key": "quality",
+   "unit": "holds",
+   "direction": "down",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Quality hold tickets open at the end of the period",
+   "source": "Racklore definition",
+   "owner_kinds": [
+    "line",
+    "department"
+   ],
+   "data_needed": "quality hold tickets",
+   "module": "tickets",
+   "feed_hint": "Fed by Tickets: quality hold tickets.",
+   "custom": false,
+   "module_name": "Tickets",
+   "module_href": "/tickets"
+  },
+  {
+   "key": "customer_complaints",
+   "name": "Customer complaints",
+   "department_key": "quality",
+   "unit": "complaints",
+   "direction": "down",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "Customer complaints received in the period",
+   "source": "Racklore definition",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "a customer complaint record or export",
+   "module": "not_connected",
+   "feed_hint": "Fed by a source not connected yet: a customer complaint record or export.",
+   "custom": false,
+   "module_name": "a source not connected yet",
+   "module_href": "/settings/integrations"
+  },
+  {
+   "key": "cost_of_poor_quality",
+   "name": "Cost of poor quality",
+   "department_key": "quality",
+   "unit": "cost",
+   "direction": "down",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "Internal failure cost + external failure cost",
+   "source": "ASQ cost of quality (internal and external failure costs)",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "scrap, rework and warranty costs",
+   "module": "not_connected",
+   "feed_hint": "Fed by a source not connected yet: scrap, rework and warranty costs.",
+   "custom": false,
+   "module_name": "a source not connected yet",
+   "module_href": "/settings/integrations"
+  },
+  {
+   "key": "data_trust",
+   "name": "Data trust",
+   "department_key": "controls",
+   "unit": "%",
+   "direction": "up",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "KPI inputs rated trusted / KPI inputs with enough data",
+   "source": "Racklore definition (data quality rules)",
+   "owner_kinds": [
+    "line",
+    "department"
+   ],
+   "data_needed": "a live connection with mapped signals",
+   "module": "connections",
+   "feed_hint": "Fed by Live connections: a live connection with mapped signals.",
+   "custom": false,
+   "module_name": "Live connections",
+   "module_href": "/settings/integrations/connections"
+  },
+  {
+   "key": "plc_changes_reviewed",
+   "name": "PLC changes reviewed",
+   "department_key": "controls",
+   "unit": "%",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "machine",
+   "formula_text": "PLC changes linked to an approved change request / PLC changes",
+   "source": "Racklore definition (management of change)",
+   "owner_kinds": [
+    "machine",
+    "line",
+    "department"
+   ],
+   "data_needed": "PLC program versions and change requests",
+   "module": "plc",
+   "feed_hint": "Fed by PLC change tracking: PLC program versions and change requests.",
+   "custom": false,
+   "module_name": "PLC change tracking",
+   "module_href": "/lines"
+  },
+  {
+   "key": "alarms_per_operator_hour",
+   "name": "Alarms per operator per hour",
+   "department_key": "controls",
+   "unit": "alarms/h",
+   "direction": "down",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Annunciated alarms / operator position hours",
+   "source": "ANSI/ISA-18.2-2016, alarm system performance metrics",
+   "owner_kinds": [
+    "line",
+    "department"
+   ],
+   "data_needed": "an alarm journal and the number of operator positions",
+   "module": "not_connected",
+   "feed_hint": "Fed by a source not connected yet: an alarm journal and the number of operator positions.",
+   "custom": false,
+   "module_name": "a source not connected yet",
+   "module_href": "/settings/integrations"
+  },
+  {
+   "key": "cpk",
+   "name": "Cpk",
+   "department_key": "process_engineering",
+   "unit": "",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "machine",
+   "formula_text": "min(USL - mean, mean - LSL) / (3 x sigma within), of the weakest parameter",
+   "source": "AIAG Statistical Process Control (SPC) reference manual; ISO 22514-2",
+   "owner_kinds": [
+    "machine",
+    "line",
+    "department"
+   ],
+   "data_needed": "process parameter samples with spec limits",
+   "module": "process",
+   "feed_hint": "Fed by Process parameters: process parameter samples with spec limits.",
+   "custom": false,
+   "module_name": "Process parameters",
+   "module_href": "/lines"
+  },
+  {
+   "key": "ppk",
+   "name": "Ppk",
+   "department_key": "process_engineering",
+   "unit": "",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "machine",
+   "formula_text": "min(USL - mean, mean - LSL) / (3 x sigma overall), of the weakest parameter",
+   "source": "AIAG Statistical Process Control (SPC) reference manual; ISO 22514-2",
+   "owner_kinds": [
+    "machine",
+    "line",
+    "department"
+   ],
+   "data_needed": "process parameter samples with spec limits",
+   "module": "process",
+   "feed_hint": "Fed by Process parameters: process parameter samples with spec limits.",
+   "custom": false,
+   "module_name": "Process parameters",
+   "module_href": "/lines"
+  },
+  {
+   "key": "cycle_time_vs_standard",
+   "name": "Cycle time vs standard",
+   "department_key": "process_engineering",
+   "unit": "%",
+   "direction": "down",
+   "grain": "day",
+   "owner_kind": "line",
+   "formula_text": "Actual cycle time (run time / total count) / ideal cycle time",
+   "source": "ISO 22400-2:2014, Key performance indicators for manufacturing operations management: inverse of effectiveness",
+   "owner_kinds": [
+    "line",
+    "machine",
+    "department"
+   ],
+   "data_needed": "production counts and the stop log of the line, with the ideal cycle time",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: production counts and the stop log of the line, with the ideal cycle time.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "open_eng_changes",
+   "name": "Open engineering changes",
+   "department_key": "process_engineering",
+   "unit": "changes",
+   "direction": "down",
+   "grain": "day",
+   "owner_kind": "department",
+   "formula_text": "Engineering change tickets open now",
+   "source": "Racklore definition",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "engineering change tickets",
+   "module": "department_work",
+   "feed_hint": "Fed by Department work: engineering change tickets.",
+   "custom": false,
+   "module_name": "Department work",
+   "module_href": "/tickets"
+  },
+  {
+   "key": "verified_minutes",
+   "name": "Verified minutes recovered",
+   "department_key": "continuous_improvement",
+   "unit": "min",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "For each project proven improved: points gained x planned production minutes after",
+   "source": "Racklore definition (before/after project check)",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "finished projects with a result check",
+   "module": "projects",
+   "feed_hint": "Fed by Projects: finished projects with a result check.",
+   "custom": false,
+   "module_name": "Projects",
+   "module_href": "/projects"
+  },
+  {
+   "key": "verified_savings",
+   "name": "Verified savings",
+   "department_key": "continuous_improvement",
+   "unit": "cost",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "Verified minutes x the plant's own downtime cost per minute",
+   "source": "Racklore definition (before/after project check)",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "proven projects and the machine's downtime cost",
+   "module": "projects",
+   "feed_hint": "Fed by Projects: proven projects and the machine's downtime cost.",
+   "custom": false,
+   "module_name": "Projects",
+   "module_href": "/projects"
+  },
+  {
+   "key": "projects_on_time",
+   "name": "Projects closed on time",
+   "department_key": "continuous_improvement",
+   "unit": "%",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "Projects closed by their due date / closed projects with a due date",
+   "source": "Racklore definition",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "projects with due dates",
+   "module": "projects",
+   "feed_hint": "Fed by Projects: projects with due dates.",
+   "custom": false,
+   "module_name": "Projects",
+   "module_href": "/projects"
+  },
+  {
+   "key": "gates_on_time",
+   "name": "Gates on time",
+   "department_key": "npi",
+   "unit": "%",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "Launch gates (milestones of NPI projects) done by their date / gates due",
+   "source": "AIAG APQP phase gates",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "NPI projects with milestones",
+   "module": "projects",
+   "feed_hint": "Fed by Projects: NPI projects with milestones.",
+   "custom": false,
+   "module_name": "Projects",
+   "module_href": "/projects"
+  },
+  {
+   "key": "weeks_to_rate",
+   "name": "Weeks to rate",
+   "department_key": "npi",
+   "unit": "weeks",
+   "direction": "down",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "Weeks from start of production to the first week at rate, per launch",
+   "source": "Racklore definition (run at rate)",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "each launch's start of production and target rate",
+   "module": "not_connected",
+   "feed_hint": "Fed by a source not connected yet: each launch's start of production and target rate.",
+   "custom": false,
+   "module_name": "a source not connected yet",
+   "module_href": "/settings/integrations"
+  },
+  {
+   "key": "ppap_status",
+   "name": "PPAP status",
+   "department_key": "npi",
+   "unit": "open items",
+   "direction": "down",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "PPAP items open now",
+   "source": "AIAG Production Part Approval Process (PPAP), 4th ed.",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "PPAP item tickets",
+   "module": "department_work",
+   "feed_hint": "Fed by Department work: PPAP item tickets.",
+   "custom": false,
+   "module_name": "Department work",
+   "module_href": "/tickets"
+  },
+  {
+   "key": "cost_of_downtime",
+   "name": "Cost of downtime",
+   "department_key": "plant_leadership",
+   "unit": "cost",
+   "direction": "down",
+   "grain": "day",
+   "owner_kind": "department",
+   "formula_text": "Unplanned stop minutes x the plant's own cost per minute",
+   "source": "Racklore definition (the plant's own cost rate)",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "the stop log and a downtime cost per hour on the machines",
+   "module": "line_data",
+   "feed_hint": "Fed by Line data: the stop log and a downtime cost per hour on the machines.",
+   "custom": false,
+   "module_name": "Line data",
+   "module_href": "/add-data"
+  },
+  {
+   "key": "goals_on_track",
+   "name": "Goals on track",
+   "department_key": "plant_leadership",
+   "unit": "%",
+   "direction": "up",
+   "grain": "week",
+   "owner_kind": "department",
+   "formula_text": "Goals on track / agreed goals",
+   "source": "Racklore definition",
+   "owner_kinds": [
+    "department"
+   ],
+   "data_needed": "agreed goals with check-ins",
+   "module": "goals",
+   "feed_hint": "Fed by Goals: agreed goals with check-ins.",
+   "custom": false,
+   "module_name": "Goals",
+   "module_href": ""
+  }
+ ]
+}

@@ -42,9 +42,9 @@ test("brief 221: Home, then the module map's sub-headings and names (Tickets and
   assert.equal(SECTION_ITEMS[0].label, "Home");
   assert.deepEqual(NAV_SECTIONS.map((s) => s.label), ["Lines and plant", "Fix", "Improve", "Parts", "Data & setup", "Other"]);
   assert.deepEqual(NAV_SECTIONS.map((s) => s.items.map((i) => i.label)), [
-    ["My line", "Plants and lines", "Plant overview", "Projects", "Machines", "Floor view", "Operator rounds", "Walkdown", "Line book"],
+    ["My line", "Plants and lines", "Plant overview", "Projects", "My team", "Machines", "Floor view", "Operator rounds", "Walkdown", "Line book"],
     ["Tickets", "Incidents", "My work", "PM", "Capture a fix"],
-    ["Weekly review", "Review", "Alerts", "Reports"],
+    ["Weekly review", "Review", "Alerts", "Reports", "Goals"],
     ["Find a part", "Spares", "Installed base", "Sourcing"],
     ["Add data", "Connect data", "Data health", "What changed", "Settings", "Admin"],
     ["HMI screens", "Voice notes", "Use cases", "ROI", "Fixtures and brackets", "Move from another system"],

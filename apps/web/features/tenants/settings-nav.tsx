@@ -5,6 +5,7 @@ import { cx } from "@/components/ui/primitives";
 
 const ITEMS = [
   { href: "/settings/team", label: "Team", hint: "Members and invites" },
+  { href: "/settings/org", label: "Org", hint: "Departments and reporting lines" },
   { href: "/settings/lines", label: "My lines", hint: "Lines you own" },
   { href: "/settings/api-keys", label: "API keys", hint: "Collector and scripts" },
   { href: "/settings/company", label: "Company", hint: "Name and ID" },
@@ -16,6 +17,7 @@ const ITEMS = [
   { href: "/settings/references", label: "References", hint: "Stories and reference calls" },
   { href: "/settings/case-studies", label: "Case studies", hint: "Pilot results the plant approves" },
   { href: "/settings/loss-tree", label: "Loss tree", hint: "Reasons and fault codes" },
+  { href: "/settings/kpis", label: "KPI library", hint: "Formulas and data status" },
   { href: "/settings/permissions", label: "Permissions", hint: "Who can do what" },
   { href: "/settings/links", label: "Links", hint: "Board and guest links" },
   { href: "/settings/audit", label: "Audit trail", hint: "Who did what, when" },
