@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Card, CardHeader, EmptyState, Field, Input, PageHeader } from "@/components/ui/primitives";
+import { ButtonLink, Card, CardHeader, EmptyState, Field, Input, PageHeader } from "@/components/ui/primitives";
 import { createPlant, listPlants } from "@/features/plants/api";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { NameForm } from "@/features/plants/name-form";
@@ -18,7 +18,7 @@ export default function PlantsPage() {
     <div className="mx-auto max-w-[1400px]">
       <Breadcrumbs items={[{ label: "Plants" }]} />
       <PageHeader title="Plants" description="Each plant with its lines, machines and devices. The bar shows the share of devices that are End of Life or Discontinued."
-        actions={<LifecycleSourceNote />} />
+        actions={<><ButtonLink href="/company">Company view</ButtonLink><LifecycleSourceNote /></>} />
       <div className="space-y-4">
         {error != null ? <ErrorNotice error={error} /> : !data ? <SkeletonCards /> : data.length === 0 ? (
           <EmptyState title="No plants yet" body="A plant holds your production lines and machines. Add your first plant below, then add its lines and machines." />

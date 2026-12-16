@@ -1884,6 +1884,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/company/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Operations */
+        get: operations["operations_company_operations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company/operations/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give Operations */
+        put: operations["give_operations_company_operations__user_id__put"];
+        post?: never;
+        /** Take Operations */
+        delete: operations["take_operations_company_operations__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/company/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company Overview */
+        get: operations["company_overview_company_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/connections": {
         parameters: {
             query?: never;
@@ -9639,6 +9691,23 @@ export interface paths {
         put?: never;
         /** Start */
         post: operations["start_plants__plant_id__loss_tree_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plant Overview */
+        get: operations["plant_overview_plants__plant_id__overview_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -17944,6 +18013,19 @@ export interface components {
         CommentEditIn: {
             /** Text */
             text: string;
+        };
+        /** CompanyOverviewOut */
+        CompanyOverviewOut: {
+            /** Excluded Plants */
+            excluded_plants: components["schemas"]["RollupExcludedPlant"][];
+            /** Help */
+            help: components["schemas"]["RollupHelpRow"][];
+            losses: components["schemas"]["RollupLosses"];
+            /** Plants */
+            plants: components["schemas"]["RollupPlantRow"][];
+            totals: components["schemas"]["RollupTotalsWithExclusions"];
+            /** Truncated */
+            truncated: boolean;
         };
         /** CompareOut */
         CompareOut: {
@@ -29358,6 +29440,22 @@ export interface components {
             /** Vendor */
             vendor?: string | null;
         };
+        /** OperationsOut */
+        OperationsOut: {
+            /** People */
+            people: components["schemas"]["OperationsPerson"][];
+        };
+        /** OperationsPerson */
+        OperationsPerson: {
+            /** Name */
+            name: string | null;
+            /** Operations */
+            operations: boolean;
+            /** Tenant Role */
+            tenant_role: string;
+            /** User Id */
+            user_id: string;
+        };
         /** Option */
         Option: {
             /** Key */
@@ -32053,6 +32151,21 @@ export interface components {
             name: string;
             /** Site Code */
             site_code?: string | null;
+        };
+        /** PlantOverviewOut */
+        PlantOverviewOut: {
+            /** Help */
+            help: components["schemas"]["RollupHelpRow"][];
+            /** Lines */
+            lines: components["schemas"]["RollupLineRow"][];
+            losses: components["schemas"]["RollupLosses"];
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            totals: components["schemas"]["RollupTotalsWithExclusions"];
+            /** Truncated */
+            truncated: boolean;
         };
         /** PlantPage */
         PlantPage: {
@@ -36194,6 +36307,59 @@ export interface components {
             /** Years */
             years: components["schemas"]["RollupYear"][];
         };
+        /** RollupBigLoss */
+        RollupBigLoss: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Lines */
+            lines: components["schemas"]["RollupLossLine"][];
+            /** Minutes */
+            minutes: number;
+        };
+        /** RollupExcludedLine */
+        RollupExcludedLine: {
+            /** Line Id */
+            line_id: string;
+            /** Name */
+            name: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Reasons */
+            reasons: string[];
+        };
+        /** RollupExcludedPlant */
+        RollupExcludedPlant: {
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Reasons */
+            reasons: string[];
+        };
+        /** RollupFlag */
+        RollupFlag: {
+            /** Kind */
+            kind: string;
+            /** Reason */
+            reason: string;
+        };
+        /** RollupHelpRow */
+        RollupHelpRow: {
+            /** Flags */
+            flags: components["schemas"]["RollupFlag"][];
+            /** Line Id */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            /** Trusted */
+            trusted: boolean;
+        };
         /** RollupLine */
         RollupLine: {
             /** Line Id */
@@ -36207,6 +36373,65 @@ export interface components {
             /** Scenario */
             scenario: string;
             total_spend: components["schemas"]["Range"];
+        };
+        /** RollupLineRow */
+        RollupLineRow: {
+            /** Availability */
+            availability: number | null;
+            /** Coverage Pct */
+            coverage_pct: number | null;
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Line Id */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Oee */
+            oee: number | null;
+            /** Open Tickets */
+            open_tickets: number;
+            /** Overdue Tickets */
+            overdue_tickets: number;
+            /** Performance */
+            performance: number | null;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Projects At Risk */
+            projects_at_risk: number;
+            /** Quality */
+            quality: number | null;
+            /** Recovered Minutes */
+            recovered_minutes: number;
+            /** Sample */
+            sample: boolean;
+            /** Status */
+            status: string;
+            /** Trend */
+            trend: (number | null)[];
+            /** Trust Reasons */
+            trust_reasons: string[];
+            /** Week */
+            week: string;
+        };
+        /** RollupLossLine */
+        RollupLossLine: {
+            /** Line Id */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Minutes */
+            minutes: number;
+            /** Plant Name */
+            plant_name: string;
+        };
+        /** RollupLosses */
+        RollupLosses: {
+            /** Big Losses */
+            big_losses: components["schemas"]["RollupBigLoss"][];
+            /** Reasons */
+            reasons: components["schemas"]["RollupReasonLoss"][];
+            /** Total Minutes */
+            total_minutes: number;
         };
         /** RollupPackage */
         RollupPackage: {
@@ -36223,6 +36448,91 @@ export interface components {
             risk_reduction: number;
             /** Year */
             year: number;
+        };
+        /** RollupPlantRow */
+        RollupPlantRow: {
+            /** Lines */
+            lines: number;
+            /** Plant Id */
+            plant_id: string;
+            /** Plant Name */
+            plant_name: string;
+            totals: components["schemas"]["RollupTotals"];
+            /** Trust Reasons */
+            trust_reasons: string[];
+            /** Trusted */
+            trusted: boolean;
+        };
+        /** RollupReasonLoss */
+        RollupReasonLoss: {
+            /** Label */
+            label: string;
+            /** Lines */
+            lines: components["schemas"]["RollupLossLine"][];
+            /** Minutes */
+            minutes: number;
+        };
+        /** RollupTotals */
+        RollupTotals: {
+            /** Availability */
+            availability: number | null;
+            /** Coverage Pct */
+            coverage_pct: number | null;
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Lines Counted */
+            lines_counted: number;
+            /** Oee */
+            oee: number | null;
+            /** Open Tickets */
+            open_tickets: number;
+            /** Overdue Tickets */
+            overdue_tickets: number;
+            /** Performance */
+            performance: number | null;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Projects At Risk */
+            projects_at_risk: number;
+            /** Quality */
+            quality: number | null;
+            /** Recovered Minutes */
+            recovered_minutes: number;
+            /** Trend */
+            trend: (number | null)[];
+        };
+        /** RollupTotalsWithExclusions */
+        RollupTotalsWithExclusions: {
+            /** Availability */
+            availability: number | null;
+            /** Coverage Pct */
+            coverage_pct: number | null;
+            /** Downtime Minutes */
+            downtime_minutes: number;
+            /** Excluded */
+            excluded: components["schemas"]["RollupExcludedLine"][];
+            /** Lines Counted */
+            lines_counted: number;
+            /** No Data */
+            no_data: string[];
+            /** Oee */
+            oee: number | null;
+            /** Open Tickets */
+            open_tickets: number;
+            /** Overdue Tickets */
+            overdue_tickets: number;
+            /** Performance */
+            performance: number | null;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Projects At Risk */
+            projects_at_risk: number;
+            /** Quality */
+            quality: number | null;
+            /** Recovered Minutes */
+            recovered_minutes: number;
+            /** Trend */
+            trend: (number | null)[];
         };
         /** RollupYear */
         RollupYear: {
@@ -48031,6 +48341,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    operations_company_operations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationsOut"];
+                };
+            };
+        };
+    };
+    give_operations_company_operations__user_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_operations_company_operations__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    company_overview_company_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyOverviewOut"];
                 };
             };
         };
@@ -64804,6 +65216,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LossTreeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plant_overview_plants__plant_id__overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantOverviewOut"];
                 };
             };
             /** @description Validation Error */

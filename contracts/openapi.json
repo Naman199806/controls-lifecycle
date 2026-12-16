@@ -12471,6 +12471,51 @@
         "title": "CommentEditIn",
         "type": "object"
       },
+      "CompanyOverviewOut": {
+        "properties": {
+          "excluded_plants": {
+            "items": {
+              "$ref": "#/components/schemas/RollupExcludedPlant"
+            },
+            "title": "Excluded Plants",
+            "type": "array"
+          },
+          "help": {
+            "items": {
+              "$ref": "#/components/schemas/RollupHelpRow"
+            },
+            "title": "Help",
+            "type": "array"
+          },
+          "losses": {
+            "$ref": "#/components/schemas/RollupLosses"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/RollupPlantRow"
+            },
+            "title": "Plants",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RollupTotalsWithExclusions"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plants",
+          "totals",
+          "excluded_plants",
+          "losses",
+          "help",
+          "truncated"
+        ],
+        "title": "CompanyOverviewOut",
+        "type": "object"
+      },
       "CompareOut": {
         "properties": {
           "rows": {
@@ -44583,6 +44628,57 @@
         "title": "OperandView",
         "type": "object"
       },
+      "OperationsOut": {
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/OperationsPerson"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "title": "OperationsOut",
+        "type": "object"
+      },
+      "OperationsPerson": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "operations": {
+            "title": "Operations",
+            "type": "boolean"
+          },
+          "tenant_role": {
+            "title": "Tenant Role",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "tenant_role",
+          "operations"
+        ],
+        "title": "OperationsPerson",
+        "type": "object"
+      },
       "Option": {
         "properties": {
           "key": {
@@ -52534,6 +52630,53 @@
           "name"
         ],
         "title": "PlantOut",
+        "type": "object"
+      },
+      "PlantOverviewOut": {
+        "properties": {
+          "help": {
+            "items": {
+              "$ref": "#/components/schemas/RollupHelpRow"
+            },
+            "title": "Help",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RollupLineRow"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "losses": {
+            "$ref": "#/components/schemas/RollupLosses"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RollupTotalsWithExclusions"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "lines",
+          "totals",
+          "help",
+          "losses",
+          "truncated"
+        ],
+        "title": "PlantOverviewOut",
         "type": "object"
       },
       "PlantPage": {
@@ -64323,6 +64466,153 @@
         "title": "Rollup",
         "type": "object"
       },
+      "RollupBigLoss": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RollupLossLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "minutes",
+          "lines"
+        ],
+        "title": "RollupBigLoss",
+        "type": "object"
+      },
+      "RollupExcludedLine": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "name",
+          "plant_name",
+          "reasons"
+        ],
+        "title": "RollupExcludedLine",
+        "type": "object"
+      },
+      "RollupExcludedPlant": {
+        "properties": {
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "reasons"
+        ],
+        "title": "RollupExcludedPlant",
+        "type": "object"
+      },
+      "RollupFlag": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "reason"
+        ],
+        "title": "RollupFlag",
+        "type": "object"
+      },
+      "RollupHelpRow": {
+        "properties": {
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/RollupFlag"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "trusted": {
+            "title": "Trusted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "plant_id",
+          "plant_name",
+          "trusted",
+          "flags"
+        ],
+        "title": "RollupHelpRow",
+        "type": "object"
+      },
       "RollupLine": {
         "additionalProperties": false,
         "properties": {
@@ -64359,6 +64649,209 @@
           "total_spend"
         ],
         "title": "RollupLine",
+        "type": "object"
+      },
+      "RollupLineRow": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "recovered_minutes": {
+            "title": "Recovered Minutes",
+            "type": "number"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trend": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Trend",
+            "type": "array"
+          },
+          "trust_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Trust Reasons",
+            "type": "array"
+          },
+          "week": {
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "week",
+          "status",
+          "trust_reasons",
+          "sample",
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "trend",
+          "planned_minutes",
+          "downtime_minutes",
+          "recovered_minutes",
+          "coverage_pct",
+          "open_tickets",
+          "overdue_tickets",
+          "projects_at_risk"
+        ],
+        "title": "RollupLineRow",
+        "type": "object"
+      },
+      "RollupLossLine": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "plant_name",
+          "minutes"
+        ],
+        "title": "RollupLossLine",
+        "type": "object"
+      },
+      "RollupLosses": {
+        "properties": {
+          "big_losses": {
+            "items": {
+              "$ref": "#/components/schemas/RollupBigLoss"
+            },
+            "title": "Big Losses",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/RollupReasonLoss"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "big_losses",
+          "reasons",
+          "total_minutes"
+        ],
+        "title": "RollupLosses",
         "type": "object"
       },
       "RollupPackage": {
@@ -64402,6 +64895,324 @@
           "risk_reduction"
         ],
         "title": "RollupPackage",
+        "type": "object"
+      },
+      "RollupPlantRow": {
+        "properties": {
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RollupTotals"
+          },
+          "trust_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Trust Reasons",
+            "type": "array"
+          },
+          "trusted": {
+            "title": "Trusted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "trusted",
+          "trust_reasons",
+          "lines",
+          "totals"
+        ],
+        "title": "RollupPlantRow",
+        "type": "object"
+      },
+      "RollupReasonLoss": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RollupLossLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "minutes",
+          "lines"
+        ],
+        "title": "RollupReasonLoss",
+        "type": "object"
+      },
+      "RollupTotals": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "lines_counted": {
+            "title": "Lines Counted",
+            "type": "integer"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "recovered_minutes": {
+            "title": "Recovered Minutes",
+            "type": "number"
+          },
+          "trend": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "trend",
+          "planned_minutes",
+          "downtime_minutes",
+          "recovered_minutes",
+          "coverage_pct",
+          "open_tickets",
+          "overdue_tickets",
+          "projects_at_risk",
+          "lines_counted"
+        ],
+        "title": "RollupTotals",
+        "type": "object"
+      },
+      "RollupTotalsWithExclusions": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/RollupExcludedLine"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "lines_counted": {
+            "title": "Lines Counted",
+            "type": "integer"
+          },
+          "no_data": {
+            "items": {
+              "type": "string"
+            },
+            "title": "No Data",
+            "type": "array"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "recovered_minutes": {
+            "title": "Recovered Minutes",
+            "type": "number"
+          },
+          "trend": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "trend",
+          "planned_minutes",
+          "downtime_minutes",
+          "recovered_minutes",
+          "coverage_pct",
+          "open_tickets",
+          "overdue_tickets",
+          "projects_at_risk",
+          "lines_counted",
+          "excluded",
+          "no_data"
+        ],
+        "title": "RollupTotalsWithExclusions",
         "type": "object"
       },
       "RollupYear": {
@@ -92743,6 +93554,132 @@
         ]
       }
     },
+    "/company/operations": {
+      "get": {
+        "operationId": "operations_company_operations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Operations",
+        "tags": [
+          "rollup"
+        ]
+      }
+    },
+    "/company/operations/{user_id}": {
+      "delete": {
+        "operationId": "take_operations_company_operations__user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Take Operations",
+        "tags": [
+          "rollup"
+        ]
+      },
+      "put": {
+        "operationId": "give_operations_company_operations__user_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give Operations",
+        "tags": [
+          "rollup"
+        ]
+      }
+    },
+    "/company/overview": {
+      "get": {
+        "operationId": "company_overview_company_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Company Overview",
+        "tags": [
+          "rollup"
+        ]
+      }
+    },
     "/connections": {
       "get": {
         "operationId": "list_connections_connections_get",
@@ -120184,6 +121121,49 @@
         "summary": "Start",
         "tags": [
           "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/overview": {
+      "get": {
+        "operationId": "plant_overview_plants__plant_id__overview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Overview",
+        "tags": [
+          "rollup"
         ]
       }
     },
