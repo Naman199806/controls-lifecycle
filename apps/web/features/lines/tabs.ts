@@ -15,7 +15,7 @@ export type LineSectionKey = "overview" | "equipment" | "work" | "improve" | "ha
 export type LineSubKey =
   | "work" | "pm"
   | "kpis" | "review" | "kpicheck" | "projects" | "changeovers" | "changes" | "improvements" | "story"
-  | "live" | "shift" | "meeting"
+  | "live" | "rounds" | "shift" | "meeting"
   | "hub" | "ask" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills"
   | "safety" | "members"
   | "roadmap" | "sourcing" | "oem"
@@ -48,7 +48,7 @@ const LINE_MAP: { key: Exclude<LineSectionKey, "more">; label: string; descripti
 
 /** The More menu, grouped. Labels in plain words. */
 const MORE_MAP: { label: string; items: Row[] }[] = [
-  { label: "Run the shift", items: [["live", "Live", "live"]] },
+  { label: "Run the shift", items: [["live", "Live", "live"], ["rounds", "Operator rounds", "rounds"]] },
   { label: "What the line knows", items: [
     ["ask", "Ask the line", "ask"], ["sops", "SOPs", "sops"], ["skills", "Skills", "skills"],
     ["library", "Library", "engineering"], ["fmea", "FMEAs", "engineering/fmea"], ["doe", "DOE", "engineering/doe"], ["designs", "Designs and fixtures", "engineering/designs"],
@@ -141,13 +141,14 @@ export function lineDestinations(lineId: string, view?: RoleView): { label: stri
 
 // ---- plant hub (brief 104) -----------------------------------------------------------------
 
-export type PlantSectionKey = "overview" | "roadmap" | "sharing" | "add-data";
+export type PlantSectionKey = "overview" | "kpis" | "roadmap" | "sharing" | "add-data";
 
-/** Plant: Overview (line scorecards) · Roadmap roll-up · Sharing with OEMs · Add data for the plant. */
+/** Plant: Overview (line scorecards) · KPIs (brief 219) · Roadmap roll-up · Sharing with OEMs · Add data for the plant. */
 export function plantSections(plantId: string): Section<PlantSectionKey, never>[] {
   const p = `/plants/${enc(plantId)}`;
   return [
     { key: "overview", label: "Overview", description: "Every line of the plant at a glance", href: p, subs: [] },
+    { key: "kpis", label: "KPIs", description: "OEE, losses and where to help, line by line", href: `${p}/overview`, subs: [] },
     { key: "roadmap", label: "Roadmap", description: "Obsolescence and capex roll-up across the lines", href: `${p}/roadmap`, subs: [] },
     { key: "sharing", label: "Sharing", description: "What this plant shares with its OEMs", href: `${p}/sharing`, subs: [] },
     { key: "add-data", label: "Add data", description: "Upload and import for this plant", href: `/add-data?plant=${enc(plantId)}`, subs: [] },
@@ -159,6 +160,7 @@ export function activePlantSection(pathname: string, plantId: string): ActiveSec
   for (const base of new Set([`/plants/${enc(plantId)}`, `/plants/${plantId}`])) {
     if (p === base) return { section: "overview", sub: null };
     const seg = p.startsWith(base + "/") ? p.slice(base.length + 1).split("/")[0] : null;
+    if (seg === "overview") return { section: "kpis", sub: null };
     if (seg === "roadmap" || seg === "sharing") return { section: seg, sub: null };
   }
   return null;

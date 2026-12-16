@@ -35,7 +35,7 @@ test.describe("Adoption funnel", () => {
   });
 
   test("Was this easy? is asked once after the first upload, and the answer shows on the admin page", async ({ page }) => {
-    await page.goto("/settings/product-analytics");
+    await page.goto("/settings/product-analytics", { waitUntil: "networkidle" }); // announce after hydration
     await expect(page.getByRole("switch", { name: "Record product analytics" })).toBeChecked();
     await announce(page, "first_upload");
     const survey = page.getByTestId("ease-survey");

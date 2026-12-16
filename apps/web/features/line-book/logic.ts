@@ -42,6 +42,7 @@ export const SECTION_TYPES: SectionType[] = [
   T("plc_version", "PLC and program versions", "table", true, ["Controls", "Engineering"], true),
   T("substitution", "Spare part substitutions", "table", true, ["Maintenance", "Engineering"]),
   T("bom", "Bill of materials", "table", true, ["Maintenance", "Engineering"]),
+  T("rounds", "Operator round", "table", true, ["Production", "Maintenance"], false, "Checkpoints in order: clean, inspect, lubricate, tighten."),
 ];
 export const TYPE_BY_KEY: Record<string, SectionType> = Object.fromEntries(SECTION_TYPES.map((t) => [t.key, t]));
 export const typeLabel = (key: string) => TYPE_BY_KEY[key]?.label ?? key;

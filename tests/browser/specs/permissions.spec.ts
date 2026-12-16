@@ -63,8 +63,9 @@ test.describe("permission matrix @ 1440", () => {
 test.describe("audit trail @ 1440", () => {
   test("filter by area shows permission and link changes with device, IP and before/after; export explains itself offline", async ({ page }) => {
     await seeded(page);
-    await page.goto("/settings/audit");
+    await page.goto("/settings/audit", { waitUntil: "networkidle" }); // pick the filter after hydration, or React resets it
     await page.getByLabel("Area").selectOption({ label: "Permissions" });
+    await expect(page.getByLabel("Area")).toHaveValue(/perm/i);
     await page.getByRole("button", { name: "Search", exact: true }).click();
     const row = page.getByRole("row").filter({ hasText: "Permissions changed" });
     await expect(row).toBeVisible();

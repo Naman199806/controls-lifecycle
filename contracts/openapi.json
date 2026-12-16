@@ -2964,6 +2964,75 @@
         "title": "AnswerCheckOut",
         "type": "object"
       },
+      "AnswerIn": {
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "photo_ref": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From POST /floor/photos",
+            "title": "Photo Ref"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ok",
+                  "not_ok"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "title": "AnswerIn",
+        "type": "object"
+      },
       "AnswerItem": {
         "properties": {
           "likelihood": {
@@ -12469,6 +12538,51 @@
           "text"
         ],
         "title": "CommentEditIn",
+        "type": "object"
+      },
+      "CompanyOverviewOut": {
+        "properties": {
+          "excluded_plants": {
+            "items": {
+              "$ref": "#/components/schemas/RollupExcludedPlant"
+            },
+            "title": "Excluded Plants",
+            "type": "array"
+          },
+          "help": {
+            "items": {
+              "$ref": "#/components/schemas/RollupHelpRow"
+            },
+            "title": "Help",
+            "type": "array"
+          },
+          "losses": {
+            "$ref": "#/components/schemas/RollupLosses"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/RollupPlantRow"
+            },
+            "title": "Plants",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RollupTotalsWithExclusions"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plants",
+          "totals",
+          "excluded_plants",
+          "losses",
+          "help",
+          "truncated"
+        ],
+        "title": "CompanyOverviewOut",
         "type": "object"
       },
       "CompareOut": {
@@ -44741,6 +44855,57 @@
         "title": "OperandView",
         "type": "object"
       },
+      "OperationsOut": {
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/OperationsPerson"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "title": "OperationsOut",
+        "type": "object"
+      },
+      "OperationsPerson": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "operations": {
+            "title": "Operations",
+            "type": "boolean"
+          },
+          "tenant_role": {
+            "title": "Tenant Role",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "tenant_role",
+          "operations"
+        ],
+        "title": "OperationsPerson",
+        "type": "object"
+      },
       "Option": {
         "properties": {
           "key": {
@@ -52692,6 +52857,53 @@
           "name"
         ],
         "title": "PlantOut",
+        "type": "object"
+      },
+      "PlantOverviewOut": {
+        "properties": {
+          "help": {
+            "items": {
+              "$ref": "#/components/schemas/RollupHelpRow"
+            },
+            "title": "Help",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RollupLineRow"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "losses": {
+            "$ref": "#/components/schemas/RollupLosses"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RollupTotalsWithExclusions"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "lines",
+          "totals",
+          "help",
+          "losses",
+          "truncated"
+        ],
+        "title": "PlantOverviewOut",
         "type": "object"
       },
       "PlantPage": {
@@ -64552,6 +64764,153 @@
         "title": "Rollup",
         "type": "object"
       },
+      "RollupBigLoss": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RollupLossLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "minutes",
+          "lines"
+        ],
+        "title": "RollupBigLoss",
+        "type": "object"
+      },
+      "RollupExcludedLine": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "name",
+          "plant_name",
+          "reasons"
+        ],
+        "title": "RollupExcludedLine",
+        "type": "object"
+      },
+      "RollupExcludedPlant": {
+        "properties": {
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "reasons"
+        ],
+        "title": "RollupExcludedPlant",
+        "type": "object"
+      },
+      "RollupFlag": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "reason"
+        ],
+        "title": "RollupFlag",
+        "type": "object"
+      },
+      "RollupHelpRow": {
+        "properties": {
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/RollupFlag"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "trusted": {
+            "title": "Trusted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "plant_id",
+          "plant_name",
+          "trusted",
+          "flags"
+        ],
+        "title": "RollupHelpRow",
+        "type": "object"
+      },
       "RollupLine": {
         "additionalProperties": false,
         "properties": {
@@ -64588,6 +64947,209 @@
           "total_spend"
         ],
         "title": "RollupLine",
+        "type": "object"
+      },
+      "RollupLineRow": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "recovered_minutes": {
+            "title": "Recovered Minutes",
+            "type": "number"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trend": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Trend",
+            "type": "array"
+          },
+          "trust_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Trust Reasons",
+            "type": "array"
+          },
+          "week": {
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "week",
+          "status",
+          "trust_reasons",
+          "sample",
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "trend",
+          "planned_minutes",
+          "downtime_minutes",
+          "recovered_minutes",
+          "coverage_pct",
+          "open_tickets",
+          "overdue_tickets",
+          "projects_at_risk"
+        ],
+        "title": "RollupLineRow",
+        "type": "object"
+      },
+      "RollupLossLine": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "plant_name",
+          "minutes"
+        ],
+        "title": "RollupLossLine",
+        "type": "object"
+      },
+      "RollupLosses": {
+        "properties": {
+          "big_losses": {
+            "items": {
+              "$ref": "#/components/schemas/RollupBigLoss"
+            },
+            "title": "Big Losses",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/RollupReasonLoss"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "big_losses",
+          "reasons",
+          "total_minutes"
+        ],
+        "title": "RollupLosses",
         "type": "object"
       },
       "RollupPackage": {
@@ -64631,6 +65193,324 @@
           "risk_reduction"
         ],
         "title": "RollupPackage",
+        "type": "object"
+      },
+      "RollupPlantRow": {
+        "properties": {
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RollupTotals"
+          },
+          "trust_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Trust Reasons",
+            "type": "array"
+          },
+          "trusted": {
+            "title": "Trusted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "trusted",
+          "trust_reasons",
+          "lines",
+          "totals"
+        ],
+        "title": "RollupPlantRow",
+        "type": "object"
+      },
+      "RollupReasonLoss": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RollupLossLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "minutes",
+          "lines"
+        ],
+        "title": "RollupReasonLoss",
+        "type": "object"
+      },
+      "RollupTotals": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "lines_counted": {
+            "title": "Lines Counted",
+            "type": "integer"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "recovered_minutes": {
+            "title": "Recovered Minutes",
+            "type": "number"
+          },
+          "trend": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "trend",
+          "planned_minutes",
+          "downtime_minutes",
+          "recovered_minutes",
+          "coverage_pct",
+          "open_tickets",
+          "overdue_tickets",
+          "projects_at_risk",
+          "lines_counted"
+        ],
+        "title": "RollupTotals",
+        "type": "object"
+      },
+      "RollupTotalsWithExclusions": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/RollupExcludedLine"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "lines_counted": {
+            "title": "Lines Counted",
+            "type": "integer"
+          },
+          "no_data": {
+            "items": {
+              "type": "string"
+            },
+            "title": "No Data",
+            "type": "array"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "recovered_minutes": {
+            "title": "Recovered Minutes",
+            "type": "number"
+          },
+          "trend": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "trend",
+          "planned_minutes",
+          "downtime_minutes",
+          "recovered_minutes",
+          "coverage_pct",
+          "open_tickets",
+          "overdue_tickets",
+          "projects_at_risk",
+          "lines_counted",
+          "excluded",
+          "no_data"
+        ],
+        "title": "RollupTotalsWithExclusions",
         "type": "object"
       },
       "RollupYear": {
@@ -64700,6 +65580,848 @@
           "category"
         ],
         "title": "RootCause",
+        "type": "object"
+      },
+      "RoundCheckpoint": {
+        "properties": {
+          "area": {
+            "default": "",
+            "title": "Area",
+            "type": "string"
+          },
+          "choices": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "good_photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Good Photo"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "default": "",
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "normal": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Normal",
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "ok",
+              "reading",
+              "photo",
+              "choice"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "unit": {
+            "default": "",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "type"
+        ],
+        "title": "RoundCheckpoint",
+        "type": "object"
+      },
+      "RoundCompliance": {
+        "properties": {
+          "frequency": {
+            "enum": [
+              "shift",
+              "daily",
+              "weekly"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/RoundHistory"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "section_id": {
+            "format": "uuid",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RoundTotals"
+          }
+        },
+        "required": [
+          "section_id",
+          "title",
+          "line_id",
+          "line_name",
+          "frequency",
+          "team_name",
+          "totals",
+          "history"
+        ],
+        "title": "RoundCompliance",
+        "type": "object"
+      },
+      "RoundComplianceOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/RoundCompliance"
+            },
+            "title": "Rounds",
+            "type": "array"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/RoundTeamTotals"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "trends": {
+            "items": {
+              "$ref": "#/components/schemas/RoundTrend"
+            },
+            "title": "Trends",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "rounds",
+          "teams",
+          "trends"
+        ],
+        "title": "RoundComplianceOut",
+        "type": "object"
+      },
+      "RoundHistory": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "due",
+              "overdue",
+              "done",
+              "late",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "status"
+        ],
+        "title": "RoundHistory",
+        "type": "object"
+      },
+      "RoundOut": {
+        "properties": {
+          "checkpoints": {
+            "items": {
+              "$ref": "#/components/schemas/RoundCheckpoint"
+            },
+            "title": "Checkpoints",
+            "type": "array"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "machine_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Machine Ids",
+            "type": "array"
+          },
+          "page_kind": {
+            "enum": [
+              "line",
+              "machine"
+            ],
+            "title": "Page Kind",
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/RoundPeriod"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoundSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "section_id": {
+            "format": "uuid",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "section_id",
+          "title",
+          "version",
+          "page_kind",
+          "line_id",
+          "line_name",
+          "machine_ids",
+          "checkpoints",
+          "periods"
+        ],
+        "title": "RoundOut",
+        "type": "object"
+      },
+      "RoundPeriod": {
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "late_until": {
+            "format": "date-time",
+            "title": "Late Until",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "late_until"
+        ],
+        "title": "RoundPeriod",
+        "type": "object"
+      },
+      "RoundPhoto": {
+        "properties": {
+          "data_url": {
+            "title": "Data Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_url"
+        ],
+        "title": "RoundPhoto",
+        "type": "object"
+      },
+      "RoundRunIn": {
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AnswerIn"
+            },
+            "maxProperties": 200,
+            "title": "Answers",
+            "type": "object"
+          },
+          "client_id": {
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Client Id",
+            "type": "string"
+          },
+          "finished_at": {
+            "format": "date-time",
+            "title": "Finished At",
+            "type": "string"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "scanned": {
+            "default": false,
+            "title": "Scanned",
+            "type": "boolean"
+          },
+          "section_id": {
+            "format": "uuid",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "section_id",
+          "version",
+          "your_name",
+          "started_at",
+          "finished_at",
+          "answers"
+        ],
+        "title": "RoundRunIn",
+        "type": "object"
+      },
+      "RoundRunResult": {
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "status": {
+            "enum": [
+              "saved",
+              "duplicate",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tickets": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RoundTicket"
+            },
+            "title": "Tickets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "client_id",
+          "status"
+        ],
+        "title": "RoundRunResult",
+        "type": "object"
+      },
+      "RoundSchedule": {
+        "properties": {
+          "frequency": {
+            "enum": [
+              "shift",
+              "daily",
+              "weekly"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          },
+          "tz": {
+            "default": "UTC",
+            "title": "Tz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "frequency"
+        ],
+        "title": "RoundSchedule",
+        "type": "object"
+      },
+      "RoundSyncIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RoundRunIn"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RoundSyncIn",
+        "type": "object"
+      },
+      "RoundSyncOut": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/RoundRunResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "RoundSyncOut",
+        "type": "object"
+      },
+      "RoundTeam": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "RoundTeam",
+        "type": "object"
+      },
+      "RoundTeamTotals": {
+        "properties": {
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RoundTotals"
+          }
+        },
+        "required": [
+          "team_name",
+          "totals"
+        ],
+        "title": "RoundTeamTotals",
+        "type": "object"
+      },
+      "RoundTicket": {
+        "properties": {
+          "checkpoint_id": {
+            "title": "Checkpoint Id",
+            "type": "string"
+          },
+          "created": {
+            "title": "Created",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "ticket_id": {
+            "format": "uuid",
+            "title": "Ticket Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkpoint_id",
+          "label",
+          "ticket_id",
+          "number",
+          "created"
+        ],
+        "title": "RoundTicket",
+        "type": "object"
+      },
+      "RoundTotals": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "on_time_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Time Pct"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "late",
+          "skipped",
+          "open"
+        ],
+        "title": "RoundTotals",
+        "type": "object"
+      },
+      "RoundTrend": {
+        "properties": {
+          "checkpoint_id": {
+            "title": "Checkpoint Id",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_answer": {
+            "title": "Last Answer",
+            "type": "string"
+          },
+          "last_at": {
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/RoundTrendLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "machine_name": {
+            "title": "Machine Name",
+            "type": "string"
+          },
+          "section_id": {
+            "format": "uuid",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "ticket_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Number"
+          },
+          "ticket_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Status"
+          },
+          "weeks": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Weeks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "section_id",
+          "checkpoint_id",
+          "machine_name",
+          "label",
+          "count",
+          "last_answer",
+          "last_at",
+          "weeks",
+          "links"
+        ],
+        "title": "RoundTrend",
+        "type": "object"
+      },
+      "RoundTrendLink": {
+        "properties": {
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "project_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Title"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          },
+          "ticket_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Number"
+          }
+        },
+        "title": "RoundTrendLink",
+        "type": "object"
+      },
+      "RoundsOut": {
+        "properties": {
+          "rounds": {
+            "items": {
+              "$ref": "#/components/schemas/RoundOut"
+            },
+            "title": "Rounds",
+            "type": "array"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/RoundTeam"
+            },
+            "title": "Teams",
+            "type": "array"
+          }
+        },
+        "required": [
+          "teams",
+          "rounds"
+        ],
+        "title": "RoundsOut",
         "type": "object"
       },
       "RoutingOut": {
@@ -65993,6 +67715,43 @@
           "updated_at"
         ],
         "title": "ScenarioOut",
+        "type": "object"
+      },
+      "ScheduleIn": {
+        "properties": {
+          "frequency": {
+            "enum": [
+              "shift",
+              "daily",
+              "weekly"
+            ],
+            "title": "Frequency",
+            "type": "string"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          },
+          "tz": {
+            "default": "UTC",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Tz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "frequency"
+        ],
+        "title": "ScheduleIn",
         "type": "object"
       },
       "Scheduled": {
@@ -69888,7 +71647,8 @@
               "manual",
               "alarm",
               "fix_check",
-              "ask_the_line"
+              "ask_the_line",
+              "round"
             ],
             "title": "Kind",
             "type": "string"
@@ -78063,6 +79823,63 @@
           "statuses"
         ],
         "title": "TrendDayOut",
+        "type": "object"
+      },
+      "TrendLinkIn": {
+        "properties": {
+          "checkpoint_id": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Checkpoint Id",
+            "type": "string"
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Id"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "section_id": {
+            "format": "uuid",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "ticket_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket Id"
+          }
+        },
+        "required": [
+          "section_id",
+          "checkpoint_id"
+        ],
+        "title": "TrendLinkIn",
         "type": "object"
       },
       "TroubleshootIn": {
@@ -93297,6 +95114,132 @@
         "summary": "Collector Watchlist",
         "tags": [
           "hmi"
+        ]
+      }
+    },
+    "/company/operations": {
+      "get": {
+        "operationId": "operations_company_operations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Operations",
+        "tags": [
+          "rollup"
+        ]
+      }
+    },
+    "/company/operations/{user_id}": {
+      "delete": {
+        "operationId": "take_operations_company_operations__user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Take Operations",
+        "tags": [
+          "rollup"
+        ]
+      },
+      "put": {
+        "operationId": "give_operations_company_operations__user_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give Operations",
+        "tags": [
+          "rollup"
+        ]
+      }
+    },
+    "/company/overview": {
+      "get": {
+        "operationId": "company_overview_company_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Company Overview",
+        "tags": [
+          "rollup"
         ]
       }
     },
@@ -120907,6 +122850,49 @@
         ]
       }
     },
+    "/plants/{plant_id}/overview": {
+      "get": {
+        "operationId": "plant_overview_plants__plant_id__overview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Overview",
+        "tags": [
+          "rollup"
+        ]
+      }
+    },
     "/plants/{plant_id}/pilot": {
       "post": {
         "operationId": "start_pilot_plants__plant_id__pilot_post",
@@ -121362,6 +123348,138 @@
         "summary": "Export Plant Roadmap",
         "tags": [
           "roadmaps"
+        ]
+      }
+    },
+    "/plants/{plant_id}/rounds": {
+      "get": {
+        "operationId": "list_rounds_plants__plant_id__rounds_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Rounds",
+        "tags": [
+          "rounds"
+        ]
+      }
+    },
+    "/plants/{plant_id}/rounds/compliance": {
+      "get": {
+        "operationId": "compliance_plants__plant_id__rounds_compliance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "line_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Line Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 14,
+              "maximum": 90,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundComplianceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compliance",
+        "tags": [
+          "rounds"
         ]
       }
     },
@@ -127867,6 +129985,179 @@
         "summary": "Summarize Scenario",
         "tags": [
           "roadmaps"
+        ]
+      }
+    },
+    "/rounds/photos/{ref}": {
+      "get": {
+        "description": "A small preview as a data URL: the phone keeps it, so what good looks like shows with no signal.",
+        "operationId": "photo_rounds_photos__ref__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Ref",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundPhoto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Photo",
+        "tags": [
+          "rounds"
+        ]
+      }
+    },
+    "/rounds/sync": {
+      "post": {
+        "description": "Finished rounds from the phone's queue. Each item stands alone: one bad item never loses the others.",
+        "operationId": "sync_rounds_rounds_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoundSyncIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundSyncOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Rounds",
+        "tags": [
+          "rounds"
+        ]
+      }
+    },
+    "/rounds/trends/link": {
+      "post": {
+        "operationId": "link_trend_rounds_trends_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrendLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Trend",
+        "tags": [
+          "rounds"
+        ]
+      }
+    },
+    "/rounds/{section_id}/schedule": {
+      "put": {
+        "operationId": "set_schedule_rounds__section_id__schedule_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Section Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundSchedule"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Schedule",
+        "tags": [
+          "rounds"
         ]
       }
     },

@@ -27,6 +27,12 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "DELETE /company/operations/{user_id}": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
  "DELETE /failure-codes/{entry_id}": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1437,6 +1443,14 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /rounds/sync": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /rounds/trends/link": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
  "POST /selection/match": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1707,6 +1721,12 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PUT /company/operations/{user_id}": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
  "PUT /connections/{connection_id}/automation": {
   "needs": "connections.edit",
   "status": "pending"
@@ -1946,6 +1966,10 @@
   "why": "outside the matrix: an API scope decides"
  },
  "PUT /roadmap-scenarios/{scenario_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /rounds/{section_id}/schedule": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },

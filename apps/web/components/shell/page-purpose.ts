@@ -5,6 +5,7 @@
  */
 const PURPOSE: [prefix: string, line: string][] = [
   ["/lines", "Plants and lines: pick your line, then see its status, work and losses. For line owners and managers."],
+  ["/company", "All plants side by side, with totals and where to help. For operations."],
   ["/plants", "One plant and its lines side by side. For plant managers."],
   ["/machines", "A machine's history, parts, faults and manuals. For maintenance and line owners."],
   ["/floor", "The phone app for the floor, with my work, machine scan and new tickets that still work offline. For maintenance, quality and controls."],
