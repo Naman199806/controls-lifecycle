@@ -137,7 +137,8 @@ export function linkedPlace(t: Ticket, serverStop?: { label: string; href: strin
   const link = t.links.find((l) => l.target === "stop");
   const stop = serverStop ?? (link ? { label: link.label, href: link.href } : t.source.kind === "stop" ? { label: t.source.label, href: t.source.href } : null);
   if (stop) return stop;
-  return t.machine_id ? { label: t.machine_name ?? "Machine", href: `/machines/${encodeURIComponent(t.machine_id)}` } : null;
+  // The machine is named, not linked: a row's one link is the ticket itself.
+  return t.machine_id ? { label: t.machine_name ?? "Machine", href: null } : null;
 }
 
 /* ---------- mentions (the browser demo; signed in, the server keeps them) ---------- */

@@ -133,7 +133,7 @@ test.describe("floor phone @ 390", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("#1002");
     // Comment with a photo: take it (the shutter is the second tap), then Comment.
     const chooser = page.waitForEvent("filechooser");
-    await page.getByRole("button", { name: "Take a photo" }).tap();
+    await page.getByRole("form", { name: "Add a comment" }).getByRole("button", { name: "Take a photo" }).and(page.locator("button")).tap();
     await (await chooser).setFiles({ name: "bridge.png", mimeType: "image/png", buffer: PNG });
     await page.getByRole("button", { name: "Comment", exact: true }).tap();
     await expect(page.getByTestId("comment").last().getByTestId("attachment")).toBeVisible();

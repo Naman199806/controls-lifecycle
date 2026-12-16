@@ -127,9 +127,10 @@ export function TicketsView({ scope }: { scope?: { lineId?: string; machineId?: 
   // A shared link (?view=…) opens its view once, when the views and the person are known.
   const linked = useRef(false);
   useEffect(() => {
-    if (linked.current || scope || !ready || !profile || !saved.ready || (SERVER_MODE && !access)) return;
-    linked.current = true;
+    if (linked.current || scope || !ready || !profile || !saved.ready) return;
     const id = new URLSearchParams(window.location.search).get("view");
+    if (id?.startsWith("starter:") && !access) return;
+    linked.current = true;
     if (!id) return;
     const found = [...starters, ...saved.views].find((v) => v.id === id);
     if (found) queueMicrotask(() => applyConfig(id, found.config));
