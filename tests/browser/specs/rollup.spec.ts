@@ -39,7 +39,7 @@ test.describe("company view @ 1440", () => {
   test("per plant, weighted totals over trusted plants only, losses with their lines", async ({ page }) => {
     await page.goto("/company");
     await expect(page.getByTestId("dt-row")).toHaveCount(3);
-    await expect(page.locator('[data-plant-trusted="false"]')).toHaveCount(2);
+    await expect(page.getByTestId("dt-row").locator('[data-plant-trusted="false"]')).toHaveCount(2); // rows only: hidden phone cards repeat it
     await expect(page.getByTestId("excluded-note")).toContainText("Toledo");
     // Dayton only: (72 x 9000 + 52 x 3000) / 12000
     await expect(page.getByTestId("total-oee")).toHaveText("67.0%");
