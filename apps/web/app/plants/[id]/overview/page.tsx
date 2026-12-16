@@ -1,5 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { ButtonLink, PageHeader } from "@/components/ui/primitives";
@@ -9,7 +10,7 @@ import { useLoad } from "@/features/plants/use-load";
 import { getPlantOverview } from "@/features/rollup/api";
 import { BiggestLosses, Excluded, LineTable, TotalTiles, WhereToHelp } from "@/features/rollup/views";
 
-export default function PlantOverviewPage() {
+function PlantOverviewInner() {
   const { id } = useParams<{ id: string }>();
   const { data, error } = useLoad(() => getPlantOverview(id), [id]);
   return (
@@ -34,4 +35,8 @@ export default function PlantOverviewPage() {
       )}
     </div>
   );
+}
+
+export default function PlantOverviewPage() {
+  return <Suspense fallback={<SkeletonRows rows={6} />}><PlantOverviewInner /></Suspense>;
 }
