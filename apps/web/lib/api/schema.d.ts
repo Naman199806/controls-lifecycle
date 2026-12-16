@@ -9646,6 +9646,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rounds */
+        get: operations["list_rounds_plants__plant_id__rounds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/rounds/compliance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compliance */
+        get: operations["compliance_plants__plant_id__rounds_compliance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/routing": {
         parameters: {
             query?: never;
@@ -11632,6 +11666,80 @@ export interface paths {
         put?: never;
         /** Summarize Scenario */
         post: operations["summarize_scenario_roadmap_scenarios__scenario_id__summary_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rounds/photos/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Photo
+         * @description A small preview as a data URL: the phone keeps it, so what good looks like shows with no signal.
+         */
+        get: operations["photo_rounds_photos__ref__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rounds/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Rounds
+         * @description Finished rounds from the phone's queue. Each item stands alone: one bad item never loses the others.
+         */
+        post: operations["sync_rounds_rounds_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rounds/trends/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link Trend */
+        post: operations["link_trend_rounds_trends_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rounds/{section_id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Schedule */
+        put: operations["set_schedule_rounds__section_id__schedule_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -14550,6 +14658,22 @@ export interface components {
              */
             verify_before_acting: string | null;
             wrong_before?: components["schemas"]["WrongBeforeOut"] | null;
+        };
+        /** AnswerIn */
+        AnswerIn: {
+            /** Choice */
+            choice?: string | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * Photo Ref
+             * @description From POST /floor/photos
+             */
+            photo_ref?: string | null;
+            /** Result */
+            result?: ("ok" | "not_ok") | null;
+            /** Value */
+            value?: number | null;
         };
         /** AnswerItem */
         AnswerItem: {
@@ -35766,6 +35890,335 @@ export interface components {
             /** Statement */
             statement: string;
         };
+        /** RoundCheckpoint */
+        RoundCheckpoint: {
+            /**
+             * Area
+             * @default
+             */
+            area: string;
+            /**
+             * Choices
+             * @default []
+             */
+            choices: string[];
+            /** Good Photo */
+            good_photo?: string | null;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /**
+             * Machine Name
+             * @default
+             */
+            machine_name: string;
+            /** Max */
+            max?: number | null;
+            /** Min */
+            min?: number | null;
+            /**
+             * Normal
+             * @default []
+             */
+            normal: string[];
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "ok" | "reading" | "photo" | "choice";
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+        };
+        /** RoundCompliance */
+        RoundCompliance: {
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "shift" | "daily" | "weekly";
+            /** History */
+            history: components["schemas"]["RoundHistory"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /** Team Name */
+            team_name: string;
+            /** Title */
+            title: string;
+            totals: components["schemas"]["RoundTotals"];
+        };
+        /** RoundComplianceOut */
+        RoundComplianceOut: {
+            /** Days */
+            days: number;
+            /** Rounds */
+            rounds: components["schemas"]["RoundCompliance"][];
+            /** Teams */
+            teams: components["schemas"]["RoundTeamTotals"][];
+            /** Trends */
+            trends: components["schemas"]["RoundTrend"][];
+        };
+        /** RoundHistory */
+        RoundHistory: {
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "due" | "overdue" | "done" | "late" | "skipped";
+        };
+        /** RoundOut */
+        RoundOut: {
+            /** Checkpoints */
+            checkpoints: components["schemas"]["RoundCheckpoint"][];
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Machine Ids */
+            machine_ids: string[];
+            /**
+             * Page Kind
+             * @enum {string}
+             */
+            page_kind: "line" | "machine";
+            /** Periods */
+            periods: components["schemas"]["RoundPeriod"][];
+            schedule?: components["schemas"]["RoundSchedule"] | null;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+        };
+        /** RoundPeriod */
+        RoundPeriod: {
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Late Until
+             * Format: date-time
+             */
+            late_until: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+        };
+        /** RoundPhoto */
+        RoundPhoto: {
+            /** Data Url */
+            data_url: string;
+        };
+        /** RoundRunIn */
+        RoundRunIn: {
+            /** Answers */
+            answers: {
+                [key: string]: components["schemas"]["AnswerIn"];
+            };
+            /** Client Id */
+            client_id: string;
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Period Start */
+            period_start?: string | null;
+            /**
+             * Scanned
+             * @default false
+             */
+            scanned: boolean;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Version */
+            version: number;
+            /** Your Name */
+            your_name: string;
+        };
+        /** RoundRunResult */
+        RoundRunResult: {
+            /** Client Id */
+            client_id: string;
+            /** Error */
+            error?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "duplicate" | "rejected";
+            /**
+             * Tickets
+             * @default []
+             */
+            tickets: components["schemas"]["RoundTicket"][];
+        };
+        /** RoundSchedule */
+        RoundSchedule: {
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "shift" | "daily" | "weekly";
+            /** Team Id */
+            team_id?: string | null;
+            /**
+             * Tz
+             * @default UTC
+             */
+            tz: string;
+        };
+        /** RoundSyncIn */
+        RoundSyncIn: {
+            /** Items */
+            items: components["schemas"]["RoundRunIn"][];
+        };
+        /** RoundSyncOut */
+        RoundSyncOut: {
+            /** Results */
+            results: components["schemas"]["RoundRunResult"][];
+        };
+        /** RoundTeam */
+        RoundTeam: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** RoundTeamTotals */
+        RoundTeamTotals: {
+            /** Team Name */
+            team_name: string;
+            totals: components["schemas"]["RoundTotals"];
+        };
+        /** RoundTicket */
+        RoundTicket: {
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** Created */
+            created: boolean;
+            /** Label */
+            label: string;
+            /** Number */
+            number: number;
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
+        };
+        /** RoundTotals */
+        RoundTotals: {
+            /** Done */
+            done: number;
+            /** Late */
+            late: number;
+            /** On Time Pct */
+            on_time_pct?: number | null;
+            /** Open */
+            open: number;
+            /** Skipped */
+            skipped: number;
+        };
+        /** RoundTrend */
+        RoundTrend: {
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** Count */
+            count: number;
+            /** Label */
+            label: string;
+            /** Last Answer */
+            last_answer: string;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Links */
+            links: components["schemas"]["RoundTrendLink"][];
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Machine Name */
+            machine_name: string;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /** Ticket Id */
+            ticket_id?: string | null;
+            /** Ticket Number */
+            ticket_number?: number | null;
+            /** Ticket Status */
+            ticket_status?: string | null;
+            /** Weeks */
+            weeks: number[];
+        };
+        /** RoundTrendLink */
+        RoundTrendLink: {
+            /** Project Id */
+            project_id?: string | null;
+            /** Project Title */
+            project_title?: string | null;
+            /** Ticket Id */
+            ticket_id?: string | null;
+            /** Ticket Number */
+            ticket_number?: number | null;
+        };
+        /** RoundsOut */
+        RoundsOut: {
+            /** Rounds */
+            rounds: components["schemas"]["RoundOut"][];
+            /** Teams */
+            teams: components["schemas"]["RoundTeam"][];
+        };
         /** RoutingOut */
         RoutingOut: {
             /** Approvers */
@@ -36246,6 +36699,21 @@ export interface components {
             updated_at: string;
             /** Warnings */
             warnings?: string[];
+        };
+        /** ScheduleIn */
+        ScheduleIn: {
+            /**
+             * Frequency
+             * @enum {string}
+             */
+            frequency: "shift" | "daily" | "weekly";
+            /** Team Id */
+            team_id?: string | null;
+            /**
+             * Tz
+             * @default UTC
+             */
+            tz: string;
         };
         /** Scheduled */
         Scheduled: {
@@ -37604,7 +38072,7 @@ export interface components {
              * @default manual
              * @enum {string}
              */
-            kind: "stop" | "fault" | "machine" | "manual" | "alarm" | "fix_check" | "ask_the_line";
+            kind: "stop" | "fault" | "machine" | "manual" | "alarm" | "fix_check" | "ask_the_line" | "round";
             /** Label */
             label?: string | null;
         };
@@ -40429,6 +40897,22 @@ export interface components {
             statuses: {
                 [key: string]: "green" | "red" | "no_data";
             };
+        };
+        /** TrendLinkIn */
+        TrendLinkIn: {
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** Machine Id */
+            machine_id?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /** Ticket Id */
+            ticket_id?: string | null;
         };
         /** TroubleshootIn */
         TroubleshootIn: {
@@ -64347,6 +64831,73 @@ export interface operations {
             };
         };
     };
+    list_rounds_plants__plant_id__rounds_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compliance_plants__plant_id__rounds_compliance_get: {
+        parameters: {
+            query?: {
+                line_id?: string | null;
+                days?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundComplianceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_routing_plants__plant_id__routing_get: {
         parameters: {
             query?: never;
@@ -68615,6 +69166,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoadmapSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    photo_rounds_photos__ref__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundPhoto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_rounds_rounds_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoundSyncIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundSyncOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_trend_rounds_trends_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrendLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_schedule_rounds__section_id__schedule_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoundSchedule"];
                 };
             };
             /** @description Validation Error */

@@ -1421,6 +1421,14 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /rounds/sync": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "POST /rounds/trends/link": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
  "POST /selection/match": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1910,6 +1918,10 @@
   "why": "outside the matrix: an API scope decides"
  },
  "PUT /roadmap-scenarios/{scenario_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /rounds/{section_id}/schedule": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },

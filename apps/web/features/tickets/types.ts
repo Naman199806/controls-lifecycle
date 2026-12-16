@@ -29,7 +29,7 @@ export const LINK_KINDS = ["blocks", "caused_by", "duplicate_of", "related"] as 
 export type LinkKind = (typeof LINK_KINDS)[number];
 export type LinkTarget = "ticket" | "stop" | "alarm" | "work_order" | "plc_change";
 
-export type SourceKind = "stop" | "fault" | "machine" | "manual" | "alarm" | "fix_check" | "ask_the_line";
+export type SourceKind = "stop" | "fault" | "machine" | "manual" | "alarm" | "fix_check" | "ask_the_line" | "round";
 
 /** Where the problem was seen. `href` is the page to go back to. */
 export interface OrderSource {

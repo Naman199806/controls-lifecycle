@@ -8,9 +8,10 @@
  * - API calls are never cached here: the app keeps the last 50 machine cards and the log queue in IndexedDB.
  * Read-only toward plant systems: this worker only serves files of this web app.
  */
-const VERSION = "floor-v2";
+const VERSION = "floor-v3";
 const SHELL = "/floor";
-const PRECACHE = [SHELL, "/manifest.webmanifest", "/floor/icon.svg", "/icon-192.png", "/icon-512.png"];
+const ROUNDS = "/floor/rounds";   // brief 218: a round must open with no signal, even on the first visit
+const PRECACHE = [SHELL, ROUNDS, "/manifest.webmanifest", "/floor/icon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
@@ -18,7 +19,8 @@ self.addEventListener("install", (event) => {
     await cache.addAll(PRECACHE).catch(() => undefined);
     // The shell's own scripts and styles, so the very first visit is enough to work offline.
     try {
-      const html = await (await fetch(SHELL, { credentials: "same-origin" })).text();
+      const pages = await Promise.all([SHELL, ROUNDS].map(async (u) => (await fetch(u, { credentials: "same-origin" })).text()));
+      const html = pages.join("\n");
       const assets = [...new Set(html.match(/\/_next\/static\/[^"'\s)\\]+/g) || [])];
       await cache.addAll(assets);
     } catch { /* offline during install: cached as they are used */ }

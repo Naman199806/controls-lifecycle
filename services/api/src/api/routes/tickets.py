@@ -59,7 +59,7 @@ class PersonOut(BaseModel):
 
 
 class SourceIn(BaseModel):
-    kind: Literal["stop", "fault", "machine", "manual", "alarm", "fix_check", "ask_the_line"] = "manual"
+    kind: Literal["stop", "fault", "machine", "manual", "alarm", "fix_check", "ask_the_line", "round"] = "manual"
     id: Optional[str] = Field(default=None, max_length=80)
     label: Optional[str] = Field(default=None, max_length=120)
     href: Optional[str] = Field(default=None, max_length=200, pattern=r"^/[^/]")
