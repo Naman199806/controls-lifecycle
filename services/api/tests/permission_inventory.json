@@ -593,6 +593,34 @@
   "needs": "plant_settings.edit",
   "status": "pending"
  },
+ "POST /goal-periods": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goal-periods/{period_id}/close": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goal-periods/{period_id}/copy": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goals": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goals/{goal_id}/checkins": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goals/{goal_id}/respond": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "POST /goals/{goal_id}/split": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
  "POST /incident-actions/{action_id}/work-order": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1832,6 +1860,14 @@
  "PUT /focus": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "PUT /goal-settings": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
+ },
+ "PUT /goals/{goal_id}": {
+  "status": "scope_only",
+  "why": "outside the matrix: the org (who reports to whom) decides in store.goals"
  },
  "PUT /incidents/{incident_id}/summary": {
   "status": "scope_only",
