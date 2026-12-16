@@ -4,6 +4,8 @@ Why: each manager, at every level and in every department, should see their peop
 
 The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
 
+**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, and push your fakes in your first commit. Use the other briefs' fakes until they merge. Don't wait for them.
+
 Own: `features/my-team/**`, `app/team/**`, `app/departments/**`, `services/api/src/api/routes/my_team.py`, and specs and e2e under your own names. Reuse 223 (org), 224 (KPIs), 225 (goals and scorecards), 201 (project views; don't copy them), 203 (tickets), 204 (notifications) and 219 (place roll-ups).
 
 1. **My team** (`/team`): one row per direct report, showing their goals (on track / at risk / off track counts), key KPIs, projects at risk, overdue tickets and last check-in. Expand a row to see their reports. Toggle "Direct" or "Everyone under me", and filter by department, plant and level.

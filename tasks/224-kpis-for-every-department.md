@@ -4,6 +4,8 @@ Why: each department is judged on different numbers. A plant manager needs them 
 
 The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
 
+**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, and push your fakes in your first commit. Use the other briefs' fakes until they merge. Don't wait for them.
+
 Own: `packages/rules/src/rules/kpi_library/**`, `features/kpi-library/**`, `app/settings/kpis/**`, `services/api/src/api/routes/kpi_library.py`, store module `kpi_values.py`, migration `0224_kpi_library.sql`, and specs and e2e under your own names. Reuse KPI math that already exists (kpi.py, reliability.py, spc.py, changeovers.py, usage_meters.py, data_quality.py); call it, don't copy it. Depends on 223 (ownership).
 
 1. **Library:** each KPI has a definition (name, formula, unit, direction good/bad, time grain, owner kind: line, machine, team, person or department), a citation, the data it needs, and the Racklore module that feeds it. Starter set:

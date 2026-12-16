@@ -4,6 +4,8 @@ Why: a plant isn't just line owners and maintenance. Eight core manufacturing de
 
 The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
 
+**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, and push your fakes in your first commit. Use the other briefs' fakes until they merge. Don't wait for them.
+
 Own: new `features/org/**`, `app/settings/org/**`, `packages/store/src/store/org.py`, `services/api/src/api/routes/org.py`, migration `0223_org.sql`, `packages/rules/src/rules/org.py`, and specs and e2e under your own names. Reuse teams (200), permissions (206) and invites. 221 owns `components/shell`: put any sidebar change under Integration notes.
 
 1. **Departments:** the 8 core manufacturing departments from `docs/departments.md`: Plant leadership, Production, Maintenance and reliability, Quality, Controls and automation, Process engineering, Continuous improvement, NPI / launch. An admin can rename or hide them, but can't add others in this release. A department can be company-level (shared across plants) or plant-level.

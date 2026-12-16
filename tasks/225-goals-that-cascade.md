@@ -4,6 +4,8 @@ Why: a company goal (say, "recover 10% of downtime minutes") should flow down to
 
 The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
 
+**Running in parallel with 223–227:** build against `docs/org-contract.md`. Implement the names your brief owns, and push your fakes in your first commit. Use the other briefs' fakes until they merge. Don't wait for them.
+
 Own: `features/goals/**`, `features/scorecard/**`, `app/me/scorecard/**`, `app/goals/**`, `services/api/src/api/routes/goals.py`, store module `goals.py`, migration `0225_goals.sql`, `packages/rules/src/rules/goals.py`, and specs and e2e under your own names. Depends on 223 (org) and 224 (KPI library).
 
 1. **Goal:** a KPI from 224, an owner (company, plant, department, team or person), a target, a baseline, a by-when date, and an optional parent goal. A goal can also be a milestone ("Line 3 changeover under 20 min by Q2") linked to a project (201).
