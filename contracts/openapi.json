@@ -9906,6 +9906,910 @@
         "title": "ChangedFigure",
         "type": "object"
       },
+      "ChangeoverConnection": {
+        "properties": {
+          "addresses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Addresses",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "addresses"
+        ],
+        "title": "ChangeoverConnection",
+        "type": "object"
+      },
+      "ChangeoverEntry": {
+        "properties": {
+          "crew": {
+            "title": "Crew",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "from_product": {
+            "title": "From Product",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "planned_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Minutes"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "shift": {
+            "title": "Shift",
+            "type": "string"
+          },
+          "source": {
+            "description": "data: detected from signals and stops; floor: only what was tapped",
+            "title": "Source",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "status": {
+            "description": "done | in_progress | never_reached_rate | no_count_data",
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverStepTime"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "to_product": {
+            "title": "To Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "run_id",
+          "from_product",
+          "to_product",
+          "start",
+          "end",
+          "minutes",
+          "planned_minutes",
+          "status",
+          "source",
+          "shift",
+          "crew",
+          "notes",
+          "steps"
+        ],
+        "title": "ChangeoverEntry",
+        "type": "object"
+      },
+      "ChangeoverFloor": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "open_runs": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverRun"
+            },
+            "title": "Open Runs",
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverTemplate"
+            },
+            "title": "Templates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "products",
+          "templates",
+          "open_runs"
+        ],
+        "title": "ChangeoverFloor",
+        "type": "object"
+      },
+      "ChangeoverOp": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "client_id": {
+            "description": "Made on the phone: a retry stores once",
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Client Id",
+            "type": "string"
+          },
+          "crew": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crew"
+          },
+          "from_product": {
+            "default": "",
+            "maxLength": 120,
+            "title": "From Product",
+            "type": "string"
+          },
+          "line_id": {
+            "format": "uuid",
+            "title": "Line Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "op": {
+            "enum": [
+              "start",
+              "step",
+              "undo",
+              "finish",
+              "details"
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "planned_minutes": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1440.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Minutes"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "step_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Id"
+          },
+          "to_product": {
+            "default": "",
+            "maxLength": 120,
+            "title": "To Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "op",
+          "run_id",
+          "line_id",
+          "at"
+        ],
+        "title": "ChangeoverOp",
+        "type": "object"
+      },
+      "ChangeoverOpResult": {
+        "properties": {
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "status": {
+            "enum": [
+              "saved",
+              "duplicate",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_id",
+          "status"
+        ],
+        "title": "ChangeoverOpResult",
+        "type": "object"
+      },
+      "ChangeoverOverview": {
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverConnection"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "end_rule": {
+            "title": "End Rule",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "log": {
+            "description": "Newest first",
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverEntry"
+            },
+            "title": "Log",
+            "type": "array"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverPair"
+            },
+            "title": "Pairs",
+            "type": "array"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverProject"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "setting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangeoverSetting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverTemplate"
+            },
+            "title": "Templates",
+            "type": "array"
+          },
+          "weekly": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Weekly",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "days",
+          "end_rule",
+          "setting",
+          "connections",
+          "log",
+          "pairs",
+          "weekly",
+          "templates",
+          "projects"
+        ],
+        "title": "ChangeoverOverview",
+        "type": "object"
+      },
+      "ChangeoverPair": {
+        "properties": {
+          "best_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Minutes"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "from_product": {
+            "title": "From Product",
+            "type": "string"
+          },
+          "last_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Minutes"
+          },
+          "median_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Minutes"
+          },
+          "most_variable": {
+            "description": "Ids of the 3 steps whose time varies most",
+            "items": {
+              "type": "string"
+            },
+            "title": "Most Variable",
+            "type": "array"
+          },
+          "planned_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Minutes"
+          },
+          "steps": {
+            "description": "Per step: samples, median, best, target, spread",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "timed": {
+            "title": "Timed",
+            "type": "integer"
+          },
+          "to_product": {
+            "title": "To Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_product",
+          "to_product",
+          "count",
+          "timed",
+          "median_minutes",
+          "best_minutes",
+          "last_minutes",
+          "planned_minutes",
+          "steps",
+          "most_variable"
+        ],
+        "title": "ChangeoverPair",
+        "type": "object"
+      },
+      "ChangeoverProject": {
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Before/after fix check, once the project is done",
+            "title": "Check"
+          },
+          "completed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed On"
+          },
+          "from_product": {
+            "title": "From Product",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "to_product": {
+            "title": "To Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "completed_on",
+          "from_product",
+          "to_product",
+          "check"
+        ],
+        "title": "ChangeoverProject",
+        "type": "object"
+      },
+      "ChangeoverProjectLink": {
+        "properties": {
+          "from_product": {
+            "default": "",
+            "maxLength": 120,
+            "title": "From Product",
+            "type": "string"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "to_product": {
+            "default": "",
+            "maxLength": 120,
+            "title": "To Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "ChangeoverProjectLink",
+        "type": "object"
+      },
+      "ChangeoverRun": {
+        "properties": {
+          "done": {
+            "additionalProperties": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "description": "Step id -> when it was ticked",
+            "title": "Done",
+            "type": "object"
+          },
+          "from_product": {
+            "title": "From Product",
+            "type": "string"
+          },
+          "planned_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Minutes"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverStepIn"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "to_product": {
+            "title": "To Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "from_product",
+          "to_product",
+          "started_at",
+          "planned_minutes",
+          "steps",
+          "done"
+        ],
+        "title": "ChangeoverRun",
+        "type": "object"
+      },
+      "ChangeoverSaved": {
+        "properties": {
+          "saved": {
+            "default": true,
+            "title": "Saved",
+            "type": "boolean"
+          }
+        },
+        "title": "ChangeoverSaved",
+        "type": "object"
+      },
+      "ChangeoverSetting": {
+        "properties": {
+          "connection_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connection Id"
+          },
+          "count_address": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count Address"
+          },
+          "ideal_by_product": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 200,
+            "title": "Ideal By Product",
+            "type": "object"
+          },
+          "ideal_rate_per_min": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000.0,
+            "title": "Ideal Rate Per Min",
+            "type": "number"
+          },
+          "product_address": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Address"
+          },
+          "sustain_minutes": {
+            "default": 5,
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Sustain Minutes",
+            "type": "number"
+          },
+          "target_pct": {
+            "default": 90,
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Target Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ideal_rate_per_min"
+        ],
+        "title": "ChangeoverSetting",
+        "type": "object"
+      },
+      "ChangeoverStepIn": {
+        "properties": {
+          "id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "SMED: internal needs the machine stopped, external does not",
+            "enum": [
+              "internal",
+              "external"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "target_minutes": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1440.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Minutes"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "title": "ChangeoverStepIn",
+        "type": "object"
+      },
+      "ChangeoverStepTime": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "target",
+          "minutes"
+        ],
+        "title": "ChangeoverStepTime",
+        "type": "object"
+      },
+      "ChangeoverSyncIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverOp"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ChangeoverSyncIn",
+        "type": "object"
+      },
+      "ChangeoverSyncOut": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverOpResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "ChangeoverSyncOut",
+        "type": "object"
+      },
+      "ChangeoverTemplate": {
+        "properties": {
+          "from_product": {
+            "default": "",
+            "description": "Empty with an empty to_product: the line's default",
+            "maxLength": 120,
+            "title": "From Product",
+            "type": "string"
+          },
+          "planned_minutes": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1440.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Minutes"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeoverStepIn"
+            },
+            "maxItems": 60,
+            "title": "Steps",
+            "type": "array"
+          },
+          "to_product": {
+            "default": "",
+            "maxLength": 120,
+            "title": "To Product",
+            "type": "string"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "title": "ChangeoverTemplate",
+        "type": "object"
+      },
       "ChannelIn": {
         "properties": {
           "config": {
@@ -11634,6 +12538,51 @@
           "text"
         ],
         "title": "CommentEditIn",
+        "type": "object"
+      },
+      "CompanyOverviewOut": {
+        "properties": {
+          "excluded_plants": {
+            "items": {
+              "$ref": "#/components/schemas/RollupExcludedPlant"
+            },
+            "title": "Excluded Plants",
+            "type": "array"
+          },
+          "help": {
+            "items": {
+              "$ref": "#/components/schemas/RollupHelpRow"
+            },
+            "title": "Help",
+            "type": "array"
+          },
+          "losses": {
+            "$ref": "#/components/schemas/RollupLosses"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/RollupPlantRow"
+            },
+            "title": "Plants",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RollupTotalsWithExclusions"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plants",
+          "totals",
+          "excluded_plants",
+          "losses",
+          "help",
+          "truncated"
+        ],
+        "title": "CompanyOverviewOut",
         "type": "object"
       },
       "CompareOut": {
@@ -36050,6 +36999,27 @@
         "title": "LotoTemplateOut",
         "type": "object"
       },
+      "MachineAlarms": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AlarmRowOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "items"
+        ],
+        "title": "MachineAlarms",
+        "type": "object"
+      },
       "MachineBody": {
         "properties": {
           "catalog_number": {
@@ -36237,6 +37207,27 @@
           "name"
         ],
         "title": "MachineCreate",
+        "type": "object"
+      },
+      "MachineFaults": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/api__routes__troubleshoot__FaultCodeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "machine_id": {
+            "title": "Machine Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "machine_id",
+          "items"
+        ],
+        "title": "MachineFaults",
         "type": "object"
       },
       "MachineOption": {
@@ -43704,6 +44695,57 @@
           "text"
         ],
         "title": "OperandView",
+        "type": "object"
+      },
+      "OperationsOut": {
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/OperationsPerson"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "title": "OperationsOut",
+        "type": "object"
+      },
+      "OperationsPerson": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "operations": {
+            "title": "Operations",
+            "type": "boolean"
+          },
+          "tenant_role": {
+            "title": "Tenant Role",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "tenant_role",
+          "operations"
+        ],
+        "title": "OperationsPerson",
         "type": "object"
       },
       "Option": {
@@ -51657,6 +52699,53 @@
           "name"
         ],
         "title": "PlantOut",
+        "type": "object"
+      },
+      "PlantOverviewOut": {
+        "properties": {
+          "help": {
+            "items": {
+              "$ref": "#/components/schemas/RollupHelpRow"
+            },
+            "title": "Help",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RollupLineRow"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "losses": {
+            "$ref": "#/components/schemas/RollupLosses"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RollupTotalsWithExclusions"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "lines",
+          "totals",
+          "help",
+          "losses",
+          "truncated"
+        ],
+        "title": "PlantOverviewOut",
         "type": "object"
       },
       "PlantPage": {
@@ -63446,6 +64535,153 @@
         "title": "Rollup",
         "type": "object"
       },
+      "RollupBigLoss": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RollupLossLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "minutes",
+          "lines"
+        ],
+        "title": "RollupBigLoss",
+        "type": "object"
+      },
+      "RollupExcludedLine": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "line_id",
+          "name",
+          "plant_name",
+          "reasons"
+        ],
+        "title": "RollupExcludedLine",
+        "type": "object"
+      },
+      "RollupExcludedPlant": {
+        "properties": {
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "reasons"
+        ],
+        "title": "RollupExcludedPlant",
+        "type": "object"
+      },
+      "RollupFlag": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "reason"
+        ],
+        "title": "RollupFlag",
+        "type": "object"
+      },
+      "RollupHelpRow": {
+        "properties": {
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/RollupFlag"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "trusted": {
+            "title": "Trusted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "plant_id",
+          "plant_name",
+          "trusted",
+          "flags"
+        ],
+        "title": "RollupHelpRow",
+        "type": "object"
+      },
       "RollupLine": {
         "additionalProperties": false,
         "properties": {
@@ -63482,6 +64718,209 @@
           "total_spend"
         ],
         "title": "RollupLine",
+        "type": "object"
+      },
+      "RollupLineRow": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "recovered_minutes": {
+            "title": "Recovered Minutes",
+            "type": "number"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trend": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Trend",
+            "type": "array"
+          },
+          "trust_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Trust Reasons",
+            "type": "array"
+          },
+          "week": {
+            "title": "Week",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "week",
+          "status",
+          "trust_reasons",
+          "sample",
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "trend",
+          "planned_minutes",
+          "downtime_minutes",
+          "recovered_minutes",
+          "coverage_pct",
+          "open_tickets",
+          "overdue_tickets",
+          "projects_at_risk"
+        ],
+        "title": "RollupLineRow",
+        "type": "object"
+      },
+      "RollupLossLine": {
+        "properties": {
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "line_name": {
+            "title": "Line Name",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "line_name",
+          "plant_name",
+          "minutes"
+        ],
+        "title": "RollupLossLine",
+        "type": "object"
+      },
+      "RollupLosses": {
+        "properties": {
+          "big_losses": {
+            "items": {
+              "$ref": "#/components/schemas/RollupBigLoss"
+            },
+            "title": "Big Losses",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/RollupReasonLoss"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "big_losses",
+          "reasons",
+          "total_minutes"
+        ],
+        "title": "RollupLosses",
         "type": "object"
       },
       "RollupPackage": {
@@ -63525,6 +64964,324 @@
           "risk_reduction"
         ],
         "title": "RollupPackage",
+        "type": "object"
+      },
+      "RollupPlantRow": {
+        "properties": {
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          },
+          "plant_name": {
+            "title": "Plant Name",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/RollupTotals"
+          },
+          "trust_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Trust Reasons",
+            "type": "array"
+          },
+          "trusted": {
+            "title": "Trusted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant_name",
+          "trusted",
+          "trust_reasons",
+          "lines",
+          "totals"
+        ],
+        "title": "RollupPlantRow",
+        "type": "object"
+      },
+      "RollupReasonLoss": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RollupLossLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "minutes",
+          "lines"
+        ],
+        "title": "RollupReasonLoss",
+        "type": "object"
+      },
+      "RollupTotals": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "lines_counted": {
+            "title": "Lines Counted",
+            "type": "integer"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "recovered_minutes": {
+            "title": "Recovered Minutes",
+            "type": "number"
+          },
+          "trend": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "trend",
+          "planned_minutes",
+          "downtime_minutes",
+          "recovered_minutes",
+          "coverage_pct",
+          "open_tickets",
+          "overdue_tickets",
+          "projects_at_risk",
+          "lines_counted"
+        ],
+        "title": "RollupTotals",
+        "type": "object"
+      },
+      "RollupTotalsWithExclusions": {
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "downtime_minutes": {
+            "title": "Downtime Minutes",
+            "type": "number"
+          },
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/RollupExcludedLine"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "lines_counted": {
+            "title": "Lines Counted",
+            "type": "integer"
+          },
+          "no_data": {
+            "items": {
+              "type": "string"
+            },
+            "title": "No Data",
+            "type": "array"
+          },
+          "oee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oee"
+          },
+          "open_tickets": {
+            "title": "Open Tickets",
+            "type": "integer"
+          },
+          "overdue_tickets": {
+            "title": "Overdue Tickets",
+            "type": "integer"
+          },
+          "performance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "number"
+          },
+          "projects_at_risk": {
+            "title": "Projects At Risk",
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "recovered_minutes": {
+            "title": "Recovered Minutes",
+            "type": "number"
+          },
+          "trend": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "availability",
+          "performance",
+          "quality",
+          "oee",
+          "trend",
+          "planned_minutes",
+          "downtime_minutes",
+          "recovered_minutes",
+          "coverage_pct",
+          "open_tickets",
+          "overdue_tickets",
+          "projects_at_risk",
+          "lines_counted",
+          "excluded",
+          "no_data"
+        ],
+        "title": "RollupTotalsWithExclusions",
         "type": "object"
       },
       "RollupYear": {
@@ -65862,6 +67619,70 @@
           "snippet"
         ],
         "title": "SearchHit",
+        "type": "object"
+      },
+      "SearchIndexOut": {
+        "properties": {
+          "alarms": {
+            "items": {
+              "$ref": "#/components/schemas/MachineAlarms"
+            },
+            "title": "Alarms",
+            "type": "array"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/StoredDeviceOut"
+            },
+            "title": "Devices",
+            "type": "array"
+          },
+          "faults": {
+            "items": {
+              "$ref": "#/components/schemas/MachineFaults"
+            },
+            "title": "Faults",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/MachineOut"
+            },
+            "title": "Machines",
+            "type": "array"
+          },
+          "plants": {
+            "items": {
+              "$ref": "#/components/schemas/PlantOut"
+            },
+            "title": "Plants",
+            "type": "array"
+          },
+          "work_orders": {
+            "items": {
+              "$ref": "#/components/schemas/WorkOrderOut"
+            },
+            "title": "Work Orders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plants",
+          "lines",
+          "machines",
+          "devices",
+          "faults",
+          "alarms",
+          "work_orders"
+        ],
+        "title": "SearchIndexOut",
         "type": "object"
       },
       "SearchOut": {
@@ -92032,6 +93853,47 @@
         ]
       }
     },
+    "/changeovers/sync": {
+      "post": {
+        "operationId": "sync_changeovers_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeoverSyncIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeoverSyncOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync",
+        "tags": [
+          "changeovers"
+        ]
+      }
+    },
     "/chat/installs": {
       "get": {
         "operationId": "list_installs_chat_installs_get",
@@ -92695,6 +94557,132 @@
         "summary": "Collector Watchlist",
         "tags": [
           "hmi"
+        ]
+      }
+    },
+    "/company/operations": {
+      "get": {
+        "operationId": "operations_company_operations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Operations",
+        "tags": [
+          "rollup"
+        ]
+      }
+    },
+    "/company/operations/{user_id}": {
+      "delete": {
+        "operationId": "take_operations_company_operations__user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Take Operations",
+        "tags": [
+          "rollup"
+        ]
+      },
+      "put": {
+        "operationId": "give_operations_company_operations__user_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Give Operations",
+        "tags": [
+          "rollup"
+        ]
+      }
+    },
+    "/company/overview": {
+      "get": {
+        "operationId": "company_overview_company_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Company Overview",
+        "tags": [
+          "rollup"
         ]
       }
     },
@@ -99531,6 +101519,263 @@
         "summary": "Open Cr",
         "tags": [
           "line-hub"
+        ]
+      }
+    },
+    "/lines/{line_id}/changeovers": {
+      "get": {
+        "operationId": "overview_lines__line_id__changeovers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "maximum": 180,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeoverOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "changeovers"
+        ]
+      }
+    },
+    "/lines/{line_id}/changeovers/floor": {
+      "get": {
+        "operationId": "floor_lines__line_id__changeovers_floor_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeoverFloor"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Floor",
+        "tags": [
+          "changeovers"
+        ]
+      }
+    },
+    "/lines/{line_id}/changeovers/projects": {
+      "post": {
+        "operationId": "link_project_lines__line_id__changeovers_projects_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeoverProjectLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeoverSaved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Project",
+        "tags": [
+          "changeovers"
+        ]
+      }
+    },
+    "/lines/{line_id}/changeovers/settings": {
+      "put": {
+        "operationId": "save_settings_lines__line_id__changeovers_settings_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeoverSetting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeoverSaved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Settings",
+        "tags": [
+          "changeovers"
+        ]
+      }
+    },
+    "/lines/{line_id}/changeovers/templates": {
+      "put": {
+        "operationId": "save_template_lines__line_id__changeovers_templates_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "line_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Line Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeoverTemplate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeoverSaved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Template",
+        "tags": [
+          "changeovers"
         ]
       }
     },
@@ -118827,6 +121072,77 @@
         ]
       }
     },
+    "/plants/{plant_id}/devices": {
+      "get": {
+        "operationId": "list_plant_devices_plants__plant_id__devices_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Plant Devices",
+        "tags": [
+          "search"
+        ]
+      }
+    },
     "/plants/{plant_id}/lines": {
       "get": {
         "operationId": "list_lines_plants__plant_id__lines_get",
@@ -119811,6 +122127,49 @@
         "summary": "Start",
         "tags": [
           "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/overview": {
+      "get": {
+        "operationId": "plant_overview_plants__plant_id__overview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantOverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plant Overview",
+        "tags": [
+          "rollup"
         ]
       }
     },
@@ -126985,6 +129344,27 @@
         "summary": "Set Schedule",
         "tags": [
           "rounds"
+        ]
+      }
+    },
+    "/search/index": {
+      "get": {
+        "operationId": "search_index_search_index_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchIndexOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Search Index",
+        "tags": [
+          "search"
         ]
       }
     },
