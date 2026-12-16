@@ -2,6 +2,8 @@
 
 Why: maintenance, quality and controls already get work routed to them (200/203). EHS, materials, tooling, facilities, purchasing, planning, NPI, IT/OT and training don't. Their work is the input to their KPIs (224). They should use the same tickets, not a new silo.
 
+The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
+
 Own: `features/department-work/**`, `app/departments/[id]/work/**`, `services/api/src/api/routes/department_work.py`, store module `department_work.py`, migration `0227_department_work.sql`, and specs and e2e under your own names. Extend tickets through their public API. 222 owns the ticket side panel fields: put any change there under Integration notes. Depends on 223.
 
 1. **Ticket kinds per department**, each with a short form, a default team and an SLA:

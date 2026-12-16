@@ -2,6 +2,8 @@
 
 Why: each manager, at every level and in every department, should see their people's goals, KPIs and projects in one place, without asking for spreadsheets. Their manager should see the same one level up.
 
+The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
+
 Own: `features/my-team/**`, `app/team/**`, `app/departments/**`, `services/api/src/api/routes/my_team.py`, and specs and e2e under your own names. Reuse 223 (org), 224 (KPIs), 225 (goals and scorecards), 201 (project views; don't copy them), 203 (tickets), 204 (notifications) and 219 (place roll-ups).
 
 1. **My team** (`/team`): one row per direct report, showing their goals (on track / at risk / off track counts), key KPIs, projects at risk, overdue tickets and last check-in. Expand a row to see their reports. Toggle "Direct" or "Everyone under me", and filter by department, plant and level.

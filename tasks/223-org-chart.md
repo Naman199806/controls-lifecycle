@@ -2,6 +2,8 @@
 
 Why: a plant isn't just line owners and maintenance. Fifteen or more departments run it, and each person reports up a chain. Racklore rolls up by place today (line → plant → company, 219). This brief adds the people side: who reports to whom, in which department, and who works on which line. Briefs 224–227 build KPIs, goals, manager views and department work on top of it, so get this model right.
 
+The agreed department list, with each one's KPIs and work, is in `docs/departments.md`. Follow it.
+
 Own: new `features/org/**`, `app/settings/org/**`, `packages/store/src/store/org.py`, `services/api/src/api/routes/org.py`, migration `0223_org.sql`, `packages/rules/src/rules/org.py`, and specs and e2e under your own names. Reuse teams (200), permissions (206) and invites. 221 owns `components/shell`: put any sidebar change under Integration notes.
 
 1. **Departments:** a starter catalog the admin can rename, hide or add to:
