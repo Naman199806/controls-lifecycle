@@ -5,7 +5,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Card, CardHeader, PageHeader } from "@/components/ui/primitives";
-import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { NextStep } from "@/features/empty-states";
 import { useLoad } from "@/features/plants/use-load";
 import { getSummary, ME_USES_API, type Summary } from "./api";
 import { goalLabel, goalTone, kpiText, tabHref } from "./logic";
@@ -45,7 +46,7 @@ function Kpis({ kpis }: { kpis: Summary["kpis"] }) {
   return (
     <section aria-label="My KPIs" data-testid="me-kpis">
       <h2 className="mb-2 text-sm font-semibold text-ink">My KPIs against goals</h2>
-      {kpis.length === 0 ? <p className="text-sm text-ink-muted">No KPI is yours yet. They follow the lines, machines and department you own.</p> : (
+      {kpis.length === 0 ? <NextStep step="setGoal" title="No KPI is yours yet" why="KPIs follow the lines, machines and department you own. A goal shows whether your work is moving them." /> : (
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {kpis.map((k) => (
             <li key={k.key} data-testid="me-kpi" className="rounded-lg border border-line bg-surface p-3 text-sm shadow-card">
@@ -69,7 +70,7 @@ export function Overview() {
       <PageHeader title="Me" description="Your day, your numbers and your work. Only your own data."
         actions={!ME_USES_API ? <Badge tone="info">Sample data</Badge> : undefined} />
       {error != null && <ErrorNotice error={error} />}
-      {!d && error == null && <SkeletonRows rows={6} label="Loading your overview" />}
+      {!d && error == null && <PageSkeleton shape="tiles" label="Loading your overview" />}
       {d && (
         <>
           <Today rows={d.today} />

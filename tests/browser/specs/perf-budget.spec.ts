@@ -1,15 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Brief 188: plant laptops are old. On a 4x throttled CPU, the five busiest pages must show first content
- * in under 1.5 s and finish loading (interactive) in under 3 s, at desktop and phone width (mock build).
- * "Results" is the line's KPI page until brief 184's Results route lands.
+ * Briefs 188 and 239: plant laptops are old. On a 4x throttled CPU (mock build) each busy page must show useful content
+ * (its heading, inside <main>) within 1.5 s, settle (no placeholder left in <main>) within 3 s, and not jump while the
+ * data arrives (CLS under 0.1). A failure prints the slowest requests.
  */
-const FIRST_CONTENT_MS = 1_500;
-const INTERACTIVE_MS = 3_000;
+const USEFUL_MS = 1_500;
+const SETTLED_MS = 3_000;
+const MAX_CLS = 0.1;
 const PAGES: [string, string][] = [
   ["Home", "/"],
+  ["Me", "/me"],
+  ["My lines", "/my-lines"],
+  ["Plant hub", "/plant"],
   ["Line overview", "/lines/line-a1"],
+  ["Tickets", "/tickets"],
   ["Results", "/lines/line-a1/kpis"],
   ["Work orders", "/work-orders"],
   ["Machines", "/machines"],
@@ -19,30 +24,54 @@ const SIZES = [
   { name: "390", width: 390, height: 844 },
 ];
 
+interface Perf { useful: number | null; settled: number | null; cls: number }
+declare global { interface Window { __perf: Perf } }
+
+/** Runs in the page before any of its scripts: notes when the heading shows, when the placeholders go, and shifts. */
+function watch() {
+  const perf: Perf = { useful: null, settled: null, cls: 0 };
+  window.__perf = perf;
+  new PerformanceObserver((list) => {
+    for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) perf.cls += e.value;
+  }).observe({ type: "layout-shift", buffered: true });
+  const shown = (el: Element) => el.getClientRects().length > 0;
+  const tick = () => {
+    const main = document.querySelector("main");
+    if (main) {
+      if (perf.useful === null && [...main.querySelectorAll("h1, h2")].some((h) => shown(h) && h.textContent?.trim())) perf.useful = performance.now();
+      if ([...main.querySelectorAll("[data-skeleton]")].some(shown)) perf.settled = null;
+      else if (perf.useful !== null && perf.settled === null) perf.settled = performance.now();
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 for (const size of SIZES) {
   for (const [label, path] of PAGES) {
     test(`${label} within budget at ${size.name} (4x CPU)`, async ({ page, browser }) => {
       test.skip(!!process.env.SKIP_PERF, "SKIP_PERF set");
-      await page.setViewportSize({ width: size.width, height: size.height });
-      // Warm the server and the disk cache once so we measure the page, not `next start` compiling a route.
+      // Warm the server once so we measure the page, not `next start` compiling a route.
       await page.goto(path);
       await page.waitForLoadState("load");
-      const client = await page.context().newCDPSession(page);
-      await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-      const fresh = await (await browser.newContext({ viewport: { width: size.width, height: size.height } })).newPage();
-      const c2 = await fresh.context().newCDPSession(fresh);
-      await c2.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      const context = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+      const fresh = await context.newPage();
+      await (await context.newCDPSession(fresh)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await fresh.addInitScript(watch);
       await fresh.goto(path, { waitUntil: "load" });
-      await expect(fresh.locator("main#main")).toBeVisible();
-      const m = await fresh.evaluate(() => {
-        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
-        const fcp = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? nav.domContentLoadedEventEnd;
-        return { fcp, interactive: nav.loadEventEnd };
-      });
-      console.log(`PERF ${label} @${size.name}: first content ${Math.round(m.fcp)} ms, interactive ${Math.round(m.interactive)} ms`);
-      expect(m.fcp, `${label} first content`).toBeLessThan(FIRST_CONTENT_MS);
-      expect(m.interactive, `${label} interactive`).toBeLessThan(INTERACTIVE_MS);
-      await fresh.context().close();
+      await fresh.waitForFunction(() => window.__perf.settled !== null, null, { timeout: 10_000 }).catch(() => undefined);
+      await fresh.waitForTimeout(500);   // late shifts still count
+      const { useful, settled, cls } = await fresh.evaluate(() => window.__perf);
+      const slowest = await fresh.evaluate(() => (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+        .sort((a, b) => b.duration - a.duration).slice(0, 5)
+        .map((r) => `${Math.round(r.duration)} ms (from ${Math.round(r.startTime)} ms) ${new URL(r.name).pathname}`));
+      const report = `${label} @${size.name}: useful ${useful === null ? "never" : Math.round(useful)} ms, settled ${settled === null ? "never" : Math.round(settled)} ms, CLS ${cls.toFixed(3)}`;
+      console.log(`PERF ${report}`);
+      const detail = `${report}\nSlowest requests:\n  ${slowest.join("\n  ")}`;
+      expect(useful ?? Infinity, detail).toBeLessThan(USEFUL_MS);
+      expect(settled ?? Infinity, detail).toBeLessThan(SETTLED_MS);
+      expect(cls, detail).toBeLessThan(MAX_CLS);
+      await context.close();
     });
   }
 }

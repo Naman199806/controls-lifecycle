@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, Card, CardHeader, EmptyState, Stat } from "@/components/ui/primitives";
+import { Badge, Card, CardHeader, Stat } from "@/components/ui/primitives";
 import { listGoals } from "@/features/goals/api";
 import { StatusBadge } from "@/features/goals/goal-panel";
 import { buildTree, targetLine } from "@/features/goals/logic";
@@ -14,6 +14,7 @@ import { getHealth, getOrg } from "@/features/org/api";
 import { OrgTree } from "@/features/org/tree";
 import type { PositionView } from "@/features/org/types";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { NextStep } from "@/features/empty-states";
 import { useLoad } from "@/features/plants/use-load";
 import { getPlantOverview } from "@/features/rollup/api";
 import { STATUS_LABEL, STATUS_TONE, minutesText, pctText } from "@/features/rollup/logic";
@@ -148,7 +149,7 @@ function HubLineCard({ card, me }: { card: LineCard; me: string }) {
 
 export function LineCards({ hub, lines }: { hub: Hub; lines: HubLine[] }) {
   const overviews = useOverviews([...new Set(lines.map((l) => l.plant_id))]);
-  if (lines.length === 0) return <EmptyState title="No lines" body="There are no lines to show here yet." />;
+  if (lines.length === 0) return <NextStep step="connectLine" title="No lines" why="Stops, losses and owners are all kept by line." />;
   if (!overviews.data) return loading("Loading lines");
   const got = overviews.data.flatMap((o) => (o.data ? [o.data] : []));
   const failed = overviews.data.find((o) => o.error != null);
@@ -230,7 +231,7 @@ export function GoalRows({ ownerIds, cascade = true, empty = "No goals here yet.
   if (error != null) return <ErrorNotice error={error} />;
   if (!data) return <p className="px-4 py-3 text-sm text-ink-muted">Loading goals…</p>;
   const goals = !ownerIds ? data.goals : cascade ? goalsUnder(data.goals, ownerIds) : data.goals.filter((g) => ownerIds.includes(g.owner_id));
-  if (goals.length === 0) return <p className="px-4 py-3 text-sm text-ink-muted">{empty}</p>;
+  if (goals.length === 0) return <div className="p-4"><NextStep step="setGoal" title={empty} why="A goal shows whether the work here is moving the number that matters." /></div>;
   return (
     <ul aria-label="Goal cascade" className="divide-y divide-line">
       {buildTree(goals).map(({ goal, depth }) => (
@@ -256,7 +257,7 @@ export function PeopleTab({ me, keep }: { me: string; keep: (p: PositionView) =>
   if (!data) return loading("Loading people");
   // GET /org only sends the people you may see (223), so everyone shown can be opened.
   const positions = peopleWhere(data.positions, keep);
-  if (positions.length === 0) return <EmptyState title="Nobody to show" body="You see yourself and the people who report to you. An admin places people in the org chart." />;
+  if (positions.length === 0) return <NextStep step="importOrg" title="Nobody to show" why="You see yourself and the people who report to you, as the org chart places them." />;
   return <OrgTree positions={positions} departments={data.departments} canEdit={false} onMove={() => {}}
     onOpen={(p) => { if (p.user_id) router.push(scorecardHref(p.user_id, data.me.user_id || me)); }} />;
 }

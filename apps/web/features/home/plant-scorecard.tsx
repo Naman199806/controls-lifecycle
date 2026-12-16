@@ -8,9 +8,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { Explain } from "@/components/ui/explain";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, EmptyState, PageHeader, cx } from "@/components/ui/primitives";
+import { Badge, PageHeader, cx } from "@/components/ui/primitives";
 import { formatPct } from "@/features/kpis/logic";
-import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { NextStep } from "@/features/empty-states";
 import { useLoad } from "@/features/plants/use-load";
 import { API_CONFIGURED } from "@/lib/api";
 import { loadScorecard } from "./load";
@@ -141,8 +142,8 @@ export function PlantScorecard() {
         </div>
       )}
       {data.error != null ? <ErrorNotice error={data.error} />
-        : !shown ? <SkeletonRows rows={6} label="Loading the plant scorecard" />
-        : shown.length === 0 ? <EmptyState title="No lines yet" body="Add a plant and its lines to see the scorecard." action={<Link className="text-sm text-accent-strong hover:underline" href="/plants">Plants</Link>} />
+        : !shown ? <PageSkeleton shape="cards" label="Loading the plant scorecard" />
+        : shown.length === 0 ? <NextStep step="connectLine" title="No lines yet" why="The scorecard shows where each line loses time and money, so it needs a plant with its lines." />
         : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((c) => <Card key={c.lineId} c={c} />)}
