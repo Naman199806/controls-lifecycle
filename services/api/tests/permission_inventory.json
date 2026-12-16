@@ -1097,6 +1097,30 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /me/onboarding/action/confirm": {
+  "status": "scope_only",
+  "why": "own onboarding record (brief 228); a person can only write their own row"
+ },
+ "POST /me/onboarding/change-requests": {
+  "status": "scope_only",
+  "why": "own onboarding record (brief 228); a person can only write their own row; asks an admin, never edits the org"
+ },
+ "POST /me/onboarding/confirm": {
+  "status": "scope_only",
+  "why": "own onboarding record (brief 228); a person can only write their own row"
+ },
+ "POST /me/onboarding/launch": {
+  "status": "scope_only",
+  "why": "NPI department only, checked in the route (brief 228)"
+ },
+ "POST /me/onboarding/numbers/seen": {
+  "status": "scope_only",
+  "why": "own onboarding record (brief 228); a person can only write their own row"
+ },
+ "POST /me/onboarding/skip": {
+  "status": "scope_only",
+  "why": "own onboarding record (brief 228); a person can only write their own row"
+ },
  "POST /me/push-subscriptions": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1196,6 +1220,14 @@
  "POST /oem/publications/{publication_id}/withdraw": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /onboarding/change-requests/{request_id}": {
+  "status": "scope_only",
+  "why": "owners and admins only, checked in the store (brief 228)"
+ },
+ "POST /onboarding/invites": {
+  "status": "scope_only",
+  "why": "owners and admins only, checked in the store (brief 228)"
  },
  "POST /org/import/apply": {
   "actions": [
@@ -2017,6 +2049,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "PUT /onboarding/champions": {
+  "status": "scope_only",
+  "why": "owners and admins only, checked in the store (brief 228)"
+ },
  "PUT /org/departments/{key}": {
   "actions": [
    "permissions.edit"
@@ -2058,6 +2094,10 @@
  "PUT /plants/{plant_id}/loss-tree/fault-map": {
   "status": "scope_only",
   "why": "loss tree edits are gated by plant:write; going live is admin-only in the store and approvals by the Production and Quality teams inside the route's rules"
+ },
+ "PUT /plants/{plant_id}/onboarding-templates/{key}": {
+  "status": "scope_only",
+  "why": "owners, admins or the department's champion, checked in the store (brief 228)"
  },
  "PUT /plants/{plant_id}/referral": {
   "status": "scope_only",

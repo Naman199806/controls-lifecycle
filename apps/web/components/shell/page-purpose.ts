@@ -4,6 +4,7 @@
  * Pure data + matching, unit-tested in page-purpose.test.ts (every top-level app folder has a line).
  */
 const PURPOSE: [prefix: string, line: string][] = [
+  ["/welcome", "Your first 15 minutes: confirm your patch, do one real thing and see your numbers. For everyone."],
   ["/lines", "Plants and lines: pick your line, then see its status, work and losses. For line owners and managers."],
   ["/company", "All plants side by side, with totals and where to help. For operations."],
   ["/team", "Your people's goals, KPIs, projects and 1:1 prep. For managers at every level."],

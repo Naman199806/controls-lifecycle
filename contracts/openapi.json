@@ -46935,6 +46935,523 @@
         "title": "OnOrderPart",
         "type": "object"
       },
+      "OnboardingActionConfirmIn": {
+        "properties": {
+          "note": {
+            "default": "",
+            "description": "controls: the gap fixed; leadership: the department",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "OnboardingActionConfirmIn",
+        "type": "object"
+      },
+      "OnboardingActionOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "confirm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirm"
+          },
+          "cta": {
+            "title": "Cta",
+            "type": "string"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "sample": {
+            "description": "the plant has no data yet: the sample line, labelled",
+            "title": "Sample",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "department_key",
+          "title",
+          "body",
+          "cta",
+          "href",
+          "confirm",
+          "sample",
+          "detail",
+          "done"
+        ],
+        "title": "OnboardingActionOut",
+        "type": "object"
+      },
+      "OnboardingChampionIn": {
+        "properties": {
+          "department_key": {
+            "maxLength": 40,
+            "title": "Department Key",
+            "type": "string"
+          },
+          "person_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Id"
+          },
+          "plant_id": {
+            "format": "uuid",
+            "title": "Plant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_id",
+          "department_key"
+        ],
+        "title": "OnboardingChampionIn",
+        "type": "object"
+      },
+      "OnboardingChampionOut": {
+        "properties": {
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "person_id": {
+            "title": "Person Id",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_id",
+          "department_key",
+          "person_id",
+          "name"
+        ],
+        "title": "OnboardingChampionOut",
+        "type": "object"
+      },
+      "OnboardingChampionPanel": {
+        "properties": {
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingTeamStatus"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "plant": {
+            "title": "Plant",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_id",
+          "plant",
+          "department_key",
+          "department",
+          "people"
+        ],
+        "title": "OnboardingChampionPanel",
+        "type": "object"
+      },
+      "OnboardingChangeRequestIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "machine",
+              "area",
+              "process",
+              "launch",
+              "department",
+              "team"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          },
+          "target_label": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Target Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "note"
+        ],
+        "title": "OnboardingChangeRequestIn",
+        "type": "object"
+      },
+      "OnboardingChangeRequestOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "person_id": {
+            "title": "Person Id",
+            "type": "string"
+          },
+          "target_label": {
+            "title": "Target Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "person_id",
+          "name",
+          "kind",
+          "target_label",
+          "note",
+          "created_at"
+        ],
+        "title": "OnboardingChangeRequestOut",
+        "type": "object"
+      },
+      "OnboardingDepartmentFunnel": {
+        "properties": {
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "invited": {
+            "title": "Invited",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "signed_in": {
+            "title": "Signed In",
+            "type": "integer"
+          },
+          "step3": {
+            "title": "Step3",
+            "type": "integer"
+          },
+          "step3_24h": {
+            "title": "Step3 24H",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "department_key",
+          "name",
+          "invited",
+          "signed_in",
+          "step3",
+          "step3_24h"
+        ],
+        "title": "OnboardingDepartmentFunnel",
+        "type": "object"
+      },
+      "OnboardingGoal": {
+        "properties": {
+          "baseline": {
+            "title": "Baseline",
+            "type": "number"
+          },
+          "due": {
+            "title": "Due",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "unit",
+          "baseline",
+          "target",
+          "due"
+        ],
+        "title": "OnboardingGoal",
+        "type": "object"
+      },
+      "OnboardingInviteBatchIn": {
+        "properties": {
+          "channel": {
+            "default": "link",
+            "enum": [
+              "email",
+              "link"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "department_key": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          }
+        },
+        "title": "OnboardingInviteBatchIn",
+        "type": "object"
+      },
+      "OnboardingInviteBatchOut": {
+        "properties": {
+          "already_in": {
+            "title": "Already In",
+            "type": "integer"
+          },
+          "emailed": {
+            "title": "Emailed",
+            "type": "boolean"
+          },
+          "invited": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingInviteLink"
+            },
+            "title": "Invited",
+            "type": "array"
+          },
+          "no_email": {
+            "title": "No Email",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invited",
+          "already_in",
+          "no_email",
+          "emailed"
+        ],
+        "title": "OnboardingInviteBatchOut",
+        "type": "object"
+      },
+      "OnboardingInviteLink": {
+        "properties": {
+          "champion": {
+            "title": "Champion",
+            "type": "boolean"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "person_id": {
+            "title": "Person Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "person_id",
+          "name",
+          "email",
+          "reason",
+          "path",
+          "champion"
+        ],
+        "title": "OnboardingInviteLink",
+        "type": "object"
+      },
+      "OnboardingLaunchIn": {
+        "properties": {
+          "product": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Product",
+            "type": "string"
+          },
+          "your_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Your Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product",
+          "your_name"
+        ],
+        "title": "OnboardingLaunchIn",
+        "type": "object"
+      },
+      "OnboardingNumber": {
+        "properties": {
+          "feed_hint": {
+            "title": "Feed Hint",
+            "type": "string"
+          },
+          "feed_href": {
+            "title": "Feed Href",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "unit",
+          "value",
+          "status",
+          "feed_hint",
+          "feed_href"
+        ],
+        "title": "OnboardingNumber",
+        "type": "object"
+      },
       "OnboardingOut": {
         "properties": {
           "cards": {
@@ -47027,6 +47544,261 @@
           "ready_for_report"
         ],
         "title": "OnboardingOut",
+        "type": "object"
+      },
+      "OnboardingPatchItem": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "target_id": {
+            "title": "Target Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "target_id",
+          "label"
+        ],
+        "title": "OnboardingPatchItem",
+        "type": "object"
+      },
+      "OnboardingResolveIn": {
+        "properties": {
+          "status": {
+            "enum": [
+              "done",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "OnboardingResolveIn",
+        "type": "object"
+      },
+      "OnboardingSkipIn": {
+        "properties": {
+          "skipped": {
+            "default": true,
+            "title": "Skipped",
+            "type": "boolean"
+          },
+          "step": {
+            "enum": [
+              "patch",
+              "action",
+              "numbers",
+              "goals"
+            ],
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "title": "OnboardingSkipIn",
+        "type": "object"
+      },
+      "OnboardingStep": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "done",
+              "skipped",
+              "current",
+              "todo"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "status"
+        ],
+        "title": "OnboardingStep",
+        "type": "object"
+      },
+      "OnboardingTeamStatus": {
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "department_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "invited": {
+            "title": "Invited",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nudges_sent": {
+            "title": "Nudges Sent",
+            "type": "integer"
+          },
+          "person_id": {
+            "title": "Person Id",
+            "type": "string"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "signed_in": {
+            "title": "Signed In",
+            "type": "boolean"
+          },
+          "step3": {
+            "title": "Step3",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "person_id",
+          "name",
+          "title",
+          "department_key",
+          "department",
+          "plant_id",
+          "invited",
+          "signed_in",
+          "step3",
+          "nudges_sent"
+        ],
+        "title": "OnboardingTeamStatus",
+        "type": "object"
+      },
+      "OnboardingTemplate": {
+        "properties": {
+          "department_key": {
+            "title": "Department Key",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingTemplateSection"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Sections",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "sections",
+          "key",
+          "department_key"
+        ],
+        "title": "OnboardingTemplate",
+        "type": "object"
+      },
+      "OnboardingTemplateIn": {
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingTemplateSection"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Sections",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "sections"
+        ],
+        "title": "OnboardingTemplateIn",
+        "type": "object"
+      },
+      "OnboardingTemplateSection": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Items",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "OnboardingTemplateSection",
         "type": "object"
       },
       "OpenOut": {
@@ -51434,6 +52206,153 @@
           "proof"
         ],
         "title": "PermissionOut",
+        "type": "object"
+      },
+      "PersonOnboardingOut": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingActionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "champion": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingChampionPanel"
+            },
+            "title": "Champion",
+            "type": "array"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "department_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Key"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingGoal"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "in_chart": {
+            "title": "In Chart",
+            "type": "boolean"
+          },
+          "invite_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invite Reason"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "numbers": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingNumber"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "open_requests": {
+            "title": "Open Requests",
+            "type": "integer"
+          },
+          "patch": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingPatchItem"
+            },
+            "title": "Patch",
+            "type": "array"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingTemplate"
+            },
+            "title": "Templates",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "in_chart",
+          "name",
+          "title",
+          "department_key",
+          "department",
+          "plant_id",
+          "invite_reason",
+          "steps",
+          "current",
+          "patch",
+          "open_requests",
+          "action",
+          "numbers",
+          "goals",
+          "templates",
+          "champion"
+        ],
+        "title": "PersonOnboardingOut",
         "type": "object"
       },
       "PersonPatch": {
@@ -122246,6 +123165,234 @@
         ]
       }
     },
+    "/me/onboarding": {
+      "get": {
+        "operationId": "my_onboarding_me_onboarding_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonOnboardingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Onboarding",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/me/onboarding/action/confirm": {
+      "post": {
+        "operationId": "confirm_action_me_onboarding_action_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingActionConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonOnboardingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Action",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/me/onboarding/change-requests": {
+      "post": {
+        "operationId": "change_request_me_onboarding_change_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingChangeRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonOnboardingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Request",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/me/onboarding/confirm": {
+      "post": {
+        "operationId": "confirm_patch_me_onboarding_confirm_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonOnboardingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Confirm Patch",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/me/onboarding/launch": {
+      "post": {
+        "description": "Phase 1 gate review and the 18 PPAP elements as ordinary department work (brief 227).",
+        "operationId": "start_launch_me_onboarding_launch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingLaunchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonOnboardingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Launch",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/me/onboarding/numbers/seen": {
+      "post": {
+        "operationId": "numbers_seen_me_onboarding_numbers_seen_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonOnboardingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Numbers Seen",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/me/onboarding/skip": {
+      "post": {
+        "operationId": "skip_me_onboarding_skip_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingSkipIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonOnboardingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Skip",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
     "/me/profile": {
       "delete": {
         "operationId": "reset_my_profile_me_profile_delete",
@@ -125650,6 +126797,237 @@
         "summary": "Withdraw Oem Publication",
         "tags": [
           "oem"
+        ]
+      }
+    },
+    "/onboarding/champions": {
+      "get": {
+        "operationId": "list_champions_onboarding_champions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingChampionOut"
+                  },
+                  "title": "Response List Champions Onboarding Champions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Champions",
+        "tags": [
+          "onboarding-people"
+        ]
+      },
+      "put": {
+        "operationId": "set_champion_onboarding_champions_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingChampionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingChampionOut"
+                  },
+                  "title": "Response Set Champion Onboarding Champions Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Champion",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/onboarding/change-requests": {
+      "get": {
+        "operationId": "list_change_requests_onboarding_change_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingChangeRequestOut"
+                  },
+                  "title": "Response List Change Requests Onboarding Change Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Change Requests",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/onboarding/change-requests/{request_id}": {
+      "post": {
+        "operationId": "resolve_change_request_onboarding_change_requests__request_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingResolveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resolve Change Request",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/onboarding/funnel": {
+      "get": {
+        "operationId": "funnel_onboarding_funnel_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingDepartmentFunnel"
+                  },
+                  "title": "Response Funnel Onboarding Funnel Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Funnel",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/onboarding/invites": {
+      "post": {
+        "description": "One invite per person of a department or plant who has not signed in. The link says who and why.",
+        "operationId": "invite_onboarding_invites_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingInviteBatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingInviteBatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Invite",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/onboarding/status": {
+      "get": {
+        "operationId": "team_status_onboarding_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingTeamStatus"
+                  },
+                  "title": "Response Team Status Onboarding Status Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Team Status",
+        "tags": [
+          "onboarding-people"
         ]
       }
     },
@@ -130279,6 +131657,115 @@
         "summary": "Start",
         "tags": [
           "loss-tree"
+        ]
+      }
+    },
+    "/plants/{plant_id}/onboarding-templates": {
+      "get": {
+        "operationId": "list_templates_plants__plant_id__onboarding_templates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OnboardingTemplate"
+                  },
+                  "title": "Response List Templates Plants  Plant Id  Onboarding Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Templates",
+        "tags": [
+          "onboarding-people"
+        ]
+      }
+    },
+    "/plants/{plant_id}/onboarding-templates/{key}": {
+      "put": {
+        "operationId": "save_template_plants__plant_id__onboarding_templates__key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingTemplateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingTemplate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Template",
+        "tags": [
+          "onboarding-people"
         ]
       }
     },

@@ -34,7 +34,8 @@ export function InviteAccept() {
       await refresh();
       select(t.id);
       // A full load so Home, the sidebar and the role control all start from the role just chosen.
-      window.location.assign(firstLanding(preset.persona, preset.lineIds));
+      // An invite from the org chart (brief 228) lands on the welcome flow.
+      window.location.assign(sp.get("w") === "1" ? "/welcome" : firstLanding(preset.persona, preset.lineIds));
     } catch (e) { setError(e); setBusy(false); }
   }
 
@@ -49,6 +50,7 @@ export function InviteAccept() {
         <h1 className="text-xl font-semibold tracking-tight text-ink">
           {preset.by ? `${preset.by} invited you` : "You are invited"}{preset.company ? ` to ${preset.company}` : ""}
         </h1>
+        {sp.get("why") && <p data-invite-why className="mt-2 text-sm text-ink">{sp.get("why")!.slice(0, 300)}.</p>}
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between gap-4"><dt className="text-ink-muted">Invited by</dt><dd data-invite-by className="font-medium text-ink">{preset.by || "A colleague"}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-ink-muted">Your role</dt><dd data-invite-role className="font-medium text-ink">{PERSONA_LABEL[preset.persona]}</dd></div>

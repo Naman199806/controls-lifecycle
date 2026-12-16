@@ -8281,6 +8281,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Onboarding */
+        get: operations["my_onboarding_me_onboarding_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/onboarding/action/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Action */
+        post: operations["confirm_action_me_onboarding_action_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/onboarding/change-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Request */
+        post: operations["change_request_me_onboarding_change_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/onboarding/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Patch */
+        post: operations["confirm_patch_me_onboarding_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/onboarding/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Launch
+         * @description Phase 1 gate review and the 18 PPAP elements as ordinary department work (brief 227).
+         */
+        post: operations["start_launch_me_onboarding_launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/onboarding/numbers/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Numbers Seen */
+        post: operations["numbers_seen_me_onboarding_numbers_seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/onboarding/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip */
+        post: operations["skip_me_onboarding_skip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/profile": {
         parameters: {
             query?: never;
@@ -9325,6 +9447,112 @@ export interface paths {
         put?: never;
         /** Withdraw Oem Publication */
         post: operations["withdraw_oem_publication_oem_publications__publication_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/champions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Champions */
+        get: operations["list_champions_onboarding_champions_get"];
+        /** Set Champion */
+        put: operations["set_champion_onboarding_champions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/change-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Change Requests */
+        get: operations["list_change_requests_onboarding_change_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/change-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Change Request */
+        post: operations["resolve_change_request_onboarding_change_requests__request_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/funnel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Funnel */
+        get: operations["funnel_onboarding_funnel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite
+         * @description One invite per person of a department or plant who has not signed in. The link says who and why.
+         */
+        post: operations["invite_onboarding_invites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/onboarding/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team Status */
+        get: operations["team_status_onboarding_status_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10751,6 +10979,40 @@ export interface paths {
         put?: never;
         /** Start */
         post: operations["start_plants__plant_id__loss_tree_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/onboarding-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["list_templates_plants__plant_id__onboarding_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/onboarding-templates/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Template */
+        put: operations["save_template_plants__plant_id__onboarding_templates__key__put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -31585,6 +31847,205 @@ export interface components {
             /** Quantity */
             quantity: number;
         };
+        /** OnboardingActionConfirmIn */
+        OnboardingActionConfirmIn: {
+            /**
+             * Note
+             * @description controls: the gap fixed; leadership: the department
+             * @default
+             */
+            note: string;
+        };
+        /** OnboardingActionOut */
+        OnboardingActionOut: {
+            /** Body */
+            body: string;
+            /** Confirm */
+            confirm: string | null;
+            /** Cta */
+            cta: string;
+            /** Department Key */
+            department_key: string;
+            /** Detail */
+            detail: string;
+            /** Done */
+            done: boolean;
+            /** Href */
+            href: string;
+            /**
+             * Sample
+             * @description the plant has no data yet: the sample line, labelled
+             */
+            sample: boolean;
+            /** Title */
+            title: string;
+        };
+        /** OnboardingChampionIn */
+        OnboardingChampionIn: {
+            /** Department Key */
+            department_key: string;
+            /** Person Id */
+            person_id?: string | null;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+        };
+        /** OnboardingChampionOut */
+        OnboardingChampionOut: {
+            /** Department Key */
+            department_key: string;
+            /** Name */
+            name: string;
+            /** Person Id */
+            person_id: string;
+            /** Plant Id */
+            plant_id: string;
+        };
+        /** OnboardingChampionPanel */
+        OnboardingChampionPanel: {
+            /** Department */
+            department: string;
+            /** Department Key */
+            department_key: string;
+            /** People */
+            people: components["schemas"]["OnboardingTeamStatus"][];
+            /** Plant */
+            plant: string;
+            /** Plant Id */
+            plant_id: string;
+        };
+        /** OnboardingChangeRequestIn */
+        OnboardingChangeRequestIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line" | "machine" | "area" | "process" | "launch" | "department" | "team";
+            /** Note */
+            note: string;
+            /** Target Id */
+            target_id?: string | null;
+            /**
+             * Target Label
+             * @default
+             */
+            target_label: string;
+        };
+        /** OnboardingChangeRequestOut */
+        OnboardingChangeRequestOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Person Id */
+            person_id: string;
+            /** Target Label */
+            target_label: string;
+        };
+        /** OnboardingDepartmentFunnel */
+        OnboardingDepartmentFunnel: {
+            /** Department Key */
+            department_key: string;
+            /** Invited */
+            invited: number;
+            /** Name */
+            name: string;
+            /** Signed In */
+            signed_in: number;
+            /** Step3 */
+            step3: number;
+            /** Step3 24H */
+            step3_24h: number;
+        };
+        /** OnboardingGoal */
+        OnboardingGoal: {
+            /** Baseline */
+            baseline: number;
+            /** Due */
+            due: string;
+            /** Id */
+            id: string;
+            /** Target */
+            target: number;
+            /** Title */
+            title: string;
+            /** Unit */
+            unit: string;
+        };
+        /** OnboardingInviteBatchIn */
+        OnboardingInviteBatchIn: {
+            /**
+             * Channel
+             * @default link
+             * @enum {string}
+             */
+            channel: "email" | "link";
+            /** Department Key */
+            department_key?: string | null;
+            /** Plant Id */
+            plant_id?: string | null;
+        };
+        /** OnboardingInviteBatchOut */
+        OnboardingInviteBatchOut: {
+            /** Already In */
+            already_in: number;
+            /** Emailed */
+            emailed: boolean;
+            /** Invited */
+            invited: components["schemas"]["OnboardingInviteLink"][];
+            /** No Email */
+            no_email: number;
+        };
+        /** OnboardingInviteLink */
+        OnboardingInviteLink: {
+            /** Champion */
+            champion: boolean;
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            /** Path */
+            path: string;
+            /** Person Id */
+            person_id: string;
+            /** Reason */
+            reason: string;
+        };
+        /** OnboardingLaunchIn */
+        OnboardingLaunchIn: {
+            /** Product */
+            product: string;
+            /** Your Name */
+            your_name: string;
+        };
+        /** OnboardingNumber */
+        OnboardingNumber: {
+            /** Feed Hint */
+            feed_hint: string;
+            /** Feed Href */
+            feed_href: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number | null;
+        };
         /** OnboardingOut */
         OnboardingOut: {
             /** Cards */
@@ -31618,6 +32079,96 @@ export interface components {
             plant_id: string;
             /** Ready For Report */
             ready_for_report: boolean;
+        };
+        /** OnboardingPatchItem */
+        OnboardingPatchItem: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Target Id */
+            target_id: string;
+        };
+        /** OnboardingResolveIn */
+        OnboardingResolveIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done" | "dismissed";
+        };
+        /** OnboardingSkipIn */
+        OnboardingSkipIn: {
+            /**
+             * Skipped
+             * @default true
+             */
+            skipped: boolean;
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "patch" | "action" | "numbers" | "goals";
+        };
+        /** OnboardingStep */
+        OnboardingStep: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done" | "skipped" | "current" | "todo";
+        };
+        /** OnboardingTeamStatus */
+        OnboardingTeamStatus: {
+            /** Department */
+            department: string | null;
+            /** Department Key */
+            department_key: string | null;
+            /** Invited */
+            invited: boolean;
+            /** Name */
+            name: string;
+            /** Nudges Sent */
+            nudges_sent: number;
+            /** Person Id */
+            person_id: string;
+            /** Plant Id */
+            plant_id: string | null;
+            /** Signed In */
+            signed_in: boolean;
+            /** Step3 */
+            step3: boolean;
+            /** Title */
+            title: string;
+        };
+        /** OnboardingTemplate */
+        OnboardingTemplate: {
+            /** Department Key */
+            department_key: string;
+            /** Key */
+            key: string;
+            /** Sections */
+            sections: components["schemas"]["OnboardingTemplateSection"][];
+            /** Title */
+            title: string;
+        };
+        /** OnboardingTemplateIn */
+        OnboardingTemplateIn: {
+            /** Sections */
+            sections: components["schemas"]["OnboardingTemplateSection"][];
+            /** Title */
+            title: string;
+        };
+        /** OnboardingTemplateSection */
+        OnboardingTemplateSection: {
+            /** Items */
+            items?: string[];
+            /** Title */
+            title: string;
         };
         /** OpenOut */
         OpenOut: {
@@ -33046,6 +33597,40 @@ export interface components {
             we_ask_for: string;
             /** We Never */
             we_never: string[];
+        };
+        /** PersonOnboardingOut */
+        PersonOnboardingOut: {
+            action: components["schemas"]["OnboardingActionOut"] | null;
+            /** Champion */
+            champion: components["schemas"]["OnboardingChampionPanel"][];
+            /** Current */
+            current: string | null;
+            /** Department */
+            department: string | null;
+            /** Department Key */
+            department_key: string | null;
+            /** Goals */
+            goals: components["schemas"]["OnboardingGoal"][];
+            /** In Chart */
+            in_chart: boolean;
+            /** Invite Reason */
+            invite_reason: string | null;
+            /** Name */
+            name: string;
+            /** Numbers */
+            numbers: components["schemas"]["OnboardingNumber"][];
+            /** Open Requests */
+            open_requests: number;
+            /** Patch */
+            patch: components["schemas"]["OnboardingPatchItem"][];
+            /** Plant Id */
+            plant_id: string | null;
+            /** Steps */
+            steps: components["schemas"]["OnboardingStep"][];
+            /** Templates */
+            templates: components["schemas"]["OnboardingTemplate"][];
+            /** Title */
+            title: string;
         };
         /** PersonPatch */
         PersonPatch: {
@@ -65474,6 +66059,198 @@ export interface operations {
             };
         };
     };
+    my_onboarding_me_onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOnboardingOut"];
+                };
+            };
+        };
+    };
+    confirm_action_me_onboarding_action_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingActionConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOnboardingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_request_me_onboarding_change_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingChangeRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOnboardingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_patch_me_onboarding_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOnboardingOut"];
+                };
+            };
+        };
+    };
+    start_launch_me_onboarding_launch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingLaunchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOnboardingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    numbers_seen_me_onboarding_numbers_seen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOnboardingOut"];
+                };
+            };
+        };
+    };
+    skip_me_onboarding_skip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingSkipIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOnboardingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_profile_me_profile_get: {
         parameters: {
             query?: never;
@@ -67729,6 +68506,185 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_champions_onboarding_champions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingChampionOut"][];
+                };
+            };
+        };
+    };
+    set_champion_onboarding_champions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingChampionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingChampionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_change_requests_onboarding_change_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingChangeRequestOut"][];
+                };
+            };
+        };
+    };
+    resolve_change_request_onboarding_change_requests__request_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    funnel_onboarding_funnel_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingDepartmentFunnel"][];
+                };
+            };
+        };
+    };
+    invite_onboarding_invites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingInviteBatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingInviteBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    team_status_onboarding_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingTeamStatus"][];
                 };
             };
         };
@@ -70712,6 +71668,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LossTreeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_plants__plant_id__onboarding_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingTemplate"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_template_plants__plant_id__onboarding_templates__key__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingTemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingTemplate"];
                 };
             };
             /** @description Validation Error */
