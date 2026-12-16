@@ -22,11 +22,11 @@ test("the tree shows who reports to whom, and dragging a manager takes their peo
 
 test("the editor shows dotted lines and offers no manager that would make a loop", async ({ page }) => {
   await open(page);
-  await page.locator('[data-position="p-tech.one"]').getByRole("button", { name: /Devon Price/ }).click();
+  await page.locator('[data-position="p-tech.one"]').getByRole("button", { name: /^Devon Price/ }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Filler line 1");
   await dialog.getByRole("button", { name: "Cancel" }).click();
-  await page.locator('[data-position="p-maint.akron"]').getByRole("button", { name: /Morgan Diaz/ }).click();
+  await page.locator('[data-position="p-maint.akron"]').getByRole("button", { name: /^Morgan Diaz/ }).click();
   await expect(page.getByRole("dialog").getByLabel("Reports to").locator('option[value="p-tech.one"]')).toHaveCount(0);
 });
 
