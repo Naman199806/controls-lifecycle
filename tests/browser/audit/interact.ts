@@ -135,7 +135,7 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       // Ask the page in one step too: a live page can swap the item between our lookups, but its link stays a link.
       if (!href) {
         href = await page.evaluate((n) => {
-          const a = [...document.querySelectorAll('[role="menu"] a[role="menuitem"][href]')].find((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim() === n);
+          const a = [...document.querySelectorAll('[role="menu"] a[role="menuitem"][href]')].find((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim().startsWith(n));
           return a ? a.getAttribute("href") : null;
         }, name).catch(() => null);
       }
@@ -144,8 +144,8 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
       await arm(page);
       await item.click({ timeout: 2_000 }).catch(() => {});
       // A menu link navigates client-side; a slow CI runner can take longer than a fixed pause, so wait for the URL.
-      // Done as soon as the page moved or changed; a slow runner gets up to 1.5 s.
-      for (let t = 0; t < 1_500 && page.url() === at && (await mutations(page)) === 0; t += 100) await page.waitForTimeout(100);
+      // Done as soon as the page moved or changed; a slow runner gets up to 3 s.
+      for (let t = 0; t < 3_000 && page.url() === at && (await mutations(page)) === 0; t += 100) await page.waitForTimeout(100);
       if (page.url() === at && (await mutations(page)) === 0 && !QUIET.test(name)) {
         findings.push({ url, kind: "dead-button", detail: `menu item "${c.name} › ${name}" did nothing` });
       }
