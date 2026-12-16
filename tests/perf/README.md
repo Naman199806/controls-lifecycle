@@ -54,3 +54,19 @@ Without `PERF_DATABASE_URL` the tests skip. Never point it at a real database: i
       - if: always()
         run: cat tests/perf/out/results.json >> "$GITHUB_STEP_SUMMARY"
 ```
+
+# A year of data (brief 220)
+
+`services/plantsim/src/plantsim/bigplant.py` writes one synthetic company: 3 plants, 30 lines, 300 machines and a year of
+stops (~200k), hourly production rows (~2.6M), tickets (50k) with comments, work orders (5k), incidents and line book
+history. Signals are stored as the API stores them: stops, hourly counts per machine, and the last day's raw readings
+(one a minute). `test_big_plant.py` measures the six pages of the brief and checks that the two bulk endpoints return
+exactly what the per-machine calls did.
+
+```bash
+BIG_PERF_DATABASE_URL=postgresql://.../perf_big BIG_PERF_SCALE=0.1 python -m pytest tests/perf/test_big_plant.py -q
+```
+
+`BIG_PERF_SCALE` shortens the history (at least 42 days); CI (`.github/workflows/perf.yml`) runs 1.0. A budget fails
+when it is exceeded by more than 20%. A page's time is the calls it waits for, run one after another (an upper bound
+for the server's share; no network or rendering). Calls made after the page shows are timed but not added.

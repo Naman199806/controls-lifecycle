@@ -1678,6 +1678,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/changeovers/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync */
+        post: operations["sync_changeovers_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/chat/installs": {
         parameters: {
             query?: never;
@@ -3965,6 +3982,91 @@ export interface paths {
          * @description Publish drafts to line main: a change request with a readable diff and a reason, routed for review.
          */
         post: operations["open_cr_lines__line_id__change_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/changeovers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_lines__line_id__changeovers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/changeovers/floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Floor */
+        get: operations["floor_lines__line_id__changeovers_floor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/changeovers/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link Project */
+        post: operations["link_project_lines__line_id__changeovers_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/changeovers/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Settings */
+        put: operations["save_settings_lines__line_id__changeovers_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lines/{line_id}/changeovers/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Template */
+        put: operations["save_template_lines__line_id__changeovers_templates_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9323,6 +9425,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plant Devices */
+        get: operations["list_plant_devices_plants__plant_id__devices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/lines": {
         parameters: {
             query?: never;
@@ -11701,6 +11820,23 @@ export interface paths {
         put?: never;
         /** Summarize Scenario */
         post: operations["summarize_scenario_roadmap_scenarios__scenario_id__summary_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Index */
+        get: operations["search_index_search_index_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -17032,6 +17168,340 @@ export interface components {
             now: number | null;
             /** Was */
             was: number | null;
+        };
+        /** ChangeoverConnection */
+        ChangeoverConnection: {
+            /** Addresses */
+            addresses: string[];
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** ChangeoverEntry */
+        ChangeoverEntry: {
+            /** Crew */
+            crew: string;
+            /** End */
+            end: string | null;
+            /** From Product */
+            from_product: string;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Notes */
+            notes: string;
+            /** Planned Minutes */
+            planned_minutes: number | null;
+            /** Run Id */
+            run_id: string | null;
+            /** Shift */
+            shift: string;
+            /**
+             * Source
+             * @description data: detected from signals and stops; floor: only what was tapped
+             */
+            source: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Status
+             * @description done | in_progress | never_reached_rate | no_count_data
+             */
+            status: string;
+            /** Steps */
+            steps: components["schemas"]["ChangeoverStepTime"][];
+            /** To Product */
+            to_product: string;
+        };
+        /** ChangeoverFloor */
+        ChangeoverFloor: {
+            /** Line Id */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /** Open Runs */
+            open_runs: components["schemas"]["ChangeoverRun"][];
+            /** Products */
+            products: string[];
+            /** Templates */
+            templates: components["schemas"]["ChangeoverTemplate"][];
+        };
+        /** ChangeoverOp */
+        ChangeoverOp: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Client Id
+             * @description Made on the phone: a retry stores once
+             */
+            client_id: string;
+            /** Crew */
+            crew?: string | null;
+            /**
+             * From Product
+             * @default
+             */
+            from_product: string;
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: "start" | "step" | "undo" | "finish" | "details";
+            /** Planned Minutes */
+            planned_minutes?: number | null;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Step Id */
+            step_id?: string | null;
+            /**
+             * To Product
+             * @default
+             */
+            to_product: string;
+        };
+        /** ChangeoverOpResult */
+        ChangeoverOpResult: {
+            /** Client Id */
+            client_id: string;
+            /** Message */
+            message?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "saved" | "duplicate" | "rejected";
+        };
+        /** ChangeoverOverview */
+        ChangeoverOverview: {
+            /** Connections */
+            connections: components["schemas"]["ChangeoverConnection"][];
+            /** Days */
+            days: number;
+            /** End Rule */
+            end_rule: string;
+            /** Line Id */
+            line_id: string;
+            /** Line Name */
+            line_name: string;
+            /**
+             * Log
+             * @description Newest first
+             */
+            log: components["schemas"]["ChangeoverEntry"][];
+            /** Pairs */
+            pairs: components["schemas"]["ChangeoverPair"][];
+            /** Projects */
+            projects: components["schemas"]["ChangeoverProject"][];
+            setting: components["schemas"]["ChangeoverSetting"] | null;
+            /** Templates */
+            templates: components["schemas"]["ChangeoverTemplate"][];
+            /** Weekly */
+            weekly: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** ChangeoverPair */
+        ChangeoverPair: {
+            /** Best Minutes */
+            best_minutes: number | null;
+            /** Count */
+            count: number;
+            /** From Product */
+            from_product: string;
+            /** Last Minutes */
+            last_minutes: number | null;
+            /** Median Minutes */
+            median_minutes: number | null;
+            /**
+             * Most Variable
+             * @description Ids of the 3 steps whose time varies most
+             */
+            most_variable: string[];
+            /** Planned Minutes */
+            planned_minutes: number | null;
+            /**
+             * Steps
+             * @description Per step: samples, median, best, target, spread
+             */
+            steps: {
+                [key: string]: unknown;
+            }[];
+            /** Timed */
+            timed: number;
+            /** To Product */
+            to_product: string;
+        };
+        /** ChangeoverProject */
+        ChangeoverProject: {
+            /**
+             * Check
+             * @description Before/after fix check, once the project is done
+             */
+            check: {
+                [key: string]: unknown;
+            } | null;
+            /** Completed On */
+            completed_on: string | null;
+            /** From Product */
+            from_product: string;
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** To Product */
+            to_product: string;
+        };
+        /** ChangeoverProjectLink */
+        ChangeoverProjectLink: {
+            /**
+             * From Product
+             * @default
+             */
+            from_product: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /**
+             * To Product
+             * @default
+             */
+            to_product: string;
+        };
+        /** ChangeoverRun */
+        ChangeoverRun: {
+            /**
+             * Done
+             * @description Step id -> when it was ticked
+             */
+            done: {
+                [key: string]: string;
+            };
+            /** From Product */
+            from_product: string;
+            /** Planned Minutes */
+            planned_minutes: number | null;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Steps */
+            steps: components["schemas"]["ChangeoverStepIn"][];
+            /** To Product */
+            to_product: string;
+        };
+        /** ChangeoverSaved */
+        ChangeoverSaved: {
+            /**
+             * Saved
+             * @default true
+             */
+            saved: boolean;
+        };
+        /** ChangeoverSetting */
+        ChangeoverSetting: {
+            /** Connection Id */
+            connection_id?: string | null;
+            /** Count Address */
+            count_address?: string | null;
+            /** Ideal By Product */
+            ideal_by_product?: {
+                [key: string]: number;
+            };
+            /** Ideal Rate Per Min */
+            ideal_rate_per_min: number;
+            /** Product Address */
+            product_address?: string | null;
+            /**
+             * Sustain Minutes
+             * @default 5
+             */
+            sustain_minutes: number;
+            /**
+             * Target Pct
+             * @default 90
+             */
+            target_pct: number;
+        };
+        /** ChangeoverStepIn */
+        ChangeoverStepIn: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @description SMED: internal needs the machine stopped, external does not
+             * @enum {string}
+             */
+            kind: "internal" | "external";
+            /** Name */
+            name: string;
+            /** Target Minutes */
+            target_minutes?: number | null;
+        };
+        /** ChangeoverStepTime */
+        ChangeoverStepTime: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Name */
+            name: string;
+            /** Target */
+            target: number | null;
+        };
+        /** ChangeoverSyncIn */
+        ChangeoverSyncIn: {
+            /** Items */
+            items: components["schemas"]["ChangeoverOp"][];
+        };
+        /** ChangeoverSyncOut */
+        ChangeoverSyncOut: {
+            /** Results */
+            results: components["schemas"]["ChangeoverOpResult"][];
+        };
+        /** ChangeoverTemplate */
+        ChangeoverTemplate: {
+            /**
+             * From Product
+             * @description Empty with an empty to_product: the line's default
+             * @default
+             */
+            from_product: string;
+            /** Planned Minutes */
+            planned_minutes?: number | null;
+            /** Steps */
+            steps: components["schemas"]["ChangeoverStepIn"][];
+            /**
+             * To Product
+             * @default
+             */
+            to_product: string;
         };
         /** ChannelIn */
         ChannelIn: {
@@ -26461,6 +26931,13 @@ export interface components {
             /** Updated By */
             updated_by?: string | null;
         };
+        /** MachineAlarms */
+        MachineAlarms: {
+            /** Items */
+            items: components["schemas"]["AlarmRowOut"][];
+            /** Machine Id */
+            machine_id: string;
+        };
         /** MachineBody */
         MachineBody: {
             /** Catalog Number */
@@ -26508,6 +26985,13 @@ export interface components {
              * @description Who built the machine, full name ("Atlas Copco"). With model it finds the machine's own lifecycle.
              */
             oem?: string | null;
+        };
+        /** MachineFaults */
+        MachineFaults: {
+            /** Items */
+            items: components["schemas"]["api__routes__troubleshoot__FaultCodeOut"][];
+            /** Machine Id */
+            machine_id: string;
         };
         /** MachineMetersOut */
         MachineMetersOut: {
@@ -36514,6 +36998,23 @@ export interface components {
              * @enum {string}
              */
             type: "page" | "section";
+        };
+        /** SearchIndexOut */
+        SearchIndexOut: {
+            /** Alarms */
+            alarms: components["schemas"]["MachineAlarms"][];
+            /** Devices */
+            devices: components["schemas"]["StoredDeviceOut"][];
+            /** Faults */
+            faults: components["schemas"]["MachineFaults"][];
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
+            /** Machines */
+            machines: components["schemas"]["MachineOut"][];
+            /** Plants */
+            plants: components["schemas"]["PlantOut"][];
+            /** Work Orders */
+            work_orders: components["schemas"]["WorkOrderOut"][];
         };
         /** SearchOut */
         SearchOut: {
@@ -47444,6 +47945,39 @@ export interface operations {
             };
         };
     };
+    sync_changeovers_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeoverSyncIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeoverSyncOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_installs_chat_installs_get: {
         parameters: {
             query?: never;
@@ -52194,6 +52728,175 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_lines__line_id__changeovers_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeoverOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    floor_lines__line_id__changeovers_floor_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeoverFloor"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_project_lines__line_id__changeovers_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeoverProjectLink"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeoverSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_settings_lines__line_id__changeovers_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeoverSetting"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeoverSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_template_lines__line_id__changeovers_templates_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeoverTemplate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeoverSaved"];
                 };
             };
             /** @description Validation Error */
@@ -63934,6 +64637,40 @@ export interface operations {
             };
         };
     };
+    list_plant_devices_plants__plant_id__devices_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevicePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_lines_plants__plant_id__lines_get: {
         parameters: {
             query?: {
@@ -69152,6 +69889,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_index_search_index_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchIndexOut"];
                 };
             };
         };

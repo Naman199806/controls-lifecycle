@@ -4,6 +4,7 @@
  */
 import { api, ApiError, API_CONFIGURED, type JobCallbacks } from "@/lib/api";
 import { runJob } from "@/lib/api/jobs";
+import { fetchAll } from "@/lib/api/paginate";
 import { mockOps, seedDb, type MockDb } from "./mock-db";
 import type { Line, Machine, MachineIn, MachineIngestResult, Match, Page, Plant, StoredDevice, Storeroom } from "@/lib/types";
 
@@ -130,6 +131,11 @@ export async function listMachineDevices(machineId: string): Promise<StoredDevic
 }
 
 /** One stored device by id (GET /devices/{id}). */
+/** Every device of a plant in a few pages (brief 220); the plant page used to ask once per machine. */
+export async function listPlantDevices(plantId: string): Promise<StoredDevice[]> {
+  return fetchAll<StoredDevice>((path, o) => api.get(path, o), `/plants/${enc(plantId)}/devices`, 500);
+}
+
 export async function getDevice(id: string): Promise<StoredDevice> {
   if (!API_CONFIGURED) return withDb((db) => mockOps.getDevice(db, id) ?? notFound("Device"));
   return api.get<StoredDevice>(`/devices/${enc(id)}`);

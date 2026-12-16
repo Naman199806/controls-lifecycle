@@ -1,0 +1,1570 @@
+{
+ "line_id": "sample-line",
+ "line_name": "Line 4",
+ "days": 90,
+ "end_rule": "Starts at the last good part of the old product; ends at the first good part of the new product made at 90% or more of the ideal rate, held for 5 minutes.",
+ "setting": {
+  "connection_id": "00000000-0000-0000-0000-000000000001",
+  "product_address": "Line4/Recipe",
+  "count_address": "Line4/GoodCount",
+  "ideal_rate_per_min": 100.0,
+  "target_pct": 90.0,
+  "sustain_minutes": 5.0,
+  "ideal_by_product": {}
+ },
+ "connections": [
+  {
+   "id": "00000000-0000-0000-0000-000000000001",
+   "label": "Line 4 OPC UA",
+   "addresses": [
+    "Line4/GoodCount",
+    "Line4/Recipe"
+   ]
+  }
+ ],
+ "log": [
+  {
+   "key": "2026-12-09T07:00:00+00:00",
+   "run_id": "eb60a625-1cd3-5c07-91f9-7d73b8f96444",
+   "from_product": "1 L",
+   "to_product": "330 ml",
+   "start": "2026-12-09T07:00:00Z",
+   "end": "2026-12-09T07:49:00Z",
+   "minutes": 49.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew B",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 15.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 16.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-12-07T07:00:00+00:00",
+   "run_id": "df28ea4b-badc-52a4-9122-8f11fe395266",
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "start": "2026-12-07T07:00:00Z",
+   "end": "2026-12-07T07:36:00Z",
+   "minutes": 36.0,
+   "planned_minutes": 35.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew A",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 9.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 9.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-12-03T07:00:00+00:00",
+   "run_id": "e3b11df7-f5dd-5cd6-a5c1-29c56a4d71a7",
+   "from_product": "330 ml",
+   "to_product": "500 ml",
+   "start": "2026-12-03T07:00:00Z",
+   "end": "2026-12-03T07:46:00Z",
+   "minutes": 46.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew C",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 13.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 18.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-12-02T07:00:00+00:00",
+   "run_id": "43c268e6-82c2-5731-ac05-f10bec3844c1",
+   "from_product": "1 L",
+   "to_product": "330 ml",
+   "start": "2026-12-02T07:00:00Z",
+   "end": "2026-12-02T07:46:00Z",
+   "minutes": 46.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew B",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 13.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 18.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-30T07:00:00+00:00",
+   "run_id": "dc1075c3-2167-56e5-be60-08b2410f8dfc",
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "start": "2026-11-30T07:00:00Z",
+   "end": "2026-11-30T07:33:00Z",
+   "minutes": 33.0,
+   "planned_minutes": 35.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew A",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 7.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 11.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-26T07:00:00+00:00",
+   "run_id": "ca2cce07-2ecc-5bdc-ab0a-56cb8bf05be2",
+   "from_product": "330 ml",
+   "to_product": "500 ml",
+   "start": "2026-11-26T07:00:00Z",
+   "end": "2026-11-26T07:55:00Z",
+   "minutes": 55.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew C",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 17.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 20.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-25T07:00:00+00:00",
+   "run_id": "e9928782-c79a-577e-83ee-bc4e0f510d1a",
+   "from_product": "1 L",
+   "to_product": "330 ml",
+   "start": "2026-11-25T07:00:00Z",
+   "end": "2026-11-25T07:55:00Z",
+   "minutes": 55.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew B",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 17.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 20.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-23T07:00:00+00:00",
+   "run_id": "e9135ef8-bfc4-55b1-bc6b-c6c0383b82a9",
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "start": "2026-11-23T07:00:00Z",
+   "end": "2026-11-23T07:42:00Z",
+   "minutes": 42.0,
+   "planned_minutes": 35.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew A",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 11.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 13.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-19T07:00:00+00:00",
+   "run_id": "9a30a521-5b4b-595d-a15e-b5b8c147133b",
+   "from_product": "330 ml",
+   "to_product": "500 ml",
+   "start": "2026-11-19T07:00:00Z",
+   "end": "2026-11-19T07:52:00Z",
+   "minutes": 52.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew C",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 15.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 22.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-18T07:00:00+00:00",
+   "run_id": "64c58c3b-aa52-5e65-90d5-4d6b39b74aa2",
+   "from_product": "1 L",
+   "to_product": "330 ml",
+   "start": "2026-11-18T07:00:00Z",
+   "end": "2026-11-18T07:52:00Z",
+   "minutes": 52.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew B",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 15.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 22.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-16T07:00:00+00:00",
+   "run_id": "eaff1b08-c1c4-5188-b6a5-33dff428faa0",
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "start": "2026-11-16T07:00:00Z",
+   "end": "2026-11-16T07:39:00Z",
+   "minutes": 39.0,
+   "planned_minutes": 35.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew A",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 9.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 15.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-12T07:00:00+00:00",
+   "run_id": "42721bef-f8b3-51c2-a530-da2881870ab2",
+   "from_product": "330 ml",
+   "to_product": "500 ml",
+   "start": "2026-11-12T07:00:00Z",
+   "end": "2026-11-12T07:48:00Z",
+   "minutes": 48.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew C",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 13.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 17.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-11T07:00:00+00:00",
+   "run_id": "61758616-18a8-54d9-a460-4a130ad6290c",
+   "from_product": "1 L",
+   "to_product": "330 ml",
+   "start": "2026-11-11T07:00:00Z",
+   "end": "2026-11-11T07:48:00Z",
+   "minutes": 48.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew B",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 13.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 17.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-09T07:00:00+00:00",
+   "run_id": "f81efff0-b698-5248-bf2c-ee344efc75a1",
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "start": "2026-11-09T07:00:00Z",
+   "end": "2026-11-09T07:48:00Z",
+   "minutes": 48.0,
+   "planned_minutes": 35.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew A",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 13.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 17.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-05T07:00:00+00:00",
+   "run_id": "66276b9a-0eef-534b-97c0-6201bc5ce26f",
+   "from_product": "330 ml",
+   "to_product": "500 ml",
+   "start": "2026-11-05T07:00:00Z",
+   "end": "2026-11-05T07:51:00Z",
+   "minutes": 51.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew C",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 17.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 19.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-04T07:00:00+00:00",
+   "run_id": "902502f6-d7d4-50e4-8742-9947c41b9ed4",
+   "from_product": "1 L",
+   "to_product": "330 ml",
+   "start": "2026-11-04T07:00:00Z",
+   "end": "2026-11-04T07:51:00Z",
+   "minutes": 51.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew B",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 17.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 19.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-11-02T07:00:00+00:00",
+   "run_id": "7fdc4447-ba7c-52e7-926c-0feb2516fa75",
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "start": "2026-11-02T07:00:00Z",
+   "end": "2026-11-02T07:51:00Z",
+   "minutes": 51.0,
+   "planned_minutes": 35.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew A",
+   "notes": "Guide rail bolt seized",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 17.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 19.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-10-29T07:00:00+00:00",
+   "run_id": "96b3a3f1-a8aa-5564-a476-aa47a09ff439",
+   "from_product": "330 ml",
+   "to_product": "500 ml",
+   "start": "2026-10-29T07:00:00Z",
+   "end": "2026-10-29T07:54:00Z",
+   "minutes": 54.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew C",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 15.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 21.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-10-28T07:00:00+00:00",
+   "run_id": "d3fc7551-32e8-5bab-9262-6469812b54ed",
+   "from_product": "1 L",
+   "to_product": "330 ml",
+   "start": "2026-10-28T07:00:00Z",
+   "end": "2026-10-28T07:54:00Z",
+   "minutes": 54.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew B",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 15.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 21.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-10-26T07:00:00+00:00",
+   "run_id": "af68648d-f225-5d38-878d-1923b0737247",
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "start": "2026-10-26T07:00:00Z",
+   "end": "2026-10-26T07:54:00Z",
+   "minutes": 54.0,
+   "planned_minutes": 35.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew A",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 8.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 15.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 21.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 6.0
+    }
+   ]
+  },
+  {
+   "key": "2026-10-22T07:00:00+00:00",
+   "run_id": "0aef968c-4efe-5fb1-ba5e-4fc56f491336",
+   "from_product": "330 ml",
+   "to_product": "500 ml",
+   "start": "2026-10-22T07:00:00Z",
+   "end": "2026-10-22T07:44:00Z",
+   "minutes": 44.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew C",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 13.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 16.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-10-21T07:00:00+00:00",
+   "run_id": "0f728cc9-f2ed-5b43-8af9-dd1e8f7ba587",
+   "from_product": "1 L",
+   "to_product": "330 ml",
+   "start": "2026-10-21T07:00:00Z",
+   "end": "2026-10-21T07:44:00Z",
+   "minutes": 44.0,
+   "planned_minutes": 40.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew B",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 13.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 16.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  },
+  {
+   "key": "2026-10-19T07:00:00+00:00",
+   "run_id": "44b8ff8b-338e-5293-b629-960e82519bb7",
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "start": "2026-10-19T07:00:00Z",
+   "end": "2026-10-19T07:44:00Z",
+   "minutes": 44.0,
+   "planned_minutes": 35.0,
+   "status": "done",
+   "source": "data",
+   "shift": "A",
+   "crew": "Crew A",
+   "notes": "",
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "minutes": 13.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "minutes": 16.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "minutes": 5.0
+    }
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "from_product": "1 L",
+   "to_product": "330 ml",
+   "count": 8,
+   "timed": 8,
+   "median_minutes": 50.0,
+   "best_minutes": 44.0,
+   "last_minutes": 49.0,
+   "planned_minutes": 40.0,
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "samples": 8,
+     "median": 7.0,
+     "best": 6.0,
+     "spread": 1.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "samples": 8,
+     "median": 15.0,
+     "best": 13.0,
+     "spread": 1.6
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "samples": 8,
+     "median": 3.0,
+     "best": 3.0,
+     "spread": 0.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "samples": 8,
+     "median": 18.5,
+     "best": 16.0,
+     "spread": 2.1
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "samples": 8,
+     "median": 5.5,
+     "best": 5.0,
+     "spread": 0.5
+    }
+   ],
+   "most_variable": [
+    "nozzles",
+    "guides",
+    "drain"
+   ]
+  },
+  {
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "count": 8,
+   "timed": 8,
+   "median_minutes": 43.0,
+   "best_minutes": 33.0,
+   "last_minutes": 36.0,
+   "planned_minutes": 35.0,
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "samples": 8,
+     "median": 7.0,
+     "best": 6.0,
+     "spread": 1.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "samples": 8,
+     "median": 12.0,
+     "best": 7.0,
+     "spread": 3.2
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "samples": 8,
+     "median": 3.0,
+     "best": 3.0,
+     "spread": 0.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "samples": 8,
+     "median": 15.5,
+     "best": 9.0,
+     "spread": 3.8
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "samples": 8,
+     "median": 5.5,
+     "best": 5.0,
+     "spread": 0.5
+    }
+   ],
+   "most_variable": [
+    "nozzles",
+    "guides",
+    "drain"
+   ]
+  },
+  {
+   "from_product": "330 ml",
+   "to_product": "500 ml",
+   "count": 7,
+   "timed": 7,
+   "median_minutes": 51.0,
+   "best_minutes": 44.0,
+   "last_minutes": 46.0,
+   "planned_minutes": 40.0,
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target": 6.0,
+     "samples": 7,
+     "median": 6.0,
+     "best": 6.0,
+     "spread": 1.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target": 8.0,
+     "samples": 7,
+     "median": 15.0,
+     "best": 13.0,
+     "spread": 1.7
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target": 3.0,
+     "samples": 7,
+     "median": 3.0,
+     "best": 3.0,
+     "spread": 0.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target": 10.0,
+     "samples": 7,
+     "median": 19.0,
+     "best": 16.0,
+     "spread": 2.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target": 5.0,
+     "samples": 7,
+     "median": 5.0,
+     "best": 5.0,
+     "spread": 0.5
+    }
+   ],
+   "most_variable": [
+    "nozzles",
+    "guides",
+    "drain"
+   ]
+  }
+ ],
+ "weekly": [
+  {
+   "week": "2026-10-19",
+   "count": 3,
+   "total_minutes": 132.0,
+   "average_minutes": 44.0
+  },
+  {
+   "week": "2026-10-26",
+   "count": 3,
+   "total_minutes": 162.0,
+   "average_minutes": 54.0
+  },
+  {
+   "week": "2026-11-02",
+   "count": 3,
+   "total_minutes": 153.0,
+   "average_minutes": 51.0
+  },
+  {
+   "week": "2026-11-09",
+   "count": 3,
+   "total_minutes": 144.0,
+   "average_minutes": 48.0
+  },
+  {
+   "week": "2026-11-16",
+   "count": 3,
+   "total_minutes": 143.0,
+   "average_minutes": 47.7
+  },
+  {
+   "week": "2026-11-23",
+   "count": 3,
+   "total_minutes": 152.0,
+   "average_minutes": 50.7
+  },
+  {
+   "week": "2026-11-30",
+   "count": 3,
+   "total_minutes": 125.0,
+   "average_minutes": 41.7
+  },
+  {
+   "week": "2026-12-07",
+   "count": 2,
+   "total_minutes": 85.0,
+   "average_minutes": 42.5
+  }
+ ],
+ "templates": [
+  {
+   "from_product": "",
+   "to_product": "",
+   "planned_minutes": 40.0,
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target_minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target_minutes": 8.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target_minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target_minutes": 10.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target_minutes": 5.0
+    }
+   ]
+  },
+  {
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "planned_minutes": 35.0,
+   "steps": [
+    {
+     "id": "drain",
+     "name": "Run the old product out",
+     "kind": "internal",
+     "target_minutes": 6.0
+    },
+    {
+     "id": "guides",
+     "name": "Change guide rails",
+     "kind": "internal",
+     "target_minutes": 8.0
+    },
+    {
+     "id": "labels",
+     "name": "Stage new label rolls",
+     "kind": "external",
+     "target_minutes": 3.0
+    },
+    {
+     "id": "nozzles",
+     "name": "Swap filler nozzles",
+     "kind": "internal",
+     "target_minutes": 10.0
+    },
+    {
+     "id": "verify",
+     "name": "First-off quality check",
+     "kind": "internal",
+     "target_minutes": 5.0
+    }
+   ]
+  }
+ ],
+ "projects": [
+  {
+   "id": "sample-smed",
+   "title": "SMED: 500 ml to 1 L",
+   "status": "done",
+   "completed_on": "2026-11-16",
+   "from_product": "500 ml",
+   "to_product": "1 L",
+   "check": {
+    "state": "working",
+    "text": "Working: median 37.5 min after (was 49.5 min).",
+    "before_count": 4,
+    "after_count": 4,
+    "before_median": 49.5,
+    "after_median": 37.5
+   }
+  }
+ ]
+}

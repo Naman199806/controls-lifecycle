@@ -68,6 +68,8 @@ export async function reload(me?: Person): Promise<void> {
       const r = await api.get<{ items: ApiTicket[]; next_cursor: string | null }>(`/plants/${encodeURIComponent(plantId)}/tickets`, { query: { limit: 200, cursor } });
       rows.push(...r.items);
       if (!r.next_cursor) break;
+      // brief 220: on first open, show the newest page at once instead of waiting for all of them
+      if (!state.ready) set({ ready: true, tickets: rows.map((a) => ticketFromApi(a, state.names)) });
       cursor = r.next_cursor;
     }
     const tickets = rows.map((a) => mergeList(prev.get(a.id), ticketFromApi(a, state.names)));

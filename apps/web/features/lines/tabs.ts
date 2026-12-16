@@ -14,7 +14,7 @@ export interface RoleView { role?: HomeRole | null; admin?: boolean | null }
 export type LineSectionKey = "overview" | "equipment" | "work" | "improve" | "handover" | "hub" | "more";
 export type LineSubKey =
   | "work" | "pm"
-  | "kpis" | "review" | "kpicheck" | "projects" | "changes" | "improvements" | "story"
+  | "kpis" | "review" | "kpicheck" | "projects" | "changeovers" | "changes" | "improvements" | "story"
   | "live" | "shift" | "meeting"
   | "hub" | "ask" | "library" | "fmea" | "doe" | "designs" | "sops" | "skills"
   | "safety" | "members"
@@ -39,7 +39,7 @@ const LINE_MAP: { key: Exclude<LineSectionKey, "more">; label: string; descripti
     ["work", "All work", "work"], ["pm", "PM plan", "pm"],
   ] },
   { key: "improve", label: "Improve", description: "Where the line loses time, the projects and the changes that fix it", seg: "kpis", subs: [
-    ["kpis", "KPIs and losses", "kpis"], ["review", "Weekly review", "review"], ["kpicheck", "KPI check", "kpi-check"], ["projects", "Projects", "projects"], ["changes", "Changes", "changes"],
+    ["kpis", "KPIs and losses", "kpis"], ["review", "Weekly review", "review"], ["kpicheck", "KPI check", "kpi-check"], ["projects", "Projects", "projects"], ["changeovers", "Changeovers", "changeovers"], ["changes", "Changes", "changes"],
     ["improvements", "Ideas to improve", "proposals"], ["story", "Line story", "story"], ["adoption", "Adoption", "adoption"],
   ] },
   { key: "handover", label: "Handover", description: "The last shift's stops, fixes and open items, and the daily meeting", seg: "shift", subs: [] },
