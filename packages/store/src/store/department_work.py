@@ -79,7 +79,7 @@ KINDS: dict[str, Kind] = {k.key: k for k in (
     Kind("a3", "A3 problem solving", "continuous_improvement", "improvement", "Continuous improvement", 336,
          (_F("problem", "Problem"), _F("project_id", "Project", required=False))),
     Kind("npi_issue", "Launch issue", "npi", "follow_up", "NPI", 48,
-         (_F("product", "Product or launch"), _F("issue", "What is wrong"))),
+         (_F("issue", "What is wrong"), _F("product", "Product or launch"))),
     Kind("ppap_item", "PPAP item", "npi", "follow_up", "NPI", 240,
          (_F("element", "PPAP element"), _F("due_on", "Due", type="date"),
           _F("status", "Status", type="choice", choices=PPAP_STATUSES))),

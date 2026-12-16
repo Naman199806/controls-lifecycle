@@ -32,7 +32,7 @@ export const KINDS: Kind[] = [
     [{ key: "category", label: "What it helps", required: true, type: "choice", choices: IDEA_CATEGORIES }, text("idea", "The idea", false)]),
   kind("kaizen", "Kaizen event", "continuous_improvement", "Continuous improvement", 336, [text("area", "Area"), text("goal", "Goal")]),
   kind("a3", "A3 problem solving", "continuous_improvement", "Continuous improvement", 336, [text("problem", "Problem"), text("project_id", "Project", false)]),
-  kind("npi_issue", "Launch issue", "npi", "NPI", 48, [text("product", "Product or launch"), text("issue", "What is wrong")]),
+  kind("npi_issue", "Launch issue", "npi", "NPI", 48, [text("issue", "What is wrong"), text("product", "Product or launch")]),
   kind("ppap_item", "PPAP item", "npi", "NPI", 240,
     [text("element", "PPAP element"), { key: "due_on", label: "Due", required: true, type: "date", choices: [] },
       { key: "status", label: "Status", required: true, type: "choice", choices: PPAP_STATUSES }]),

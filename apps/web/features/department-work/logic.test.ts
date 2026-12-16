@@ -22,6 +22,7 @@ test("every new department has its own kinds, each with a team, an SLA and a sho
 test("forms are checked and titled", () => {
   assert.equal(cleanForm("eng_change", { what: "x", why: "y" }).ok, false);
   assert.equal(cleanForm("ci_idea", { category: "fun" }).ok, false);
+  assert.equal(titleFor("npi_issue", { product: "750 ml", issue: "Label skew" }), "Launch issue: Label skew");
   assert.equal(titleFor("ci_idea", { category: "safety" }), "Improvement idea: Safety idea");
 });
 
