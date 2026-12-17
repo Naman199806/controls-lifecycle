@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DataTable, type Column as TableColumn } from "@/components/ui/data-table";
 import { Chip } from "@/components/ui/page-parts";
 import { Button, ButtonLink, Card, cx, EmptyState, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { Loading } from "@/components/ui/states";
@@ -293,57 +294,38 @@ function TicketList({ tickets, today, selected, onToggle, onAll, columns, extras
   tickets: Ticket[]; today: string; selected: Set<string>; onToggle: (id: string) => void; onAll: (on: boolean) => void;
   columns: Column[]; extras: Map<string, Extra>; cursor: number;
 }) {
-  const all = tickets.length > 0 && tickets.every((t) => selected.has(t.id));
   const nowMs = useNowMs();
   const now = new Date(nowMs);
-  const list = useRef<HTMLUListElement>(null);
-  useEffect(() => { list.current?.children[cursor]?.scrollIntoView({ block: "nearest" }); }, [cursor]);
   const has = (c: Column) => columns.includes(c);
+  // The page owns order, filters and search (they carry counts, saved views and the keyboard), so the table draws rows only.
+  const cols = useMemo<TableColumn<Ticket>[]>(() => {
+    const sla = (t: Ticket) => (nowMs && has("sla") ? slaState(t, nowMs, extras.get(t.id)?.sla_due_at) : null);
+    const out: TableColumn<Ticket>[] = [
+      { id: "ticket", header: "Ticket", pinned: true, sortable: false, phone: 1, className: "min-w-64", value: (t) => `${t.number} ${t.title}`,
+        cell: (t) => (<><span className="text-ink-muted">{t.number}</span> {t.title}{t.restricted && <span className="ml-2 rounded border border-line px-1.5 text-xs font-normal text-ink-muted" title="Only the owner, assignees and admins can open it">Restricted</span>}</>) },
+      { id: "kind", header: "Kind", sortable: false, value: (t) => KIND_LABEL[t.kind], cell: (t) => <KindBadge k={t.kind} /> },
+      { id: "status", header: "Status", sortable: false, phone: 2, value: (t) => STATUS_LABEL[t.status], cell: (t) => <StatusBadge t={t} /> },
+      { id: "priority", header: "Priority", sortable: false, value: (t) => (t.priority === "normal" ? "" : PRIORITY_LABEL[t.priority]), cell: (t) => (t.priority !== "normal" ? <PriorityBadge p={t.priority} /> : null) },
+    ];
+    if (has("link")) out.push({ id: "place", header: "Where", sortable: false, value: (t) => { const p = linkedPlace(t, extras.get(t.id)?.stop); return p ? `${t.line_name ? `${t.line_name} › ` : ""}${p.label}` : ""; },
+      cell: (t) => { const p = linkedPlace(t, extras.get(t.id)?.stop); return p ? <span className="text-xs text-ink-muted">{t.line_name ? `${t.line_name} › ` : ""}{p.href ? <Link className="hover:underline" href={p.href}>{p.label}</Link> : p.label}</span> : null; } });
+    if (has("sla")) out.push({ id: "due", header: "Due", sortable: false, phone: 3, value: (t) => t.due_on ?? "", cell: (t) => (
+      <span className="flex flex-wrap items-center gap-1.5 text-xs"><Due t={t} today={today} />{(() => { const s = sla(t); return s ? <span data-testid="sla" className={cx("rounded border px-1.5", s === "late" ? "border-danger font-medium text-danger" : s === "due_soon" ? "border-accent font-medium text-ink" : "border-line")}>{SLA_LABEL[s]}</span> : null; })()}</span>) });
+    out.push({ id: "people", header: "People", sortable: false, value: (t) => [t.owner, ...t.assignees].map((p) => (typeof p === "string" ? p : p?.name ?? "")).filter(Boolean).join(", "), cell: (t) => <PeopleStack owner={t.owner} assignees={t.assignees} /> });
+    out.push({ id: "labels", header: "Labels", sortable: false, defaultHidden: true, value: (t) => t.labels.join(", ") });
+    out.push({ id: "activity", header: "Comments and files", sortable: false, numeric: true, value: (t) => commentCount(t) + t.attachments.length,
+      cell: (t) => <span className="flex items-center justify-end gap-2 text-xs text-ink-muted">{commentCount(t) > 0 && <span aria-label={`${commentCount(t)} comments`} title="Comments">💬 {commentCount(t)}</span>}{t.attachments.length > 0 && <span aria-label={`${t.attachments.length} files`} title="Files">📎 {t.attachments.length}</span>}</span> });
+    if (has("updated")) out.push({ id: "updated", header: "Updated", sortable: false, value: (t) => (nowMs ? ageText(t.updated_at, now) : ""), cell: (t) => <span data-testid="updated" className="text-xs text-ink-muted" title={t.updated_at}>{nowMs ? `Updated ${ageText(t.updated_at, now)}` : ""}</span> });
+    if (has("age")) out.push({ id: "age", header: "Age", sortable: false, value: (t) => (nowMs ? ageText(t.created_at, now) : ""), cell: (t) => <span data-testid="age" className="text-xs text-ink-muted" title={`Opened ${t.created_at}`}>{nowMs ? ageText(t.created_at, now) : ""}</span> });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columns, extras, nowMs, today]);
+  const ids = useMemo(() => new Set(tickets.map((t) => t.id)), [tickets]);
+  const sel = useMemo(() => ({ ids: selected, onChange: (next: Set<string>) => { if (next.size === 0 || next.size === ids.size) onAll(next.size > 0); else for (const id of ids) if (next.has(id) !== selected.has(id)) onToggle(id); } }), [selected, ids, onAll, onToggle]);
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface">
-      <div className="flex items-center gap-3 border-b border-line bg-surface-sunken px-3 py-2">
-        <input type="checkbox" aria-label="Select all shown" checked={all} onChange={(e) => onAll(e.target.checked)} className="h-5 w-5" />
-        <span className="text-xs text-ink-muted" aria-live="polite">{tickets.length} shown</span>
-        <span className="ml-auto hidden text-xs text-ink-muted md:inline">Keys: j k move · x select · a assign · l label · e close</span>
-      </div>
-      <ul ref={list} aria-label="Tickets" className="divide-y divide-line">
-        {tickets.map((t, i) => {
-          const sla = nowMs && has("sla") ? slaState(t, nowMs, extras.get(t.id)?.sla_due_at) : null;
-          const place = has("link") ? linkedPlace(t, extras.get(t.id)?.stop) : null;
-          return (
-          <li key={t.id} data-testid="ticket-row" aria-current={i === cursor || undefined} className={cx("flex items-start gap-3 px-3 py-3", selected.has(t.id) && "bg-accent-soft", i === cursor && "ring-2 ring-inset ring-accent")}>
-            <input type="checkbox" aria-label={`Select ${t.number}`} checked={selected.has(t.id)} onChange={() => onToggle(t.id)} className="mt-1 h-5 w-5 shrink-0" />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Link href={`/tickets/${encodeURIComponent(t.id)}`} className="font-semibold text-ink hover:text-accent-strong hover:underline">
-                  <span className="text-ink-muted">{t.number}</span> {t.title}
-                </Link>
-                {t.restricted && <span className="rounded border border-line px-1.5 text-xs text-ink-muted" title="Only the owner, assignees and admins can open it">Restricted</span>}
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
-                <KindBadge k={t.kind} />
-                <StatusBadge t={t} />
-                {t.priority !== "normal" && <PriorityBadge p={t.priority} />}
-                {place && <span>{t.line_name ? `${t.line_name} › ` : ""}{place.href ? <Link className="hover:underline" href={place.href}>{place.label}</Link> : place.label}</span>}
-                {has("sla") && <Due t={t} today={today} />}
-                {sla && <span data-testid="sla" className={cx("rounded border px-1.5", sla === "late" ? "border-danger font-medium text-danger" : sla === "due_soon" ? "border-accent font-medium text-ink" : "border-line")}>{SLA_LABEL[sla]}</span>}
-                {has("updated") && nowMs > 0 && <span data-testid="updated" title={t.updated_at}>Updated {ageText(t.updated_at, now)}</span>}
-                {t.labels.map((l) => <span key={l} className="rounded-full border border-line px-2">{l}</span>)}
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-1.5 text-xs text-ink-muted">
-              <PeopleStack owner={t.owner} assignees={t.assignees} />
-              <span className="flex items-center gap-2">
-                {commentCount(t) > 0 && <span aria-label={`${commentCount(t)} comments`} title="Comments">💬 {commentCount(t)}</span>}
-                {t.attachments.length > 0 && <span aria-label={`${t.attachments.length} files`} title="Files">📎 {t.attachments.length}</span>}
-                {has("age") && <span data-testid="age" title={`Opened ${t.created_at}`}>{nowMs ? ageText(t.created_at, now) : ""}</span>}
-              </span>
-            </div>
-          </li>
-          );
-        })}
-      </ul>
-    </div>
+    <DataTable<Ticket> tableId="tickets" label="Tickets" noun={{ one: "ticket", many: "tickets" }} chrome="table" columns={cols} rows={tickets} rowId={(t) => t.id}
+      rowHref={(t) => `/tickets/${encodeURIComponent(t.id)}`} rowTestId="ticket-row" selectable selection={sel} cursorIndex={cursor} externalKeys
+      selectLabel={(t) => `Select ${t.number}`} selectAllLabel="Select all shown" maxHeightClass="max-h-[75vh]" />
   );
 }
 
