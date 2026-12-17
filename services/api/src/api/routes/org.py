@@ -9,6 +9,10 @@ PATCH  /org/positions/{position_id}            admin: title, level, department, 
 POST   /org/positions/{position_id}/move       admin: who it reports to (the subtree moves too; loops are refused)
 DELETE /org/positions/{position_id}            admin: remove a seat; its reports move up
 PUT    /org/positions/{position_id}/dotted-lines   admin: lines, areas and projects outside the chain
+GET    /org/positions/{position_id}/move-preview?to=   admin: who would move, from whom to whom, the new chain (247)
+POST   /org/positions/{position_id}/move/undo          admin: put the last move back, within 10 minutes (247)
+POST   /org/positions/{position_id}/dotted-lines/add   admin: one dotted line to a person, line, area or project (247)
+POST   /org/positions/{position_id}/dotted-lines/remove  admin: take one dotted line away (247)
 PUT    /org/positions/{position_id}/ownership      admin: the places and things this seat owns
 PUT    /org/departments/{key}                  admin: rename or hide one of the eight
 POST   /org/import/preview                     admin: check a CSV, write nothing
@@ -20,6 +24,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import asdict
+from datetime import datetime, timedelta, timezone
 from typing import Any, Iterator, Literal, Optional
 from uuid import UUID
 
@@ -27,13 +32,15 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from rules import org as rules_org
 from store import audit, org as store_org
-from store.errors import StoreInvalidInput
+from store.errors import StoreInvalidInput, StoreNotFound
 
 from ..core.permissions import require_permission
 from ..db import get_engine, tenant_db
 from ..deps import require
 
 router = APIRouter(tags=["org"])
+POSITION_PREFIX = "position:"           # a dotted line to a person or branch is an "area" link to position:<id> (247)
+UNDO_WINDOW = timedelta(minutes=10)
 MAX_CSV_CHARS = 1_000_000
 
 
@@ -137,6 +144,26 @@ def _position(org: Any, p: Any, labels: dict[str, str]) -> dict[str, Any]:
                      for o in org.ownerships if o.position_id == p.id]}
 
 
+def dotted_label(org: Any, target_id: str, labels: dict[str, str]) -> str:
+    """A dotted line to a person reads as their name (or the vacant seat's title); the rest as the line or project name."""
+    if target_id.startswith(POSITION_PREFIX):
+        seat = org.by_id.get(target_id[len(POSITION_PREFIX):])
+        return (_person(org, seat.person_id)["name"] or seat.title) if seat else "Removed position"
+    return labels.get(target_id, target_id)
+
+
+def _person_lines(org: Any, lines: list[dict[str, str]], shown: set[str]) -> list[dict[str, str]]:
+    """Dotted lines to a person are named; one to someone the viewer may not see is left out."""
+    out = []
+    for l in lines:
+        if l["target_id"].startswith(POSITION_PREFIX):
+            if l["target_id"][len(POSITION_PREFIX):] not in shown:
+                continue
+            l = {**l, "label": dotted_label(org, l["target_id"], {})}
+        out.append(l)
+    return out
+
+
 def _visible(org: Any, viewer: str) -> list[Any]:
     if org.sees_all(viewer):
         return org.positions
@@ -191,6 +218,7 @@ def get_org(principal=Depends(require("plant:read"))) -> dict[str, Any]:
             out = _position(org, p, labels)
             if out["reports_to_position_id"] not in shown:
                 out["reports_to_position_id"] = None
+            out["dotted_lines"] = _person_lines(org, out["dotted_lines"], shown)
             positions.append(out)
         seen = {p.person_id for p in visible if p.person_id}
         work = [v for u in (p.person_id for p in org.positions) if u and u not in seen
@@ -276,7 +304,10 @@ def patch_position(position_id: UUID, body: OrgPositionPatch, principal=Depends(
 @router.post("/org/positions/{position_id}/move", status_code=204)
 def post_move(position_id: str, body: OrgMoveIn, principal=Depends(admin)) -> None:
     to = str(body.reports_to_position_id) if body.reports_to_position_id else None
-    _write(principal, "org.position_moved", lambda s: store_org.move(s, position_id, to), position_id)
+    with tenant_db(principal) as s:
+        seat = store_org.load(s).by_id.get(position_id)
+        store_org.move(s, position_id, to)
+        _audit(s, "org.position_moved", position_id, to=to, **{"from": seat.reports_to_position_id if seat else None})
 
 
 @router.delete("/org/positions/{position_id}", status_code=204)
@@ -366,3 +397,123 @@ def post_apply(body: OrgCsvIn, principal=Depends(admin)) -> dict[str, int]:
         done = store_org.apply_import(s, _resolve(preview.rows, d))
         _audit(s, "org.imported", **done)
     return done
+
+
+# ---- drag to move, undo and dotted lines (brief 247) -----------------------------------------------------------------
+
+def _seat_name(org: Any, p: Any) -> str:
+    return _person(org, p.person_id)["name"] or f"{p.title} (vacant)"
+
+
+def move_plan(org: Any, position_id: str, to: Optional[str]) -> dict[str, Any]:
+    """What a move would do, without doing it: who moves, from whom to whom, the new chain. 223's loop rule decides ok."""
+    me = org.by_id.get(position_id)
+    if me is None or (to is not None and to not in org.by_id):
+        raise StoreNotFound("position not found")
+    moving, queue = [me], [me.id]
+    for node in queue:
+        for p in org.positions:
+            if p.reports_to_position_id == node and p not in moving:
+                moving.append(p)
+                queue.append(p.id)
+    dest = org.by_id.get(to) if to else None
+    old = org.by_id.get(me.reports_to_position_id) if me.reports_to_position_id else None
+    out: dict[str, Any] = {"ok": True, "reason": None, "sentence": "",
+                           "from": _seat_name(org, old) if old else "the top", "to": _seat_name(org, dest) if dest else "the top",
+                           "moving": [{"id": p.id, "name": _seat_name(org, p)} for p in moving], "chain": []}
+    try:
+        org.with_parent(position_id, to)
+    except StoreInvalidInput:
+        out.update(ok=False, reason="That is their own branch. It would make a reporting loop.")
+    if out["ok"] and (me.reports_to_position_id or None) == to:
+        out.update(ok=False, reason=f"{_seat_name(org, me)} already reports there.")
+    if out["ok"]:
+        chain, seat, seen = [], dest, set()
+        while seat is not None and seat.id not in seen:
+            seen.add(seat.id)
+            chain.insert(0, {"id": seat.id, "name": _seat_name(org, seat)})
+            seat = org.by_id.get(seat.reports_to_position_id) if seat.reports_to_position_id else None
+        n = len(moving) - 1
+        who = _seat_name(org, me) + (f" and {n} report{'' if n == 1 else 's'} move" if n else " moves")
+        out.update(chain=chain, sentence=f"{who} from {out['from']} to {out['to']}.")
+    else:
+        out["sentence"] = out["reason"]
+    return out
+
+
+def undo_target(entries: list[Any], position_id: str, current_parent: Optional[str], now: datetime) -> Optional[str]:
+    """Where an undo puts the position back: the "from" of its newest audited move, if that move is under ten minutes old,
+    was not already undone, and nobody has moved the position since. Entries are newest first."""
+    mine = [e for e in entries if e.target_id == position_id and e.action.startswith("org.position_move")]
+    last = mine[0] if mine else None
+    if last is None or last.action != "org.position_moved":
+        raise StoreInvalidInput("There is no recent move to undo", details={"field": "position_id"})
+    if now - last.at > UNDO_WINDOW:
+        raise StoreInvalidInput("Moves can be undone for 10 minutes", details={"field": "position_id"})
+    if (last.detail.get("to") or None) != (current_parent or None):
+        raise StoreInvalidInput("This position has moved again since", details={"field": "position_id"})
+    return last.detail.get("from") or None
+
+
+def dotted_after(current: list[tuple[str, str]], add: Optional[tuple[str, str]] = None,
+                 remove: Optional[tuple[str, str]] = None) -> list[tuple[str, str]]:
+    out = [c for c in current if c != remove]
+    if add is not None and add not in out:
+        out.append(add)
+    return out
+
+
+def check_dotted_target(org: Any, position_id: str, kind: str, target_id: str) -> None:
+    """A dotted line to a person must name another seat in this chart."""
+    if kind == "area" and target_id.startswith(POSITION_PREFIX):
+        seat = target_id[len(POSITION_PREFIX):]
+        if seat == position_id:
+            raise StoreInvalidInput("A dotted line to oneself is not a line", details={"field": "target_id"})
+        if seat not in org.by_id:
+            raise StoreInvalidInput("That position does not exist", details={"field": "target_id"})
+
+
+@router.get("/org/positions/{position_id}/move-preview")
+def get_move_preview(position_id: str, to: Optional[str] = None, principal=Depends(admin)) -> dict[str, Any]:
+    with _open(principal) as (_, org):
+        try:
+            return move_plan(org, position_id, to or None)
+        except StoreNotFound:
+            raise HTTPException(404, "That position was not found") from None
+
+
+@router.post("/org/positions/{position_id}/move/undo", status_code=204)
+def post_undo_move(position_id: str, principal=Depends(admin)) -> None:
+    now = datetime.now(timezone.utc)
+    with tenant_db(principal) as s:
+        seat = store_org.load(s).by_id.get(position_id)
+        if seat is None:
+            raise HTTPException(404, "That position was not found")
+        entries = audit.search(s, audit.AuditFilter(action="org.position_move", q=position_id, since=now - UNDO_WINDOW * 2),
+                               limit=20).items
+        back = undo_target(entries, position_id, seat.reports_to_position_id, now)
+        store_org.move(s, position_id, back)
+        _audit(s, "org.position_move_undone", position_id, to=back, **{"from": seat.reports_to_position_id})
+
+
+def _change_dotted(principal: Any, position_id: str, add: Optional[tuple[str, str]], remove: Optional[tuple[str, str]],
+                   action: str) -> None:
+    with tenant_db(principal) as s:
+        org = store_org.load(s)
+        if position_id not in org.by_id:
+            raise HTTPException(404, "That position was not found")
+        if add:
+            check_dotted_target(org, position_id, *add)
+        current = [(d.target_kind, d.target_id) for d in org.dotted if d.position_id == position_id]
+        store_org.set_dotted(s, position_id, dotted_after(current, add, remove))
+        _audit(s, action, position_id, kind=(add or remove or ("", ""))[0], target=(add or remove or ("", ""))[1])
+
+
+@router.post("/org/positions/{position_id}/dotted-lines/add", status_code=204)
+def post_dotted_add(position_id: str, body: OrgDottedIn, principal=Depends(admin)) -> None:
+    _change_dotted(principal, position_id, (body.target_kind, body.target_id), None, "org.dotted_line_added")
+
+
+@router.post("/org/positions/{position_id}/dotted-lines/remove", status_code=204)
+def post_dotted_remove(position_id: str, body: OrgDottedIn, principal=Depends(admin)) -> None:
+    _change_dotted(principal, position_id, None, (body.target_kind, body.target_id), "org.dotted_line_removed")

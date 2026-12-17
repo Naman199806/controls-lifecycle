@@ -6,6 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 async function open(page: Page) {
   await page.goto("/settings/org");
   await expect(page.getByRole("heading", { name: "Org chart" })).toBeVisible();
+  await page.getByRole("tab", { name: "Tree" }).click();                      // the chart is the default (247); the tree stays
   await expect(page.getByRole("tree", { name: "Reporting lines" })).toBeVisible();
 }
 
