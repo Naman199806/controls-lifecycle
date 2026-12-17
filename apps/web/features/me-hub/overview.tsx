@@ -3,12 +3,14 @@
  *  column on a phone. Only my own data. */
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { MetricCard } from "@/components/metric/metric-card";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Card, CardHeader, PageHeader } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getSummary, ME_USES_API, type Summary } from "./api";
-import { goalLabel, goalTone, kpiText, tabHref } from "./logic";
+import { minutesText } from "@/features/metric-source/format";
+import { goalLabel, goalTone, tabHref } from "./logic";
 
 const LINK = "inline-flex min-h-11 items-center text-sm underline";
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { timeZone: "UTC" });
@@ -48,12 +50,10 @@ function Kpis({ kpis }: { kpis: Summary["kpis"] }) {
       {kpis.length === 0 ? <p className="text-sm text-ink-muted">No KPI is yours yet. They follow the lines, machines and department you own.</p> : (
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {kpis.map((k) => (
-            <li key={k.key} data-testid="me-kpi" className="rounded-lg border border-line bg-surface p-3 text-sm shadow-card">
-              <p className="text-ink-muted">{k.name}</p>
-              <p className="text-xl font-semibold tabular-nums text-ink">{kpiText(k.value, k.unit)}</p>
-              <p className="text-xs text-ink-muted">{k.target === null ? "No goal set" : `Goal ${kpiText(k.target, k.unit)}`}</p>
-              {k.goal_status && <Badge tone={goalTone(k.goal_status)}>{goalLabel(k.goal_status)}</Badge>}
-              {k.value === null && k.feed_hint && <p className="text-xs text-ink-faint">{k.feed_hint}</p>}
+            <li key={k.key} data-testid="me-kpi" className="text-sm">
+              <MetricCard size="S" kpi={k.key} unit={k.unit} label={k.name} value={k.value} goal={k.target} hint={k.feed_hint ?? undefined}>
+                {k.goal_status && <Badge tone={goalTone(k.goal_status)}>{goalLabel(k.goal_status)}</Badge>}
+              </MetricCard>
             </li>
           ))}
         </ul>
@@ -81,7 +81,7 @@ export function Overview() {
                   <ul className="space-y-1">
                     {d.wins.items.map((w) => (
                       <li key={w.href}><Link href={w.href} className="underline">{w.title}</Link>
-                        <span className="text-ink-muted"> · {day(w.on)} · {w.minutes_per_month} min a month</span></li>
+                        <span className="text-ink-muted"> · {day(w.on)} · {minutesText(w.minutes_per_month)} a month</span></li>
                     ))}
                   </ul>
                 )}

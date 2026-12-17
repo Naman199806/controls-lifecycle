@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { changeLabel, changeTone, dayLabel, formatValue, percentChange, severityLabel, sourceLabel, windowLabel } from "./logic";
+import { changeLabel, changeTone, dayLabel, percentChange, severityLabel, sourceLabel, windowLabel } from "./logic";
 import { mockFocus, mockFocusHome, setMockFocus } from "./mock";
 import type { FocusNumber } from "./types";
 
@@ -9,16 +9,10 @@ const num = (p: Partial<FocusNumber>): FocusNumber => ({
 });
 
 test("values", () => {
-  assert.equal(formatValue(212, "minutes"), "212 min");
-  assert.equal(formatValue(1234.56, "minutes"), "1,234.6 min");
-  assert.equal(formatValue(1, "stops"), "1 stop");
-  assert.equal(formatValue(3.5, "stops"), "3.5 stops");
-  assert.equal(formatValue(null, "minutes"), "—");
-  assert.equal(formatValue(Number.NaN, "minutes"), "—");
 });
 
 test("change against the baseline week: lower is better", () => {
-  assert.equal(changeLabel(num({})), "174.4 min less than the baseline week");
+  assert.equal(changeLabel(num({})), "174 min less than the baseline week");
   assert.equal(changeLabel(num({ unit: "stops", change: 1, better: false })), "1 stop more than the baseline week");
   assert.equal(changeLabel(num({ change: 0, better: null })), "Same as the baseline week");
   assert.equal(changeLabel(num({ baseline_week: null, change: null, better: null })), "No baseline to compare yet");

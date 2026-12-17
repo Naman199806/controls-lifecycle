@@ -1,16 +1,8 @@
 /** Pure display helpers for the cockpit. The server decides state, order and dollars; this only formats them. */
+import { pointsText } from "../metric-source/format";
 import type { HealthState, TodayKind, Trend } from "./types";
 
-export const pct = (v: number | null | undefined): string => (v == null ? "—" : `${Math.round(v * 1000) / 10}%`);
-
 export const money = (v: number): string => `$${Math.round(v).toLocaleString("en-US")}`;
-
-export function minutesLabel(m: number): string {
-  const n = Math.round(m);
-  if (n < 60) return `${n} min`;
-  const h = Math.floor(n / 60), r = n % 60;
-  return r === 0 ? `${h} h` : `${h} h ${r} min`;
-}
 
 export const STATE_TEXT: Record<HealthState, string> = {
   green: "Green", amber: "Amber", red: "Red", unknown: "No data",
@@ -30,8 +22,7 @@ export const KIND_LABEL: Record<TodayKind, string> = {
 export function trendLabel(trend: Trend, points: number | null): string {
   if (trend === "unknown" || points == null) return "No earlier week to compare";
   if (trend === "flat") return "Flat against last week";
-  const p = Math.abs(Math.round(points * 10) / 10);
-  return `${trend === "up" ? "Up" : "Down"} ${p} points against last week`;
+  return `${trend === "up" ? "Up" : "Down"} ${pointsText(Math.abs(points)).replace(/^\+| pts$/g, "")} points against last week`;
 }
 
 export function dayLabel(iso: string | null | undefined): string {

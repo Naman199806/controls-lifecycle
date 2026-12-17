@@ -1,19 +1,8 @@
 /** Pure helpers for the line KPI page and dashboard tiles (unit-tested, no React). */
+import { pointsText } from "../metric-source/format";
 import type { KpiChange, KpiLoss, KpiOee, LineKpis } from "./types";
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-
-export function formatPct(x: number | null | undefined, digits = 1): string {
-  return x == null ? "—" : `${(x * 100).toFixed(digits)}%`;
-}
-
-export function formatMinutes(m: number | null | undefined): string {
-  if (m == null) return "—";
-  if (m < 60) return `${Number.isInteger(m) ? m : Number(m.toFixed(1))} min`;
-  const h = Math.floor(m / 60);
-  const rest = Math.round(m - h * 60);
-  return rest ? `${h} h ${rest} min` : `${h} h`;
-}
 
 export function formatCount(n: number): string {
   return n.toLocaleString("en-US");
@@ -22,8 +11,7 @@ export function formatCount(n: number): string {
 export function changeText(c: KpiChange): string {
   if (c.oee_points == null) return "No previous period to compare";
   if (c.direction === "flat") return "No change vs previous period";
-  const sign = c.oee_points > 0 ? "+" : "−";
-  return `${sign}${Math.abs(c.oee_points).toFixed(1)} pts vs previous period`;
+  return `${pointsText(c.oee_points)} vs previous period`;
 }
 
 export interface ParetoBar { loss: KpiLoss; width: number; cumulative: number }

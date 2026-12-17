@@ -2,22 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sampleReview } from "./mock";
 import {
-  actionTicket, barWidths, changedLabel, changedValue, compareText, neighbour, pct, points, signedMinutes, statusBadges,
+  actionTicket, barWidths, changedLabel, changedValue, compareText, neighbour, points, statusBadges,
   stepScreen, tone, typingTarget, validateAction,
 } from "./logic";
 
 const base = () => sampleReview("line-1");
 
 test("percent and points wording", () => {
-  assert.equal(pct(0.8734), "87.3%");
-  assert.equal(pct(null), "n/a");
   assert.equal(points(1.25), "+1.3 pts");
   assert.equal(points(-3), "−3.0 pts");
   assert.equal(points(0.01), "0.0 pts");
   assert.equal(points(null), "n/a");
-  assert.equal(signedMinutes(12), "+12 min");
-  assert.equal(signedMinutes(-5), "−5 min");
-  assert.equal(signedMinutes(0), "0 min");
 });
 
 test("tone: within half a point is flat", () => {
@@ -75,7 +70,7 @@ test("changed figures are named in plain words", () => {
   assert.equal(changedLabel("fixes.week"), "Minutes recovered this week");
   assert.equal(changedLabel("tickets.Controls.overdue"), "Controls: tickets overdue");
   assert.equal(changedLabel("tickets.R&D.v2.opened"), "R&D.v2: tickets opened");
-  assert.equal(changedValue("kpi.oee", 0.5), "50.0%");
+  assert.equal(changedValue("kpi.oee", 0.5), "50%");
   assert.equal(changedValue("downtime.minutes", 40), "40 min");
   assert.equal(changedValue("loss.JAM", null), "none");
   assert.equal(changedValue("projects.at_risk", 2), "2");

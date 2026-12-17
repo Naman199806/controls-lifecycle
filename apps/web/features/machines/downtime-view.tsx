@@ -5,7 +5,8 @@ import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { EmptyState, Select, Table, Td, Th } from "@/components/ui/primitives";
 import { getLineKpis } from "@/features/kpis/api";
-import { formatMinutes, formatPct, windowText } from "@/features/kpis/logic";
+import { windowText } from "@/features/kpis/logic";
+import { minutesText, ratioText } from "@/features/metric-source/format";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { listMachineWorkOrders } from "@/features/work-orders/api";
@@ -38,7 +39,7 @@ export function MachineDowntime({ machine, line }: { machine: Machine; line: Lin
             <thead><tr><Th>Reason</Th><Th className="text-right">Stops</Th><Th className="text-right">Minutes</Th><Th className="text-right">Share</Th></tr></thead>
             <tbody>{p.reasons.map((r) => (
               <tr key={r.key}><Td>{r.reason_text ?? r.label}</Td><Td className="text-right tabular-nums">{r.events}</Td>
-                <Td className="text-right tabular-nums">{formatMinutes(r.minutes)}</Td><Td className="text-right tabular-nums">{formatPct(r.share, 0)}</Td></tr>
+                <Td className="text-right tabular-nums">{minutesText(r.minutes)}</Td><Td className="text-right tabular-nums">{ratioText(r.share)}</Td></tr>
             ))}</tbody>
           </Table>
         )}
@@ -50,7 +51,7 @@ export function MachineDowntime({ machine, line }: { machine: Machine; line: Lin
             <thead><tr><Th>Opened</Th><Th>Work order</Th><Th className="text-right">Minutes down</Th></tr></thead>
             <tbody>{data.data.orders.map((o) => (
               <tr key={o.id}><Td className="tabular-nums">{o.opened_at.slice(0, 10)}</Td><Td>{o.description ?? o.external_id}</Td>
-                <Td className="text-right tabular-nums">{Math.round(o.downtime_minutes ?? 0)}</Td></tr>
+                <Td className="text-right tabular-nums">{minutesText(o.downtime_minutes ?? 0)}</Td></tr>
             ))}</tbody>
           </Table>
         )}

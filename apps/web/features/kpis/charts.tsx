@@ -2,7 +2,8 @@
 /** Two small single-series SVG charts (no chart library): OEE per day and the loss Pareto.
  *  One series each, so no legend; every mark has a hover title and the same numbers are in the tables. */
 import Link from "next/link";
-import { dayLabel, formatMinutes, formatPct, paretoBars, trendPoints } from "./logic";
+import { minutesText, ratioText } from "@/features/metric-source/format";
+import { dayLabel, paretoBars, trendPoints } from "./logic";
 import type { KpiLoss, KpiOee } from "./types";
 
 const W = 640;
@@ -26,7 +27,7 @@ export function OeeTrendChart({ days }: { days: KpiOee[] }) {
         return (
           <g key={g}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y} y2={y} className="stroke-line" strokeWidth={1} />
-            <text x={PAD.l - 6} y={y + 4} textAnchor="end" className="fill-ink-faint text-xs tabular-nums">{g * 100}%</text>
+            <text x={PAD.l - 6} y={y + 4} textAnchor="end" className="fill-ink-faint text-xs tabular-nums">{ratioText(g)}</text>
           </g>
         );
       })}
@@ -37,7 +38,7 @@ export function OeeTrendChart({ days }: { days: KpiOee[] }) {
           {p.y !== null && (
             <g>
               <circle cx={PAD.l + p.x} cy={PAD.t + p.y} r={12} fill="transparent">
-                <title>{`${dayLabel(p.day.key)}: OEE ${formatPct(p.day.oee)} (A ${formatPct(p.day.availability)} · P ${formatPct(p.day.performance)} · Q ${formatPct(p.day.quality)})`}</title>
+                <title>{`${dayLabel(p.day.key)}: OEE ${ratioText(p.day.oee)} (A ${ratioText(p.day.availability)} · P ${ratioText(p.day.performance)} · Q ${ratioText(p.day.quality)})`}</title>
               </circle>
               <circle cx={PAD.l + p.x} cy={PAD.t + p.y} r={4} className="fill-info stroke-surface" strokeWidth={2} pointerEvents="none" />
             </g>
@@ -58,11 +59,11 @@ export function ParetoChart({ losses, linkMachines = false }: { losses: KpiLoss[
           ? <Link href={loss.machine_href} className="text-ink hover:underline">{loss.machine_name ?? loss.label}</Link>
           : <span className="text-ink">{linkMachines ? loss.machine_name ?? loss.label : loss.label}</span>;
         return (
-          <li key={loss.key} title={`${loss.label}: ${formatMinutes(loss.minutes)} in ${loss.events} stop${loss.events === 1 ? "" : "s"}, ${formatPct(loss.share)} of unplanned downtime (cumulative ${formatPct(cumulative)})`}>
+          <li key={loss.key} title={`${loss.label}: ${minutesText(loss.minutes)} in ${loss.events} stop${loss.events === 1 ? "" : "s"}, ${ratioText(loss.share)} of unplanned downtime (cumulative ${ratioText(cumulative)})`}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="min-w-0 truncate">{label}</span>
               <span className="shrink-0 text-xs text-ink-muted tabular-nums">
-                {formatMinutes(loss.minutes)} · {loss.events} stop{loss.events === 1 ? "" : "s"} · {formatPct(cumulative, 0)} cum.
+                {minutesText(loss.minutes)} · {loss.events} stop{loss.events === 1 ? "" : "s"} · {ratioText(cumulative)} cum.
               </span>
             </div>
             <div className="mt-1 h-2 rounded-full bg-surface-sunken">

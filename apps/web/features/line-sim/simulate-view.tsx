@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { Badge, Button, Card, EmptyState } from "@/components/ui/primitives";
 import { buildLineModel, calibrateLineModel, saveLineModel, simulate } from "./api";
-import { CALIBRATION_LABEL, calibrationTone, headline, pct, runTitle } from "./logic";
+import { CALIBRATION_LABEL, calibrationTone, headline, runTitle } from "./logic";
+import { ratioText } from "@/features/metric-source/format";
 import { ModelEditor } from "./model-editor";
 import { ResultPanel } from "./result-panel";
 import type { LineModelOut, SimRun, SimulateRequest } from "./types";
@@ -25,7 +26,7 @@ function CalibrationStrip({ m, busy, onCalibrate, onRebuild }: { m: LineModelOut
           </div>
           <p className="text-sm text-ink">
             {m.calibration?.message ?? (m.model.actual
-              ? `Check the model against the line's actual OEE (${pct(m.model.actual.oee)}) before trusting what-ifs.`
+              ? `Check the model against the line's actual OEE (${ratioText(m.model.actual.oee)}) before trusting what-ifs.`
               : "No production counts yet: import them on the KPIs tab to check the model against the actual OEE.")}
           </p>
         </div>

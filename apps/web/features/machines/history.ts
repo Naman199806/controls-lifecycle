@@ -3,6 +3,8 @@
  * machine: stops, work orders, fixes, PLC program changes, part swaps, lockouts and PMs done. Read from the existing
  * lists; this only merges, orders and filters them. Pure: unit-tested.
  */
+import { minutesText } from "../metric-source/format";
+
 export type HistoryKind = "incident" | "fix" | "work_order" | "part_swap" | "plc_change" | "loto" | "pm_done";
 
 export interface HistoryEvent { at: string; kind: HistoryKind; title: string; detail: string | null; href: string | null }
@@ -30,7 +32,7 @@ export interface HistorySources {
 export function buildHistory(src: HistorySources, limit = 300): HistoryEvent[] {
   const m = `/machines/${enc(src.machineId)}`;
   const wo = (w: NonNullable<HistorySources["workOrders"]>[number]) =>
-    [w.is_failure ? "failure" : null, w.downtime_minutes ? `${Math.round(w.downtime_minutes)} min down` : null].filter(Boolean).join(" · ") || null;
+    [w.is_failure ? "failure" : null, w.downtime_minutes ? `${minutesText(w.downtime_minutes)} down` : null].filter(Boolean).join(" · ") || null;
   const out: HistoryEvent[] = [
     ...(src.incidents ?? []).map((i) => ({ at: i.started_at, kind: "incident" as const, title: i.title,
       detail: [i.fault_code, i.status].filter(Boolean).join(" · ") || null, href: `/incidents/${enc(i.id)}` })),

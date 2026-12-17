@@ -1,24 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dayLabel, minutesLabel, money, pct, todayCount, trendLabel } from "./logic";
+import { dayLabel, money, todayCount, trendLabel } from "./logic";
 import { mockCockpit } from "./mock";
 
-test("percent and money formatting", () => {
-  assert.equal(pct(0.7834), "78.3%");
-  assert.equal(pct(null), "—");
+test("money formatting", () => {
   assert.equal(money(54000), "$54,000");
   assert.equal(money(37499.6), "$37,500");
 });
 
-test("minutes read as hours past an hour", () => {
-  assert.equal(minutesLabel(30), "30 min");
-  assert.equal(minutesLabel(270), "4 h 30 min");
-  assert.equal(minutesLabel(120), "2 h");
-});
-
 test("trend sentence", () => {
   assert.equal(trendLabel("down", -2.46), "Down 2.5 points against last week");
-  assert.equal(trendLabel("up", 1), "Up 1 points against last week");
+  assert.equal(trendLabel("up", 1), "Up 1.0 points against last week");
   assert.equal(trendLabel("flat", 0), "Flat against last week");
   assert.equal(trendLabel("unknown", null), "No earlier week to compare");
 });

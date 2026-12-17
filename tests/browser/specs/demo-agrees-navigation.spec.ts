@@ -47,8 +47,8 @@ test.describe("the demo agrees with itself", () => {
     await expect(answer).toContainText("3 Oct to 1 Nov");
     const keys = page.locator("[data-key-number]").filter(visible);
     await expect(keys).toHaveCount(3);
-    await expect(keys.filter({ hasText: "Mean time to repair" })).toContainText("34.8");
-    await expect(keys.filter({ hasText: "Mean time to repair" })).toContainText("48.7");
+    await expect(keys.filter({ hasText: "Mean time to repair" })).toContainText("35");
+    await expect(keys.filter({ hasText: "Mean time to repair" })).toContainText("49");
   });
 
   test("machines and HMI screens have list pages with search and a line filter", async ({ page }) => {

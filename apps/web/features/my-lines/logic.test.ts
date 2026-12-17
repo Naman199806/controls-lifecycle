@@ -1,13 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { actions, goalText, minutes, normalText, ownerText } from "./logic";
+import { actions, normalText, ownerText } from "./logic";
 import { sample } from "./mock";
 
 test("no data is said, never shown as zero", () => {
-  assert.equal(minutes(null), "No data yet");
-  assert.equal(minutes(0), "0 min");
   assert.equal(normalText(null), "Normal: not enough history yet");
-  assert.equal(goalText(null), "No goal set");
 });
 
 test("actions open the existing flows; approve appears only when a change waits", () => {

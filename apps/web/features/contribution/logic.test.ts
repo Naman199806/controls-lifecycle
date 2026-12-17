@@ -17,5 +17,5 @@ test("context says workload and the line against the plant", () => {
     workload: { open_items: 3, open_tickets: 3, open_projects: 0, open_goals: 0, lines_owned: 1, sentence: "" },
     lines: [{ id: "l", name: "Filler 1", href: "/lines/l", trust: "ok", baseline_oee: 0.52, plant_oee: null, stop_rate: null, plant_stop_rate: null, window: "", sentence: "" }],
   });
-  assert.equal(got, "3 open, 1 line owned · Filler 1 OEE 52% vs plant no data yet");
+  assert.equal(got, "3 open, 1 line owned · Filler 1 OEE 52% vs plant No data yet");
 });

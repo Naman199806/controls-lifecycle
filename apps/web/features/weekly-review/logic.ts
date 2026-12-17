@@ -2,6 +2,7 @@
  * The weekly line review page: how figures are worded, which screen meeting mode shows next, how a changed figure is
  * named, and the ticket an action item becomes. Pure: unit-tested. Every number itself comes from the API (fixed rules).
  */
+import { minutesText, pointsText, ratioText } from "../metric-source/format";
 import type { NewTicket } from "../tickets/logic";
 import type { Person } from "../tickets/types";
 import type { KpiRow, LossItem, Review, SectionKey } from "./types";
@@ -11,22 +12,8 @@ export const SECTION_TITLE: Record<SectionKey, string> = {
   tickets: "Tickets by team", projects: "Projects at risk", book: "Line book changes", actions: "What's next?",
 };
 
-export const pct = (v: number | null | undefined): string => (v == null ? "n/a" : `${(v * 100).toFixed(1)}%`);
-
-/** "+1.2 pts" / "−3.0 pts" (a real minus sign); "n/a" when there is nothing to compare with. */
-export function points(p: number | null | undefined): string {
-  if (p == null) return "n/a";
-  if (Math.abs(p) < 0.05) return "0.0 pts";
-  return `${p > 0 ? "+" : "−"}${Math.abs(p).toFixed(1)} pts`;
-}
-
-/** Minutes with a sign for changes: "+12 min", "−5 min", "0 min". */
-export function signedMinutes(m: number): string {
-  if (m === 0) return "0 min";
-  return `${m > 0 ? "+" : "−"}${Math.abs(m).toLocaleString("en-US")} min`;
-}
-
-export const minutes = (m: number): string => `${Math.round(m * 10) / 10} min`;
+/** "+1.2 pts" / "−3 pts"; "n/a" when there is nothing to compare with. */
+export const points = (p: number | null | undefined): string => (p == null ? "n/a" : pointsText(p));
 
 export type Tone = "success" | "danger" | "neutral";
 /** All four KPIs are better when higher. Within half a point is flat. */
@@ -38,8 +25,8 @@ export function tone(p: number | null | undefined): Tone {
 export function compareText(k: KpiRow): string {
   if (k.vs_last_points == null && k.vs_avg_points == null) return "No earlier weeks to compare with";
   const avg = k.vs_avg_points == null ? "no 4-week average yet"
-    : `${points(k.vs_avg_points)} vs the ${k.avg_weeks}-week average (${pct(k.avg_4w)})`;
-  const last = k.vs_last_points == null ? "no data last week" : `${points(k.vs_last_points)} vs last week (${pct(k.last_week)})`;
+    : `${points(k.vs_avg_points)} vs the ${k.avg_weeks}-week average (${ratioText(k.avg_4w)})`;
+  const last = k.vs_last_points == null ? "no data last week" : `${points(k.vs_last_points)} vs last week (${ratioText(k.last_week)})`;
   return `${last} · ${avg}`;
 }
 
@@ -97,8 +84,8 @@ export function changedLabel(key: string): string {
 
 export function changedValue(key: string, v: number | null): string {
   if (v == null) return "none";
-  if (key.startsWith("kpi.")) return pct(v);
-  if (key.startsWith("downtime.") || key.startsWith("loss.") || key.startsWith("fixes.")) return minutes(v);
+  if (key.startsWith("kpi.")) return ratioText(v);
+  if (key.startsWith("downtime.") || key.startsWith("loss.") || key.startsWith("fixes.")) return minutesText(v);
   return String(v);
 }
 

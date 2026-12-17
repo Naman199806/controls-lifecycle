@@ -1,10 +1,7 @@
 /** Pure helpers for the line simulation screen (unit-tested). No numbers are computed here beyond formatting and
  *  layout: OEE, ranges and recovered minutes come from rules.line_sim on the API. */
+import { ratioText } from "../metric-source/format";
 import type { CalibrationStatus, Change, ChangeKind, LineModel, SimRun, Stat, StationStats } from "./types";
-
-export function pct(v: number | null | undefined, digits = 1): string {
-  return v == null || !Number.isFinite(v) ? "n/a" : `${(v * 100).toFixed(digits)}%`;
-}
 
 export function signed(v: number, digits = 1): string {
   const r = Number(v.toFixed(digits));
@@ -69,7 +66,7 @@ export function changeText(c: Change, model: LineModel): string {
     case "cycle": return `${st}: cycle ${c.cycle_seconds ?? "?"} s`;
     case "buffer": return `Buffer ${bufferName(model, c.buffer_index ?? 0)}: ${c.capacity ?? "?"} parts`;
     case "add_machine": return `${st}: +${c.count ?? 1} machine${(c.count ?? 1) > 1 ? "s" : ""}`;
-    case "scrap": return `${st}: scrap ${pct(c.scrap_rate ?? 0)}`;
+    case "scrap": return `${st}: scrap ${ratioText(c.scrap_rate ?? 0)}`;
   }
 }
 
@@ -197,5 +194,5 @@ export function runTitle(r: SimRun): string {
 export function headline(r: SimRun): string | null {
   const res = r.result;
   if (!res) return null;
-  return `OEE ${pct(res.baseline.oee.p50)} → ${pct(res.scenario.oee.p50)}`;
+  return `OEE ${ratioText(res.baseline.oee.p50)} → ${ratioText(res.scenario.oee.p50)}`;
 }

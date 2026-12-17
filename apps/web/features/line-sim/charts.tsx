@@ -1,7 +1,8 @@
 /** Small chart pieces for the simulation screen: a P10-P50-P90 range on a shared axis, and per-station time bars.
  *  Layout only; the numbers come from the API. */
 import { cx } from "@/components/ui/primitives";
-import { pct, rangePositions, stationBars, type StationBar } from "./logic";
+import { ratioText } from "@/features/metric-source/format";
+import { rangePositions, stationBars, type StationBar } from "./logic";
 import type { Stat, StationStats } from "./types";
 
 /** One labelled range: a band from P10 to P90 with a tick at the median. */
@@ -12,15 +13,15 @@ export function RangeBar({ label, stat, axis, tone }: { label: string; stat: Sta
     <div className="grid grid-cols-[72px_1fr_auto] items-center gap-3 text-sm">
       <span className="text-xs font-medium text-ink-muted">{label}</span>
       <div className="relative h-6 rounded bg-surface-sunken" role="img"
-        aria-label={`${label}: median ${pct(stat.p50)}, P10 ${pct(stat.p10)} to P90 ${pct(stat.p90)}`}>
+        aria-label={`${label}: median ${ratioText(stat.p50)}, P10 ${ratioText(stat.p10)} to P90 ${ratioText(stat.p90)}`}>
         <div className={cx("absolute inset-y-1.5 rounded-sm", tone === "accent" ? "bg-accent/35" : "bg-ink-faint/35")}
           style={{ left: `${p.left}%`, width: `${Math.max(p.right - p.left, 0.6)}%` }} />
         <div className={cx("absolute inset-y-0.5 w-0.5 rounded", tone === "accent" ? "bg-accent-strong" : "bg-ink-muted")}
           style={{ left: `calc(${p.mid}% - 1px)` }} />
       </div>
       <span className="w-40 text-right tabular-nums">
-        <span className="font-semibold text-ink">{pct(stat.p50)}</span>
-        <span className="text-xs text-ink-faint"> ({pct(stat.p10)}–{pct(stat.p90)})</span>
+        <span className="font-semibold text-ink">{ratioText(stat.p50)}</span>
+        <span className="text-xs text-ink-faint"> ({ratioText(stat.p10)}–{ratioText(stat.p90)})</span>
       </span>
     </div>
   );
@@ -30,7 +31,7 @@ export function AxisTicks({ axis }: { axis: [number, number] }) {
   return (
     <div className="grid grid-cols-[72px_1fr_auto] gap-3 text-xs tabular-nums text-ink-faint">
       <span />
-      <div className="flex justify-between"><span>{pct(axis[0], 0)}</span><span>{pct(axis[1], 0)}</span></div>
+      <div className="flex justify-between"><span>{ratioText(axis[0])}</span><span>{ratioText(axis[1])}</span></div>
       <span className="w-40" />
     </div>
   );
@@ -82,16 +83,16 @@ export function StationCompare({ before, after, beforeKey, afterKey }: { before:
 }
 
 function Bar({ row, label }: { row: StationBar; label: string }) {
-  const text = SEGMENTS.map((s) => `${s.label.toLowerCase()} ${pct(row[s.key], 0)}`).join(", ");
+  const text = SEGMENTS.map((s) => `${s.label.toLowerCase()} ${ratioText(row[s.key])}`).join(", ");
   return (
     <div className="mb-1 grid grid-cols-[44px_1fr_44px] items-center gap-2">
       <span className="text-xs text-ink-faint">{label}</span>
       <div className="flex h-3 overflow-hidden rounded-sm bg-surface-sunken" role="img" aria-label={`${row.name} ${label}: ${text}`}>
         {SEGMENTS.map((s) => (
-          <div key={s.key} className={s.cls} style={{ width: `${row[s.key] * 100}%` }} title={`${s.label} ${pct(row[s.key])}`} />
+          <div key={s.key} className={s.cls} style={{ width: `${row[s.key] * 100}%` }} title={`${s.label} ${ratioText(row[s.key])}`} />
         ))}
       </div>
-      <span className="text-right text-xs tabular-nums text-ink-muted">{pct(row.working, 0)}</span>
+      <span className="text-right text-xs tabular-nums text-ink-muted">{ratioText(row.working)}</span>
     </div>
   );
 }

@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Button, Card, CardHeader, Field, Input, Select, Table, Td, Th } from "@/components/ui/primitives";
 import { kpiLibrary } from "./api";
-import { customProblem, formatValue } from "./logic";
+import { formatMetric } from "@/features/metric-source/format";
+import { customProblem } from "./logic";
 import type { CustomIn, Library, Preview } from "./types";
 
 const OPS: { value: CustomIn["op"]; label: string }[] = [
@@ -76,7 +77,7 @@ export function CustomForm({ library, onSaved, onCancel }: { library: Library; o
             <Table>
               <thead><tr><Th>Owner</Th><Th>Value</Th><Th>Inputs</Th></tr></thead>
               <tbody>{preview.owners.map((o) => (
-                <tr key={o.owner_id}><Td>{o.name}</Td><Td>{formatValue(o.value, form.unit ?? "")}</Td><Td>{o.formula}</Td></tr>
+                <tr key={o.owner_id}><Td>{o.name}</Td><Td>{formatMetric(o.value, form.unit ?? "")}</Td><Td>{o.formula}</Td></tr>
               ))}</tbody>
             </Table>
           </div>

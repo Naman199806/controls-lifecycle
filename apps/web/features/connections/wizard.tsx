@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { minutesText, ratioText } from "@/features/metric-source/format";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, cx, EmptyState, Input, Select, Stat, Table, Td, Th } from "@/components/ui/primitives";
 import { listMachines } from "@/features/plants/api";
@@ -18,7 +19,7 @@ import {
 } from "./api";
 import { READ_ONLY } from "./connections-view";
 import {
-  HEALTH_TEXT, ROLES, STATE_TEXT, STATUS_TEXT, STEPS, agoText, currentStep, draftRows, formatMinutes, formatPct,
+  HEALTH_TEXT, ROLES, STATE_TEXT, STATUS_TEXT, STEPS, agoText, currentStep, draftRows,
   kindLabel, mapBody, mapProblems, roleLabel, timeline, type MapRow,
 } from "./logic";
 import type { Connection, Preview } from "./types";
@@ -192,10 +193,10 @@ function PreviewStep({ c, onNext }: { c: Connection; onNext: () => void }) {
       <div className="space-y-4 px-4 py-3">
         {m ? (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label="OEE" value={formatPct(m.oee)} hint={`A ${formatPct(m.availability)} · P ${formatPct(m.performance)} · Q ${formatPct(m.quality)}`} />
-            <Stat label="Unplanned downtime" value={formatMinutes(m.downtime_minutes)} hint={`${m.failures} stops`} tone={m.downtime_minutes > 0 ? "danger" : undefined} />
+            <Stat label="OEE" value={ratioText(m.oee)} hint={`A ${ratioText(m.availability)} · P ${ratioText(m.performance)} · Q ${ratioText(m.quality)}`} />
+            <Stat label="Unplanned downtime" value={minutesText(m.downtime_minutes)} hint={`${m.failures} stops`} tone={m.downtime_minutes > 0 ? "danger" : undefined} />
             <Stat label="Good / reject" value={`${m.good} / ${m.reject}`} />
-            <Stat label="MTBF / MTTR" value={`${formatMinutes(m.mtbf_minutes)} / ${formatMinutes(m.mttr_minutes)}`} />
+            <Stat label="MTBF / MTTR" value={`${minutesText(m.mtbf_minutes)} / ${minutesText(m.mttr_minutes)}`} />
           </div>
         ) : <Notice tone="accent">No mapped values arrived in the last 10 minutes. Check the collector is running.</Notice>}
         <Timeline p={p.data} />

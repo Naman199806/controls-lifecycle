@@ -13,7 +13,8 @@ import { Answer, Details, KeyNumber, KeyNumbers, PageQuestion, StatusDot } from 
 import { ButtonLink, EmptyState, Skeleton } from "@/components/ui/primitives";
 import { LineCockpit } from "@/features/cockpit/cockpit";
 import { getFocusHome } from "@/features/focus/api";
-import { dayLabel, formatValue, isWeek } from "@/features/focus/logic";
+import { dayLabel, isWeek } from "@/features/focus/logic";
+import { formatMetric, minutesText } from "@/features/metric-source/format";
 import { openActionItems } from "@/features/incidents/api";
 import { newIncidentHref } from "@/features/incidents/logic";
 import { getLineLive } from "@/features/live/api";
@@ -87,7 +88,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         <KeyNumbers label={weekly ? "This week against the baseline" : "The pilot against its baseline"}>
           {home.data.numbers.slice(0, 3).map((n) => (
             <KeyNumber key={n.key} label={n.label.replace(/ (this week|in the pilot)$/, "")} period={weekly ? "this week" : "the pilot"}
-              value={formatValue(n.this_week, n.unit).replace(/ (min|stops?)$/, "")} unit={n.unit === "minutes" ? "min" : n.this_week === 1 ? "stop" : n.unit}
+              value={formatMetric(n.this_week, n.unit).replace(/ (min|stops?)$/, "")} unit={n.unit === "minutes" ? "min" : n.this_week === 1 ? "stop" : n.unit}
               change={numberChange(n)} tone={n.better == null ? undefined : n.better ? "good" : "bad"} />
           ))}
         </KeyNumbers>
@@ -117,7 +118,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
             <div className="mt-2 space-y-2">
               <p className="text-sm text-ink">
                 <span className="font-medium">{top.fault}</span> on {top.machine_id ? <Link className="underline" href={`/machines/${enc(top.machine_id)}`}>{top.machine}</Link> : top.machine}
-                <span className="text-ink-muted"> · {top.stops} stops, {formatValue(top.downtime_minutes, "minutes")} down, last on {dayLabel(top.last_stop)}</span>
+                <span className="text-ink-muted"> · {top.stops} stops, {minutesText(top.downtime_minutes)} down, last on {dayLabel(top.last_stop)}</span>
               </p>
               <ActOnThis loss={{ fault: top.fault, machineId: top.machine_id, machine: top.machine, minutes: top.downtime_minutes, stops: top.stops }} lineId={line.id} lineName={line.name} />
               {doing.data && (doing.data.href

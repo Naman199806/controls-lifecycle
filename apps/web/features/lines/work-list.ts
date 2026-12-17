@@ -8,6 +8,8 @@ import { pmDue, type DueState } from "../machines/pm-due";
 import type { PmTask } from "../pm/types";
 import type { WorkOrder } from "../work-orders/types";
 
+import { minutesText } from "../metric-source/format";
+
 export type WorkKind = "stop" | "work_order" | "pm" | "action";
 
 export interface WorkItem {
@@ -66,7 +68,7 @@ export function buildWorkList(src: WorkSources): WorkItem[] {
     if (!w.machine_id || !mine.has(w.machine_id)) continue;
     const open = w.closed_at == null;
     out.push({ key: `wo-${w.id}`, kind: "work_order", title: w.description ?? `Work order ${w.external_id}`,
-      detail: [w.external_id, w.is_failure ? "failure" : w.type, w.downtime_minutes ? `${Math.round(w.downtime_minutes)} min down` : null].filter(Boolean).join(" · "),
+      detail: [w.external_id, w.is_failure ? "failure" : w.type, w.downtime_minutes ? `${minutesText(w.downtime_minutes)} down` : null].filter(Boolean).join(" · "),
       machineId: w.machine_id, machineName: name(w.machine_id), at: w.opened_at, open, ownerId: null,
       href: `/machines/${enc(w.machine_id)}/work-orders`, rank: open ? 2 : 6 });
   }

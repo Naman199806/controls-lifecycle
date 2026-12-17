@@ -37,7 +37,7 @@ test.describe("line owner cockpit", () => {
 
     const health = cockpit.getByRole("region", { name: "Line health" });
     await expect(health).toContainText("Amber");
-    await expect(health).toContainText("81.7%");
+    await expect(health).toContainText("82%");
     await expect(health).toContainText("Up 2.5 points against last week");
 
     const losses = cockpit.getByRole("region", { name: "Top losses this week" });
@@ -60,7 +60,7 @@ test.describe("line owner cockpit", () => {
     await expect(changed).toContainText("Fill temperature above limit");
 
     await cockpit.getByRole("button", { name: "Preview morning digest" }).click();
-    await expect(cockpit.getByRole("region", { name: "Morning digest" })).toContainText("Filler line 1: OEE 81.7%, amber. 6 things to do today");
+    await expect(cockpit.getByRole("region", { name: "Morning digest" })).toContainText("Filler line 1: OEE 82%, amber. 6 things to do today");
     await shot(page, "cockpit");
   });
 

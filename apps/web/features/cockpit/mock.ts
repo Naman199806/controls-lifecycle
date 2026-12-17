@@ -4,7 +4,7 @@
 import { DEMO_LINE_KPIS } from "../kpis/demo-data";
 import { DEMO_LOSS_WINDOW, DEMO_LOSS_WINDOW_TEXT, DEMO_LOSSES } from "../../lib/mock/demo-line";
 import type { KpiOee } from "../kpis/types";
-import { pct } from "./logic";
+import { ratioText } from "../metric-source/format";
 import type { Cockpit, CockpitDigest, CockpitLoss, CockpitOee } from "./types";
 
 export const DEMO_LINE = "line-a1";
@@ -114,7 +114,7 @@ function emptyCockpit(lineId: string): Cockpit {
 export function mockDigest(lineId: string): CockpitDigest {
   const c = mockCockpit(lineId);
   const link = `https://app.racklore.example/lines/${lineId}`;
-  const oee = pct(c.health.week.oee);
+  const oee = ratioText(c.health.week.oee);
   const lines = [`${c.line} on 2026-12-08`, `OEE ${oee} against a target of 85% (amber).`, "Do today:",
     ...c.do_today.items.map((i) => `${i.rank}. ${i.title}. ${i.why}`), link];
   return { subject: `${c.line}: OEE ${oee}, amber. ${c.do_today.items.length} things to do today`, text: lines.join("\n") + "\n", link, as_of: NOW };

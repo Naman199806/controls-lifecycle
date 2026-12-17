@@ -1,5 +1,6 @@
 "use client";
 /** /team/{person}: 1:1 prep. Goals, check-ins, wins, stuck items, what changed since the last 1:1 and the shared notes. */
+import { MetricCard } from "@/components/metric/metric-card";
 import Link from "next/link";
 import { useState } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -58,7 +59,7 @@ export function PrepView({ personId }: { personId: string }) {
       <section data-testid="prep-wins" aria-label="Wins" className="space-y-2">
         <h2 className="text-sm font-semibold text-ink">Wins</h2>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Stat label="Verified minutes a day" value={data.wins.minutes_per_day} />
+          <MetricCard kpi="recovered_minutes" label="Verified minutes a day" value={data.wins.minutes_per_day} />
           <Stat label="Savings a year" value={money(data.wins.value_per_year)} />
           <Stat label="Tickets verified" value={data.wins.verified_tickets.length} />
         </div>

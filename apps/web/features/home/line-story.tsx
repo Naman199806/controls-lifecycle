@@ -7,12 +7,13 @@
  */
 import Link from "next/link";
 import { useState } from "react";
+import { MetricCard } from "@/components/metric/metric-card";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, Stat } from "@/components/ui/primitives";
 import { askLine } from "@/features/line-assistant/api";
 import type { LineAnswer } from "@/features/line-assistant/types";
 import { OeeTrendChart, ParetoChart } from "@/features/kpis/charts";
-import { formatPct } from "@/features/kpis/logic";
+import { costText, fromRatio, minutesText } from "@/features/metric-source/format";
 import { listIncidents } from "@/features/incidents/api";
 import { listMachines } from "@/features/plants/api";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
@@ -21,7 +22,7 @@ import { listProposals } from "@/features/proposals/api";
 import { getLineRoadmap } from "@/features/roadmap/api";
 import { API_CONFIGURED } from "@/lib/api";
 import { lineKpis } from "./load";
-import { abnormalDowntime, ABNORMAL_RULE, downtimeCost, money, recentDowntime } from "./scorecard";
+import { abnormalDowntime, ABNORMAL_RULE, downtimeCost, recentDowntime } from "./scorecard";
 import { topImprovement, weekStory } from "./story";
 
 const QUESTION = "What happened on this line this week, why, and what are we doing about it?";
@@ -45,8 +46,8 @@ export function LineStory({ lineId, lineName }: { lineId: string; lineName: stri
   if (!data.data) return <SkeletonRows rows={6} label="Loading the line story" />;
   const { month, week, open, cost, proposal, roadmap } = data.data;
   const trend = month?.trend ?? [];
-  const hours = trend.length ? Math.round((recentDowntime(trend, 7) / 60) * 10) / 10 : null;
-  const story = weekStory({ week, cost, downtimeHours: hours, proposal, openIncidents: open });
+  const downtime = trend.length ? recentDowntime(trend, 7) : null;
+  const story = weekStory({ week, cost, downtimeMinutes: downtime, proposal, openIncidents: open });
   const abnormal = abnormalDowntime(trend);
   const approved = roadmap?.scenarios.find((s) => s.status === "approved") ?? null;
 
@@ -60,14 +61,14 @@ export function LineStory({ lineId, lineName }: { lineId: string; lineName: stri
     <div className="space-y-6">
       {abnormal?.abnormal && (
         <div role="alert" className="rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm">
-          <p className="font-semibold text-danger">Abnormal downtime today: {Math.round(abnormal.todayMinutes)} min vs a median of {Math.round(abnormal.medianMinutes ?? 0)} min/day.</p>
+          <p className="font-semibold text-danger">Abnormal downtime today: {minutesText(abnormal.todayMinutes)} vs a median of {minutesText(abnormal.medianMinutes ?? 0)} a day.</p>
           <p className="text-xs text-ink-muted">{ABNORMAL_RULE}</p>
         </div>
       )}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="OEE this week" value={formatPct(week?.current.oee)} hint={week?.change.oee_points != null ? `${week.change.oee_points > 0 ? "+" : ""}${Math.round(week.change.oee_points * 10) / 10} pts vs last week` : undefined} />
-        <Stat label="Downtime this week" value={hours != null ? `${hours} h` : "—"} />
-        <Stat label="Downtime cost" value={money(cost?.cost ?? null)} hint={cost && cost.cost != null && cost.costedMinutes < cost.totalMinutes ? "Some machines have no rate set" : undefined} />
+        <MetricCard kpi="oee" label="OEE this week" value={fromRatio(week?.current.oee)} previous={fromRatio(week?.previous.oee)} owner={{ id: lineId, name: lineName }} period="last 7 days" context />
+        <MetricCard kpi="downtime_minutes" label="Downtime this week" value={downtime} owner={{ id: lineId, name: lineName }} period="last 7 days" />
+        <Stat label="Downtime cost" value={costText(cost?.cost ?? null)} hint={cost && cost.cost != null && cost.costedMinutes < cost.totalMinutes ? "Some machines have no rate set" : undefined} />
         <Stat label="Open incidents" value={open ?? "—"} tone={open ? "danger" : undefined} />
       </div>
 
@@ -122,7 +123,7 @@ export function LineStory({ lineId, lineName }: { lineId: string; lineName: stri
                 <p className="font-medium text-ink">{proposal.title}</p>
                 <p className="mt-1 text-ink-muted">
                   {proposal.status === "accepted" ? "Accepted" : "Proposed"} · payback {proposal.payback.payback_months?.low != null ? `${proposal.payback.payback_months.low}–${proposal.payback.payback_months.high ?? proposal.payback.payback_months.low} months` : "not calculated yet"}
-                  {proposal.payback.annual_benefit?.low != null ? ` · ${money(proposal.payback.annual_benefit.low)}+ a year` : ""}
+                  {proposal.payback.annual_benefit?.low != null ? ` · ${costText(proposal.payback.annual_benefit.low)}+ a year` : ""}
                 </p>
                 <Link className="mt-2 inline-block text-accent-strong hover:underline" href={`/lines/${enc(lineId)}/proposals`}>All improvements</Link>
               </>

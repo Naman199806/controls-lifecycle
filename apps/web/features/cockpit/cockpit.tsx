@@ -8,12 +8,14 @@
  */
 import Link from "next/link";
 import { useState } from "react";
+import { MetricValue } from "@/components/metric/metric-value";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, Stat, cx } from "@/components/ui/primitives";
+import { fromRatio, minutesText, ratioText } from "@/features/metric-source/format";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { getCockpit, getCockpitDigest } from "./api";
-import { KIND_LABEL, STATE_DOT, STATE_TEXT, STATE_TONE, dayLabel, minutesLabel, money, pct, todayCount, trendLabel } from "./logic";
+import { KIND_LABEL, STATE_DOT, STATE_TEXT, STATE_TONE, dayLabel, money, todayCount, trendLabel } from "./logic";
 import type { Cockpit, CockpitChange } from "./types";
 import { WhatChangedCard } from "@/features/what-changed/what-changed-card";
 
@@ -21,6 +23,7 @@ const ROW = "flex min-h-[44px] flex-col gap-1 px-4 py-2.5 hover:bg-surface-sunke
 
 function HealthStrip({ c }: { c: Cockpit }) {
   const h = c.health;
+  const owner = { id: c.line_id, name: c.line };
   return (
     <section aria-label="Line health" className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -30,12 +33,12 @@ function HealthStrip({ c }: { c: Cockpit }) {
         <span className="text-xs text-ink-muted">{h.has_data ? trendLabel(h.trend, h.oee_points_change) : ""}</span>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="OEE today" value={pct(h.today.oee)} />
-        <Stat label="OEE this week" value={pct(h.week.oee)} tone={h.state === "red" ? "danger" : h.state === "amber" ? "accent" : undefined}
-          hint={h.previous_week.oee != null ? `Last week ${pct(h.previous_week.oee)}` : undefined} />
-        <Stat label="Target" value={pct(h.target)} hint="Green at target, amber within 10 points" />
+        <Stat label="OEE today" value={<MetricValue kpi="oee" value={fromRatio(h.today.oee)} owner={owner} period="today" />} />
+        <Stat label="OEE this week" value={<MetricValue kpi="oee" value={fromRatio(h.week.oee)} owner={owner} period="this week so far" />} tone={h.state === "red" ? "danger" : h.state === "amber" ? "accent" : undefined}
+          hint={h.previous_week.oee != null ? `Last week ${ratioText(h.previous_week.oee)}` : undefined} />
+        <Stat label="Target" value={ratioText(h.target)} hint="Green at target, amber within 10 points" />
         <Stat label="Availability · performance · quality"
-          value={<span className="text-lg">{pct(h.week.availability)} · {pct(h.week.performance)} · {pct(h.week.quality)}</span>} hint="This week" />
+          value={<span className="text-lg">{ratioText(h.week.availability)} · {ratioText(h.week.performance)} · {ratioText(h.week.quality)}</span>} hint="This week" />
       </div>
       {h.empty && <EmptyState title="No OEE yet" body={h.empty} />}
       <details className="text-xs text-ink-muted">
@@ -69,7 +72,7 @@ function Losses({ c }: { c: Cockpit }) {
                 )}
               </span>
               <span className="flex items-center gap-2 text-sm tabular-nums">
-                <span className="text-ink-muted">{minutesLabel(r.minutes)}</span>
+                <span className="text-ink-muted">{minutesText(r.minutes)}</span>
                 <Badge tone="danger">{money(r.dollars)}</Badge>
               </span>
             </li>

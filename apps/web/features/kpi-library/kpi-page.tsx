@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { MetricValue } from "@/components/metric/metric-value";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, PageHeader, Table, Td, Th, cx } from "@/components/ui/primitives";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 import { kpiLibrary, KPI_USE_API } from "./api";
-import { formatValue, goodText, statusText } from "./logic";
+import { goodText, statusText } from "./logic";
 
 export function KpiPage({ kpiKey }: { kpiKey: string }) {
   const router = useRouter();
@@ -53,7 +54,7 @@ export function KpiPage({ kpiKey }: { kpiKey: string }) {
               <tbody>{owners.map((o) => (
                 <tr key={o.owner_id} data-testid="owner-row" className={cx(o.owner_id === selected_owner_id && "bg-surface-sunken")}>
                   <Td><button type="button" className="min-h-8 text-left font-medium underline-offset-2 hover:underline" aria-pressed={o.owner_id === selected_owner_id} onClick={() => setOwner(o.owner_id)}>{o.owner_name}</button></Td>
-                  <Td>{formatValue(o.value, kpi.unit)}</Td>
+                  <Td><MetricValue kpi={kpi.key} unit={kpi.unit} value={o.value} owner={{ id: o.owner_id, name: o.owner_name }} period={o.period_start} status={o.status} coverage={o.coverage_pct} hint={o.feed_hint} /></Td>
                   <Td>{statusText(o.status, o.coverage_pct)}</Td>
                   <Td>{o.status === "live" ? o.inputs : [o.inputs, o.feed_hint].filter(Boolean).join(". ")}</Td>
                 </tr>
@@ -72,7 +73,7 @@ export function KpiPage({ kpiKey }: { kpiKey: string }) {
                 <span className="h-2 rounded bg-surface-sunken" aria-hidden="true">
                   {t.value !== null && max > 0 && <span className="block h-2 rounded bg-accent" style={{ width: `${(Math.abs(t.value) / max) * 100}%` }} />}
                 </span>
-                <span className="text-right text-ink">{formatValue(t.value, kpi.unit)}</span>
+                <MetricValue kpi={kpi.key} unit={kpi.unit} value={t.value} owner={{ id: t.owner_id, name: t.owner_name }} period={t.period_start} status={t.status} coverage={t.coverage_pct} className="text-right text-ink" />
               </li>
             ))}
           </ul>

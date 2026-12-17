@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Badge, Button, Card, CardHeader } from "@/components/ui/primitives";
 import { applyRunToProposal } from "./api";
 import { AxisTicks, RangeBar, StationCompare, StationLegend } from "./charts";
-import { changeText, minutesRange, oeeAxis, pct, rangeText } from "./logic";
+import { changeText, minutesRange, oeeAxis, rangeText } from "./logic";
+import { ratioText } from "@/features/metric-source/format";
 import type { LineModel, SimRun } from "./types";
 
 function Tile({ label, value, hint }: { label: string; value: React.ReactNode; hint?: React.ReactNode }) {
@@ -63,7 +64,7 @@ export function ResultPanel({ run, model, lineId }: { run: SimRun; model: LineMo
           <p className="mb-3 text-sm text-ink">
             {res.bottleneck_shifted
               ? <>Moves from <strong>{res.baseline.bottleneck.name}</strong> to <strong>{res.scenario.bottleneck.name}</strong>.</>
-              : <>Now <strong>{res.baseline.bottleneck.name}</strong> limits the line ({pct(res.baseline.bottleneck.share, 0)} of runs); after the change, <strong>{res.scenario.bottleneck.name}</strong> ({pct(res.scenario.bottleneck.share, 0)}).</>}
+              : <>Now <strong>{res.baseline.bottleneck.name}</strong> limits the line ({ratioText(res.baseline.bottleneck.share)} of runs); after the change, <strong>{res.scenario.bottleneck.name}</strong> ({ratioText(res.scenario.bottleneck.share)}).</>}
           </p>
           <StationCompare before={res.baseline.stations} after={res.scenario.stations}
             beforeKey={res.baseline.bottleneck.key} afterKey={res.scenario.bottleneck.key} />

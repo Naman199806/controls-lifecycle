@@ -17,18 +17,18 @@ test("top improvement: accepted first, then shortest payback; rejected and done 
 });
 
 test("week story: three parts, every fact cites its rule source, numbers from the inputs", () => {
-  const story = weekStory({ week: DEMO_LINE_KPIS, cost: { cost: 12000, costedMinutes: 10, totalMinutes: 10 }, downtimeHours: 7.3,
+  const story = weekStory({ week: DEMO_LINE_KPIS, cost: { cost: 12000, costedMinutes: 10, totalMinutes: 10 }, downtimeMinutes: 438,
     proposal: topImprovement(DEMO_PROPOSALS), openIncidents: 2 });
   assert.deepEqual(story.map((p) => p.heading), ["What happened", "Why", "What we are doing"]);
   for (const part of story) for (const f of part.facts) assert.ok(f.source.length > 0, f.text);
   const text = story.flatMap((p) => p.facts.map((f) => f.text)).join(" ");
-  assert.match(text, /7\.3 h unplanned, costing about \$12,000/);
+  assert.match(text, /438 min unplanned, costing about \$12,000/);
   assert.match(text, new RegExp(DEMO_LINE_KPIS.pareto_reason[0].reason_text ?? DEMO_LINE_KPIS.pareto_reason[0].label));
   assert.match(text, /2 incidents are open/);
   assert.ok(story[2].facts[0].text.startsWith("In progress: "));
 });
 
 test("week story with no data says nothing rather than guess", () => {
-  const story = weekStory({ week: null, cost: null, downtimeHours: null, proposal: null, openIncidents: null });
+  const story = weekStory({ week: null, cost: null, downtimeMinutes: null, proposal: null, openIncidents: null });
   assert.equal(story.flatMap((p) => p.facts).length, 0);
 });

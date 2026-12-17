@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Card, CardHeader, EmptyState, Field, Input, Select, Stat } from "@/components/ui/primitives";
-import { formatMinutes } from "@/features/kpis/logic";
+import { minutesText } from "@/features/metric-source/format";
 import { generateProposals } from "./api";
 import { counts, formatRange, groupByLoss, matchesLoss, topOpportunity } from "./logic";
 import { ProposalCard } from "./proposal-card";
@@ -115,7 +115,7 @@ export function ProposalsView({ lineId, items, onChange, onGenerated, plantId, f
               Loss: {g.label}
             </h2>
             <span className="text-xs text-ink-muted tabular-nums">
-              {formatMinutes(g.minutesPerWeek)} a week · {g.events} stop{g.events === 1 ? "" : "s"} in {g.windowDays} days
+              {minutesText(g.minutesPerWeek)} a week · {g.events} stop{g.events === 1 ? "" : "s"} in {g.windowDays} days
               {g.machineHref && <> · <Link className="underline-offset-2 hover:underline" href={g.machineHref}>{g.machineName}</Link></>}
             </span>
           </div>

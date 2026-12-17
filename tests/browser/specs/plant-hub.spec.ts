@@ -11,7 +11,7 @@ test.describe("plant hub @ 1440", () => {
   test("/plant opens the current plant's overview", async ({ page }) => {
     await page.goto("/plant");
     await expect(page).toHaveURL(/\/plant\/plant-akron$/);
-    await expect(page.getByTestId("total-oee")).toHaveText("72.9%");          // 219's number, unchanged
+    await expect(page.getByTestId("total-oee")).toHaveText("73%");          // 219's number, unchanged
     await expect(page.getByTestId("cost-of-downtime")).toContainText("42,300");
     await expect(page.getByTestId("plant-goals")).toContainText("Lakeside plant");
     await expect(page.getByTestId("departments-at-risk")).toContainText("Maintenance and reliability");

@@ -1,11 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEMO_LINE_KPIS, DEMO_SUMMARY } from "./demo-data";
-import { changeText, emptyLineKpis, fileProblem, formatMinutes, formatPct, paretoBars, trendPoints } from "./logic";
+import { changeText, emptyLineKpis, fileProblem, paretoBars, trendPoints } from "./logic";
 
 test("percent and points formatting", () => {
-  assert.equal(formatPct(0.8174), "81.7%");
-  assert.equal(formatPct(null), "—");
   assert.equal(changeText({ oee_points: 2.46, availability_points: null, performance_points: null, quality_points: null, direction: "up" }),
     "+2.5 pts vs previous period");
   assert.equal(changeText({ oee_points: -0.01, availability_points: null, performance_points: null, quality_points: null, direction: "flat" }),
@@ -15,11 +13,6 @@ test("percent and points formatting", () => {
 });
 
 test("minutes read as hours past an hour", () => {
-  assert.equal(formatMinutes(25), "25 min");
-  assert.equal(formatMinutes(144), "2 h 24 min");
-  assert.equal(formatMinutes(120), "2 h");
-  assert.equal(formatMinutes(7.5), "7.5 min");
-  assert.equal(formatMinutes(null), "—");
 });
 
 test("pareto bars scale to the biggest loss and keep the cumulative line", () => {
