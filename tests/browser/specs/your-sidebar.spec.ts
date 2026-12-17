@@ -63,7 +63,7 @@ test.describe("your sidebar @ 1440", () => {
       await page.goto("/reports");
       await ready(page);
       await expect(pinned(page)).toHaveText(["Home"]);
-      for (const name of ["Me", dept, "Setup"]) await expect(header(page, name)).toBeVisible();
+      for (const name of ["Me", dept]) await expect(header(page, name)).toBeVisible();   // Setup is for admins only
       await expect(primary(page).locator('[data-nav-section="area"] a')).toHaveText(labels);
     });
   }

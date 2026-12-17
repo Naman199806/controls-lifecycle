@@ -114,7 +114,7 @@ test.describe("personas", () => {
     await expect(page).toHaveURL(/\/my-work$/);
     await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
     await expect(await pins(page)).toHaveText(["Home"]);
-    await expect(page.locator('[data-nav-section="area"] a')).toHaveText(["My machines", "Work orders", "PM", "Spares", "Fault history", "Machines", "Floor view", "Incidents"]);
+    await expect(page.getByRole("navigation", { name: "Primary" }).locator('[data-nav-section="area"] a')).toHaveText(["My machines", "Work orders", "PM", "Spares", "Fault history", "Machines", "Floor view", "Incidents"]);
     const main = page.getByRole("main");
     for (const tool of ["Fault code", "Scan or type a machine", "Find a part in stock"]) await expect(main.getByText(tool, { exact: true })).toBeVisible();
     await expect(main.getByRole("link", { name: "Voice mode" })).toBeVisible();

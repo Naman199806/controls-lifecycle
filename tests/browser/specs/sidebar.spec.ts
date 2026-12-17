@@ -124,7 +124,7 @@ test.describe("sections @ 1440", () => {
     await ready(page);
     await page.getByRole("button", { name: "Collapse menu" }).click();
     const rail = primary(page).getByRole("list", { name: "Sections" });
-    await expect(rail.getByRole("button")).toHaveCount(3);
+    await expect(rail.getByRole("button")).toHaveCount(2);   // Me and Quality: Setup is for admins, which this persona is not
     const fold = rail.getByRole("button", { name: /^Quality/ });
     await fold.click();
     const fly = primary(page).getByRole("group", { name: "Quality modules" });

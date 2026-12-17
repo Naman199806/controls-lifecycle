@@ -161,6 +161,8 @@ test.describe("navigation", () => {
   });
 
   test("Connect data links to every way data gets in, with Uploads as its tab", async ({ page }) => {
+    // Brief 246: Connect data is controls' page (none elsewhere), so this runs as Controls.
+    await page.addInitScript(() => window.localStorage.setItem("cl.persona.v1", JSON.stringify({ persona: "controls", home_line_id: "line-a1" })));
     await page.goto("/add-data");
     await expect(page.getByRole("heading", { level: 1, name: "Connect data" })).toBeVisible();
     for (const title of ["Upload files", "Import assets", "Import work orders", "MES and downtime", "Process data", "HMI alarms", "Capture nameplate", "Walkdown", "Integrations"]) {
