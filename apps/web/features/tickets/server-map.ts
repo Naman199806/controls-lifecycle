@@ -103,10 +103,47 @@ export function ticketFromApi(a: ApiTicket, names: Names = NO_NAMES): Ticket {
   };
 }
 
-/** Keep what a list row cannot carry (timeline, files, links, followers) when a newer list row replaces an older detail. */
+/**
+ * Keep what a list row cannot carry (timeline, files, links, followers, sign-offs) when a list row replaces a detail.
+ * Also when the row is newer: an empty timeline is never the newer truth, and the next open of the ticket refreshes it.
+ */
 export function mergeList(prev: Ticket | undefined, next: Ticket): Ticket {
-  if (!prev || !prev.activity.length || prev.updated_at !== next.updated_at) return next;
-  return { ...next, activity: prev.activity, attachments: prev.attachments, links: prev.links, followers: prev.followers, routing: next.routing ?? prev.routing };
+  if (!prev || !prev.activity.length) return next;
+  const routing = next.routing ? { ...next.routing, signoffs: prev.routing?.signoffs ?? next.routing.signoffs } : prev.routing;
+  return { ...next, activity: prev.activity, attachments: prev.attachments, links: prev.links, followers: prev.followers, routing };
+}
+
+/* ---------- answers that arrive out of order (brief 235) ---------- */
+
+/**
+ * Every load takes a number when it STARTS. An answer is only shown if nothing that started later (another load, or a
+ * change made on this screen) has been applied for the same key, so a slow answer never overwrites a newer one.
+ */
+export function loadOrder() {
+  let last = 0;
+  const applied = new Map<string, number>();
+  const newer = (key: string, n: number) => (applied.get(key) ?? 0) > n;
+  return {
+    start: () => ++last,
+    newer,
+    /** False when the answer of load `n` is stale; otherwise remembers it as the newest one shown. */
+    apply(key: string, n: number): boolean {
+      if (newer(key, n)) return false;
+      applied.set(key, n);
+      return true;
+    },
+  };
+}
+
+/**
+ * A list answer laid over what is on screen NOW (not over what was there when it was asked for). `changedSince` says a
+ * ticket was loaded or changed after the list was asked for: what is on screen for it stays.
+ */
+export function mergeRows(current: Ticket[], rows: Ticket[], changedSince: (id: string) => boolean): Ticket[] {
+  const now = new Map(current.map((t) => [t.id, t]));
+  const listed = new Set(rows.map((t) => t.id));
+  const made = current.filter((t) => !listed.has(t.id) && changedSince(t.id)); // made or first opened while the list was on its way
+  return [...made, ...rows.flatMap((r) => (changedSince(r.id) ? now.get(r.id) ?? [] : mergeList(now.get(r.id), r)))];
 }
 
 /* ---------- a Change as API calls ---------- */

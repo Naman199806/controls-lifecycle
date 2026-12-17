@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { applyBulk } from "./logic";
 import {
-  callsFor, mergeList, newTicketBody, routingFromApi, shouldRetry, ticketFromApi, uploadIdFor, withUploadRetry, type ApiTicket,
+  callsFor, loadOrder, mergeList, mergeRows, newTicketBody, routingFromApi, shouldRetry, ticketFromApi, uploadIdFor, withUploadRetry, type ApiTicket,
 } from "./server-map";
 import type { Person } from "./types";
 
@@ -51,11 +51,38 @@ test("routing stored on the server reads back as people and a reason", () => {
   assert.equal(routingFromApi({}), null);
 });
 
-test("a list row keeps the timeline already loaded when it has not changed, and drops it when it has", () => {
+test("a list row keeps the timeline already loaded, also when the row is newer", () => {
   const detailed = { ...ticketFromApi(row()), activity: [{ id: "e1", at: "x", by: me, text: "Comment", type: "comment" as const, note: "hi" }] };
   assert.equal(mergeList(detailed, ticketFromApi(row())).activity.length, 1);
-  assert.equal(mergeList(detailed, ticketFromApi(row({ updated_at: "2026-12-14T10:00:00Z" }))).activity.length, 0);
+  assert.equal(mergeList(detailed, ticketFromApi(row({ updated_at: "2026-12-14T10:00:00Z" }))).activity.length, 1);
   assert.equal(mergeList(undefined, ticketFromApi(row())).activity.length, 0);
+});
+
+test("an answer that started before a newer one is stale, per ticket", () => {
+  const order = loadOrder();
+  const slow = order.start(), fast = order.start();
+  assert.equal(order.apply("t1", fast), true);
+  assert.equal(order.apply("t1", slow), false); // the slow GET lands last and is ignored
+  assert.equal(order.apply("t2", slow), true);
+  assert.equal(order.apply("t1", order.start()), true);
+});
+
+test("a list answer never wipes a ticket loaded, changed or made while it was on its way", () => {
+  const order = loadOrder();
+  const list = order.start();
+  const changed = (id: string) => order.newer(id, list);
+  const entry = { id: "e1", at: "x", by: me, text: "Comment", type: "comment" as const, note: "hi" };
+  const onScreen = [{ ...ticketFromApi(row({ id: "new" })) }, { ...ticketFromApi(row()), activity: [entry] }];
+  order.apply("new", order.start());
+  order.apply("t1", order.start());
+  const stale = ticketFromApi(row({ title: "old title", updated_at: "2026-12-14T08:00:00Z" }));
+  const out = mergeRows(onScreen, [stale, ticketFromApi(row({ id: "t2" }))], changed);
+  assert.deepEqual(out.map((t) => t.id), ["new", "t1", "t2"]);
+  assert.equal(out[1], onScreen[1]);
+  // a list asked for after those changes does update the row, and keeps the timeline
+  const later = order.start();
+  const next = mergeRows(onScreen, [ticketFromApi(row({ title: "renamed" }))], (id) => order.newer(id, later));
+  assert.deepEqual(next.map((t) => [t.title, t.activity.length]), [["renamed", 1]]);
 });
 
 test("each change becomes the API call that makes it real", () => {
