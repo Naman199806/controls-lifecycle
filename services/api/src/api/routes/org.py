@@ -401,6 +401,13 @@ def post_apply(body: OrgCsvIn, principal=Depends(admin)) -> dict[str, int]:
 
 # ---- drag to move, undo and dotted lines (brief 247) -----------------------------------------------------------------
 
+def _admins_only(org: Any, principal: Any) -> None:
+    """The route dependency already refuses non-admins; this refuses them again, first, from the chart itself, so a
+    member never reaches the move or link rules (and never learns that a move is, or is not, undoable)."""
+    if str(principal.user_id) not in org.admins:
+        raise HTTPException(403, "Only a plant admin can do this.")
+
+
 def _seat_name(org: Any, p: Any) -> str:
     return _person(org, p.person_id)["name"] or f"{p.title} (vacant)"
 
@@ -476,6 +483,7 @@ def check_dotted_target(org: Any, position_id: str, kind: str, target_id: str) -
 @router.get("/org/positions/{position_id}/move-preview")
 def get_move_preview(position_id: str, to: Optional[str] = None, principal=Depends(admin)) -> dict[str, Any]:
     with _open(principal) as (_, org):
+        _admins_only(org, principal)
         try:
             return move_plan(org, position_id, to or None)
         except StoreNotFound:
@@ -486,7 +494,9 @@ def get_move_preview(position_id: str, to: Optional[str] = None, principal=Depen
 def post_undo_move(position_id: str, principal=Depends(admin)) -> None:
     now = datetime.now(timezone.utc)
     with tenant_db(principal) as s:
-        seat = store_org.load(s).by_id.get(position_id)
+        org = store_org.load(s)
+        _admins_only(org, principal)
+        seat = org.by_id.get(position_id)
         if seat is None:
             raise HTTPException(404, "That position was not found")
         entries = audit.search(s, audit.AuditFilter(action="org.position_move", q=position_id, since=now - UNDO_WINDOW * 2),
@@ -500,6 +510,7 @@ def _change_dotted(principal: Any, position_id: str, add: Optional[tuple[str, st
                    action: str) -> None:
     with tenant_db(principal) as s:
         org = store_org.load(s)
+        _admins_only(org, principal)
         if position_id not in org.by_id:
             raise HTTPException(404, "That position was not found")
         if add:
