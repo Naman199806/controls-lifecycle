@@ -1,0 +1,610 @@
+{
+  "note": "Brief 248, baseline 2026-12-17: existing violations, capped per file and rule. Caps only go down (design-rules.test.mjs fails when a cap is higher than the count). Do not add entries; fix the file or use a token.",
+  "files": {
+    "app/add-data/checks/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/add-data/machine/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/add-data/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/add-data/table/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/cad/new/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/cad/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/cad/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/company/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/departments/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/devices/[id]/page.tsx": {
+      "arbitrary-value": 3,
+      "off-scale-font": 1
+    },
+    "app/floor/layout.tsx": {
+      "hex-colour": 1
+    },
+    "app/hmi/setup/[machineId]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/hmi/[machineId]/page.tsx": {
+      "off-scale-font": 1
+    },
+    "app/incidents/new/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/incidents/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/incidents/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/incidents/[id]/report/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/ask/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/changeovers/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/data/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/data-health/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/kpi-check/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/kpis/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/live/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/pm/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/projects/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/projects/[projectId]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/proposals/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/roadmap/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/shift/page.tsx": {
+      "arbitrary-value": 2,
+      "off-scale-font": 1
+    },
+    "app/lines/[id]/simulate/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/skills/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/sops/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/sops/[sopId]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/lines/[id]/story/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/machines/[id]/devices/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/machines/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/migrate/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/migrate/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/onboard/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/plant/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/plants/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/plants/[id]/overview/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/plants/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/plants/[id]/roadmap/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/plants/[id]/sharing/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/reports/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/reports/[scope]/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/review/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/settings/layout.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/sourcing/new/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/sourcing/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/sourcing/suppliers/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/sourcing/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "app/work-orders/devices/[id]/page.tsx": {
+      "arbitrary-value": 1
+    },
+    "components/metric/metric-card.tsx": {
+      "off-scale-font": 1
+    },
+    "components/metric/metric-trend.tsx": {
+      "arbitrary-value": 1
+    },
+    "components/shell/app-shell.tsx": {
+      "arbitrary-value": 3
+    },
+    "components/shell/context-bar.tsx": {
+      "arbitrary-value": 3
+    },
+    "components/shell/nav-section.tsx": {
+      "arbitrary-value": 2
+    },
+    "components/shell/page-tabs.tsx": {
+      "arbitrary-value": 1
+    },
+    "components/shell/wordmark.tsx": {
+      "off-scale-font": 1
+    },
+    "components/ui/combobox.tsx": {
+      "arbitrary-value": 2
+    },
+    "components/ui/data-table/data-table.tsx": {
+      "arbitrary-value": 2
+    },
+    "components/ui/dialog.tsx": {
+      "arbitrary-value": 4
+    },
+    "components/ui/explain.tsx": {
+      "arbitrary-value": 1
+    },
+    "components/ui/menu.tsx": {
+      "arbitrary-value": 2
+    },
+    "components/ui/section-nav.tsx": {
+      "arbitrary-value": 2
+    },
+    "components/ui/skeleton.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/accuracy/line-accuracy-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/adoption/line-adoption-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/alerts/alerts-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/assets/import-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/cad/parts-list.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/changeovers/floor-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/cockpit/cockpit.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/compliance/audit-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/compliance/line-shell.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/contribution/charts.tsx": {
+      "off-scale-font": 3
+    },
+    "features/contribution/one-pager-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/contribution/record-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/contribution/team-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/copilot/copilot.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/derived-stops/review-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/embed/panel-ui.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/embed/setup.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/fault-trace/fault-trace-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/fault-trace/rung-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/floor/display-provider.tsx": {
+      "hex-colour": 5
+    },
+    "features/floor/floor-home.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/focus/focus-home.tsx": {
+      "off-scale-font": 1,
+      "arbitrary-value": 2
+    },
+    "features/go-live/go-live-panel.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/go-live/timeline-page.tsx": {
+      "off-scale-font": 1
+    },
+    "features/help/help-panel.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/hmi/hmi-view.tsx": {
+      "off-scale-font": 2
+    },
+    "features/home/engineer-home.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/home/home-gate.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/home/plant-scorecard.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/home/role-home-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/incidents/timeline.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/ingest/history-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/installed-base/installed-base-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/job-notes/job-brief-card.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/kpi-check/kpi-check-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/kpi-check/scatter.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/library/engineering-shell.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/library/fmea-views.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/library/knowledge-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/library/library-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/line-book/book-home.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-book/change-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-book/content.tsx": {
+      "arbitrary-value": 4
+    },
+    "features/line-book/page-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-book/settings-panel.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-hub/handover-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-hub/hub-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-hub/shared.tsx": {
+      "arbitrary-value": 1,
+      "off-scale-font": 1
+    },
+    "features/line-hub/stewards-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-hub/workspace-item-page.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/line-hub/workspace-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-members/invite-accept.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-members/members-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/line-setup/line-map-card.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/lines/line-frame.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/lines/open-stops-table.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/loi/loi-panel.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/loss-tree/bits.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/loss-tree/fault-map-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/loss-tree/loss-tree-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/machine-index/machine-index.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/machines/history-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/machines/machine-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/manuals/manuals-view.tsx": {
+      "arbitrary-value": 4
+    },
+    "features/manuals/page-viewer.tsx": {
+      "arbitrary-value": 3
+    },
+    "features/me-hub/overview.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/migration/markdown-view.tsx": {
+      "off-scale-font": 1
+    },
+    "features/migration/migration-planner.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/moc/detail-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/moc/list-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/moc/new-page.tsx": {
+      "arbitrary-value": 4
+    },
+    "features/moc/shared.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/my-lines/my-lines-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/my-lines/owner-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/my-team/department-views.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/my-team/prep-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/my-team/projects-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/my-team/team-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/notifications/digest-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/notifications/inbox-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/oem/oem-shell.tsx": {
+      "arbitrary-value": 3
+    },
+    "features/onboarding/first-day-checklist.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/onboarding/pilot-checklist.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/org/org-chart.tsx": {
+      "arbitrary-value": 3,
+      "off-scale-font": 4
+    },
+    "features/org/panels.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/org/position-dialog.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/permissions/links-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/permissions/matrix-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/person-onboarding/resume-banner.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/personas/line-picker.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/personas/my-work-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/pilot-week/pilot-week-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/pilot-week/pilots-list.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/pipeline/pipeline-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/plants/device-filters.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/plc-changes/changes-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/pm-audit/pm-audit-panel.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/problem-reports/bits.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/process/process-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/projects/board-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/projects/plant-projects.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/readiness/readiness-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/retrofit/retrofit-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/review/review-view.tsx": {
+      "arbitrary-value": 3
+    },
+    "features/roi/roi-calculator.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/roles/role-switch.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/search/command-palette.tsx": {
+      "arbitrary-value": 4
+    },
+    "features/search/shortcuts.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/selection/selection-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/server-status/server-status-footer.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/shift/sqdc-tiles.tsx": {
+      "off-scale-font": 2
+    },
+    "features/sops/bits.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/spares/spares-tabs.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/spares/spares-view.tsx": {
+      "arbitrary-value": 6
+    },
+    "features/table-import/table-import-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/teams/board-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/tenants/settings-ui.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/tickets/attachments.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/tour/tour-provider.tsx": {
+      "arbitrary-value": 5
+    },
+    "features/troubleshoot/troubleshoot-view.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/use-cases/use-cases-view.tsx": {
+      "arbitrary-value": 2
+    },
+    "features/verdict/lifecycle-panel.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/voice/push-to-talk.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/voice/reply-card.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/voice/voice-view.tsx": {
+      "arbitrary-value": 3
+    },
+    "features/walkdown/ui.tsx": {
+      "off-scale-font": 1
+    },
+    "features/weekly-review/meeting-mode.tsx": {
+      "off-scale-font": 1
+    },
+    "features/weekly-review/review-page.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/weekly-review/sections.tsx": {
+      "off-scale-font": 3
+    },
+    "features/what-changed/what-changed-card.tsx": {
+      "arbitrary-value": 1
+    },
+    "features/work-orders/import-view.tsx": {
+      "arbitrary-value": 2
+    }
+  }
+}
