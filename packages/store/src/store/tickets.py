@@ -483,6 +483,8 @@ def add_comment(s: TenantSession, ticket_id: UUID, by: Person, text: str, *, att
     if attachment_ids:
         execute(s, "update ticket_attachment set event_id = :e where ticket_id = :tk and id = any(:ids)", e=eid, tk=ticket_id, ids=list(attachment_ids))
     _follow(s, ticket_id, [by, *[p for p in people if p[1] in mentioned]])
+    from . import ticket_views   # brief 237: local import, ticket_views builds on tickets
+    ticket_views.record_mentions(s, ticket_id, eid, by, [u for u, n in people if n in mentioned])
     _notify(s, ticket_id, f"{by[1]} commented", by)
     return get(s, ticket_id)
 

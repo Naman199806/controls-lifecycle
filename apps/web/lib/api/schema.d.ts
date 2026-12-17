@@ -8562,6 +8562,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/ticket-mentions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Mentions */
+        get: operations["my_mentions_me_ticket_mentions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meeting-actions/{action_id}": {
         parameters: {
             query?: never;
@@ -11703,6 +11720,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plants/{plant_id}/ticket-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Batch */
+        post: operations["run_batch_plants__plant_id__ticket_batches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/ticket-list-extras": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Extras */
+        get: operations["list_extras_plants__plant_id__ticket_list_extras_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{plant_id}/ticket-views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Views */
+        get: operations["list_views_plants__plant_id__ticket_views_get"];
+        put?: never;
+        /** Save View */
+        post: operations["save_view_plants__plant_id__ticket_views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plants/{plant_id}/tickets": {
         parameters: {
             query?: never;
@@ -14641,6 +14710,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ticket-batches/{batch_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Batch */
+        post: operations["undo_batch_ticket_batches__batch_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ticket-comments/{comment_id}": {
         parameters: {
             query?: never;
@@ -14705,6 +14791,24 @@ export interface paths {
         /** Release Signoff */
         post: operations["release_signoff_ticket_signoffs__signoff_id__release_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ticket-views/{view_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get View */
+        get: operations["get_view_ticket_views__view_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete View */
+        delete: operations["delete_view_ticket_views__view_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -45236,6 +45340,43 @@ export interface components {
              */
             min_attainment: number;
         };
+        /** TicketBatchIn */
+        TicketBatchIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "assign" | "label" | "due" | "project" | "status";
+            assignee?: components["schemas"]["api__routes__tickets__PersonIn"] | null;
+            /** Close Reason */
+            close_reason?: ("fixed" | "not_a_problem" | "duplicate" | "wont_fix") | null;
+            /** Due On */
+            due_on?: string | null;
+            /** Label */
+            label?: string | null;
+            /** Project Id */
+            project_id?: string | null;
+            /** Status */
+            status?: ("new" | "todo" | "in_progress" | "waiting" | "done" | "verified") | null;
+            /** Ticket Ids */
+            ticket_ids: string[];
+            /** Wait Reason */
+            wait_reason?: ("parts" | "vendor" | "approval") | null;
+            /** Your Name */
+            your_name: string;
+        };
+        /** TicketBatchOut */
+        TicketBatchOut: {
+            /**
+             * Batch Id
+             * Format: uuid
+             */
+            batch_id: string;
+            /** Changed */
+            changed: number;
+            /** Skipped */
+            skipped: components["schemas"]["TicketSkippedOut"][];
+        };
         /** TicketDetailOut */
         TicketDetailOut: {
             /** Assignees */
@@ -45356,6 +45497,27 @@ export interface components {
             /** Wait Reason */
             wait_reason: ("parts" | "vendor" | "approval") | null;
         };
+        /** TicketExtraOut */
+        TicketExtraOut: {
+            /** Sla Due At */
+            sla_due_at: string | null;
+            /** Stop Href */
+            stop_href: string | null;
+            /** Stop Label */
+            stop_label: string | null;
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
+        };
+        /** TicketExtrasOut */
+        TicketExtrasOut: {
+            /** Items */
+            items: components["schemas"]["TicketExtraOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** TicketIn */
         TicketIn: {
             /** Assignees */
@@ -45433,6 +45595,31 @@ export interface components {
             next_cursor: string | null;
             /** Open */
             open: number;
+        };
+        /** TicketMentionOut */
+        TicketMentionOut: {
+            /** By Name */
+            by_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description The comment
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
+            /** Title */
+            title: string;
         };
         /** TicketOut */
         TicketOut: {
@@ -45586,6 +45773,69 @@ export interface components {
             status_label: string;
             /** Title */
             title: string;
+        };
+        /** TicketSkippedOut */
+        TicketSkippedOut: {
+            /** Message */
+            message: string;
+            /**
+             * Ticket Id
+             * Format: uuid
+             */
+            ticket_id: string;
+        };
+        /** TicketUndoIn */
+        TicketUndoIn: {
+            /** Your Name */
+            your_name: string;
+        };
+        /** TicketViewIn */
+        TicketViewIn: {
+            /**
+             * Config
+             * @description Filters, sort and columns, as the web keeps them
+             */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name: string;
+            /**
+             * Scope
+             * @default personal
+             * @enum {string}
+             */
+            scope: "personal" | "team";
+            /** Team Id */
+            team_id?: string | null;
+        };
+        /** TicketViewOut */
+        TicketViewOut: {
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Plant Id
+             * Format: uuid
+             */
+            plant_id: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "personal" | "team";
+            /** Team Id */
+            team_id: string | null;
         };
         /** TileOut */
         TileOut: {
@@ -67333,6 +67583,37 @@ export interface operations {
             };
         };
     };
+    my_mentions_me_ticket_mentions_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketMentionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_meeting_action_meeting_actions__action_id__patch: {
         parameters: {
             query?: never;
@@ -73892,6 +74173,141 @@ export interface operations {
             };
         };
     };
+    run_batch_plants__plant_id__ticket_batches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketBatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_extras_plants__plant_id__ticket_list_extras_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketExtrasOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_views_plants__plant_id__ticket_views_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketViewOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_view_plants__plant_id__ticket_views_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketViewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_tickets_plants__plant_id__tickets_get: {
         parameters: {
             query?: {
@@ -80103,6 +80519,41 @@ export interface operations {
             };
         };
     };
+    undo_batch_ticket_batches__batch_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketUndoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     remove_comment_ticket_comments__comment_id__delete: {
         parameters: {
             query?: never;
@@ -80257,6 +80708,66 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_view_ticket_views__view_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_view_ticket_views__view_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -191,6 +191,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "DELETE /ticket-views/{view_id}": {
+  "status": "scope_only",
+  "why": "own saved view (brief 237): row-level security allows the owner and plant admins"
+ },
  "DELETE /tickets/{ticket_id}/links/{link_id}": {
   "needs": "tickets.comment",
   "status": "pending"
@@ -1419,6 +1423,14 @@
   "needs": "routing.edit",
   "status": "pending"
  },
+ "POST /plants/{plant_id}/ticket-batches": {
+  "status": "scope_only",
+  "why": "brief 237: the route checks the matrix action for the chosen bulk action (assign, close, create, projects.edit)"
+ },
+ "POST /plants/{plant_id}/ticket-views": {
+  "status": "scope_only",
+  "why": "saves the caller's own view (brief 237); it changes no ticket"
+ },
  "POST /plants/{plant_id}/tickets": {
   "needs": "tickets.create",
   "status": "pending"
@@ -1752,6 +1764,10 @@
  "POST /tenants/{tenant_id}/invites": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
+ },
+ "POST /ticket-batches/{batch_id}/undo": {
+  "status": "scope_only",
+  "why": "brief 237: only the person who made the batch can undo it (row-level security)"
  },
  "POST /ticket-notices/read": {
   "status": "scope_only",

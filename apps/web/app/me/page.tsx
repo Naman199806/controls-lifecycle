@@ -11,6 +11,7 @@ import { Development } from "@/features/me-hub/development";
 import { MeHub } from "@/features/me-hub/me-hub";
 import { Overview } from "@/features/me-hub/overview";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { MentionsCard } from "@/features/ticket-views/mentions-card";
 import { ScorecardPage } from "@/features/scorecard/scorecard-page";
 
 export default function MePage() {
@@ -23,7 +24,7 @@ export default function MePage() {
           scorecard: <ScorecardPage />,
           contribution: <ContributionTab />,
           goals: <><Development /><GoalsRoute /></>,
-          alerts: <AlertsPage />,
+          alerts: <div className="space-y-4"><MentionsCard /><AlertsPage /></div>,
           setup: <WelcomePage />,
         }} />
       </ErrorBoundary>
