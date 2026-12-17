@@ -6,6 +6,7 @@
  * problem solving) sits under "Show details". Numbers come from the server's fixed rule (brief 141 /focus/home,
  * the plant's own CMMS history); nothing here is written by an AI. Read-only toward plant systems.
  */
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Menu } from "@/components/ui/menu";
@@ -19,23 +20,26 @@ import { openActionItems } from "@/features/incidents/api";
 import { newIncidentHref } from "@/features/incidents/logic";
 import { getLineLive } from "@/features/live/api";
 import { ActOnThis } from "@/features/fix-check/act-on-this";
-import { FixesThisMonth } from "@/features/fix-check/fixes-list";
 import { lineHubLinks } from "@/features/machines/hub-links";
 import { HierarchyStats } from "@/features/plants/plant-stats";
 import { addCounts } from "@/features/plants/rollup";
 import { loadLineMachines } from "@/features/plants/rollup-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
-import { LineMapCard } from "@/features/line-setup/line-map-card";
-import { StopReasonCoverageCard } from "@/features/stop-reasons/coverage-card";
-import { LineProblemSolvingCard } from "@/features/problem-reports/line-problem-solving-card";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
 import type { LineCtx } from "./line-frame";
 import { FirstDayEmpty } from "@/features/onboarding/first-day-empty";
-import { KeyFactsOnHome } from "@/features/line-book/key-facts";
 import { LineTabs } from "./line-tabs";
 import { OpenStopsTable } from "./open-stops-table";
+
+// Brief 245: the cards under the answer load after first paint (with the skeleton rows while they do).
+const cardLoading = () => <SkeletonRows rows={2} />;
+const FixesThisMonth = dynamic(() => import("@/features/fix-check/fixes-list").then((m) => m.FixesThisMonth), { loading: cardLoading });
+const LineMapCard = dynamic(() => import("@/features/line-setup/line-map-card").then((m) => m.LineMapCard), { loading: cardLoading });
+const StopReasonCoverageCard = dynamic(() => import("@/features/stop-reasons/coverage-card").then((m) => m.StopReasonCoverageCard), { loading: cardLoading });
+const LineProblemSolvingCard = dynamic(() => import("@/features/problem-reports/line-problem-solving-card").then((m) => m.LineProblemSolvingCard), { loading: cardLoading });
+const KeyFactsOnHome = dynamic(() => import("@/features/line-book/key-facts").then((m) => m.KeyFactsOnHome), { loading: cardLoading });
 
 const enc = encodeURIComponent;
 

@@ -6,18 +6,23 @@
  * Brief 173: once a person has picked a role (Plant manager, Maintenance, Line owner) Home is that role's three cards
  * and the persona redirect is skipped; until then the pages above stay, with a card asking for the role.
  */
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/primitives";
 import { homeRedirect, needsLinePick } from "@/features/personas/logic";
-import { FocusHome, useFocus } from "@/features/focus";
+import { useFocus } from "@/features/focus";
 import { usePersona } from "@/features/personas/persona-provider";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { RoleCard, useRole } from "@/features/roles";
-import { FirstDayChecklist } from "@/features/onboarding/first-day-checklist";
-import { EngineerHome } from "./engineer-home";
-import { PlantScorecard } from "./plant-scorecard";
-import { RoleHome } from "./role-home-view";
+import { FirstDayChecklist } from "@/features/onboarding/first-day-checklist";
+
+// Brief 245: a person sees one of these Homes; the others are not in the first-load JS.
+const homeLoading = () => <SkeletonRows rows={6} label="Opening your workspace" />;
+const FocusHome = dynamic(() => import("@/features/focus/focus-home").then((m) => m.FocusHome), { loading: homeLoading });
+const EngineerHome = dynamic(() => import("./engineer-home").then((m) => m.EngineerHome), { loading: homeLoading });
+const PlantScorecard = dynamic(() => import("./plant-scorecard").then((m) => m.PlantScorecard), { loading: homeLoading });
+const RoleHome = dynamic(() => import("./role-home-view").then((m) => m.RoleHome), { loading: homeLoading });
 
 /** Brief 176: a new tenant sees "Your first day" above whatever Home its person gets. */
 export function HomeGate({ dashboard }: { dashboard: ReactNode }) {

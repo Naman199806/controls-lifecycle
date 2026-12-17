@@ -4,6 +4,7 @@
  * sort, bulk change with one undo, and the keyboard (brief 237). Every row shows number, title, kind, status, owner and assignees, comments, files and age.
  * Everyone in the plant sees every ticket except Restricted ones. Racklore's own tickets: nothing here writes to a CMMS.
  */
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chip } from "@/components/ui/page-parts";
@@ -12,7 +13,10 @@ import { Loading } from "@/components/ui/states";
 import { useAccessView } from "@/features/access";
 import { usePersona } from "@/features/personas/persona-provider";
 import { getView, type Extra } from "@/features/ticket-views/api";
-import { BulkBar, UndoBar, type FocusWanted } from "@/features/ticket-views/bulk-bar";
+import type { FocusWanted } from "@/features/ticket-views/bulk-bar";
+// Brief 245: the bulk-action and undo bars only appear once something is picked.
+const BulkBar = dynamic(() => import("@/features/ticket-views/bulk-bar").then((m) => m.BulkBar));
+const UndoBar = dynamic(() => import("@/features/ticket-views/bulk-bar").then((m) => m.UndoBar));
 import {
   applyView, COLUMNS, keyAction, linkedPlace, matchesPreset, moveCursor, NO_PRESET, presetActive, sameView, SLA_LABEL, slaState,
   starterViews, type Column, type ViewConfig,

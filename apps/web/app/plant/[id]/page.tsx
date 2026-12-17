@@ -1,5 +1,6 @@
 "use client";
 /** /plant/{id}: the plant hub (brief 234). Company › plant › line › machine, and company › plant › department › person. */
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -8,9 +9,17 @@ import { ButtonLink, Card, PageHeader } from "@/components/ui/primitives";
 import { getHub } from "@/features/plant-hub/api";
 import { TABS, plantHref } from "@/features/plant-hub/logic";
 import { useHubTab } from "@/features/plant-hub/tabs";
-import { DepartmentsTab, GoalRows, HealthTab, LineCards, PeopleTab, PlantOverviewTab } from "@/features/plant-hub/views";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
+
+// Brief 245: only the tab on screen is loaded. Goals, departments, people and health come on demand.
+const tabLoading = () => <SkeletonRows rows={6} label="Loading" />;
+const LineCards = dynamic(() => import("@/features/plant-hub/views").then((m) => m.LineCards), { loading: tabLoading });
+const PlantOverviewTab = dynamic(() => import("@/features/plant-hub/views").then((m) => m.PlantOverviewTab), { loading: tabLoading });
+const DepartmentsTab = dynamic(() => import("@/features/plant-hub/views").then((m) => m.DepartmentsTab), { loading: tabLoading });
+const PeopleTab = dynamic(() => import("@/features/plant-hub/views").then((m) => m.PeopleTab), { loading: tabLoading });
+const HealthTab = dynamic(() => import("@/features/plant-hub/views").then((m) => m.HealthTab), { loading: tabLoading });
+const GoalRows = dynamic(() => import("@/features/plant-hub/views").then((m) => m.GoalRows), { loading: tabLoading });
 
 function PlantHub() {
   const { id } = useParams<{ id: string }>();
