@@ -63,6 +63,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "DELETE /lines/{line_id}/pilot-ready/baseline-lock": {
+  "status": "scope_only",
+  "why": "Locks the case-study baseline for a line: any signed-in writer of the tenant (243); role gating is pending with the access matrix."
+ },
  "DELETE /lines/{line_id}/roadmap/packages/{key}/estimate": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -847,6 +851,10 @@
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
  },
+ "POST /lines/{line_id}/pilot-ready/baseline-lock": {
+  "status": "scope_only",
+  "why": "Locks the case-study baseline for a line: any signed-in writer of the tenant (243); role gating is pending with the access matrix."
+ },
  "POST /lines/{line_id}/pm/analyse": {
   "status": "scope_only",
   "why": "outside the matrix: an API scope decides"
@@ -1273,7 +1281,25 @@
   ],
   "status": "checked"
  },
+ "POST /org/positions/{position_id}/dotted-lines/add": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
+ "POST /org/positions/{position_id}/dotted-lines/remove": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
  "POST /org/positions/{position_id}/move": {
+  "actions": [
+   "permissions.edit"
+  ],
+  "status": "checked"
+ },
+ "POST /org/positions/{position_id}/move/undo": {
   "actions": [
    "permissions.edit"
   ],
