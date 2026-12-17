@@ -12,6 +12,7 @@ Own: `apps/web/next.config.*`, the dynamic-import boundaries in feature pages (m
    - Keep the shell's shared chunk small.
 3. **Targets,** enforced in CI: each measured route's first-load JS 25% or more below today's figure, and the useful time under 1.5 s on CI. Remove the report-only branch and make `PERF_STRICT_USEFUL` the default.
 4. **Guard:** a test fails CI if any measured route's first-load JS grows more than 10% from the number in `docs/perf.md`.
-5. **No regressions:** all existing specs pass, there's no layout shift (CLS under 0.1), and lazy parts show 239's skeletons while loading.
+5. **Plant hub (`/plant/{id}`)** misses even the 3 s settled budget on CI: 3.4–6 s, with requests fast and the time spent rendering. Profile it in React DevTools. Render only the active tab, virtualise long lists, memoise line cards and sparklines, and load goals, departments and people on demand. Remove its report-only branch.
+6. **No regressions:** all existing specs pass, there's no layout shift (CLS under 0.1), and lazy parts show 239's skeletons while loading.
 
 Done means: tests, tsc, build, and the perf budget strict and green on CI. Open a normal PR. Keep your report under 200 words.
