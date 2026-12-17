@@ -19,6 +19,9 @@ import { JobProgress } from "@/components/ui/job-progress";
 import { Empty, Loading } from "@/components/ui/states";
 import { Wordmark } from "@/components/shell/wordmark";
 import { DashboardSkeleton, FirstRunCard } from "@/components/dashboard/dashboard-view";
+import { useTenant } from "@/features/tenants/tenant-provider";
+import { canManageMembers } from "@/features/tenants/logic";
+import { PrimitiveGuide } from "./primitive-guide";
 
 function Section({ id, title, note, children }: { id: string; title: string; note?: ReactNode; children: ReactNode }) {
   return (
@@ -47,22 +50,32 @@ const ROWS = [
 ];
 
 const SECTIONS = [
-  ["tokens", "Tokens"], ["type", "Type"], ["buttons", "Buttons"], ["status", "Status"], ["data", "Stats and cards"],
+  ["primitives", "Primitives"], ["tokens", "Tokens"], ["type", "Type"], ["buttons", "Buttons"], ["status", "Status"], ["data", "Stats and cards"],
   ["table", "Table"], ["forms", "Form fields"], ["states", "List states"], ["trust", "Trust labels"], ["helpers", "Helpers"],
 ] as const;
 
 export default function DesignGallery() {
+  const { active } = useTenant();
   const [showKey, setShowKey] = useState(true);
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const apiError = new ApiError("PARSER_L5X_INVALID", "The file is not a valid L5X export.", 422, "0193f2c4-7a1e-7c3b-9d2e-5f6a7b8c9d0e");
 
+  if (!canManageMembers(active?.role)) {
+    return <EmptyState title="The style guide is for admins" body="Ask a workspace admin if you need to see the design system." />;
+  }
   return (
-    <div className="space-y-8 pb-16">
-      <PageHeader eyebrow="Internal" title="Design system" description="Every Racklore primitive and state in one place. Rules live in docs/design-system.md." />
+    <div className="space-y-8 pb-16" data-density={density === "compact" ? "compact" : undefined}>
+      <PageHeader eyebrow="Internal" title="Design system" description="Every Racklore primitive and state in one place, light and dark. Rules live in docs/design-system.md."
+        actions={<Button aria-pressed={density === "compact"} onClick={() => setDensity(density === "compact" ? "comfortable" : "compact")}>{density === "compact" ? "Compact density" : "Comfortable density"}</Button>} />
       <nav aria-label="Sections" className="-mt-4 flex flex-wrap gap-1.5">
         {SECTIONS.map(([id, label]) => (
           <a key={id} href={`#${id}`} className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-ink-muted hover:border-line-strong hover:text-ink">{label}</a>
         ))}
       </nav>
+
+      <Section id="primitives" title="Primitives" note="Each one in its states, light and dark. Copy the usage; follow the do and don't.">
+        <PrimitiveGuide />
+      </Section>
 
       <Section id="tokens" title="Tokens" note="Semantic names only. Raw palette classes are not allowed.">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -86,6 +99,11 @@ export default function DesignGallery() {
           <Swatch cls="bg-info" name="info" />
           <Swatch cls="bg-danger" name="danger" />
           <Swatch cls="bg-success" name="success" />
+          <Swatch cls="bg-status-running" name="status-running" />
+          <Swatch cls="bg-status-stopped" name="status-stopped" />
+          <Swatch cls="bg-status-idle" name="status-idle" />
+          <Swatch cls="bg-status-warning" name="status-warning" />
+          <Swatch cls="bg-focus" name="focus" />
         </div>
       </Section>
 

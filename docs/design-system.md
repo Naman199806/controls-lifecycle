@@ -111,3 +111,29 @@ belongs to with `RecordChain` (`features/lines/record-chain.tsx`), every level a
 - A page belongs to exactly one tab or More item; `features/machines/tabs.test.ts` checks every route in `app/`.
 - Where we differ from a CMMS on purpose: line first (the line owner's question leads), answers inline with their
   sources, and read-only toward the plant's systems.
+
+## Brief 248: the system, explicit
+**Direction (unslop).** Product: a lifecycle and downtime tool for plant controls teams. Character: calm, exact,
+shop-floor practical. World: instrument panels and the andon board. Signature: the andon status stripe.
+
+**Scales** (all in `apps/web/app/globals.css`; names are stable, add never rename):
+- Spacing: 4-pt (`p-1` = 4px). Off-grid values (`p-[13px]`) fail lint.
+- Type: six steps `text-xs` (12) `text-sm` (14) `text-base` (16) `text-lg` (18) `text-xl` (20) `text-2xl` (24); figures are tabular.
+- Radius: `rounded-sm`, `rounded-md` (controls), `rounded-lg` (cards); `rounded-full` for pills and dots.
+- Elevation: `shadow-card` (resting), `shadow-pop` (menus, dialogs).
+- Colour roles: `ink`, `ink-muted`, `ink-faint`, `surface`, `canvas`, `line`, `accent`, `focus`, and status `status-running`,
+  `status-stopped`, `status-idle`, `status-warning`, `status-unknown` (+ `-soft`), shared with the andon stripe
+  (`andon-run|warn|stop|idle`). Dark: set `data-theme="dark"` on an element; same names, new values.
+- Contrast: `components/ui/tokens.test.ts` checks every text pair at 4.5:1 and focus, status and strong borders at 3:1, light and dark.
+
+**Density.** `data-density="compact"` on `<html>` (saved per person in `localStorage` key `cl.density.v1`, applied by
+`PageHeader`) tightens `Th`/`Td` and lists from `md` up through `--cell-y` / `--list-y`. Phones never change.
+`DensitySwitch` (`components/ui/density.tsx`) is the control.
+
+**Page anatomy.** One `PageHeader`: title, one-line why, primary action on the right. Breadcrumbs come from the context bar (brief 231).
+
+**Lint** (`apps/web/eslint/`): raw hex, arbitrary spacing/size values, off-scale font sizes, emoji, gradients and uppercase
+tracked labels fail `npm run lint`. Existing violations are capped per file in `eslint/allowlist.json` (baseline 2026-12-17).
+The cap only goes down: fix a file, then `node eslint/baseline.mjs`. A unit test fails if a cap is higher than the count.
+
+**Style guide.** `/design` (admins) shows every primitive in light and dark with copy-ready usage and do/don't. New primitive: add an entry in `app/design/primitive-guide.tsx`.
