@@ -8,19 +8,30 @@ import { AlertDialog as BaseAlert } from "@base-ui/react/alert-dialog";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import type { ReactNode } from "react";
 import { Button, cx } from "./primitives";
+import { LEAVE_MESSAGE } from "../form/logic";
 
 const BACKDROP = "fixed inset-0 z-40 bg-ink/40";
 const PANEL = "fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-line bg-surface p-5 shadow-pop outline-none";
 const SHEET = "fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-pop outline-none";
 
-export function Dialog({ open, onOpenChange, title, description, children, className, sheet }: {
+/** Closing (Escape, outside click, the X) asks first when `dirty`. Saving should clear `dirty` before it closes. */
+export function guardedClose(dirty: boolean | undefined, onOpenChange: (open: boolean) => void) {
+  return (next: boolean) => {
+    if (!next && dirty && !window.confirm(LEAVE_MESSAGE)) return;
+    onOpenChange(next);
+  };
+}
+
+export function Dialog({ open, onOpenChange, title, description, children, className, sheet, dirty }: {
   open: boolean; onOpenChange: (open: boolean) => void; title: ReactNode; description?: ReactNode; children?: ReactNode;
   className?: string;
   /** Bottom sheet instead of a centred panel (phones). */
   sheet?: boolean;
+  /** Unsaved edits inside: closing asks first. */
+  dirty?: boolean;
 }) {
   return (
-    <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
+    <BaseDialog.Root open={open} onOpenChange={guardedClose(dirty, onOpenChange)}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={BACKDROP} />
         <BaseDialog.Popup className={cx(sheet ? SHEET : PANEL, className)}>

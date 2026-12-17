@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
 import { Badge, Button, Card, CardHeader, EmptyState, Field, Input, PageHeader, Select } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
+import { useUndo } from "@/features/undo";
 import { createMute, endMute, getLineSettings, listLineChoices, listMutes, muteAudit, saveLineSettings } from "./quality-api";
 import { KINDS, KIND_LABEL, KIND_UNIT, MUTE_HOURS, muteHoursLabel, untilLabel, validateMute, validateSettings, windowLabel } from "./quality-logic";
 import type { AlertKind, LineSettingsBody, QuietWindow } from "./quality-types";
@@ -18,6 +19,7 @@ function MuteCard({ lineId, onChanged }: { lineId: string; onChanged: () => void
   const [hours, setHours] = useState<number>(2);
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const undoable = useUndo();
   const problem = validateMute({ reason, hours });
   async function run(fn: () => Promise<unknown>) {
     setBusy(true); setErr(null);
@@ -46,7 +48,11 @@ function MuteCard({ lineId, onChanged }: { lineId: string; onChanged: () => void
       </div>
       {err != null && <ErrorNotice error={err} />}
       <Button variant="primary" className="min-h-10" disabled={busy || problem != null}
-        onClick={() => run(() => createMute({ line_id: lineId, kind: kind || null, reason, hours }))}>Mute</Button>
+        onClick={() => run(async () => {
+          const made = await createMute({ line_id: lineId, kind: kind || null, reason, hours });
+          // Muting acts at once; Undo ends that same mute on the server.
+          undoable(`Muted ${made.label}.`, async () => { await endMute(made.id); mutes.reload(); audit.reload(); onChanged(); });
+        })}>Mute</Button>
       {reason !== "" && problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
       <div aria-label="Muted now" className="space-y-1">
         <h3 className="text-sm font-semibold text-ink">Muted now</h3>

@@ -2,9 +2,10 @@
 /** One position: who holds it, where it sits, its dotted lines, what it owns and its history (brief 223). */
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { FormField } from "@/components/form";
 import { Button, Field, Input, Select } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
-import { Dialog } from "@/features/tenants/settings-ui";
+import { ConfirmDialog, Dialog } from "@/features/tenants/settings-ui";
 import { createPosition, getHistory, movePosition, removePosition, setDotted, setOwnership, updatePosition } from "./api";
 import { canMove, LEVEL_LABEL, LEVELS, personName } from "./logic";
 import type { Level, LinkRef, OrgView, PositionInput, PositionView } from "./types";
@@ -77,8 +78,15 @@ export function PositionDialog({ view, position, onClose, onSaved }: {
   const [dotted, setDottedItems] = useState<LinkRef[]>(position?.dotted_lines ?? []);
   const [owns, setOwns] = useState<LinkRef[]>(position?.owns ?? []);
   const [busy, setBusy] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [titleTouched, setTitleTouched] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const history = useLoad(() => (position?.user_id ? getHistory(position.user_id) : Promise.resolve([])), [position?.id]);
+
+  const dirty = !readOnly && (title !== (position?.title ?? "") || department !== deptValue(position?.department_id) || plant !== (position?.plant_id ?? "")
+    || level !== (position?.level ?? "individual") || reportsTo !== (position?.reports_to_position_id ?? "") || email !== "" || name !== "" || vacate
+    || JSON.stringify(dotted) !== JSON.stringify(position?.dotted_lines ?? []) || JSON.stringify(owns) !== JSON.stringify(position?.owns ?? []));
+  const titleError = titleTouched && !title.trim() ? "Title is required." : null;
 
   async function run(work: () => Promise<string>) {
     setBusy(true); setError(null);
@@ -101,18 +109,18 @@ export function PositionDialog({ view, position, onClose, onSaved }: {
   });
 
   return (
-    <Dialog open onClose={onClose} title={position ? `${personName(position)}: ${position.title}` : "Add a position"}
+    <Dialog open dirty={dirty && !busy} onClose={onClose} title={position ? `${personName(position)}: ${position.title}` : "Add a position"}
       description={position?.manager_name ? `Reports to ${position.manager_name}` : undefined}
       footer={readOnly ? <Button onClick={onClose}>Close</Button> : <>
         {position && <Button variant="danger" disabled={busy} className="mr-auto"
-          onClick={() => run(async () => { await removePosition(position.id); return "Position removed. Its reports moved up."; })}>Remove position</Button>}
+          onClick={() => setConfirmRemove(true)}>Remove position</Button>}
         <Button onClick={onClose} disabled={busy}>Cancel</Button>
         <Button variant="primary" onClick={save} disabled={busy || !title.trim()}>{busy ? "Saving…" : "Save"}</Button>
       </>}>
       <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
         {error != null && <ErrorNotice error={error} />}
         <fieldset disabled={readOnly} className="grid gap-3 sm:grid-cols-2">
-          <Field label="Title"><Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} /></Field>
+          <FormField id="position-title" label="Title" required error={titleError}><Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} onBlur={() => setTitleTouched(true)} /></FormField>
           <Field label="Department">
             <Select value={department} onChange={(e) => setDepartment(e.target.value)}>
               <option value="">Not set</option>
@@ -166,6 +174,12 @@ export function PositionDialog({ view, position, onClose, onSaved }: {
           </div>
         )}
       </div>
+      {position && (
+        <ConfirmDialog open={confirmRemove} busy={busy} confirmLabel="Remove position" onClose={() => setConfirmRemove(false)}
+          title={`Remove ${position.title}?`}
+          body={`${position.user_id ? `${personName(position)} will no longer hold it. ` : ""}People who report to it move up${position.manager_name ? ` to ${position.manager_name}` : ""}. This changes the org chart for everyone.`}
+          onConfirm={() => { setConfirmRemove(false); void run(async () => { await removePosition(position.id); return "Position removed. Its reports moved up."; }); }} />
+      )}
     </Dialog>
   );
 }
