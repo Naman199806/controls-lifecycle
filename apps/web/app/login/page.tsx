@@ -56,7 +56,7 @@ function LoginForm() {
     if (view.mode === "sso-only") { window.location.assign(view.url); return; }
     setBusy(true);
     setError(null);
-    const { error } = await supabaseBrowser()!.auth.signInWithOtp({ email, options: { emailRedirectTo: callback() } });
+    const { error } = await (await supabaseBrowser())!.auth.signInWithOtp({ email, options: { emailRedirectTo: callback() } });
     setBusy(false);
     if (error) setError(error.message);
     else setSent(true);
@@ -64,7 +64,7 @@ function LoginForm() {
 
   async function google() {
     setError(null);
-    const { error } = await supabaseBrowser()!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback() } });
+    const { error } = await (await supabaseBrowser())!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback() } });
     if (error) setError(error.message);
   }
 

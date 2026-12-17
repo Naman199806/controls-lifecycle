@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   // Brief 188: smaller responses for old laptops on plant Wi-Fi.
   compress: true,
   poweredByHeader: false,
+  // Brief 245: `npm run analyze` builds with source maps so scripts/first-load.mjs --modules can attribute bytes to files.
+  productionBrowserSourceMaps: process.env.ANALYZE === "1",
   experimental: { optimizePackageImports: ["@supabase/supabase-js"] },
   cacheComponents: true,
   partialPrefetching: true,

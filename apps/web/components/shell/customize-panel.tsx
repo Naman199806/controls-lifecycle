@@ -23,8 +23,8 @@ const TOUCH = "min-h-11 md:min-h-0";
 const SQUARE = "min-h-11 min-w-11 md:min-h-0 md:min-w-0";
 const H = "text-sm font-semibold text-ink";
 
-export const hiddenNote = (n: number) => `${n} pinned ${n === 1 ? "page is" : "pages are"} hidden: your role can't open ${n === 1 ? "it" : "them"}.`;
-export const overflowNote = (n: number) => `${n} pinned ${n === 1 ? "page is" : "pages are"} not shown: only ${MAX_PINS} fit.`;
+import { hiddenNote, overflowNote } from "./customize-notes";
+export { hiddenNote, overflowNote };
 
 export function CustomizePanel() {
   const { panelOpen, setPanelOpen, view, sample, error, save, ready } = useSidebar();
