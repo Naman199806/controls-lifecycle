@@ -112,6 +112,9 @@ async function clickOne(page: Page, url: string, c: Control, findings: Finding[]
   if (!changed && !QUIET.test(c.name)) {
     findings.push({ url, kind: "dead-button", detail: `${c.role} "${c.name}" did nothing` });
   }
+  // A section's "More" menu holds only links to sibling tabs (components/ui/section-nav.tsx): the link crawl already
+  // opens every one of them, and clicking them here raced the tab bar's re-render on slow runners. Skip its items.
+  if (/^More · /.test(c.name)) { await closeOverlays(page); return; }
   // A menu opened: click each of its items (re-opening the menu each time).
   const items = page.locator('[role="menu"]:visible:not([data-closed]):not([data-ending-style]) [role="menuitem"], [role="menu"]:visible:not([data-closed]):not([data-ending-style]) [role="menuitemradio"]');
   if ((await items.count()) > 0) {

@@ -2,13 +2,15 @@
 /** The line map on the line overview (brief 196): stations and machines in flow order, bottleneck highlighted.
  *  Nothing is shown until the line has a station; then a link edits it in Setup. */
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/primitives";
 import { useLoad } from "@/features/plants/use-load";
 import { getSetup } from "./api";
 import { EditMapLink, LineMap } from "./line-map";
 
 export function LineMapCard({ lineId }: { lineId: string }) {
   const setup = useLoad(() => getSetup(lineId), [lineId]);
-  if (setup.error != null || !setup.data) return null;
+  if (setup.error != null) return null;
+  if (!setup.data) return <Skeleton className="mb-5 h-[46px]" />;
   const s = setup.data;
   if (s.stations.length === 0) {
     return (

@@ -2,8 +2,9 @@
 /** /my-lines (brief 233): one card per line I own, "needs me most" first, by a rule written on the page. */
 import { useState } from "react";
 import { ErrorNotice } from "@/components/ui/error-notice";
-import { Badge, ButtonLink, EmptyState, PageHeader } from "@/components/ui/primitives";
-import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { Badge, ButtonLink, PageHeader } from "@/components/ui/primitives";
+import { PageSkeleton } from "@/components/ui/skeleton";
+import { NextStep } from "@/features/empty-states";
 import { useLoad } from "@/features/plants/use-load";
 import { getMyLines, MY_LINES_USES_API, setWeeklySummary } from "./api";
 import { LineCard } from "./line-card";
@@ -23,10 +24,10 @@ export function MyLinesView() {
       <PageHeader title="My lines" description="The lines your position owns, the one that needs you most first."
         actions={!MY_LINES_USES_API && <Badge tone="info">Sample data</Badge>} />
       {failed != null && <ErrorNotice error={failed} />}
-      {error != null ? <ErrorNotice error={error} /> : !data ? <SkeletonRows rows={5} label="Loading your lines" /> :
+      {error != null ? <ErrorNotice error={error} /> : !data ? <PageSkeleton shape="cards" label="Loading your lines" /> :
         data.lines.length === 0 ? (
-          <EmptyState title="You own no lines yet" body="An admin gives a position its lines in the org chart. Your lines then appear here."
-            action={<><ButtonLink href="/settings/org" variant="primary">Open the org chart</ButtonLink><ButtonLink href="/lines">All lines</ButtonLink></>} />
+          <NextStep step="importOrg" title="You own no lines yet" why="Lines are given to positions in the org chart. Yours then show here, the one that needs you most first."
+            more={<ButtonLink href="/lines">All lines</ButtonLink>} />
         ) : (
           <>
             <label className="flex min-h-11 items-center gap-2 text-sm text-ink md:min-h-0">

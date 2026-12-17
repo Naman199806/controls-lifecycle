@@ -6,38 +6,62 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, Card, Skeleton } from "@/components/ui/primitives";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Button, Card } from "@/components/ui/primitives";
 import { ErrorNotice } from "@/components/ui/error-notice";
+import { PageSkeleton, type PageShape } from "@/components/ui/skeleton";
 import { usePersona } from "@/features/personas/persona-provider";
 import { useTenant } from "@/features/tenants/tenant-provider";
 import { API_CONFIGURED } from "@/lib/api";
+import { getActiveTenantId } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/auth-provider";
 import { demoView, getAccess, requestAccess, type AccessRequested } from "./api";
 import { accessForPath, isWriteLabel, openToAll, pageForPath, type AccessView } from "./logic";
 import { setAccessView } from "./store";
+import { createViewCache } from "./view-cache";
 
-/** The viewer: computed from the persona switcher in the demo, else asked of the server. */
+const cache = createViewCache(getAccess, () => (typeof window === "undefined" ? null : window.sessionStorage));
+const SHAPES: Record<string, PageShape> = { home: "cards", "my-lines": "cards", me: "tiles", "my-line": "detail", plant: "detail", tickets: "list" };
+
+/**
+ * The viewer: computed from the persona switcher in the demo, else asked of the server. The last answer of this browser
+ * session is used at once (brief 239) and refreshed behind the page.
+ */
 function useViewer(needed: boolean): { view: AccessView | null; failed: boolean } {
   const { profile } = usePersona();
   const { active, userId } = useTenant();
-  const [fetched, setFetched] = useState<{ for: string; view: AccessView | null } | null>(null);
-  const who = `${userId}:${active?.id}:${profile?.persona}`;
+  const [failedFor, setFailedFor] = useState<string | null>(null);
+  const tenant = active?.id ?? (typeof window === "undefined" ? null : getActiveTenantId());
+  const cacheKey = userId ? `${userId}:${tenant}` : null;
+  const who = `${cacheKey}:${profile?.persona}`;
   const demo = useMemo(() => (!API_CONFIGURED && profile ? demoView(profile) : null), [profile]);
+  const cached = useSyncExternalStore(cache.subscribe, () => (cacheKey ? cache.read(cacheKey) : null), () => null);
 
   useEffect(() => {
-    if (!API_CONFIGURED || !needed || !userId) return;
+    if (!API_CONFIGURED || !needed || !cacheKey) return;
     let live = true;
-    getAccess().then(
-      (view) => { if (live) setFetched({ for: who, view }); },
-      () => { if (live) setFetched({ for: who, view: null }); },
+    cache.load(cacheKey).then(
+      () => { if (live) setFailedFor(null); },
+      () => { if (live) setFailedFor(who); },
     );
     return () => { live = false; };
-  }, [needed, userId, who]);
+  }, [needed, cacheKey, who]);
 
-  const view = API_CONFIGURED ? fetched?.view ?? null : demo;
+  // Hovering or focusing a menu link gets the answer ready before the click.
+  useEffect(() => {
+    if (!API_CONFIGURED || !cacheKey) return;
+    const ready = (e: Event) => {
+      const href = (e.target as Element | null)?.closest?.('nav a[href^="/"]')?.getAttribute("href");
+      if (href && pageForPath(href) && !cache.read(cacheKey)) cache.load(cacheKey).catch(() => {});
+    };
+    document.addEventListener("pointerover", ready, { passive: true });
+    document.addEventListener("focusin", ready);
+    return () => { document.removeEventListener("pointerover", ready); document.removeEventListener("focusin", ready); };
+  }, [cacheKey]);
+
+  const view = API_CONFIGURED ? cached : demo;
   useEffect(() => { if (view) setAccessView(view); }, [view]);
-  return { view, failed: API_CONFIGURED && !!fetched && fetched.for === who && !fetched.view };
+  return { view, failed: API_CONFIGURED && !view && failedFor === who };
 }
 
 export function PageGuard({ children }: { children: ReactNode }) {
@@ -47,14 +71,7 @@ export function PageGuard({ children }: { children: ReactNode }) {
   const found = key && view ? accessForPath(pathname, view) : null;
   const waiting = !!key && !view && !failed && !openToAll(key);
 
-  if (waiting) {
-    return (
-      <div role="status" aria-label="Checking your access" className="space-y-3">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-40 w-full" />
-      </div>
-    );
-  }
+  if (waiting) return <PageSkeleton shape={SHAPES[key] ?? "list"} label="Checking your access" heading />;
   if (found?.access === "none") return <NoAccess key={pathname} pageKey={found.key} label={found.label} adminName={view!.adminName} />;
   return <ReadOnly on={found?.access === "read-only"}>{children}</ReadOnly>;
 }

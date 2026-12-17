@@ -9,11 +9,12 @@ import { ButtonLink, Card, PageHeader } from "@/components/ui/primitives";
 import { getHub } from "@/features/plant-hub/api";
 import { TABS, plantHref } from "@/features/plant-hub/logic";
 import { useHubTab } from "@/features/plant-hub/tabs";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
 import { useLoad } from "@/features/plants/use-load";
 
 // Brief 245: only the tab on screen is loaded. Goals, departments, people and health come on demand.
-const tabLoading = () => <SkeletonRows rows={6} label="Loading" />;
+const tabLoading = () => <PageSkeleton shape="cards" label="Loading" />;
 const LineCards = dynamic(() => import("@/features/plant-hub/views").then((m) => m.LineCards), { loading: tabLoading });
 const PlantOverviewTab = dynamic(() => import("@/features/plant-hub/views").then((m) => m.PlantOverviewTab), { loading: tabLoading });
 const DepartmentsTab = dynamic(() => import("@/features/plant-hub/views").then((m) => m.DepartmentsTab), { loading: tabLoading });

@@ -25,6 +25,7 @@ import { HierarchyStats } from "@/features/plants/plant-stats";
 import { addCounts } from "@/features/plants/rollup";
 import { loadLineMachines } from "@/features/plants/rollup-load";
 import { SkeletonRows } from "@/features/plants/skeleton-list";
+import { PageSkeleton } from "@/components/ui/skeleton";
 import { useLoad } from "@/features/plants/use-load";
 import { LifecycleSourceNote } from "@/features/risk/lifecycle-source";
 import { lineAnswer, liveSummary, lossAction, numberChange } from "./answer";
@@ -75,6 +76,9 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
           ]} />} />
       <LineTabs lineId={line.id} />
 
+      {/* Brief 239: the cards load behind one placeholder and appear together, so none is pushed down by one above. */}
+      {!home.data && home.error == null && <PageSkeleton shape="detail" label="Loading this week" />}
+      <div className={home.data || home.error != null ? "contents" : "hidden"}>
       {home.error != null ? <ErrorNotice error={home.error} /> : !answer ? <Skeleton className="mb-4 h-16" /> : (
         <Answer tone={answer.tone} source={home.data ? (isWeek(home.data.week)
           ? <>Last 7 days ({home.data.week.stops} stops) against {home.data.baseline.label.toLowerCase()}, scaled to a week. From the plant&apos;s work orders.</>
@@ -148,6 +152,7 @@ export function LineOverviewPage({ line, plant, machines }: LineCtx) {
         ) : <SkeletonRows rows={2} label="Loading details" />}
         {home.data && <p className="text-xs text-ink-muted">How the numbers are counted: {home.data.method}</p>}
       </Details>
+      </div>
     </>
   );
 }
